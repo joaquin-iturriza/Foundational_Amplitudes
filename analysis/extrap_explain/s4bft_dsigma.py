@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""extrap_explain step 10 (c) (design 2026-12-18, design-reviewer FIX applied; STUDIES.md extrap_explain step [10]): do
+the fine-tuned kinematic distributions recover what the zero-shot ones miss, on the 5 drawn targets?
+
+Input: data/s4bft_dsigma_<site>.json, storyline4b.py ft_dsigma_remote's reads of the 120 drawn cells' final models on
+each target's dsigma events (MadEvent unweighted test events: step 2's pools), on step 2's 40-bin edges; step 2's
+zero-shot histograms (data/storyline4b.json). Checks, all refusing: no cell carries an error; every truth histogram and
+event count equals step 2's; the own-pool read reproduces the cell's m (data/s4bft_m_*.json) within 1e-4; the control
+(step 2's all-QN parent read again by this path) matches step 2 per event.
+Measure, per (target, observable[, collider energy]) and arm and D: after step 2's pair merge, the per-bin N_pred/N_true,
+the median per third of the bins (storyline4b.ratio_summary's split), its 68% interval from a parametric resampling of
+each bin (prediction normal with its summed squared weights, truth Poisson), the ratio of totals. A zero-shot third
+off by more than 2x is called recovered at D when the fine-tune's 68% interval lies inside 1/1.44 to 1.44.
+
+    python analysis/extrap_explain/s4bft_dsigma.py          # -> data/s4bft_dsigma.json, figs/s4bft_ds_*
+    python analysis/extrap_explain/s4bft_dsigma.py selftest
+"""
+import json, os, re, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import storyline4b as S  # noqa: E402
+
+A = S.A
+DATA = os.path.join(HERE, "data")
+DS = (10, 100, 1000)
+K2D = {"2": 10, "4": 100, "6": 1000}
+NAME = re.compile(r"s4bft_(.+?)_((?:v4|dc)_.+)_d(\d)_t\d+$")
+BAND, OFF = 1.44, 2.0   # par:uuddg-split's single-cell seed band (results.tex l.11810); the design's zero-shot offset
+NRES = 2000
+
+
+def load():
+    cells = {k: v for k, v in json.load(open(S.FT_CELLS)).items() if NAME.match(k).group(2) in S.DRAWN}
+    r, m = {}, {}
+    for site in ("ccin2p3", "jeanzay"):
+        r.update(json.load(open(os.path.join(DATA, f"s4bft_dsigma_{site}.json"))))
+        m.update(json.load(open(os.path.join(DATA, f"s4bft_m_{site}.json"))))
+    ctl = r.pop("control")
+    assert all(v.get("ok") for v in ctl.values()), f"control against step 2: {ctl}"
+    miss = sorted(set(cells) - set(r))
+    err = {k: r[k]["error"] for k in cells if k in r and "error" in r[k]}
+    assert not miss and not err, f"missing {miss}; refused {err}"
+    for k in cells:
+        assert abs(r[k]["m_own"] - m[k]["m"]) < 1e-4, (k, r[k]["m_own"], m[k]["m"])
+        for h in r[k]["hists"]:
+            assert "error" not in h and h["same_n_as_step2"], (k, h.get("sqrts"), h.get("error"))
+            assert all(h[x]["same_truth_as_step2"] for x in h if isinstance(h[x], dict)), (k, h.get("sqrts"))
+    return r, ctl
+
+
+def key(t, sq):
+    return t + (f"_{sq:.0f}GeV" if sq is not None else "")
+
+
+def tables(r, o):
+    """{dist key: {obs: {arm_state: record}}}: arm_state '<arm>_zs' (step 2) or '<arm>_d<D>' (incl. scr_qn, scr_pid)"""
+    out = {}
+    for rec in o["hists"]:
+        if rec["probe"] not in S.DRAWN:
+            continue
+        g = out.setdefault(key(rec["probe"], rec.get("sqrts")), {"probe": rec["probe"], "family": rec["family"],
+                                                                 "sqrts": rec.get("sqrts"), "obs": {}})
+        for x in S.dists(rec):
+            for d in rec[x]:
+                g["obs"].setdefault(x, {})[d["arm"] + "_zs"] = d
+    for k, v in r.items():
+        arm, t, dk = NAME.match(k).groups()
+        for h in v["hists"]:
+            g = out[key(t, h["sqrts"])]
+            g.setdefault("share_above_window", h.get("share_above_window"))
+            for x in g["obs"]:
+                e = g["obs"][x][next(iter(g["obs"][x]))]["edges"]
+                g["obs"][x][f"{arm}_d{K2D[dk]}"] = {"edges": e, **{q: h[x][q] for q in ("pred", "pred_w2", "truth")}}
+    return out
+
+
+def merged(recs):
+    """step 2's pair merge on every state at once (shared truth): the same bins as step 2's figure"""
+    ks = list(recs)
+    return dict(zip(ks, S.merged([dict(recs[k], arm=k) for k in ks])))
+
+
+def thirds(d, rng):
+    """median per third of N_pred/N_true over the bins with true events, and a 68% interval (parametric resampling)"""
+    p, t = np.asarray(d["pred"], float), np.asarray(d["truth"], float)
+    ok = t > 0
+    p, t = p[ok], t[ok]
+    w2 = np.asarray(d["pred_w2"], float)[ok] if "pred_w2" in d else p   # step 2's zero shot: no w2 kept, Poisson-like
+    n = len(t)
+    sl = (slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))
+    q = p / t
+    P = np.maximum(rng.normal(p, np.sqrt(w2), (NRES, n)), 0)
+    T = np.maximum(rng.poisson(t, (NRES, n)), 0.5)   # an empty resampled bin: half an event, not a division by 0
+    Q = P / T
+    return {"median": [float(np.median(q[s])) for s in sl],
+            "ci68": [[float(v) for v in np.percentile(np.median(Q[:, s], axis=1), [16, 84])] for s in sl],
+            "total": float(p.sum() / t.sum())}
+
+
+def analyse(tab, rng=None):
+    rng = rng or np.random.default_rng(42)
+    res = {}
+    for dk, g in tab.items():
+        for x, recs in g["obs"].items():
+            mr = merged(recs)
+            th = {a: thirds(d, rng) for a, d in mr.items()}
+            calls = {}
+            for arm in S.ARMS6:
+                z = th.get(arm + "_zs")
+                if not z:
+                    continue
+                for j in range(3):
+                    if max(z["median"][j], 1 / z["median"][j]) > OFF:   # a zero-shot offset above 2x
+                        calls[f"{arm}/third{j}"] = {
+                            "zero_shot": z["median"][j],
+                            **{str(D): ("recovered" if 1 / BAND <= th[f"{arm}_d{D}"]["ci68"][j][0]
+                                        and th[f"{arm}_d{D}"]["ci68"][j][1] <= BAND else "not recovered") for D in DS}}
+            res[f"{x}_{dk}"] = {"probe": g["probe"], "sqrts": g["sqrts"], "obs": x, "n_bins": len(next(iter(mr.values()))["truth"]),
+                                "share_above_window": g.get("share_above_window"), "thirds": th, "offsets": calls}
+    return res
+
+
+def draw(tab):
+    from tools.plot import draw as pdraw
+    figs = os.path.join(HERE, "figs")
+    st6 = {a: dict(A.ARMS[a]) for a in S.ARMS6}
+    seq = {"zs": {"label": "zero shot", "color": "grey", "line": "--"},
+           "d10": {"label": "fine-tuned, $D=10$", "color": "sky"}, "d100": {"label": "fine-tuned, $D=100$", "color": "blue"},
+           "d1000": {"label": "fine-tuned, $D=1000$", "color": "k"}}
+    meth = {"qn_d10": {**st6["qn"], "label": "fine-tuned, all quantum numbers"},
+            "no_BL_spin_d10": {**st6["no_BL_spin"], "label": "fine-tuned, without $B$, $L$, spin"},
+            "pid_d10": {**st6["pid"], "label": "fine-tuned, PDG id, token"},
+            "scr_qn_d10": {"label": "from scratch, quantum-number inputs", "color": "k", "line": "--"},
+            "scr_pid_d10": {"label": "from scratch, PDG-id inputs", "color": "k", "line": ":"}}
+    tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True,
+          "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
+          "ratio_h": 0.5, "h_mult": 1.6}
+    from catcase_dist import tex
+    o = json.load(open(os.path.join(DATA, "storyline4b.json")))
+    pdg = {r["probe"]: r["pdg"] for r in o["hists"]}
+    out = []
+    for dk, g in tab.items():
+        fin = sorted(pdg[g["probe"]][2:], key=lambda i: abs(i) == 25)
+        proc = tex(pdg[g["probe"]][:2] + fin)
+        for x, recs in g["obs"].items():
+            mr = merged(recs)
+            xl = {"shat": r"$\sqrt{\hat s}$ [GeV]", "msys": r"$m_{t\bar t}$ [GeV]" if g["family"] == "tth" else r"$m_{HH}$ [GeV]"}.get(x) or S.XLAB[x]
+            for tag, arms in (("qn", {f"qn_{s}": v for s, v in seq.items()}), ("d10", meth)):
+                rk = [dict(mr[a], arm=a) for a in arms]
+                base = f"{figs}/s4bft_ds_{x}_{dk}_{tag}"
+                pdraw({**tp, "arms": arms, **S.ratio_axis(rk), **({"xscale": "log"} if x in S.LOGX else {}),
+                       "out": base, "records": rk, "legend_title": proc, "xlabel": xl})
+                out.append(os.path.basename(base))
+    # the threshold example (notes l.64): g g against d dbar -> t tbar H, per key arm, zero shot and the three D
+    lab = {"v4_gg_httx": r"$gg$", "v4_ddx_httx": r"$d\bar d$"}
+    for x in ("shat", "pt_h"):
+        for a in S.KEY_ARMS:
+            arms, recs = {}, []
+            for p, lw in zip(S.NAMED, (2.4, 0.9)):
+                mr = merged(tab[p]["obs"][x])
+                for s, sv in seq.items():
+                    k = f"{a}_{s}_{p}"
+                    arms[k] = {**sv, "lw": lw, "label": f"{sv['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
+                    d = mr[f"{a}_{s}"]
+                    n = float(sum(d["truth"]))
+                    recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]], "pred": [v / n for v in d["pred"]]})
+            base = f"{figs}/s4bft_ds_overlay_tth_{x}_{a}"
+            pdraw({**tp, "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$", **S.ratio_axis(recs), "xscale": "log",
+                   "out": base, "records": recs, "xlabel": r"$\sqrt{\hat s}$ [GeV]" if x == "shat" else S.XLAB[x]})
+            out.append(os.path.basename(base))
+    return out
+
+
+def selftest():
+    rng = np.random.default_rng(0)
+    d = {"edges": list(range(11)), "truth": [100] * 10, "pred": [100] * 3 + [300] * 3 + [100] * 4, "pred_w2": [100] * 10}
+    t = thirds(d, rng)
+    assert t["median"] == [1.0, 3.0, 1.0] and t["ci68"][0][0] < 1 < t["ci68"][0][1] and t["ci68"][1][0] > 2, t
+    assert abs(t["total"] - 1.6) < 1e-12
+    print("selftest ok")
+
+
+def main():
+    if sys.argv[1:] == ["selftest"]:
+        return selftest()
+    r, ctl = load()
+    tab = tables(r, json.load(open(os.path.join(DATA, "storyline4b.json"))))
+    res = analyse(tab)
+    json.dump({"control": ctl, "dists": res}, open(os.path.join(DATA, "s4bft_dsigma.json"), "w"), indent=1)
+    for k, v in res.items():
+        if v["offsets"]:
+            print(k, v["share_above_window"], {c: x for c, x in v["offsets"].items()})
+    print(len(draw(tab)), "figures")
+
+
+if __name__ == "__main__":
+    main()

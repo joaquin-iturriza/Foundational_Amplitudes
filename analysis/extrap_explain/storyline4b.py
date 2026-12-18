@@ -243,7 +243,7 @@ def merged(recs):
             return recs
         for d in recs:
             e, odd = list(d["edges"]), len(d["truth"]) % 2
-            for k in ("pred", "truth"):
+            for k in [x for x in ("pred", "truth", "pred_w2") if x in d]:   # pred_w2: step 10 (c)'s squared weights
                 v = np.asarray(d[k], float)
                 v = np.append(v[:-2], v[-2] + v[-1]) if odd else v   # an odd count: the last two bins first
                 d[k] = (v[0::2] + v[1::2]).tolist()
