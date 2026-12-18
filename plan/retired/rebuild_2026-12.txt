@@ -1,3 +1,4 @@
+superseded by plan/design_2026-12.txt and plan/rules_fate_2026-12.txt; history, not acted on
 REBUILD OF THE WORK SYSTEM (Joaquin, 2026-12-17). Working notes; survives compaction.
 
 His instruction (21:48): no wakes from any subagent or script until finished; focus only on this.
