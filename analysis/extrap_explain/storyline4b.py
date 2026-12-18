@@ -19,7 +19,7 @@ Delta histogram, |M|^2-weighted sqrt(s_hat) and heavy-system mass (m_tt, or m of
     python analysis/extrap_explain/storyline4b.py draw [--out NAME]
     python analysis/extrap_explain/storyline4b.py selftest
 """
-import argparse, glob, json, os, sys
+import argparse, glob, json, os, re, sys
 
 import numpy as np
 
@@ -467,11 +467,25 @@ def ft_cells(local=os.path.join(ROOT, "sweeps_local")):
     return out
 
 
+def rows_sha(pr, ordered=True):
+    import hashlib
+    pr = np.asarray(pr)
+    return hashlib.sha1((pr if ordered else np.sort(pr)).tobytes()).hexdigest()
+
+
 def ft_remote(site):
-    """on `site`: m, MSE and the test pool rows of each of its cells' best trial (prints one S4BFT line)"""
+    """on `site`: m, MSE and the test pool rows (as scored and as a set) of each of its cells' best trial, with that
+    trial's best checkpoint step and T from its result json (prints one S4BFT line); on ccin2p3 also step 2's zero-shot
+    test rows of every target as a set (key "step2_rows", from the all-QN parent's read)"""
+    import siteconf
     cells = {k: v for k, v in json.load(open(FT_CELLS)).items() if v["site"] == site}
     out = {}
     for k, c in cells.items():
+        rj = glob.glob(os.path.join(siteconf.PROJECT_DIR, "sweeps", k, "results", f"hp{c['hp_idx']:04d}_t*.json"))
+        rs = [json.load(open(f)) for f in rj]
+        rs = [r for r in rs if "best_step" in r]
+        bs = {"best_step": rs[-1]["best_step"], "last_val_step": (rs[-1].get("val_steps") or [None])[-1],
+              "n_result_json": len(rs)} if rs else {"best_step": None, "n_result_json": len(rj)}
         f = next((os.path.join(c["run_dir"], s, "preds_test.npz") for s in ("sigma_stage", "")
                   if os.path.exists(os.path.join(c["run_dir"], s, "preds_test.npz"))), None)
         if f is None:
@@ -481,10 +495,19 @@ def ft_remote(site):
         t, q = np.asarray(z["raw_truth"], float).ravel(), np.asarray(z["raw_pred"], float).ravel()
         ok = (t > 0) & (q > 0)
         r = np.log(q[ok] / t[ok])
+        has = "pool_row" in z.files
         out[k] = {"m": float(np.median(np.abs(r))), "mse": float(np.mean(r ** 2)), "n": int(ok.sum()),
-                  "n_nonpositive": int((~ok).sum()), "file": f,
-                  "pool_row_sha": (__import__("hashlib").sha1(np.asarray(z["pool_row"]).tobytes()).hexdigest()
-                                   if "pool_row" in z.files else None)}
+                  "n_nonpositive": int((~ok).sum()), "file": f, **bs,
+                  "pool_row_sha": rows_sha(z["pool_row"]) if has else None,
+                  "pool_row_set_sha": rows_sha(z["pool_row"], False) if has else None}
+    if site == "ccin2p3":
+        d = os.path.join(siteconf.SCRATCH, "zz_catcase_read_runs_" + A.RUNS["qn"])
+        tg = sorted({re.match(r"s4bft_.+?_((?:v4|dc)_.+)_d\d_t\d+$", k).group(1) for k in json.load(open(FT_CELLS))})
+        s2 = {}
+        for p in tg:
+            f = [x for x in glob.glob(os.path.join(d, "**", p + ".npz"), recursive=True) if ".prev_" not in x]
+            s2[p] = rows_sha(np.load(f[0])["pool_row"], False) if len(f) == 1 else f"{len(f)} reads"
+        out["step2_rows"] = s2
     print("S4BFT " + json.dumps(out))
 
 
