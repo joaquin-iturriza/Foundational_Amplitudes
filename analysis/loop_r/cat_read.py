@@ -149,6 +149,8 @@ def hists(A, B, pools):
         o["tp"] = _tp(ta, tb, pa, pb)
         # the same test rows in both arms: their truths agree to float rounding (arm B's U added back)
         o["truth_max_rel_diff"] = float(np.max(np.abs(tb - ta) / np.maximum(np.abs(ta), 1e-300)))
+        if len(ns) == 1:   # one pool's test rows as they are, so its true-against-predicted grid is chosen locally
+            o["raw"] = {"truth_a": ta.tolist(), "pred_a": pa.tolist(), "truth_b": tb.tolist(), "pred_b": pb.tolist()}
         return o
     return {"pooled": one(pools), "per_pool": {n: one([n]) for n in pools}}
 

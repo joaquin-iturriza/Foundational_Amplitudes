@@ -36,6 +36,8 @@ assert h["pools"] == ["u1", "u2", "u3"] and P["n"] == 150 and sum(P["abs_a"]) ==
 c = lambda k: np.array(P[k]) @ np.sqrt(np.array(P["abs_edges"][:-1]) * np.array(P["abs_edges"][1:])) / 150
 assert 2 < c("abs_a") / c("abs_b") < 4.5, (c("abs_a"), c("abs_b"))
 assert sum(P["tp"]["truth_a"]) == sum(P["tp"]["pred_a"]) == 150 and set(h["per_pool"]) == {"u1", "u2", "u3"}
+assert all(len(h["per_pool"][n]["raw"][k]) == 50 for n in h["per_pool"] for k in ("truth_a", "pred_a", "truth_b", "pred_b"))
+assert "raw" not in P   # the raw rows per pool only
 print("HISTS OK")
 # an exact-match row is counted apart, the run goes on; nothing clipped from the true-against-predicted grid
 z = dict(np.load(d + "/b.npz")); z["raw_pred"] = z["raw_pred"].copy(); i = np.flatnonzero(z["process_id"] == 2)[0]
