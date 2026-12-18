@@ -36,10 +36,17 @@ def binning(r, k):
     lg = k in S.LOGX
     return (f"{len(e) - 1} bins" + (", log-spaced from the 0.5% quantile of the true events, the first bin reaching down to the smallest value, on a log x axis" if lg else ", equal width")
             + (" (40 asked; adjacent bins summed in pairs, again and again, until no bin inside the range holds no true event)" if len(e) - 1 < 40 else ""))
+def split(key):
+    n = {tuple(v["n_bins"]) for v in R[key].values()}
+    assert len(n) == 1, (key, n)   # every arm shares the truth's bins
+    n = n.pop()
+    return f"the {sum(n)} bins with true events taken in x order as {n[0]}, {n[1]} and {n[2]}"
 def read(key, g=None):
     a = {x: v for x, v in R[key].items() if g is None or x in g}
-    return "Read, the median of the per-bin N_pred/N_true in the lowest / middle / highest third of the bins: " + "; ".join(
-        f"{ARMN[x]} {v['thirds_median'][0]:.3g} / {v['thirds_median'][1]:.3g} / {v['thirds_median'][2]:.3g}" for x, v in a.items()) + "."
+    return (f"Read, the median of the per-bin N_pred/N_true in the lowest / middle / highest third of the bins ({split(key)}): " + "; ".join(
+        f"{ARMN[x]} {v['thirds_median'][0]:.3g} / {v['thirds_median'][1]:.3g} / {v['thirds_median'][2]:.3g}" for x, v in a.items())
+        + ". The predicted histogram is not normalised to the truth, so a ratio away from 1 in every bin is the predicted rate's offset; "
+        "the ratio of totals, the summed |M|^2_pred/|M|^2_true over the summed true events: " + "; ".join(f"{ARMN[x]} {v['total']:.3g}" for x, v in a.items()) + ".")
 LIN = "an asinh axis centred on 1 (linear near 1, logarithmic beyond; its ratios span under a factor 10), its range set by this figure's own bins"
 LOG = "a log axis set by this figure's own bins: a side whose ratios pass a factor 3.2 from 1 ends at its extreme ratio when a power of ten lies between that ratio and 1, else at the next power of ten"
 caps = {}
@@ -67,8 +74,7 @@ for pk, r in HE.items():
         caps[key + tag] = (f"$e^-e^+\\to\\nu_e\\bar\\nu_e HH$ (the legend's heading) at collider energy $\\sqrt{{s}}$ = {E} GeV, one of the {len(HE)} energies its test events span ({EALL} GeV), held out of training, read zero shot. Upper panel: $N_{{\\rm ev}}$ against {X[xk]}, the number of events per bin: "
             f"for the truth (\"truth\", black) the unweighted MadEvent events, so the histogram is dsigma up to a constant; for each arm the sum over the same events of |M|^2_pred/|M|^2_true, its predicted dsigma; {binning(r, k)}. "
             f"Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, that arm's prediction over the truth in the same bin, on {rax}. Events: {int(sum(r[k][0]['truth']))} MadEvent unweighted events of e^-e^+ -> nu_e nubar_e H H at sqrt(s) = {E} GeV, no ISR. "
-            + (Y if k.startswith("y") else "") + " " + arms_of(g) + " " + read(key, g)
-            + " The predicted totals at this energy (the sum of |M|^2_pred/|M|^2_true over the events over their number, sigma_pred/sigma_true): " + ", ".join(f"{ARMN[a]} {R[key][a]['total']:.2g}" for a in g) + ".")
+            + (Y if k.startswith("y") else "") + " " + arms_of(g) + " " + read(key, g))
 for obs, oa in ((o_, a_) for o_ in ("shat", "pt_h") for a_ in S.KEY_ARMS):
     gg, dd = R[f"{obs}_v4_gg_httx"], R[f"{obs}_v4_ddx_httx"]
     ng, nd = len(H["v4_gg_httx"][obs][0]["edges"]) - 1, len(H["v4_ddx_httx"][obs][0]["edges"]) - 1
@@ -77,7 +83,7 @@ for obs, oa in ((o_, a_) for o_ in ("shat", "pt_h") for a_ in S.KEY_ARMS):
     caps[f"overlay_tth_{obs}_{oa}"] = (f"g g -> t tbar H against d dbar -> t tbar H, the same final state from a gluon pair and from a quark pair both held out of training and read zero shot. Upper panel: $N_{{\\rm ev}}/N_{{\\rm true}}^{{\\rm tot}}$ against {X[obs]}, the events per bin divided by the process's total number of true events, so the two processes' shapes compare: \"truth, $gg$\" and \"truth, $d\\bar d$\" (black) the unweighted MadEvent events, the arm's prediction the sum over the same events of |M|^2_pred/|M|^2_true over the same total. The process is told by line width: thick lines $gg$ (legend entries ending \", $gg$\"), thin lines $d\\bar d$ (ending \", $d\\bar d$\"); colour and line style mark the arm. Each process is binned on its own true events, log-spaced on a log x axis: g g -> t tbar H in {ng} bins, d dbar -> t tbar H in {nd} bins"
         + (" (40 asked; adjacent bins summed in pairs, again and again, until no bin inside the range holds no true event)" if min(ng, nd) < 40 else "")
         + f". Lower panel: $N_{{\\rm pred}}/N_{{\\rm true}}$ against the same x, prediction over truth per bin, on {LIN if S.ratio_axis(ov) else LOG}. Events: 2000 MadEvent unweighted events of each process in 13 TeV p p collisions. "
-        "Arm (legend; one arm per figure, the three key arms in three figures): " + ADEF[oa] + ", a pretraining on the same training catalogue of tree and one-loop processes (one run, same model, data and seed as the others). Read (median N_pred/N_true per third of the bins): " + rd + ".")
+        "Arm (legend; one arm per figure, the three key arms in three figures): " + ADEF[oa] + ", a pretraining on the same training catalogue of tree and one-loop processes (one run, same model, data and seed as the others). Read (median N_pred/N_true per third of the bins; " + split(f"{obs}_v4_gg_httx") + " for g g, " + split(f"{obs}_v4_ddx_httx") + " for d dbar): " + rd + ".")
 def thirds_read(g):   # per family and third, each arm's median over the family's processes (o["thirds"]: probe -> arm -> 3 x [m, ...])
     th, out = o["thirds"], []
     for f, nm in (("multih", "multi-Higgs"), ("tth", "t tbar H")):

@@ -380,7 +380,8 @@ def ratio_summary(o):
                                       (slice(0, n // 3), slice(n // 3, 2 * n // 3), slice(2 * n // 3, None))],
                     "min": [round(float(q.min()), 4), round(float(c[q.argmin()]))],
                     "max": [round(float(q.max()), 2), round(float(c[q.argmax()]))],
-                    "total": round(float(p.sum() / t.sum()), 3), "x_range": [round(e[0]), round(e[-1])]}
+                    "total": round(float(p.sum() / t.sum()), 3), "x_range": [round(e[0]), round(e[-1])],
+                    "n_bins": [n // 3, 2 * n // 3 - n // 3, n - 2 * n // 3]}   # the bins per third, as split above
     print("S4B_RATIO " + json.dumps(out))
     return out
 
