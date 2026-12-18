@@ -369,7 +369,11 @@ def compute(a):
                         # the truth's distance to the prediction's closest, same candidate profile (copy: y < x)
                         "D_true_Ppred": float(dt[names.index(P)]),
                         "cover_Ppred": cover(qR, ck[names.index(P)][1], w),
-                        "med_abs_err": float(np.median(np.abs(q - t)))}
+                        "med_abs_err": float(np.median(np.abs(q - t))),
+                        # step 11's copy fraction on the replicate (R2 against each candidate's B half): the prediction's
+                        # D2 to every candidate and its error profile's, on R2
+                        "cand_rep": dqb.tolist(),
+                        "D_pred_truth_R2": D2(Profile(x[R2], fq[R2] - ft[R2], Ed), None, w)}
         out["probes"][pr] = rec
         print(f"{pr}: P_true {rec['P_true']} copy->{rec['copy']['P_pred']} " +
               " ".join(f"{arm} {rec[arm]['P_pred']}" for arm in reads), flush=True)
