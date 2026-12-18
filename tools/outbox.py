@@ -770,7 +770,8 @@ def main(argv=None):
     ap.add_argument("--lift", action="store_true")
     a = ap.parse_args(argv)
     tr = a.transcript or transcript_of(a.session)
-    allsess = sorted(os.path.basename(p)[:-6] for p in glob.glob(os.path.join(DIR, "*.jsonl")))
+    allsess = sorted(b for b in (os.path.basename(p)[:-6] for p in glob.glob(os.path.join(DIR, "*.jsonl")))
+                     if "." not in b)  # <session>.holder.jsonl is the holder's log, not an outbox
     if a.cmd == "take":
         print(take(allsess if a.all else [a.session], tr))
     elif a.cmd == "show":

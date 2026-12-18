@@ -610,3 +610,17 @@ def test_c9_no_marks_at_all():
     line = [l for l in w.ob.take([S], w.tr).splitlines() if l.startswith("checks for ft_edge")][0]
     assert "code reviewed: MISSING (no `code reviewed <commit>` in the section; 1 commit(s)" in line
     assert "words-check: MISSING" in line and "design reviewed: no run named" in line
+
+
+def test_unsent_all_skips_the_holder_log():
+    # the holder writes <session>.holder.jsonl in the outbox dir; --all once read it as an outbox (KeyError 'state')
+    h = World()
+    try:
+        d = h.env["OUTBOX_DIR"]
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, S + ".holder.jsonl"), "w").write(J({"time": 1, "event": "start"}) + "\n")
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "outbox.py"), "unsent", "--all"],
+                           capture_output=True, text=True, env=dict(os.environ, **h.env))
+        assert r.returncode == 0, r.stderr
+    finally:
+        h.close()
