@@ -445,6 +445,12 @@ def selftest():
     assert set(oh) == {"msys", "pt_hh", "y_hh"} and np.isclose(oh["pt_hh"][0], 40)
     # readability (Joaquin 2026-12-14: "the plots are unreadable"): at most three arms per figure, none twice
     assert all(len(g) <= 3 for g in ARM_SPLIT.values()) and len(set(sum(ARM_SPLIT.values(), ()))) == 6
+    # step 10 (c): the own-pool read against preds_test.npz, aligned on pool_row (2026-12-18)
+    pr, t = np.array([5, 2, 9, 1]), np.array([10., 11, 12, 13])
+    own, ii = {"pool_row": pr, "t": t.astype(np.float32), "q": (t + 0.1).astype(np.float32)}, np.array([3, 0, 2, 1])
+    z = {"pool_row": pr[ii], "raw_truth": np.exp(t[ii]), "raw_pred": np.exp(t[ii] + 0.1)}
+    assert per_event_check(own, z)[0] and not per_event_check(own, dict(z, raw_pred=np.exp(t[ii] + 0.11)))[0]
+    assert not per_event_check(own, dict(z, pool_row=pr[ii] + 1))[0]
     print("selftest ok")
 
 
@@ -529,15 +535,73 @@ def ft_dsigma_jobs():
             j["parents"].append(os.path.join(c["run_dir"], "sigma_stage"))
             # the read m reproduces: the test split, its 1e4 events (zero_shot_parent's defaults are val, 2000)
             j["env"] = {"ZS_ARGS": "--split test --eval-subsample 10000", "ZS_SAVE": FT_DSIGMA, "ZS_SAVE_PER_PARENT": "1"}
+    # the control (design-reviewer 2026-12-18): step 2's all-QN parent read by this path on its 4 dsigma pools
+    out["ccin2p3/control"] = {"site": "ccin2p3", "parents": [f"runs/{A.RUNS['qn']}/sigma_stage"],
+                              "recipes": [f"recipes/s4b_dsigma/{n}.yaml" for n in DSIGMA.values()],
+                              "env": dict(out["ccin2p3/v4_gg_httx"]["env"])}
     return out
 
 
-def ft_dsigma_remote(site):
-    """on `site`: per drawn cell, its read of the target's own test pool (m, the self-check) and its dsigma histograms on
-    step 2's edges (data/storyline4b.json hists, before the pair merge), the truth beside to check the same events;
-    prints one S4BFT_DSIGMA line"""
-    import siteconf
+def _dsigma_hists(t, zd, rec, window=None):
+    """dsigma histograms of read zd (t, q, pool, pool_row) of drawn target t on step 2's edges (rec: {(probe, sqrts):
+    step 2 record}): per observable pred (sum of |M|^2_pred/|M|^2_true), pred_w2 (sum of its squares, the weighted
+    count's variance), truth and whether it equals step 2's; with window (lo, hi) the share of events above hi"""
     from analysis.common.readers import split_pool
+    src = np.load(str(zd["pool"]), mmap_mode="r")
+    pr = np.asarray(zd["pool_row"])
+    rows = np.asarray(src[np.sort(pr)])[np.argsort(np.argsort(pr))]
+    mom, pdg, _ = split_pool(rows, (rows.shape[1] - 1) // 5)
+    fin = pdg[0, 2:]
+    if family_of_pdg(fin) != family(t):
+        raise ValueError(f"PDG ids {fin.tolist()} are not of family {family(t)}")
+    P = mom[:, 0] + mom[:, 1]
+    sh = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+    w = np.exp(np.asarray(zd["q"], float) - np.asarray(zd["t"], float))
+    ee = DSIGMA.get(t, "").startswith("ee4_")
+    hs = []
+    for E in (np.unique(np.round(sh)) if ee else [None]):
+        sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
+        s2 = rec.get((t, float(E) if ee else None))
+        if s2 is None:   # an energy step 2 did not draw: listed, the other energies still read
+            hs.append({"sqrts": float(E) if ee else None, "error": "no step 2 record"})
+            continue
+        obs = observables(mom[sel], fin, family(t))
+        if not ee:
+            obs = {"shat": sh[sel], **obs}
+        h = {"sqrts": float(E) if ee else None, "n_dsigma": int(sel.sum()), "same_n_as_step2": int(sel.sum()) == s2["n_dsigma"]}
+        if window:
+            h["share_above_window"] = float(np.mean(sh[sel] > window[1]))
+        for x, v in obs.items():
+            e = np.asarray(s2[x][0]["edges"])
+            tr = np.histogram(v, e)[0]
+            h[x] = {"pred": np.histogram(v, e, weights=w[sel])[0].tolist(),
+                    "pred_w2": np.histogram(v, e, weights=w[sel] ** 2)[0].tolist(), "truth": tr.tolist(),
+                    "same_truth_as_step2": bool(np.array_equal(tr, s2[x][0]["truth"]))}
+        hs.append(h)
+    return hs
+
+
+def per_event_check(own, z, tol=1e-3):
+    """own: a zero_shot_parent read (t, q in ln|M|^2, pool_row); z: the cell's preds_test.npz (raw_truth, raw_pred in
+    |M|^2, pool_row). The same test rows as a set, and per event |q - ln raw_pred|, |t - ln raw_truth| <= tol after
+    aligning on pool_row (float32 at ln|M|^2 ~ 40 resolves ~4e-6). -> (ok, {max_dq, max_dt, n})"""
+    pa, pb = np.asarray(own["pool_row"]), np.asarray(z["pool_row"]).ravel()
+    if len(pa) != len(pb) or not np.array_equal(np.sort(pa), np.sort(pb)):
+        return False, {"error": "other test rows than preds_test.npz"}
+    ia, ib = np.argsort(pa), np.argsort(pb)
+    dq = np.abs(np.asarray(own["q"], float)[ia] - np.log(np.asarray(z["raw_pred"], float).ravel()[ib]))
+    dt = np.abs(np.asarray(own["t"], float)[ia] - np.log(np.asarray(z["raw_truth"], float).ravel()[ib]))
+    r = {"max_dq": float(np.nanmax(dq)), "max_dt": float(np.nanmax(dt)), "n": int(len(pa))}
+    return bool(r["max_dq"] <= tol and r["max_dt"] <= tol), r
+
+
+def ft_dsigma_remote(site):
+    """on `site`: per drawn cell, its read of the target's own test pool checked event by event against the cell's own
+    preds_test.npz (per_event_check) and its dsigma histograms on step 2's edges (_dsigma_hists); a cell that fails a
+    check carries "error" (the local reader stops on it, nothing is dropped); on ccin2p3 also the control: the all-QN
+    parent read again by this path on step 2's 4 dsigma pools, event by event against step 2's own reads; prints one
+    S4BFT_DSIGMA line"""
+    import siteconf, yaml
     o = json.load(open(os.path.join(HERE, "data", "storyline4b.json")))
     rec = {(r["probe"], r.get("sqrts")): r for r in o["hists"]}
     cells = {k: v for k, v in json.load(open(FT_CELLS)).items() if v["site"] == site}
@@ -549,46 +613,33 @@ def ft_dsigma_remote(site):
         d = os.path.join(siteconf.SCRATCH, FT_DSIGMA, k)
         try:
             z = {n: dict(np.load(os.path.join(d, n + ".npz"))) for n in {t, DSIGMA.get(t, t)}}
-        except OSError as e:
-            out[k] = {"error": str(e)}
-            continue
-        own = z[t]
-        bad = [f"{n}: split {str(v['split'])}, {len(v['t'])} events, {len(v['q'])} predictions" for n, v in z.items()
-               if str(v["split"]) != "test" or len(v["q"]) != len(v["t"]) or not len(v["t"])]
-        if bad or len(own["t"]) != 10000:   # refused: not the read the cell's m was made on
-            out[k] = {"error": "; ".join(bad) or f"own pool {len(own['t'])} events, not 10000"}
-            continue
-        r = {"m_own": float(np.median(np.abs(own["q"] - own["t"]))), "n_own": int(len(own["t"])), "hists": []}
-        zd = z[DSIGMA.get(t, t)]
-        src = np.load(str(zd["pool"]), mmap_mode="r")
-        pr = np.asarray(zd["pool_row"])
-        rows = np.asarray(src[np.sort(pr)])[np.argsort(np.argsort(pr))]
-        mom, pdg, _ = split_pool(rows, (rows.shape[1] - 1) // 5)
-        fin = pdg[0, 2:]
-        if family_of_pdg(fin) != family(t):
-            out[k] = {"error": f"PDG ids {fin.tolist()} are not of family {family(t)}"}
-            continue
-        P = mom[:, 0] + mom[:, 1]
-        sh = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
-        w = np.exp(zd["q"].astype(float) - zd["t"].astype(float))
-        ee = DSIGMA.get(t, "").startswith("ee4_")
-        for E in (np.unique(np.round(sh)) if ee else [None]):
-            sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
-            s2 = rec.get((t, float(E) if ee else None))
-            if s2 is None:   # an energy step 2 did not draw: listed, the other energies still read
-                r["hists"].append({"sqrts": float(E) if ee else None, "error": "no step 2 record"})
-                continue
-            obs = observables(mom[sel], fin, family(t))
-            if not ee:
-                obs = {"shat": sh[sel], **obs}
-            h = {"sqrts": float(E) if ee else None, "n_dsigma": int(sel.sum()), "same_n_as_step2": int(sel.sum()) == s2["n_dsigma"]}
-            for x, v in obs.items():
-                e = np.asarray(s2[x][0]["edges"])
-                tr = np.histogram(v, e)[0]
-                h[x] = {"pred": np.histogram(v, e, weights=w[sel])[0].tolist(), "truth": tr.tolist(),
-                        "same_truth_as_step2": bool(np.array_equal(tr, s2[x][0]["truth"]))}
-            r["hists"].append(h)
+            own = z[t]
+            bad = [f"{n}: split {str(v['split'])}, {len(v['t'])} events, {len(v['q'])} predictions" for n, v in z.items()
+                   if str(v["split"]) != "test" or len(v["q"]) != len(v["t"]) or not len(v["t"])]
+            if bad or len(own["t"]) != 10000:   # not the read the cell's m was made on
+                raise ValueError("; ".join(bad) or f"own pool {len(own['t'])} events, not 10000")
+            ok, chk = per_event_check(own, np.load(os.path.join(cells[k]["run_dir"], "sigma_stage", "preds_test.npz")))
+            win = yaml.safe_load(open(os.path.join(ROOT, f"recipes/catalog_v4_datasaving_{t}.yaml")))["processes"][0]["sqrts"]
+            r = {"m_own": float(np.median(np.abs(own["q"] - own["t"]))), "n_own": int(len(own["t"])), "check": chk,
+                 "window": [float(x) for x in win], "hists": _dsigma_hists(t, z[DSIGMA.get(t, t)], rec, win)}
+            if not ok:
+                r["error"] = f"per-event check failed: {chk}"
+        except (OSError, KeyError, ValueError) as e:   # listed by name, never dropped
+            r = {"error": f"{type(e).__name__}: {e}"}
         out[k] = r
+    if site == "ccin2p3":   # the control: this read path against step 2's reads of the same parent on the same pools
+        ctl = {}
+        for t, n in DSIGMA.items():
+            try:
+                a_ = dict(np.load(os.path.join(siteconf.SCRATCH, FT_DSIGMA, A.RUNS["qn"], n + ".npz")))
+                f = glob.glob(os.path.join(siteconf.SCRATCH, "zz_s4b_dsigma_" + A.RUNS["qn"], "**", n + ".npz"), recursive=True)
+                b_ = dict(np.load(f[0]))
+                same = np.array_equal(a_["pool_row"], b_["pool_row"])
+                ctl[n] = {"same_rows": bool(same), "max_dq": float(np.max(np.abs(a_["q"] - b_["q"]))) if same else None,
+                          "max_dt": float(np.max(np.abs(a_["t"] - b_["t"]))) if same else None, "n": int(len(a_["t"]))}
+            except (OSError, KeyError, IndexError) as e:
+                ctl[n] = {"error": f"{type(e).__name__}: {e}"}
+        out["control"] = ctl
     print("S4BFT_DSIGMA " + json.dumps(out))
 
 
