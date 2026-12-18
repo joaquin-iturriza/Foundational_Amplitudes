@@ -148,3 +148,40 @@ Found on the way, not in A4's scope (listed for the section): at 100 TeV, massle
 Case 12 (massive finals): the term is continuous in |t| through M^2 (no switch), reduces to the massless term for
   |t| >> M^2, is finite at |t| -> 0 for a massive final (l_i, L_M finite at t_min); the pools' events (|t| >= t_min ~ M^4/s)
   are inside its range. Equal and unequal masses (W Z): l_i per final, L_M with the larger.
+
+==== rev 5 (2026-12-18, after the design-reviewer's FIX on rev 4) ====
+FIX 1 done (fresh agent, texts read from arXiv TeX sources; scripts kept in the scratchpad, numbers below from them):
+ - q q~ -> V V' (Dixon-Kunszt-Signer hep-ph/9803250 eqs. 2.8, 2.10, 2.12, 2.14-2.20, 3.15, 3.20; the two-mass-hard box
+   Ls^{2mh}_{-1}(s,t;M1^2,M2^2) carries every ln|t|), evaluated from the paper's own formulas at 60 digits, Z Z and W Z at
+   100 TeV: V/B - U_dl = C_F [L^2 - 3L - sum_i (l_i^2 - 3 l_i)] + c(|t|/M^2), l_i = ln(1 + M_i^2/|t|), c bounded (no slope
+   in L). Regime |t| << M^2: -C_F L^2 + 2 C_F (ln(s/M1^2) + ln(s/M2^2) + 3/2) L (Z Z: -1.33 L^2 + 78.7 L), as measured.
+ - q q~ -> V gamma (DKS eqs. 4.4-4.7; the one-mass box, coefficient over the tree exactly -1): C_F [L^2 - l^2] -
+   3 C_F (L - l) + const, exact for the box; the -3/2 single-log structure numerical from the paper's formulas.
+ - q g -> q V, quark forward (Bern-Dixon-Kosower hep-ph/9708239 App. IV, eqs. IV.3-IV.10; the colour decomposition by the
+   agent, sign fixed against Catani's poles): -(1/(2 N_c)) [L^2 - l^2], i.e. -<T_1.T_X>/B (L^2 - l^2); L^2 only.
+ - b b~ -> W+W- (top exchange): in neither paper; the agent's inference only.
+So rev 4's L_M single log was wrong with two massive finals (it lacks +3 C_F L below M^2); the double-log part was right.
+A4 (rev 5), under forward="amplitude", versioned by amp_version (values of each signed term on probe rows):
+  every forward term of a side with massive finals: a_side (L^2 - sum_i l_i^2) + b_side (L - sum_i l_i), M_i^2 = p_i^2 of
+  the row's own momenta (no mass table), a_side and b_side the massless ones (A1, A2). Sourced (DKS, BDK) for q q~ -> V V',
+  V gamma and the q g -> q V quark-forward side; carried by the same rule, unsourced, to q q~ -> g V and q g -> q V's
+  quark-exchange side (same one-mass box topology as V gamma; said so). The top-exchange side (b b~ -> W+W- u): no
+  published form; left at today's massless term and listed as a known gap (not the measured C_F(L_t^2 - 3 L_t), which is
+  a hand read).
+Test (stated now; the form is sourced, so the placed points are an independent check, not its origin):
+  amp_read on the placed points, every massive side, all three energies, judged on a(k) with coeffs()' own error d:
+  |a(k)| <= 3 d or <= 0.05 (the massless sides' residual floor in (i)) for every k at least one decade from the
+  transition, where the transition is measured per side as the decades where c0 - U_dl's a(k) differs from both its
+  above- and below-M^2 plateaus by more than 3 d; k = 1 (|t|/s 0.01-1, the bulk) not judged. b(k) judged the same way
+  only where U carries the single log (q q~ -> V V', V gamma); q q~ -> g V and q g -> q V b(k) listed apart (the
+  -3 C_F L U lacks). The no-exchange W+W- sides (a_side = 0: v4_ddx_wpwm:t, v4_uux_wpwm:u, v4_bbx_wpwm:t) are untouched
+  by A4: listed with their a(k), not judged. Expected from the scratch check: away from the transition |a| <= 0.12 at
+  k = 2-4 and 7-9, b below M^2 1-10 (the bounded c(|t|/M^2) seen through a two-decade fit; judged against 3 d). In the
+  transition the residual's size max|c0 - U_amp| is listed against the pool's IQR(V/B) from (C). Fails -> the DKS form
+  is coded from the paper directly per side (the agent's scripts) and compared point by point.
+Test (ii) under A4: on the pools' events a_side's contribution is no longer linear in L^2, L; it is the fit of the U_amp
+  term itself on the stored rows (the same CC CPU job as (iii), cat_loop_ready.py extended, ~1 h).
+Single logs (reviewer FIX on rev 4): any message proposing U_amp says in the same text that V/B - U_amp keeps forward
+  single logs (b ~ -4.0 on gluon exchange and q q~ -> g gamma / g g, -5.9 g g -> g g, -2.33 / -0.67 q q~ -> q' q~',
+  -8.0 the W side) and that their design is next; it never says U_amp removes the universal one-loop structure.
+Case 11 (was missing in the numbering): a side with a massive exchanged quark (top): today's term, listed gap.
