@@ -8,8 +8,8 @@ RD = "/x/runs/cat/trial_a"
 TB = ["Traceback (most recent call last):", '  File "/x/tools/eval_delta.py", line 262, in main', "AssertionError: boom"]
 TRAIN_FAIL = "\n".join(["EVAL_DELTA_FAIL " + json.dumps({"run_dir": RD}), "EVAL_DELTA_DONE 0/1"] + TB)
 EVAL_OK = "EVAL_DELTA " + json.dumps({"run_dir": RD, "out_dir": "/x/zz_delta/a"}) + "\nEVAL_DELTA_DONE 1/1"
-ROWS = {"T1": "T1 FA ccin2p3 FAILED t scripts/job_rerun_trial.sh", "T2": "T2 FA ccin2p3 FAILED t scripts/job_rerun_trial.sh",
-        "E1": "E1 FA ccin2p3 COMPLETED t scripts/job_eval_delta.sh", "E2": "E2 FA ccin2p3 FAILED t scripts/job_eval_delta.sh"}
+ROWS = {"T1": "T1 FA ccin2p3 FAILED 2026-12-17 10:00 scripts/job_rerun_trial.sh", "T2": "T2 FA ccin2p3 FAILED 2026-12-17 10:00 scripts/job_rerun_trial.sh",
+        "E1": "E1 FA ccin2p3 COMPLETED 2026-12-18 10:00 scripts/job_eval_delta.sh", "E2": "E2 FA ccin2p3 FAILED 2026-12-18 10:00 scripts/job_eval_delta.sh"}
 LOGS = {"T1": TRAIN_FAIL, "T2": "Training diverged at step 5\n" + TRAIN_FAIL, "E1": EVAL_OK, "E2": EVAL_OK}
 
 
@@ -56,3 +56,14 @@ def test_run_that_failed_in_training_is_never_covered(monkeypatch):
 
 def test_diverged_run_is_never_covered(monkeypatch):
     assert "state FAILED" in run("T2", monkeypatch=monkeypatch)[0]
+
+
+def test_eval_older_than_training_run_does_not_cover(monkeypatch):
+    ROWS["E0"] = "E0 FA ccin2p3 COMPLETED 2026-12-16 10:00 scripts/job_eval_delta.sh"
+    LOGS["E0"] = EVAL_OK
+    try:
+        off = run("T1", ["E0"], monkeypatch)[0]
+        assert "state FAILED" in off
+        assert "E0" not in run("T1", monkeypatch=monkeypatch)[1]
+    finally:
+        del ROWS["E0"]

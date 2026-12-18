@@ -212,23 +212,29 @@ def eval_reads(run):
                     got[r["run_dir"]] = r["out_dir"]
                 except (ValueError, KeyError):
                     pass
-        _EVAL_READS[run] = (run, got)
+        _EVAL_READS[run] = (run, got, " ".join(row[4:6]))
     return _EVAL_READS[run]
 
 
-def eval_cover(p, site, a):
+def eval_cover(p, site, a, train_sub=""):
     """A run whose training ended and only its in-job eval failed (EVAL_DELTA_FAIL, no divergence) is covered when
     COMPLETED eval runs (--eval-run, else every COMPLETED job_eval_delta.sh run of the site) read each failed run dir.
-    Returns [(eval run, out_dir)] or None; a run that failed in training has no EVAL_DELTA_FAIL, so is never covered."""
+    An eval counts only if submitted after the training run (the registry has submit times only; a rerun dir is reused
+    by later attempts, so an earlier eval read another model). shortcut: an eval submitted while the training still ran
+    passes; the registry has no end time. Returns [(eval run, out_dir)] or None; a run that failed in training has no EVAL_DELTA_FAIL, so is never covered."""
     if not p["eval_fail"] or p["diverged"] or p["nonfinite_steps"]:
         return None
     ids = a.eval_run or [r.split()[0] for r in sh(SITE + ["runs", "--project", "FA", "--site", site, "--state",
                          "COMPLETED", "--limit", "500"]).stdout.splitlines() if r.split()[-1:] and
-                         r.split()[-1].endswith("job_eval_delta.sh")]
-    reads = [eval_reads(i) for i in ids]
+                         r.split()[-1].endswith("job_eval_delta.sh") and " ".join(r.split()[4:6]) >= train_sub]
     cover = []
     for rd in p["eval_fail"]:
-        hit = next(((i, g[rd]) for i, g in reads if rd in g), None)
+        hit = None
+        for i in ids:   # lazy: a log is fetched only until every run dir is found (listing is newest first)
+            _, g, sub = eval_reads(i)
+            if rd in g and sub >= train_sub:
+                hit = (i, g[rd])
+                break
         if not hit:
             return None
         cover.append(hit)
@@ -246,7 +252,7 @@ def collect(run, a):
         return ["state %s, not finished" % state], "", None
     log = sh(SITE + ["logs", "-n", "100000000", run]).stdout
     p = parse_log(log)
-    cover = eval_cover(p, site, a) if state in ("COMPLETED", "FAILED") else None
+    cover = eval_cover(p, site, a, " ".join(row[4:6])) if state in ("COMPLETED", "FAILED") else None
     if cover:
         notes.append("training finished, its in-job eval failed; eval redone by " + ", ".join("%s (%s)" % c for c in cover))
     else:
