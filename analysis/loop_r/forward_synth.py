@@ -207,6 +207,44 @@ print("FWDSYNTH " + json.dumps(out))
 '''
 
 
+CLASS = {  # the 16 sides by what the Born carries on that side (forward_cat facts none_sides), for the figure's markers
+    "v4_bbx_bbx_nlo:u": "qq", "v4_bbx_ccx_qcdborn_nlo:u": "qq", "v4_db_bd_nlo:t": "qq", "v4_ddx_bbx_qcdborn_nlo:u": "qq",
+    "v4_ddx_ccx_qcdborn_nlo:u": "qq", "v4_ddx_ddx_nlo:u": "qq", "v4_ds_ds_nlo:u": "qq",
+    "v4_dsx_cxu_nlo:t": "fc", "v4_us_cd_nlo:t": "fc",
+    "v4_bg_bz_nlo:t": "qgv", "v4_dg_dz_nlo:t": "qgv", "v4_dg_uwm_nlo:t": "qgv",
+    "v4_bg_ab_nlo:u": "qga", "v4_dg_ad_nlo:u": "qga",
+    "v4_ddx_wpwm_nlo:t": "ww", "v4_uux_wpwm_nlo:u": "ww"}
+
+
+def plot(S, rs="1000"):
+    """figs/forward_synth: a_inf(c0) against a_inf(U) per side at sqrt s = 1 TeV, one panel per U (the runs', per-side
+    with the soft term on, per-side with it off); on the diagonal U takes out the amplitude's forward double log"""
+    import subprocess
+    assert sorted(CLASS) == sorted(SIDES[:16]), "CLASS is not the 16 sides"
+    recs = []
+    for i, U in enumerate(("Urun", "Uch", "Uch_nosoft")):
+        for side, cl in CLASS.items():
+            o = S["sides"][side][rs]
+            recs.append({"panel": i, "arm": cl, "x": o[U]["a_inf"], "y": o["c0"]["a_inf"], "yerr": o["c0"]["d"]})
+    lo, hi = min(min(r["x"], r["y"]) for r in recs) - 0.2, max(max(r["x"], r["y"]) for r in recs) + 0.2
+    recs += [{"panel": i, "arm": "diag", "x": v, "y": v} for i in range(3) for v in (lo, hi)]
+    mk = lambda lab, c, m: {"label": lab, "color": c, "marker": m, "line": ""}
+    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_synth", "records": recs,
+            "panels": [{"label": "as trained", "xlabel": r"$a_\infty(U)$"},
+                       {"label": "per side, soft on", "xlabel": r"$a_\infty(U)$"},
+                       {"label": "per side, soft off", "xlabel": r"$a_\infty(U)$"}],
+            "ylabel": r"$a_\infty(V/B)$", "xscale": "linear", "yscale": "linear",
+            "arms": {"diag": {"label": r"$a_\infty(V/B)=a_\infty(U)$", "color": "grey", "marker": None, "line": "--"},
+                     "qq": mk(r"$qq'\to qq'$, side without exchange", "blue", "D"),
+                     "fc": mk(r"$us\to cd$, $d\bar s\to\bar c u$", "grey", "^"),
+                     "qgv": mk(r"$qg\to qZ$, $qg\to q'W$", "red", "o"),
+                     "qga": mk(r"$qg\to\gamma q$, $u$ side", "orange", "s"),
+                     "ww": mk(r"$q\bar q\to W^+W^-$, side without exchange", "green", "v")}}
+    f = os.path.join(HERE, "data", "curve_specs", "forward_synth.json")
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "collect":
@@ -215,6 +253,8 @@ if __name__ == "__main__":
         d = site_python(SITE, ["v1"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
         json.dump(d, open(OUT, "w"), indent=1)
         print(json.dumps(summary(d)))
+    elif cmd == "plot":
+        plot(summary(json.load(open(OUT))))
     elif cmd == "summary":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "selftest":
