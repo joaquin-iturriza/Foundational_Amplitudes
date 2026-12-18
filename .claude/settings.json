@@ -310,6 +310,14 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" delegation_note.py"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_note.py"
+          }
+        ]
       }
     ],
     "SessionStart": [

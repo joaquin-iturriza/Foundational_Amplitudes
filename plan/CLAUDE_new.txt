@@ -14,12 +14,17 @@ is a CPU env `.venv-cpu` for tests; GPUs exist only on the sites.
 - The main session talks to Joaquin, keeps STUDIES.md current, and does short work itself. For longer work it
   starts a fresh `study-worker` agent per study, or per independent part, in parallel. A worker reads the section and
   folder, does what is ready, writes back, and ends.
-- When jobs go out, the main session runs one `site wait <run ids>` in the background per batch. Its end starts the
-  study's next worker. Nothing else wakes the session.
-- A study never waits as a whole on one result. Everything that does not depend on it goes on. Take the next step
+- The main session wakes on two things only: a worker ending (its report) and a batch's `site wait` ending. No
+  heartbeat, no event watcher.
+- A worker that submits jobs writes their run ids into the section and goes on with every step that does not need
+  them; it ends when only waiting steps are left. The main session then runs one `site wait <run ids>` in the
+  background per batch; when it ends, a fresh worker takes the steps that waited on those runs. Take the next step
   when the result and Joaquin's framing make it obvious; wait for him only when the choice is his.
-- Context: write progress into the section as you go. An agent past about 150k tokens writes where it stands and
-  ends; the next one continues from the section. The main session keeps no state outside the files.
+- Context: an agent cannot see how full its context is, so a hook (`context_note.py`) tells it. A worker past 300k
+  tokens (auto-compaction is at 500k) writes where it stands into the section and ends; a fresh one continues from
+  it. Keep each worker to one piece of work so most end long before. The main session writes Joaquin's words and
+  answers into STUDIES.md when he says them, not later; after a compaction it resumes from the study index the
+  session-start hook prints, and reads a section whole before acting on it.
 
 ## Talking to Joaquin
 
