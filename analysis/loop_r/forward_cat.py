@@ -234,7 +234,7 @@ def facts(d):
         # why a side has no verdict: its 0.01 window too thin for both fits, else 3 sigma(0.01) over the bar
         o["no_verdict"]["n_floor"] = sum(1 for e in nv if 0.01 not in e["a"])
         o["no_verdict"]["n_noise"] = sum(1 for e in nv if 0.01 in e["a"])
-    out["hand"] = {k: {"a01": e["a"].get(0.01), "sig01": e["sigma"].get(0.01), "a02": e["a"].get(0.2), "verdict": e["verdict"]}
+    out["hand"] = {k: {"a01": e["a"].get(0.01), "sig01": e["sigma"].get(0.01), "a02": e["a"].get(0.2), "a005": e["a"].get(0.05), "verdict": e["verdict"]}
                    for k, e in cf.items() if k.startswith("uubar_ZZ_nlo")}
     out["n_exchange_sides"] = len(cf)
     left = sm["channel"]["double log left"]
@@ -246,6 +246,9 @@ def facts(d):
     for k, e in out["hand"].items():   # the pull (a - C_F)/sigma of the hand Z Z sides at w = 0.01
         if e["a01"] is not None:
             e["pull01"] = (e["a01"] - cf[k]["C_x"]) / e["sig01"]
+        # the largest |t_side| the w = 0.01 window holds, over M_Z^2 (91.188 GeV, the pool's final mass): below 1 the
+        # mass, not |t|, sets the forward log there
+        e["t01max_over_mZ2"] = 0.01 * d[k.split(":")[0]]["sqrts"][1] ** 2 / 91.188 ** 2
     # the no-exchange sides that keep a double log under forward='channel' at w = 0.2, read in the narrower windows by
     # the same rule (summary's: left when |a| > 3 sigma, no verdict when 3 sigma >= 7/12 or <= 50 events), on r_ch
     nx, WK = {}, {0.2: "w02", 0.05: "w005", 0.01: "w001"}   # keys without dots or spaces (verify_claims)
