@@ -21,7 +21,7 @@ def test_rundir():
     g._site_path_exists = lambda site, p: None
     assert g.rundir(cmdparse.commands(SUB % "tag=x"))                               # unread: refused, retry
     n = len(seen)
-    assert g.rundir(cmdparse.commands(SUB.replace("lxplus", "auto") % "tag=x"))     # auto: refused, no read
+    assert g.rundir(cmdparse.commands(SUB.replace("lxplus", "auto") % "tag=x")) == []   # auto: passes, no read (C10)
     assert g.rundir(cmdparse.commands("site submit lxplus FA scripts/job_config_smoke.sh -- sweep/a.yaml 50")) == []
     assert g.rundir(cmdparse.commands((SUB % "tag=wsdrerun2").replace("--item x", "--check --item x"))) == []
     assert len(seen) == n

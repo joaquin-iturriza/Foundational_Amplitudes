@@ -18,29 +18,6 @@ import submit_guard as g  # noqa: E402
 import sweep.drive as dr  # noqa: E402
 
 
-def test_owner_pick_survives_driver_repick(monkeypatch):
-    home = tempfile.mkdtemp()
-    monkeypatch.setenv("HOME", home)
-    pl = os.path.join(home, ".local", "share", "ccorch", "placement")
-    os.makedirs(pl)
-    f = os.path.join(pl, "FA.json")
-    json.dump({"project": "FA", "site": "ccin2p3", "quota": {"ccin2p3": 3}, "ts": int(time.time())}, open(f, "w"))
-
-    def fake_site(*args, **k):        # `site pick` as ~/.local/bin/site cmd_pick: records unless --no-record
-        plan = {"lxplus": 2}
-        if "--no-record" not in args:
-            json.dump({"project": "FA", "site": "lxplus", "quota": plan, "ts": int(time.time())}, open(f, "w"))
-        return json.dumps({"plan": plan, "rows": [{"site": "lxplus", "slots_now": 9}]})
-
-    monkeypatch.setattr(dr, "site", fake_site)
-    monkeypatch.setattr(dr, "log", lambda *a: None)
-    s0 = types.SimpleNamespace(mem="8G", cpus=2, hours=1.0, gpu_min_mem=None)
-    a = types.SimpleNamespace(sites=[], allow_jeanzay=False)
-    assert dr.plan(2, [s0], a)[0] == ["lxplus", "lxplus"]     # the driver still gets its own allotment
-    assert g.spend_unit("FA", "ccin2p3") == "ok"                 # the owner's unit is still there
-    assert json.load(open(f))["quota"] == {"ccin2p3": 2}
-
-
 def test_every_scripted_pick_does_not_record():
     """a script or tool that picks and then submits itself must not overwrite the quota agents submit under"""
     out = subprocess.run(["git", "grep", "-nE", r"site\b.{0,6}pick", "--", "sweep", "scripts", "analysis", "tools",

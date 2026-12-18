@@ -1,42 +1,27 @@
 #!/usr/bin/env python3
-"""One submission guard (agent redesign, step B2), PreToolUse(Bash). The checks of placement_guard.sh, design_guard.py,
-hpo_guard.sh and the Bash half of plot_guard.sh, on one reading of the command (cmdparse.py), plus the GPU budget.
-A command is refused (exit 2, every reason found) when
-  placement  it runs raw sbatch / condor_submit; it streams bulk data through this laptop (ssh | ssh, scp or rsync
-             between two remote ends, sshfs mounts); or it is a named submission (`site submit <site> <project>`, or
-             `site run <site> <project> -- ...` that submits) with no unit left for that site in the last `site pick`
-             (~/.local/share/ccorch/placement/<project>.json, 60 min; a unit is spent per submission). `auto` passes.
-  design     a submission for a plan entry (`site submit|launch add ... --item X`, `site run --item X -- <submits>`,
-             scripts/launch_*.sh X) whose entry has no design recorded in the last DESIGN_H hours passed by the design
-             reviewer (a REREAD=<run> of the entry under its passed design passes); `plan design-pass|design-fix` from
-             anyone but the design-reviewer subagent.
-  hpo        (a NOTE, never a refusal: a pattern guessed from the script's text, CLAUDE.md "a hook blocks only on a fact it
-             reads for certain") an sbatch or site submit of a script that is a job array feeding a hyperparameter a
-             per-task variable (allowlist .claude/hpo_grid_allowlist.txt); it reaches the agent as additionalContext.
-  plot       a run.py invocation or a submitted script that turns plotting off (allowlist
-             .claude/plot_disable_allowlist.txt); plot_guard.sh keeps the Write half.
-  budget     a GPU submission (`site submit` of a script that asks for a GPU) without --est-gpu-hours; or one whose
-             estimate plus the item's GPU submissions of the last 60 min (registry runs.est_gpu_hours) passes 30 GPU-h
-             (the same on every site, Jean Zay included, D769), unless the item's recorded cost
-             (items.est_gpu_hours, set from the decision that approved it) covers that total (CLAUDE.md, What you may do: GPU budget).
-             The early warning only: the budget is enforced at the site's submission gate (site_gate.py beside the
-             site tool), which every sbatch / condor_submit passes, launch scripts and sweep_manager included.
+"""One submission guard, PreToolUse(Bash): the fact checks of design 2026-12 C10 on one reading of the command
+(cmdparse.py). Placement, design, hpo, plot, expect and decided were dropped there (ceremony, or 0 fires); the launch
+check went with D925 (93454dc8e). A command is refused (exit 2, every reason found) when
   epoch      a FA training job (job_catalog_v3_short-style scripts) whose steps x batch size is under its training set
              (under one epoch), unless `--env SUBEPOCH_OK=1` (see epoch_count).
   wall       a job_catalog_v3_short.sh job whose --hdr=--time is below the wall time its own check (tools/short_wall.py, run
              by the job at start) needs for the arm, the --env values (LONG_*, GROW_K, ...) and the mode (see wall_need).
   cache      a `site run <site> FA -- ... rm ... amp_mmap_cache/<key>` while a RUNNING or queued FA job on that site names
              the key in its log or config (tools/cache_guard.py); a deletion of the whole root counts every such job.
+  datadelete a by-hand deletion of data, runs or results on a site (the pruning tools pass).
   rundir     a job of RUNDIR_OF (scripts/job_datasaving_parent.sh) whose run dir (its which + tag=) already exists on
-             the named site: its run would abort at start (BaseExperiment._init_directory).
+             the named site: its run would abort at start (BaseExperiment._init_directory). `site submit auto` passes.
   data       a FA training job whose recipe's pools are not prebuilt on the named site (tools/check_site_data.py run
              there), unless it is chained afterok on that site's prebuild run of the recipe (see data()).
   interactive  an eval-only submission (REREAD=, or a script named eval/score/zero_shot) under 1 GPU-h without
              --interactive, or a `site run --job` eval, while the site's interactive partition has a free GPU.
-Each check's verdict is the old guard's on the same command (tests/test_hooks_real.py replays the night's submissions
-through both). It fails closed on a submission like design_guard did; a command that submits nothing is never refused.
-Env for tests: the PLAN_* variables of tools/plan.py; SUBMIT_RUNS_DB (default the site registry); HOME (placement)."""
-import contextlib, fcntl, hashlib, json, os, re, shlex, sqlite3, sys, time
+  backtick   an unescaped backtick span inside a double-quoted string.
+A note, never a refusal (D926): budget, a GPU submission without --est-gpu-hours, or one whose estimate plus the
+item's GPU submissions of the last 60 min passes 30 GPU-h; the note asks for the cost in the report.
+A check that errors refuses only a command that submits (or deletes, for cache and datadelete); a command that submits
+nothing is never refused. Env for tests: SUBMIT_TEST=1 with SUBMIT_ONLY=<checks>; SUBMIT_RUNS_DB (default the site
+registry)."""
+import json, os, re, shlex, sqlite3, sys, time
 
 HOOKS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HOOKS)
@@ -45,14 +30,7 @@ import cmdparse  # noqa: E402
 HERE = os.path.dirname(os.path.dirname(HOOKS))
 REPO = os.environ.get("CLAUDE_PROJECT_DIR") or HERE
 RUNS_DB = os.environ.get("SUBMIT_RUNS_DB") or os.path.expanduser("~/.local/share/ccorch/runs.db")
-PLACEMENT_MAX_AGE = 3600
 BUDGET_GPU_H, BUDGET_WINDOW_S = 30.0, 3600   # Jean Zay has no lower limit (D769)
-RAW_SUBMIT = re.compile(r"(^|[;&|(]|\$\()\s*(sbatch|condor_submit|condor_submit_dag)([^A-Za-z0-9_]|$)", re.M)
-HP_RE = (r"(training\.(lr|clip_grad_norm|clip_grad_value|regularization_lambda|cosanneal_warmup_frac|cosanneal_eta_min|"
-         r"heterosc_beta|ema_decay|sampler_alpha_ema)|fine_tune\.(lr_scale|layer_decay))")
-K1 = "plot"           # assembled so this file never contains a literal match
-OFF_RE = re.compile(r"(^|\s)%s=(false|False)|(^|\s)%s:\s*'?(false|False)|%sting\.[a-zA-Z_]+=(false|False)|"
-                    r"%sting\.[a-zA-Z_]+:\s*'?(false|False)" % (K1, K1, K1, K1))
 GPU_ASK = re.compile(r"^\s*#SBATCH\s+(?:--gres=gpu|--gpus(?:-per-\w+)?[= ]|-G\s*\d)|^\s*request_gpus\s*=\s*[1-9]", re.M)
 
 
@@ -60,363 +38,8 @@ def _path(s):
     return s if os.path.isabs(s) else os.path.join(REPO, s)
 
 
-def _allowlisted(name, text, mode):
-    """hpo: a line equal to the script's path or repo-relative path; plot: a line that is a substring of text."""
-    p = os.path.join(REPO, ".claude", name)
-    if not os.path.exists(p):
-        return False
-    for line in open(p):
-        line = line.split("#")[0].strip()
-        if line and ((mode == "eq" and line in text) or (mode == "sub" and line in text[0])):
-            return True
-    return False
-
-
-# ------------------------------------------------------------------ placement (placement_guard.sh)
-def bulk(cmd):
-    try:
-        lx = shlex.shlex(cmd, posix=True, punctuation_chars=True)
-        lx.whitespace_split = True
-        toks = list(lx)
-    except ValueError:
-        return None
-    starts = {"|", ";", "&&", "||", "(", "&", "$("}
-    heads = [t for i, t in enumerate(toks) if i == 0 or toks[i - 1] in starts]
-    mounts = {m for t in toks for m in re.findall(r"/mnt/(eos|afs|ccin2p3)\b", t)}
-    remote = [t for t in toks if re.match(r"^[A-Za-z0-9_.@-]+:(/|~|[^/]*$)", t) and not t.startswith("http")]
-    if heads.count("ssh") >= 2 and "|" in toks:
-        return "an `ssh ... | ssh ...` pipe streams the data through this laptop"
-    if "ssh" in heads and mounts:
-        return "mixing an sshfs mount with ssh streams the data through this laptop"
-    if any(h in ("scp", "rsync") for h in heads) and len(remote) >= 2:
-        return "scp/rsync between two remote ends streams the data through this laptop"
-    if any(h in ("cp", "rsync", "tar", "mv") for h in heads) and len(mounts) >= 2:
-        return "copying between two sshfs mounts streams the data through this laptop"
-    return None
-
-
-def named_submissions(scan):
-    subs = [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\s+(\S+)\s+(\S+)\s+(\S+)([^;&|\n]*)", scan, re.M)
-            # a site-bound CPU maintenance script acts on its own site's files: placement is not a choice
-            if not _allowlisted("site_bound_allowlist.txt", {m.group(3)}, "eq")
-            and not re.search(r"(?:^|\s)--check(?:\s|$)", m.group(4).split(" -- ")[0])   # --check submits nothing
-            # the Jean Zay archive job moves that site's own WORK files: it can only run there (D847)
-            and not re.search(r"--item[ =]jz_archive_store(?:\s|$)", m.group(4).split(" -- ")[0])
-            # a CPU-only job (readable script with no GPU request, none in the flags) needs no pick allotment
-            and (asks_gpu(m.group(3)) or re.search(r"gres=gpu|--gpus|\s-G\s*\d", m.group(4).split(" -- ")[0]))]
-    if re.search(r"sweep_manager\.py\s+submit|generate_sweep\.py[^;|&]*--submit|condor_submit|sbatch", scan):
-        subs += [m.group(1, 2) for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+run\s+(\S+)\s+(\S+)", scan, re.M)]
-    return sorted(set(subs))
-
-
-def placement(cmd, scan):
-    if RAW_SUBMIT.search(scan):
-        return ["placement: raw sbatch/condor_submit. Submit through the site tool so the run is registered and "
-                "placed:   site pick <project> --jobs N [--groups G --mem 8G]   then   site submit auto <project> "
-                "<script> [-- args]"]
-    b = bulk(cmd)
-    if b:
-        return ["placement: %s. Move data site to site:   site copy <project> <src-site> <dst-site> <path...> "
-                "[--to DIR] [--overwrite]   (results back here: site fetch <run>; code to a site: site sync)" % b]
-    # a pipe masks the exit status: a refused submit then exits 0, no failure event fires, and the pick unit stays spent
-    # --check and --help submit nothing: no unit is spent, so their exit status hides nothing
-    if any(not re.search(r"(?:^|\s)(?:--check|--help|-h)(?:\s|$)", m.group(1).split(" -- ")[0])
-           for m in re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+submit\b([^;\n&|]*)(?<![|>])\|(?!\|)",
-                                re.sub(r"[0-9]*>&[0-9]", "", scan), re.M)) \
-            and "pipefail" not in scan:
-        return ["placement: `site submit ... | cmd` hides the submission's exit status (a refusal exits 0, so its pick unit "
-                "is never returned). Run it unpiped (its output is short), or start the command with `set -o pipefail;`."]
-    for site, project in named_submissions(scan):
-        if site == "auto" or site.startswith("-"):
-            continue
-        verdict = spend_unit(project, site, dry=True)     # spent in problems() once no check refuses the command
-        if verdict != "ok":
-            return ["placement: submission to '%s' for '%s' — %s. Placement is not the agent's call, and a batch is "
-                    "spread over sites by headroom. Run:   site pick %s --jobs <trials> --groups <sweeps> --mem <G>   "
-                    "(or: site submit auto %s <script> [-- args]) and submit only what the plan allots to each site "
-                    "(--allow-jeanzay: Jean Zay is used like every site that is up)." % (site, project, verdict, project, project)]
-    return []
-
-
-_LOCK = [0]
-
-
-@contextlib.contextmanager
-def _placement_lock():
-    """one lock over the placement files (the plan's quota, the reservations, the spent log), so concurrent hooks of
-    several agents never lose each other's write; re-entrant within one process."""
-    if _LOCK[0]:
-        _LOCK[0] += 1
-        try:
-            yield
-        finally:
-            _LOCK[0] -= 1
-        return
-    d = os.path.expanduser("~/.local/share/ccorch/placement")
-    os.makedirs(d, exist_ok=True)
-    fh = open(os.path.join(d, ".lock"), "a")
-    fcntl.flock(fh, fcntl.LOCK_EX)
-    _LOCK[0] = 1
-    try:
-        yield
-    finally:
-        _LOCK[0] = 0
-        fcntl.flock(fh, fcntl.LOCK_UN)
-        fh.close()
-
-
-def _locked(fn):
-    def run(*a, **k):
-        with _placement_lock():
-            return fn(*a, **k)
-    return run
-
-
-def spend_unit(project, site, dry=False):
-    with _placement_lock():
-        return _spend_unit(project, site, dry)
-
-
-def _spend_unit(project, site, dry=False):
-    f = os.path.join(os.path.expanduser("~/.local/share/ccorch/placement"), "%s.json" % project)
-    if not os.path.exists(f):
-        return "no placement recorded for this project"
-    try:
-        d = json.load(open(f))
-    except Exception as e:
-        return "unreadable placement file: %s" % e
-    age = int(time.time()) - int(d.get("ts", 0))
-    quota = d.get("quota") or ({d["site"]: 1} if d.get("site") else {})
-    if age > PLACEMENT_MAX_AGE:
-        return "last `site pick` is %d min old; pick again" % (age // 60)
-    left = int(quota.get(site, 0)) - (_held(project, site) if dry else 0)
-    if left <= 0:
-        have = ", ".join("%s %d" % kv for kv in quota.items() if kv[1] > 0) or "nothing"
-        return "no quota left for %r in the last plan (left: %s)" % (site, have)
-    if dry:
-        return "ok"
-    quota[site] = left - 1
-    d["quota"] = quota
-    json.dump(d, open(f, "w"))
-    return "ok"
-
-
-# ------------------------------------------------------------------ hpo (hpo_guard.sh)
-def hpo(cmd):
-    if not re.search(r"(^|[;&|(]|\$\()\s*(sbatch|site +submit)([^A-Za-z0-9_]|$)", cmd, re.M):
-        return []
-    for s in [t for t in re.split(r"[ \t\n]", cmd) if t.endswith(".sh")]:
-        path = s if os.path.isfile(s) else os.path.join(REPO, s)
-        if not os.path.isfile(path):
-            continue
-        rel = path[len(REPO) + 1:] if path.startswith(REPO + "/") else path
-        if _allowlisted("hpo_grid_allowlist.txt", {path, rel}, "eq"):
-            continue
-        text = open(path, errors="replace").read()
-        if not re.search(r"^#SBATCH\s+--array", text, re.M):
-            continue
-        hit = [l for l in text.splitlines() if re.search(HP_RE + r"=[\"']?\$", l)][:3]
-        if hit:
-            return ["hpo: '%s' is a hand-rolled HYPERPARAMETER GRID (an array varying an HP: %s). HP search goes "
-                    "through DyHPO, single-fidelity (sweep/generate_sweep.py, then sweep_manager.py submit); arrays "
-                    "stay fine for non-HP ablations. If the user explicitly approved this grid: add '%s' to "
-                    ".claude/hpo_grid_allowlist.txt." % (rel, " | ".join(h.strip() for h in hit), rel)]
-    return []
-
-
-# ------------------------------------------------------------------ plot (plot_guard.sh, Bash half)
-def plot(cmd, cmds):
-    if _allowlisted("plot_disable_allowlist.txt", (cmd,), "sub"):
-        return []
-    if cmds is None:
-        runpy = "\n".join(l for l in cmd.splitlines() if "run.py" in l)
-        scripts = [t for t in re.split(r"[ \t\n]", cmd) if t.endswith(".sh")] if re.search(
-            r"(^|[;&|(]|\$\()\s*(sbatch|site +submit)([^A-Za-z0-9_]|$)", cmd, re.M) else []
-    else:
-        runpy = "\n".join(" ".join(ws) for ws in cmdparse.runs_runpy(cmds))
-        scripts = cmdparse.submitted_scripts(cmds)
-    if runpy and OFF_RE.search(runpy):
-        return ["plot: this configures a RUN with PLOTTING OFF (run.py invocation). CLAUDE.md: always keep plot: "
-                "true; ask what the flag gates before disabling it (allowlist .claude/plot_disable_allowlist.txt "
-                "if the user explicitly approved it)."]
-    for s in scripts:
-        path = s if os.path.isfile(s) else os.path.join(REPO, s)
-        if not os.path.isfile(path) or _allowlisted("plot_disable_allowlist.txt", (path,), "sub"):
-            continue
-        hit = [l for l in open(path, errors="replace").read().splitlines() if OFF_RE.search(l)][:3]
-        if hit:
-            return ["plot: this configures a RUN with PLOTTING OFF (sbatch %s: %s). CLAUDE.md: always keep plot: "
-                    "true (allowlist .claude/plot_disable_allowlist.txt if the user explicitly approved it)."
-                    % (s, " | ".join(h.strip() for h in hit))]
-    return []
-
-
-# ------------------------------------------------------------------ design (design_guard.py)
-SUBMITS = re.compile(r"sweep_manager\.py\s+submit\b|\bsbatch\b|\bcondor_submit(?:_dag)?\b")
-GENERATOR = re.compile(r"generate_\w*sweeps?\w*\.py")
-VERDICT = re.compile(r"tools/plan\.py\b[^;&|\n]*\bdesign-(?:pass|fix)\b")
-REREAD = re.compile(r"(?:^|[\s;&|('\"])REREAD=['\"]?([A-Za-z0-9_.:,-]+)")
-
-
-def items_of(toks):
-    out = []
-    for i, t in enumerate(toks):
-        if t == "--item" and i + 1 < len(toks):
-            out.append(toks[i + 1])
-        elif t.startswith("--item="):
-            out.append(t.split("=", 1)[1])
-    return [x for part in out for x in part.split(",") if x]
-
-
-def remote_submits(text):
-    if SUBMITS.search(text):
-        return True
-    return bool(GENERATOR.search(text)) and ("--auto-submit" in text or "--dry-run" not in text)
-
-
-def submissions(cmd, segs):
-    """The item ids each submission in the command names ([] for a submission with none: site refuses it itself)."""
-    if segs is None:
-        text = cmdparse.scan_text(cmd)
-        if re.search(r"\bsite\s+(?:submit|launch\s+add)\b", text) or (
-                re.search(r"\bsite\s+run\b", text) and remote_submits(text)):
-            return [re.findall(r"--item[=\s]+['\"]?([^\s'\";&|]+)", cmdparse.code_text(cmd))]
-        m = re.search(r"scripts/launch_\w+\.sh\s+['\"]?([^\s'\";&|]+)", text)
-        return [[m.group(1)]] if m else []
-    out = []
-    for toks in segs:
-        if not toks:
-            continue
-        if os.path.basename(toks[0]) == "site" and len(toks) > 1:
-            rest, verb = toks[1:], toks[1]
-            if (verb == "submit" and "--check" not in (rest[:rest.index("--")] if "--" in rest else rest)) or (
-                    verb == "launch" and "add" in rest[:2]):
-                out.append(items_of(rest))
-            elif verb == "run" and "--" in rest:
-                k = rest.index("--")
-                if remote_submits(" ".join(rest[k + 1:])):
-                    out.append(items_of(rest[:k]))
-            continue
-        i = 1 if os.path.basename(toks[0]) in ("bash", "sh") else 0
-        if i < len(toks) and re.search(r"(?:^|/)scripts/launch_\w+\.sh$", toks[i]) and i + 1 < len(toks):
-            out.append([toks[i + 1]])
-    return out
-
-
-def gives_verdict(cmd):
-    segs = cmdparse.all_segments(cmd)
-    if segs is None:
-        return bool(VERDICT.search(cmd))
-    for seg in segs:
-        ws = cmdparse.words(seg)
-        if cmdparse.prog(ws) in cmdparse.READERS:
-            continue
-        k = next((i for i, w in enumerate(ws) if re.search(r"(?:^|/)plan\.py$", w)), None)
-        if k is not None and any(w in ("design-pass", "design-fix") for w in ws[k + 1:]):
-            return True
-        if any(VERDICT.search(x) for x in cmdparse.inline_programs(seg)):
-            return True
-    return False
-
-
-def _plan():
-    sys.path.insert(0, os.path.join(HERE, "tools"))
-    import plan
-    return plan
-
-
-def reread_ok(plan, e, st, runs):
-    # any recorded design of the entry that passed covers its eval-only re-reads, not only the latest
-    if not runs or not any(x.get("passed_at") for x in e.get("designs") or []):
-        return False
-    mine = {r for r, _, _ in plan.runs_of(e, st)} | set((e.get("evidence") or {}).get("runs") or [])
-    ids = [i for r in runs for i in r.split(",") if i]    # REREAD=<id>,<id>; short ids lack the site prefix
-    return all(any(m == i or m.endswith("-" + i) for m in mine) for i in ids)
-
-
-def design(cmd, inp, subs):
-    if gives_verdict(cmd) and inp.get("agent_type") != "design-reviewer":
-        return ["design: plan design-pass and design-fix are the design reviewer's verdict; only the design-reviewer "
-                "subagent runs them (this call comes from %s). Launch it (Agent tool, subagent_type design-reviewer) on "
-                "the entry." % (inp.get("agent_type") or "the main session")]
-    if not subs:
-        return []
-    try:
-        plan = _plan()
-        d, st = plan.load()
-        ids = {e["id"]: e for e in d["entries"]}
-        bad = []
-        rereads = REREAD.findall(cmdparse.code_text(cmd))
-        for x in sorted({x for s in subs for x in s if x != "*"}):
-            if x in ids and not plan.design_fresh(ids[x]) and not reread_ok(plan, ids[x], st, rereads):
-                last = plan.last_design(ids[x])
-                old = last and plan.now() - plan.parse(last["at"]) > plan.dt.timedelta(hours=plan.DESIGN_H)
-                bad.append("%s (%s)" % (x, "no design recorded" if not last else
-                                        "last design recorded %s, more than %d h ago" % (last["at"][:16], plan.DESIGN_H)
-                                        if old else "the design recorded %s %s" % (last["at"][:16], (
-                                            "was sent back by the design reviewer: " + last.get("fix", "")
-                                            if last.get("fix_at") else "waits for the design reviewer's verdict"))))
-        hours = plan.DESIGN_H
-    except BaseException as ex:                    # plan.py exits through sys.exit on a broken plan
-        return ["design: could not check this submission's design (%s: %s). Fix the plan, then submit again."
-                % (type(ex).__name__, ex)]
-    if not bad:
-        return []
-    return ["design: a job for a plan entry needs its design recorded within %d h and passed by the design reviewer; "
-            "missing for %s.\nIf the design is recorded, run the design-reviewer subagent on it (Agent tool, "
-            "subagent_type design-reviewer, naming the entry); it runs plan design-pass on PASS. An eval-only re-read "
-            "of a run of the entry under its passed design carries REREAD=<run id>. Otherwise record it first, every "
-            "field (the check says how it was verified, on existing data, that the measure moves with the tested "
-            "change; a design whose check fails is not run):\n  python3 tools/plan.py design <entry> --question "
-            "\"<what the job answers>\" --prior \"<prior work found, or none found + terms>\" --measure \"<the number that answers it>\" --check \"<how it was seen to move "
-            "with the change, on which data>\" --fixed \"<what is held fixed>\" --control \"<the matched control>\" "
-            "--seeds \"<seeds>\" --outcome \"<what yes and what no look like>\" --sources \"<each threshold <- its source>\"\nthen submit again." % (hours, ", ".join(bad))]
-
-
-# ------------------------------------------------------------------ decided (guardrails C3)
-def _design_allows(item, key):
-    """The entry's latest passed design names the key: the departure was designed and reviewed (an ablation, a
-    decision allowing it), not inherited unseen."""
-    try:
-        plan = _plan()
-        e = {x["id"]: x for x in plan.load()[0]["entries"]}.get(item)
-        x = e and plan.design_fresh(e)
-    except BaseException:
-        return False
-    # an undotted key (model, ema) is a common word: the design must set it (model=lloca, ema: true)
-    pat = r"(?<![\w.])%s\b" % re.escape(key) if "." in key else r"(?<![\w.])%s\s*[=:]" % re.escape(key)
-    return bool(re.search(pat, " ".join(str(v) for v in (x or {}).values())))
-
-
-def _run_text(text, args):
-    """What one run of a job script passes to run.py: a launcher with a `case "$ARM" in` dispatch gives its arm's branch
-    (the first job argument), the arrays it names ("${NAME[@]}", two levels) and the lines outside the case that call
-    run.py; an arm not found gives '' (never refused on a guess); any other script, all of it."""
-    pos = [a for a in args if not a.startswith("-")]
-    if "base=defaults" in args and "KEEP+=" in text:   # job_datasaving_parent.sh keeps only data.eval_subsample of a case's FIX
-        text = re.sub(r"^(\s*FIX=\()([^)]+)\)", lambda m: m.group(1) + " ".join(
-            t for t in m.group(2).split() if t.startswith("data.eval_subsample=")) + ")", text, flags=re.M)
-        text = re.sub(r"^\s*if \[\[ .*training\.scheduler=WSD.*$", "", text, flags=re.M)   # the script's test for WSD, not a setting
-    if 'MODE="$4"' in text and len(pos) > 3:   # mode branches (`if [ "$MODE" = X ]; then` .. same-indent `fi`) of other modes
-        text = re.sub(r'^( *)if \[ "\$MODE" = (\w+) \]; then\n.*?^\1fi\n',
-                      lambda m: m.group(0) if m.group(2) == pos[3] else "", text, flags=re.M | re.S)
-    if not re.search(r'^case "\$ARM" in\s*$', text, re.M):
-        return text
-    arm = next((a for a in args if not a.startswith("-")), None)
-    branch = _arm_branch(text, arm) if arm else ""
-    if not branch:
-        return ""
-    parts = [branch] + [l for l in text.split('case "$ARM" in')[0].splitlines() + text.split("esac", 1)[-1].splitlines()
-                        if "run.py" in l]
-    for _ in range(2):
-        for name in set(re.findall(r"\$\{(\w+)\[@\]\}", "\n".join(parts))):
-            m = re.search(r"^\s*%s=\((.*?)\)\s*$" % name, text, re.M | re.S)
-            if m and m.group(0) not in parts:
-                parts.append(m.group(0))
-    return "\n".join(parts)
-
-
 # ------------------------------------------------------------------ interactive (Joaquin 2026-12-03)
+REREAD = re.compile(r"(?:^|[\s;&|('\"])REREAD=['\"]?([A-Za-z0-9_.:,-]+)")
 # "How long can it take to do a simple evaluation, use an interactive session, how many times do I have to say this?"
 # An eval-only submission (REREAD= set, or a script named for eval, score or zero_shot: job_eval_delta*.sh,
 # job_zero_shot_parent.sh, ...) under 1 GPU-h in all goes to the site's interactive partition (`site submit
@@ -517,31 +140,6 @@ def interactive_check(cmd, segs):
             out.append("interactive: `site run --job %s` runs an eval on CPU while %s's interactive partition has %d "
                        "free GPU%s: submit its job script with `site submit %s FA <job.sh> --interactive` (Joaquin "
                        "2026-12-03: \"use an interactive session\")" % (site, site, free, "s" if free != 1 else "", site))
-    return out
-
-
-def decided_check(cmd, segs):
-    """A run.py override in the command or a submitted job script that sets a key of config/decided.yaml to another
-    value, unless the item's passed design names the key (backups/review_2026-12-03.txt, mechanism C)."""
-    sys.path.insert(0, os.path.join(REPO, "tools"))
-    import decided
-    jobs = []
-    for toks in segs or []:
-        if not toks or os.path.basename(toks[0]) != "site" or toks[1:2] != ["submit"] or "--check" in toks:
-            continue
-        script, args, _hdr = _submit_parts(toks)
-        if script and os.path.isfile(_path(script)):
-            text = _run_text(open(_path(script), errors="replace").read(), args)
-            jobs.append(((items_of(toks[2:]) or [None])[-1], text))
-    for toks in segs or []:
-        if toks and os.path.basename(toks[0]) == "site" and toks[1:2] == ["run"] and "--" in toks:
-            jobs.append(((items_of(toks[2:toks.index("--")]) or [None])[-1], " ".join(toks[toks.index("--") + 1:])))
-    out = []
-    for item, text in jobs:
-        bad = [f for f in decided.departures(decided.overrides(text)) if not _design_allows(item, f.split("=")[0].split()[0])]
-        if bad:
-            out.append("decided: %s; set the decided value, or name the key and why it departs (the decision or the "
-                       "ablation) in the entry's design and have it passed" % "; ".join(bad))
     return out
 
 
@@ -947,9 +545,7 @@ def rundir(segs):
             continue
         site, d = pos[0], f(args)
         if site == "auto":
-            out.append("rundir: `site submit auto` of %s: name the site `site pick` gave, so %s can be checked "
-                       "there" % (script, d))
-            continue
+            continue        # the site is chosen at submission and cannot be read here: not refused (design 2026-12 C10)
         ex = _site_path_exists(site, d)
         if ex:
             out.append("rundir: %s already exists on %s and the run would abort at start (_init_directory): "
@@ -1232,26 +828,6 @@ def data_delete(segs):
 SUBMITTING = re.compile(r"\bsite\s+(?:submit|run|launch)\b|(^|[;&|(]|\$\()\s*(sbatch|condor_submit)", re.M)
 
 
-def expect(segs):
-    """--expect KEY=VALUE is compared with the run's RUN_SUMMARY: the JSON form's keys or the plain form's k=v pairs
-    (`RUN_SUMMARY lhe_probe gridpool rc=0` gives {"rc": "0"}), so a KEY with blanks never matches and every end of the
-    run raises an ALERT (2026-10-31: --expect "lhe_probe gridpool rc=0" on 47 gridpool jobs). Refused here."""
-    out = []
-    for toks in segs or []:
-        if not toks or os.path.basename(toks[0]) != "site" or toks[1:2] != ["submit"]:
-            continue
-        rest = cmdparse.strip_redirs(toks[2:])
-        for k, t in enumerate(rest):
-            v = rest[k + 1] if t == "--expect" and k + 1 < len(rest) else (t[9:] if t.startswith("--expect=") else None)
-            if v is None:
-                continue
-            key = v.partition("=")[0]
-            if not key or any(c.isspace() for c in key):
-                out.append("expect: --expect %r: the key %r is not one RUN_SUMMARY gives (its k=v pairs or JSON keys; "
-                           "for `RUN_SUMMARY <name> rc=0` write --expect rc=0)" % (v, key))
-    return out
-
-
 def backtick_in_dq(cmd):
     """an unescaped backtick inside a double-quoted string: bash runs it (2026-12-06, a `plan.py handoff --state "..."` whose
     prose quoted commands in backticks submitted a 221-job batch). Single quotes, quoted heredocs, \\` and $(...) pass.
@@ -1313,15 +889,8 @@ def problems(inp):
     except Exception:
         segs = None
 
-    def design_check():
-        try:
-            subs = submissions(cmd, segs)
-        except Exception:
-            subs = []                               # not readable as a submission: never refused for its design
-        return design(cmd, inp, subs)
-
-    # rebuild 2026-12-17 (Joaquin, answer 5): only fact checks stay; the plan-based gates (placement units,
-    # design pass, decided, expect) and the content judgments (hpo, plot) are off
+    # design 2026-12 C10: only the fact checks; placement, design, hpo, plot, expect and decided are dropped, and
+    # budget is a note (D926)
     checks = (("budget", lambda: budget(cmd, segs)), ("data", lambda: data(segs)), ("rundir", lambda: rundir(segs)),
               ("epoch", lambda: epoch(segs)), ("wall", lambda: wall(segs)), ("cache", lambda: cache_delete(segs)),
               ("datadelete", lambda: data_delete(segs)), ("interactive", lambda: interactive_check(cmd, segs)),
@@ -1336,157 +905,14 @@ def problems(inp):
             if name in ("cache", "datadelete") and CACHE_RM.search(scan):
                 out.append("%s: the check failed (%s: %s) on a command that deletes; refused until it can be read"
                            % (name, type(e).__name__, e))
-            elif SUBMITTING.search(scan):
+            elif name not in NOTE_CHECKS and SUBMITTING.search(scan):
                 out.append("%s: the check failed (%s: %s) on a command that submits; refused until it can be read"
                            % (name, type(e).__name__, e))
-    if not out and (not only or "placement" in only) and RESERVE:
-        # registered as `reserve` (with `spend` after the command): the unit is held, spent only once the command ran
-        try:
-            for site, project in named_submissions(scan):
-                if site != "auto" and not site.startswith("-"):
-                    v = _reserve(inp, project, site)
-                    if v != "ok":       # another agent took the last unit since the dry check
-                        out.append("placement: submission to '%s' for '%s' — %s; run `site pick %s` again"
-                                   % (site, project, v, project))
-        except Exception:
-            pass
-    elif not out and (not only or "placement" in only):
-        # (the old registration, no `reserve`) a unit of the last `site pick` is spent only by a command that goes: one refused by another check (data,
-        # budget...) once spent it and left the plan short for the corrected resubmission (2026-10-30)
-        try:
-            for site, project in named_submissions(scan):
-                if site != "auto" and not site.startswith("-"):
-                    if spend_unit(project, site) == "ok":
-                        _log_spent(inp, project, site)
-        except Exception:
-            pass
     return out
 
 
-NOTE_CHECKS = {"hpo"}       # judgments about content: their lines go to NOTES (additionalContext), never to a refusal
+NOTE_CHECKS = {"budget"}    # its lines go to NOTES (additionalContext), never to a refusal (D926)
 NOTES = []
-RESERVE = False             # set by `submit_guard.py reserve` (PreToolUse); the flag sits in the hook command, so a
-RESERVE_TTL = 900           # session's hook snapshot always pairs reserve with spend; a reservation no PostToolUse
-                            # confirms (a parallel PreToolUse hook refused the command) lapses after 15 min
-
-
-def _reserved_file():
-    return os.path.join(os.path.expanduser("~/.local/share/ccorch/placement"), "reserved.json")
-
-
-def _reservations():
-    try:
-        d = json.load(open(_reserved_file()))
-    except Exception:
-        return []
-    return [x for x in d if time.time() - x.get("ts", 0) < RESERVE_TTL]
-
-
-def _held(project, site):
-    return sum(1 for x in _reservations() if x["project"] == project and x["site"] == site)
-
-
-def _use_key(inp):
-    """the tool call's own id (the same in PreToolUse and PostToolUse), else the command's hash"""
-    return inp.get("tool_use_id") or _cmd_key(inp)
-
-
-def _reserve(inp, project, site):
-    """hold one unit for this call: checked and written under the lock, so two calls never take the last unit."""
-    with _placement_lock():
-        v = _spend_unit(project, site, dry=True)
-        if v != "ok":
-            return v
-        d = _reservations() + [{"key": _use_key(inp), "project": project, "site": site, "ts": time.time()}]
-        f = _reserved_file()
-        json.dump(d, open(f + ".tmp", "w"))
-        os.replace(f + ".tmp", f)
-        return "ok"
-
-
-def spend(inp):
-    """PostToolUse and PostToolUseFailure (registered with `reserve`): the units this call reserved are spent, or just
-    released when a failure submitted nothing (one `site` step refused with a `site:` line, as refund reads it)."""
-    gone = not (inp.get("hook_event_name") == "PostToolUseFailure" and _nothing_submitted(inp))
-    with _placement_lock():
-        key, d = _use_key(inp), _reservations()
-        mine = [x for x in d if x["key"] == key]
-        if not mine:
-            return 0
-        f = _reserved_file()
-        json.dump([x for x in d if x["key"] != key], open(f + ".tmp", "w"))
-        os.replace(f + ".tmp", f)
-        for x in mine if gone else []:
-            _spend_unit(x["project"], x["site"])
-    return 0
-
-
-def _spent_file():
-    return os.path.join(os.path.expanduser("~/.local/share/ccorch/placement"), "spent_pending.json")
-
-
-def _cmd_key(inp):
-    return hashlib.sha1(((inp.get("tool_input") or {}).get("command", "") or "").encode()).hexdigest()
-
-
-@_locked
-def _log_spent(inp, project, site):
-    """the unit just spent, kept so the failure hook can return it if `site submit` itself refuses the command."""
-    f = _spent_file()
-    try:
-        d = json.load(open(f))
-    except Exception:
-        d = []
-    d = [x for x in d if time.time() - x["ts"] < 3600]
-    d.append({"key": _cmd_key(inp), "project": project, "site": site, "ts": time.time()})
-    json.dump(d, open(f, "w"))
-
-
-def _nothing_submitted(inp):
-    """a failed command submitted nothing: one `site` step refused with a `site:` line (or `site sync && site submit`)."""
-    cmd = (inp.get("tool_input") or {}).get("command", "") or ""
-    # only a command that is one `site` step in all (one submission, nothing chained): in a chain the failing `site:`
-    # line may belong to another step while an earlier submission went through, and its unit must stay spent
-    steps = list(re.finditer(r"(?:^|[;&|(]|\$\()\s*site\s+(\S+)", cmd, re.M))
-    if len(named_submissions(cmd)) != 1 or not steps:
-        return False
-    # one `site` step, or `site sync ... && site submit ...`: a `&&` chain whose last step is the submission stops at
-    # the first refusal, so the submission never ran (2026-11-26: sync refused over uncommitted changes kept the slot)
-    if len(steps) > 1 and not (steps[-1].group(1) == "submit" and not re.search(r"[;|\n]|\|\|", cmd.strip())):
-        return False
-    msg = "%s %s" % (inp.get("error", ""), json.dumps(inp.get("tool_response", "")))
-    if not re.search(r"(^|\\n|\s|[\"'])site: ", msg):
-        return False
-    # a submission that registered a run (`run FA-<site>-<id>`) went through, whatever else the output says
-    return not re.search(r"\bFA-[a-z0-9]+-[0-9a-f]{8}\b", msg)
-
-
-@_locked
-def refund(inp):
-    """PostToolUseFailure only (a piped `site submit | tail` masks the exit status, so it is refused up front rather than
-    refunded; the PostToolUse registration was dropped in dcbcb1650): a command that failed with a `site:` refusal (dirty working copy, ...) submitted nothing, so
-    the units it spent in problems() go back to the plan (2026-10-31: a refused `site submit` cost a `site pick` slot)."""
-    if not _nothing_submitted(inp):
-        return 0
-    f = _spent_file()
-    try:
-        d = json.load(open(f))
-    except Exception:
-        return 0
-    key, keep = _cmd_key(inp), []
-    for x in d:
-        if x["key"] != key:
-            keep.append(x)
-            continue
-        pf = os.path.join(os.path.dirname(f), "%s.json" % x["project"])
-        try:
-            pl = json.load(open(pf))
-            pl["quota"][x["site"]] = int(pl["quota"].get(x["site"], 0)) + 1
-            json.dump(pl, open(pf, "w"))
-        except Exception:
-            pass
-    json.dump(keep, open(f, "w"))
-    return 0
 
 
 def main():
@@ -1494,12 +920,6 @@ def main():
         inp = json.loads(sys.stdin.read() or "{}")
     except ValueError:
         return 0
-    if "refund" in sys.argv[1:]:
-        return refund(inp)
-    if "spend" in sys.argv[1:]:
-        return spend(inp)
-    global RESERVE
-    RESERVE = "reserve" in sys.argv[1:]
     bad = problems(inp)
     if bad:
         sys.stderr.write("BLOCKED by submit_guard:\n" + "\n".join("  " + b for b in bad) + "\n")
