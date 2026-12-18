@@ -3,6 +3,7 @@ eval_delta preds_test.npz, CC CPU job FA-ccin2p3-62c0c22a; pool groups from the 
 data/cat_loop_ready_cc.json): two catalogue pretrainings that differ only in the one-loop target, V/B against V/B - U.
     python analysis/loop_r/cat_fig.py     # figs/m10_pools.{png,pdf} and figs/m10_regions.{png,pdf} through tools/plot.py
     python analysis/loop_r/cat_fig.py summary   # the numbers the write-up quotes (JSON)
+    python analysis/loop_r/cat_fig.py hists     # figs/m10_delta and figs/m10_tp_<pool> (see hists())
 m10_pools: per one-loop pool trained on V/B in both arms, m = med|ln(|V_pred|/|V_true|)| of the V/B - U arm against the
 V/B arm's (log-log, y = x), the U != 0 pools (the tested change) and the U = 0 pools (the same target in both arms: the
 pair's noise). m10_regions: the U != 0 pools' test events pooled, m per equal-count bin of y_min and of sqrt(s_hat).
@@ -82,5 +83,39 @@ def summary():
     print(json.dumps(out))   # one line: tools/verify_claims.py reads the last {...} line
 
 
+# the pools the hists figures show: the 5 worse beyond the noise band and the 5 with the most negative x (hists() checks
+# the choice against the read); labels by hand, the pool names carry no LaTeX
+TP = {"v4_bbx_az_nlo": r"b\bar b\to\gamma Z", "v4_bbx_aa_nlo": r"b\bar b\to\gamma\gamma",
+      "v4_udx_wpz_nlo": r"u\bar d\to W^+Z", "v4_ddx_wpwm_nlo": r"d\bar d\to W^+W^-",
+      "v4_bbx_ccx_qcdborn_nlo": r"b\bar b\to c\bar c", "v4_ddx_bbxh_nlo": r"d\bar d\to b\bar bH",
+      "v4_uux_abbx_nlo": r"u\bar u\to\gamma b\bar b", "v4_bg_abz_nlo": r"bg\to\gamma bZ",
+      "v4_bg_bz_nlo": r"bg\to bZ", "v4_udx_gtapvt_nlo": r"u\bar d\to g\tau^+\nu_\tau"}
+ARMS = {"a": {"label": r"pretrained on $V/B$", "color": "red"},
+        "b": {"label": r"pretrained on $V/B-U$", "color": "blue"}}
+
+
+def hists():
+    """figs/m10_delta: |Delta| = |ln(|V_pred|/|V_true|)| of the two arms over the U pools' test events pooled (D42: log x,
+    the fraction per unit log10|Delta|); figs/m10_tp_<pool>: true against predicted V/B per pool for the pools in TP
+    (data/cat_hists_step10.json, cat_read.py --hists, CC CPU job FA-ccin2p3-aad8bd54)"""
+    H = json.load(open(os.path.join(HERE, "data", "cat_hists_step10.json")))
+    band = D["primary"]["band"]
+    x = {p: D["x"][p] for p in H["pools"] if p not in D["not_finite"]}
+    pick = [p for p in x if x[p] > band] + sorted(x, key=x.get)[:5]
+    assert sorted(pick) == sorted(TP), "the worse / most-improved pools differ from TP"
+    P = H["pooled"]
+    assert all(P[f"n_{z}_{k}"] == 0 for z in ("zero", "nonfinite") for k in "ab"), "a |Delta| of 0 or non-finite"
+    draw("m10_delta", {"kind": "delta", "abs": True, "out": "analysis/loop_r/figs/m10_delta",
+                       "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
+                       "records": [{"arm": k, "edges": P["abs_edges"], "counts": P["abs_" + k]} for k in "ab"], "arms": ARMS})
+    for p in pick:
+        t = H["per_pool"][p]["tp"]
+        assert H["per_pool"][p]["truth_max_rel_diff"] < 1e-12, "the arms' truths differ"
+        draw("m10_tp_" + p, {"kind": "truepred", "out": f"analysis/loop_r/figs/m10_tp_{p}", "xlabel": r"$V/B$",
+                             "process": f"${TP[p]}$",
+                             "records": [{"arm": k, "edges": t["edges"], "pred": t["pred_" + k], "truth": t["truth_" + k]}
+                                         for k in "ab"], "arms": ARMS})
+
+
 if __name__ == "__main__":
-    summary() if sys.argv[1:] == ["summary"] else main()
+    {"summary": summary, "hists": hists}.get((sys.argv[1:] or [""])[0], main)()
