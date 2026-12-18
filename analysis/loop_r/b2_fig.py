@@ -23,6 +23,7 @@ ARMS = {a: dict(M.ARM[a], color=c, marker=mk) for a, (c, mk) in STYLE.items()}
 # file name: process, then what the comparison changes (no step code)
 WHAT = {"3c": "K_targets", "17s": "K_L", "20s": "line_subtracted", "2m": "K_mix", "13": "threshold_input",
         "17": "K_L", "20": "U_and_line_subtracted", "23": "U_subtracted"}
+DX = {2: (0.96, 1.04), 3: (0.93, 1.0, 1.07)}   # x dodge per arm so overlapping seed bars show (cold read 3)
 KEYS = (("bulk", M.YLAB, "med"), ("mse_ln", M.MSE, "mse"))
 
 
@@ -53,7 +54,7 @@ for st in STEPS:
             dec = [10.0 ** e for e in range(int(np.ceil(np.log10(lo))), int(np.floor(np.log10(hi))) + 1)]
             pan = {"yticks": dec} if len(dec) >= 2 else {}
             sys.stdout.flush()   # our lines out before plot.py writes to the same stdout
-            M._draw({"kind": "panels", "records": recs, "arms": {a: ARMS[a] for a in S["arms"]}, "xlabel": M.DLAB,
+            M._draw({"kind": "panels", "records": recs, "arms": {a: dict(ARMS[a], dx=DX[len(S["arms"])][i]) for i, a in enumerate(S["arms"])}, "xlabel": M.DLAB,
                      "ylabel": ylab, "xscale": "log", "yscale": "log", "ylim": [lo, hi], "fixed_y": True,
                      "ncols": 3, "legend_spare": True, "legend": "upper left",
                      "panels": [{"label": f"{M.LAB[proc]}, batch $B^*$", **pan},
