@@ -154,6 +154,17 @@ def _Lside(p, s):
     return np.log(s / np.minimum(t_, u_))
 
 
+def _w_side(pdg, X):
+    """a 2 -> 2 side whose Born is a W exchange: a W connects both pairs (each two quarks a charge unit apart) and no
+    gluon Born exists (some quark flavour's net number differs in and out: u s -> c d's and d s~ -> c~ u's u side).
+    Its colourless exchange leaves V/B - U_dl no forward double log (forward_synth amp_read, plan loop_r step 27 (i));
+    u u~ -> d d~'s t side, which a W also connects, has the gluon Born and keeps the quark-pair term."""
+    net = lambda xs: [sum(np.sign(int(x)) for x in xs if abs(int(x)) == f) for f in range(1, 7)]
+    return net(pdg[:2]) != net(pdg[2:]) and all(
+        _massless_type(a) == _massless_type(b) == "q" and round(abs(_charge(a) - _charge(b)) * 3) == 3
+        for a, b in ((pdg[0], pdg[X]), (pdg[1], pdg[5 - X])))
+
+
 def _fwd_amplitude(p, pdg, s, col, M):
     """forward='amplitude' (plan loop_r step 27, design rev 3, part A): on the side with the smaller |s_X| of a 2 -> 2
     (X = leg 3 on the t side, leg 4 on the u side), a_side L^2 with the amplitude's own forward coefficient of
@@ -165,7 +176,7 @@ def _fwd_amplitude(p, pdg, s, col, M):
         remainder of the four-quark amplitudes in its operator form, arXiv:2610.40823 eqs. 10 and 62, at mu^2 = s_hat;
         on q q~ -> q' q~' it gives 7/6 and 1/3, on q g -> gamma q -1/6 as hep-ph/0201274 crossed), per event from the
         colour matrix or the pool's colour-correlated Borns;
-      otherwise 0."""
+      otherwise 0, also on a W-exchange side (_w_side)."""
     t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     Lf = _Lside(p, s)
@@ -175,7 +186,8 @@ def _fwd_amplitude(p, pdg, s, col, M):
         C = exchange_casimir(pdg, X)
         if C > 0:
             a = C * Lf ** 2 - (3 * CF * Lf if (vec and C == CF) else 0.0)
-        elif _massless_type(pdg[0]) == "q" and _massless_type(pdg[X]) == "q" and 0 in col and X in col:
+        elif _massless_type(pdg[0]) == "q" and _massless_type(pdg[X]) == "q" and 0 in col and X in col \
+                and not _w_side(pdg, X):
             a = -M[:, col.index(0), col.index(X)] * Lf ** 2
         else:
             continue
@@ -188,7 +200,7 @@ def amp_version():
     experiment.check_frozen_target_over_born, as u2_version does for U2): a hash of the functions that make them"""
     import hashlib
     import inspect
-    src = "".join(inspect.getsource(f) for f in (_fwd_amplitude, _soft_never, _Lside, exchange_casimir))
+    src = "".join(inspect.getsource(f) for f in (_fwd_amplitude, _w_side, _soft_never, _Lside, exchange_casimir))
     return hashlib.sha1(src.encode()).hexdigest()[:12]
 
 

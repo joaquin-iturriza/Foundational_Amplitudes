@@ -347,6 +347,20 @@ def test_forward_amplitude():
     np.testing.assert_allclose(pa["fwd"], pc["fwd"])
 
 
+def test_forward_amplitude_w_exchange_side():
+    """step 27 (i)'s bug: on u s -> c d and d s~ -> c~ u's u side a W connects both pairs (colourless exchange), so the
+    quark-pair term must not fire there; the t side (no exchange, legs 1 and 3 quarks) keeps -<T_1.T_3>/B"""
+    import loop_factor as lf
+    E, c = 250.0, np.array([0.99, -0.99])
+    q = _two_to_two(E, c).reshape(-1, 4, 4)
+    s = lf._dot(q[:, 0] + q[:, 1], q[:, 0] + q[:, 1])
+    M = np.broadcast_to(np.arange(16.0).reshape(4, 4) + 1, (2, 4, 4))   # any colour matrix: only the branch is tested
+    L2 = lf._Lside(q, s) ** 2
+    for pdg in ([2, 3, 4, 1], [1, -3, -4, 2]):
+        out = lf._fwd_amplitude(q, np.array(pdg), s, [0, 1, 2, 3], M)
+        np.testing.assert_allclose(out, [-M[0, 0, 2] * L2[0], 0.0])   # t side (c = 0.99), u side (W) 0
+
+
 def test_forward_amplitude_versioned():
     """the stats carry 'amplitude@<id>'; another id is refused by the frozen-stats check and by loop_factor"""
     from experiment import check_frozen_target_over_born, loop_forward
