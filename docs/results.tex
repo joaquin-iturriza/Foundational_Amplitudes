@@ -11371,18 +11371,19 @@ $10^5$ (seed medians), while its bulk moves by $0.12$ and $0.07$ decades, inside
 % allow: five twelve 10 because they are run counts and the blow-up threshold
 
 The design's outcome is its branch (b): the compression of the massless energy fractions costs the bulk of $Z+4g$ at
-both training sizes, while the gain it was adopted for, the soft limit of $u\bar ug$, holds. For fine-tunes to $Z+ng$,
-whose target is the bulk, the parent is the one without the rescale, as the fine-tune from a parent with both settings off, the rescale
-carrying $0.90$ of their cost to scratch at batch $2048$, showed at batch $2048$ and in part at batch $128$ (above).
-% allow: 4g 2048 128 0.90 because they are the process, the batch sizes and the rescale's share claimed above
+both training sizes, while the gain it was adopted for, the soft limit of $u\bar ug$, holds. For the fine-tune to $Z+4g$,
+whose target is the bulk, the better of the two 28-process parents is the one without the rescale and the pair logarithms, as its fine-tune
+showed at batch $2048$ and in part at batch $128$ (above).
+% allow: 4g 2048 128 28 because they are the process, the batch sizes and the parents' process count
 
 Since the $u\bar ug$ runs blew up at both fixed hyperparameter sets, each of its four arms (no rescale and $\epsilon=10^{-8}$,
 at $10^4$ and $10^5$ events) got its own $16$-trial search over the same space, read best against best with seeds $42$--$44$
 of each chosen trial (Fig.~\ref{fig:ftm_d539u}). No run blows up, and every chosen learning rate sits at least $0.22$ decades
 inside the window. At $10^4$ events the rescale costs the bulk of $u\bar ug$ too: $r=2.18$ $[1.32, 3.58]$, with three-seed
-means $0.0055$ without and $0.0119$ with it. At $10^5$ the ratio is $1.68$ $[0.93, 3.07]$, unresolved. By the design, the bulk
-gain of D374 (batch $16384$, $8000$ steps, cosine schedule) does not carry over to this setup, so the rescale pays only where the
-soft limit is the target. The kit bins of the same twelve runs agree (seed medians, rescale over none): the deepest
+means $0.0055$ without and $0.0119$ with it. At $10^5$ the ratio is $1.68$ $[0.93, 3.07]$, unresolved. The bulk gain of
+D374 (one seed, batch $16384$, $8000$ steps, cosine schedule) is not seen here at $10^4$ and not resolved at $10^5$; which
+difference between the two setups removes it is not tested. On these runs the rescale pays in the soft limit of $u\bar ug$
+and costs the bulk of $Z+4g$ at both sizes and of $u\bar ug$ at $10^4$. The kit bins of the same twelve runs agree (seed medians, rescale over none): the deepest
 soft bin moves by $-4.65$ decades at $10^4$ and $-4.57$ at $10^5$, the bulk rises by $0.33$ and moves by $-0.07$, and the
 deepest collinear bin moves by $0.18$ and $0.21$, inside its seed spread.
 % src: python3 analysis/finetune_mechanism/d539_read.py --set u --cached @f8c83b1c3
@@ -11402,7 +11403,7 @@ deepest collinear bin moves by $0.18$ and $0.21$, inside its seed spread.
 % claim: cells.1e5.delta_dec.bulk=-0.07
 % claim: cells.1e4.delta_dec.coll_y=0.18
 % claim: cells.1e5.delta_dec.coll_y=0.21
-% allow: 16 42 44 10^4 10^5 10^{-8} 16384 8000 because they are the trial count, the seeds, the training sizes, the rescale's setting and D374's batch and steps
+% allow: 16 42 44 10^4 10^5 10^{-8} 16384 8000 4g because they are the trial count, the seeds, the training sizes, the rescale's setting, D374's batch and steps and the process
 
 \begin{figure}[H]
   \centering
