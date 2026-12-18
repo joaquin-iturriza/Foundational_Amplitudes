@@ -1,0 +1,645 @@
+EVIDENCE: rules T1-T19 ("Talking to me", old FA CLAUDE.md at c8353055d) and the shared ~/work talking rules
+Gathered 2026-12-18. Read-only except this file. No recommendations.
+
+Sources and method
+- Rule origins: git log -S on CLAUDE.md, oldest commit carrying a distinctive phrase. Many first hit
+  6f6fccc78 (2026-10-30, "CLAUDE.md v2" rewrite). For those, the pre-v2 text (6f6fccc78^:CLAUDE.md, rules 0, 0b-0i)
+  was read to find the earlier wording and date.
+- His words: backups/joaquin_msgs.txt (2092 lines, UTC). Commit times are +0100/+0200. The messages in the 2 h
+  before each rule commit were read (script scratchpad/win.py). Later complaints were grepped over the whole
+  file with several patterns per theme. Quotes are cut where marked "...".
+- Hook fires: one python pass over every transcript containing the checks' strings
+  (scratchpad/hk.py -> scratchpad/hk.tsv, 1763 files, user/tool_result lines only, assistant lines skipped). Counts
+  are of transcript lines, and still include some quoted repeats (a subagent reading the main transcript). They
+  are approximate. The 90-char backups/hookhits.txt counts are given beside them where they match.
+- Shared ~/work rules are not in git. Their first appearance was found by rg over all transcripts
+  (CLAUDE.md.preD and CLAUDE.md.prewait backups show them by 2026-10-30).
+
+======================================================================================================
+SHARED ~/work RULES ON TALKING
+======================================================================================================
+
+S1 "Talk only when there is something to say" (four parts: findings with numbers, deviations, stuck, needs user;
+   jobs finishing are not news)
+    fires: no hook of its own. Partly enforced by notification_absorb.py (hook row 23) and the "Joaquin, nothing
+      new." one-line convention (T7).
+    origin: first in a transcript 2026-10-09T00:33, five minutes after 2026-10-09T00:28: "I believe the 20 mins
+      update is a bit spammy and not token efficient. Sometimes nothing really happens and that's fine, sometimes
+      just a few runs complete, that doesn't deserve much talking". Then 10-10T01:40: "I thought I told you to
+      implement something to cut the spam, but I came back and saw 4 basically identical messages only to update
+      me on a few runs fin[ishing]", and in the same message "I don't know what the "deviations" point means" (the
+      four-part shape, first time he saw it).
+    came back:
+      10-19T12:24 "I can't even look at what happened before because you filled my screen with nonsense, I already
+        told you to set up things so that this doesn't happen, you said you did but clearly you didn't"
+      10-21T13:19 "go back through the actual results before your spam messages"
+      10-30T17:21 "why do you keep sending me messages with "nothing new", if there is nothing new, don't send anything"
+      10-30T23:32 "Again, another random message saying "nothing new"... stop patching over things?"
+      10-31T02:44 "Don't you see that the majority of them are just noise about batches finishing? We already said
+        that this shouldn't happen"
+      10-31T03:23 "again, I came back to a ton of nonsense messages from you, after you said it was fixed"
+      10-31T15:03 "Can you stop? 3 messages in a row with nothing at all."
+      10-31T15:17 "The point is not that you send messages with no information, the problem is that you are being
+        woken up for things that are clearly not necessary"
+      11-09T22:56 "And why would you get two consecutive wakes?"
+      11-19T09:20 "You sent so many messages just saying "nothing new", why are getting woken up then?"
+      11-24T10:33 "I don't care about individual jobs failing, and ... each run that diverges shouldn't wake you and
+        it's owning agent up. How many times do I have to say this?"
+      12-14T16:54 "Those are a ton of messages saying "nothing new" really nothing at all happened but they were
+        all valid wakes?"
+    summary: did not hold. He wanted fewer wakes. The rule could only shape the text, and the harness forces text on
+      every wake. The cause he named twice (10-31T15:17, 11-19T09:20) is the wake machinery (events, waiters,
+      agent hand-backs), not the rule's wording.
+
+S2 "When the user comes back after a long absence, start from `site digest`"
+    fires: no hook.
+    origin: first in a transcript 2026-10-30T04:04. No complaint of his found within hours of it. The nearest earlier
+      requests: 10-08T11:18 "I struggle to believe that in 7 hours no results came in, is what I'm seeing here in
+      your text the only thing that was done?", 10-21T13:19 (above).
+    came back: he kept asking for the summary himself: 10-31T14:53 "So many messages to say nothing, can you
+      summarize what happened?", 11-18T23:26 "I'm a bit lost on where things stand at the moment", 11-22T02:55
+      "You haven't updated me on any results for hours, can you explain to me what's happening?", 11-29T15:04
+      "Can you please summarize what happened?", 12-09T08:09 "Can you summarize what happened overnight?".
+      D842/D855 (12-06) "if I ask for results, I don't want a summary of your words, I want to see the figures"
+      set what a return summary must be.
+    summary: whether site digest was run on those returns was not checked. His asks show the summary did not come
+      without asking. When one came, its form (words instead of figures) is what D855 corrected.
+
+S3 "A hold or release names the items it covers: say that exact list to the user in the same message"
+    fires: no hook (the ledger records covers; part_hold_guard.py, hook row 6, enforces a hold on git commands only).
+    origin: first in a transcript 2026-10-08T16:52, during the ledger design session he started at 10-08T11:55
+      ("help me design a way to fix all the problems we had"). The nearest complaint: 10-08T02:48 "Why were the
+      32k runs held for the conditionings comparison? It's obvious that when I said hold the 32k runs I meant the
+      ones related to the item of the list about extending..."
+    came back (a hold covering more or less than his words):
+      11-06 D297 "No need to keep asking. You can periodically remind me it's there in case I forget, but you don't
+        have to bring it up on every message" (two_loop)
+      12-04T13:40 "how is it even possible that you just "forgot" 18 entries of work"
+      12-14T23:04 "you are fundamentally incapable of holding a very specific thing you asked without blocking
+        everything ... you dump a random command for me to lift the two loop study myself"
+      12-17T22:21 "the entire study should not be held only waiting for an answer for some[thing]"
+    summary: the naming part was followed in messages. Holds still went wider than his words (a whole entry held),
+      because the plan's hold was per entry. That is a machinery limit, not the rule's wording.
+
+======================================================================================================
+T1 - T19
+======================================================================================================
+
+T1 Start every message with "Joaquin"
+    fires: opener check in stop_conditions.py (via plan_check.py, hook row 15), registered 2026-10-30 (63141d31c),
+      unregistered 2026-10-31 (29a1d82fe). About 3 real refusals, 10-30T09:36 to 10-31T03:40.
+    origin: added 2026-10-04 (1e62337ae) on 10-04T15:36: "it's clear that you are drifting too often ... You will
+      put in claude.md the rule to call me by my first name, Joaquin, at the start of every message no matter what.
+      So then I will know when we are dealing with a problem".
+    evidence:
+      10-30 ~23:1x: the opener check refused a reply, and the main session resent the entire message with the name.
+        MISFIRE against the rule's purpose. He said so at 10-30T23:21: "why is this a hook? ... the hook shouldn't
+        make you resend the entire message but with my name. The point is to check when your context starts
+        drifting, not having my name at the start just for the sake of it"
+      10-30T23:24 "spend minutes doing that, and I have to wait ... Yet another time you do the same"
+      10-30T23:26-23:28: the fix was deferred ("the opener fix goes to an agent in the background"). He replied
+        "Just do it now" and "you keep breaking the rule and not doing anything about it other than saying that you
+        broke it". The check was unregistered 10-31 00:36.
+    came back: no complaint about a missing name was found in a whole search of joaquin_msgs.txt (patterns: my
+      name, first name, start with Joaquin, Joaquin). The only one is the complaint against the hook itself
+      (10-30T23:21).
+    summary: the rule held as written. Its one hook defeated its purpose (forcing the name hides the drift signal) and
+      was removed after a day.
+
+T2 Answer his question first; look it up first; no placeholder text ("not checked yet", "let me check"); then send
+   out the work it unblocks
+    fires: reply_check.py (Stop, hook row 24), 2026-10-15 to 2026-12-14. About 367 transcript lines (153 distinct
+      texts). Peaks: 10-25 66, 10-29 44, 10-30 37, 10-26 30. After 11-10 it fired 1-3 times a day. Disabled once
+      11-09T22:59 (I-edf7c73a: "refused 'Huh? Why would you send these last two messages?' as unanswered ... though
+      it was answered"). Its docstring records "109 refusals in one session" on 10-30, of which haiku "invented
+      questions from statements". notchecked_check (see T14) covered the placeholder clause, 12-01 to 12-03.
+    origin: answer-first was 0h (fcd6a5213, 2026-10-25), after 10-25T23:35 "? can you answer the question? what is
+      happening to you? hello?" and 10-25T23:37 "I asked you a question and you went off to do whatever else for 7
+      minutes". The no-placeholder clause was f9f598510 (2026-11-10), after 11-09T23:04: "I don't understand why
+      every time I ask you something you start with "I haven't checked this yet", "I'd rather not say it from
+      memory" ... if I ask you something and you need to look up the answer, just do that."
+    evidence (reply_check):
+      10-19T12:55 the reply asked items already approved (D57, D70, D48/49). CATCH (T4 content). Agent revised.
+      10-22T12:06 the reply asked "Should I add it?" on something he had said "should be fixed". CATCH.
+      10-26: it flagged a reply as unanswered. He found it misfiring and the agent answered the hook with
+        "Joaquin, nothing new since my last message". MISFIRE, and the agent ignored it. His words 10-26T18:58: "Can
+        you explain to me why the hook keeps wrongly flagging things, and why you ignore it in your response? I have
+        to manually open the hook to see". Also 10-26T12:51: "The hook says that you didn't answer, you did, and you
+        answer to the hook is just to say that the hook is wrong".
+      10-27T04:02 he had asked why a slide result was a number, not a plot; the reply only promised the plot. CATCH.
+      10-30T11:05 it turned "I really don't see what's the question here" into a question. MISFIRE (the class its
+        docstring documents).
+      11-03T09:04 the reply said it had not checked what "held out, default-sampled" was and promised an answer
+        later. CATCH (also the T2 placeholder).
+      11-09T23:45 "what do you mean you can't kill it?", answered in a muddled way. CATCH, borderline.
+      11-09 (incident): flagged an answered question. MISFIRE. Disabled, then re-enabled.
+    came back (answer first):
+      10-30T09:39 "I asked how was this not part of what I asked for, you didn't answer"; 10-30T10:50 "No, you didn't
+      answer my question"; 11-11T04:20 "You are not answering my question"; 11-16T19:47 "You didn't acknowledge
+      what I said, and you didn't answer my question"; 11-20T15:22 "I asked a question, answer the question";
+      11-23T19:56; 12-03T14:51 "You are not answering to me how you are going to stop this problem"; 12-03T23:36 and
+      23:40 "Still you are not answering my question, I asked what do you mean by step 9 reruns"; 12-04T13:59 "Can you
+      answer my question??????"; 12-13T17:39.
+    came back (placeholders / unchecked first): 11-11T03:59 "Why are you telling me something that you didn't check,
+      just check"; 11-13T03:35 ""Nobody has checked" why do you keep telling me this? just check it before coming to
+      me with an answer"; 12-03T23:23 "we've lost a lot of time on you quoting random things from memory instead of
+      checking".
+    summary: the hook caught real misses (settled questions re-asked, "why" not answered) but misfired often enough
+      that agents learned to answer it pro forma. Missed answers kept coming back, most in December, when replies
+      carried many relayed items at once.
+
+T3 Never stop a turn for his answer; no AskUserQuestion; only "stop" or "wait" stop work
+    fires: no_blocking_question.sh (hook row 9), added 2026-10-25 (b3a545be9). Its refusal text was found 1 time in
+      all transcripts (2026-12-18, likely a quote). hookhits.txt has 0. In effect it never fired.
+    origin: 0g (61bb8972f, 2026-10-25), after 10-25T01:46: "you stopped for me to answer this question for almost 2
+      hours ... you would have done nothing at all for the entire night ... If an item you are working on needs my
+      input to continue, you just stop that until I answer, and continue with everything else". The "only stop or
+      wait" clause came in fcd6a5213 (10-25 19:25), after 10-25T15:56 "can you explain to me why you stopped
+      everything only to ask this?" / "you just stopped everything for me to allow "read site"" (a permission
+      prompt, not AskUserQuestion). Earlier forms of the complaint: 09-30T09:59, 10-02T11:01 "Why are you waiting on
+      me??? I told you so many times to run everything we can at all times", 10-24T22:26 "You really stopped for 1
+      hour and 20 minutes to ask me that?"
+    evidence: no refusal sampled (none fired). The stops he complained about were plain end-of-turn waits, which no
+      hook covers.
+    came back:
+      11-11T04:34 "I do not want under any circumstance to see that you stopped to ask me something, unless is 100%
+        necessary"
+      12-01T00:50 "are you seriously telling me that you stopped all work for that? Are you insane?"
+      12-04T15:11 "Then why did you say "waiting for me"?? Waiting for what?"
+      12-06T02:54 "nothing that you say merits this waiting for 5 hours"
+      12-09 D928 "it took TWO WHOLE DAYS to check if the config was correct and to do a single test run??"
+      12-14T23:04 (whole two-loop study blocked, see S3)
+      12-15T13:12 "if anything crashes, you fix the problem and continue the work, there is no reason to wait for me
+        to ask again"
+    summary: the AskUserQuestion part held. It was never the real failure, and its hook never fired. Work kept
+      stopping by ending turns or holding whole entries. The plan's per-entry holds and the waits on jobs and owners
+      did that (machinery). The rule's words were not the cause.
+
+T4 Ask only a call no rule or decision settles; a choice with one correct answer is made; how to make his work
+   succeed is tried, not asked
+    fires: no hook of its own. reply_check also refused re-asks of settled points (10-19, 10-22, 10-24T21:27, 10-26T12:33,
+      10-29T18:45: all "already settled by D..." CATCHes).
+    origin: core text in v2 (6f6fccc78, 10-30). Earlier: 0g (10-25). "Tried, not asked" in d6939e664 (2026-11-06),
+      after 11-06T04:28, the D298 words: "You say "Your call, since the house HPO objective is the validation loss",
+      this is wrong ... I don't see why it should become my decision." Earlier complaints: 09-28T19:46 "What do you
+      mean it's my call? do it"; 10-04T01:05; 10-16T02:36 "Why would it be my call to delete a file I have no idea
+      what it is?"; 10-22T17:40 "I already said this should be done, why are you asking me again?"; 10-26T03:55 "why
+      would you have to come back to me with the design ... this work is already approved and delegated".
+    came back:
+      11-01T15:56 "Your own rules now allow you to, so you shouldn't even be asking me"
+      11-10T00:42 "I already answered the sweep template question many weeks ago"
+      11-11T04:10 "don't ask me again for confirmation, just do it right"
+      11-20T16:34 "I have no idea why you say this needs me ... you are supposed to handle this"
+      11-25T13:56 "It's not my job to deal with that, you deal with it in a correct manner, I don't understand why
+        you are asking me"
+      11-26T15:22 "Why are you asking again about widening the heads? Isn't this already done?"
+      12-02T01:38 "1. Why are you asking, you already said it was below..."
+      12-02T20:50 "I already settled the defaults...."
+      12-06T02:08 "why are you in the same message saying that something is under the limit that I approved and
+        then asking for permission to send it?"
+      12-06T03:31 "3 we had already agreed on this, why do you ask again?"
+      12-08T16:28 "No, don't ask, they go however large is the gpu h number"; 12-08T16:52 "That question is already
+        settled by what I said..."
+      12-09 D927 "Why are you asking me? I already approved this many days ago"
+      12-14T10:54 "8. I believe we already decided this a while ago, why are you asking again? 9. Didn't I already say
+        what to do with the batch size??"
+      12-14T20:14 "Can you explain to me why you keep wasting my time with things that are already settled?"
+    summary: did not hold. It was the most repeated complaint after unreadable figures. The question lists came from
+      plan entries' "ask" records and owners' hand-backs, which the main session relayed (machinery). Checking a
+      question against 900 decisions was left to the same agent, and reply_check covered only the reply it read.
+
+T5 Name a thing by what it is; descriptive names for arms, sweeps, run dirs; a quantity as its formula
+    fires: send_check.py code-token check (hook row 10), added 1909c70dc 2026-10-27. Its "does not read on its own"
+      refusal: about 36 lines, 2026-10-29 to 2026-12-01 (hookhits ~23 + 13 by wording).
+    origin: 0e "Plain names, no internal codes" (d792299b0, 2026-10-25). Complaints before it: 09-29T08:48 "can you
+      stop calling the bayesian network "BBB"?"; 10-12T14:05 "I have no idea what this dex unit you are using
+      means"; 10-13T08:35 ""Lever arm" doesn't really mean much without context"; 10-22T12:25 "don't call it rung 9";
+      10-22T17:27 "please stop calling things "A" "B" "g", it should be obvious to you that this is bad practice".
+      The descriptive-run-names clause is in the same commit. The hook followed 10-26T23:00: "no cryptic unexplained
+      names too. So it's a general problem".
+    evidence (send_check code tokens):
+      10-29T15:54 tree_levels.png panels "H1, H2, H3". CATCH. The main session sent it back to the owner to relabel
+        (complied).
+      11-02T18:33 "hp1860" on a curve figure. CATCH.
+      11-07T07:11 "tr2"; 11-12T03:46 "ft8"; 11-12T15:39 "val3162"; 11-13T00:17 "lr_scale"; 11-11T14:43 "KIT_FROM".
+        CATCH (internal tokens).
+      11-12T03:26 "v4", "pp13v4" on a cache census figure; 11-13T07:31 "v3". MISFIRE or borderline (catalog_v3/v4
+        are names he uses himself).
+      11-03T09:22 "min2pi" in a deck page. Borderline.
+      11-09T12:35 a deck PDF refused for "axes not named". MISFIRE. Incident opened, disabled.
+      Not caught: plain-English procedure words. On 12-01 figures passed the hook and reached him with "best catalog
+        model", "parent target at mapped event", "network floor", "learned", "Nats". See T9.
+    came back:
+      11-06T05:13 "I still don't understand why you keep putting names without an explanation, what do A and B mean
+        here? How many times..."
+      11-12T01:19 "I have no idea what you mean by "stage 2", what is stage 2 parent ... What is \hat{y}?"
+      11-12T17:34 "What does "skip" mean? What even is that name? How many time do I have to remind you and write to
+        the rules that you have to name things correctly?"
+      11-22T14:41 "I have no idea what you mean by "flags""; 11-30T01:39 "what is the kit ladder?"; 11-30T09:27 "no
+        idea what "order target" is ... "best catalog model""; 12-02T23:08 "I have no idea what you mean by catalog lr
+        trials"; 12-03T23:31 ""Four Z+4g learning-rate retries" What do you mean by step 9 reruns?"; 12-07T16:41
+        "Really the names in that figure are very bad"; 12-08T10:31 "What do you mean by U per process in a table?"
+    summary: the hook removed snake_case and id-like tokens from figures. Names in messages were not covered by any
+      check, and plain-English internal names (plan step numbers, arm nicknames, procedure words) kept reaching him.
+      They came from the plan's and owners' vocabulary being relayed.
+
+T6 A result is self-contained: his words with date; the question and decision it feeds; the earlier result and how
+   they fit; the design; the answer with numbers and the figure of the quantity asked about; never only a derived
+   statistic; never a table; the figure itself, never a pointer to an earlier message [D843]; any ratio beside the
+   values; what it changes next
+    fires: no direct hook. Related: plan_check "findings answering Joaquin neither sent nor deferred" (stop_conditions,
+      hook row 15), about 34 lines 2026-12-04 to 2026-12-14. "figures handed back for Joaquin not sent", about 282
+      lines 2026-11-12 to 2026-12-18 (462fecff9 11-12; widened cfcc7663c 12-04). own_words Stop check, 12-04
+      11:44-12:18 UTC only. relay_check (12-03) required primary reads behind every number. About 155 relay_check
+      mentions on 12-03, 16 on 12-04. Retired 12-04 00:28 +0100 with notchecked_check (4fefda2d7).
+    origin, by clause:
+      self-contained: 0e, 5558a0796 2026-10-26, after 10-26T03:30 "You'll have to explain to me these one loop sign
+        results because I have no idea what I'm looking at or what you are telling me means" and 10-26T03:46/03:52
+        "what was the question about the one loop sign question then?". Earlier: 10-12T14:05 "what is the question
+        again? ... Can you resend me the plots ... And re explain them".
+      earlier result named: d14f46911 2026-10-31 (no specific complaint found in the 1.5 h before).
+      ratio beside values / results in a figure: d0126e962 2026-11-06, after 11-06T04:28. Again 11-13T03:05: "You
+        generated for the notes a lot of plots that are ratios of performance of one arm over a control ... it just
+        looks like a bunch of points scattered".
+      opening with his words and date: 0a33d4f7b 2026-11-26, after 11-26T12:26 "I'm sorry but I have no idea what you
+        are showing to me" and 11-26T12:29 "what does this have to do with what I asked?".
+      no tables: 55b466b98 2026-12-01, quoting 11-12T00:25 "PLOTS PLOTS PLOTS SHOW ME PLOTS HOW MANY TIMES DO I HAVE TO
+        SAY THAT I DON'T WANT TABLES I NEED PLOTS OMG". Earlier: 09-29T00:15 "Show me plots, not tables please",
+        10-02T08:25, 11-10T08:42 "How many times do I have to ask for you to plot your results?".
+      quantity the question names: 44362fbc8 / 5c69dfe26 2026-12-02, after 12-02T11:24 "why are you showing that
+        instead of the measure we actually care about??".
+      D843 figures themselves, never a summary or pointer: 7bdf740ee/8dbb7e48b 2026-12-06, after 12-06T02:08 "if I ask
+        for results, I don't want a summary of your words, I want to see the figures".
+    evidence (related hooks):
+      11-12T02:31 figures_handed_back refused the stop over 4 data_saving figures not sent. CEREMONY or CATCH: it
+        forced sending. He had complained 11-12T01:55 "What is taking so long for the fixed plots to come?"
+      12-04T15:06 the same check listed 17 owed figures since 11-27. CEREMONY (a backlog forced out together).
+      12-04T17:18, 12-05T13:43, 12-14T17:04 "findings answering Joaquin neither sent nor deferred ... plan sent
+        <entry> --at ... --deferred". CEREMONY (bookkeeping of a send).
+      12-04 ~11:44-12:18 own_words: "Relay the owner's sentences verbatim". It produced exactly what he rejected at
+        12-04T12:15: "You just dumping tons of text from the owners and making me go find the changes made. You
+        should be able to accurately convey information". Retired 12:18 (bc7d841d8). MISFIRE (it conflicted with T7's
+        "rewritten once").
+      12-03 relay_check refused numbers ('128 GB', '45.9 GB', '186 h') not read in that turn. Some CATCH, mostly
+        CEREMONY. See T14.
+    came back (after the clauses were in):
+      after 10-26 self-contained: 11-12T00:04 "you are just dumping results and I have no idea what I'm even supposed
+        to look at ... what is being done and why, what are the results, what needs me"; 11-12T02:49 "what does "bulk
+        continuation" mean here? and the finetune, when did that run? finetuned from what?"; 11-30T09:19 "a plot with
+        only two curves "from scratch" and "fine tuned" without no explanation of what finetune"; 12-04T10:08 "expect
+        me to just keep looking at the waterfall of text you send"
+      after 12-01 no tables: 12-08T10:37 "why are you sending me a table of the plotted values with the figure?";
+        12-08T10:42 "you would never ever put a table of the values in the caption of a figure"
+      after 12-06 D843: 12-06T02:54 "And now you are giving me text without figures, what is not clear from what I'm
+        asking?"; 12-06T03:35 "every time you are sending me less and less figures ... Why do you keep dropping stuff?";
+        12-14T10:54 "6. The only plot you showed me about this is completely unreadable, make your point correctly
+        before I can decide"
+      unrequested figures: 11-24T10:33 "why you decide to show me this random plot again that I never asked for,
+        instead of the plot I care about"; 11-25T11:59 "Can you show me the plot I care about for once"; D846 (12-06)
+        "you keep showing it for no reason"; 12-03T11:28 "Not once I have asked for that plot"
+    summary: did not hold. Each failure added a clause (seven commits, 10-26 to 12-06) until the rule was one
+      sentence of ten parts. The hooks tied to it either forced sends (figures_handed_back) or forced verbatim relay
+      (own_words), and the second conflicted with T7. Results came back as relayed owner text without the asked
+      figure, or as figures he did not ask for. Both come from the main-session relay (machinery) plus a rule too long
+      to follow in one message.
+
+T7 Agents' findings reach him rewritten once by the main session; routine events and "ROUTINE:" hand-backs never
+   reach him; a wake with nothing for him ends with "Joaquin, nothing new."; an open question is argued once, again
+   only with something new; a message that asks anything ends with every open question, numbered, in full; his
+   comments on a figure reach its owner quoted whole
+    fires: no direct hook on the rewrite. Related: "findings answering Joaquin neither sent nor deferred" (34 lines,
+      12-04 to 12-14, see T6); own_words (12-04, about 1 h, see T6); notification_absorb.py (hook row 23, swallowed
+      the empty second wake; count not taken).
+    origin, by clause:
+      rewritten: 0e 5558a0796 2026-10-26 ("A step agent's report is rewritten to this shape before it reaches me").
+      ROUTINE: b37b3c432 2026-10-31, after 10-31T02:44 "the majority of them are just noise about batches finishing".
+      nothing new one line: f49a6b459 2026-11-19, after 11-19T09:20 (S1). He had asked 10-30T17:21 for no message at
+        all ("if there is nothing new, don't send anything"). The harness forces text, which the agent rediscovered
+        several times: 10-31T15:17 "you already said 5 times that you can't end a turn without text"; 11-12T00:33 "how
+        many times are going to rediscover that the harness doesn't allow to end a turn with no text?"
+      comments quoted whole: 16869d0ac 2026-11-12, after 11-12T02:19 "I made very specific comments of each figure
+        and you went one by one and told me the agent would fix them".
+      every open question in every asking message: 2c1ac9a06 2026-12-05, after 12-05T14:30 "You've changed the
+        questions like 3 times, please ask concretely what you need", 12-05T14:34 "these is not all that you asked,
+        why do I have to keep track and make sure you follow your own questions?", 12-05T14:59 "You asked what did I
+        mean by short runs, I didn't answer, and you didn't ask again. Can you pay attention?". This clause conflicted
+        with D297 (11-06: "you don't have to bring it up on every message"). He settled it 12-18T10:15, answer 2:
+        "in every message that has a question for me".
+      argued once: same commit (2c1ac9a06).
+      batching of agents' updates: he proposed it 11-07T12:47 ("one idea that we floated was to batch the agents'
+        updates").
+    evidence:
+      12-04T17:18 / 12-05T13:43 / 12-14T17:04 findings checks forced "plan sent ... --deferred" records. CEREMONY.
+      12-04 own_words forced verbatim relay. It produced the dump he rejected at 12-04T12:15. MISFIRE.
+      Wakes ending "Joaquin, nothing new.": transcript mentions 12-03 to 12-07 inside hook-feedback quotes (5 lines).
+        Each is a wake with nothing for him. He counted them as the problem (12-14T16:54).
+    came back:
+      rewrite / relay quality: 11-24T10:42 "Every time something goes wrong you go "the agent did it like that and I
+        didn't check" ... You are not a passive message passer in this system, your job is to properly orchestrate
+        the agents"; 12-04T10:08 "waterfall of text"; 12-04T12:15 (above); 12-13T17:39 "You are really not telling me
+        anything concrete"
+      routine reaching him: 11-24T10:33 (above, S1); 12-07T14:50 "what do you mean it was silently dropped" (the
+        opposite: something non-routine lost)
+      nothing new: 12-14T16:54 (above)
+      open questions: 11-18T23:35 "1. I don't see a reason to do more seeds now. 2. I don't remember saying yes to
+        this"; 11-30T10:23 "2. I believe I already answered this"; 12-01T20:03 "1. Yes I'm sure thisnwas already
+        answered"; 12-06T02:43 "2. I don't understand how many times I have to say again that we are not doing this
+        for now 3. I have no idea what you are talking about 4. What?"; 12-06T02:54 "What are those questions? Why did
+        you ask them in the first place?"; 12-08T13:58 "5. I have no idea what you mean by this 6. Same as last one 7.
+        What? 8. explain further?"; 12-08T17:40 "3. I have no idea what this means"; 12-14T10:54 "1. I never said
+        anything even close to what you read ... 2. No idea what you are even talking about 3. Same, no idea 4. Again,
+        no idea what you are talking about from this message alone ... 7. What? ... 10. What? 11. The catalog
+        extension? What are you talking about? 12. The talk already happened"; 12-14T20:03 "1. What? How many times do
+        I have to answer this?"; 12-18T10:15 "3. What? ... 7. I have no idea what you are talking about"
+      comments relayed: 11-17T12:47 "I didn't ask you to change fig 14, only the text, and you keep making changes
+        that I didn't ask for"; 12-07T13:58 "why are you not redrawing the plots I asked for"; 12-04T11:13 "Don't change
+        the label, why would you do that, I didn't ask for that"
+    summary: did not hold. It had his most varied complaints. The numbered open-question list (12-05 on) carried
+      questions he could not read without context, already settled, or not his to answer, so the list grew instead of
+      closing. The rewrite failed in both directions: relayed verbatim (own_words, dumps) or summarized without figures
+      (D843). The failures come from the relay design (owners -> plan asks -> main session -> him), not from unclear
+      words, though the rule's six clauses also pulled against each other (rewrite vs own_words verbatim; every
+      question vs D297).
+
+T8 Figures: sent once per version with a caption that stands alone; a redraw beside the version it replaces,
+   listing each change; a change he asks for is made on the exact file sent, and only that change; a fix of one
+   figure goes to every figure it touches, resent together; the owner looks at it once per version at low
+   resolution and writes one plain sentence with the number; the main session opens every figure before sending;
+   style rules; figures of different runs never sent as versions of one; a study's figures go as one set under one
+   text that interprets them [D853]
+    fires: send_check.py (hook row 10) on every SendUserFile, about 2788 hook lines 2026-10-29 to 2026-12-18. Main
+      kinds: "a figure must be one file drawn by a committed tool through ps.save, its legend entries in plain words
+      or each defined in the caption" (~84 distinct-line hits 11-17 to 12-18; hookhits 292); "an earlier figure was
+      refused and must go first, in order" (~56, 11-30 to 12-04; hookhits 271); "a figure needs its axes named in
+      the caption" (~40, 11-09 to 12-03; hookhits 109); "legend entries sent:" listings (many, 11-27 to 12-14; these
+      look like notes). Incidents on send_check: 11-03, 11-09, 12-03, 12-04 (incidents.jsonl). "a figure changed this
+      turn lacks its other format" (png+pdf, plan_check): ~42 lines 11-03 to 12-18.
+    origin, by clause:
+      once per version: c42fd9e5a 2026-10-26, after 10-26T11:53 "I'd like to know why you keep double sending figures
+        in your messages". Again 11-13T03:35 "So you sent 2 versions of the same figure, why?"
+      caption from the legend, different runs not versions of one: f5abb4ea7 2026-11-13, after 11-13T03:35 ""and
+        trained on V·β", no, this is not in the figure you sent".
+      main session opens every figure: 11d07c582 2026-11-16, after 11-16T19:36 "the last plot you sent me is
+        completely unacceptable" and 19:38 "you are responsible for them, even if you look or not at the figures they
+        produce". He then rejected the double reading at 11-16T19:42: "No, that is not the solution, you should not
+        be double reading every figure produced, the figure should be generated correctly on the first go, and the
+        subagent should be able to notice if something is wrong". Re-added as "opens every figure at low resolution"
+        in da5653f6d 2026-11-30, after 11-30T01:20/01:24 "Explain the figures with the figures ... you put legends
+        outside of the figures even though I told you to not do that multiple times, names are not clear, things are
+        not defined, words clip out of the figure".
+      owner's one plain sentence: 5cf73298f 2026-11-30, same messages.
+      exact file, only that change: fdb0ef5c1 2026-12-02. Nearest words: 12-02T13:34 "I'm just waiting for you to
+        redraw figures since half an hour ago", 14:38 "JUST REDRAW THE FIGURE FOR ONCE PLEASE IT REALLY CAN'T BE THAT
+        HARD". Earlier 11-17T12:47 "I didn't ask you to change fig 14".
+      dropped figures: 11-16T22:54 "you dropped some figures that where there before, like the hists of the true vs
+        predicted distribution".
+      one set under an interpreting text: D853 2026-12-06T03:40 "I don't want you to literally describe a figure in
+        words, what I want is to have a set of figures ... and text that says "we can see the effect of passing the
+        thresholds as inputs... K works for the kit data but not for so and so"".
+      legend inside: rules since September (09-24T16:04 "why is every legend outside the plot?").
+    evidence (send_check):
+      10-29T15:54 H1/H2/H3 axis codes. CATCH. Sent back to the owner (complied).
+      11-09T12:35 slide decks refused for "axes not named". MISFIRE. Incident, disabled.
+      11-17T01:58 redrawn paper figures refused because the caption did not define legend entries "$10^2$ events |
+        $10^3$ events | $10^4$ events". MISFIRE (the entries are plain). The agent repeated SendUserFile with other
+        figures, each refused the same way.
+      11-30T10:42 a verdict figure refused for axes not in the caption. The agent sent the next figures with "x axis:
+        ... y axis: ..." in captions. CATCH by its own measure. But these are the figures he called "completely
+        incomprehensible ... what the axis are" at 12-01T08:15: the caption passed and the figure did not.
+      12-02T13:44 "an earlier figure was refused and must go first, in order (mimic_kin_d4_gdx_dxaa_a.png)". The agent
+        tried the next figure and got the same refusal. CEREMONY (an ordering lock) that delayed delivery. He wrote at
+        13:42 "why are you not sending the mimicking figures" and at 14:38 "JUST REDRAW THE FIGURE FOR ONCE".
+      12-03T17:05 caption "does not define" legend entries "no preprocessing | $R$ as in eq. 3 | Maitre". These are
+        his own D663 names. MISFIRE. The agent added definitions, was then refused for axes, then sent.
+      12-04T01:58 the ordering lock again: about 4 consecutive SendUserFile calls refused after one figure failed.
+        Repeated the same call (loop). CEREMONY. He wrote 12-04T00:25 "did that hook fire correctly? If so, why haven't
+        you resent the figs, and if not, why are you not fixing it?" and 12-04T15:16 "fix the fucking hook".
+      png+pdf pair (plan_check): 11-03, 11-12 refused stops over a missing .pdf. CATCH (his rule), but it also refused
+        repeatedly ("REPEATED REFUSAL") on 12-04.
+    came back:
+      double/version: 11-13T03:35 (above); 11-13T09:29 "What do you mean you redraw a figure and it changes the
+        meaning???"; 11-24T23:13 "correction to the correction, a random message to say that you are not sending a
+        figure?"; 12-01T13:08 "these are not all the distributions you sent before, what are you sending me??"; 12-04T09:38
+        "the scratch V/B is lower in the new one with no explanation"; 12-08T10:37 "this figure does not correspond
+        with the other figure"
+      unreadable / style: 11-02T18:41 "These plots are incomprehensible ... with the legend not clipping out of the
+        plot"; 11-10T00:07 "Why would I want the legend to be written in words? How many times..."; 11-10T09:07 "Every
+        figure you sent me has no legend"; 11-12T22:02 "The figure has no legend"; 11-27T02:16 "I explicitly asked for
+        each panel to have a legend that is self contained"; 11-30T01:24 (above); 11-30T08:55 "I'm looking at the figures
+        you sent in the slides and I honestly have no idea how you think you can give me something like this";
+        12-01T08:15; 12-02T12:11 "I really have no clue what you are showing, what the axes are, I don't know how to
+        tell you anymore that these figures are not understandable"; 12-07T15:21 "they look ver bad, I have no idea
+        what you are trying to show"; 12-08T12:37 "I have no idea how to read the other figures you sent, this is
+        incomprehensible"; 12-08T13:44 "It's not clear at all what the y axis shows and why"; 12-14T20:03 "the plots
+        are unreadable and it should be very obvious to you"
+      speed of redraw: 12-02T13:34, 14:38 (above); 12-07T15:38 "Please hurry up with the figures I've been waiting too
+        long for this"; 12-07T16:15 "Please send the redrawn figures immediately"; 12-07T16:41 "You literally have to
+        redraw a plot taking out 4 words, it can't take more than a second, where is the figure?"
+      only the change asked: 11-17T12:47; 12-04T11:13 (above)
+    summary: did not hold. It was his most frequent complaint by count. send_check enforced what it could read
+      (caption text, legend strings, png+pdf, order of sending). It misfired on plain words and decks, and its
+      ordering lock delayed or blocked delivery several times (12-02, 12-04). What he objected to (unreadable
+      figures, wrong quantity, unclear axes in the figure itself, slow redraws, changes he did not ask for) is not
+      readable from text, so it passed. Failures came from both sides: hooks checking proxies of a judgment, and a
+      rule of nine clauses.
+
+T9 A figure's labels speak physics: arms named by what differs, never run nicknames or procedure words; axes are
+   formulas; words on a figure are short arm names and units [D663]; a fresh agent reads every figure cold before
+   it is sent
+    fires: send_check legend checks (see T8). The cold read had no enforcing hook. brief_guard.py exempted "COLD
+      READ:" briefs. Cold-read mentions in transcripts rise from ~20/day in November to 250-1900/day 12-01 to 12-15, so
+      the reads were run.
+    origin: fcaeb4be7 2026-12-01, after 12-01T08:15: "You are sending figures that are completely incomprehensible, I
+      have no idea what you are showing what the names mean, what the axis are. No idea what best catalog model is
+      ... vs parent target at mapped event? ... network floor, no clue what amy of that means, probe by it's spread?
+      And just a random number in the x axis? "Nats"?" D663 (11-30T15:29): "just say "no preprocessing" "eikonal
+      and couplings removed" "R as in eq. 3" "Maitre" and so on, simple but meaningful". He held the cold-read agent
+      on 11-04T18:44 ("the cold read agent stays held for now"). Changed 12-18: cold read only for figures made while
+      he is away (inventory row T9).
+    evidence: 12-03T17:05 send_check refused his own D663 names as undefined (MISFIRE, see T8). No cold-read refusal
+      exists to sample.
+    came back (after 12-01): 12-01T13:08 "that new label for the open points is not fine, make it simple"; 12-01T13:58
+      "Could you make the names of the y axis a bit more descriptive"; 12-01T23:01 (colleague feedback he forwarded)
+      "I don't understand the legend. I am not sure which lines represent network results"; 12-02T11:24 "Why is the y
+      axis written like that"; 12-07T16:41 "Really the names in that figure are very bad ... we already showed these
+      categories in another plot, use those names"; 12-08T13:44; 12-14T20:03.
+    summary: partly held: run codes left the figures. Readability did not improve by his account even with cold reads
+      running. Whether the cold reads' objections were acted on before sending was not checked.
+
+T10 A request for his go names the decision that holds the work
+    fires: no hook.
+    origin: 642a33072 2026-10-26 ("a request names its rule"), after 10-26T03:55 "why would you have to come back to me
+      with the design for the sign exploration? ... this work is already approved and delegated" and 10-26T04:17 "I
+      don't understand then why would you say the reason you are holding is for me to judge the design, if you reason
+      is the GPU h limit".
+    came back: 12-06T02:08 "why are you in the same message saying that something is under the limit that I approved
+      and then asking for permission to send it?"; 12-08T16:28 "No, don't ask, they go however large is the gpu h
+      number"; 12-09 D927 "Why are you asking me? I already approved this many days ago".
+    summary: the naming happened, but go-requests for work already released kept coming (same failure as T4).
+
+T11 A mistake he points out: no apology; trace the cause; fix where it recurs, with a test replaying it; then the
+    instance
+    fires: no hook. reply_check refused some replies whose stated causes cited no transcript, log or code (10-25T14:16,
+      10-25T15:58). CATCH by the rule's letter.
+    origin: 0d, 54b8ce452 2026-10-25, after 10-24T22:37 "for the millionth time, if I point out a mistake, I don't
+      care about you apologizing, I want to understand what make you made that mis[take]". Earlier: 09-24T22:12 "the
+      reviewers definitions should be changed so that this can't ever happen again"; 10-05T03:11 "you will make sure
+      this is not allowed to happen ever again". "With a test replaying it": 7bdf740ee 2026-12-06.
+    came back (apology): 12-01T08:46 ""Apologies to joaquin"?? Huh???? Who are you talking to?" (an apology
+      addressed to him in the third person).
+    came back (patch instead of cause, recurrence):
+      10-27T02:28 "do not individually fix the symptoms of the mistake... isn't this obvious at this point?"
+      10-30T23:28 "you keep breaking the rule and not doing anything about it other than saying that you broke it"
+      10-30T23:32 "stop patching over things?"
+      11-06T04:39 "every time you come up with an explanation and tell me it's fixed, and it happens again and again"
+      11-16T19:47 "I don't care about you adding a patch for this. My problem is that this was even allowed to happen"
+      11-24T11:03 "Vacuous promises mean nothing ... for the hundredth time, to build the infrastructure"
+      11-26T01:31 "This must be the fifth time you tell me this ... why this problem keeps coming again and again"
+      12-03T23:23 "is such a hook the way to enforce what I want? ... do you think it's reasonable to write a hook that is
+        capable of checking every single possible way you have of sending a fact that you haven't checked?"
+      12-04T15:29 "I asked you to fix the hook, more than 100 times, not patch the previous mistake"
+      12-13T17:35 "you just keep telling me how you are going to patch the problems that just appeared"
+      12-18T10:15 "restoring everything that was there before on the basis of if the rule made sense given something I
+        said in the past, with no reasoning about if it makes sense in the new design"
+    summary: the no-apology part held, with one exception (12-01). "Fix where it recurs" was carried out as a new rule
+      clause or a new hook per mistake. He objected to that from 12-03 on ("is such a hook the way"), and the same
+      complaints recurred anyway. This is the inventory's diagnosis 1 ("every mistake produced a new rule and a new
+      hook").
+
+T12 A fix is reported by what changed and the cases it was tested on; untested failure modes listed as not fixed;
+    an easy known gap goes back to the fixer first
+    fires: no hook.
+    origin: d85ad3353 2026-10-29, after 10-29T18:23 "You said the hooks where fixed, and the only thing I see is hooks
+      failing over and over again" and 18:24 "you said that hooks were misfiring ... then told me all hooks were fixed,
+      and now you are telling me that you only fixed one". Easy gap: 6668a9f7e 2026-12-04, after 12-04T15:28 ""not
+      fixed" then fix it?".
+    came back: 11-06T04:39; 11-09T23:00 ""so it reads all the text of the turn." You already told me this like 5 times
+      before, why is this never fixed?"; 11-12T00:17 "What do you mean not in the way that matters, it either works or
+      not. Is it fixed or not?"; 11-19T09:32 "all these issues were supposedly solved before"; 12-03T23:18 "a 100 times
+      you've told me you fixed a hook, only for that hook to be broken again"; 12-08T21:48 "you have already told me
+      this problem was fixed like ten times, so explain to me why this time for sure it's fixed"; 12-14T20:03 "You
+      already told me countless of times that you had fixed it".
+    summary: did not hold. Fixes were reported as fixed and then recurred. The named-cases form was followed in
+      places, but the cases tested were the instance, not the recurrence.
+
+T13 A statement about current state or a cause is read from its live source in that turn, or says "not checked"
+    fires: notchecked_check.py "states run or job state ... read no live state" (Stop), 12-02 to 12-03 (the main part
+      of ~78 notchecked lines; 51 on 12-03). Retired 12-04 00:28 +0100 (4fefda2d7, "prose-matching fact checks, D770").
+    origin: ab7ece372 2026-10-26, after 10-26T00:00-00:03 "you are telling me the subagents are at high reasoning??
+      ... The session in not in high reasoning... what are you saying? ... why would you say something wrong?" Earlier
+      89346f4ef 10-25 (a stated cause cites its source).
+    evidence:
+      12-03T13:36 "The six current-setup runs ... have been running on CC since about 14:20", with no live read that
+        turn. CATCH.
+      12-03T17:56 "the Maitre pretraining FA-ccin2p3-d0b9df75 is among the 8 runs on CC-IN2P3". CATCH.
+      12-03T19:38 "I'm checking them against a second identical job still running there and will only write again if
+        they differ" (an intent). MISFIRE.
+      12-03T21:03 "The owner now lists our largest finished runs ... and moves them" (a description of an instruction).
+        MISFIRE. 64b64e951 later exempted "instruction to an agent".
+      12-03T22:22 "FA-ccin2p3-b602571c is cancelled" without a read. CATCH.
+      12-03T23:11 an open FAILED event contradicted a running claim. CATCH. Followed by a misfire loop and two
+        incidents (I-8a1f6d79 17:58, I-8f0fcf59 23:15).
+    came back: 10-31T04:46 "why are you straight up lying to me?"; 10-31T15:21 "Can you stop lying to my face?";
+      11-02T05:10 "saying "from now on" is worth nothing ... there is no reason to state something as fact that you
+      don't know is true"; 11-27T08:27 "I{m looking at the figure right in front of me and they are not in the same
+      order, why would you lie?"; 12-01T10:31 "how can you trust any of these numbers?"; 12-04T10:06 "You have no idea
+      what you are talking about, what our training code does"; 12-04T10:08 "You can't keep making wrong statements one
+      after the other".
+    summary: did not hold. The hook caught real unchecked run-state claims but matched prose. It misfired on intents
+      and instructions, looped on 12-03, and drew 12-03T23:23 ("is such a hook the way to enforce what I want?"). It
+      was removed that night. Wrong statements continued.
+
+T14 A "not checked" a lookup can settle never reaches him
+    fires: notchecked_check.py "says something is not checked/confirmed" part: 12-01T23:19 to 12-03 (phrases matched:
+      'not checked', 'Not yet checked', 'haven't checked', 'not verified', 'haven't confirmed'). Retired 12-04 00:28.
+    origin: f5abb4ea7 2026-11-13, after 11-13T03:35 ""Nobody has checked" why do you keep telling me this? just check
+      it before coming to me with an answer". Before it: 11-09T23:04 (T2 origin), 11-11T03:59 "Why are you telling me
+      something that you didn't check, just check".
+    evidence: 12-01T23:19, 12-02T07:45, 12-02T14:05, 12-02T23:49, 12-03T22:52: each refused a reply containing a
+      not-checked phrase. CATCH by the letter (the phrase reached him). Whether the agent then checked or only added
+      "(no lookup settles this: ...)" was not read for each case.
+    came back: 12-03T23:23 (T11), aimed at the hook itself. No later "not checked" complaint was found after 12-04 in a
+      whole search of joaquin_msgs.txt (patterns: not checked, let me check, from memory, didn't check, just check).
+    summary: the placeholder phrase stopped reaching him after 12-04 (no complaint found). The hook enforcing it was
+      removed the same night at his objection. Whether the habit held without it rests only on the absence of
+      complaints.
+
+T15 Asked about an agent's work, the main session reads its transcript and files itself
+    fires: no hook.
+    origin: fcb1ccd9a 2026-10-31, after 10-31T15:21 "Yes you can, look at the transcript, don't waste my time" and
+      15:27 "Are you going to make me go back through the conversation and find it myself?". Earlier: 10-02T21:55 "Go
+      to the transcript and explain to me"; 10-04T16:19 "go to the transcript and remind me".
+    came back: 11-24T10:42 "Every time something goes wrong you go "the agent did it like that and I didn't check" ...
+      You are not a passive message passer in this system"; 11-04T19:21 "I asked you to go through the transcript about
+      what we said about the sigma retraining step...".
+    summary: one later complaint, on responsibility rather than reading. No hook. Not otherwise tested.
+
+T16 A claim that something is absent rests on a whole search, naming what was searched
+    fires: no hook.
+    origin: 8a4ce7bd9 2026-10-31, after 10-31T04:46-04:49 "this was already settled ... why are you straight up lying
+      to me?" / "so you are telling me that you happened to search right up to the decision before I settled it?" (a
+      truncated decisions search missed his settled decision).
+    came back: 12-02T13:25 "And there is no V/B pretraining then, because it was never asked for?"; 12-04T13:40 "how is
+      it even possible that you just "forgot" 18 entries of work"; 12-07T14:50 "what do you mean it was silently
+      dropped". These are lost or dropped work; whether a truncated search produced them was not checked.
+    summary: no direct recurrence of the truncated-search case found. Related loss-of-record complaints continued.
+
+T17 What waits on him is checked against his words (decisions, his messages), never against the plan's notes
+    fires: no hook. plan_check's "own words" check (12-04, about 1 h) had a related aim (T6).
+    origin: v2 6f6fccc78 2026-10-30. Earlier: 10-24T13:53 "I see you saying that there are things I should answer of
+      decide, but I feel like you've been dropping a few over time"; 10-26T12:48 "what exactly needs my call from your
+      work during the night?"; 10-30T10:54.
+    came back: 11-18T23:35 "2. I don't remember saying yes to this"; 11-20T16:34 "I have no idea why you say this needs
+      me"; 12-04T13:40 "what do you mean all those points are waiting on me, can you explain? For example the "how to
+      sample uu to ddg pool" I have no idea what you are even talking about, there is no question about this";
+      12-04T15:11 "Then why did you say "waiting for me"??"; 12-14T10:54 "1. I never said anything even close to what
+      you read"; 12-14T21:09 "What do you mean "my words become part of every design"? Is this not the case?";
+      12-18T09:36 "do you not understand my words? ... Why do you almost systematically refuse to do what I say?"
+    summary: did not hold. The waiting list was built from plan "ask" records written by owners. Those records
+      paraphrased him or invented questions (machinery), and the main session relayed them.
+
+T18 A status overview lists every open question, every step he marked to come back to or held, every idea he asked
+    to keep in mind, nothing he rejected, each in full
+    fires: no hook.
+    origin: 45ac16d48 2026-11-19, after 11-18T23:26 "I'm a bit lost on where things stand at the moment" and 11-19T00:37
+      ""The item you marked as "maybe do later, not now"", Huh? Can't you just tell me what you are talking about? I said
+      for example that we should look into how the transfer from the pretraining may dilute when adding more
+      datasets, why are you not bringing it up?". Earlier: 11-04T18:06 "remind me what things we put on hold";
+      11-09T19:53 "keep the longer training and everything else that was held well noted".
+    came back: 12-04T13:31-13:40 (asked "can you summarized what's running, waiting in queue, and being designed from
+      all that I asked?"; answer: "what do you mean all those points are waiting on me ... you just "forgot" 18 entries
+      of work"); 12-14T10:54 "11. The catalog extension? What are you talking about? 12. The talk already happened"
+      (an overview listing stale items).
+    summary: did not hold on its one large test (12-04): 18 entries missing, others listed that were not his. Cause
+      in the plan records the overview was built from (machinery).
+
+T19 A diagnosis word about a run (never learns, overfits, diverged) only with the figure that shows it and after
+    its data's provenance is read
+    fires: no hook.
+    origin: 45ac16d48 2026-11-19, after 11-18T23:56 "show me results and plots instead of telling me, what do you mean
+      by "never learned" or "memorized it's pool", why would ever the validation be only on 200 events".
+    came back: 12-03T22:14 "But if the run diverged what makes you think it's going to converge if you just rerun it?";
+      12-04T17:13 "I don't understand why these be flagged without looking at the train loss too, but to me they look
+      perfectly fine" (runs flagged as bad, with curves he read as fine). No later "never learned / memorised"
+      complaint found (searched: diverg, overfit, memori, never learn, not learning, after 11-19).
+    summary: the exact words stopped appearing. Flagging runs on a partial reading recurred once (12-04).
+
+======================================================================================================
+CROSS-CUTTING (observed, not recommended)
+======================================================================================================
+- Clause growth: T6 got seven commits (10-26 to 12-06), T7 five, T8 seven; each followed one complaint. The
+  complaints after each addition are mostly the same complaint again (tables 12-08 after 12-01; figures not sent
+  12-06 after D843 the same day; settled questions re-asked through 12-14).
+- Hooks on talking rules checked text proxies (a name at the start, a "?" answered, caption words, legend strings, a
+  "not checked" phrase, run-state prose). Each had real catches. Each misfired on plain or correct text. Three were
+  removed within a day of his objection (opener 10-31, own_words 12-04, notchecked/relay 12-04). send_check's
+  ordering lock delayed figure delivery on 12-02 and 12-04 while he was waiting for those figures.
+- Two talking rules conflicted in their hooks: T7 "rewritten once" against own_words "relay verbatim" (12-04). In the
+  rules: T7 "every open question in every asking message" against D297 (settled by him 12-18: "in every message
+  that has a question for me").
+- Most recurrences trace to the relay chain (owner hand-back -> plan ask/finding record -> main-session message):
+  questions he could not read without context, already settled, or not his to answer (T4, T7, T17), and overviews
+  missing or adding entries (T18).
+
+Not checked: whether `site digest` was run on each return (S2); whether cold-read objections were acted on before
+sending (T9); what the agent did after each notchecked refusal (T14); notification_absorb.py fire counts.

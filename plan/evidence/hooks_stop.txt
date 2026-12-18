@@ -1,0 +1,341 @@
+EVIDENCE: turn-end and wake hooks (Stop, SubagentStop, PreCompact, SessionStart, UserPromptSubmit)
+Gathered 2026-12-18. Read-only except this file.
+
+Method and its limits
+- Stop refusals were counted from the transcripts themselves: every record with type=user, isMeta, whose content starts
+  "Stop hook feedback" (2,599 records over 2026-09-23..2026-12-17; 2,301 in the old main session 71602535, 80 in the new
+  main session 7a0b7e1d, the rest in subagents). One refusal can carry several conditions, so per-condition counts add
+  up to more than 2,599. hookhits.txt was used only for cross-checking (it has no dates).
+- "Chain" = consecutive Stop refusals in one transcript less than 4 minutes apart. Chain lengths over all Stop
+  refusals: 1210 single, 271 of 2, 101 of 3, 40 of 4, ... longest 52 (2026-10-23, BATCHED REVIEW DUE, not one of my
+  items), 30 (2026-10-29 18:08-18:23, plan_check "runs ended: launch its step agent"), 19, 18, 14, 13, 13.
+- What the agent did next was read from the records after each sampled refusal (scratch tools view.py / samp.py).
+- Incidents: .claude/hooks/incidents.jsonl (99 lines). Wake absorbing: ~/.local/share/ccorch/absorb.log (4,058 lines,
+  2026-11-11..12-17). Waiter checks: ~/.local/share/ccorch/ledger_guard.log.
+- Not established: why the main session's last Stop on 2026-12-16 03:24 UTC passed (see notification_absorb below).
+
+======================================================================================================================
+plan_check.py + stop_conditions.py (Stop of the main session; SubagentStop for owners since 2026-11-10)
+  fires: about 2,300 Stop refusals 2026-10-25..2026-12-17 (75 commits to plan_check.py, 41 to stop_conditions.py).
+         Disabled for misfiring 18 times as a whole by dispatch's loop detector ("the same refusal twice with nothing
+         done between"), plus 12 model-written incidents; switched off 2026-12-17 22:06 on Joaquin's 'Yes'
+         ("no wakes from any subagent or script until it is finished").
+  origin: 2026-10-25 setup redesign D121 ("one plan check stop guard replacing the four idle-work guards"), after
+         2026-10-25T12:38 "How can this be possible, can you explain this to me? I tried more than 10 times to ask you
+         to set up things so that this doesn't happen".
+  hook complaints of his about the Stop gate as a whole (loops):
+         2026-10-29T18:29 "never ever it should be possible for a loop like that to happen" (the 30-refusal chain above)
+         2026-10-29T19:10 "how else do I have to say that these hooks should not loop like this?"
+         2026-10-29T19:12 "Every single time that hook is wrong, practically not once you said that the hook correctly
+                           flagged something"
+         2026-11-25T12:11 "If a hook misfires, you fix it, how many times does this has to be said?"
+         2026-12-04T15:16 "I'm not dealing with this anymore, fix the fucking hook" (after the figures loop, below)
+         2026-12-04T18:22 "I asked you to fix the hook, so tell me, what do you not understand?"
+  Conditions, each separately:
+
+  (a) unlaunched steps: "steps you leave uncovered" (owner leave-check, SubagentStop) and the main-session forms
+      "resume its owner" / "no live owner" / "is STALLED" / "nothing in flight" / "runs ended: launch its step agent"
+    fires: leave-check 213 refusals in 157 different agents, 2026-11-10..12-17 (122 agents once, 24 twice, max 8);
+           main-session forms: resume its owner 663 (10-30..12-17), no live owner 233 (10-30..12-16),
+           STALLED 245 (10-30..12-17), older step-mode forms about 130 (10-25..10-30).
+    origin: leave-check D337 2026-11-09T23:16 "2. Yes" (to "register plan_check on SubagentStop for the owner
+           leave-check"); owners/STALLED from agent redesign D1-D6 2026-10-30 (commit 1bb22b6c9, 9f9476fef). Nearest
+           complaints before: 2026-11-05T03:58 "I don't understand why nothing was running, there are a ton of things
+           to do"; 2026-10-14T15:55 "you sat idle for almost the entire day for no reason?".
+    evidence:
+      2026-10-29 18:08-18:23  "v3_prep_explore step 1: runs ended ... launch its step agent", 30 refusals in 15 min;
+                              the cause (CC disk full) was already with a diagnosis agent; main session looped acking
+                              89 events in shell loops. MISFIRE; turn looped.
+      2026-10-30 13:41        catalog_coverage: resume owner for a 2x-overdue gridpack queue; owner resumed. CATCH
+                              (work otherwise idle); complied.
+      2026-11-10 08:45        pretrain_data_saving no live owner; main session recorded the plotting worker as owner,
+                              next stop refused again with "resume its owner". CEREMONY; complied twice.
+      2026-11-10 / 11-24 / 12-04 (agents)  leave-check refusals answered by `plan wait <step> --on "the design
+                              reviewer"`. CEREMONY; complied.
+      2026-11-30 11:37        preproc_settle no live owner for a FAILED run; fresh owner briefed (98 KB brief).
+                              CEREMONY with effect (failed run reached someone); complied.
+      2026-12-08 11:23-12:22  loop_transfer_uudd owner waiting on its own background `site pick`: refused 8 times,
+                              each time it re-read the pick output and tried to stop again. MISFIRE; turn looped.
+      2026-12-16 00:41        extrap_explain no live owner after runs ended; fresh owner launched. CATCH; complied.
+      2026-12-17 17:26/17:29  `plan wait ... --on <agent id>` refused ("whose end wakes no one"); agent and main
+                              session rewrote the wait text until accepted. CEREMONY; repeated the call with new words.
+    came back: 2026-12-04T13:19 "you are already not allowed to leave work undone if I asked for it, forget work
+           that's ongoing, not start work that was asked for. All of this already exists, so why are you completely
+           unaware of any of this, and why is nothing working????"; 2026-12-17T21:39 "Absolutely nothing happened for
+           38 hours???????? AFTER I ASKED YOU VERY SPECIFICALLY TO FIX THE ISSUES THAT ARE MAKING YOU DROP WORK".
+    summary: it kept entries owned turn by turn (each owner resumed or relaunched), but most fires were answered with
+           plan bookkeeping (owner records, wait texts); it could not act once the main session stopped taking
+           turns (12-16), and it refused agents legitimately waiting on their own background work.
+
+  (b) open events ("open event: E... -> explain it and ack it")
+    fires: 807 refusals, 2026-10-25..12-17 (before 10-25 the same check lived in ledger_guard.sh, 51 more there).
+    origin: site ledger 2026-10-08/10-10, moved into plan_check by D121 (2026-10-25).
+    evidence:
+      2026-10-25 18:58  two LAUNCHED events: recorded run on plan, acked both, re-armed waiter. CEREMONY; complied.
+      2026-10-29 18:08  89 FAILED events from a full CC disk acked in a for-loop; ack refused first ("not read since:
+                        site logs ..."), redone with --read. CEREMONY; worked around (bulk ack).
+      2026-11-07 03:42  disk_watch MAINTAIN event (CC /sps 94% full): mechanical-worker sent to free disk. CATCH.
+      2026-11-18 00:35  HANDBACK of B2 results: main session read the report, sent the figure to Joaquin. CATCH
+                        (a result reached him); complied.
+      2026-12-04 01:36  ALERT hook incident: told the worker its event id, "Joaquin, nothing new." CEREMONY.
+      2026-12-06 05:34  loop_r: 7 FAILED trial events acked in one loop. CEREMONY; complied.
+      2026-12-08 15:41  5 DONE detach events acked with one note. CEREMONY; complied.
+    came back: 2026-11-24T10:33 "I don't care about individual jobs failing, and that each run that diverges
+           shouldn't wake you and it's owning agent up. How many times do I have to say this?"; 2026-11-11T18:59 "Why
+           do you keep telling me that you have to wake up and manually acknowledge events. You told me so many times
+           that this was changed so this doesn't happen".
+    summary: it made every event get touched, and occasionally that delivered a result or a disk alarm; most fires
+           were acks done in shell loops, and the acking itself is what Joaquin complained about.
+
+  (c) no waiter armed ("no waiter is armed: run `site events --wait`"; site guard --stop, then stop_conditions.waiter)
+    fires: 173 refusals in plan_check 2026-10-30..12-17, plus 24 in standalone ledger_guard.sh 10-15..10-30;
+           predecessor slurm_waiter_guard (see below).
+    origin: ledger 2026-10-08/10-15 (complaint 2026-10-14T15:55 "you sat idle for almost the entire day for no
+           reason?"); stop_conditions.waiter() added 2026-12-17 18:23 (commit 18a0e4966) after the 38-hour gap.
+    evidence:
+      2026-10-15 02:41  waiter re-armed in the background. CATCH-type upkeep; complied.
+      2026-10-30 06:23  re-armed together with an ack script. complied.
+      2026-11-15        incident: demanded restarting supervisor and waiter which Claude Code had stopped for low
+                        memory "with the instruction not to restart them until the user asks". MISFIRE; disabled.
+      2026-11-24 01:29  re-armed, then a worker sent for an ALERT. complied.
+      2026-12-03 13:49, 16:02, 16:17  re-armed each turn. complied (each re-arm wakes the session again on the next
+                        event).
+      2026-12-16 03:24  the waiter (b6tjv8d7v) returned at 03:23:54; the turn ended at 03:24:11 with no re-arm and no
+                        Stop refusal in the transcript; ledger_guard.log has no FA stop entry after 03:16 UTC, so the
+                        site waiter check did not run (or did not reach `site guard`) at that Stop. Not established why.
+                        Nothing woke the session for 36.9 h. MISSED (the case the check exists for).
+      2026-12-17 22:04  waiter condition switched off on Joaquin's 'Yes'.
+    came back: 2026-12-17T21:39 (quoted above, the 38 hours).
+    summary: it re-armed the waiter reliably while turns were happening; it cannot start a turn, and the one time it
+           mattered most (12-16) it did not fire.
+
+  (d) context (CONTEXT GUARD inside plan_check, from context_guard.py)
+    fires: 232 Stop refusals 2026-10-31..12-17 (see context_guard.py for the rest).
+    evidence: see context_guard.py below (same check).
+
+  (e) figures handed back ("figures handed back for Joaquin not sent")
+    fires: 154 refusals 2026-11-12..12-17; 6 dispatch incidents (11-12, 11-19 x2, ...).
+    origin: commit 462fecff9 2026-11-12 03:23, after 2026-11-12T00:24 "do I have to ask for the results a 3rd time?"
+           and 00:25 "PLOTS PLOTS PLOTS SHOW ME PLOTS". Widened 2026-12-04 to every hand-back since 2026-11-27 (OWED_FROM).
+    evidence:
+      2026-11-12 02:31  four data-saving figures: main session told Joaquin it is not sending them (not looked at by
+                        their drawer). Answered with text. CEREMONY; worked around.
+      2026-11-18 05:19  "not sending zng_parent_vs_finale.png yet: the script isn't committed". worked around.
+      2026-11-27 03:08  three KIT figures deferred with --skip-figure ("reach you once, as slides"). worked around.
+      2026-12-04 14:55-15:06  "37 figures neither sent nor deferred": 5 REPEATED refusals in 5 minutes; main session
+                        sent figures in a burst (20 SendUserFile calls in 10 min, several twice), collided with
+                        send_check refusals, Joaquin said stop at 15:05; 15:16 "fix the fucking hook". CATCH in
+                        substance (25 of the owed items were things he had asked for and never got) but the turn
+                        looped and the delivery was a flood. Mixed: CATCH + loop.
+      2026-12-05 12:07  loop_r figure deferred ("legend overlaps; being redrawn"). complied with deferral.
+      2026-12-17 18:54  mimic_stageb_resolved.png deferred (its cold read running). complied with deferral.
+    came back: 2026-11-12T14:53 "Can you explain why you still haven't sent the KIT figures?"; 2026-12-03T13:02
+           "this was 14 minutes ago, where is the plot????"; 2026-12-04T13:02 "Why are you not sending the other two
+           loop figures?? What could be taking you so long?"; 2026-12-04T13:16 "There was already a gate for this,
+           what are you talking about?".
+    summary: most refusals ended in a written deferral (--skip-figure), which clears the gate without sending; the
+           figures he asked for still went missing, and when the backlog was finally enforced it produced a loop and
+           a flood.
+
+  (f) REPEATED REFUSAL (prefix on a refusal line repeated in consecutive Stops)
+    fires: 78 refusals 2026-11-26..12-17.
+    origin: commit 8fa2b2d40 2026-11-25 13:13, the day of 2026-11-25T12:11 "If a hook misfires, you fix it, how
+           many times does this has to be said?".
+    evidence:
+      2026-11-26 02:02  "kit_benchmark is held by D493, which is not a hold in force": told a worker to land a fix
+                        first; refusals continued. MISFIRE (plan state wrong); worked around.
+      2026-12-04 04:03  figures refusal repeated: tried `hook_incident.py figures_handed_back` which failed ("no hook
+                        figures_handed_back"); MISFIRE handling broke on the condition name.
+      2026-12-04 14:55-15:00  4 REPEATED figures refusals in a row (above). loop.
+      2026-12-06 05:34  loop_r resume-owner repeated: 7 FAILED events acked in one call. CEREMONY; complied.
+      2026-12-14 11:11  ft_edge STALLED repeated: plan bookkeeping (drop-next, sent --deferred) + SendMessage.
+                        CEREMONY; complied.
+      2026-12-17 22:00  incident opened on the repeated context refusal; Joaquin then said 'Yes' to switch it off.
+    came back: 2026-12-03T19:35 "Fix misfiring hooks please, how many times do I have to ask?"; 2026-12-04T15:29
+           "I asked you to fix the hook, more than 100 times, not patch the previous mistake".
+    summary: the label told the agent to route a repeat to a fixer, and it sometimes did; it did not stop repeats
+           (78 more after it was added), and its own incident route failed on condition names.
+
+  other plan_check conditions seen, not in my list: ask open for the user 108 (10-26..11-25; 6 incidents of the ask
+  matcher refusing questions asked nearly verbatim, 11-06, 11-07, 11-09, 11-14, 11-17, 11-24); findings unsent 53
+  (12-04..12-15); figure pair 25 (11-03..12-07, see figure_pair_guard); result table 23 (11-12..12-03, one incident
+  counting a table of file sizes); post-compaction first message 21 (12-06..12-17); hold not in force 11; supervisor
+  not running 10; reply check inside plan_check about 29 (10-30..11-09).
+
+======================================================================================================================
+context_guard.py (PreCompact hold, Stop refusal, PostToolUse instruction, SessionStart plan print)
+  fires: 232 Stop refusals (inside plan_check) 2026-10-31..12-17; 3 standalone Stop refusals 10-13..10-26; the
+         PostToolUse "CONTEXT GUARD: the context is near compaction..." text is in about 6,700 lines of the old main
+         transcript and 247 of the new one (a line can repeat an earlier injection, so this overcounts); PreCompact
+         appears in 365 + 11 lines. 25 commits. Disabled 2026-12-17 22:38 on Joaquin's answer 5 'Yes'.
+  origin: 2026-10-05T19:49 "I need to make sure that you don't drift due to context degradation, which you've been
+         doing a lot, so what I want is for you to write a hook that as soon as you get to between 1/2 and 2/3 of
+         your context window, you update the notes ... and then you compact" (commits d9062a521..8f6694c3a the same
+         evening). Re-based on the plan/ledger 2026-10-31 ("1 2 and 3").
+  evidence:
+    2026-10-05T20:25  his "we are at 61% and I see no compaction" right after it was built: did not work at once.
+    2026-10-31 04:21  refusal: main session ran the guard by hand to see its list, recorded a `plan ask`. CEREMONY;
+                      complied.
+    2026-11-06 05:27  recorded a plan step for a review-tool gap. CEREMONY; complied.
+    2026-11-11 02:42  plan add-next on three entries, then a loop over entries. CEREMONY; complied.
+    2026-11-13 02:29 / 02:46  recorded Joaquin's draft words as a plan finding; his 02:44 message reached the plan.
+                      CATCH (his words kept across compaction); complied.
+    2026-11-19 10:31  turned a question to him into a plan step on a date wait. CEREMONY; complied.
+    2026-12-17 22:06  refusal while the main session was rebuilding the system; it read settings and disabled the
+                      hook on Joaquin's yes. MISFIRE for the moment.
+    SessionStart side (ledger_guard.sh comment 2026-12-18): the decisions/items print after compaction was about
+                      290 KB, "a third of the context after each compaction".
+  came back: 2026-11-19T11:07 "I don't understand why the context guard keeps waking you up over and over again";
+         2026-12-03T11:39 "If I ask you to write yourself a handoff before compaction ... and these don't work ...
+         that's your problem to fix"; 2026-12-06T03:58 "What does it matter that the session has been compacted? ...
+         you were asked to build things so that you are able to resume work after compaction with no problem";
+         2026-12-06T04:03 "if having things that are written in claude. Md can be ignored by random text in a
+         compaction summary, then it's really hard to build anything usable"; 2026-12-14T21:45 "this is the 100th
+         time I say this next thing: It's your job to make sure that you hold on to what you need to continue
+         working after compaction"; 2026-12-18T09:21 "Also what about your own compaction".
+  summary: it produced thousands of reminders and many plan records of his words, but post-compaction loss of his
+         instructions kept coming back; the failure was in the machinery (records he never reads, summaries that
+         override rules), and the reminder itself was noise he noticed as wakes.
+
+======================================================================================================================
+reply_check.py (Stop; a Sonnet call judging whether the reply answers each question in his new message)
+  fires: 129 standalone refusals 2026-10-15..11-09, plus about 29 inside plan_check 10-30..11-09. 17 commits.
+         Disabled 2026-11-09 (I-edf7c73a); D562 audit: "2 of its 3 refusals misfired".
+  origin: commit cbf8c5911 2026-10-15 14:55, after 2026-10-15T12:03 "you keep ignoring my questions, I don't just
+         care about you sending the job, I need to understand why you didn't do it".
+  evidence:
+    2026-10-15 14:37  flagged "so you are telling me I have no way of stopping it?", answered a turn earlier; main
+                      session patched the hook to this turn only. MISFIRE; worked around (fixed hook).
+    2026-10-23 01:49  flagged asking about STORE archiving that D9/D19 already settled; main session went to check.
+                      CATCH (re-asking a decided question); complied.
+    2026-10-25 14:04  flagged that "removed the item completely" was not answered. CATCH; complied.
+    2026-10-26 12:33  flagged asking approval that D121 already gave; he interrupted ("that's not what makes it stop").
+                      CATCH in content; the exchange went wrong.
+    2026-10-29 15:04  flagged the one-script question; main session replied "It's wrong: I answered at the start of
+                      my previous reply". MISFIRE; answered the hook instead of fixing it.
+    2026-10-30 23:27  flagged an unclear explanation; main session re-explained. CATCH; complied.
+    2026-11-09 23:45  flagged "what do you mean you can't kill it?"; found D335's disable had not taken effect
+                      (plan_check still called it). MISFIRE; disabled.
+  came back (his complaints about the hook): 2026-10-26T12:51 "The hook says that you didn't answer, you did, and you
+         answer to the hook is just to say that the hook is wrong"; 2026-10-26T18:58 "why the hook keeps wrongly
+         flagging things, and why you ignore it in your response?"; 2026-11-09T23:00 "You already told me this like 5
+         times before, why is this never fixed?".
+         (unanswered questions, after it was off): 2026-11-11T04:20 "You are not answering my question";
+         2026-11-20T15:22 "I asked a question, answer the question"; 2026-11-23T19:56 "You didn't answer my question
+         before"; 2026-12-03T14:51 "You are not answering to me how you are going to stop this problem";
+         2026-12-03T23:40 "Still you are not answering my question"; 2026-12-04T13:59 "Can you answer my
+         question??????"; 2026-12-05T14:59 "You asked what did I mean by short runs, I didn't answer, and you didn't
+         ask again"; 2026-12-18T09:36 "No, answer to me what your problem is, do you not understand my words?".
+  summary: roughly half its refusals caught real unanswered or re-asked questions, but its misfires made him read hook
+         text and it was disabled; the complaint it targeted kept coming back unchanged afterwards.
+
+======================================================================================================================
+~/.claude/hooks/ledger_guard.sh (user-level; stop and session-start)
+  fires: stop: 86 refusals 2026-10-08..10-30 (open events 51, no waiter 24, idle items 9, supervisor 2); since
+         2026-10-30 its stop part defers to FA's plan_check (LEDGER_MARK), which calls `site guard --stop` itself.
+         session-start: printed every decision and item (about 290 KB) at each start and compaction until
+         2026-12-18, when FA got the study index instead.
+  origin: 2026-10-08 (the site ledger "requested by the user (2026-10-08)"); idle complaint 2026-10-14T15:55
+         "Everything was approved, you are telling me you sat idle for almost the entire day for no reason?".
+  evidence:
+    2026-10-15 02:41  no waiter: re-armed. complied.
+    2026-10-25 12:41  "active items with nothing running": main session went on reading results.tex. CEREMONY
+                      (item bookkeeping); complied.
+    2026-10-25 / 10-26  open-event refusals that "only bounced the main session while the agent worked" (site
+                      comment dated 2026-10-26), after which open events moved to plan_check. MISFIRE; fixed.
+    2026-10-29 02:03  supervisor not running: restarted. CATCH.
+    2026-11-15        (via plan_check) demanded the supervisor/waiter that Claude Code stopped for memory. MISFIRE.
+    2026-12-16 03:24  no `site guard --stop` line in ledger_guard.log for the last Stop before the 36.9 h gap
+                      (last FA stop logged 03:16 UTC; next is the session-start of the 04:17 idle compaction).
+    session-start     after compactions the 290 KB print took about a third of the context (2026-12-18 comment).
+  came back: 2026-11-05T03:58 "I don't understand why nothing was running"; 2026-12-17T21:39 (38 hours).
+  summary: its stop checks kept a waiter and supervisor running while turns happened; its session-start print grew
+         with the ledger until it crowded the context it was meant to restore.
+
+======================================================================================================================
+notification_absorb.py (UserPromptSubmit: absorb the double wake, spool hand-backs into the 10-minute batch)
+  fires: absorb.log 4,058 entries 2026-11-11..12-17 (4,042 spooled with waiter_alive=True, 13 passed with no
+         waiter, 3 not one hand-back); 2,802 spool files. 13 commits. Disabled 2026-12-17 22:38.
+  origin: D279 2026-11-04T19:56 "I asked you to fix the double wake, not the agents sending back the report that
+         claude code requires" (after 2026-10-31T03:59 "Does the report AND 'task finished' have to wake you up?");
+         batching D324 2026-11-07T16:59 "indeed 10 minutes seems reasonable, though we should keep track of the
+         usage before and after", from 2026-11-07T12:47 "there is no reason for them to be five separate wakes";
+         D416 2026-11-12T14:37 "The 10 min batch is fine."
+  evidence:
+    2026-11-09..11-11  no hand-back was ever spooled until 11-11 21:02 (commit 7713be741: the pattern required a line
+                      the hook never receives). Broken for two days after D324.
+    2026-11-12 01:52  "wake leaks of 2026-11-12": a 15-minute grace after the waiter returns added (a44d46c47).
+    2026-11-12 00:24  his "Why did you just got woken up 4 times just to tell me absolutely nothing?" the same night.
+    "Joaquin, nothing new." replies per day in the main sessions (approximate, includes quotes): 11-07 16, 11-12 26,
+                      11-19 35, 11-26 35, 12-01 46, 12-04 91, 12-07 80, 12-09 75, 12-14 77, 12-15 75. No fall after
+                      batching (workload also grew; not separated).
+    2026-12-16 03:29, 03:33, 03:37  three owners' hand-backs (ft_edge a93458cb, loop_transfer_uudd a78f70cd, loop_r
+                      ae626a67) were blocked as "spooled for the 10-minute batch" with waiter_alive=True under the
+                      15-minute grace, although the waiter had returned at 03:23:54 and was never re-armed. The
+                      session compacted while idle at 04:17 and took no turn until his message of 12-17 17:12
+                      (36.9 h). The main session's own reading on 12-17 17:23: "No owner since 16 Dec 04:34 ... The
+                      event watcher was never restarted. It finished just before my context was compacted. From 02:54
+                      today, 15 events ... sat unrouted." Fix 2026-12-17 22:43 (8b3bda606): spool only while a live
+                      waiter process exists. Swallowed wakes that would have restarted work: CATCH inverted (harm).
+  came back: 2026-11-09T22:56 "And why would you get two consecutive wakes?"; 2026-11-12T00:33 "my problem is not you
+         sending me a message, is the fact that you got woken up 4 times for no apparent reason"; 2026-11-19T09:20
+         "this clearly shows that something we set up to prevent you from waking up unnecessarily does not work";
+         2026-11-25T01:10 "what did you even batch when I asked you so many time to batch the events that wake you
+         up??"; 2026-12-14T16:54 "Those are a ton of messages saying 'nothing new' really nothing at all happened but
+         they were all valid wakes?"; 2026-12-17T21:39 "Absolutely nothing happened for 38 hours".
+  summary: the batching did not visibly cut the empty wakes he complained about, and its grace window swallowed the
+         only wakes that would have restarted work on 12-16; it failed in the machinery (pattern bug, grace window,
+         dependence on a re-armed waiter), not in his rule.
+
+======================================================================================================================
+auto_push.sh (Stop; pushes committed trunk)
+  fires: never refuses (exit 0). hook_success output in the main transcripts: "trunk: pushed" 1,382 times
+         2026-09-23..12-17; "trunk: N commit(s) wait for the claims check" 4,172 times 10-25..12-18; worktree-branch
+         push "FAILED (push manually)" 11,560 times 10-06..11-09 (the same few agent branches every turn); trunk push
+         FAILED 19 times 10-07..12-15; about 80 "published new branch" lines up to 11-07. 5 commits.
+  origin: 2026-06-28 (commit 292b94a2b "auto-push Stop hook"), before joaquin_msgs.txt starts (2026-09-22).
+  evidence:
+    2026-10-06..11-09  every Stop printed the same 1-5 worktree-agent push failures (branches of 1,008-2,400
+                       commits); nobody acted on them; stopped when only trunk was pushed. CEREMONY (noise).
+    2026-11-09 23:09   main session asked him whether unmerged work existing only on the laptop is acceptable once
+                       the push sends only trunk.
+    2026-11-17T18:37   his "Why would you push it to main? Huh???" (a manual push, not this hook).
+    now                origin/trunk is 3 commits behind trunk; the claims-verified commit is 8b3bda606 (12-17 22:43),
+                       so trunk commits after it wait (origin/trunk 7e0540f45 got there by another route).
+  came back: none found in a whole search of joaquin_msgs.txt for "push" (complaints about this hook).
+  summary: it pushed trunk without asking; its gating on the claims check holds pushes back whenever that check is
+         stale, and for a month it printed thousands of ignored failures.
+
+======================================================================================================================
+figure_pair_guard.sh (Stop; png and pdf for every changed figure), and its successor inside plan_check
+  fires: standalone 4 refusals 2026-09-23..10-26; inside plan_check 25 refusals 2026-11-03..12-07. 5 commits.
+         The standalone file is unregistered (inventory row 27).
+  origin: commit 0c1aa7c0d 2026-07-02 ("Enforce rules via hooks: ... figure_pair_guard (png&pdf)"), before the
+         message log starts.
+  evidence:
+    2026-09-23 08:43  deck figs had only pdfs: copied the pngs. CATCH (rule followed); complied.
+    2026-11-03 09:23  two deck pngs: added them to figure_pair_ignore.txt. worked around (allowlist).
+    2026-11-17 04:31  deck pngs without pdf: copied both formats. CATCH; complied.
+    2026-11-27 01:59  kit_reply_deck copies: wrote them into the ignore list. worked around.
+    2026-11-30 02:29  deck figure: told the owner to copy the pdf pairs. complied.
+    2026-12-07 12:47  flagged *.prev.pdf backup files (not figures). MISFIRE; main session listed the .prev files.
+  came back: none found in a whole search of joaquin_msgs.txt (no complaint about missing pdf/png pairs).
+  summary: it kept the pair rule with few fires; about half its refusals were answered by allowlisting deck copies or
+         were backup files.
+
+======================================================================================================================
+slurm_waiter_guard (retired 2026-10-25, commit 8ea29bf7f)
+  fires: 24 refusals 2026-09-24..2026-10-08 ("N of your SLURM job(s) are still in the queue and NO background waiter
+         is running").
+  origin: commit 2e6ad7c42 2026-07-14, before the message log starts; earlier complaint in the log:
+         2026-09-30T09:59 "if you are idle, there are so many other jobs you could be running".
+  evidence:
+    2026-09-24 02:00  25 runs: the agent argued its Monitor should count and read the guard's detection. MISFIRE
+                      (it had a waiter of another kind); worked around.
+    2026-09-28 22:59  4 runs: armed a waiter. CATCH; complied.
+    2026-09-29 00:33  2 lxplus runs "not mine" (another session's sweep). MISFIRE; investigated.
+    replaced by the ledger's waiter check (10-08) and retired with the four idle-work guards on 10-25 (D121).
+  came back: 2026-10-05T23:59 "it happens so often that you just let things be idle for hours for no reason, get
+         missing runs without noticing for hours"; 2026-10-14T15:55 "you sat idle for almost the entire day".
+  summary: it made the session keep a waiter while jobs ran, but misread other waiters and other sessions' jobs; the
+         idle complaint continued under its successors.

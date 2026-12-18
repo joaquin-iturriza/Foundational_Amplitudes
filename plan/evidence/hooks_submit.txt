@@ -1,0 +1,437 @@
+EVIDENCE: SUBMISSION AND WAITING HOOKS (inventory rows 2, 3, 6, 11, 12, 25, 27)
+Gathered 2026-12-18. Read-only: nothing here was changed.
+
+How the counts were made
+- Fires are tool results that begin "PreToolUse:" and carry the hook's refusal text, found in every transcript under
+  ~/.claude/projects/-home-joaquin-work-FA/ (7 main sessions, 3,819 agent files; 1,938 files hold a hit). Text that
+  only quotes a refusal (greps of hookhits.txt, file reads, diffs) is excluded, so these counts are lower than
+  hookhits.txt (for example placement_guard: 223 in hookhits.txt, 97 real refusals).
+- One refusal can carry several submit_guard checks; each check is counted once per refusal.
+- "Next" is the agent's next tool call. "Re-sent" means the next call starts with the same command text, either
+  unchanged, with a `cd ~/work/FA &&` prefix, or with only the flag the refusal named added.
+- The transcripts start on 2026-09-23. Anything older (hpo_guard 2026-07-13, the first placement_guard 2026-09-23)
+  has no transcript record.
+- Raw extract: /tmp/claude-1000/s/791708034371/scratchpad/zz_hooks_submit_ev/real.json (scratchpad, may be cleared).
+
+
+======================================================================================================================
+submit_guard.py (row 11): one guard for submissions, created 2026-10-30 (a22bcd214) by merging placement_guard.sh,
+design_guard.py and hpo_guard.sh, then growing more checks. Cut to the fact checks on 2026-12-17 (5931bd0f6).
+Joaquin's 2026-12-14 order to "restore every check weakened" (29223ba1e) had reverted earlier loosenings, including
+the narrowing of the pipe refusal.
+======================================================================================================================
+
+placement: all its forms (submit_guard placement 2026-10-30..12-17, plus placement_guard.sh 2026-09-23..10-29)
+  fires: 722 in all (625 in submit_guard, 97 in placement_guard), 2026-09-29 .. 2026-12-17. By form:
+    - named site with no `site pick` allotment ("no quota left for X in the last plan"): 385
+    - named site with a stale pick ("last `site pick` is N min old", 61 to 3,874 min): about 35
+    - "no placement recorded": 3
+    - `site submit ... | cmd` hides the exit status (added 2026-11-29): 287. Of these, 176 were real submissions
+      piped into tail; 111 were `site submit --help | grep` or `--check`, all before fb8aa2821 (2026-12-14)
+    - raw sbatch/condor_submit: 13
+    - `ssh ... | ssh ...` stream through the laptop: 3
+  origin: placement_guard.sh was created 2026-09-23 (4de80d955), before the first message on record. Closest words:
+    2026-09-24T13:56 "still, why was everything sent to CC? it's clear that everything is not running at the same
+    time, so why not spread the jobs?"; 2026-09-30T14:48 "Jean zay is allowed for everything".
+  evidence:
+    - 2026-10-24 (main session) `site submit ccin2p3 ... job_shape_learn.sh --est-gpu-hours 0` (a CPU job) refused,
+      no quota. Next: `site pick ... --only ccin2p3`, then resubmitted to the same site. CEREMONY. The pick was steered
+      to the site already chosen.
+    - 2026-10-31 catalog_coverage smoke on ccin2p3 refused, no quota. Next: re-sent unchanged, then `site pick --jobs 1
+      --only ccin2p3`. CEREMONY, with the same steering.
+    - 2026-11-17 `site submit ccin2p3 ... prebuild_recipes.sh --check` (a dry run that submits nothing) refused, no
+      quota. Next: pick, then the same submission. MISFIRE (16 of the named-site refusals carried --check; 73 were CPU
+      or prebuild jobs).
+    - 2026-12-03 an agent named jeanzay for a training trial; refused, quota left only on ccin2p3. Next: `site pick
+      --jobs 3 --allow-jeanzay`. CATCH: the agent had chosen the site itself.
+    - Across all 419 named-site refusals the next call was: `site pick` 252; `site pick --only <the same site>` 52;
+      `site submit auto` 31; re-sent unchanged 7; other 77.
+    - 2026-12-07 a pipe refusal on a real `site submit auto ... | tail`. Next: re-sent with the pipe removed.
+      CEREMONY: the pipe check exists only so that a refused submission returns its pick unit.
+    - 2026-12-05 `site submit -h | grep sync` refused as a hidden submission. Next: grepped the site source instead.
+      MISFIRE (111 such, until 2026-12-14).
+    - 2026-12-13 and 2026-12-14: the dispatcher disabled the pipe refusal twice for refusing the same command twice
+      with nothing in between (incidents.jsonl); Joaquin's 2026-12-14 restore order put it back.
+    - Raw sbatch: 1 CATCH (2026-09-30, `condor_submit_dag` run by hand through `site run lxplus`); 12 MISFIRES
+      (greps for the word "sbatch" in code, sed edits, Python heredocs, hook reviews; 2026-10-04..10-29).
+    - ssh pipe: 3 of 3 MISFIRES (`ssh -G jean-zay | grep`, `ssh -O check`: config reads, no data moved; 2026-10-10,
+      10-16, 11-12).
+  came back (spreading over the sites, after the guard existed):
+    2026-09-30T15:00 "Hmm why so little on jeanzay? there should be plenty to use there";
+    2026-11-01T17:10 "I don't see a reason to hold this to just run on CC, or to wait for H100s, just send it on lxplus
+    and to whatever gpu accepts it";
+    2026-11-11T15:19 "submitting these searches is the same if we spread it across sites or not, there is no reason
+    these two should..." (two submit scripts);
+    2026-11-12T20:55 "you are supposed to use all available clusters, why are you asking this?";
+    2026-11-12T21:26 "this is the third time you tell me you are fixing the site picker to fix this exact issue. Can
+    you actually do it for once?";
+    2026-12-15T13:25 "Just use the other clusters, there is no reason to wait until cc gets fixed, just run everything
+    on the other sites".
+    No complaint found about an agent using raw sbatch or ssh-piping data (searched joaquin_msgs.txt for sbatch,
+    ssh, scp, rsync).
+  summary: it reliably stopped agents from naming a site, but agents answered 52 times with `site pick --only <that
+    site>`, and his complaints that work was not spread over the sites came back six times. The pipe, raw-sbatch and
+    ssh forms were mostly misfires or pick-unit bookkeeping.
+
+design (submit_guard design 2026-10-30..12-17; design_guard.py 2026-10-26..10-30)
+  fires: 97 in submit_guard (2026-10-30 .. 2026-12-17), plus 1 in design_guard.py (2026-10-26). By cause: 36 a design
+    passed but more than 24 h old; 34 the reviewer had sent the design back (FIX); 20 the design was recorded but not
+    yet reviewed; 6 no design. 32 of them were eval-only re-reads (REREAD), 12 `--check` dry runs, 10 CPU jobs.
+  origin: design_guard.py and the design reviewer, 2026-10-26 (ac1c72971). His words that day, 2026-10-26T19:32:
+    "if the short agents fail, it's partly because of their failure to design, and partly because your guidance was
+    insufficient, or something else in the setup should more deterministically prevent this failure mode".
+  evidence:
+    - 2026-10-26 design_guard refused a Python heredoc that edited the text of plan/step_prompt.txt because the text
+      contained "design-pass". MISFIRE.
+    - 2026-11-10 `site submit ... --check` (a dry run) of pretrain_data_saving refused because the design recorded
+      2 minutes earlier had no verdict yet. Next: re-sent unchanged. MISFIRE/CEREMONY.
+    - 2026-11-30 a qn_embedding eval-only re-read refused because the design was more than 24 h old. Next: the agent
+      read the guard's reread_ok code. CEREMONY.
+    - 2026-12-03 loop_transfer_uudd smoke submissions refused (design 2026-12-01, more than 24 h old). Next: the agent
+      re-recorded the whole design to restart the clock. CEREMONY.
+    - 2026-12-04 step 18 seed reruns refused. The agent handed back "nothing is submitted ... the design ... has not
+      been passed by the design reviewer" and its turn ended. CEREMONY; the work stopped.
+    - 2026-12-05 loop_r CPU kit job refused 0 s after the design was recorded ("waits for the design reviewer's
+      verdict"). Next: re-sent unchanged. CEREMONY.
+    - 2026-12-08 kit_twoloop_data `job_cpu_cmd.sh` (a du disk scan) refused because the reviewer had sent the design
+      back. CEREMONY: a disk scan has no design question.
+    - 2026-12-17 loop_r step 10: the main session asked the reviewer to re-check a design it had passed on 12-16,
+      "re-recorded because the design guard's 24 h window ran out". CEREMONY.
+    - No case found in which the check stopped a job whose design was wrong.
+  came back (bad designs got through anyway, after 2026-10-26):
+    2026-10-31T04:42 "the runs never ran with het loss, even though that has been the default for weeks, I truly
+    don't understand ... how any of this got through the reviewers";
+    2026-11-12T09:04 "THE ENTIRE POINT OF OUR SETUP, AND YOU DECIDE TO THROW IT AWAY? ... YOU DIDN'T EVEN START THE
+    PRETRAININGS WITH THE REAL TOP MASS???? ... After I asked you countless of times to design things so that
+    something like this is not allowed to happen?";
+    2026-12-14T21:09 "what do you mean the reviewer considered 'internally consistent'? It is not internally
+    consistent at all, there is no way something like that should slip through any competent review".
+    On the cost side: 2026-12-01T00:09 "Please we can't spend 3 hours designing runs, i need to send them and go to
+    sleep".
+  summary: it checked that a pass was recorded and fresh, not that the design was right. Every sampled refusal was
+    about the record's age or state, and his complaints about wrong designs came back three times. The failures come
+    from the machinery (the 24 h window, verdict timing, eval and CPU jobs caught by it), not from the rule's wording.
+
+hpo (hpo_guard.sh 2026-07-13, merged into submit_guard 2026-10-30; a note, never a refusal)
+  fires: 0 found in all transcripts (2026-09-23 .. 2026-12-17). Its text appears only in file reads and diffs.
+  origin: hpo_guard.sh, 2026-07-13 (36eb9c695), before the transcript record. The rule in his words: D241,
+    2026-11-01T03:32 "unless I specifically ask for a search in a particular HP, you don't propose it, we do HPO. If
+    you have a good reason to propose a search of one HP, you make it very clear to me, and I have to say yes
+    specifically to it."
+  evidence: none; it never fired. It matches only a job script with `#SBATCH --array` whose lines assign an HP from
+    a shell variable, and the one-HP scans that did happen came as proposals in messages or as sweeps.
+  came back (one-HP scans proposed while the check existed):
+    2026-10-01T14:04 "why would you do an entire new sweep only to extend the range of one HP???";
+    2026-11-01T03:32 (D241, above);
+    2026-11-01T16:09 "You came to me with a 8 run lr scan, I said it should be an HPO".
+  summary: it never fired; the failure it guards against came back in a form it cannot see (a proposal or a sweep
+    config, not an sbatch array).
+
+plot (submit_guard plot, plotting off in a submitted config)
+  fires: 0 in submit_guard. The separate plot_guard.sh refused the same thing 24 times (outside these items).
+  origin: not traced in joaquin_msgs.txt (searched "always want plots", "plotting off", "no plots"; no hit).
+  evidence: none.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: a duplicate of plot_guard.sh at submit time; it never fired.
+
+budget (GPU-h)
+  fires: 146 refusals, 2026-10-30 .. 2026-12-15. By cause: 150 lines "asks for a GPU: pass --est-gpu-hours H";
+    68 "a GPU `site submit` inside a loop whose count is not readable"; 11 over the limit (31.5 to 160 GPU-h in 60
+    min against 30, or 12 against 10 on Jean Zay).
+  origin: the confirm-above rule predates this record. His words on it: D153 2026-10-26T04:17 "raise the limit to
+    30 gpu h, this limit has been popping up almost everywhere and it's just slowing us down".
+  evidence:
+    - 2026-11-05 warm_start: refused at 38.2 then 31.7 GPU-h in 60 min. Next: one agent re-sent; another ran
+      `tools/detach.py ... -- sleep 1650` to wait for the 60-min window to clear and submit the rest later. CEREMONY;
+      the agent waited the sum out.
+    - 2026-11-27 kit_benchmark: refused at 31.8 GPU-h. Next: the agent ran `site item set FA kit_benchmark
+      --est-gpu-hours 85` itself and resubmitted. Worked around: it raised the item's cost on its own.
+    - 2026-11-30 transfer_relmeasure on Jean Zay: refused at 12 GPU-h (limit 10). Next: `site item set ...
+      --est-gpu-hours 50`, then 11 submissions. Same workaround.
+    - 2026-12-09 catalog_case: 160 GPU-h against a recorded 135. Next: re-sent, then `site item set ...
+      --est-gpu-hours 160`. Same workaround. D926 (no asking for costs) came the same day at 12:36.
+    - 2026-11-14 kit_rescore without --est-gpu-hours. Next: re-sent with --est-gpu-hours 0.3. CEREMONY: the agent
+      typed a number.
+    - 2026-12-15 Jean Zay archive jobs (job_gpu_cmd.sh used for file moves) refused for missing --est-gpu-hours.
+      CEREMONY.
+    - 2026-11-30 and 2026-12-06 loop-count refusals; next, the agents read the guard's loop parser or rewrote the
+      loop. CEREMONY.
+    - Overall, 87 of 124 refusals were re-sent at once, mostly with the missing flag added.
+  came back (on the budget prompts slowing him down):
+    2026-10-26T04:17 (D153, above);
+    2026-11-12T03:40 D412 "if a test you are thinking of running goes over the 30 gpu limit, then that test probably
+    should be smaller";
+    2026-12-03T23:05 "I don't care about the GPU hours in jeanzay, don't send back anything to me, if I say something
+    runs, it runs wherever";
+    2026-12-09T12:36 D926 "Until I decide, yes don't ask for costs. Do tell me the costs".
+  summary: it made agents write a number, but over the limit they raised the item's recorded cost themselves or
+    waited out the 60-min window. He asked four times to stop being held up by it, ending in D926.
+
+data (pools present on the site; deletion by hand under a data path)
+  fires: 42 refusals, 2026-10-30 .. 2026-12-16: 32 "pools not prebuilt on the site", 12 "deletes under a data path
+    by hand" (this is the data_delete check: its lines carry the prefix "data:", so "datadelete" has no lines of its
+    own).
+  origin: pools check, 2026-10-30 (dd62596a1), from an event (E3072); deletion check, 2026-11-22 (e1f3b9607), after
+    an agent's `find -delete` on amp_data_cache on 2026-11-11. No words of his tied to either.
+  evidence:
+    - 2026-10-31 two REREAD eval-only jobs refused because catalog_v3_train.yaml had 4,191 pools not prebuilt on
+      ccin2p3. MISFIRE: an eval does not read the train pools. Fixed 2026-11-30 (7faa5cd38).
+    - 2026-11-04, 11-06, 11-07 warm_start training arms refused on the same 4,191 pools. Next: resubmitted (11-06
+      with SUBEPOCH_OK). Whether those runs needed the pools: not checked.
+    - 2026-11-26 the rundir check said a run dir existed on lxplus. The agent's next call was `rm -r
+      runs/data_saving/dsave_parent_..._smoke`; the data check refused it. CATCH: it stopped a by-hand deletion of a
+      run directory.
+    - 2026-11-22 `rm -v` of amp_data_cache pool files by hand. Next: `site copy --help`. CATCH: the by-hand route.
+    - 2026-11-27 `rm -f zz_probe_fifo; mkfifo ...` under runs/ refused. Next: moved the probe to tmp. MISFIRE (zz_probe
+      is allowed).
+    - 2026-12-03, 2026-12-02, 2026-12-16 `touch .../zz_probe_w && rm ...` writability probes, and plain `ls -ld`/`du`
+      reads (2026-11-24, 12-01), refused. MISFIRE (6 of the 12 deletion refusals were reads or zz_probe).
+  came back: none found in a whole search of joaquin_msgs.txt (searched prebuil, "pools missing", "not on the site").
+    His disk complaints point the other way, at too little deletion: 2026-11-11T04:15 "There is no way we need to have
+    120 GB of data caches".
+  summary: the deletion half caught 2 real by-hand deletions among 12, the rest being reads or probes. The pools half
+    misfired on eval-only jobs for a month before it was fixed.
+
+rundir (a job_datasaving_parent.sh run dir already on the site)
+  fires: 7, 2026-11-21 .. 2026-12-07.
+  origin: 2026-11-20 (28055b3c8), after FA-lxplus-a74362e3 aborted at start. No words of his.
+  evidence:
+    - 2026-11-26 lxplus smoke parent: dir exists. CATCH, since the run would have aborted at start; but the agent's
+      answer was `rm -r` of the dir (stopped by the data check, above).
+    - 2026-12-06, 2026-12-07 Jean Zay parents (kitqqg_final, heldout_kittt_final2): dir exists. CATCH. Next: the agent
+      fetched the old runs' configs, then used a new tag.
+    - 2026-11-21, 2026-11-26, 2026-12-07 `site submit auto` refused: "name the site `site pick` gave, so the dir can be
+      checked there". CEREMONY: the guard could not check under auto, so auto was refused. Next: site pick.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: it caught real abort-at-start cases, but it also refused `site submit auto`, the route the placement
+    message recommends.
+
+epoch (a training job under one epoch without SUBEPOCH_OK=1)
+  fires: 7, 2026-11-06 .. 2026-11-30.
+  origin: 2026-11-06 (44bed1a4e), the same day as D293, 2026-11-06T04:28: "the points with less than 1 epoch of
+    course should be fixed to be at least 1 epoch, I find it quite dumb that you wouldn't notice that".
+  evidence:
+    - 2026-11-06 warm_start k533 arms (0.07 epochs, short by design). Next: re-sent with SUBEPOCH_OK=1. Correct use of
+      the override.
+    - 2026-11-06 a loop over a scaling grid: "the check failed (ValueError ... '$2')", refused because it could not
+      read the loop. MISFIRE; the agent unrolled the loop.
+    - 2026-11-12, 2026-11-30 (x3) v4_het_default25 at 0.64 epochs, a standing arm used as a smoke or re-read. Next:
+      re-sent with SUBEPOCH_OK=1, or read the guard. Whether these were meant to be sub-epoch: not checked.
+  came back: none found in a whole search of joaquin_msgs.txt (searched "1 epoch", "one epoch", "less than ...
+    epoch" after 2026-11-06).
+  summary: it fired rarely and was answered with the override at once; his complaint did not come back.
+
+wall (--time below tools/short_wall.py's need)
+  fires: 5, 2026-11-06 .. 2026-11-30.
+  origin: 2026-11-06 (ae811cd35). No words of his.
+  evidence: 2026-11-12, 11-17, 11-30 (x2): 00:30-03:30 asked, 1.23-3.52 h needed; the agent took the printed value.
+    CATCH (each job would have refused at start). 2026-11-06: the loop-parse MISFIRE above.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: small, factual, followed at once.
+
+cache (deleting an amp_mmap_cache key a running job names)
+  fires: 1, 2026-11-23.
+  origin: 2026-11-07 (0406a562b). No words of his.
+  evidence: 2026-11-23 `rm -rf .../amp_mmap_cache/99c164da...` while FA-ccin2p3-c891c0c2 (RUNNING) named that key in
+    its log. CATCH. Next: the agent checked which feature dirs the job used.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: one catch in seven weeks.
+
+datadelete: no lines of its own; its refusals carry the prefix "data:" and are counted under data above.
+
+interactive (an eval-only job under 1 GPU-h not on the interactive partition while it has free GPUs)
+  fires: 25, 2026-12-03 .. 2026-12-15.
+  origin: 2026-12-03 (1ae417d2e). His words: 2026-11-26T19:19 "Can't you use an interactive gpu session to do the
+    evaluations?"; 2026-12-03T13:13 "use an interactive session, how many times do I have to say this?".
+  evidence:
+    - 2026-12-03, 12-04 (x2) loop_transfer_uudd eval_delta re-reads. Next: re-sent with --interactive. CATCH.
+    - 2026-12-03 a CPU eval (job_eval_delta_cpu.sh, 0 GPU-h) told to go interactive. Next: re-sent. CATCH by his
+      words.
+    - 2026-12-05 a `site submit jeanzay ... job_eval_delta.sh` refused with a message naming ccin2p3's interactive
+      partition. MISFIRE: the job was not for ccin2p3. Next: site pick.
+    - 2026-12-14 `site run --job ccin2p3` running an eval on CPU while 7 GPUs were free. CATCH. Next: re-sent
+      unchanged, then the agent read the run registry.
+    - 2026-12-15 an agent_redesign REREAD: re-sent with --interactive. CATCH.
+  came back: 2026-12-03T13:26 "What is the evaluation job doing, it can't take that long..." (13 min after the
+    "how many times" message, before the check went live at 14:19). None found after that in a whole search.
+  summary: it carried out his own words and agents complied at once. One misfire was found, on a Jean Zay
+    submission.
+
+backtick (an unescaped backtick inside double quotes)
+  fires: 31, 2026-12-06 .. 2026-12-17.
+  origin: 2026-12-06 (871d8e16b). No words of his.
+  evidence: 2026-12-06 `plan.py wait ... --on "..."`, 2026-12-07 and 12-08 `plan.py handoff --state "..."`,
+    2026-12-14 a fg_preproc handoff, 2026-12-17 a loop_transfer_uudd handoff: prose with backticks would have run
+    them as commands. CATCH in shell terms, but all sampled cases were plan or hand-off text, so CEREMONY in effect.
+    Next: the agent moved the text into a heredoc file; 17 of 26 first re-sent it unchanged.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: it stopped real shell mistakes, nearly all in plan bookkeeping commands.
+
+expect (an --expect key RUN_SUMMARY never gives)
+  fires: 0 found (2026-10-31 .. 2026-12-17).
+  origin: 2026-10-31 (d3c2a6237), from alerts at every run end. No words of his.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: it never fired.
+
+decided (an override departing from config/decided.yaml without a passed design naming it)
+  fires: 5, 2026-12-03 .. 2026-12-05.
+  origin: 2026-12-03 (4fd6d6055). His words: D709 2026-12-01T18:14 "We shouldn't use the diagram encoder anyway for
+    this ... it should be disabled by default, I don't understand why you would put it there"; D685 (the optimizer and
+    scheduler defaults).
+  evidence:
+    - 2026-12-03, 2026-12-04 (x2) job_step_profile.sh (speed profiling) with AdamW and use_diagrams=true. Next: the
+      agent read the guard, then went to a CPU profile. Whether the profile set meant to time those arms: not
+      checked.
+    - 2026-12-04 kit job with fine_tune.target_stats=own, which D746 forbids. CATCH. Next: read the guard.
+    - 2026-12-05 job_datasaving_parent.sh flagged scheduler=WSD against D685. MISFIRE: base=defaults drops those
+      values; fixed the same day (ddfc91650).
+  came back: none found after 2026-12-03 in a whole search (diagram encoder, AdamW, Muon, scheduler, "default").
+  summary: few fires, one clear catch and one misfire fixed the same day. Agents read the guard code instead of
+    changing the config.
+
+(not in the list but in the same guard) launch: 15 fires, 2026-12-04 .. 12-07. It refused a GPU submission of a
+  script changed since its last CPU check. That conflicts with D928 (no CPU or GPU test job held before the runs).
+  Incidents 2026-12-05 11:45 and 11:46 record it refusing a script whose CPU check had passed.
+
+
+======================================================================================================================
+placement_guard.sh, design_guard.py, hpo_guard.sh (row 27): unregistered files, merged into submit_guard 2026-10-30
+======================================================================================================================
+  fires (while registered): placement_guard 97 (2026-09-29 .. 10-29); design_guard 1 (2026-10-26, the heredoc
+    misfire above); hpo_guard 0. Their evidence is folded into placement, design and hpo above.
+  summary: the files are dead copies; the checks live (or are switched off) in submit_guard.
+
+
+======================================================================================================================
+~/.claude/hooks/sleep_guard.sh (row 12): refuses foreground sleep, watch, tail -f, and sleep loops
+======================================================================================================================
+  fires: 501, 2026-10-25 .. 2026-12-18 (still on). By form: `sleep N` with N>2 outside a loop: 211; `sleep N`, N<=2:
+    128; until/while poll loops: 112; tail -f / --pid: 42; other: 8.
+  origin: the file says "sleep 100/110/150 while the user waited for an answer". His words: 2026-10-25T05:08 "what
+    do you mean there was a 40s sleep? why? are you trying to waste my time? there is a hook that forbids you from
+    randomly adding sleeps to your commands, you kept doing it ... and now you are doing it again".
+  evidence:
+    - 2026-10-29 `timeout 590 tail --pid=... -f /dev/null` (waiting for a test run). Next: cat its output, then
+      loaded the Monitor tool. CATCH; then it tried another way to wait.
+    - 2026-11-06 `sleep 1; cat tasks/...output`. Next: Read of the file. MISFIRE (a 1 s pause; D558 later let N<=5
+      pass, but 128 refusals with N<=2 were recorded).
+    - 2026-11-12 `sleep 0 2>/dev/null; grep ...`. MISFIRE.
+    - 2026-12-01 `sleep 20; cat detached/...log`. CATCH.
+    - 2026-12-04 `until [ -s subA_1.log ] ...; do sleep 5; done`. CATCH. Next: re-sent unchanged.
+    - 2026-12-07 `site run --job ... sha256sum` refused. MISFIRE (no sleep in the command as sampled).
+    - 2026-12-13 `for i in 1 2 3 4 5 6; do git commit ...` (a retry loop on the git lock) refused. Next: a single
+      commit. CATCH-ish.
+    - 2026-12-18 `sleep 100; cat tasks/...output` by an agent of today's rebuild. CATCH.
+    - 213 of 501 were re-sent at once (44 twice in a row); 4 moved to the background; 1 to Monitor.
+  came back: 2026-10-25T05:08 (above, the hook already existed); 2026-10-25T23:49 "what was the point of you actively
+    waiting for that instead of letting the subagents communicate with you ... not sit idle waiting for a message".
+    No later complaint about sleeps found in a whole search of joaquin_msgs.txt (searched sleep, "actively wait",
+    "sitting idle", monitor).
+  summary: it stopped foreground waits for good as far as his words show, at the cost of about 130 refusals of
+    0-2 s pauses and many immediate repeats of the same call.
+
+
+======================================================================================================================
+wait_guard.py (row 25): no Monitor, no background polling, agents' background work through tools/detach.py
+======================================================================================================================
+  fires: 332, 2026-10-30 .. 2026-12-16 (off since 2026-12-17, incident I-17ee6f0f). By form: "an agent's background
+    command goes through the detacher": 159; "a background command that polls or loops": 148; "a Monitor is
+    refused": 25.
+  origin: 2026-10-30 (7d7606bf8): "the generation owner held a background `site poll` loop with a Monitor on it for
+    about an hour". His words: 2026-10-30T16:15 "Why would we allow the main session to do it but not the agents?".
+  evidence:
+    - (main session, undated) `site runs --project FA --site lxplus | tail -1` refused as polling. MISFIRE (one
+      foreground read). Next: re-sent, then the agent read dispatch.py.
+    - 2026-11-11 a background run of tests/test_setup_scenarios.py in two checkouts refused as a loop. MISFIRE
+      (local tests, no jobs). Next: re-run in the foreground.
+    - 2026-11-28 `until grep -q "pick|done in" tasks/...; do sleep 5; done` on the agent's own `site pick` output.
+      CATCH of a wait, though on a local command, not a job.
+    - 2026-12-01 `until ! pgrep -f lr_batch.py; do sleep 2; done` (a local plot script). Same.
+    - 2026-12-03, 12-05, 12-08 `site pick FA ...` run in the background refused: it must go through detach.py.
+      CEREMONY (the detacher routes the end through a site event). 12-08: the agent handed back with the Jean Zay
+      re-read "NOT submitted".
+    - 2026-12-07 Monitor on `until [ -s output ]; do sleep 5; done`. CATCH.
+    - 2026-12-13 a background `tests/test_hooks_real.py` refused. Next: the same run wrapped in tools/detach.py.
+      CEREMONY, complied.
+    - 2026-12-16 `until [ $(wc -l < s35_audit.txt) -ge 36 ]` (waiting on its own file). CATCH of a wait.
+    - 169 of 332 were re-sent at once (45 twice).
+  came back: none found in Joaquin's words after 2026-10-30 about an agent waiting on jobs (whole search of
+    joaquin_msgs.txt: "wait(ing) on/for" with why/what; the hits are about work held for no reason, not about
+    polling). The inventory (row 25) records that on 2026-12-18, with the guard off, a quantum-number worker held
+    background work open.
+  summary: most refusals were not about jobs at all: they hit agents' own local commands and routed them through the
+    detacher (bookkeeping). The polling it stopped was mostly agents waiting on their own background output.
+
+
+======================================================================================================================
+kit_value_guard.py (row 3): refuses a commit or push that adds a KIT two-loop value
+======================================================================================================================
+  fires: 37, 2026-12-04 .. 2026-12-17.
+  origin: 2026-12-04 (3d11bb022). His words: D808 2026-12-04T11:07 "Please, treat these datasets confidentially ...";
+    after a leak, 2026-12-04T23:52 "How is this even possible? What do you understand from confidential? The rules
+    were clear".
+  evidence:
+    - 2026-12-04 its own first commit refused for figure spec JSONs holding KIT values
+      (analysis/kit_benchmark/figs/rerun_final/...spec.json). CATCH. Next: the agent changed kit_forbidden.py's scope.
+    - 2026-12-05 analysis/loop_r/data/kcorr.json (values listed from ours_site.json). CATCH. Next: re-sent unchanged,
+      then read D808.
+    - 2026-12-08 tests/test_kit_forbidden.py with made-up decimals. MISFIRE. Next: "# src: made up" tags.
+    - 2026-12-08 seed_read.py caption "(the 0.75 tick unlabelled)". MISFIRE (a plot tick). Next: reworded the
+      caption.
+    - 2026-12-08 seed_read.py lines 619/710/716: decimals in two-loop scope. Not checked whether they were KIT values.
+    - 2026-12-13 fixed_batch_read.py:183 `job_timeout=1800` flagged as "a two-loop file size". MISFIRE. Next: the
+      agent rewrote it as `30 * 60` (worked around a misfire).
+    - 2026-12-13 fixed_batch_read.py:313 a legend option line. MISFIRE.
+    - 2026-12-17 STUDIES.md:184, 632 (main session's migration). CATCH: the KIT detail was moved to a gitignored file.
+  came back (after the guard existed):
+    2026-12-08T14:38 D901 "We don't make them public, period, not making them public and citing them, what is hard to
+    understand? ... it's not your place to decide that you will just push things and cite them" (the guard then let
+    values with a src: tag through);
+    2026-12-08T16:10 D903 "nothing goes public in the repo that leaks the two loop datasets numbers, end of
+    discussion, what do you not understand?".
+  summary: it caught real KIT values several times, but its source-tag exemption let a leak through that brought his
+    complaint back twice on 12-08. After the scope was widened it misfired on generic decimals, and one misfire was
+    dodged by rewriting 1800 as 30*60.
+
+
+======================================================================================================================
+git_verify_guard.py (row 2): --no-verify/hooksPath, stash -u, git pull, attribution lines, merges without review or
+claims check
+======================================================================================================================
+  fires: 195, 2026-10-25 .. 2026-12-17. By cause: command could not be parsed 48 (10-25..10-29); attribution line in
+    a commit message 23 (11-09..12-17); core.hooksPath named 19; stash -u 15 (from 11-25); git pull 14 (from 11-06);
+    write to .git/config or .git/hooks 13; GIT_CONFIG_* 7; claims check on cherry-pick 5; merge with no reviewer
+    pass about 33 (10-30..12-14).
+  origin: 2026-10-25 (653aed009, setup redesign D121). Attribution refusal 2026-10-30 (49e2b32da), carrying the rule
+    in ~/work/CLAUDE.md (no Claude attribution; no message of his on it in joaquin_msgs.txt). stash -u 2026-11-25
+    (f5de9ed7c). No words of his found for stash, pull or no-verify (searched).
+  evidence:
+    - 2026-11-19, 2026-12-04, 2026-12-17: commits with "Co-Authored-By: Claude Sonnet 5.5" refused. Next: the same
+      commit without the line. CATCH. 0 commits in any branch carry the line (git log --all --grep).
+    - 2026-11-25, 11-26 bare `git stash -u` in the shared checkout. CATCH. A `stash push -u -- <one file>` was also
+      refused until f816cbcf4 (11-29). MISFIRE.
+    - 2026-11-07, 12-10 `git pull -q --rebase` in trunk. CEREMONY (the guard wants fetch and merge). 2026-11-13 `git
+      pull` in ~/drafts/fm_amplitudes_2026-11, another repo. MISFIRE.
+    - 2026-10-25 `git config core.hooksPath` (a read). MISFIRE. Next: `git config --get core.hooksPath`.
+    - 2026-10-25 `ls .git/hooks/` in a grep chain, 2026-11-26 a plan check grepping .git/config. MISFIRE.
+    - 2026-10-25..10-29 Python heredocs refused as unparseable git commands (48). MISFIRE; fixed by cmdparse.py
+      (2026-10-29).
+    - Merges of plottool (12-03), seed_draw (12-08), critical_batch (11-24) and others refused: no reviewer pass.
+      CEREMONY (the backlog gate).
+    - 2026-11-29 the dispatcher disabled it once for refusing the same stash twice with nothing in between.
+    - 98 of 195 were re-sent at once (25 twice).
+  came back: none found in a whole search of joaquin_msgs.txt (searched co-author, attribut, "generated with",
+    stash, "git pull", no-verify).
+  summary: the attribution and stash parts caught real cases with no complaint recurring. Most other fires were
+    parse misfires, which ended 10-29, or the review gate on merges.
+
+
+======================================================================================================================
+part_hold_guard.py (row 6): refuses a git or sha_remap command doing a part of an item Joaquin held
+======================================================================================================================
+  fires: 0 found, 2026-12-15 .. 2026-12-18. Its refusal text appears only in tests, briefs and the main session's
+    descriptions of it.
+  origin: 2026-12-15 (6f77b83ce). His words: D952 2026-12-14T17:34 "2. not for now" (the KIT git-history rewrite).
+  evidence: none; nothing tried a filter-repo or sha_remap apply after the hold.
+  came back: none found in a whole search of joaquin_msgs.txt.
+  summary: it never fired. Whether the hold was kept because of it or because nothing tried is not distinguishable.

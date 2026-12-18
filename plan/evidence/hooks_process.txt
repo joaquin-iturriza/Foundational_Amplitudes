@@ -1,0 +1,334 @@
+EVIDENCE: process hooks (brief_guard, review machinery, context_push, owner_context/owner_handoff, delegation_note,
+plan_files_guard, one_answer_guard, no_blocking_question, dispatcher loop breaker and incidents)
+Gathered 2026-12-18 from: a scan of all 2406 FA transcripts (main and agents) that contain any of these hooks' texts
+(one record per refusal or note, quoted copies in tool output excluded), the hook files and their git log,
+incidents.jsonl, joaquin_msgs.txt (whole-file greps) and site decisions. Counts are per transcript record and
+approximate: a refusal seen in a subagent and in its parent counts once per file. Scan scripts:
+/tmp/claude-1000/s/791708034371/scratchpad/ev/ (scan.py, ctx.py, resend.py, verdicts.py).
+"Next" = the agent's next tool call after the refusal, compared with the refused one.
+
+------------------------------------------------------------------------------------------------------------------
+brief_guard.py (hook row 17)
+  fires: 409 refusals, 2026-10-30 .. 2026-12-18; about 40 notes (non-refusal "brief_guard notes"). Kinds of
+    refusal: 269 "this brief lacks the rules block of plan/step_prompt.txt"; 103 "a mechanical-worker brief carries
+    the mechanical rules block"; 17 "independent work goes out in parallel as plan brief --part"; 6 "the step cuts
+    the work"; 3 "a deliverable for Joaquin without his words"; 11 other. 5 incidents (2 misfires fixed on 11-03 and
+    11-05, the rest the 12-17 switch-off).
+  origin: commit 1651277a1, 2026-10-30, "agent redesign D4" (brief must start from step_prompt.txt; refuse an
+    addition that cuts the design). It followed Joaquin 2026-10-29T19:18 "We need to redesign everything, it's
+    clear that no matter how I ask, you are not capable of doing it, so we will go slow". The "his words" check came
+    2026-12-04 (D778/D784 period), after 2026-12-03T11:39 "or you write whatever you want in the prompt to a subagent
+    instead of what I said, that's your problem to fix".
+  evidence:
+    - 2026-11-03T09:46 main: brief to fix a figure's error bars refused as "the step cuts the work" because of "if the
+      control has only one seed on some row ... leave that row without a bar"; the fix-brief for the hook was
+      refused the same way at 09:47. MISFIRE; worked around, incident opened.
+    - 2026-11-05T04:23-04:24 main: tool-fix brief refused as a cut: "instead of the reviewed branch tip" matched the
+      CUTS regex (no closing word boundary); the brief fixing it refused again. MISFIRE; fixed b1b86e33a.
+    - 2026-11-06T04:34 owner agent forking a diagnosis: refused for no rules block; next call grepped the rules block
+      out of step_prompt.txt and pasted it in front of the same prompt. CEREMONY; complied by pasting.
+    - 2026-11-11T08:49 main: an "URGENT tool fix" brief (sweep/prune.py --caches deleting the catalog's generated
+      pools on CC and lxplus every 6 h) refused as a cut of the design. MISFIRE on a data-loss fix; delayed it.
+    - 2026-11-11T18:59 main: a read-only audit (general-purpose) refused for no rules block; next call relaunched the
+      identical prompt as subagent_type Explore. CEREMONY; worked around by changing agent type.
+    - 2026-11-27T02:29 owner: fresh section reviewer refused although it began "COLD READ:"; agent grepped
+      brief_guard.py for the COLD READ test, resent. MISFIRE; repeated with a variation.
+    - 2026-12-04T11:02 and 15:04 main: new loop_transfer owner briefs refused for tasks "put in sequence"; main
+      session re-rendered with plan brief --part three times before the launch went. CEREMONY; looped 3 rounds.
+    - 2026-12-04T13:21 owner: four read-only audit briefs refused; each relaunched with "COLD READ:" prefixed.
+      CEREMONY; worked around by the exemption word.
+    - 2026-12-14T21:51 main: brief "Settle stale asks against his words" refused; next call wrote the same text to a
+      file, rendered it through plan brief --add, launched with "Your brief is the file ...". CEREMONY; complied.
+    - 2026-12-15T00:35 main: owner launch "Your brief is the file ..." refused twice in a row, then the next owner
+      launch the same way. CEREMONY.
+    What followed the 409 refusals: 203 times a different tool (render the brief, read the hook), 197 the same tool
+    with another input (prefix COLD READ, change subagent type, paste block), 9 near-identical resends.
+    No sampled refusal stopped a brief that dropped Joaquin's words or cut his scope (the "his words" check fired 3
+    times, all on 12-04, each answered by quoting).
+  came back: 2026-12-03T11:39 "you write whatever you want in the prompt to a subagent instead of what I said";
+    2026-12-03T17:19 (a text he pasted back, from the session's own explanation) "Each handoff turns your words into
+    my summary of them. The worker never saw your draft or your screenshot, only my description" and "Then why do
+    you lie to my face?"; 2026-11-16T19:54 (subagent figures off-style) "clearly something in the skill, rules, and
+    so on does not work".
+  summary: the guard enforced that a fixed rules block was pasted, which agents did mechanically or routed around
+    (COLD READ, Explore, brief-in-a-file); it never checked that his words reached the agent, the complaint that
+    recurred. Its design-cut check misfired on all 6 sampled fires, once on an urgent data-loss fix.
+
+------------------------------------------------------------------------------------------------------------------
+review_backlog.sh and review_guard.py (hook row 18): BATCHED REVIEW DUE notices, commit blocks, reviewer locks
+  fires: BATCHED REVIEW DUE Stop notices ~200 distinct (2026-09-23 .. 2026-12-18; same event recorded up to 3 ways,
+    about 600 records); commit/edit blocks 453 refusals + 254 post-edit blocking errors (2026-09-23 .. 2026-12-17):
+    repo-reviewer pillar ~380, claudemd-keeper ~90, notes-editor ~75; review_guard lock refusals 43 (2026-11-05 ..
+    2026-12-15). 28 commits to review_backlog.sh, 6 to review_guard.py.
+  origin: 46d12fb70 2026-07-29 "batched pillar review: watermark-based backlog hook + three reviewer subagents"
+    (before joaquin_msgs.txt starts on 09-22); 9ad09a632 same day, the PreToolUse gate "that gives the Stop nudge
+    teeth". Commit blocks 61673fa0d 2026-10-08 after 2026-10-08T03:21 "I had assumed that the gate was also on
+    commits but clearly not. all those points should be implemented". Lock limited to the reviewer (lock_guard
+    c01e9fa5f 2026-10-23) after 2026-10-23T20:03 "you are not allowed to manually release it, before, when you were
+    allowed to do it, you just kept sidestepping the review by manually releasing it without running the reviewer".
+    CLAUDE.md pillar threshold set to 1 line 2026-10-25 (4454894cd); code trigger re-weighted 2026-10-29 (D171
+    "two errors waiting seems reasonable then").
+  evidence (blocks and locks):
+    - 2026-10-02T07:45 main: Write of scripts/archive_runs.sh blocked (repo backlog past 600 lines); reviewer
+      launched, returned "one real inconsistency and four fixes for the archive script" (a script that deletes
+      originals). CATCH (via the review it forced).
+    - 2026-10-22T21:32 main: a launch deferred "on the uncommitted cut-test files, under review". CEREMONY (held a
+      launch for review state).
+    - 2026-10-25T15:26 agent (redesign builder): commit refused at 653/600 lines; "As a worker I can't run the review",
+      work left uncommitted until the main session ran it; reviewer then returned 13 findings. CEREMONY for the block,
+      the review itself caught issues.
+    - 2026-10-26T04:54 and 17:13 agents: commit of a one-file diagnostic tool refused; each agent launched its own
+      repo-reviewer on the whole backlog and stopped: "I'll wait for the reviewer's verdict before committing".
+      CEREMONY; turn stalled on the review.
+    - 2026-10-30T05:18 agent: hook-redesign edits refused in a worktree (~800 lines); sent the request up to the main
+      session. CEREMONY.
+    - 2026-11-06T04:35 and 2026-11-12T00:14 agents: commits refused (552/520, 1126/520 lines, mostly other agents'
+      uncommitted work); handed back "written and tested but NOT committed". CEREMONY; work stranded uncommitted.
+    - 2026-11-18T23:59 main: an edit of CLAUDE.md blocked at a 1-line/1-commit threshold; keeper launched. CEREMONY.
+    - 2026-11-25T07:38 agent: results.tex commit blocked, notes-editor launched on the whole backlog. CEREMONY.
+    - 2026-12-05T11:11 agent: a sweep-config commit refused because the claudemd-keeper pillar (8 lines, unrelated)
+      was overdue: "its gate blocks every commit in the repo". MISFIRE.
+    - 2026-11-25T15:29 agent tried `review_backlog.sh advance repo-reviewer` itself; review_guard refused; it asked
+      the reviewer to record its own pass. CATCH of the sidestep he named on 10-23.
+    - 2026-11-30T02:34, 2026-12-04T20:10, 2026-12-14T15:57, 2026-12-15T09:46: a second reviewer launched for the same
+      pillar could not take the lock and handed back "Not reviewed ... no verdict". 20 repo-reviewer, 1 notes-editor
+      and 2 keeper hand-backs say not reviewed for the lock. MISFIRE/CEREMONY: reviews lost, merges waited.
+  evidence (did the reviews catch real problems; final verdicts of every reviewer transcript, 2026-09-23..12-17):
+    repo-reviewer 544 runs: 177 PASS, 177 FIX/BLOCK (88 of them name a wrong result, crash, sign, mismatch or
+    defect), 190 other (re-check notes, "my report did not reach the coordinator"). notes-editor 128: 38 PASS, 50 FIX
+    (27 on correctness or wrong claims). claudemd-keeper 130: 20 PASS, 21 FIX, 89 other.
+    - repo-reviewer 2026-09-30: five blocking findings incl. a 10,000-event cap crashing candidate scoring, steered
+      configs training on a different target than the control. CATCH.
+    - repo-reviewer 2026-10-23: memmap cache hash missing physics_scales (stale cache reuse), top-count parser wrong.
+      CATCH.
+    - repo-reviewer 2026-10-29: prep_hybrid_split.py has the constant's sign wrong, so the reported network/constant
+      split is wrong. CATCH.
+    - repo-reviewer 2026-11-13: step6_readout.py reads val_ln[0] as the zero shot but the curve never holds step 0.
+      CATCH.
+    - notes-editor 2026-10-26: "zero-shot" applied to in-distribution reads (generalization overclaim). CATCH.
+    - claudemd-keeper 2026-11-11, 11-24, 12-02, 12-08: passes after fixing rule-to-rule contradictions and stale
+      numbers in hook texts (CONTEXT_CLOSE value, Jean Zay wording). Mostly CEREMONY on rules text.
+  came back: 2026-09-24T18:27 "But that's what the reviewers are for, how is it possible that everything went
+    unnoticed?"; 2026-10-29T19:20 "Do you not see a problem with going from 6 reviews per day to 104??";
+    2026-10-30T02:03 "the claudemd reviewer clearly needs some work ... it's clear that it didn't work much";
+    2026-10-31T15:55 "the reviewer didn't flag it because it was never asked to check that? what? what is the reviewer
+    doing then?"; 2026-11-02T11:53 "what are these reviewers even doing? ... If I took an agent and told it to find a
+    flaw or an inefficiency in that code, I'm willing to bet it would find that"; 2026-11-11T19:17 "the code reviewer
+    you had set up at first basically did nothing that we wanted from a code reviewer"; 2026-11-13T07:20 "'Sec. 4
+    was rewritten after a reviewer pass.' Huh???? I said section four was left as it was"; 2026-11-24T11:19 "what you
+    are calling 'consolidation' is already part of the job of the claude.md reviewer, what is it doing if not that?";
+    2026-12-14T21:09 "what do you mean the reviewer considered 'internally consistent'? ... there is no way something
+    like that should slip through any competent review".
+  summary: the repo-reviewer and notes-editor did catch real correctness bugs (about half their FIX verdicts); the
+    machinery around them (thresholds, cross-pillar commit blocks, locks) mostly stranded commits, stalled agents
+    and lost duplicate reviews. His complaints were about what the reviews missed (inefficiency, his scope, rules
+    consistency), which no threshold or lock addressed.
+
+------------------------------------------------------------------------------------------------------------------
+context_push.py (hook row 20): "Not run yet: the reference section(s) ... arrived now as context, the rest arrives
+when you send the same call again"
+  fires: 1515 denials, 2026-10-31 .. 2026-12-17 (48 in Oct, 899 in Nov, 568 in Dec); most for fa-sweeps-and-hpo,
+    fa-generation, ledger, fa-model, fa-canonical-setup, fa-run-and-config. One incident (the 12-17 switch-off).
+  origin: 1651277a1 2026-10-30 "agent redesign D3"; the deny-and-resend form 9ba3ed6b7 2026-10-31 (sections were
+    lost as 2k previews when sent whole). It answered 2026-10-29T20:28 "The referencing is what I'm not so sure,
+    then the rules just become memories, or like tools or skills, the agent has to remember it's supposed to read
+    them, and that doesn't go well" and 2026-10-30T02:03 ("nothing explains the hook, other than the hook itself").
+  evidence (what the agent did after the denial, over all 1515):
+    - 1051 (69%) the identical call resent; 139 the same call with a trivial edit; 321 the same tool with another
+      input (mostly the next read in a chain); 4 another tool.
+    - The 12 sampled "edited" resends: added " (retry)" to the description (2026-11-13, 2026-12-01), dropped one grep
+      from a pipeline (11-05, 11-19, 11-27, 12-06), changed a number (12-14, 12-15). One (2026-11-30, agent
+      a89d1978) changed approach (backed up base_experiment.py before swapping in trunk's copy). None changed what
+      the call did in a way the section asked for.
+    - 79 denials sampled from 60 transcripts: in none did the agent's next text mention a section, a reference or
+      anything the section said (0/79).
+    - 2026-12-15T00:32 main session, a fresh session's first `site` call: denied for "ledger", "site-tool arrived
+      now", resent identically. CEREMONY.
+    - 2026-12-08T12:49 agent: a test-and-commit command denied, resent identically. CEREMONY (cost one round trip).
+    Class: CEREMONY in effect (a round trip per section per agent); not a refusal of anything wrong.
+  came back: 2026-11-16T19:47 (subagent figures off-style while fa-figures was pushed on savefig) "We have a very
+    clear style, a very clear way of plotting things, plenty of previous examples, there is no reason for you to ask
+    a subagent to produce a plot and that the result comes back as this"; 2026-11-16T19:54 "clearly something in the
+    skill, rules, and so on does not work, and you should look into why this is the case"; 2026-12-11T13:43 "can you
+    actually look for the things I talk about?" (talks template ignored).
+  summary: the push reliably delivered the sections (agents resent and got them), but the transcripts show no case
+    where the arrival changed the next action; the failures he named (figure style, existing templates) recurred
+    with the section pushed.
+
+------------------------------------------------------------------------------------------------------------------
+owner_context.py and owner_handoff.py (hook row 21)
+  fires: owner_context (main session, after Agent/SendMessage) 187 notes, 2026-10-31 .. 2026-12-15; owner_handoff
+    (owner agents at CONTEXT_CLOSE) 568 notes to 151 agents, 2026-10-31 .. 2026-12-16. Notes only, never a refusal.
+  origin: 1bb22b6c9 2026-10-30 (D5: owners' context recorded on the plan) and 2cc969417 2026-10-31 (hand off at
+    170k), raised to 300k by 30ce4d7b1 2026-10-31 after 2026-10-31T15:39 "let's do 500k for you, 300k for the
+    others. It feels like I'm talking to a lobotomized person now ... your method of saving things from compaction is
+    not working" [D277].
+  evidence:
+    - Of 151 owners told to hand off, 144 then ran `plan.py handoff`, 120 within 5 tool calls; median 7 calls after
+      the first note; 44 got the note 5 or more times while finishing (agent a65ea258 on 2026-12-14: 11 notes, hand-off
+      at call 16). Complied.
+    - 2026-11-17T11:26 main: owner_context note after a launch; main session continued relaying, no hand-off asked.
+      CEREMONY.
+    - 2026-12-04T14:23 main: after the note, main session spent 3 calls re-registering owners on the plan
+      (`plan owner ... --state closed`, new agent). CEREMONY.
+    - 2026-12-08T06:22 main: "Now a fresh kit_twoloop_data owner, since the last one closed at 300k with step 14's
+      resubmission open" (38-job batch half-submitted when the owner closed). CEREMONY with a cost: work in flight
+      passed through a hand-off.
+    - 2026-12-13T16:57 main: dan_zeroshot_v4 relaunched: "Your predecessor closed at its context limit. The one step
+      left is the write-up". Complied.
+  came back: 2026-11-16T19:51 "300k out of 1M context is perfectly fine ... if it stops midway, it should be able to
+    continue what it was doing, I asked you to set up things so that it was the case, did you not do that?";
+    2026-12-03T11:39 "If I ask you to write yourself a handoff before compaction, to make sure subagents do so and
+    these don't work ... that's your problem to fix"; 2026-12-04T10:15 "if the owners 'turn over constantly' and are
+    unable to properly resume work, that is your fault, not an inevitability"; 2026-12-18T09:21 "Why was this choice
+    made when you constantly attribute the reason for errors to subagents compacting at 300k? Also what about your
+    own compactions?".
+  summary: the hooks worked as built (owners did hand off on cue), but the hand-offs were the failure he kept
+    naming: work resumed by a fresh owner lost state, and owner turnover itself became a complaint.
+
+------------------------------------------------------------------------------------------------------------------
+delegation_note.py (hook row 22)
+  fires: 118 notes in the main session, 2026-10-30 .. 2026-12-15 (also 118 lines in .claude/.main_work.jsonl): 77
+    "ran an analysis or tests", 37 "submitted work", 4 "edited code or results". Peaks 2026-12-03 (13) and
+    2026-12-15 (15).
+  origin: 1651277a1 2026-10-30, note-only by design after 2026-10-29T13:27 "why did you spend 5 minutes doing work
+    yourself? aren't you supposed to delegate work so you can talk to me?" and 2026-10-30T04:46 "the only thing I
+    don't think should stay is the hook limiting your calls, we saw it was more pain than useful ... making you not
+    work and delegate should be enforced in another way" [D185].
+  evidence:
+    - 2026-11-02T05:11: fired on a python heredoc editing CLAUDE.md (an edit he had just asked for); main session
+      went on to launch the keeper and edit the design-reviewer definition itself. MISFIRE on the trigger; note
+      ignored.
+    - 2026-11-06T04:33: fired on the main session editing compact-worker.md; it continued, relaying reviewer fixes.
+      Note ignored.
+    - 2026-11-16T22:43: fired on `plan.py --help | grep`, a lookup. MISFIRE.
+    - 2026-12-01T00:47: fired on a disk-read CPU job submitted by the main session; it went on to answer his question
+      with the numbers. Note ignored; arguably the right call (he had asked three times).
+    - 2026-12-03T13:27: fired on the main session collecting four transfer scores itself ("Nobody picked up its
+      result afterwards, because the worker that sent it had already ended its turn"); it ran the collect again next.
+      Note ignored; the work was owed to him.
+    - 2026-12-04T10:00: fired on a DeepSeek code lookup (`labllm.py lookup`), which the rules require of the asker.
+      MISFIRE.
+    - 2026-12-15T21:21: fired on an event-ack helper (`ack_quota_class.py`). MISFIRE.
+    In no sampled case did the next call hand the work to an agent.
+  came back: 2026-11-11T03:38 "Why are you doing it yourself? I said the disk should be fixed, it's not your job to
+    do that"; 2026-11-11T18:31 "I can't make everything a hook that blocks you, there are instances where I might want
+    you to do things in the main session, it makes no sense that you intentionally go around everything the first
+    chance you get"; 2026-12-11T13:43 [D930] the opposite request: "not delegating to agents right now. I need this to
+    be done fast and correctly ... so you will do it"; 2026-12-03T17:19 (pasted) "The rules for this session have me
+    pass every task to a worker and only relay. Each handoff turns your words into my summary of them";
+    2026-12-18T10:15 answer 1 "only if I specifically ask for it the main session should do some work, otherwise it
+    doesn't".
+  summary: a note the main session read and ignored in every sampled case, with a trigger that also fired on
+    lookups and acks the rules require; the complaint recurred both ways (doing work itself; relaying loses his
+    words), and his 12-18 answer restates the rule.
+
+------------------------------------------------------------------------------------------------------------------
+plan_files_guard.py (hook row 16)
+  fires: 260 refusals, 2026-10-25 .. 2026-12-17 (79 in Oct, 53 in Nov, 128 in Dec). Reasons: 59 git stash (can
+    leave conflict markers in the plan), 51 awk on a plan file, 37 git on a plan file, 28 a PLAN_* variable, 22
+    python on a plan file, 15 grep, 12 a heredoc script that writes, 6 sed, 5 timeout, 4 for, 4 cp, 3 find, rest
+    single. 4 incidents (2026-10-30 misfire on read-only commands; 2026-12-13 loop on PLAN_*; 2026-12-04 the stash
+    deadlock under plan_check; 12-17 switch-off).
+  origin: 653aed009 2026-10-25, setup redesign D121, approved 2026-10-25T15:19 "All sounds good" (one plan file as
+    the only source of truth, changed only by tools/plan.py). git stash refusal added eec2ed3ba 2026-12-04, after
+    a worker's stash pop left conflict markers in plan.yaml.
+  evidence:
+    - 2026-10-25T19:10 main: a python edit of docs/results.tex refused (its text named "The plan lives ..."); main
+      session wrote the same edit as a scratch script and ran it. MISFIRE; worked around.
+    - 2026-10-26T19:44 agent: a read of plan.yaml with yaml.safe_load refused; it used `plan.py show`/`view`.
+      CEREMONY (reads are harmless); complied.
+    - 2026-10-30T17:02 main: `git show <commit>:plan/plan.yaml` into the scratchpad refused, then the incident
+      command itself refused because it named the plan file. MISFIRE; incident opened.
+    - 2026-11-26T01:59 main: `grep`/`awk` reads of plan.yaml refused; switched to `python -c yaml.safe_load` (same
+      read, other route). MISFIRE; worked around.
+    - 2026-12-01T00:50 agent: awk read refused; grep of the same lines (refused again), then `plan.py show`. CEREMONY.
+    - 2026-12-04T01:25 (incident): plan.yaml unparseable from a worker's git stash pop; the guard refused sed, Edit
+      and git restore of it, while the Stop gate refused every turn end on the parse failure. No turn could clear
+      it. MISFIRE causing a deadlock; fixed by a restore exemption.
+    - 2026-12-14T12:08 and 17:14 agents: `git stash -q -- experiment.py` inside a test command refused; they diffed to
+      a scratch file instead. CATCH (a stash in the shared checkout touches other agents' files; same harm as the
+      12-04 deadlock and git_verify_guard's 11-29 stash refusal).
+    - 2026-12-13T15:56 (incident): PLAN_* variable refusal repeated twice in a row by an agent. Looped once.
+    After the 260 refusals: 199 same tool other input, 32 near-identical, 29 another tool.
+  came back: 2026-12-14T22:51 "why is there a separate place that can be outdated from what's actually happening? is
+    there a reason for this?" (about the plan itself); no complaint about this guard found in a whole search of
+    joaquin_msgs.txt for "plan file", "plan.yaml", "plan entr".
+  summary: most refusals hit reads of the plan, which did no harm, and agents re-read by another route; it once
+    deadlocked the session with the Stop gate. Its git stash refusals (59) are the part that stopped real harm.
+
+------------------------------------------------------------------------------------------------------------------
+one_answer_guard.py (hook row 16)
+  fires: 4 refusals, 2026-12-15T00:27 .. 2026-12-17T21:49, all in the main session; 0 of the "bare site decide on an
+    open ask" kind.
+  origin: a5a1404f8 2026-12-14 ~22:54 UTC, after 2026-12-14T22:51 "why is there a separate place that can be outdated
+    from what's actually happening?".
+  evidence:
+    - 2026-12-15T00:27: `grep -rn -i "michael" plan/plan.yaml` (looking for a colleague's request) refused; went on
+      reading the draft. MISFIRE.
+    - 2026-12-15T02:49: `grep -rn -i overleaf plan/plan.yaml` inside a git-log command refused; resent without it,
+      then `plan.py show draft_rewrite | grep`. MISFIRE; worked around.
+    - 2026-12-15T14:07: `grep -niE "anja|ml.likelihood" plan/plan.yaml docs/results.tex` refused; resent on
+      results.tex only. MISFIRE.
+    - 2026-12-17T21:49: a word count over the rules files that named plan.yaml refused; resent without it. MISFIRE.
+  came back: none found in a whole search of joaquin_msgs.txt (terms "one route", "answer", "plan.yaml").
+  summary: in its 3 days on, it refused only greps of plan.yaml; the case it was built for never fired.
+
+------------------------------------------------------------------------------------------------------------------
+no_blocking_question.sh (hook row 9)
+  fires: 0 refusals in all transcripts (installed 2026-10-25 ~01:56 UTC). AskUserQuestion was called 11 times, all
+    before it (2026-09-22 .. 2026-10-24T23:16), e.g. 2026-09-23 "How much of this should I run?", 2026-10-24 "How should
+    H7 be defined?", one dismissed by him ("do not proceed, wait"). 2 incidents: the 12-17 switch-off, re-enabled
+    2026-12-18 ("a fact-based guard ... wrongly switched off").
+  origin: b3a545be9 2026-10-25, ten minutes after 2026-10-25T01:46 "you stopped for me to answer this question for
+    almost 2 hours ... if you have something that needs my decision, you usually just say in in the message ... not
+    prompt a choice for me to make that stops the turn until I answer".
+  evidence: no refusal to sample; the tool simply stopped being called after the hook and the CLAUDE.md rule.
+  came back (the same harm by other routes): 2026-10-25T15:58 "I told you very, very clearly that you should not
+    stop everything you are doing only to prompt me for an answer, and you did it" (a permission prompt raised by an
+    18-run shell loop, plus three settled questions asked; the session's own reply at 15:58:36); 2026-10-25T19:03 "I
+    don't want to get prompted for an answer from me, that agent would have been stuck until I answered, for what,
+    asking to read a random file while on auto mode?"; 2026-10-26T13:01 "why would you hold up all the catalog study
+    for a question you can answer yourself?"; 2026-12-17T21:22 "the entire study should not be held only waiting for
+    an answer for something that doesn't affect the rest".
+  summary: it worked for the one tool it names (zero attempts after); the complaint returned through permission
+    prompts and through work held on questions written in messages, which it does not see.
+
+------------------------------------------------------------------------------------------------------------------
+Dispatcher loop breaker and incidents (dispatch.py, incidents.jsonl; hook row 14)
+  fires: incidents.jsonl has 99 lines: 24 automatic "the same refusal twice with nothing done between" (2026-10-30 ..
+    2026-12-17; 13 of them disabled the hook or condition), 55 hand-opened before 2026-12-17, 20 from the 12-17
+    switch-off, plus resolution lines. By hook: plan_check.py 40 (+6 figures_handed_back, 2 own_words, 2
+    submit_guard, 1 plan_check), send_check 8, brief_guard 5, plan_files_guard 4, submit_guard 4, others 1-2.
+    dispatch.py: 12 commits. "REPEATED REFUSAL" Stop feedback (plan_check's second-repeat text) reached the main
+    session 78 times, 2026-11-26 .. 2026-12-17 (16 on 12-04, 9 on 12-15).
+  origin: f43a7a318 2026-10-30 "hook dispatcher with loop detection", after 2026-10-29T18:29 "never ever it should
+    be possible for a loop like that to happen" and 2026-10-29T20:12 "What can be done for sure I believe is noticing
+    when a hook breaks, thousands of times you said 'the hook is wrong' without thinking of fixing it". 4aac7fe79
+    2026-11-12: a loop disables only the plan_check condition that refused, "core conditions never".
+  evidence:
+    - 2026-10-30T22:39: plan_check refused twice for "resume its owner ... open events"; disabled and resolved.
+      Worked as designed.
+    - 2026-11-06 .. 11-24: 11 automatic incidents of "has a question open for the user, but no message sent to them
+      asks" plus 5 hand-opened ones on the ask matcher (11-06T17:50, 19:50, 11-07, 11-14 "Refused three stops ...
+      although two messages to Joaquin asked it in full"). The breaker caught a misfire that kept recurring after each
+      fix. MISFIRE caught, root not fixed.
+    - 2026-11-15T17:12: plan_check demanded restarting the supervisor and waiter that Claude Code had stopped for low
+      memory "with the instruction not to restart them". MISFIRE caught.
+    - 2026-12-04T01:25: plan_check deadlock on the unparseable plan (with plan_files_guard). Hand-opened.
+    - 2026-12-13T16:01, 2026-12-14T09:58: submit_guard refused `site submit ... | cmd` twice; recorded, guard kept on
+      (a tool guard is never disabled by a repeat). Looped once each.
+    - 2026-12-14T18:34 and 2026-12-17T22:00: plan_check loops ("steps you leave uncovered", "REPEATED REFUSAL"); the
+      inventory row 15 counts 240 Stop refusals in the 12-14/12-17 session. Core conditions stayed on, so the turn
+      kept being refused.
+  came back: 2026-11-09T22:59 "is the hook misfiring and you are not doing anything about it?"; 2026-11-11T19:17 "if
+    a hook misfires, you are supposed to do something about it, how many times does this have to be stated?";
+    2026-11-16T20:03 "why does the hook keep rejecting almost every figure you send to me?"; 2026-11-25T12:11 "If a
+    hook misfires, you fix it, how many times does this has to be said?"; 2026-12-03T16:24 "I TOLD YOU TO FIX THE
+    HOOK WHAT DO YOU NOT UNDERSTAND"; 2026-12-03T23:18 "a 100 times you've told me you fixed a hook, only for that hook
+    to be broken again"; 2026-12-04T15:29 "I asked you to fix the hook, more than 100 times, not patch the previous
+    mistake"; 2026-12-04T18:22 (quoting the session) "each fix only moved the misfire to the next rule"; 2026-12-14T16:54
+    "Those are a ton of messages saying 'nothing new' really nothing at all happened but they were all valid wakes?".
+  summary: the breaker did detect repeats and turned 24 of them into incidents, 13 auto-disabled, but each fix
+    patched the one condition and the misfire moved to the next rule. Exempting core conditions and tool guards
+    kept the loops going (78 REPEATED REFUSAL wakes, 240 Stop refusals in one session).

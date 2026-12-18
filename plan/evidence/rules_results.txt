@@ -1,0 +1,308 @@
+Evidence: rules R1-R18 ("Results and reporting" of the old FA CLAUDE.md, c8353055d) and the two skills
+Gathered 2026-12-18. Sources: git log -S on CLAUDE.md, backups/joaquin_msgs.txt (searched whole, terms named per
+item), the main transcript 71602535 (assistant text at the dates named), Skill-tool calls counted over every
+transcript under ~/.claude/projects/-home-joaquin-work-FA (main and subagents), hookhits.txt, .claude/hooks/.
+Dates are UTC from joaquin_msgs.txt; commit times are +0100/+0200 as git prints them.
+No hook enforced any of R1-R16 or R18 (checked: grep of every .claude/hooks/*.py|sh for draft/section/checkpoint/
+power law/arm set/median). Hooks only touch R7 (auto_push behind the results claims check) and R17 (plot_guard,
+figure_pair_guard, send_check). Their fire counts are given under R17 only; their rows belong to the hook report.
+
+R1  Paper text follows paper-writing-style; a result is shown in a plot or not at all
+    origin: skill created c6d29f4db 2026-11-16 21:07 from his 2026-11-16T20:00 message (the group's skill, "see how
+      you merge it with our existing skills"); "plot or nothing" from 2026-11-16T20:31: "results are either shown
+      in a plot, or not shown. If the result can only be given qualitatively instead of in numbers, there is
+      probably something wrong with that result". Line in CLAUDE.md from de06d721f 2026-11-16 21:36.
+    evidence:
+      2026-11-16T22:15 an hour after the skill: "I still don't understand what exactly you are trying to say with all
+        these numbers ... Do you see any of the reference papers doing something like this?"  (rule broken)
+      2026-11-17T10:37 first Skill call of paper-writing-style by a draft agent (17 agents, 20 calls in all,
+        2026-11-17 to 2026-12-14; never called by the main session).
+      2026-11-21 kit section: draft agent called the skill 04:33 and 17:08; Joaquin 16:49 still found a talk build-up
+        and an email benchmark cited (see R4).  (skill used, outcome failed)
+      2026-12-08T10:42 numbers put as a table in a figure caption; main session's own trace (10:42): it read "a result
+        reaches you with its numbers" and "a caption must stand on its own" together as "put the numbers in the
+        caption", helped by the resend check's "Changed points" line.  (rule conflict with other rules/hooks)
+      2026-12-08T12:03 "the threshold section says 'Instead of subtracting it, we give the network the distance ...'
+        there is no explanation as to why"  (skill invoked same day 10:27, 10:46, 12:07)
+    came back: 2026-11-16T22:15, 2026-11-17T12:47 ("I didn't ask you to change fig 14, only the text"),
+      2026-11-21T16:49, 2026-12-08T10:42 ("you would never ever put a table of the values in the caption of a
+      figure"), 2026-12-08T12:03.
+    summary: the skill was loaded by the drafting agents almost every time, and the same kind of text complaints
+      continued. They failed because other rules pulled the other way (numbers in every result, captions that stand
+      alone) and because the work was handed off through briefs.
+
+R2  Fresh reviewer before a draft section reaches him; a section called done is not touched; only named sections
+    change; a held result holds its section
+    origin: 5ac00c1e6 2026-11-13 07:46 (reviewer, held section), d59291f8c 08:20 (section left as it was),
+      e4d45f770 08:29 (only named sections). His words: 2026-11-13T06:45 "why did you even waste your time making
+      section 5, right after me saying that the results for that weren't going on the draft today"; 07:20 "'Sec. 4
+      was rewritten after a reviewer pass.' Huh???? I said section four was left as it was"; 07:27 "I never asked
+      for a title, abstract, outlook, introduction, or anything else. You task was to only modify my part of the
+      draft, and leave everything else untouched."
+    evidence:
+      2026-11-13T07:22 main session's trace: its own brief told the draft agent to run the new reviewer pass on
+        Sec. 4 and fix what it flagged. The new reviewer step caused the change to the section he had called done.
+        (machinery: brief)
+      2026-11-13T07:29 title, abstract, intro and outlook restored word for word from his 10 Nov draft.  (fixed after)
+      2026-11-21T16:50 kit section: "The reviewer didn't object; it made things worse by asking for the figure without
+        the factor to come before the factor's equation."  (reviewer passed a bad section)
+      2026-11-24T23:47 "What is the point of the reviewer if you are making me review the reviewer's corrections?"
+      2026-11-27T02:36 "A fresh reviewer passed it" sent with the new figure and heading he had rejected at 02:16
+        (see R3).  (reviewer passed it)
+      2026-11-27T08:23 "why would you change fig 14???? who asked for this? now the right plot is not in order?"
+        (a change to something he had not named)
+      2026-12-08T10:31 the opposite failure: the agent kept his old KIT figure and its paragraphs "as you wrote it"
+        when new results replaced them; he: "It is obviously replaced ... what is your understanding of replacing
+        something or not?" (after 10:07 "if these results obviously replace something in the draft, then just
+        replace it ... but tell me first").  (the rule itself: "stays as I wrote it" read too wide)
+    came back: 2026-11-17T12:47 "I didn't ask you to change fig 14, only the text, and you keep making changes that I
+      didn't ask for"; 2026-11-24T23:47; 2026-11-27T08:23; 2026-12-03T16:11 "I didn't ask you to change the labels of
+      the curves in the preprocessing figures"; 2026-12-04T11:13 "Don't change the label ... I didn't ask for that";
+      2026-12-08T10:31.
+    summary: changes to things he had not named came back about once a week after the rule, and the reviewer step
+      passed sections he then rejected. The trigger was briefs from the main session (11-13, 11-27), and once the
+      "keep as written" clause itself (12-08).
+
+R3  A result brought back comes back as it was shown; a figure fix brings every panel to his standing figure
+    decisions [D466, D467]
+    origin: c11bd080a 2026-11-27 04:36. 2026-11-16T22:54: "you dropped some figures that where there before, like
+      the hists of the true vs predicted distribution ... can you explain to me why you dropped them and didn't say
+      anything?"; 2026-11-27T01:40: "there is a result that used to be there but it got dropped ... a bias in the
+      zero shot can be fixed by just a few points"; 02:16: "I have no idea what is this new figure you added, it's
+      not what I asked, and 'what a few target events fix' is an extremely dumb and out of place title".
+    evidence:
+      2026-11-27T02:12 the agent could not find the result in the draft, so it built a new analysis on the current
+        pretraining and gave it a heading of its own.  (rule broken; it led to the rule)
+      2026-11-27T02:19 main session's trace: its brief passed on "the legend" but not D467 (legends inside, self-
+        contained). The draft agent fixed only the marker.  (machinery: brief)
+      2026-11-27T02:36 redone: the result as his 10-27 talk showed it; each of Fig. 18's twelve panels got its own
+        legend.  (complied after the complaint)
+      2026-11-27T08:23 the same day, after the rule: fig 14 changed without being asked, and its right plot was out
+        of order; 08:27 "I'm looking at the figure right in front of me and they are not in the same order, why would
+        you lie?"
+      2026-12-03T16:11 / 2026-12-04T11:13 curve labels changed on a redraw nobody asked for.
+    came back: 2026-11-27T08:23 and 08:27 (4 h after the rule), 2026-12-03T16:11, 2026-12-04T11:13. No later request
+      to bring a result back ("bring back" after 11-27 only refers to messages: 12-02T20:27, 12-04T18:35).
+    summary: written after one case; the first part was not tested again. The second part (figure fixes) failed
+      the same day and again in December, as changes beyond what he asked.
+
+R4  A draft section is written for the paper, never transcribed from a talk; nothing received by email is cited
+    origin: 075c0fbde 2026-11-21 18:01. His 2026-11-21T16:49: "of course there is no need to cite any benchmark,
+      it's just what they sent in an email... There is absolutely no reason to do fig 20 and then fig 21, that was
+      for the presentation, what is the point of putting it like this in a draft?? I also don't see why fig 22 is
+      even there".
+    evidence:
+      2026-11-21T16:50 trace: the owner copied the KIT talk's figures from analysis/kit_benchmark/figs/deck/ instead
+        of making them with tools/draft_figure.py, and kept the talk's build-up. The reviewer did not object.
+      2026-11-21 paper-writing-style was called by that agent (04:33, 17:08) and did not prevent it.
+    came back: none found in a whole search of joaquin_msgs.txt after 2026-11-21T18:02 (messages naming draft/paper
+      together with presentation|talk|slide|email|cite|benchmark: only 12-03T16:49 and 12-04T13:40, neither about this).
+    summary: one incident, one rule, and no repeat seen. Few draft sections were written after it.
+
+R5  Findings in results.tex, its hand-off holds only open work
+    origin: b38ae54f4 2026-07-18 (before joaquin_msgs.txt starts, 2026-09-22; his words not available).
+    evidence: in Sep-Oct his complaints are about the notes not being updated before compactions (2026-10-03T15:08
+      "You were asked to write in the notes everything that was needed before each compaction"; 10-05T19:49,
+      10-06T16:07), which is about keeping the notes up to date, not about separating results from the hand-off.
+    came back: no complaint about results being mixed into the hand-off found (search: hand-off|handoff|results.tex|
+      "the notes" over the whole file).
+    summary: no complaint about this split was found. What he complained about was notes not written before a
+      compaction.
+
+R6  Judged on med|log(|M|²_pred/|M|²_true)| with delta plots, kinematic distributions and per-region errors;
+    MSE only beside; selection on val_loss_no_reg [D613, D614, D636]
+    origin: dac581ed0 2026-11-28 20:37, from D613/D614 2026-11-28T19:09 "In general what we want is really look at
+      the relative measures, delta plots, kinematic distributions and performance in different kinematic regions,
+      compare different methods ... We really want this for all future results." and D636 19:31.
+    evidence:
+      2026-11-30T10:55 "I asked you many times to show plots for how each preprocessing changes the target, how the
+        distributions look, why are you not showing me these plots?"  (distributions not sent)
+      2026-12-02T11:24 "why are you showing that instead of the measure we actually care about??" Main session's trace
+        the same minute: the owner used the search loss as a stand-in, and the pre-send check only looked at whether
+        the figure could be read, not at its y axis.  (rule broken)
+      2026-12-03T11:31 "I want MSE, DELTA which is none of those, and what we use now"  (he asks for MSE as its own
+        figure)
+      2026-12-07T13:58 / 14:20 "why don't you send the mse figure that I asked for..." / 14:26 "just do whatever you
+        must do to produce the mse plots quickly". Trace 14:12-14:21: no MSE figure existed; the per-event predictions
+        were only on Jean Zay behind a queued job.  (delay; the rule's "MSE only beside" did not plan for MSE figures)
+      2026-12-14T16:54 "both delta and MSE plots should go in, they measure different things and there is no obvious
+        answer"  (his later position contradicts "MSE only beside it")
+    came back: 2026-11-30T10:55, 2026-12-02T11:24, 2026-12-07T13:58, 14:20, 14:26, 2026-12-14T16:54.
+    summary: the measure became the default, but the measure he asked for was still swapped out once (12-02).
+      The rule's "MSE only beside it" then disagreed with his own repeated requests for MSE figures (12-03 to 12-14).
+
+R7  Every number from a committed tool at a named commit; % src: / % claim: in results.tex
+    origin: ae4339a0f 2026-10-29 06:00. Hook: auto_push.sh pushes only up to the last commit that passes the
+      results claims check (inventory hook row 1).
+    evidence:
+      2026-12-07T13:02 "'The two-loop captions gave uūgg 20,000 bulk test events. Each run actually scored 10,000.'
+        what? how do you even make that mistake? are you inventing the numbers that go in the plots from memory instead
+        of reading the data you are plotting?"  (a caption number not read from data; the hook only checks results.tex)
+      2026-12-03T23:23 "we've lost a lot of time on you quoting random things from memory instead of checking"
+    came back: 2026-12-03T23:23, 2026-12-07T13:02 (captions and messages, outside results.tex).
+    summary: the hook covered results.tex only. The numbers he caught wrong were in captions and messages, which
+      nothing checked.
+
+R8  A proxy is checked on a few cases; an estimate says it is one
+    origin: ae4339a0f 2026-10-29 06:00 (his message not identified near that date).
+    evidence: 2026-12-02T11:24 search loss sent in place of the median measure without saying so (see R6), which
+      breaks R8 too.
+    came back: no message using the words proxy|stand-in|approximat about a reported number after 10-29
+      (11-29T16:16 is about him asking for a fast approximation, the reverse).
+    summary: one breach found (12-02), seen through R6, and no complaint in these words.
+
+R9  A conclusion that changes on a redraw is checked against data before text changes; reaches him as a question
+    origin: db1ee05c9 2026-11-13 10:33. His 2026-11-13T09:29 "What do you mean you redraw a figure and it changes the
+      meaning??? ... Do you understand how that doesn't make sense?"; 09:32 "You just made a claim that a result changed
+      and changed the text of the draft over the result having flipped, and now you tell me that's not the case?? So
+      why the hell did you change things in the first place??"
+    evidence: only the origin case was found.
+    came back: 2026-11-30T18:48 "you told me out generalization and his was the same but for the power, and now you
+      tell me they are different? Can you tell me one thing straight?" (a claim that flipped, in a message, not draft
+      text). Search: flipped|changes the meaning|result changed|now you tell me|contradict after 11-13T10:34.
+    summary: no flipped conclusion in the draft text after the rule. One flipped claim in a message (11-30).
+
+R10 A claim that something is enough, or never happens, is checked against outside evidence
+    origin: 980cfa06b 2026-11-12 19:43. His 2026-11-12T18:42 "I don't know why you claim that 8 trials is enough, we
+      know it's not we have results where we searched for ~50 trials and results kept improving"; 18:30 "'the best
+      trial is separated in 43 of 44 searches.' Yes of course, if you didn't find a single good training, the best one
+      is going to be separated, don't say nonsense."
+    evidence:
+      2026-12-05T00:04 "do they claim to be every possible universal structure at one loop? Why exactly wouldn't there
+        be another one?"; 00:14 "I just made you look a bit harder and you found another universal term after two times
+        assuring me that those were all"  (a claim that the list was complete, checked only against itself)
+    came back: 2026-12-05T00:04, 00:14. Search: is enough|are enough|never happens|converged|why do you claim.
+    summary: the claim came back in a new form ("those are all the terms"), three weeks after the rule.
+
+R11 Losses at the best checkpoint; HETEROSC run's model is its final one after the σ fit [D276]; blow-ups listed
+    apart
+    origin: 6218d8c9c 2026-09-25 00:17. 2026-09-24T18:06 "There is no way you are for real reporting the last
+      validation step instead of the best one, are you kidding me?"; 22:12 "1. Yes, the best checkpoint should become a
+      rule in claude.md 2. runs that blow up reported separately". D276 2026-10-23T01:36; the line in CLAUDE.md
+      a638b7b54 2026-11-04 20:43.
+    evidence:
+      2026-10-31T04:42/04:46 runs said never to have used het loss although it was the default ("this was already
+        settled")  (a related default, not the checkpoint)
+      2026-11-04T18:55 / 19:32 "after me being extremely clear about the sigma refit, and that the final and only model
+        is the model after the fit, you still insist on separating the two"  (D276 broken 12 days after the decision,
+        before it was written into CLAUDE.md that evening)
+      2026-10-21T23:24 "I don't see why we care about the curve for the run that blew up in the right plot" (a blow-up
+        shown inside a plot; the rule asks for it to be listed apart, never dropped)
+    came back: best checkpoint: none found after 09-25 (search: last validation|best checkpoint|last step|final
+      checkpoint). σ fit: 2026-11-04T19:32, none after a638b7b54.
+    summary: no complaint after each part went into CLAUDE.md. Before that, the σ-fit decision existed only as a
+      ledger decision, and that was broken.
+
+R12 A claim that runs are well trained rests on their own curves
+    origin: dbc48035d 2026-11-12 13:37. 2026-11-12T12:37 "Are we looking at the same plot? the tree runs are not fixed
+      at all"; later 17:34 "there is no way 100 trainings pass ... train and val loss go down together, I don't see
+      that in most of th[em]".
+    evidence:
+      2026-11-12T16:33 "I don't understand what criteria you decided to use to judge if the training curves look good"
+      2026-11-12T22:42 "Are these runs even remotely well trained?"
+      2026-12-04T02:00 "the low data runs are clearly not well trained, how do you not catch this???"
+      2026-12-05T00:14 "it's obvious they are very poorly trained, with very bad HPs"
+      2026-12-02T13:21, 12-04T00:43, 12-04T14:13, 12-04T23:44 he asks for the training curves himself
+    came back: 2026-11-12T16:33, 22:42 (same day, after the rule), 2026-12-04T02:00, 2026-12-05T00:14.
+    summary: it did not work. Badly trained runs kept reaching him as results, and he had to ask for the curves
+      himself.
+
+R13 Scaling fits use L(C) = A·C^(−α) + L_∞; bare power law a labelled diagnostic
+    origin: a0c486144 2026-09-24 13:05. 2026-09-24T10:58 "if there are obviously some plateaus, I don't know why you
+      insist on fitting L ∝ t^(−α) instead of the full scaling law, I don't know how many times I have to say this,
+      I've said it SO many time already".
+    evidence: 2026-11-13T01:18 "the gap should be measured from fitted power laws, not where the linear interpolation
+      of the points happens to cross the horizontal line"  (another fitting complaint, but not the bare law)
+    came back: none found (search: power law|the fit|fitting|fitted after 09-24T13:06; no complaint about a fit
+      without L_∞).
+    summary: it worked: no repeat after the rule.
+
+R14 A feature judged against the existing baseline (best of a short sweep, never retrained), first at its HPs,
+    then best against best
+    origin: 7da9f3831 2026-06-28 (A/B protocol); current wording 6f6fccc78 2026-10-30. His words before 09-22 are not
+      in the file.
+    evidence: 2026-11-17T11:33 "we already saw that similar runs usually have the same optimal HPs" (on re-searching
+      HPs). 2026-10-09T13:58 "every new thing I asked you to do, you launched a full HPO sweep again, and every time I
+      corrected you" (the other side: running a sweep when one was not needed).
+    came back: no complaint naming baseline|best against best|retrained control (search: baseline, control+hpo/sweep/
+      tuned/fair, fair comparison). The one nearby complaint, 10-09, is about sweeping too much.
+    summary: no direct repeat found. The friction he raised was too many sweeps, not an unfair baseline.
+
+R15 A figure he sent as the model is redrawn in its layout, our arm beside it
+    origin: c4e1c6dad 2026-11-24 12:29. 2026-11-23T09:10 "I don't know what this plot is, I didn't ask you to reinvent
+      the plot, I sent you a very particular plot".
+    evidence:
+      2026-11-27T14:05 "please use the same models and curves from the paper, also do the scaling plot with median
+        delta, use the same names as the plots in the paper"
+      2026-12-03T16:37 "Just look at how the draft does it"; 16:45 "what you sent is not how the draft makes sure
+        figures are aligned"; 16:49 he pastes the draft's own LaTeX. 17:19 (assistant text he pasted back): the
+        worker never saw his draft or screenshot, only the main session's description; "Make it like the draft"
+        became "standard plot box, scale X".  (machinery: hand-off)
+      2026-12-06T02:43 "I really have no clue what this plot for the pid vs qn comparison is. You invented it for
+        something else and ... every time you show it I tell you"
+      2026-12-07T13:58 "why are you not redrawing the plots I asked for"
+    came back: 2026-11-27T14:05, 2026-12-03T16:37-16:49, 2026-12-06T02:43, 2026-12-07T13:58.
+    summary: it did not work. The model figure, or the draft it came from, did not reach the worker that drew
+      the figure; the brief described it instead.
+
+R16 The figures of one comparison or deck carry one arm set, same order, names, colours, markers
+    origin: 009f00d5a 2026-11-26 16:30. 2026-11-26T15:29 "you sent me many different versions, with different models
+      included each time. Please be consistent with what you send."
+    evidence:
+      2026-11-26T16:39 (9 min after the rule) "The figures have inconsistent styles, please make them coherent, this
+        shouldn't even have to be said"
+      2026-11-27T02:12 trace: all twelve panels of Fig. 17 shared one name-to-marker table, so one name was a different
+        curve in different panels
+      2026-11-27T14:05 "use the same names as the plots in the paper"
+      2026-12-07T12:44 / 13:58 "I have no idea why you keep showing me lloca"; trace 14:00 the main session had read
+        "take out lloca" as covering only some figures  (reading of his words, not the arm set)
+    came back: 2026-11-26T16:39, 2026-11-27T14:05, 2026-12-07T13:58.
+    summary: partly. The inconsistency came back the same day. Later failures were about which arms to include
+      more than about consistency across figures.
+
+R17 Every figure as .png and .pdf; no run configured with plotting off
+    origin: 0c1aa7c0d 2026-07-02 with figure_pair_guard.sh (his words before 09-22 not in the file; the hook header:
+      "it shipped png-only").
+    fires (hookhits.txt, approximate): plot_guard.sh 28 refusals ("BLOCKED by plot_guard: this configures ..."),
+      figure_pair_guard.sh 24, plus send_check's png-without-pdf refusals (counted in the hook report, row 10).
+    evidence: his "send me the pdfs" messages (2026-11-26T18:23, 2026-12-03T16:23 "But you have to send me the
+      pdfs... You have the draft, you know how this works") are about what was sent, not about missing files.
+    came back: no complaint about a missing pdf or about plotting being off (search: pdf, plotting off|no plots).
+    summary: enforced by hooks and not raised again. The pdf complaints were about sending, which these hooks
+      do not cover.
+
+R18 Many arms ordered so the comparison reads; absolute values on a log scale, not only ratios
+    origin: d2f6f84af 2026-11-13 04:05. 2026-11-13T03:05 "the ordering should make the information clear, either group
+      things from best to worst and/or, if a particular grouping or ordering makes sense, use that ... it hides the
+      absolute value of the quantities being compared ... Showing the absolute values conveys more information ... in
+      particular if using log scale".
+    evidence:
+      2026-11-26T17:55 "The ordering seems weird, please order the processes so that they go from best to worst in
+        each class"
+      2026-11-27T08:23 "now the right plot is not in order"
+      2026-11-30T10:46 "please send me the figures in order, and with the descriptions in order" (message order,
+        not this rule)
+    came back: 2026-11-26T17:55, 2026-11-27T08:23.
+    summary: the ordering complaint came back twice within two weeks. Nothing checked figure order.
+
+Skills
+  figure-style (.claude/skills/figure-style, added c876d773f 2026-07-29, 18 commits since)
+    use: 169 Skill calls in all transcripts (2026-09: 2, 10: 22, 11: 108, 12: 26), and the skill file was read in
+      93 transcripts. Most calls are in owner and draft agents in November.
+    complaints after it existed: 2026-09-23T08:23 "All the new plots are back to the old title and subtitles that I
+      already told you to stop adding, there is a rule already in place for this". Joaquin's messages with
+      legend|label|axis|caption|font|colour|marker words, by month: Sep 2/145 messages, Oct 21/837, Nov 37/609,
+      Dec 23/501. December examples: 12-01T08:15 "figures that are completely incomprehensible, I have no idea what
+      you are showing what the names mean, what the axis are"; 12-02T12:11 "I don't know how to tell you anymore that
+      these figures are not understandable"; 12-07T13:11 "I really don't understand the y axes limits"; 12-08T13:44
+      "It's not clear at all what the y axis shows and why".
+    summary: used heavily, and figure complaints went up in November, when it was used most, and continued in
+      December. The skill covers the style. The complaints were mostly about content: names, axis meaning, which
+      arms are shown.
+  paper-writing-style (added c6d29f4db 2026-11-16 21:07 from the group's skill he pasted)
+    use: 20 Skill calls in 17 subagents, 2026-11-17 to 2026-12-14; none in a main session; the file was read in 111
+      transcripts.
+    complaints after it existed: 2026-11-16T22:15, 2026-11-17T12:47, 2026-11-21T16:49, 2026-12-03T16:37-17:36,
+      2026-12-08T10:42, 2026-12-08T12:03 (quoted under R1, R2, R4, R15).
+    summary: the agents that wrote the draft loaded it, and the text complaints went on. They traced to briefs
+      that did not carry his draft or decisions, and to other rules that clashed with it.

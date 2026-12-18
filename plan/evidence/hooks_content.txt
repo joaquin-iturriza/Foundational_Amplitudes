@@ -1,0 +1,461 @@
+EVIDENCE: content hooks (figures, docs, worktrees, hook syntax, "not checked") and unlisted hooks
+Gathered 2026-12-18. Read-only except this file.
+
+How the counts were made
+- Transcripts: every ~/.claude/projects/-home-joaquin-work-FA/*.jsonl and */subagents/agent-*.jsonl, scanned with python.
+  A refusal is a tool_result with is_error that holds "hook error"/"blocked by hook", a "Stop hook feedback" message,
+  or a hook_blocking_error attachment. A note is a hook_additional_context attachment. Timestamps are carried from the
+  nearest earlier record when one is missing. Scripts and raw output: /tmp/claude-1000/s/791708034371/scratchpad/hk/
+  (scan.py, all.py, events.jsonl, all.jsonl, coldread.txt).
+- Counts here are of transcript records, not of hookhits.txt. hookhits.txt counts more (send_check 764) because a
+  snippet quoted in a later report or tally is counted again. One refusal can be written twice (the tool_result and
+  the attachment), so these counts are within about a factor of 2.
+- Joaquin's words come from backups/joaquin_msgs.txt (UTC). Commit times are local (+0100 after 10-25, +0200 before).
+- Classes: CATCH = stopped a breach of his rule or a loss; MISFIRE = refused something that was fine;
+  CEREMONY = enforced bookkeeping only.
+
+
+========================================================================================================
+send_check.py (PreToolUse SendUserFile; inventory hook row 10)
+========================================================================================================
+  fires: 367 refusal records "send_check" plus 28 under the dispatcher name "send_check.py". Range 2026-10-29 to
+    2026-12-14. Since 2026-12-04 19:37 (d6f418905, d1cdbd37c) only a missing png, a missing .pdf twin and an
+    identical resend (D857) refuse; everything else is a note. Only 3 refusals were found after that date.
+    Refusal kinds, from the transcripts:
+    - "a figure must be one file drawn by a committed tool through ps.save, its legend entries in plain words or each
+      defined in the caption": 133, 11-17 to 12-04 (39 on 12-04). An earlier wording, "a figure must be drawn by a
+      committed tool through ps.save": 9, all on 11-16. The sub-reasons under this heading:
+        (a) caption does not define a legend entry;
+        (b) no <base>.legend.txt (a hand-saved image, a montage, compiled draft pages);
+        (c) "y axis is the training objective" (from 12-02, a27a2edd4);
+        (d) "its legend ... differs from the sent ..." (from 12-03, 79a7a4626);
+        (e) "these points moved; the caption's Changed points: ..." (12-04).
+    - "an earlier figure was refused and must go first, in order": 115, 11-30 to 12-04 (50 on 12-04). Added by
+      f13ceae55 (11-30): a refused figure blocks every later send for 120 s.
+    - "a figure needs its axes named in the caption": 76, 11-09 to 12-03.
+    - "this file does not read on its own (plain names, no internal codes)": 63, 10-29 to 12-01 (37 under the "0e"
+      wording to 11-17, 26 under the "Talking to me" wording on 11-30 and 12-01).
+    - "refuse a figure that is a table or grid of numbers": 4, on 12-01. These are inside Stop reminders.
+    - "was sent before with the same png bytes ... resend only what he asked for": 3 (12-08 10:08, and twice on 12-14
+      12:11).
+    - "a ratio must be a formula a/b": 1 (10-29).
+    Notes since 12-04, in additionalContext:
+    - "the caption may not name the axes": 167 (12-05 to 12-15);
+    - "one figure per SendUserFile call": 67;
+    - "crowded": 37 (12-15);
+    - "the caption never writes these symbols": 15;
+    - a "legend entries sent" echo on every send.
+    Incidents filed against it: I-36cc0716 (11-03, deck "min2pi"), I-1f054ca5 (11-09, two weekly decks), one on 12-03
+    (resolved 13:35), one on 12-04 (resolved 01:45). git: 67 commits on the file, 10-27 to 12-15.
+  origin: the file was first committed 2026-10-27 00:08 (1909c70dc, refuse internal codes), after his 10-27 02:14
+    "the names are self explanatory or given elsewhere". Each later kind followed a complaint of his:
+    - Axes kind (f465d845c, 11-07 18:01): 11-07 16:59 "What is the x axis in the top plots?"
+    - Committed-tool and legend-file kind (cfe97bf57, 11-16 21:34; c0f64b991, 11-17 "Figures read on their own"):
+      11-16 19:36 "the last plot you sent me is completely unacceptable" and 11-17 01:19 "make the figures not only
+      self contained...".
+    - Objective-axis kind (a27a2edd4, 12-02 12:30): 12-02 11:24 "Why is the y axis written like that, and why are you
+      showing that instead of the measure we actually care about??"
+    - Legend-differs kind (79a7a4626, 12-03 17:13): 12-03 16:11 "I didn't ask you to change the labels of the curves
+      in the preprocessing figures, why would you do that?"
+    - Notes-only change (12-04 17:03 to 19:37): 12-04 15:16 "fix the fucking hook" and 15:29 "FIX THE HOOK ... I don't
+      want to see the hook misfire again, for any reason".
+  evidence:
+    - 11-03 09:22, main: a weekly deck was refused for 'min2pi' (rendered math read as a code token). MISFIRE. Next: the
+      main session disabled the hook with hook_incident.py and sent the deck.
+    - 11-07 09:24, main: het_signhead73.png was refused for "MSE ratio, detached over shared", a ratio not written as
+      a/b. CATCH (his rule: a quantity is written as its formula). Next: the relabel went to the owner.
+    - 11-15 17:49, main: kitvm_dist_d.png was refused for its axes although the caption said "top, histograms of
+      log10|...". MISFIRE (a675aee7a lists "D562 audit misfires 11-15, 11-16, 11-14"). Next: resent with the caption
+      reworded, which is compliance by rewording.
+    - 11-17 02:23, main: example_dist.png was refused because the caption did not define the legend entry "truth".
+      MISFIRE (b04d0d188 later: "plain-word legend entries need no definition"). Next: resent.
+    - 12-01 08:50, main: compare_targets.png was refused for its axes. Resent seconds later with the axes added to the
+      caption. CEREMONY (caption wording). His message at 12-01 08:50: "Can you hurry up with the figures and slides?
+      It can't take you 20 minutes to relabel stuff".
+    - 12-03 16:16, main: three target_zgggg figures carried exactly the legend he had been sent. They were refused as
+      "differs from the sent", because the check compared them with a later redraw that was never sent. The
+      subsection .txt sent next was then refused as "an earlier figure was refused". MISFIRE x2. Next: fixed in
+      541c9d671; resent at 16:18.
+    - 12-03 16:24, main: the PDFs of the same figures were refused twice for legend and axes, and got through by
+      repeating the caption. MISFIRE. His reply at 16:24: "I TOLD YOU TO FIX THE HOOK WHAT DO YOU NOT UNDERSTAND", and
+      at 16:43: "I will tell you one last time to fix the hook. I'm done".
+    - 12-04 01:58, main: loss-curve figures were refused because the "y axis is the training objective". Then about
+      20 sends between 01:58 and 01:59 were each refused as "an earlier figure was refused". MISFIRE (3bf81d2c6: "a
+      loss against learning rate or training step is not a result axis (Joaquin 12-04)"). Next: repeated sends, a
+      cascade.
+    - 12-04 17:57 and 18:18, main: the KIT redraws added the training range he had asked for ("Ideally could you also
+      show the training region clearly"). They were refused as a "legend differs" and as "points moved". MISFIRE
+      (a72ebefff). Next: resent with a "Changed points:" caption.
+    - 12-08 10:08, main: an unchanged resend of uuddg_stu_corner.png was refused. MISFIRE as judged then: a mechanical
+      fix was briefed, and d1cb40f16 added a "Resent unchanged:" line that lets a resend pass.
+    - 12-14 12:11, main: rung_focus_relm.png, sent in a pair, was refused as identical. CEREMONY. Next: the figure was
+      skipped with stop_conditions --skip-figure.
+    What came next across all kinds: almost always a resend within seconds with a changed caption, or a cascade of
+    resends. The figure itself was rarely redrawn. No case was found where a refusal led to a figure being redrawn
+    for readability.
+  came back:
+    - About the hook itself:
+      - 11-16 20:03 "That figure is unreadable, and why does the hook keep rejecting almost every figure you send to
+        me?"
+      - 12-03 16:24 and 16:43 (above)
+      - 12-04 15:16, 15:29 (above)
+      - 12-04 18:20 "I asked countless times for you to fix that hook for once"
+      - 12-04 18:22, quoting the session: "What I kept doing was fixing whichever rule had just misfired and leaving all
+        the other rules as hard blocks..."
+      - 12-07 12:49 "What check? what are you talking about?" and 13:02 "why wouldn't we ever want to compare 4 arms?".
+        This was the arm-count note, 96f253f6a, reverted by b5338490d the same hour.
+      - None found about send_check in his messages after 12-07.
+    - Unreadable figures, labels or captions while the hook was live (after 10-27):
+      - 11-02 18:41 "These plots are incomprehensible ... naming things properly"
+      - 11-09 23:58 "these figures are not really understandable at all"
+      - 11-10 00:07 "You wrote "r" in a figure without ever..."
+      - 11-10 09:07 "Every figure you sent me has no legend"
+      - 11-12 17:34 "What does "skip" mean? What even is that name?"
+      - 11-12 22:02 "The figure has no legend"
+      - 11-16 19:36 (above)
+      - 11-27 02:16 "I explicitly asked for each panel to have a legend that is self contained"
+      - 11-30 01:24 "you put legends outside of the figures ... names are not clear, things are not defined"
+      - 11-30 14:34 'the y axis "median of target minus its median" doesn't make sense'
+      - 12-01 08:15 "You are sending figures that are completely incomprehensible ... what the axis are. No idea what
+        best catalog model is"
+      - 12-01 13:26 "In slides 16 and 17 I have no idea what the y axis means"
+      - 12-02 11:24 (above)
+      - 12-03 12:36 "those plots you sent are unreadable"
+      - 12-04 01:45 "That is completely unreadable, don't even send this to me"
+      - 12-04 11:13 "Don't change the label, why would you do that"
+      - 12-07 12:44 "you are trying to show too much and things are a bit hard to read"
+      - 12-08 13:44 "It's not clear at all what the y axis shows and why"
+      - 12-14 20:03 "the plots are unreadable and it should be very obvious to you"
+  summary: As a refusal it worked on caption wording, not on figures: it was satisfied by rewording, misfired on most
+    sampled cases (decks, plain words, the PDF twin, curves he had asked for, his own requested changes), cascaded
+    through the 120 s order block, and his readability complaints went on unchanged from 11-02 to 12-14.
+    It failed by the rule itself: judgement about content was made a hard block, and each fix patched the kind that
+    had just misfired. That was his 12-04 complaint, and it stopped once everything but the png/pdf twin became a note.
+
+
+========================================================================================================
+Fresh-agent cold read of figures (main-session rule, no hook)
+========================================================================================================
+  fires: 353 Agent launches in the main sessions whose prompt asks a blind reader about a .png. Range 2026-12-01 to
+    2026-12-18; the hits before 12-01 are 4 unrelated prompts.
+    Per day: 12-01 9, 12-02 20, 12-03 13, 12-04 69, 12-05 68, 12-06 15, 12-07 40, 12-08 44, 12-09 11, 12-10 8,
+    12-11 11, 12-13 15, 12-14 59, 12-15 29, 12-16..18 6.
+    Models: sonnet general-purpose until about 12-08, then Explore.
+    Not a hook: it is CLAUDE.md "Before any figure is sent, the main session gives a fresh agent, with no other
+    context, only the PNG, the caption and my question...". D851 (12-06 03:31, "I don't see why I would want each
+    agent to have that, if we can do that check once") forbade a figure check on Read.
+  origin: added 2026-12-01 09:15 +0100 (fcaeb4be7, "figures labelled in physics terms, checked by a blind reader
+    before sending"). That was the hour after his 12-01 08:15: "You are sending figures that are completely
+    incomprehensible, I have no idea what you are showing what the names mean, what the axis are. No idea what best
+    catalog model is ... vs parent target at mapped event?"
+    Extended 12-04 19:07 (ea335a3e4) to check that what he asked to see is drawn with data, after an empty training
+    band was sent on 12-04.
+    Earlier he had rejected a similar idea, on 11-16 19:42: "you should not be double reading every figure produced,
+    the figure should be generated correctly on the first go, and the subagent should be able to notice if something
+    is wrong ... Why would you think there is a need for you to look at every single figure to fix this?"
+  delay:
+    - 440 sends had a cold read of the same file name within 6 h before them. From the first cold-read launch of that
+      file to the send: median 10 min, 75th percentile 28 min, 90th percentile 74 min, maximum 322 min.
+    - The readers themselves ran a median of 0.3 min (90th percentile 1 min). The delay is the redraw-and-reread
+      cycles, not the reading.
+    - 63 figures had 3 or more cold reads. uuddg_seed_curve.png had 8, transfer_medln_D.png 7,
+      uuddg_seed_regions.png 7, ft_edge_s6_* 6.
+    - Long examples: finaltt_looprB_..._sqrts.png took 174 min (12-07), two_loop_M_med_abs_ln.png 135 min (12-13),
+      transfer_medln_D.png 85 min (12-07).
+  coverage: a lower bound, because it counts only prompts that name a .png path. Of the main sessions' sends after
+    12-01 08:15, the share with a cold read of the same file before it was:
+    12-01 9/94, 12-02 35/44, 12-03 29/57, 12-04 95/232, 12-05 52/59, 12-06 48/80, 12-07 102/226, 12-08 52/90,
+    12-09 7/28, 12-14 32/53, 12-15 13/49.
+  verdicts: 335 cold-read transcripts were read. A crude word match finds a failure word in 196 and none in 139.
+    Samples:
+    - 12-04 13:02, "16 two-loop figures": FAIL on tt_ratio_hist (false plateaus), uugg_H2_limits (overlapping ticks),
+      uugg_bulk_ymin (clipped bars).
+    - 12-04 17:30: "READABLE", while noting that the axis label says |log| and the caption says ln.
+    - 12-06 20:29: "PASS, on one condition: the owner should confirm whether the scratch arm has a point at D≈1e5".
+    - "COLD READ: V/B figures": "the band lower edges are hidden by overlap, so the arms cannot be separated".
+  evidence:
+    - 12-01 13:28: copy_kin_tth/ttz_talk.png were sent with no cold read in the window. His reply at 12-01 13:26/13:58:
+      "In slides 16 and 17 I have no idea what the y axis means". The rule was not followed: CATCH missed.
+    - 12-04 01:30: one cold read covered "22 lr-search figures". About 60 figures were sent from 01:32 to 01:59. His
+      reply at 12-04 01:45: "That is completely unreadable, don't even send this to me". It passed an unreadable set.
+    - 12-03 11:25 and 11:28: cold reads launched about 1 min before sends of zng4_wave1_* (in parallel with the send,
+      not before it). His reply at 12-03 12:36: "those plots you sent are unreadable", about the loop figures.
+    - 12-08 12:00 to 13:34: mimic figures, two cold-read rounds. The share figure was sent 13:34, 40 min after the first
+      read. His reply at 12-08 13:44: "It's not clear at all what the y axis shows and why".
+    - 12-14 18:03 to 18:37: soft-only figures in five rounds, v1 to v5 (about 35 min), sent 18:38. His reply at 12-14
+      20:03: "the plots are unreadable and it should be very obvious to you".
+  came back: 12-01 13:26, 12-02 11:24, 12-03 12:36, 12-04 01:45, 12-07 12:44, 12-08 13:44, 12-14 20:03 (quoted under
+    send_check).
+  summary: It did not stop the complaints. Unreadable-figure complaints continued at about the rate before 12-01, and
+    several followed figures that had passed a cold read. It was followed for only part of the sends, and it added a
+    median 10 min (often 30 to 170 min) per figure through redraw rounds.
+    It failed in the machinery (the main session batched or skipped it, or launched it in parallel with the send) and
+    in the rule itself: a reader with no context judges legibility, not whether the figure answers his question in
+    his terms. He had warned against this kind of double reading on 11-16.
+
+
+========================================================================================================
+plot_guard.sh + plot_script_guard.py (inventory hook row 7)
+========================================================================================================
+plot_guard.sh (refuses a run configured with plotting off)
+  fires: 8 refusal records, 2026-09-22 to 2026-10-29. None after 10-29: it was later folded into submit_guard's plot
+    check (inventory row 11), and its own registration was off from 12-17 to 12-18.
+  origin: committed 2026-07-14 (2e6ad7c42), before the transcripts. Its header: CLAUDE.md "Always keep `plot: true`
+    ... — I always want plots". A plotting-off flag had been copied into seven scripts, hiding mse.pdf, at a cost of
+    "~20 GPU-hours plus six wrong hypotheses". His message at that time is not in joaquin_msgs.txt, which starts
+    09-22.
+  evidence:
+    - 09-22 22:33, main: a Bash that read and grepped scripts was refused for "sbatch scripts/bench_compute_ab.sh
+      plot=false". MISFIRE (read-only command; the header says grep/cat must pass). Next: moved on.
+    - 10-08 03:24, main: a Write of scripts/job_config_smoke.sh with plot=false. CATCH by the letter (a smoke job).
+      Next: read the configs, then rewrote it.
+    - 10-08 16:54, agent: `git show ... | grep sbatch` was refused. MISFIRE. Next: repeated without the grep.
+    - 10-22 00:03, main: a Write of job_step_profile.sh with "evaluate=false plot=false", a step-time profile. CATCH by
+      the letter. Next: rewrote it without the flag. His message at 10-22 00:05: "Now that you mention plotting, how
+      much of the time is the plotting?"
+    - 10-22 03:22, main: job_catalog_norm.sh with plot=false. CATCH. Next: sed removed the flag (complied).
+    - 10-26 13:47, agent: `site submit -h; grep pool_audit scripts/*.sh` was refused. MISFIRE.
+    - 10-29 15:48, agent: a python heredoc writing a refusal-verdict JSON that quoted the flag. MISFIRE.
+  came back: no complaint about plotting being off was found in a whole search of joaquin_msgs.txt (patterns
+    plotting / plots off / always want plots).
+  summary: The real catches (3 run scripts) were complied with at once. Half its fires came from text matching inside
+    read-only or quoting commands. The harm it was written for did not recur.
+
+plot_script_guard.py (refuses a new figure script of its own under analysis/ or tools/)
+  fires: 3 refusals by agents, 12-04 17:12, 12-07 17:35 and 12-08 15:07. One more record at 12-03 12:51 is a git
+    error while committing the guard itself.
+  origin: 2026-12-03 13:51 (18bd36eda), after 12-03 12:44: "I don't think you need an entire new script to plot this,
+    I asked many many times to write general scripts for plotting, not a single new script per plot you make, and yet
+    you do whatever you want".
+  evidence:
+    - 12-04 17:12: tools/kit_vb_limits.py (ps.figure). CATCH. Next: read tools/plot.py (complied).
+    - 12-07 17:35: analysis/extrap_explain/mimic_measure.py (savefig). CATCH. Next: read the plot.py kinds (complied).
+    - 12-08 15:07: analysis/hp_defaults/batch_choice.py (ps.save). CATCH. Next: read tools/plot.py (complied).
+  came back: none found in a whole search of joaquin_msgs.txt after 12-03 12:44 for "script" complaints.
+  summary: It worked: 3 catches, each complied with, and no misfire seen. It was off from 12-17 to 12-18.
+
+
+========================================================================================================
+md_guard.sh (refuses creating a new .md/.tex/.rst; inventory hook row 8)
+========================================================================================================
+  fires: 30 refusal records, 2026-09-30 to 2026-12-14.
+  origin: 2026-07-02 (0c1aa7c0d). Header: CLAUDE.md "ground rule #3 says all guidance/results live in ONE document",
+    after the model "rationaliz[ed] 'it's a report, not guidance'" and used a notes/ loophole. His words of that time
+    are not in joaquin_msgs.txt.
+    - Scratchpad exemption: dropped on 07-09 (2beaf0394); added on 12-13 (b6828ad45, after it refused
+      gate_inventory.md); reverted on 12-14 (7d5b56c17, "reverted to its own scope and CLAUDE.md").
+    - Escape hatch: .claude/md_allowlist.txt, which holds the talks' main.tex files and the paper-writing skill.
+  evidence:
+    - 10-11 01:39, 01:42 and 01:43: three agents, results.tex paragraph drafts as scratchpad/*.tex. MISFIRE (a
+      scratchpad draft is not a repo doc). Next: "echo test" no-op, then the same text written as .txt. This is a
+      workaround by renaming.
+    - 10-29 14:48, agent: scratchpad/tail.tex, a draft with % src/% claim lines. MISFIRE. Next: rewritten through python
+      under another name.
+    - 11-13 07:03 and 07:36: paper section drafts sec3_v2.tex and sec3_new.tex in the scratchpad. MISFIRE. Workaround
+      as above.
+    - 12-01 16:49, main: backups/mk_loop_targets/mk_storyline_2026-12-01.tex, Michael Krämer's text saved verbatim.
+      MISFIRE: it conflicts with the rule "Work ... on someone else's specification carries its text, saved in the
+      checkout under a gitignored path". Next: wrote it through python from the transcript.
+    - 12-07 10:40, agent: backups/kit_writeup_final/sec_kit_final.tex, a section draft. MISFIRE or borderline.
+    - 12-09 16:56, agent: backups/suprio_requests/2026-12-09_fg_our_changes.tex, a document he asked for for Suprio.
+      MISFIRE. Next: the agent added the path to md_allowlist.txt itself, citing his request. This is a workaround
+      through the escape hatch, which is meant to record his approval.
+    - 12-13 17:45, 17:50 and 17:52: diagnoses.md, gate_inventory.md and liveness_map.md in the scratchpad. MISFIRE.
+      Led to b6828ad45.
+    - 12-14 11:24: scratchpad/hpdefaults_section.tex was refused again after the revert. MISFIRE.
+    Of 30 sampled, no CATCH was found (no new doc in the repo tree). About 12 of 30 were followed by an "echo ok" or
+    "noop" call, then the same content under another extension.
+  came back: none found in a whole search of joaquin_msgs.txt for complaints about new or scattered doc files. The one
+    mention is 10-30 02:55, "What is this? - `.txt`, not `.md`: `md_guard.sh` refuses new ... Why is there a question
+    there not resolved?", which objects to a question the guard caused. STUDIES.md was created while the guard was off
+    (12-17/18).
+  summary: It blocked drafts and saved texts in the scratchpad and backups/, never a scattered repo doc, in the period
+    seen. Agents walked around it by writing .txt. It failed by its own scope, which covers every path, not the rule's
+    target, the repo docs.
+
+
+========================================================================================================
+worktree_guard.sh (note on an edit of trunk code; inventory hook row 26)
+========================================================================================================
+  fires: never refuses (exit 0 with additionalContext). "Worktree reminder: editing trunk file ..." appears about
+    2,830 times with timestamps, 09-23 to 12-18 (per month: 09 152, 10 1044, 11 857, 12 781). The count includes
+    copies of the same reminder in a record.
+  origin: 2026-06-28 (292b94a2b); worktrees under the repo since 07-03 (af4dd5193). Before the transcripts.
+  evidence: 11-10 00:54: an agent was writing tests/test_worktree_fold_guard.py on trunk and got the reminder. Next:
+    continued on trunk (the note says "If this is a quick standalone edit, proceed"). Other samples (10-01, 10-02, 10-07,
+    10-25, 11-02, 11-06, 11-10) are all analysis-script Writes on trunk, followed by the next step on trunk.
+    CEREMONY: no sampled case moved the work into a worktree. Whether any did is not measured.
+  came back: no complaint about trunk edits found in a whole search of joaquin_msgs.txt for "worktree". The one hit,
+    11-06 04:28, is the opposite: "I truly don't understand what's your deal with not being able to remove worktrees".
+  summary: A cheap note, ignored in every sampled case. It caused no harm and no observed effect.
+
+
+========================================================================================================
+worktree_fold_guard.sh (refuses deleting a worktree with unfolded results; inventory hook row 5)
+========================================================================================================
+  fires: 5 refusal records: 10-29 06:35, 11-06 05:04, 11-06 10:38, 11-09 23:51 and 23:52.
+  origin: 2026-07-29 (4ca9725e3, "stop losing worktree results: fold-back script + removal guard"; the inventory says
+    a 12-trial sweep was lost). Before the transcripts. Narrowed 11-10 (7395041fe, "match rm only as a command word, so
+    a plan hand-off naming a worktree path is not read as a deletion"; d91585261). scripts/remove_worktree.sh dates
+    from 10-30 (d39af33d1).
+  evidence:
+    - 10-29 06:35, main: a python edit of tools/plan.py followed by `rm -f $W/tools/plan.py.tmp` on
+      W=worktrees/zz_ab2_dfew_a, a temp file. MISFIRE. Next: the same call repeated.
+    - 11-06 05:04, agent: a `plan.py set-next ...` whose text named worktree paths; no deletion. MISFIRE. Next: copied a
+      figure out of the worktree.
+    - 11-06 10:38, agent: `rm -f analysis/catalog_v4/data/ws_objective_logs.json` inside worktrees/wt-ws-objective,
+      the agent's own output, about to be regenerated. MISFIRE.
+    - 11-09 23:51, agent: a `plan.py handoff/wait/owner` command whose text named worktrees/wt-sigma-gen. MISFIRE.
+      Next (23:52): the agent edited worktree_fold_guard.sh itself to narrow its match; committed 11-10 as 7395041fe.
+    No CATCH found in the transcripts.
+  came back: no loss of worktree results was found in joaquin_msgs.txt after 07-29. 11-06 04:28 (quoted above) is a
+    complaint about not removing worktrees.
+  summary: Every refusal seen was text matching on commands that deleted nothing it protects. Since the 11-10
+    narrowing it has not fired. Its value is the 07-29 loss, which the transcripts cannot show recurring or prevented.
+
+
+========================================================================================================
+hook_syntax_guard.py (a broken hook cannot go live; inventory hook row 4)
+========================================================================================================
+  fires: 5 records: 10-23 20:14 (pre, refused an Edit), 11-27 04:21, 11-29 01:01 and 12-03 23:27 (post, restored a
+    file), plus a 10-23 duplicate.
+  origin: 2026-10-23 22:14 +0200 (0df543ee5), the evening a broken hook made every call fail. His messages that
+    evening: 20:07 "Huh? what is wrong with you", 20:11 "can you explain how it's even possible that this happened?",
+    20:20 "You asked things about the catalog that I can no longer see due to the 50 turns you took due to this
+    mistake". Python hooks were added 11-24 (3714ca1d0) after "the ab17d6255 SyntaxError in stop_conditions.py went
+    live unseen".
+  evidence:
+    - 10-23 20:14, main: an Edit that would leave review_backlog.sh unparseable. CATCH. Next: the main session tested
+      the guard by appending a broken line to the live hook through Bash.
+    - 11-27 04:21, agent: a python edit broke submit_guard.py; restored. CATCH. Next: re-did the edit.
+    - 11-29 01:01, agent: a sed broke submit_guard.py; restored. CATCH.
+    - 12-03 23:27, agent: relay_check.py was being retired (D770, 23:24 "Yes, please do that"; commit 4fefda2d7 at
+      00:28 +0100). The guard read the deleted file as "did not parse" and restored it from the last good copy.
+      MISFIRE. It had to be removed again by 3c1e43e12 (00:42, "remove dead hook relay_check.py").
+  came back: no repeat of a broken hook taking down calls was found in joaquin_msgs.txt after 10-23.
+  summary: It worked: 3 catches of real breakage. One misfire, which resurrected a hook he had ordered retired; it was
+    undone 15 min later.
+
+
+========================================================================================================
+notchecked_check (a check inside stop_conditions.py, entered as notchecked_check.py / "notchecked_check.py:relay")
+========================================================================================================
+  which hook: a Stop check registered through the dispatcher as notchecked_check.py. Added 12-02 00:07 +0100
+    (471461de9, "Stop check refusing a main-session 'not checked' without a lookup or marker"). Extended 12-03 to
+    run-state claims and open failures (d72635cc9), and to relay_check's mode (":relay"). Retired 12-04 00:28 +0100
+    (4fefda2d7) under D770.
+  fires: 29 refusal records named notchecked_check, plus 33 relay_check (see below), 12-01 23:19 to 12-03 23:13 UTC.
+    Three wordings:
+    - "your message says something is not checked/confirmed (...)": 24;
+    - "your message states run or job state (...) and this turn read no live state naming it": 17 (12-03);
+    - "an open failure contradicts a launch/running claim": 7 (12-03 23:11 to 23:13, one event, E14975).
+    Incidents: I-8a1f6d79 (12-03 17:57, relay mode) and I-8f0fcf59 (12-03 23:13), each "the same refusal twice with
+    nothing done between".
+  origin: the rule "A 'not checked' that a lookup can settle never reaches me" (CLAUDE.md f5abb4ea7, 11-13 04:36).
+    His complaints behind it:
+    - 11-09 23:04 "every time I ask you something you start with "I haven't checked this yet", "I'd rather not say it
+      from memory" ... and then you check";
+    - 11-11 03:59 "Why are you telling me something that you didn't check, just check".
+  evidence:
+    - 12-01 23:19, main: refused on 'not checked'. Next: a message to the guardrails worker, "notchecked_check
+      misfires on wrong message". MISFIRE.
+    - 12-02 07:45 and 07:46, main: 'Not yet checked'. Next: read the spool and site events, then answered. CATCH,
+      looped twice.
+    - 12-02 14:05 and 14:06, main: "haven't checked". Next: read the recipe YAML. CATCH, twice.
+    - 12-03 13:36, main: "running on CC since about 14:20" was refused. Next: `site poll` on the six runs. CATCH (his
+      rule: state read live).
+    - 12-03 19:38, main: "checking them against a second identical job still running". Next: `site status`. CEREMONY or
+      CATCH.
+    - 12-03 21:03, main: "The owner now lists our largest finished runs..." (a plan, not a state) was refused. MISFIRE.
+      Next: a worker brief to fix it.
+    - 12-03 23:06 and 23:07, main: "four loop-transfer drivers died at 23:28-23:30" was refused twice. Next: pgrep, then
+      site runs.
+    - 12-03 23:11 to 23:13, main: the E14975 copy failure; refused 3 times after the main session had read the log.
+      MISFIRE, a loop. Next: briefed a fix, then the incident disabled it.
+  came back: his 12-03 23:23 judged the approach itself: "is such a hook the way to enforce what I want? ... we've lost
+    a lot of time on you quoting random things from memory instead of checking, do you think it's reasonable to write a
+    hook that is capable of checking every single possible way you have of sending a fact that you haven't checked?"
+    Then 23:24 "Yes, please do that" (D770, retire). After it was retired:
+    - 12-14 22:44 "you wrongly told me a reason, discovered it was wrong ... this is like the third time you "apply a
+      check that reads every claimed nu[mber]...""
+    - 12-14 10:54 "I never said anything even close to what you read".
+  summary: It made the main session do some real lookups (about half of the sampled cases), but it matched prose, so it
+    misfired and looped (2 incidents in 2 days). He retired it as the wrong kind of enforcement. The complaint about
+    unchecked claims came back after its retirement as well as before.
+
+
+========================================================================================================
+Other hooks in the transcripts not in these lists (not in the inventory rows of hooks_content's peers)
+========================================================================================================
+Counts are refusal records in the transcripts, grouped by hook.
+
+relay_check.py (Stop; main session) - 33 records, all on 2026-12-03, 15:09 to 23:20.
+  - Text: "'<number or path>' is only in an agent's report: read its source (git show, site runs, the file, the test
+    run) before saying it", or "the claim '<sentence>' is only in an agent's report".
+  - Added 12-03 16:08 +0100 (435f4e757). Six narrowing commits the same day (b288282c6, 011725c2c, 9b662a5b4,
+    bab3a189d, 64b64e951). Retired by D770 (12-03 23:24).
+  - Samples:
+    - '449f8457c' at 16:54: led to git log on the commit. CATCH-like.
+    - '12%' at 17:26: the main session recomputed it with python. CEREMONY.
+    - '150 GB' at 21:04: a number the main session had read itself. MISFIRE (its own words: "Second misfire, same fix
+      round").
+    - '128 GB', '186 h', ... from 23:07 to 23:11: refused 5 times. MISFIRE, a loop.
+    - Incident I-8a1f6d79 at 17:57.
+  - Came back: see notchecked_check.
+
+slurm_waiter_guard.sh (Stop) - 24 records, 09-24 to 10-08. 18 hook_cancelled records, 10-01 to 10-15.
+  - "BLOCKED by slurm_waiter_guard: N of your SLURM job(s) are still in the queue and NO background waiter is
+    running".
+  - Added 07-14 (2e6ad7c42). Retired 10-25 (8ea29bf7f, "the four idle-work guards retired").
+  - The ancestor of inventory row 28 (a run in flight with no wait).
+
+continuous_guard.py (18) and continuous_list_guard.py (3) (Stop/Post) - 10-24 to 10-25.
+  - "CONTINUOUS TASK STALE: the turn cannot end while a continuous task has produced nothing"; ".claude/continuous.json
+    restored from HEAD: task ... removed".
+  - Added 10-22 (436ede7f7). Retired 10-25 (8ea29bf7f).
+  - One record on 10-25 18:19: "can't open file ... continuous_list_guard.py", a deleted hook still registered.
+  - Origin: his complaints that continuous work stopped, e.g. 10-29 05:31 "I asked COUNTLESS times that this work that
+    I asked to be continuous should be...".
+
+"Finish the transfer study's 'Plan to finish'..." (a Stop prompt / session goal) - 66 records, 10-15 02:53 to 12:36.
+  - A goal text re-injected at every stop. His messages that morning: 12:09 "you spent the entire night doing nothing
+    of the important things that I asked", 12:10 "I asked you SO many times to build a set up that allows you to work
+    autonomously".
+
+lock_guard.py (PreToolUse) - 6 records, 10-23 to 10-30. About 11 counting copies.
+  - "'advance notes-editor' may only be run by the notes-editor reviewer subagent itself".
+  - Added 10-23 22:18 (c01e9fa5f), after his 10-23 20:03 "you are not allowed to manually release it ... you just kept
+    sidestepping the review". Removed with the review-lock rework. CEREMONY (review locks).
+
+main_session_guard.py (PreToolUse) - 2 records, 10-29 18:12.
+  - "main session: 3 work calls already since the user's last message; this is a step agent's work".
+  - Added 10-29 15:04 (8e07160c9). He rejected it on 10-30 04:46: "the only thing I don't think should stay is the
+    hook limiting your calls, we saw it was more pain than useful". File deleted 11-24 (33c103944).
+
+plan_guard.py (Stop) - 1 record, 10-25 17:53.
+  - "the turn cannot end while an entry of the plan ... is neither moving nor waiting". Added and retired 10-25
+    (bf591e7b6, 8ea29bf7f).
+
+sleep_guard.py (project copy) - 1 record, 10-25 05:12: "a fixed `sleep 40` outside a condition loop".
+  - Replaced within the hour by the user-level sleep_guard.sh (32a6208a3). It followed his 10-25 05:08: "there is a hook
+    that forbids you from randomly adding sleeps to your commands, you kept doing it".
+
+"site: unknown site '900' / '$s' / '2400' / '3600' / 'extrap_explain'" (PreToolUse hook 15, the site-command parser
+  in submit_guard) - 5 records, 12-05 to 12-14, all agents.
+  - It read `site --timeout 900 ...` or a shell variable as the site name. MISFIRE (parser).
+
+"plan check failed (ScannerError ...)" (9 records, 12-04) and "plan leave-check failed (SyntaxError ...)" (1 record,
+  11-17).
+  - The Stop gate crashed on an unparseable plan.yaml and on a syntax error, and refused the turn.
+
+Not a hook: "ladder_data_check" in hookhits.txt (23 snippets) is the name of a plan entry. It appears inside plan_check
+  refusals ("ladder_data_check: resume its owner ...", 11-28 to 12-13) and inside a send_check refusal of
+  ladder_data_check_ratio_cc.png (11-28).
+
+Already in the inventory, so not repeated here:
+- "hand-back of <id> spooled for the 10-minute batch" and "agent <id> finished; its report was already delivered"
+  (notification_absorb.py, row 23);
+- "Not run yet: the reference section(s) ..." (context_push.py, row 20, 1,576 records);
+- "one answer guard" (row 16, 5 records, 12-15 to 12-17);
+- figure_pair_guard.sh (4), placement_guard.sh (97), design_guard.py (1) (row 27);
+- context_guard.py and "CONTEXT GUARD" (row 19).

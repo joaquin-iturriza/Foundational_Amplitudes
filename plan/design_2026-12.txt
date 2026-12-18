@@ -1,0 +1,525 @@
+DESIGN OF THE WORK SYSTEM, from the evidence (2026-12-18)
+=========================================================
+
+Your words this answers:
+- 2026-12-17 21:48: "Build a system that allows you to work on what I ask, send the necessary jobs, think through
+  things if that's what I ask, receive the results, analyze them, show them to me, record them in the notes, in a
+  way that is token efficient. Go through everything we have now and really think what works, what doesn't and why,
+  what you plan to keep, what you plan to remove or replace completely, what can be modified to fit into the new
+  design."
+- 2026-12-18: "you are basically just restoring everything that was there before on the basis of if the rule made
+  sense given something I said in the past, with no reasoning about if it makes sense in the new design or how to
+  change it for the new design, how and if it had failed in the past."
+- 2026-12-18: "Build it correctly, not only in the sense that the last mistake is patched, but look at it as a
+  whole, and really make sure that it won't have a problem in the future ... Updates should be batched, unless I ask
+  for something to be done quickly or I'm actively iterating on it, then the updates should reach me immediately."
+
+Evidence: plan/evidence/*.txt, eight reports (46k words). They cover:
+- every hook's refusals sampled from the transcripts, each marked a real catch, a misfire, or pure bookkeeping
+  (ceremony);
+- every rule's origin;
+- your later complaints, quoted and dated.
+The numbers below come from those files.
+
+
+PART A. WHAT THE EVIDENCE SAYS, ACROSS THE WHOLE SYSTEM
+--------------------------------------------------------
+A1. Your words got lost in chains of restatement.
+    Your message became a plan step, then a brief, then an owner's hand-off, then a question record. Each link
+    rewrote it. This one cause is behind the complaints that recur most:
+    - W1 (your explicit words done as said) is the complaint that came back most often after its rule. On
+      12-06, "why nothing is transfering" was recorded as its opposite, and that reached you seven times.
+    - W20: nothing compared a step's text with your words.
+    - T4 and T17 (settled questions asked again, made-up questions): the question lists were built from records
+      written by agents.
+    - R15: the worker never saw your draft figure, only a description of it.
+    - R2: the briefs for the draft did not carry your draft.
+    - W17: 441 design reviews, and none compared a design with your words.
+    Rules telling us to keep your words could not fix this: the rule was followed at each link, and the words
+    still changed.
+
+A2. Hand-offs lost work.
+    - Ownership turned over hundreds of times (55 owners on kit_benchmark, 51 on catalog_coverage).
+    - At least 16 cases of lost or redone work came at hand-offs or compactions. Examples: 117 of 157 seed
+      reruns were never submitted; a memory need went 128 → 48 → 64 GB without being measured.
+    - Agents almost never compacted (10 times in 3,819 transcripts). The hand-offs were forced by closing
+      owners while their jobs ran and by the 300k close, not by context limits.
+    - So a fresh agent per piece of work, which the first rebuild draft chose, multiplies the very thing that
+      failed.
+
+A3. Watching jobs failed 12 times, more than 100 hours in all.
+    - Every case was in the machinery: events, a waiter re-armed each turn, batching that held reports, owners
+      not relaunched.
+    - A turn-end check cannot start a turn. And the loop breaker switches checks off silently, for good:
+      - On 12-14 at 18:34 a subagent's loop switched off the main session's turn-end check, through the same
+        key, and it never came back.
+      - That is most likely why nothing noticed the waiter returning on 12-16 (no refusal from it from 12-15
+        on). Proven only that far.
+      - On 11-12 the same thing switched off the whole turn-end gate.
+
+A4. Bookkeeping checks made agents spend their turns on form, and they routed around them:
+    - placement: 722 to 1,374 refusals, answered 52 times with `site pick --only <same site>`; your complaint
+      came back 4 to 6 times;
+    - the design-pass check: every sampled refusal was about the record's age or state;
+    - the reference push: 69% of its blocks were answered by resending the identical call, with no case of the
+      section changing what the agent did;
+    - review locks: about 700 blocks;
+    - the brief block: pasted by rote;
+    - the GPU budget: agents raised the recorded cost themselves.
+
+A5. Rules that grew a clause per complaint did not hold. Rules that worked were short, or backed by a tool change.
+    - T6 grew to ten parts over seven commits, T7 over five, T8 over seven. Their complaints came back the whole
+      time.
+    - What worked:
+      - the CC login notice, once the site tool stripped it;
+      - your D926, which ended the budget complaints;
+      - G6 (hooks block only on facts), after which the hook-misfire complaints stopped;
+      - the attribution, KIT-value and stash catches: one fact at the moment of the act, always followed.
+
+A6. Rules conflicted with each other and with your later words, and agents followed the wrong one:
+    - R6 says "MSE only beside it", but from 12-03 to 12-14 you asked for MSE figures: "both delta and MSE
+      plots should go in, they measure different things";
+    - R1 (paper style) clashed with "numbers in every result" plus captions that stand alone, which put a table
+      in a caption on 12-08;
+    - C3 (a batch goes out whole) carried a smoke-test clause pulling the other way, until D928;
+    - T7 (every open question in every message) against D297.
+
+A7. Checks run by whoever produced the work missed: W5, T12 and R12 never held. The only independent reader was
+    the figure cold read. It passed figures you then called unreadable (12-04, 12-08, 12-14), because it never had
+    your words, only a restatement of them.
+
+A8. The reviews that compare work with something fixed found real problems:
+    - repo-reviewer: 177 blocking verdicts, 88 of them real bugs (a wrong sign, a crash, a stale cache);
+    - notes-editor: caught a zero-shot overclaim.
+    The reviews failed where they lacked your words: the design reviewer, and the paper reviewer, which passed
+    sections you then rejected.
+
+A9. Figures: your complaints were mostly about content, and rarely about style:
+    - names;
+    - what an axis means;
+    - which arms are shown;
+    - not matching your model figure.
+    The style checks (send_check's wording notes) misfired and were satisfied by rewording the caption. The pieces
+    that held were tool changes: tools/plot.py with plot_script_guard (3 catches, no misfire), and png+pdf.
+
+A10. Batching as built did not reduce the empty wakes. "Joaquin, nothing new." ran at 75 to 91 a day in December:
+    each report still started a turn that had to print something. Its spool lost the 38 hours.
+
+
+PART B. PRINCIPLES THE DESIGN FOLLOWS (each from part A)
+--------------------------------------------------------
+B1. Your words travel verbatim (A1).
+    - Every message of yours is logged as you send it, automatically.
+    - Whoever acts on it or checks it (worker, design reviewer, figure reader, words-check) gets your words,
+      copied, plus the files you pointed at.
+    - Nobody gets a restatement of what you want.
+    - A question to you, a "waits on you" or a status overview is built from your words and decisions, never
+      from an agent's record.
+
+B2. Few hand-offs (A2). One worker stays on a piece of work across its waits: it is resumed when its runs end. A
+    fresh worker starts only when the old one is past 300k tokens or dead, and it gets the old one's last report
+    and the section.
+
+B3. One watcher, whose being alive is a fact, and that nothing switches off silently (A3, A10).
+
+B4. Block only on a fact read for certain, at the moment of the act, where compliance is the obvious next step.
+    No check of form or bookkeeping (A4, A5).
+
+B5. Fix a failure with a tool change where one exists. A rule is short, said once, and checked against the others
+    when added; your latest words override an older rule (A5, A6).
+
+B6. A check is done by someone who did not produce the work and has your words and the fixed reference: code
+    against the code, a design against your words, finished work against your words (A7, A8).
+
+
+PART C. THE COMPONENTS
+----------------------
+Each: purpose; how it was served before and how that failed; the new form; the cases it handles.
+
+C1. YOUR WORDS LOG
+    Purpose: your words are never lost and always available verbatim.
+    Before:
+    - context_guard held compactions until your messages had plan records. It produced thousands of reminders,
+      and the loss after compaction kept coming back.
+    - "his words" quotes on the plan were written by agents.
+    New: a UserPromptSubmit hook appends every message you type to plan/joaquin_log.txt (timestamp, text),
+    before anything else runs. It skips notifications, agent reports and pasted-only text. It is mechanical:
+    nothing to remember, nothing to refuse.
+    Cases:
+    - a compaction: the log is on disk;
+    - a crash: the same;
+    - two sessions at once: appends with a lock;
+    - a message that only pastes someone else's text: logged as yours, marked as a paste;
+    - KIT values in your message: the log is gitignored, so it never reaches the repo.
+    Who reads it: the main session copies the messages a study's work rests on into the worker's brief and into
+    the study's section ("his words", verbatim, dated). words-check gets them from the log directly.
+
+C2. STUDIES.md
+    Purpose: one place per study for its state. What is asked, what is in flight, what is next, what waits on you.
+    Before: plan.yaml through tools/plan.py (58 subcommands, 14,551 bookkeeping commits in 30 days), plus the
+    results.tex hand-off sections.
+    New:
+    - One section per study:
+      - status (running, held, done);
+      - his words (verbatim, dated, copied from the log);
+      - question (in his framing);
+      - in flight (run ids or sweep dirs, the worker on it);
+      - next (each "ready", "waits on <runs>" or "waits on Joaquin: <question n>");
+      - questions to Joaquin;
+      - pointers to findings in results.tex.
+    - Edited directly; committed by name.
+    - The results.tex hand-off sections (bigrun, div, prior, catalog, ladder) move in as sections.
+    Cases:
+    - two workers editing the same file at once: each edits only its own section and commits by path; a commit
+      conflict is retried (git refuses an overlapping write, nothing is lost);
+    - a section that drifts from your words: words-check reads it against the log when work is reported done;
+    - a held study: status "held" plus your words that hold it; a release covers only what its words name (W19).
+
+C3. WORKERS
+    Purpose: do a study's work: design, code, submit, analyse, draw, write.
+    Before:
+    - owners, resumed on events and closed near 300k with hand-offs: 55 owners on one entry, and 16 losses;
+    - briefs from step_prompt.txt;
+    - mechanical-workers for log triage.
+    New:
+    - A study-worker per study, or per independent part, in parallel. Its brief has:
+      - the study's name;
+      - what triggered it;
+      - your messages verbatim;
+      - the paths of reference files you gave;
+      - nothing else of the main session's.
+    - It reads its section and folder and does every ready step.
+    - It submits, writes the run ids into "in flight", and ends its turn. It is not closed.
+    - When those runs end, the main session resumes the same worker (SendMessage) with their states.
+    - A fresh worker starts only when context_note says the old one is past 300k, or it died. It gets the old
+      worker's last report and the section.
+    - The worker writes its progress into the section as it goes, so a death loses at most the last step.
+    - Failed runs: it has the lab LLM read the log first (D541), checks that reading, and fixes the cause.
+      mechanical-worker is kept for that triage and for plain resubmits (D213).
+    Cases:
+    - the worker dies: the section has its progress, and a fresh worker starts;
+    - two parts of one study: two workers, each owning named steps in the section;
+    - it hits a choice that is yours: it writes the question into the section (C6) and does everything that does
+      not depend on it;
+    - it waits on a site that is down: it moves the work per D955 where the inputs exist, else waits and says what
+      is missing;
+    - it leaves no background process running when it ends (wait_guard, C10).
+
+C4. THE WATCHER
+    Purpose: the main session is woken when something needs it, and only then.
+    Before:
+    - one event waiter re-armed every turn, a supervisor's events, notification batching, Stop gates;
+    - 12 stalls, over 100 hours;
+    - the gate switched off silently on 11-12 and 12-14.
+    New: tools/watch.py, one background task of the main session.
+    - Every 5 minutes it reads:
+      - the in-flight runs and sweep dirs in STUDIES.md (from the run registry and the sweep states);
+      - the outbox (C5);
+      - the supervisor's new alerts for FA (disk, site down).
+    - It exits when:
+      (a) all of one study's in-flight runs have ended, or one has failed;
+      (b) a batch of reports is due;
+      (c) a new alert;
+      (d) a sweep's trials have all ended.
+    - Before exiting, it writes what it delivered to its state file. A restart therefore never fires again on the
+      same thing, and so it cannot loop.
+    - It writes a heartbeat every pass.
+    - Nobody registers waits: a run in STUDIES.md is watched because it is there. A forgotten wait is not
+      possible.
+    Cases:
+    - the watcher crashes: the harness notifies the main session that a background task failed, which wakes it,
+      and it restarts the watcher;
+    - the watcher is not running at the end of a turn: a turn-end check refuses (a fact: no live process with a
+      fresh heartbeat). Clearing it is one command, which cannot fire at once on old items;
+    - the session restarts: background tasks die with it. The session-start index says "watcher not running", and
+      the turn-end check holds the first turn until it runs;
+    - the machine sleeps: the watcher resumes and catches up on the next pass;
+    - several things at once: one exit reports them all;
+    - a site is down: the registry does not change, and the supervisor's site-down alert is (c);
+    - the watcher's own bug makes it exit at once every time: the turn-end check refuses again. The dispatcher's
+      loop breaker disables the check for 30 minutes only, then puts it back on and tells you in one line (C10).
+      Nothing stays off silently.
+
+C5. HOW UPDATES REACH YOU (the batching)
+    Purpose: you get updates in 10-minute batches, except when you asked for something quickly or are iterating on
+    it; then they reach you at once.
+    Before:
+    - notification_absorb held reports in a spool for a waiter that was gone, and that lost 38 hours;
+    - the "nothing new" wakes still ran at 75 to 91 a day, because every report started a turn.
+    New:
+    - An outbox file (.claude/outbox.jsonl). A UserPromptSubmit hook writes every agent report into it as the
+      report arrives: mechanical, with the full text.
+    - The hook holds the report back from the main session (no turn, no "nothing new") only when:
+      - the watcher is alive (live process and fresh heartbeat); and
+      - the report's study is not live; and
+      - the report is not about a run failure that blocks you.
+      Otherwise it lets it through.
+    - The first held, non-routine report opens a window. The watcher exits 10 minutes later (C4 b). The main
+      session reads the outbox (`tools/outbox.py take`), does what the reports need (resumes workers, starts
+      fresh ones), and sends you one message for the window. Every open question goes at its end (C6).
+    - Reports marked "ROUTINE:" never open a window and never reach you; they are in the sections.
+    - Live: when your message asks for something quickly, or you are iterating with me on it, the main session
+      marks that study live (`tools/outbox.py live <study>`).
+      - A live study's reports go straight through, and you get them at once.
+      - Live ends by itself 30 minutes after your last message.
+    - The harness's second, empty wake after an agent's report (task-notification "delivered as a message") is
+      held under the same conditions.
+    Cases:
+    - the watcher dies with reports held: the harness's task-failed wake starts a turn, the watcher restarts, sees
+      the window due and fires. The reports are on disk, so nothing is lost;
+    - a report arrives mid-conversation with you: if the study is live it goes through; if not, it waits for the
+      window, even while we talk about something else;
+    - a held report needs a worker restarted at once (a crashed worker): that is delayed by at most 10 minutes;
+    - the session restarts with reports held: the session-start index lists the outbox's unsent reports, and the
+      turn-end check makes the watcher start, which fires on them;
+    - you are away for a day: windows fire and messages queue in the chat. When you come back, the status
+      overview comes on request or with the first message;
+    - everything held is routine: no window and no message.
+
+C6. QUESTIONS TO YOU
+    Purpose: you are asked only what is yours to decide, in words you can answer without context. Every message
+    with a question lists all the open ones (your 2026-12-18 answer).
+    Before:
+    - plan "ask" records written by owners: invented, already settled, or unreadable without context;
+    - "What?", "No idea" and "already decided" answers on 12-06, 12-08, 12-14 (twice) and 12-18;
+    - T4 and T17 never held.
+    New:
+    - A question lives in its study's section, under "questions to Joaquin". It carries:
+      - its plain-words text;
+      - the date asked;
+      - why it is yours: the decision or the words of yours it does not settle, found by searching the log and
+        `site decisions` (both named).
+    - Before a question is added, the worker or the main session searches the log and the decisions; if they
+      settle it, it is not asked.
+    - The list at the end of a message is printed by `tools/studies_index.py --questions` from the sections, so it
+      is complete, and never assembled from memory.
+    - When you answer, your words go into the section and the question is removed.
+    - When you answer "What?" or "no idea", the question is rewritten from scratch, not repeated.
+    Cases:
+    - a question that became moot: the worker removes it with the reason;
+    - the same question in two studies: one copy, and the other section points to it;
+    - a question I made up from my own work (as today, "batching"): the search finds your words that settle it,
+      so it is not asked.
+
+C7. DESIGN REVIEW
+    Purpose: a run goes out only if it answers your question as you framed it, at a sensible cost.
+    Before:
+    - 441 reviews (361 PASS, 68 FIX), real internal flaws caught, none compared with your words;
+    - a submission gate on the pass record's age: ceremony, and "we can't spend 3 hours designing runs".
+    New:
+    - The worker sends the design-reviewer your words verbatim, the design, and the configs.
+    - Point 1 of the review is the comparison with your words. The rest is cheaper design, confounds, the value
+      of both outcomes, noise, cost, waste.
+    - Tool, hook and rule designs get points A to E (purpose, cases, interactions, history, weight).
+    - No submission gate. The worker writes "design reviewed <date>: PASS" into the section, which words-check
+      sees.
+    Cases:
+    - reviewer FIX: the worker applies it or argues it, once;
+    - a rerun of a passed design: no new review;
+    - a CPU check: no review.
+
+C8. FIGURES
+    Purpose: a figure answers your question in your terms, readable on its own.
+    Before:
+    - rules T6, T8, T9, R15, R16 and R18, grown clause by clause;
+    - send_check's wording notes, misfiring and gamed;
+    - cold reads that passed unreadable figures;
+    - the complaints never stopped.
+    New:
+    - Drawn by tools/plot.py (plot_script_guard enforces it; it held), png and pdf, in the figure-style skill.
+    - The worker gets your words and the figure you sent as the model (the file itself, not a description).
+    - The cold read stays only when you are away (your 2026-12-17 words). The reader gets the PNG, the caption
+      and your words verbatim.
+    - When you are iterating, you review it directly.
+    - send_check refuses only a missing png/pdf twin and an identical resend (as since 12-04). It notes run ids
+      and internal codes (real catches).
+    - The content rules go into the worker definition as one short list:
+      - the arms named by what differs;
+      - axes as formulas;
+      - your model figure's layout;
+      - one arm set per comparison;
+      - ordered so the comparison reads;
+      - no tables.
+    Cases:
+    - you ask for a change to a figure: it is made on the exact file, only that change, and resent beside the old
+      version;
+    - a fix that touches other figures you were sent: resent together.
+
+C9. RESULTS, WRITE-UPS, CODE
+    - results.tex: findings with % src: and % claim: lines, checked by the git hooks (verify_claims; it held).
+      notes-editor reviews a results.tex change when the finding is reported (it caught an overclaim).
+    - Paper text: the paper-writing-style skill. The draft worker and its reviewer get your draft and your
+      comments on it verbatim (R2 failed without them). A section you called done is not touched. Only the
+      sections you name are changed.
+    - Code: repo-reviewer passes a study's code commits before the finding built on them is reported (88 real
+      bugs). No backlogs, watermarks or locks.
+    - Rules: claudemd-keeper reviews every change to the rules files and must list every rule removed and every
+      conflict (it checked wording before; 45 dropped rules went unseen).
+
+C10. HOOKS, FINAL SET
+     Blocks (facts, at the act; each with its evidence):
+     - attribution (git_verify + .githooks/commit-msg): every catch real, always followed;
+     - git stash -u in the shared checkout (git_verify): real hazards;
+     - KIT values (kit_value_guard + pre-push): real catches. Its one leak came through a source-tag exemption,
+       which is to be removed;
+     - hook_syntax_guard: 3 real catches. Fix: never restore a file deleted on purpose;
+     - plot_script_guard: 3 catches, no misfire. plot_guard (plotting off in a run config): 3 catches, misfires
+       from text in read-only commands, to be removed by reading the command with cmdparse;
+     - submit_guard's fact checks: data, rundir (fixed to pass `site submit auto`), wall, epoch, cache,
+       interactive, backtick, by-hand deletion. Budget becomes a note (D926). Placement, design, hpo, plot,
+       expect and decided are dropped (ceremony, or 0 fires);
+     - sleep_guard: held. Fix: allow pauses of 5 s or less (130 misfires);
+     - wait_guard, cut to: an agent may not run a Monitor or a background job-state poll. The detach.py routing
+       is dropped (159 ceremony refusals);
+     - the watcher check (new, C4): at turn end, no live watcher → refuse;
+     - reply_check: about half its refusals were real catches, and the complaint came back 8 times after it was
+       switched off. Restored, reading every reply since your message (its 11-09 defect), blocking once per
+       message of yours;
+     - worktree_fold_guard: 5 refusals, all misfires, no catch; but what it guards is unrecoverable results.
+       Kept, matching only `git worktree remove` and `rm` of a worktrees/ path;
+     - part_hold_guard and no_blocking_question: 0 fires, no cost. Kept.
+     Notes:
+     - context_note (C11);
+     - send_check's codes note.
+     Mechanics:
+     - your-words log (C1);
+     - outbox (C5);
+     - dispatcher, whose loop breaker disables a check for 30 minutes only, then re-enables it and says so in
+       one line. A subagent's loop disables a check for that subagent only, never for the main session (the
+       12-14 cause);
+     - auto_push, pushing every committed trunk commit: the git hooks already check the claims, and its gate went
+       stale on 12-17.
+     Dropped:
+     - plan_check and stop_conditions;
+     - context_guard;
+     - context_push: resent by rote, no effect found;
+     - brief_guard;
+     - review_backlog and review_guard;
+     - owner_context and owner_handoff;
+     - delegation_note: ignored in every sampled case;
+     - plan_files_guard and one_answer_guard;
+     - md_guard: its refusals hit scratch drafts and were dodged by renaming. G9 stays a rule;
+     - worktree_guard: about 2,830 reminders, no effect;
+     - notification_absorb: replaced by C5;
+     - ledger_guard's turn-end part for FA (the watcher replaces it). Its session-start part prints the index.
+
+C11. CONTEXT AND COMPACTION
+     - Workers: context_note at 300k (C3).
+     - The main session (136 compactions in its old session):
+       - everything it needs is on disk: the log, STUDIES.md, the outbox, the watcher's state;
+       - a note at 440k;
+       - after a compaction it starts from the session-start index: studies, open questions, unsent outbox,
+         watcher state;
+       - it never relies on the compaction summary for your words.
+
+C12. THE MAIN SESSION
+     - It talks to you.
+     - It writes your words into sections and briefs, verbatim.
+     - It starts and resumes workers.
+     - It sends the batched messages.
+     - It does a study's work itself only when you specifically ask (2026-12-18).
+     - It rewrites agents' reports into one message for you. The evidence: you rejected verbatim dumps (12-04),
+       and the rewrite goes from agent to you, never from you to an agent.
+
+C13. THE RULES FILE
+     Per rule, the evidence sets its fate:
+     - The rule held, and nothing enforces it: kept, short.
+       Examples: T1, T5, T11, T13, W4, W8, W10, W26, C4, C6, C7, R6 (with the conflict fixed), R7, R11, R13, R14,
+       R17, G1-G3, G5, G8, G9, the cluster and data rules.
+     - The rule failed because of the machinery, and the machinery is now gone or replaced: it becomes a
+       component, not a sentence.
+       - W1, W2, W5, W16, W17, W20, T4, T6, T7, T17, T18, R2, R15 → C1, C2, C6, C7, words-check.
+       - W22, W23 → C3.
+       - S7, the waiting rules → C4.
+     - The rule failed through itself (too long, or in conflict): rewritten or dropped.
+       - R6: becomes your 12-14 words (delta and MSE both shown, they measure different things), with the median
+         as the headline.
+       - C3: D928's form only.
+       - T6, T8: split into the short figure list (C8) and the result frame: your words, the earlier result, the
+         design, the answer with its figure, what it changes.
+       - T7: becomes C5 plus C6.
+       - R12: a claim that runs are well trained shows their curves in the same message (the claim is
+         unsupported without them).
+     - The rule held only through a tool change: the tool stays, and the sentence goes, or shrinks to a pointer.
+       Examples: the CC notice (S9), plot_script (R17), attribution (S3).
+     - No evidence either way, and cheap: kept as one line (W24, W25, W28, S10).
+     - Dropped as obsolete: W15, W23, T10 (questions carry their own reason), W6 (no case ever).
+     The result is a file of short rules that no component carries, each said once.
+
+
+PART D. THE WHOLE SYSTEM, WALKED THROUGH
+----------------------------------------
+1. You ask for a study's work.
+   - Your message is logged (C1).
+   - The main session writes it into the section and starts a worker with it verbatim, and marks the study live
+     if you asked for it quickly.
+   - The worker designs; the reviewer checks the design against your words; the worker submits and writes the
+     runs into the section.
+   - The watcher picks the runs up from the section. The worker ends its turn.
+2. The runs end.
+   - The watcher exits (a). The main session resumes the same worker with the states.
+   - The worker analyses, draws, writes results.tex, has its code reviewed, and reports.
+   - The report goes to the outbox, and the window opens.
+   - Ten minutes later you get one message for the window, or at once if the study is live.
+   - Before "done", words-check reads the work against your words.
+3. A run fails.
+   - The watcher exits (a). The worker is resumed; the lab LLM reads the log; the worker fixes the cause and
+     resubmits.
+   - Its report is routine unless the fix changes what you asked for.
+4. You are away for a day.
+   - Workers and the watcher chain the work.
+   - Figures get cold reads. Reports batch into windows.
+   - Questions collect in the sections, and every message ends with the full list.
+5. You iterate with me on a figure: the study is live; there are no cold reads; updates come at once; live ends 30
+   minutes after your last message.
+6. The session crashes or compacts:
+   - the log, sections, outbox and watcher state are on disk;
+   - the index at start shows them;
+   - the turn-end check starts the watcher;
+   - the held reports fire.
+7. A check misfires in a loop: the dispatcher disables it for 30 minutes, for the subagent alone if it was a
+   subagent's loop, re-enables it and tells you in one line.
+8. A site goes down:
+   - the supervisor's alert wakes the main session;
+   - workers waiting on it move the work where the inputs exist (D955);
+   - the site is reported once, with the hop that fails.
+9. Two studies finish at once: one watcher exit and one window, so one message.
+10. A worker hits your call: the question goes into its section with its reason; it does everything else; the next
+    message to you ends with the full list.
+11. A study is held by your words: status "held" with those words; workers are not started on it; a release covers
+    what its words name.
+
+
+PART E. TOKEN COST
+------------------
+Removed, against the old system:
+- the plan bookkeeping (14,551 commits in 30 days);
+- the stop refusals (2,599 in transcripts), each a turn re-read at full context;
+- the reference-push blocks (1,515);
+- empty wakes (75 to 91 a day), now held by C5.
+Added:
+- a watcher pass every 5 minutes: local file reads, no model;
+- words-check, once per finished piece of work;
+- resumed workers, which keep their context instead of re-reading everything.
+Not measured yet: the net figure. The old one is in the evidence; the new one can be read after a week of use.
+
+
+PART F. BUILD ORDER
+-------------------
+1. The log hook (C1) and the outbox hook (C5), with tests that replay:
+   - the 12-16 case (watcher gone, report arrives → it goes through);
+   - a live study;
+   - a routine report.
+2. tools/watch.py with its state file, heartbeat and tests:
+   - a restart does not re-fire;
+   - one failed run of 57 → (a);
+   - a sweep dir → (d);
+   - a new alert → (c).
+3. The dispatcher change (30-minute disable, per-agent scope) and the turn-end watcher check, with a test of the
+   12-14 subagent-loop case.
+4. The hook set of C10 (re-enable, fix, drop), the guards' self-test.
+5. STUDIES.md: the hand-off sections moved in; the questions field per C6; tools/studies_index.py --questions.
+6. The agent definitions (study-worker per C3/C8/C9, design-reviewer per C7, words-check), and the rules file per
+   C13. claudemd-keeper reviews it, listing every rule removed and every conflict.
+7. words-check over the whole.
+8. Restart the studies under it.

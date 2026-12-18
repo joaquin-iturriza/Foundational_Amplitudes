@@ -1,0 +1,580 @@
+EVIDENCE: CLUSTER, JOB AND GIT RULES (C1-C8, G1-G9 of c8353055d) AND THE SHARED ~/work RULES (CLAUDE.md.bak-20261218)
+Gathered 2026-12-18. Read-only. Times are UTC (Joaquin's messages and transcript timestamps); git dates are +0100 as git prints them.
+
+Sources and how far they go
+- joaquin_msgs.txt starts 2026-09-22T21:28. A rule added before that date has no complaint of his on record here.
+- hookhits.txt counts are approximate (snippets quoted again later are counted again).
+- Sampled refusals: each hook snippet was searched over at most 200 of the transcripts that contain it (picked at random).
+  A refusal was counted only when the hook's text opened the tool result. "seen" counts below are those sampled hits, not totals.
+- ~/work/CLAUDE.md is not in git, so the shared rules have no add date. Their origin is taken from the hook that enforces
+  them (git log of the hook) and from his messages.
+- Classes: CATCH / MISFIRE / CEREMONY as in ev_common.txt. "next" = what the agent did right after.
+
+==========================================================================================================
+PART A. FA RULES C1-C8 (clusters and jobs)
+==========================================================================================================
+
+C1  A failed run goes first to a mechanical-worker; DeepSeek triages the log (labllm.py triage); then its owner [D541]
+    fires: no hook enforces it. tools/labllm.py triage was invoked in 67 transcripts, 2026-11-24 to 2026-12-18
+      (11-24:5, 11-25:3, 11-26:5, 11-27:4, 11-28:1, 11-29:8, 11-30:3, 12-01:7, 12-02:2, 12-03:4, 12-04:3, 12-05:5,
+      12-06:2, 12-07:1, 12-08:1, 12-09:2, 12-14:4, 12-15:6, 12-18:1).
+    origin: added 2026-11-24 15:40 (419bca13f, "lab route (D541)"). His words, D541 2026-11-24T14:11: "Yes, route things
+      through deepseek. It would be nice to see how far it can go, maybe test a few more complicated tasks."
+      This was an approval of a proposal, not a complaint. The complaint behind routing failed runs away from the
+      main session is 2026-11-24T10:33: "I believe I already told you multiple times that I don't care about individual
+      jobs failing, and that each run that diverges shouldn't wake you and it's owning agent up. How many times do I
+      have to say this?"
+    evidence: the triage step was used steadily from the day it was added until the rebuild (counts above). No case found
+      where a triage reading was wrong and caused a bad resubmit. That was not searched for exhaustively: a whole
+      search would need every triage output set against its log.
+    came back: the cost question, 2026-11-24T18:23 ("'The design required DeepSeek to cost us at most 0.3x Sonnet's tokens,
+      and 0.58x misses that' What?") and 18:28 ("If it can be made cheaper, then sure"). No complaint about triage
+      quality found in a whole search of joaquin_msgs.txt (deepseek|lab llm|triage|labllm: 3 hits, all 11-24).
+      The complaint about failed runs waking people did come back (2026-11-19T09:20, 48 wakes, "each crashed run was its own
+      immediate wake"). That one predates C1.
+    summary: C1 was followed (67 uses) and no complaint came back on it. It runs through the mechanical-worker and owner
+      hand-offs, and they are what the rebuild removes.
+
+C2  Each batch's wall-time target stated before submission, from the work's own step rate, never a rate with overhead;
+    --time is that with room; never pinned to a GPU model
+    fires: submit_guard "wall" check: 2 hookhits. There is no hook for "pinned to a GPU model". plan.py target recorded
+      the target (an agent's 12-02 call "plan.py target loop_transfer_uudd --batch ... --wall 0.7 --jobs 53").
+    origin: the step-rate part was added 2026-10-31 16:58 (fcb1ccd9a, "wall-time target is the work's time, never a
+      measured overhead rate; a stage over 2x its target is a finding"). It came after 2026-10-31T15:03: "what do you mean
+      the runs take 3.6 hours but then with the rebuilding of the datasets it's closer to 5.6 hours? There is no way on
+      earth that mixing to se[...]" and 15:09: "I said that the trainings were supposed to be short trainings [...] now
+      you are telling me you expected them to run for 3.6 hours??".
+      The "never pinned to a GPU model" part was added 2026-11-24 (c4e1c6dad, fold of counter-rules). It came after
+      2026-11-22T09:25: "Why would I want a test run on each gpu type???".
+    evidence:
+      - 2026-11-01T17:10, before the pin clause: "I don't see a reason to hold this to just run on CC, or to wait for
+        H100s, just send it on lxplus and to whatever gpu accepts it. Also, I have no idea where you got that lxplus has
+        a limit of 24 hours, that is not true" (a GPU-type hold and a time limit that was invented).
+      - 2026-11-22T09:32: "Why would you separate the generation into jobs that take 47 minutes instead of more, how many
+        times do I have to ask for the generation to be done fast". This is the time target misused the other way.
+      - 2026-11-25T01:10: "What do you mean 'The gate adds up job time limits'? Didn't you already say this was fixed??"
+        The budget gate summed --time limits instead of the work's time.
+      - 2026-12-03T11:19: "???? What do you mean slim takes 8 hours? Huh?"
+      - 2026-12-03T12:34: "Why A100?" (a GPU model chosen after the pin clause existed).
+    came back: yes, on 11-22, 11-25, 12-03 (quotes above).
+    summary: the rule held a definition (work time, not overhead), and the agents kept getting the number wrong in both
+      directions. The failures were in the estimates and in the budget gate's arithmetic, not in the rule's wording.
+
+C3  A batch goes out whole, never behind a separate probe; time and disk per unit from an earlier run or its own first
+    jobs; one wave; disk must fit the free disk read at submission
+    fires: no hook. The disk clause was added to design-reviewer check 14 (c4283ff3d, 2026-11-01).
+    origin: added 2026-11-02 06:11 (cbb7ec2be). It came after 2026-11-02T04:53: "What do you mean you sent 'two probes'
+      that run for an hour, for nothing? and only then you sent the actual jobs that we care about?" and 05:06: "why
+      would you run a probe to check memory usage and time to finish FOR AN ENTIRE HOUR??? And hold everything back for
+      that?". The overnight cost: the probes sat 9 h in the lxplus queue and were the only GPU work (main session
+      2026-11-02T04:46).
+    evidence:
+      - 2026-11-11 15:45 (e527ec882, D395): at his "Okay, make that change" (11-11T14:45) a smoke clause was put inside this
+        same rule: "a launch path not yet run end to end ... first runs once on one GPU for ~50 steps through every
+        stage ... then the batch goes whole". The rule now asked for a probe and forbade one at the same time.
+      - 2026-11-22T09:25: "Why would I want a test run on each gpu type???"
+      - 2026-12-02 night: four smoke attempts for the catalogue comparison; the last waited about 6 h in a queue for a
+        128 GB node (review_2026-12-03.txt, Mechanism E). 2026-12-02T12:53: "I have no idea what do you mean by smoke
+        run ... we don't need 6 hours to find out you had a problem in the submission path".
+      - 2026-12-09T12:36 (D928): "it took TWO WHOLE DAYS to check if the config was correct and to do a single test run??
+        ... Why do you keep running tests before sending runs". The smoke clause was taken out by 209b4091b (12-09).
+    came back: 11-22T09:25, 12-02T12:53, 12-09T12:36 (quotes above).
+    summary: it failed because of the rule itself. A counter-clause (D395 smoke) was added to it nine days later,
+      and agents followed the smoke part. The complaints stopped only after D928 removed the smoke.
+
+C4  A run built on another run's saved config lists every inherited setting that differs from the defaults; one the
+    design does not name is reset
+    fires: no hook (design-reviewer only).
+    origin: added 2026-11-19 01:38 (45ac16d48). It came after 2026-11-18T23:56: "why would ever the validation be only on
+      200 events, why didn't you check something like that, what do you mean that W isn't in the list of internal masses
+      we pass".
+    evidence: the case it was written for, a W retrain from an old saved config with a 200-event validation, was reported
+      2026-11-19T09:29: "adding the W made the retrained parent worse ... The W was a change you didn't ask for."
+      On 2026-11-11 (main session 14:59 timeline) "The flag keys were missing from the old base config", one cause of
+      the 7 lost hours, also an inherited-config failure.
+    came back: none found in a whole search of joaquin_msgs.txt after 2026-11-19 (validation size|subsampl|inherit|old
+      config|base config|200 events|same config).
+    summary: no repeat of the complaint after it was added. Only the design reviewer enforced it.
+
+C5  A launch-path change is checked locally (tests, Hydra --cfg job), then the runs go out; no test job first [D928]
+    fires: no hook. Before D928 the opposite was enforced: a submit_guard launch_check refused jobs whose launch script
+      had changed until a CPU or GPU check had passed (incidents 2026-12-05T11:45/11:46: "launch_check cannot count a
+      finished 'site run --job' CPU check" and "refuses scripts/job_rerun_trial.sh ... although its CPU check passed").
+    origin: added 2026-12-09 13:44 (209b4091b). His words, D928 2026-12-09T12:36 (quoted under C3).
+    evidence: see C3. The launch_check misfires on 12-05 held reruns whose check had already passed (MISFIRE, 2 incidents).
+    came back: none found in a whole search of joaquin_msgs.txt after 2026-12-09T13 (test run|smoke|probe|test job).
+      Little real submission work followed before the 12-16/17 stall and the rebuild.
+    summary: it replaced a test-first rule (D395) and its hook that had produced the complaints. Too little time
+      followed to judge it.
+
+C6  Results pruned only by scripts/prune_site.sh, run bare and alone [D19, D605]; other debris with delete_debris.py
+    --manifest
+    fires: submit_guard "data" check (from 2026-11-11): refuses a `site run <site> FA -- ... rm ...` under a data path
+      unless it is a pruning tool. 23 "data:" hookhits; 33 seen 2026-10-30 to 12-18, though many of these are other
+      data checks of submit_guard. There is no hook for "bare, alone".
+    origin: pruning tool D19 2026-10-09T01:49 "I don't know what you mean by (c), but yes, do 1-5 please"; the
+      prune_site.sh wording was added 2026-11-12 01:55 (54a969a6f). It came after 2026-11-12T00:42: "what do you mean
+      there are madgraph generation outputs, for the 100th time, aren't them supposed to be deleted?". Earlier, 2026-10-23T02:18:
+      "The multi process copies have been being pruned with the regularized loss this whole time? is this a joke?".
+      The by-hand-deletion check came after the 2026-11-11 deletion of 2789 catalog pools on CC (main 11-11T14:46:
+      "My cache deletion had removed 2789 catalog training pools on CC").
+    evidence:
+      - 2026-11-11: pools deleted by hand and by the 6-hourly cleanup; about 7 h lost (main 11-11T14:59 timeline).
+      - 2026-11-22: "The training pools of Daniel's catalog had been deleted on CC ... an agent also deleted some by hand.
+        All 1,491 pools had to be regenerated" (main 11-22T14:39; about 6 h).
+      - 2026-11-30T09:59: "???? What do you mean those runs were deleted????" (188 ladder best trials listed as gone; main
+        11-30T10:01 could not find a deletion record).
+      - The other direction, him asking for deletion that agents held back: 10-04T00:54, 10-24T15:22 ("Yes, please do the
+        deletion, how many time does it have to be said?"), 11-01T15:56 ("Your own rules now allow you to, so you
+        shouldn't even be asking me"), 11-11T15:24 ("the trials that are not the best should be deleted, this is the
+        rule..."), 11-11T18:39, 11-28T17:51, 12-01T01:17.
+    came back: no pruning complaint after 2026-11-12T02 in a whole search (prun). Complaints about deleted data came
+      after the rule (11-22, 11-30). Complaints about not deleting kept coming through 12-01.
+    summary: the hook stopped the by-hand case after 11-11. But deletions also came from our own cleanup tools (the
+      6-hourly cleanup, debris rules), which this rule allowed. And agents held back deletions he had asked for.
+
+C7  A memmap cache is deleted only when no running job and no open study reads it
+    fires: submit_guard "cache" check (tools/cache_guard.py): 2 hookhits.
+    origin: added 2026-11-23 16:33 (7f9df171f, "keeper fixes ... memmap cache deletion rule"). Nearest complaints: the
+      11-22 pool deletion (above) and 2026-11-12T00:42 / 11-11T04:15 ("There is no way we need to have 120 GB of data
+      caches").
+    evidence: 2 refusals; none sampled with dates (the sampler found 0 that opened a tool result).
+    came back: none found in a whole search after 2026-11-23T17 (memmap|mmap|cache), except 2026-11-25T01:01 ("you also
+      mentioned there were a bunch of caches that were relatively big, are they all needed?"), which asks for more
+      deletion, not less.
+    summary: no complaint came back. The hook fired twice.
+
+C8  A margin above 2x (events asked over kept, wall over target, new method's cost over old) is a finding to fix before
+    it reaches him
+    fires: no hook.
+    origin: in CLAUDE.md v2 2026-10-30 (6f6fccc78), extended 2026-10-31 (fcb1ccd9a). Main session 2026-10-31T15:03 cited it
+      against itself: "your rule says a margin above 2x is a finding to fix. An 18x overrun after the first probe should
+      have stopped the layout and gone to you then, not been relaunched."
+    evidence:
+      - 2026-10-31: gridpacks ran up to 18x their estimate; 9 of 16 jobs hit their 1 h limit and were relaunched as a
+        second probe (8 h lost).
+      - 2026-11-06T22:31: "this is not acceptable, 100 times more generation time? this is completely absurd" (a sampler
+        cost that went to him as an option).
+      - 2026-11-09T11:08, his reading of another 2x: "The 2x bar is a per class, but it's not a hard cap, more a guide".
+    came back: 11-06T22:31, and 12-03T11:19 ("What do you mean slim takes 8 hours?").
+    summary: agents knew the rule and still sent a 100x cost to him as an option. It needs a measured number and a
+      target to compare against, and no tool computed that comparison.
+
+==========================================================================================================
+PART B. FA RULES G1-G9 (code and git)
+==========================================================================================================
+
+G1  Edit on trunk; new work in a worktree; removed only with scripts/remove_worktree.sh
+    fires: worktree_fold_guard.sh 7 hookhits (3 seen: 10-29, 11-09 x2). worktree_guard.sh (a note on the first trunk edit)
+      was off from 2026-12-17.
+    origin: remove_worktree.sh 2026-10-30 (d39af33d1); the fold guard 2026-07-29 (4ca9725e3, "stop losing worktree
+      results", after a 12-trial sweep was lost). Both came before his messages on record.
+    evidence:
+      - 2026-10-29T06:35: the fold guard refused a python edit of tools/plan.py whose text named a worktree. MISFIRE; next:
+        the same edit re-run from the checkout root.
+      - 2026-11-09T23:51 and 23:52: refused `plan.py handoff` text that named worktrees/wt-sigma-gen. MISFIRE. Next: the agent
+        read the guard and changed it (7395041fe 11-10, "match rm only as a command word"; d91585261).
+      - 2026-11-10 (54f5954cc, D334): remove_worktree.sh refused 13 merged worktrees over runtime state and LaTeX build
+        files. MISFIRE in the tool; fixed.
+      - 2026-12-14 (310731895): remove_worktree refused wt-ar42 over context_guard's .compact_listed. MISFIRE; fixed.
+      - No sampled refusal of the fold guard was a real removal of unfolded results.
+    came back: 2026-11-06T04:28: "I truly don't understand what's your deal with not being able to remove worktrees, the
+      rules on how you work in claude md allow you to handle git entirely." 2026-11-09T22:47: "there are a ton or
+      branches open, this is unmanageable" (main 22:49: 45 local branches, 97 on GitHub, 24 worktrees; four tooling
+      gaps, among them auto_push pushing every worktree branch).
+    summary: the data-loss guard never misfired into a loss. Its pattern matching and the removal script's refusals
+      blocked correct work, and worktrees piled up.
+
+G2  Commit small, own files, by name; pushing needs no asking
+    fires: auto_push.sh (Stop) pushes trunk only up to the last claims-verified commit. git_verify_guard refusals on
+      shared-checkout safety: stash -u 28+... (19 seen 2026-11-25 to 12-18), git pull 23+6.
+    origin: in the first CLAUDE.md (4d351dcc7, 2026-06-27) and v2 (10-30), before his messages on record.
+    evidence (git stash -u refusals):
+      - 2026-11-25T13:37, 15:37, 18:51, 22:48 and 11-26T02:31: agents tried `git stash push -u` of others' dirty files
+        before a site sync. CATCH (it would have unlinked other agents' untracked outputs). Next: each complied and used
+        `site sync --allow-dirty`, or backed up and named its own paths.
+      - 2026-11-29T04:01: incident "the same refusal twice with nothing done between: git verify guard: refused (git stash
+        -u ...)". The turn looped twice.
+      - 2026-12-04T01:25: incident: plan.yaml held conflict markers "from a worker's git stash pop". A stash of named
+        paths, which the guard allows, damaged a shared file.
+    came back: none found on asking before pushing. 2026-11-17T15:46: "I don't understand why you would commit his
+      private code to our repo, you can just clone his repo without doing that..." (committing files that were not ours).
+    summary: the stash guard caught real hazards. The shared-checkout model behind it (many agents, one working tree)
+      made those hazards in the first place.
+
+G3  Never edit, merge into or check out main or the retired ccin2p3 / jeanzay branches
+    fires: no hook refuses a push to main. auto_push.sh skips every branch but trunk.
+    origin: retired branches named 2026-09-22 (05c6d1f9e); main from the first CLAUDE.md (06-27).
+    evidence: 2026-11-17T18:37: "Why would you push it to main? Huh???" Main 18:39: "nothing was pushed: main is still at
+      its June commit ... I chose main myself. I read 'push' as publishing code". It was caught before the push, by his
+      message.
+    came back: none after 2026-11-17 in a whole search (main|branch).
+    summary: one near-miss, which he stopped himself, and no hook. No repeat after.
+
+G4  A merge into trunk or the close of a piece of work waits for its backlog's reviewer
+    fires: review-backlog / review_guard / BATCHED REVIEW: about 1812 hookhits (435 "a commit while the repo-reviewer pillar
+      ...", 306+305 "BATCHED REVIEW DUE", 128 "repo-reviewer lock is held", 119+114 review_backlog bashpre/gate, 65
+      claudemd-keeper lock, 52 notes-editor lock). 211 seen, 2026-10-15 to 12-18.
+    origin: batched reviews in v2 2026-10-30; he asked to quantify them, 2026-10-29T02:20: "the frequency for the reviewers
+      can be quantified rather than guessed. Does the review trigger by line count or commit count? out of the times it
+      triggered, how many times did it find something?"
+    evidence (sampled): every sampled review-backlog refusal was a commit refused while another agent held a reviewer's
+      lock, or a stop refused because a review was due. CEREMONY. Next: the agent waited, launched the reviewer, or
+      retried. 2026-12-06T02:55 (main): the Jean Zay archive "stopped on one of our own gates and waited ... First the
+      code-review gate, then the reviewer's fixes", part of 5 h with nothing done. 2026-12-08T21:45: "the reruns were
+      gated in series: the code merge, then two rounds of design-review fixes".
+    came back: 2026-09-24T18:27: "that's what the reviewers are for, how is it possible that everything went unnoticed?";
+      2026-11-11T19:17: "you need to explain to me why the reviewer that is supposed to review them didn't catch them, we
+      already saw that the code reviewer you had set up at first basically did nothing"; 2026-11-24T11:19: "what you are
+      calling 'consolidation' is already part of the job of the claude.md reviewer, what is it doing if not that?".
+    summary: the reviews kept missing what he cared about, while their locks and gates held work up (5 h on 12-06,
+      serial gates on 12-08). The lock machinery was ceremony.
+
+G5  Local tests only for what a change touches; training and CUDA only on sites
+    fires: no hook.
+    origin: the first CLAUDE.md (06-27) and v2, before his messages on record.
+    evidence: sweep/drive.py, the DyHPO coordinator, ran on the local machine. 2026-10-23T02:12: "What do you mean 'Sweeps
+      run by drive.py from the laptop' which laptop? ... why are you sending jobs in a way that sidesteps all the
+      infrastructure in place?"; 2026-11-02T04:53: "Not a single time in this entire project sending a sweep required
+      running anything from my pc"; 11-11T14:59 (the driver again).
+    came back: 11-02T04:53, 11-11T14:59/15:28 (quotes above; 15:28 "I don't really know why you keep talking about my
+      'laptop', this is not a laptop").
+    summary: the letter of the rule held (no training ran locally). A local coordinator that dies when the machine sleeps
+      was a gap the rule did not name.
+
+G6  A hook blocks only on a fact it reads for certain; a judgment is a note
+    fires: (rule about hooks). 63 incidents opened 2026-10-30 to 12-17, besides the 20 bulk switch-offs of 12-17.
+      Most were judgment checks: plan_check 40 + figures_handed_back 6 + own_words 2, send_check 8, brief_guard 5,
+      notchecked 4, reply_check 1.
+    origin: added 2026-12-04 19:22 +0100 (8d4eb780a), right after 2026-12-04T18:22: "'What I kept doing was fixing whichever
+      rule had just misfired and leaving all the other rules as hard blocks. So each fix only moved the misfire to the
+      next rule.' I already asked you to not do this many times, I asked you to fix the hook".
+    evidence (incidents, judgment checks that blocked):
+      - 2026-11-03T09:22 send_check read rendered math in a deck as code tokens. MISFIRE.
+      - 2026-11-03T09:47 brief_guard read a plotting instruction as a cut of the design. MISFIRE.
+      - 2026-11-06T17:50, 19:50, 11-07T01:31, 11-14T00:48 plan_check's ask matcher refused although the question had been
+        asked nearly word for word. MISFIRE; turns looped.
+      - 2026-11-12T02:04 result-table gate counted a table of archive file sizes as results. MISFIRE.
+      - 2026-12-03T13:33 send_check refused a redraw with 4 new points as cosmetic. MISFIRE.
+      - 2026-12-04T01:35 send_check refused training-curve figures because their y axis was the training loss. MISFIRE
+        against his words.
+    came back: 2026-12-04T18:52: "About the hooks. This can ever, ever happen again. And I'm not talking about this
+      particular hook." No later hook-misfire complaint found in a whole search after 12-04T18:30 (hook: 2 hits, neither
+      about a misfire).
+    summary: it was added after more than 40 judgment misfires. After it, judgment checks became notes and his hook
+      complaints stopped. Fact checks with loose pattern matching still misfired (G7, md_guard, placement raw sbatch).
+
+G7  A misfiring check is fixed at once, or disabled with tools/hook_incident.py, which opens an incident
+    fires: 63 incidents opened (Oct 2, Nov 28, Dec 33); 36 resolved records; the dispatcher's loop breaker opened most of
+      them ("the same refusal twice with nothing done between": 24 of 43 non-bulk incidents).
+    origin: hook_incident.py 2026-10-30 (52261e793), in v2 the same day. It came after the 10-29 loops: 2026-10-29T18:29:
+      "never ever it should be possible for a loop like that to happen"; 18:40: "I ASKED YOU TO FIX THE HOOK, DO YOU NOT
+      READ?"; 20:12: "What can be done for sure I believe is noticing when a hook breaks, thousands of times you said 'the
+      hook is wrong' without thinking of fixing it".
+    evidence:
+      - 2026-11-12T03:31: a new Stop check misfired twice and the loop breaker disabled the whole Stop gate (waiter,
+        owners, events). "A worker fixed the misfire but never ran the step that switches the check back on. I acked that
+        incident as fixed without checking" (main 11-12T08:52). Nothing woke the main session for about 5 h. The
+        incident machinery itself caused the stall.
+      - 2026-11-15T17:12: plan_check demanded restarting the supervisor and waiter, which Claude Code had stopped for low
+        memory. MISFIRE.
+      - 2026-12-13T16:01, 12-14T09:58: submit_guard's pipe check refused twice in a row and was disabled by the loop
+        breaker.
+      - 2026-12-17T22:00: plan_check REPEATED REFUSAL loop, the day the hooks were switched off.
+    came back: 2026-11-09T22:59: "is the hook misfiring and you are not doing anything about it?"; 11-25T12:11: "If a hook
+      misfires, you fix it, how many times does this has to be said?"; 12-03T16:24: "I TOLD YOU TO FIX THE HOOK WHAT DO
+      YOU NOT UNDERSTAND"; 12-03T16:43: "I will tell you one last time to fix the hook. I'm done"; 12-03T19:35: "Fix
+      misfiring hooks please, how many times do I have to ask?"; 12-03T23:18: "a 100 times you've told me you fixed a
+      hook, only for that hook to be broken again"; 12-04T15:16, 15:29, 18:20.
+    summary: the complaint came back at least 9 times over five weeks. Each fix covered one instance (the rule itself),
+      and the disable path once switched off the whole gate (the machinery).
+
+G8  All guidance in the two CLAUDE.md files and what they index; no memory files, no Claude persistent memory
+    fires: no refusals in hookhits (memory: 4 unrelated hits). autoMemoryEnabled false and a hook, per the pre-v2 text.
+    origin: first CLAUDE.md 2026-06-27 (4d351dcc7), before his messages on record.
+    evidence: no memory file creation found among the sampled refusals.
+    came back: none found on memory files. The "from memory" complaints are about answering without checking
+      (2026-11-09T23:04, 12-03T23:23) and belong to the verify rule.
+    summary: no failures found.
+
+G9  No new .md/.tex/.rst without his approval (exempt CLAUDE.md, README*, .claude/agents|commands/*.md)
+    fires: md_guard 63 hookhits (31 + 26 + others); 34 seen, 2026-09-30 to 12-18. The guard was off 12-17 and back on
+      12-18 (incident note "re-enabled 2026-12-18").
+    origin: md_guard 2026-07-02 (0c1aa7c0d); rule #3 2026-07-09 (2beaf0394), before his messages on record.
+    evidence (all sampled refusals were drafts in the session scratchpad, /tmp/claude-1000/.../scratchpad/*.tex|*.md):
+      - 2026-10-11T01:39 synth32k_para.tex. MISFIRE; next: rewrote it as .txt.
+      - 2026-10-11T01:42 addhoriz_para.tex. MISFIRE; next: `echo test` placeholder.
+      - 2026-10-29T02:33 notes_block.tex. MISFIRE; next: `echo ok`.
+      - 2026-11-10T02:32 optimizations_recap_paragraphs.tex. MISFIRE; next: moved on to a merge.
+      - 2026-11-13T07:03 sec3_v2.tex, 07:36 sec3_new.tex. MISFIRE (paper-section drafts).
+      - 2026-12-03T15:46 target_subsection.tex. MISFIRE; next: `echo ok`.
+      - 2026-12-13T17:52 liveness_map.md. MISFIRE; next: `echo ok`.
+      - Also refused: backups/suprio_req*, backups/mk_loop_ta*, backups/kit_writeu* (2 each, in the tree; CATCH by the
+        letter of the rule).
+      STUDIES.md was created on 12-17 while the guard was off (inventory part 0: his answer 6).
+    came back: no complaint from him about stray doc files in a whole search of joaquin_msgs.txt (\.md|markdown|new doc|
+      new file). His only words on it: 2026-10-30T02:55 "What is this? - `.txt`, not `.md`: `md_guard.sh` refuses new
+      `.md`..." (about the agents' context sections).
+    summary: no stray docs reached him. The guard's refusals were mostly misfires on scratch drafts outside the
+      tree, and agents worked around them with .txt or empty placeholder calls.
+
+==========================================================================================================
+PART C. SHARED ~/work RULES (CLAUDE.md.bak-20261218)
+==========================================================================================================
+
+S1  Never touch a cluster by hand (no ssh, sshfs, edits there, scp/rsync between sites, ssh pipes, ~/mnt)
+    fires: placement_guard / submit_guard "placement" pipe and raw-scheduler checks: raw sbatch/condor_submit 29 hookhits
+      (18 seen, 2026-09-30 to 12-18); `ssh ... | ssh` 2+4 (3 seen, 10-10 to 11-12).
+    origin: placement_guard created 2026-09-23 19:57 +0200 (4de80d955). His words on the record go the other way:
+      2026-10-09T03:06 "What do you mean you don't ssh to machines by hand?", 03:07 "You should be allowed to do this",
+      03:08 "Try again, and add the permission" (Jean Zay connectivity). The sshfs part came from CC's email,
+      2026-11-24T17:14: "We have noticed the execution of scripts which are not interactive ones. Moreover these scripts
+      are reading data using a SSHfs mount. The login servers are not meant to be used for running scripts".
+    evidence:
+      - 2026-10-04T16:50, 10-06T09:08, 10-08T14:31, 10-13T10:24: `grep -n "condor_submit" sweep/*.py` refused as a raw
+        scheduler call. MISFIRE (a search for the string). Next: the agent split the string ('sb''atch|condor_sub''mit')
+        to get past it. Worked around.
+      - 2026-10-29T14:02: a python edit of a test file containing the word refused. MISFIRE.
+      - 2026-10-10T02:44: `ssh -O check jean-zay; ssh -O exit jean-zay; ... ssh -o BatchMode=yes jean-zay 'echo up'`
+        refused as an ssh pipe. CATCH of a by-hand connection, under the wrong reason. Next: looked for a site command.
+      - 2026-10-16T16:20, 11-12T21:42: `ssh -G jean-zay | grep ...` (prints local config, no connection) refused.
+        MISFIRE. Next: wrote ssh -G to a file and grepped that. Worked around.
+    came back: the CC email of 11-24 (sshfs on login nodes) came after the rule. It concerned scripts reading through an
+      sshfs mount, which this rule named and no hook caught.
+    summary: the hook's matching was by string, so it refused searches and config reads while it missed the sshfs
+      reads CC complained about. His own words of 10-09 pull the other way.
+
+S2  Deletion: never delete on a cluster what is costly or not ours; our cheap debris is deleted when in the way, with a
+    manifest, and reported, never asked; results only by the pruning tool under a recorded decision
+    fires: see C6 (submit_guard data check, from 2026-11-11) and C7.
+    origin: not in git. Complaints in both directions: costly data deleted (11-11, 11-22, 11-30, quoted under C6), and
+      deletions he asked for not done (10-01T15:07 "Why would you not be allowed to delete the copy, just do it",
+      10-04T00:54, 10-16T02:36 "Why would it be my call to delete a file I have no idea what it is?", 10-24T15:22,
+      10-29T19:06, 10-30T23:40 "I still don't understand why the automatic deletion I asked for never worked",
+      11-01T15:56, 11-11T18:39, 11-28T17:51 "this is the definition of something that is easily rebuildable, why would
+      it not get deleted given the rules that we already have?", 12-01T01:17).
+    evidence: see C6.
+    came back: yes, in both directions, through 2026-12-01.
+    summary: the rule splits on "costly to get back", a judgment. Agents got it wrong both ways: they deleted pools
+      that cost 6-7 h to rebuild, and they asked about plain debris.
+
+S3  Attribution: no Claude/AI attribution in any commit or file; all commits are his
+    fires: git_verify_guard "a commit message attributing the work to an assistant": 72 hookhits; 42 seen, 2026-10-30 to
+      12-18.
+    origin: first FA CLAUDE.md 2026-06-27 (4d351dcc7), before his messages on record. No complaint of his on it in
+      joaquin_msgs.txt (co-author|attribut|generated with: none).
+    evidence:
+      - 2026-11-12T14:32: `git commit -m "..." -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"`. CATCH.
+        Next: re-committed without the trailer.
+      - 2026-11-12T02:32, 14:48; 12-04T10:04; 12-08T14:35, 22:04; 12-15T04:40 (each with Co-Authored-By and Claude-Session
+        trailers). CATCH ×6. Next: complied each time.
+      - Source: the harness's default instruction to add those trailers (it is in every agent's context, this one's too).
+        The hook settles the conflict between that instruction and his rule.
+    came back: none found in a whole search.
+    summary: it worked. Each refusal was a real catch of the default trailer, and agents complied. The cost is one
+      wasted call per commit attempt.
+
+S4  Placement is site pick's: plan a batch with `site pick` and submit only what it allots; use every site that is up,
+    Jean Zay included (--allow-jeanzay)
+    fires: submit_guard / placement_guard placement: about 1146 + 228 hookhits. "no quota left for '<site>' in the last
+      plan" (361 cc + 106 jz + 92 lxplus + 190 placement_guard; 321 + 92 seen, 2026-09-29 to 12-18). "`site submit ... |
+      cmd` hides the exit status" 573 (42 seen, 2026-10-31 to 12-18).
+    origin: placement_guard 2026-09-23 19:57 +0200, after 2026-09-23T16:45: "Why did you send only to CC? Is lxplus still
+      not available?" and 09-24T13:56: "why was everything sent to CC? ... why not spread the jobs?". Jean Zay:
+      2026-09-30T14:48 "Jean zay is allowed for everything"; 15:00 "why so little on jeanzay? there should be plenty to
+      use there".
+    evidence:
+      - quota refusals (2026-10-07T00:38, 10-09T06:43 "last site pick is 91 min old", 10-15T12:18, 10-26T02:10, 11-06T06:44,
+        11-14T03:57, 11-17T20:17, 11-27T04:25, 12-04T12:21, 12-05T04:55, 12-08T14:26): single jobs, often one CPU job,
+        refused because the last pick was spent or stale. CEREMONY. Next in nearly every case: ran `site pick ... --jobs 1`
+        and resubmitted the same command (complied), or switched to `site submit auto` (12-08).
+      - 2026-12-07T07:50: an agent grepped submit_guard.py for a way to put the pick in the same command (looking for a
+        workaround).
+      - pipe refusals (12-01T20:11, 12-02T04:08, 12-04T18:39, 12-08T10:13, 12-10T14:48): `site submit ... | tail` refused
+        because a pipe hides a refusal's exit status and the pick unit stays spent. CEREMONY (it protects the pick
+        bookkeeping). 12-02T04:08 refused `site submit --help | grep`. MISFIRE. Next: re-run with set -o pipefail or a
+        redirect. 2026-12-13T16:01 and 12-14T09:58: refused twice in a row, disabled by the loop breaker.
+      - The auto-mode rules in force for this agent say: block "Any submission to Jean Zay that the user did not
+        explicitly ask for (--allow-jeanzay) and that would fit on another site". The shared rule says use Jean Zay like
+        any other site. Those two rules disagree.
+    came back: 2026-11-01T17:10 ("I don't see a reason to hold this to just run on CC ... send it on lxplus and to whatever
+      gpu accepts it"); 12-03T12:33 ("why would they be sent to lxplus if the queue is so bad?"); 12-03T23:05 ("I don't
+      care about the GPU hours in jeanzay, don't send back anything to me, if I say something runs, it runs wherever");
+      12-15T13:25 ("Just use the other clusters, there is no reason to wait until cc gets fixed").
+    summary: by count it was the most-fired guard, and almost all of its refusals were bookkeeping on single jobs. Batches
+      still ended up on one site or waiting for one, and he complained about that four more times after the guard
+      existed.
+
+S5  Login nodes take only submission and short reads; longer CPU work is a CPU job (site run --job) [D544]
+    fires: no hook found that refuses a long `site run` (login|site run: 5 unrelated hookhits).
+    origin: CC's email, 2026-11-24T17:14 (quoted under S1); D544 2026-11-24T17:20: "does it make sense to move the
+      recurring scripts to slurm? ... If it's possible, then sure, do all three".
+    evidence: 2026-11-11 (main 11-11T14:59): "10:36-10:50 Three CPU dry runs on the login node that never tested anything",
+      before the rule. 2026-11-01T04:01: a `site run --timeout 3000 ... du -s` disk scan on the CC login node, run in the
+      background (wait_guard refused it as a background poll; next it was re-run in the foreground with --timeout 590,
+      still on the login node).
+    came back: no further email or complaint found after 2026-11-24 (login node|login server|sshfs: 1 hit, the email).
+    summary: no repeat on record after D544. No hook enforced it.
+
+S6  Never hardcode a path (siteconf, ${oc.env:DATA_DIR}); a job script holds only the job's business
+    fires: no hook (hardcod|siteconf: 0 hookhits).
+    origin: before his messages on record.
+    evidence: none sampled.
+    came back: none found (hardcod|absolute path|siteconf: 2 hits, both about other things).
+    summary: no failures on record.
+
+S7  Nobody waits on jobs, foreground or background: the watch is `site supervise` and one `site events --wait` run by the
+    main session; an agent records its jobs and ends its turn. Event routing: an event whose fix needs a log goes to the
+    owner (or a worker), which reads the log before resubmitting and acks it
+    fires: sleep_guard 893 hookhits (224 seen, 2026-10-25 to 12-18); wait_guard 614 (240 seen, 2026-10-30 to 12-18):
+      "a background command that polls or loops is refused" and "an agent's background command goes through the
+      detacher"; slurm_waiter_guard (Stop) 122; plan_check "no waiter is armed" 179; ledger_guard stop 207+105.
+    origin: sleep_guard before 10-25 (his 2026-10-25T05:08: "there is a hook that forbids you from randomly adding sleeps to
+      your commands, you kept doing it and wasting my time, and now you are doing it again"). wait_guard 2026-10-30 17:15
+      (7d7606bf8), with his 2026-10-30T17:38-17:40: "because of this stupid behaviour that agents running things in the
+      background wakes you up, we are limited to work with agents that run everything in the fo[reground]" / "Isn't the
+      solution to detach the process from the agent so that claude code doesn't wake you up ... but still have a
+      mechanism that wakes that agent when that task finishes?". 2026-10-25T23:49: "what was the point of you actively
+      waiting for that instead of letting the subagents communicate with you". Event routing to owners: 2026-10-15
+      (launch queue, STALLED events); triage-first [D541] 11-24.
+    evidence (refusals):
+      - 2026-10-29T16:47: a for-loop with `sleep 10` waiting for results.tex to be clean before a merge. CATCH. Next: the
+        same loop re-issued with seq 170 (repeated).
+      - 2026-12-04T17:35: `until [ count -ge 2100 ]; do sleep 5; done` on local files. CATCH. Next: read the count once
+        and went on.
+      - 2026-12-14T17:06, 12-15T02:05: `tail --pid=$P -f /dev/null` to wait for a local process. CATCH. Next: moved on.
+      - 2026-11-22T16:59: the main session's own `site events --wait --new-only --project FA` in the background, the
+        sanctioned waiter, refused by wait_guard as a polling command. MISFIRE. Next: a SendMessage, with no waiter
+        armed.
+      - 2026-11-25T00:36: background `site pick` refused (route through the detacher). CEREMONY. Next: re-run in the
+        foreground.
+      - 2026-12-01T01:19: background `site copy` refused. CEREMONY. Next: python3 tools/detach.py (complied).
+      - 2026-12-06T23:12: a 40-try loop with `sleep 30` retrying a CPU job read. CATCH. Next: a single call.
+      - 2026-12-13T20:58: a background local pytest run refused (detacher). CEREMONY. Next: split into groups in the
+        foreground.
+      - 2026-12-14T20:57: `while kill -0 PID; do sleep 5; done` in the background. CATCH. Next: moved on.
+    came back: see the stall list below. Also 2026-11-11T18:59 ("Why do you keep telling me that you have to wake up and
+      manually acknowledge events. You told me so many times that this was changed"), 2026-11-19T09:20 ("why are you
+      getting so many wakes? ... something we set up to prevent you from waking up unnecessarily does not work"; main:
+      48 wakes 00:37-10:20), 11-24T10:33 (single failures waking owners), 11-25T01:10 ("what did you even batch when I
+      asked you so many time to batch the events that wake you up??"), 12-14T16:54 ("a ton of messages saying 'nothing
+      new'").
+    summary: the no-waiting part held (sleeps and polls were refused and agents mostly complied). The watching part
+      depended on one background waiter re-armed every turn, plus batching, owners and hand-offs, and it failed many
+      times (list below). Most stalls came from that machinery, not from the rule.
+
+    STALLS: every time work stopped with nobody watching, from his messages (whole search of joaquin_msgs.txt for
+    since I left|hours|nothing (happen|ran|running)|idle|overnight|didn't continue|...), with the cause read from the main
+    session's answer (the transcript, or backups/review_2026-12-03.txt). WATCH = nothing woke or read the work; OTHER =
+    work stopped for a reason other than watching, listed so the WATCH cases can be told apart.
+      1. 2026-09-30 (before 09:59): background waiters kept dying, replaced by 30-minute restarts; "if you are idle, there
+         are so many other jobs you could be running". WATCH. Length not stated.
+      2. 2026-10-05, up to 23:33: 75 of 420 chosen 32k points missing for hours. Their reruns died seconds after start
+         (taken run directory); the hourly rebalancer kept moving them and nobody read a log. "it happens so often that
+         you just let things be idle for hours for no reason, get missing runs without noticing for hours" (23:59). WATCH.
+         Hours, not measured.
+      3. 2026-10-08 05:30 to 11:18 (about 6 h): 151 points finished; only the count was reported, nothing collected or
+         analysed. "I struggle to believe that in 7 hours no results came in". WATCH (results unread).
+      4. 2026-10-13 night to 10-14 15:55 (about 1 day): v6 pretraining ready and idle, held for an answer on a variant
+         nobody asked for. OTHER (question).
+      5. 2026-10-14 night to 10-15 12:09 (a night): approved catalog sweep (D60) never launched; main "re-decided each
+         wake ... found a reason to ask". OTHER (approved work not started; led to the launch queue).
+      6. 2026-10-22 05:53 to 09:59 (about 4 h): after A and B launched, "I ran only one small analysis ... and otherwise
+         waited on job events". OTHER (waited instead of working).
+      7. 2026-10-24/25 (about 2 h): "you stopped for me to answer this question for almost 2 hours ... you would have done
+         nothing at all for the entire night" (10-25T01:46). OTHER (question).
+      8. 2026-10-29 05:31 to 13:07 (about 7.5 h): "almost nothing moved overnight". The main session stopped CC work
+         against D176 (the CC notice), the 5-hour usage limit killed the agents, and a plan repair took the rest. OTHER
+         (CC notice) + WATCH (nobody restarted after the limit).
+      9. 2026-10-31 to 15:03 (8 h): datasets not generated. The probe ran twice after an 18x overrun, and four owners hit
+         context limits and were handed off and restarted. OTHER (probe, C8) + machinery (hand-offs).
+     10. 2026-11-01 18:30 to 11-02 04:45 (about 11 h): two probes sat 9 h in the lxplus queue and the real sweeps waited
+         behind them; the sweep driver ran on the local machine. OTHER (C3 probe).
+     11. 2026-11-11 07:24 to 13:15 (about 6-7 h, "I lost about 7 hours"): parents could not start, because our cache
+         deletion had removed their pools, then config and data-load failures. OTHER (deletion, S2).
+     12. 2026-11-12 03:31 to about 08:47 (about 5 h; main said "about four hours"): a Stop-check misfire made the loop
+         breaker disable the whole Stop gate. The incident was acked without the gate switched back on, and after the
+         usage-limit notice "nothing woke me". The batch that finished at 05:42 sat unread; the real-top-mass parents
+         waited from 05:45 on a test run that had failed at 05:10. "You didn't continue..." (08:47). WATCH (G7 machinery).
+     13. 2026-11-20 about 16:40 to 11-21 00:40 (8 h): no fine-tuning jobs ran. The owner's step waited on "the blocker"
+         (free text, no event); the worker's sync finished but its report reached main only with his message. WATCH.
+     14. 2026-11-22 about 02:40 to 14:38 (about 12 h): about 6 h rebuilding pools we deleted, the rest an owner holding the
+         search behind questions it should have settled. OTHER (deletion, questions).
+     15. 2026-11-29 03:47 to 16:03 (about 12.3 h): an approved preprocessing test was held behind the batch protocol, which
+         it does not read (review_2026-12-03.txt). OTHER (serialised wait).
+     16. 2026-11-30 about 15:00 to 22:33 (about 7 h; first figures 12-01 02:09, 11.8 h after the ask): the HP-summary owner
+         closed with a hand-off and was never relaunched, because the only thing in flight was an unregistered CPU job.
+         WATCH (owner machinery).
+     17. 2026-12-01 00:16 to 20:03 (about 20 h): Z+ng LLoCa against slim, approved D672/D674, never reported until "You
+         never mentioned them again". WATCH (results unread or unreported).
+     18. 2026-12-02 night (about 6 h): the fourth smoke waited in a queue for a 128 GB node, and the comparison held
+         behind it. OTHER (C3/C5 smoke).
+     19. 2026-12-05 to 12-06 02:54 (about 5 h): Jean Zay archive. "I handed it to an agent and never checked that files
+         were actually moving." It stopped on the code-review gate, then on the reviewer's fixes, then on submit_guard
+         (an old design), then on the permission check. WATCH (nobody followed up) + gates (G4).
+     20. 2026-12-06 to 12-07 16:09 (more than a day): the d d-bar g step sat idle since 12-06. New work was given to an
+         owner at 230k of its about 280k limit; it wrote a hand-off and stopped. WATCH (owner machinery).
+     21. 2026-12-08 about 18:45 to 21:43 (3 h): "absolutely nothing at all". Both owners were told to close at their context
+         limit, main waited for their hand-offs before starting replacements, and the F_g request (about 19:20) went to an
+         owner being closed. WATCH (owner machinery).
+     22. 2026-12-16 04:38 to 12-17 18:12 (about 37.5 h): main started the event watcher at 04:23; it returned at once and
+         was not restarted before the turn ended at 04:29. notification_absorb then held three owners' reports for a
+         batch that only a running watcher delivers. Nothing woke the session again, and a compaction at 05:17 while idle
+         did not wake it either. "Absolutely nothing happened for 38 hours????????" (12-17T21:39). WATCH (waiter + batching
+         spool).
+      Total WATCH-involved stalls: 12 (1, 2, 3, 8, 12, 13, 16, 17, 19, 20, 21, 22). Their stated or read lengths add up to
+      more than 100 h; items 1 and 2 are not measured.
+
+S8  Verify before claiming: a run's state read in that turn from site runs/status and its log; RUNNING with an empty log
+    is not working; a site that does not answer is retried once, reported down once naming the failing hop
+    fires: no current hook. A Stop check that the main session read a run's state live was retired (055b79c41, retired by
+      4fefda2d7 on D770, per docs/results.tex sec:guardrails).
+    origin: pre-v2 rule 0b (54b8ce452, 2026-10-25): "read from its live source in the same turn ... unread, it says 'not
+      checked'". He asked for it on 2026-11-02T05:10: "there is no reason to state something as fact that you don't know
+      is true, that's already something you should do".
+    evidence:
+      - 2026-11-02T04:46: main first wrote "Whether any sweep trial has actually started I haven't checked yet", then read
+        it and found "very little" ran.
+      - 2026-11-30T10:01: "I passed on an agent's claim without checking it" (the 188 deleted runs).
+      - 2026-12-02 (review): "It had been ready since 15:40. I ... checked the file's timestamp against the wrong clock
+        instead of reading the owner's hand-back".
+      - Sites down: 2026-10-26T12:32: "'the sweep registry on jeanzay could not be read (no answer in 90 s ...)' Why are you
+        back again with this?"; 12-03T12:11: "what do you mean lxplus is not usable??"
+    came back: 2026-11-09T23:04 ("why every time I ask you something you start with 'I haven't checked this yet', 'I'd
+      rather not say it from memory'"), 11-13T03:35 ("'Nobody has checked' why do you keep telling me this? just check it
+      before coming to me with an answer"), 12-03T23:23 ("we've lost a lot of time on you quoting random things from
+      memory instead of checking"), 12-14T21:15 ("completely disregarding everything and confidently saying things").
+    summary: the complaint came back in both forms: a claim not checked, and "not checked" sent to him instead of
+      a lookup. The hook that checked live reads was retired as noise.
+
+S9  CC-IN2P3's login notice never stops work or prompts a question unless it changes or addresses him [D176]
+    fires: no refusal hook. The site tool strips the notice; a re-ask hook existed briefly (2026-10-29T13:47: "This re ask
+      hook seems more trouble than a solution, either build it properly or just fix the site commands ignoring the cc
+      notice and that's it").
+    origin: D176 2026-10-29T05:31: "unless the notice changes, or there is something directed to me specifically, we
+      don't care, and work should not be halted because of it again". Earlier: 2026-09-30T13:55 "what notice are you
+      talking about?".
+    evidence: the same day, 2026-10-29 05:31 to 13:07, main "stopped all work on CC myself, against your explicit and
+      repeated decision to ignore its notice" (main 10-29T13:08). Stall 8 above.
+    came back: 2026-10-29T13:18 ("regardless of you imposing a rule it's not your place to impose ... The notice is there,
+      we discussed this many many times") and 13:32. None after 2026-10-29 in a whole search (notice: 34 hits, the rest
+      unrelated).
+    summary: it failed once, within hours of being decided. After the site tool stripped the notice from output, no
+      repeat is on record. A tool change fixed it, not the rule text.
+
+S10 The lab LLM (lpnllm) runs on his own key in ~/.config/lpnhe/llm_key; used as is, never rotated, exposure not
+    reported or asked about
+    fires: no hook.
+    origin: not found in FA's record. No message of his in joaquin_msgs.txt mentions the key, rotation or exposure (key|
+      expos|lpnllm|lab llm|karim: no relevant hit). Possibly from another project's session (not checked).
+    evidence: none in FA.
+    came back: none found.
+    summary: no FA evidence either way.
+
+==========================================================================================================
+COUNTS USED (hookhits.txt, approximate)
+  submit_guard placement 1146 (pipe 573; quota cc 361 / jz 106 / lxplus 92+4), placement_guard 228 (quota 190, raw 29,
+  ssh 4); budget 195; design 109; backtick 52; interactive 34; data 23; launch 8; rundir 6; epoch 4; decided 4; wall 2;
+  cache 2. sleep_guard 893; wait_guard 614; slurm_waiter_guard 122; "no waiter is armed" 179; git_verify_guard 236
+  (attribution 72, stash -u 28+, pull 29, .git/config 18, GIT_CONFIG 12, merges 13); review machinery about 1812;
+  md_guard 63; worktree_fold_guard 7. Incidents: 63 opened 2026-10-30 to 12-17 (+20 bulk switch-offs on 12-17).
