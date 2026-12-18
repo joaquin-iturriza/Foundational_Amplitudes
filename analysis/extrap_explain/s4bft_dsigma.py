@@ -168,11 +168,9 @@ def draw(tab):
                 for s, sv in seq.items():
                     k = f"{a}_{s}_{p}"
                     arms[k] = {**sv, "lw": lw, "label": f"{sv['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
-                    d = mr[f"{a}_{s}"]
-                    n = float(sum(d["truth"]))
-                    recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]], "pred": [v / n for v in d["pred"]]})
+                    recs.append(dict(S.shape_density(mr[f"{a}_{s}"]), arm=k))
             base = f"{figs}/s4bft_ds_overlay_tth_{x}_{a}"
-            pdraw({**tp, "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$", **S.ratio_axis(recs), "xscale": "log",
+            pdraw({**tp, "arms": arms, "ylabel": S.DENS_LABEL, **S.ratio_axis(recs), "xscale": "log",
                    "out": base, "records": recs, "xlabel": r"$\sqrt{\hat s}$ [GeV]" if x == "shat" else S.XLAB[x]})
             out.append(os.path.basename(base))
     return out

@@ -197,14 +197,14 @@ def draw(m, res, zs):
            "records": [{"arm": "tth_sp" if untrained(r) else r["family"], "label": ("best of each side: " if r["key"] == "pid_best/qn_best" else "") + f"{ARMN[r['a']]} / {ARMN[r['b']]}", "x": 10 ** r["D"],
                         "xerr": [10 ** r["D"] - 10 ** r["ci95"][0], 10 ** r["ci95"][1] - 10 ** r["D"]]} for r in rows],
            "xspan": {"lo": 10 ** -w, "hi": 10 ** w, "label": "seed band"}, "vlines": [1], "xscale": "log",
-           "xlabel": r"$\mathrm{median}_{\rm targets}\,\overline{m_a/m_b}$, $m=\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+           "xlabel": r"$\mathrm{median}_{\rm targets}\,\overline{m_a/m_b}$, $m=\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
            "h_mult": 2.6, "rule_before": [len(COMPS)], "xticks": [0.8, 1, 1.5, 2, 3]})
     # (b): m against D on the five drawn targets, each fine-tune beside both scratch arms (scratch on each side's inputs)
-    sc = {"scr_qn": {"label": "from scratch, all quantum numbers", "color": "k", "marker": "s", "line": "--"},
-          "scr_pid": {"label": "from scratch, PDG id, token", "color": "k", "marker": "s", "open": True, "line": ":"}}
-    # the open square drawn larger, so it shows around a filled one at the same point (cold read 2026-12-18)
+    sc = {"scr_qn": {"label": "from scratch, all quantum numbers", "color": "k", "marker": "h", "line": "--"},
+          "scr_pid": {"label": "from scratch, PDG id, token", "color": "k", "marker": "h", "open": True, "line": ":"}}
+    # hexagons: the PDG id, token arm's open square was confused with an open-square scratch (cold read 3, 2026-12-18); the open one drawn larger, so it shows around a filled one at the same point (cold read 2026-12-18)
     sc["scr_pid"]["ms"] = 9
-    tg = sorted(m["scr_qn"], key=lambda t: (S.family(t) or "", t))
+    tg = sorted(m["scr_qn"], key=lambda t: (S.family(t) or "", t))   # TG(res)'s order
     for tag, grp in S.ARM_SPLIT.items():
         arms = {a: {**st[a], "marker": st[a].get("marker", "o")} for a in grp} | sc
         recs = [{"panel": i, "arm": a, "x": d, "y": m[a][t][d]} for i, t in enumerate(tg) for a in arms for d in DS]
@@ -246,42 +246,54 @@ def _label_saving(v):
     return {"=": "", ">": "above ", "<": "below "}[s[0]] + (f"{s[1]:.0f}" if s[1] >= 10 else f"{s[1]:.2g}")
 
 
+TOP = (" Every $t\\bar tH{+}X$ target has a top quark at its physical mass, 172.5 GeV, while the pretraining catalogue holds the top only "
+       "at 50, 300 and 600 GeV; the two PDG-id linear pretrainings read the top through a linear map of its PDG id (and mass), an input "
+       "they never trained, so their $t\\bar tH{+}X$ results are read apart.")
+
+
+def TG(res):
+    """the drawn targets in the saving figures' panel order (family, then name)"""
+    return sorted(res["b"], key=lambda t: (S.family(t) or "", t))
+
+
 def captions(res):
     """one caption per figure, numbers from res; -> captions/s4bft_caps.json"""
     order, fams = fam_text(res)
     caps = {}
     for tag, g in S.ARM_SPLIT.items():
         caps["s4bft_box" + tag] = (
-            r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ per held-out target process, for "
+            r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ (log the natural logarithm) per held-out target process, for "
             + fams + ", each read zero shot (the pretraining alone) and fine-tuned with $D$ = 10, 100, 1000 training events of the target. " + PRE
             + "Boxes: quartiles over the family's processes, middle line the median, whiskers the extremes. Arms (legend, 3 of the 6): "
-            + ", ".join(ARMD[a] for a in g) + ".")
+            + ", ".join(ARMD[a] for a in g) + "." + (TOP if set(g) & {"species", "species_mass"} else ""))
         rd = []
-        for t, r in res["b"].items():
+        for t in TG(res):
+            r = res["b"][t]
             rd.append(TEXP[t] + ": " + "; ".join(f"{ARMN[a]} " + " / ".join(label_saving(v) for v in r[a].values()) for a in g))
         caps["s4bft_saving" + tag] = (
-            r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ against $D$, the number of training events of the target, "
-            "one panel per held-out target process (the panel's label). " + PRE + "Beside them the same target trained from scratch with the same "
-            "search and events, on the inputs of the quantum-number pretrainings (black filled squares, dashed) and of the PDG-id token pretraining "
-            "(black open squares, dotted, drawn larger). Arms (legend): " + ", ".join(ARMD[a] for a in g) + ", and the two from-scratch arms. "
+            r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ (log the natural logarithm) against $D$, the number of training events of the target, "
+            "one panel per target (the panel's label), the five of the 38 held-out targets whose zero-shot kinematic distributions are drawn "
+            "(the g g / d dbar -> t tbar H threshold pair and three multi-Higgs processes), in reading order: " + ", ".join(TEXP[t] for t in TG(res)) + ". " + PRE + "Beside them the same target trained from scratch with the same "
+            "search and events, on the inputs of the quantum-number pretrainings (black filled hexagons, dashed) and of the PDG-id token pretraining "
+            "(black open hexagons, dotted, drawn larger). Arms (legend): " + ", ".join(ARMD[a] for a in g) + ", and the two from-scratch arms. "
             "Read, the data a fine-tune saves, D_scratch/D (the D at which the from-scratch arm on that pretraining's inputs reaches the fine-tune's "
             "error, log-linear between the three D, over the D of the fine-tune; the reference of the three quantum-number arms is the quantum-number "
             "from-scratch arm, that of the three PDG-id arms, PDG id + mass, linear included, the PDG-id token from-scratch arm), at D = 10 / 100 / 1000 "
             "('same' where the two errors are within the seed factor 1.44; 'worse' where the fine-tune's error is more than 1.44 times the "
-            "from-scratch one; 'above' a lower bound where scratch at 1000 is still worse): " + "; ".join(rd) + ".")
+            "from-scratch one; 'above' a lower bound where scratch at 1000 is still worse; '(best step past 0.9 T)': the best checkpoint "
+            "falls in the last tenth of the run's T training steps, so a longer run may do better): " + "; ".join(rd) + "."
+            + (TOP if set(g) & {"species", "species_mass"} else ""))
     rows = comp_rows(res)
     b = res["a"][order[0]]["best"]
     caps["s4bft_compare"] = (
         "Does the particle description change the fine-tuned error? " + PRE + "Per held-out target process m = "
-        r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ on its test events; per row, two pretrainings a / b (the "
+        r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ (log the natural logarithm) on its test events; per row, two pretrainings a / b (the "
         "row's label; " + "; ".join(ARMD[a] for a in QN_SIDE + PID_SIDE) + "): for each process the ratio m_a/m_b averaged geometrically over "
         "D = 10, 100, 1000 (the overline of the x axis), the point the median over the family's processes, the bar its 95% interval from a bootstrap over processes. Legend: "
         + fams + ". The last row of each family ('best of each side: ...') sets the best PDG-id pretraining against the best quantum-number one, each "
         "the one of lowest median m over the family on these data (" + "; ".join(
             f"{S.FAMILIES[f]}: {ARMN[res['a'][f]['best']['pid']]} against {ARMN[res['a'][f]['best']['qn']]}" for f in order) + "). "
-        "Open circles (\"top untrained\"): the $t\\bar tH{+}X$ rows with a PDG-id linear pretraining. Every $t\\bar tH{+}X$ target has a top "
-        "quark at its physical mass, 172.5 GeV, while the pretraining catalogue holds the top only at 50, 300 and 600 GeV; these two "
-        "pretrainings read the top through a linear map of its PDG id (and mass), so they are read apart. "
+        "Open circles (\"top untrained\"): the $t\\bar tH{+}X$ rows with a PDG-id linear pretraining." + TOP + " "
         f"Grey band: a factor {10 ** res['a'][order[0]]['band']:.2f} either side of 1, the spread between two pretrainings that differ only "
         "in their seed, measured on their zero-shot errors (each arm here is one pretraining, so this is the run-to-run spread borrowed "
         "for these fine-tunes; the scatter of the fine-tunes themselves over the 19 processes is in the bars); the dotted line marks equal errors. A row is called worse or better when its interval lies wholly "

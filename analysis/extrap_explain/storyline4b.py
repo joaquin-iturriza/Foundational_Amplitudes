@@ -336,9 +336,20 @@ KEY_ARMS = ("qn", "no_BL_spin", "pid")   # the key arms: all QN, the t tbar H be
 ARM_SPLIT = {"_key": KEY_ARMS, "_more": ("no_BL", "species", "species_mass")}
 
 
+DENS_LABEL = r"$\frac{1}{N_{\rm true}^{\rm tot}}\,\frac{dN_{\rm ev}}{d\ln x}$"
+
+
+def shape_density(d):
+    """a histogram on a log x axis as a shape: each bin over the true total and its width in ln x, so two processes
+    binned differently (cold read 3, 2026-12-18: g g's merged 20 bins against d dbar's 40 drew a false x2) compare"""
+    e = np.asarray(d["edges"], float)
+    w = np.diff(np.log(e)) * float(sum(d["truth"]))
+    return {"edges": d["edges"], "truth": list(np.asarray(d["truth"], float) / w), "pred": list(np.asarray(d["pred"], float) / w)}
+
+
 def overlay(o, st, figs, name):
     """g g -> t tbar H against d dbar -> t tbar H in one figure per observable (cold read 4, 2026-12-14): sqrt(s_hat)
-    and p_T,H, each process's truth and predictions normalised to its true total (shapes; the ratio unchanged),
+    and p_T,H, each process's truth and predictions as shape densities (shape_density; the ratio unchanged),
     colour and line style by arm as in the per-process figures, the process by line width (thick g g, thin d dbar: fifth
     cold read 2026-12-14, dashed meant an arm in the per-process figures and a process here), N_pred/N_true under it"""
     from tools.plot import draw as pdraw
@@ -352,10 +363,8 @@ def overlay(o, st, figs, name):
             k = f"{a}_{p}"
             arms[k] = {**st[a], "lw": lw, "label": f"{st[a]['label']}, {lab[p]}", "truth_label": f"truth, {lab[p]}"}
             d = next(x for x in H[p][obs] if x["arm"] == a)
-            n = float(sum(d["truth"]))
-            recs.append({"arm": k, "edges": d["edges"], "truth": [v / n for v in d["truth"]],
-                         "pred": [v / n for v in d["pred"]]})
-        sp = {"kind": "truepred", "arms": arms, "ylabel": r"$N_{\rm ev}/N_{\rm true}^{\rm tot}$",
+            recs.append(dict(shape_density(d), arm=k))
+        sp = {"kind": "truepred", "arms": arms, "ylabel": DENS_LABEL,
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
               "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
               "xlabel": xl, "ratio_h": 0.5}
@@ -453,6 +462,8 @@ def selftest():
     assert per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7))[0]   # a common factor F
     assert not per_event_check(own, dict(z, pool_row=pr[ii] + 1))[0]
     assert not per_event_check(own, dict(z, raw_pred=z["raw_pred"] / 7, raw_truth=z["raw_truth"] / 7), same_scale=True)[0]
+    sd = shape_density({"edges": [1, np.e, np.e ** 3], "truth": [2, 2], "pred": [1, 4]})
+    assert np.allclose(sd["truth"], [0.5, 0.25]) and np.allclose(np.array(sd["pred"]) / sd["truth"], [0.5, 2])
     print("selftest ok")
 
 
