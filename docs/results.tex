@@ -336,6 +336,118 @@ runs' override files, the catalogue pretraining's \code{config.yaml}).
   \label{fig:loopr_forward}
 \end{figure}
 
+\paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} The one-loop
+preprocessing is $V/B-U$ since D946 (``the preprocessing is V/B-U now, not V/B'', 2026-12-14), and D828 carries it from
+single pools to the catalogue. The question is whether a catalog\_v4 pretraining learns its one-loop pools better on
+$V/B-U$ than on plain $V/B$, per pool and per region. We train two pretrainings that differ only in that target:
+$\mu$P L-GATr slim on catalog\_v4's training recipe ($1153$ pools, the trees on $R$ in both), at the catalogue search's
+best hyperparameters (learning rate $8.38\times10^{-3}$, batch $8192$, $134156$ steps, heteroscedastic loss, seed $42$),
+the one-loop pools on $V/B$ in one and on $V/B-U$ in the other, $U$ as in par.~\ref{par:loopr_forward} with its forward
+term. Each is read on its own $200$ test events per pool, after the $\sigma$ fit, with
+$m=\text{med}\,|\ln(|V_\text{pred}|/|V_\text{true}|)|$ and $x=\ln(m_{V/B-U}/m_{V/B})$ per pool. On the $16$ pools where
+$U=0$ both arms learn the same target, so the $95$th percentile of their $|x|$, $0.383$, is the noise of one pair. Over
+the $63$ pools with $U\neq0$ the mean $x$ is $-0.166$ with standard error $0.084$: inside twice the standard error, so level by the
+design's rule (better needs a mean below $-2$ standard errors and more pools below the band than above it). The median ratio $m_{V/B-U}/m_{V/B}$ is $0.77$; $24$ pools lie below the noise
+band and $5$ above it (Fig.~\ref{fig:loopr_cat_pools}). On $\text{MSE}(\ln|V|)$, the same paired log ratio has mean
+$-0.76$ with standard error $0.19$ over these pools and $+0.08$ ($0.07$) over the $U=0$ pools: the squared error, which the
+largest misses dominate, falls beyond twice its standard error, while the median measure stays level by the rule. The $1045$ tree pools do not move, mean $x=+0.004$ with
+standard error $0.006$, nor do the $16$ loop-induced and $13$ constant-$V/B$ pools, on $R$ in both arms (D375),
+$+0.01$ ($0.07$) and $+0.08$ ($0.05$). The gain sits on the pools $V/B$ learns worst: above the median
+$m_{V/B}=0.169$ the mean $x$ is $-0.50$ ($31$ pools, standard error $0.08$), below it $+0.15$ ($32$ pools, $0.12$), a
+Spearman correlation of $-0.66$ between $m_{V/B}$ and $x$. Four of the five worse pools are $q\bar q$ into two
+colourless vector bosons that $V/B$ already learns well, each carrying the forward term
+$C_F(L^2-3L)$ in $U$: $b\bar b\to\gamma\gamma$ ($1.25\times10^{-4}\to8.96\times10^{-4}$), $b\bar b\to\gamma Z$
+($1.27\times10^{-3}\to1.36\times10^{-2}$), $u\bar d\to W^+Z$ ($2.96\times10^{-3}\to1.29\times10^{-2}$) and
+$d\bar d\to W^+W^-$ ($3.00\times10^{-3}\to1.22\times10^{-2}$); the fifth is $b\bar b\to c\bar c$ ($0.189$ to $0.372$),
+which goes through one $s$-channel gluon as $u\bar u\to d\bar d$ does, but $U$ carries the forward term $\tfrac76L^2$
+on $u\bar u\to d\bar d$ only. Over the $12600$ test events of the $U\neq0$ pools, in $8$ equal-count bins (Fig.~\ref{fig:loopr_cat_regions}),
+$V/B-U$ is lower in every $\sqrt{\hat s}$ bin, $m$ from $0.073$ to $0.102$ against $0.106$ to $0.123$, and in the six
+bins of $y_\text{min}=\min_{i<j}|(p_i+p_j)^2|/\hat s$ below $0.15$; it is about equal between $0.15$ and $0.27$
+($0.0304$ against $0.0307$) and worse above $0.27$, $0.0082$ against $0.0037$; these are per-bin medians of one seed, with no noise
+estimate. At one seed and the catalogue's own
+hyperparameters, $V/B-U$ therefore helps the one-loop pools $V/B$ learns worst and costs accuracy on the easiest ones, the
+$q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them).
+% src: python3 analysis/loop_r/cat_fig.py summary @078104b72
+% claim: primary.band=0.383
+% claim: mse_x.U.mean=-0.76
+% claim: mse_x.U.se=0.19
+% claim: mse_x.U0.mean=0.08
+% claim: mse_x.U0.se=0.07
+% claim: groups.loop=16
+% claim: groups.const_vb=13
+% claim: R_x.loop.mean=0.01
+% claim: R_x.loop.se=0.07
+% claim: R_x.const_vb.mean=0.08
+% claim: R_x.const_vb.se=0.05
+% claim: primary.n=63
+% claim: primary.mean_x=-0.166
+% claim: primary.se=0.084
+% claim: primary.n_better=24
+% claim: primary.n_worse=5
+% claim: median_ratio=0.77
+% claim: trees.n=1045
+% claim: trees.mean_x=0.004
+% claim: trees.se=0.006
+% claim: median_m_vb=0.169
+% claim: halves.above.n=31
+% claim: halves.above.mean_x=-0.50
+% claim: halves.above.se=0.08
+% claim: halves.below.n=32
+% claim: halves.below.mean_x=0.15
+% claim: halves.below.se=0.12
+% claim: spearman_m_vb_x=-0.66
+% claim: worse.v4_bbx_aa_nlo.0=1.25e-4
+% claim: worse.v4_bbx_aa_nlo.1=8.96e-4
+% claim: worse.v4_bbx_az_nlo.0=1.27e-3
+% claim: worse.v4_bbx_az_nlo.1=1.36e-2
+% claim: worse.v4_udx_wpz_nlo.0=2.96e-3
+% claim: worse.v4_udx_wpz_nlo.1=1.29e-2
+% claim: worse.v4_ddx_wpwm_nlo.0=3.00e-3
+% claim: worse.v4_ddx_wpwm_nlo.1=1.22e-2
+% claim: worse.v4_bbx_ccx_qcdborn_nlo.0=0.189
+% claim: worse.v4_bbx_ccx_qcdborn_nlo.1=0.372
+% claim: n_events=12600
+% claim: regions.sqrt_shat.m_vbu.5=0.073
+% claim: regions.sqrt_shat.m_vbu.0=0.102
+% claim: regions.sqrt_shat.m_vb.6=0.106
+% claim: regions.sqrt_shat.m_vb.4=0.123
+% claim: regions.y_min.edges.6=0.15
+% claim: regions.y_min.edges.7=0.27
+% claim: regions.y_min.m_vb.6=0.0307
+% claim: regions.y_min.m_vbu.6=0.0304
+% claim: regions.y_min.m_vb.7=0.0037
+% claim: regions.y_min.m_vbu.7=0.0082
+% claim: min_m_vb_U0=0.027
+% claim: groups.U0=16
+% allow: U=0 U\neq0 8.38\times10^{-3} 1153 8192 134156 42 200 95 2 8 79 1.47 because they are the recipe's pool count, the catalogue search's best hyperparameters and seed (sweep/sweep_config_catcase_v4_qn.yaml, its trial 1333, run FA-ccin2p3-4d935e31, rerun for both arms as trial_1333_rerun_m10vb / _m10vbsu), the test events per pool (data.eval_subsample), the percentile and the 2 SE of the design's rule, the bin count, the pools drawn (63 + 16), e^{0.383}
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/m10_pools.pdf}
+  % src: python3 analysis/loop_r/cat_fig.py @078104b72
+  \caption{Two catalog\_v4 pretrainings ($\mu$P L-GATr slim, $1153$ pools, the catalogue search's best hyperparameters,
+    one seed) that differ only in the target of their one-loop pools, $V/B$ or $V/B-U$ ($U$: the double logarithms of
+    Catani's $I$ operator at $\mu^2=\hat s$, Coulomb and Sudakov terms of heavy pairs and the forward terms of
+    par.~\ref{par:loopr_forward}). Each point is one of the $79$ one-loop pools trained on $V/B$ or $V/B-U$, its median error
+    $\text{med}\,|\ln(|V_\text{pred}|/|V_\text{true}|)|$ on its $200$ test events in the $V/B-U$ pretraining (y) against
+    the $V/B$ pretraining (x). Filled diamonds: the $63$ pools with $U\neq0$, where the targets differ. Open triangles: the $16$ pools with
+    $U=0$, the same target in both, whose spread about the dashed line is the noise of one pair of pretrainings
+    ($95\%$ of them within a factor $e^{0.383}=1.47$ of it); none of them lies below $m=0.027$. Dashed:
+    equal error; points below it are pools where $V/B-U$ is the more accurate.}
+  \label{fig:loopr_cat_pools}
+\end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/m10_regions.pdf}
+  % src: python3 analysis/loop_r/cat_fig.py @078104b72
+  \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red circles), one on
+    $V/B-U$ (blue squares), read on the test events of every one-loop pool with $U\neq0$ taken together: the median error
+    $\text{med}\,|\ln(|V_\text{pred}|/|V_\text{true}|)|$ in each of $8$ equal-count bins of
+    $y_\text{min}=\min_{i<j}|(p_i+p_j)^2|/\hat s$ over every pair of external legs (left), small in the soft and
+    collinear limits and largest on $2\to2$ events, and of $\sqrt{\hat s}$ (right), each point at the bin's geometric
+    centre. The pools' errors differ by four decades, so a bin's median follows which pools fill it.}
+  \label{fig:loopr_cat_regions}
+\end{figure}
+
 \subsection{Suprio's diagram factor $F_g$ against $F_R$ in a catalog\_v4 pretraining (2026-12-10)}\label{sec:fg-pair}
 Suprio's target $T_g=\ln(|\mathcal M|^2/F_g)$ replaces $F_R$'s coupling powers and antenna by an incoherent sum over
 the process's unitary-gauge tree diagrams of couplings squared times propagator denominators; extended by us to every
