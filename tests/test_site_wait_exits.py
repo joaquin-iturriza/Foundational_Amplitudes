@@ -2,7 +2,8 @@
 Replays on a scratch registry with a fake clock; the code under test is ~/.local/bin/site (wait_verdict, cmd_wait).
 
   W1  one failure among 57 runs (after the first completions): no exit until all 57 have ended (exit 0)
-  W2  three failures among the first five ended: exit 4 at the second failure
+  W2  2 failures in 57: no exit until all end; 15 failures in 57 (max(3, ceil(57/4))): exit 4 at the 15th; a
+      batch of 4 where three fail after one completes: exit 4
   W2b the first run to end fails, the rest complete: no exit until all end (a single failure wakes no one)
   W2c the first three to end fail: setup failure, exit 3 at the third
   W2d a batch of two, both fail: setup failure, exit 3 (min(3, n) = 2)
@@ -12,7 +13,7 @@ Replays on a scratch registry with a fake clock; the code under test is ~/.local
       fresh heartbeat it never polls
   W5  stuck: running past its requested time; running 15 min with an empty log; pending over 2x its wall time
   W6  a site alert naming the batch's site (opened during the wait) exits 6; one about another site does not
-  W7  --sweep: a driver with no change for 2 h exits 5; its done-file rc=0 exits 0, rc=1 exits 7; two new failed trials
+  W7  --sweep: a driver with no change for 2 h exits 5; its done-file rc=0 exits 0, rc=1 exits 7; three new failed trials
       exit 4; failures already there when the wait began do not count
 
 Run:  .venv-cpu/bin/python -m pytest tests/test_site_wait_exits.py
@@ -99,15 +100,35 @@ def test_w1_one_failure_in_57_no_exit(world):
     assert code == 0 and h >= (600 + 60 * 56) / H, (code, h)
 
 
-def test_w2_three_failures_in_first_five(world):
+def test_w2_two_failures_in_57_no_exit(world):
     w = world()
     rs = ids(57)
-    for r in rs:
+    for i, r in enumerate(rs):
         w.add(r, state="RUNNING", seen=T0)
-    for i, st in enumerate(["COMPLETED", "FAILED", "COMPLETED", "FAILED", "FAILED"]):
-        w.at(600 * (i + 1), rs[i], st)
+        w.at(600 + 60 * i, r, "FAILED" if i in (5, 30) else "COMPLETED")
     code, h = w.wait(rs)
-    assert code == 4 and 2400 / H <= h < 3000 / H, (code, h)
+    assert code == 0 and h >= (600 + 60 * 56) / H, (code, h)
+
+
+def test_w2_fifteen_failures_in_57(world):
+    # max(3, ceil(57/4)) = 15: exit 4 at the 15th failure, not before
+    w = world()
+    rs = ids(57)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0)
+        w.at(600 + 60 * i, r, "COMPLETED" if i % 2 == 0 else "FAILED")    # the 15th failure is run 29
+    code, h = w.wait(rs)
+    assert code == 4 and (600 + 60 * 29) / H <= h < (600 + 60 * 30) / H, (code, h)
+
+
+def test_w2_batch_of_four_three_fail_after_one_completes(world):
+    w = world()
+    rs = ids(4)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0)
+        w.at(600 * (i + 1), r, "COMPLETED" if i == 0 else "FAILED")
+    code, h = w.wait(rs)
+    assert code == 4 and 2400 / H <= h < 2500 / H, (code, h)
 
 
 def test_w2b_first_failure_alone_no_exit(world):
@@ -270,7 +291,8 @@ def test_w7_sweep(world, monkeypatch):
         if w.t >= T0 + 600 and not os.path.exists(d + "/x"):
             open(d + "/x", "w").close()
             sweep_dir(w.tmp, {"0": {"rid": "r0", "status": "observed"},
-                              "1": {"rid": "r1", "status": "failed"}, "2": {"rid": "r2", "status": "lost"}})
+                              "1": {"rid": "r1", "status": "failed"}, "2": {"rid": "r2", "status": "lost"},
+                              "3": {"rid": "r3", "status": "failed"}})
             os.utime(os.path.join(d, "driver_state.json"), (w.t, w.t))
     w.m._sleep = sleep
     code, h = w.wait(sweep=[d])
