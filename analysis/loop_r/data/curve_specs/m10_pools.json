@@ -486,8 +486,8 @@
  "xscale": "log",
  "yscale": "log",
  "diag_label": "equal error",
- "xlabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$  ($V/B$)",
- "ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$  ($V/B-U$)",
+ "xlabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$\n pretrained on $V/B$",
+ "ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$\n pretrained on $V/B-U$",
  "arms": {
   "U": {
    "label": "pool, $U\\neq0$",

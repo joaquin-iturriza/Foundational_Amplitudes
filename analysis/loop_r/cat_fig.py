@@ -32,7 +32,7 @@ def main():
     draw("m10_pools", {
         "kind": "diag", "out": "analysis/loop_r/figs/m10_pools", "records": recs,
         "panels": [{"label": None}], "ncols": 1, "xscale": "log", "yscale": "log", "diag_label": "equal error",
-        "xlabel": f"${M}$  ($V/B$)", "ylabel": f"${M}$  ($V/B-U$)",
+        "xlabel": f"${M}$\n pretrained on $V/B$", "ylabel": f"${M}$\n pretrained on $V/B-U$",
         "arms": {"U": {"label": r"pool, $U\neq0$", "color": "blue", "marker": "o"},
                  "U0": {"label": r"pool, $U=0$", "color": "grey", "marker": "s", "open": True}}})
     R = D["regions"]
