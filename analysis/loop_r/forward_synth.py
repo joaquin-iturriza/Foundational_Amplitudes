@@ -310,3 +310,52 @@ if __name__ == "__main__":
         print("SELFTEST DONE")
     else:
         sys.exit(__doc__)
+
+
+def amp_read(d):
+    """step 27 test (i) (design rev 3): on the placed points of every side (data/forward_synth_all.json), U_amp =
+    loop_factor forward='amplitude' (soft_x0 0.7 as configured; its skip acts where the gluon cannot be soft) rebuilt
+    on the same momenta (events(), the stored v and masses) and colour-correlated Borns (stored per point); per side and
+    sqrt s: a_inf and d of c0 - U_amp, of U_amp and of c0 - U_run, the rebuilt U_dl's largest difference from the
+    stored one, and (A4) per decade k the L^2 and L coefficients of c0 - U_dl and of c0 - U_amp on the massive sides"""
+    sys.path.insert(0, ROOT)
+    from loop_factor import loop_factor
+    out = {}
+    for key, e in d.items():
+        if "error" in e or "skip" in e:
+            out[key] = {"skip": e.get("skip") or "error"}
+            continue
+        side = key.split(":")[1]
+        m2, m3 = e["masses"]
+        o = out[key] = {}
+        for rs in [k for k in e if k.isdigit()]:
+            r = e[rs]
+            Vg = V_MASSIVE if (int(rs) == int(SQRTS[-1]) and max(m2, m3) > 0) else V
+            p, v = events(float(rs), side, m2, m3, Vg)
+            assert np.allclose(v, r["v"]), (key, rs, "placed points differ from the stored ones")
+            cc = np.asarray(r["cc"]) if "cc" in r else None
+            pdg = np.broadcast_to(np.asarray(e["pdg"]), (len(p), 4))
+            parts = {}
+            loop_factor(p.reshape(len(p), -1), pdg, soft_x0=0.7, forward="amplitude", cc=cc, cc_legs=r.get("cc_legs"),
+                        parts=parts)
+            bc = lambda x: np.broadcast_to(np.asarray(x, np.float64), (len(p),))
+            Ua = sum(bc(x) for x in parts.values()) if parts else np.zeros(len(p))
+            c0, dl = np.array(r["c0"], float), np.array(r["Urun.dl"], float)
+            row = {"dl_rebuilt_max": float(np.abs(bc(parts.get("dl", 0.0)) - dl).max()), "terms": sorted(parts)}
+            for tag, y in (("c0-Uamp", c0 - Ua), ("Uamp", Ua), ("c0-Urun", c0 - np.array(r["Urun"], float)),
+                           ("c0-Udl", c0 - dl), ("c0", c0)):
+                q = a_inf(v, y)
+                if q:
+                    row[tag] = {"a_inf": q[0], "d": q[1]}
+            if max(m2, m3) > 0:   # A4: per decade, the L^2 and L coefficients (their fit errors beside)
+                L = np.log(1 / v)
+                for tag, y in (("c0-Udl", c0 - dl), ("c0-Uamp", c0 - Ua)):
+                    ks = {}
+                    for k in range(1, int(round(-np.log10(v.min())))):
+                        m = (v <= 10.0 ** -(k - 1) * 1.0001) & (v >= 10.0 ** -(k + 1) / 1.0001) & np.isfinite(y)
+                        if m.sum() >= 6:
+                            c = np.polyfit(L[m], y[m], 2)
+                            ks[str(k)] = [float(c[0]), float(c[1])]
+                    row["decades_" + tag] = ks
+            o[rs] = row
+    return out
