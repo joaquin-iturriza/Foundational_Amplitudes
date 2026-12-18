@@ -547,3 +547,28 @@ def test_panels_key_only_arm_keeps_legend_order(tmp_path):
     finally:
         ps.save = orig
     assert [t.get_text() for t in seen["k"].axes[0].get_legend().get_texts()] == ["first", "second", "third"]
+
+
+def test_ranked_given_order_labels_band_legend(tmp_path):
+    """s4bft_compare (extrap_explain, 2026-12-18): rows of two groups in the given order, each named by its record's
+    label, a shaded band, a rule between the groups and one legend entry per arm."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": a, "label": f"row {i}", "x": x, "xerr": [0.1 * x, 0.1 * x]}
+                for i, (a, x) in enumerate([("f", 2.0), ("f", 1.0), ("g", 1.5)])]
+        tp.draw({"kind": "ranked", "order": "given", "arms": {"f": {"label": "first family"}, "g": {"label": "second family", "marker": "s"}},
+                 "records": recs, "xspan": {"lo": 0.9, "hi": 1.1, "label": "band"}, "vlines": [1], "rule_before": [2],
+                 "xscale": "log", "xticks": [1, 2], "legend": "lower right", "xlabel": "$x$"}, str(tmp_path / "rk"))
+    finally:
+        ps.save = orig
+    ax = seen["rk"].axes[0]
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["row 0", "row 1", "row 2"]
+    assert sorted(t.get_text() for t in ax.get_legend().get_texts()) == ["band", "first family", "second family"]
+    assert any(list(l.get_ydata()) == [1.5, 1.5] for l in ax.get_lines())

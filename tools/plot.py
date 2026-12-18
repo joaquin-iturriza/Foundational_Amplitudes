@@ -46,7 +46,10 @@ kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, 
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
 kind "ranked": one point per arm (records {arm, x, xerr [below, above]}), arms best (smallest x) at the top, each named by its
-  label on the y axis (no legend); keys xlabel, xscale, xlim, height.
+  label on the y axis (no legend); keys xlabel, xscale, xlim, height; "order": "given" keeps the records' order (top
+  first), a record's "label" names its row in place of its arm's, "legend" (a corner) then keys the arms (e.g. groups
+  of rows), "xspan" {lo, hi, label} shades a range (e.g. a noise band), "vlines" marks x values, "rule_before" (row indices) a
+  grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller.
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
@@ -568,16 +571,31 @@ KINDS["box"] = box
 
 def ranked(ps, spec, recs):
     fig, ax = ps.figure(**({"figsize": (ps.figsize(1, 1, "full")[0], spec["height"])} if spec.get("height") else {}))
-    rs = sorted(recs, key=lambda d: d["x"])
+    ax._ps_h_mult = spec.get("h_mult", 1.0)   # many rows: a taller plot box ("height" alone is reset by ps.layout)
+    rs = recs if spec.get("order") == "given" else sorted(recs, key=lambda d: d["x"])
+    if spec.get("xspan"):
+        s = spec["xspan"]
+        ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0, label=s.get("label"))._ps_background = True
+    for v in spec.get("vlines", []):
+        ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
+    seen = set()
     for i, d in enumerate(rs):
         kw = _style(ps, spec["arms"][d["arm"]])
-        kw.update(linestyle="None", label=None)
+        lab = kw.get("label") if spec.get("legend", "none") != "none" and d["arm"] not in seen else None
+        seen.add(d["arm"])
+        kw.update(linestyle="None", label=lab)
         ax.errorbar([d["x"]], [i], xerr=np.array(d["xerr"], float).reshape(2, 1), capsize=2, **kw)
     ax.set_yticks(range(len(rs)))
-    ax.set_yticklabels([spec["arms"][d["arm"]]["label"] for d in rs])
+    ax.set_yticklabels([d.get("label", spec["arms"][d["arm"]]["label"]) for d in rs])
     ax.set_ylim(len(rs) - 0.5, -0.5)
     ax.tick_params(axis="y", which="both", length=0)
+    for i in spec.get("rule_before", []):   # a grey rule above row i, setting groups of rows apart
+        ax.axhline(i - 0.5, color=ps.C.grey, lw=0.8, zorder=0)
     _axes(ax, spec, "x")
+    if spec.get("xticks"):
+        ax.set_xticks(spec["xticks"])
+        ax.set_xticklabels(spec.get("xticklabels") or [f"{v:g}" for v in spec["xticks"]])
+        ax.xaxis.set_minor_formatter(__import__("matplotlib").ticker.NullFormatter())
     return fig, ax, ax
 
 
