@@ -57,22 +57,6 @@ def test_hook_refuses_commit():
     assert kf.check_staged() == []
 
 
-def test_plan_write_guard():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("plan_t", os.path.join(ROOT, "tools", "plan.py"))
-    pl = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(pl)
-    pl.PLAN_FILE = os.path.join(D, "plan.yaml")
-    open(pl.PLAN_FILE, "w").write("a: 1\n")
-    pl._kit_guard("a: 1\nb: ordinary 12.5\n")
-    try:
-        pl._kit_guard("a: 1\nb: %s\n" % SECRET)
-    except SystemExit as e:
-        assert "line(s) 2" in str(e) and SECRET not in str(e)
-    else:
-        raise AssertionError("not refused")
-
-
 def _hook(cmd, cwd):
     env = dict(os.environ, KIT_FORBIDDEN_LIST=kf.LIST)
     r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "kit_value_guard.py")], env=env,
@@ -169,7 +153,6 @@ def test_constants_file_exempt_but_reviewed():
     open(os.path.join(r, kf.CONSTANTS), "a").write("B = 2\n")
     g("add", kf.CONSTANTS)
     assert kf.constants_unreviewed(r)                             # any further edit: refused again
-
 
 
 def test_lm2_loop_key_not_twoloop():

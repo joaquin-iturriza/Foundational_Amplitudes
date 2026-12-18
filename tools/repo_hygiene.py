@@ -7,9 +7,12 @@ set up so this can't happen again"). Run by the supervisor's maintain pass; a no
                assistant message ended the turn or called SubagentHandback, and nothing was written for 15 min) and
                whose HEAD is in trunk is folded and removed with scripts/remove_worktree.sh (results folded into the
                trunk, the worktree removed, its branch deleted here and on origin). Never folded: an agent with no
-               transcript found (its state is unknown, so it is listed), and an agent that is a plan entry's recorded
-               owner (a stopped owner waiting on jobs looks ended; a closed one is listed for a person).
-Not listed: a running agent's worktree, a live owner's, and an open model-trial arm (a detached worktrees/zz_trial_<task>_<arm>
+               transcript found (its state is unknown, so it is listed), and a live worker (design H12): one whose own
+               transcript has a background Bash launch with no task-notification since (a worker waiting on its
+               `site wait` has ended its turn), or whose agent id a not-done STUDIES.md section's "in flight" field
+               names. Known case: a worker that ended while waiting on Joaquin (no launch pending, no id in flight)
+               is folded after 15 minutes of quiet; its results are folded, and a fresh worker starts from the section.
+Not listed: a running agent's worktree, a live worker's, and an open model-trial arm (a detached worktrees/zz_trial_<task>_<arm>
 whose run analysis/agent_redesign/model_trial.json has not recorded yet).
 The check (always): what live work does not explain, each listed with why:
   worktree_merged     a worktree (not the main checkout) whose HEAD is in trunk and that is not an agent's running one
@@ -22,14 +25,14 @@ The check (always): what live work does not explain, each listed with why:
   remote_unmerged     a branch on origin other than trunk/main with commits trunk lacks
 Exit 0 when nothing is listed, 1 otherwise (one summary line last, so the MAINTAIN event names the counts).
 """
-import argparse, glob, json, os, subprocess, sys, time
+import argparse, glob, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEEP = {"trunk", "main"}
 KEEP_REMOTE = KEEP | {"ccin2p3", "jeanzay"}   # retired, kept on GitHub (fa-git-and-release)
 TRANSCRIPTS = os.path.expanduser(os.environ.get("HYGIENE_TRANSCRIPTS", "~/.claude/projects/-home-joaquin-work-FA"))
 QUIET_S = 900
-PLAN = os.environ.get("HYGIENE_PLAN", os.path.join(ROOT, "plan", "plan.yaml"))
+STUDIES = os.environ.get("HYGIENE_STUDIES", os.path.join(ROOT, "STUDIES.md"))
 TRIAL_REC = os.environ.get("HYGIENE_TRIAL_REC", os.path.join(ROOT, "analysis", "agent_redesign", "model_trial.json"))
 TRIAL_ARMS = ("sonnet", "opuslow", "sonnetlow")     # tools/model_trial.py ARMS
 
@@ -88,20 +91,31 @@ def agent_state(aid):
     return "ended" if ended else "running"
 
 
-def owners():
-    """{agent id: (entry id, owner state)} of every plan entry's recorded owner; a plan that cannot be read raises (an
-    owner unseen would be folded)."""
-    if not os.path.exists(PLAN):
-        return {}
-    import yaml
-    with open(PLAN) as fh:
-        d = yaml.safe_load(fh) or {}
+def in_flight_ids():
+    """{agent id: study} named in the "in flight" field of every STUDIES.md section that is not done; a STUDIES.md that
+    cannot be read raises (a waiting worker unseen would be folded)."""
+    with open(STUDIES) as fh:
+        text = fh.read()
     out = {}
-    for e in d.get("entries") or []:
-        o = e.get("owner") or {}
-        if o.get("agent"):
-            out[o["agent"]] = (e.get("id"), o.get("state") or "?")
+    for sec in (x for x in re.split(r"(?m)^(?=## )", text) if x.startswith("## ")):
+        st = re.search(r"^- status: (.*)$", sec, re.M)
+        if st and st.group(1).strip().startswith("done"):
+            continue
+        study = sec.splitlines()[0][3:].split(":")[0].strip()
+        for f in re.finditer(r"(?m)^- in flight:.*(?:\n[ \t]+.*)*", sec):
+            for aid in re.findall(r"\b[0-9a-f]{16,17}\b", f.group(0)):
+                out[aid] = study
     return out
+
+
+def pending_launch(aid):
+    """True when the agent's own transcript has a background Bash launch with no task-notification since."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import outbox
+    for f in glob.glob(os.path.join(TRANSCRIPTS, "*", "subagents", "agent-%s.jsonl" % aid)):
+        if any(not x["ended"] for x in outbox.background_launches(f, "")):
+            return True
+    return False
 
 
 def trial_recorded(name):
@@ -128,7 +142,7 @@ def main():
         git("fetch", "--prune", "--quiet", "origin")
     agent_dir = os.path.join(ROOT, ".claude", "worktrees")
     live_branches = set()
-    own = owners()
+    flight = in_flight_ids()
     for w in worktrees():
         p, br = w["path"], w.get("branch")
         if os.path.realpath(p) == os.path.realpath(ROOT):
@@ -138,16 +152,10 @@ def main():
         if os.path.realpath(p).startswith(os.path.realpath(agent_dir) + os.sep):
             aid = os.path.basename(p)[len("agent-"):]
             st = agent_state(aid)
-            if aid in own:
-                eid, ost = own[aid]
+            if aid in flight or (st == "ended" and pending_launch(aid)):
                 if br:
                     live_branches.add(br)
-                if ost != "closed":
-                    continue          # a live owner's worktree: its work explains it
-                found.append(("worktree_merged" if merged else "agent_unmerged", rel,
-                              "agent %s is the closed owner of plan entry %s: never folded, a person removes it with "
-                              "scripts/remove_worktree.sh" % (aid, eid)))
-                continue
+                continue              # a live worker waiting on its runs: its work explains it
             if st == "unknown":
                 found.append(("agent_unknown", rel, "agent %s has no transcript under %s; never folded (HEAD %s)" % (
                     aid, TRANSCRIPTS, "in trunk" if merged else "has commits trunk lacks")))

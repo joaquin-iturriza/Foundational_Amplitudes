@@ -759,26 +759,53 @@ def same_figure_record(path):
     return last
 
 
+TYPED_CACHE = os.path.join(ROOT, ".claude", ".typed_quotes.json")
+
+
+def said_minute(quote):
+    """'YYYY-MM-DDTHH:MM' (UTC) of the first time Joaquin typed `quote` (site's user_said, the search `site decide`
+    uses, over FA's interactive sessions of the last 30 days), None when he never did. Answers are cached: a quote is
+    relayed after he typed it, so a miss stays a miss. (Moved here from tools/plan.py, retired in design H12.)"""
+    k = re.sub(r"\s+", " ", quote).strip().lower()
+    try:
+        cache = json.load(open(TYPED_CACHE))
+    except (OSError, ValueError):
+        cache = {}
+    if k in cache:
+        return cache[k]
+    import importlib.machinery, importlib.util, shutil
+    path = shutil.which("site")
+    spec = importlib.util.spec_from_file_location("site_tool", path, loader=importlib.machinery.SourceFileLoader("site_tool", path))
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    ts = [x for x in site.user_said(quote, "FA") if x and x != "?"]
+    cache[k] = min(ts)[:16] if ts else None
+    try:
+        tmp = TYPED_CACHE + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(cache, fh)
+        os.replace(tmp, TYPED_CACHE)
+    except OSError:
+        pass
+    return cache[k]
+
+
 def _labels_quote_ok(tool_input):
-    """A caption holding 'Labels changed: "<his words>"' (anywhere) whose words Joaquin typed (plan.said_minute)
+    """A caption holding 'Labels changed: "<his words>"' (anywhere) whose words Joaquin typed (said_minute)
     overrides the check (a hook cannot see a session's env var, 2026-12-04)."""
     cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
     for m in re.finditer(r'Labels changed:\s*["\u201c]([^"\u201d]{12,})["\u201d]', cap, re.I):
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import plan
-        if plan.said_minute(m.group(1)):
+        if said_minute(m.group(1)):
             return True
     return False
 
 
 def _asked_again_ok(tool_input):
-    """A caption line 'Asked again: "<his words>"' whose words Joaquin typed (plan.said_minute, the search `site decide`
+    """A caption line 'Asked again: "<his words>"' whose words Joaquin typed (said_minute, the search `site decide`
     uses) lets an unchanged figure be sent again (2026-12-06, D857)."""
     cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
     for m in re.finditer(r'Asked again:\s*["\u201c]([^"\u201d]{12,})["\u201d]', cap, re.I):
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import plan
-        if plan.said_minute(m.group(1)):
+        if said_minute(m.group(1)):
             return True
     return False
 

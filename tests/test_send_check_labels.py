@@ -74,10 +74,8 @@ def test_two_line_legend_entry_defined_in_caption():
 
 def test_caption_override_needs_his_real_words(tmp_path, monkeypatch):
     setup(tmp_path, monkeypatch)
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-    import plan
     real = "a preliminary version of the final figure for z+ng"
-    monkeypatch.setattr(plan, "said_minute", lambda q: "2026-12-04T10:00" if q == real else None)
+    monkeypatch.setattr(send_check, "said_minute", lambda q: "2026-12-04T10:00" if q == real else None)
     send_check.record_sent([fig(tmp_path, "zng_collab_lnratio", "a\nb\nc")], str(tmp_path))
     h = fig(tmp_path, "zng_collab_lnratio", "x\ny")
     ti = lambda cap: {"files": [h], "caption": cap}

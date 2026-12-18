@@ -1,7 +1,7 @@
 #!/bin/bash
 # kit_benchmark: protocol A fine-tuned (A_ft) from the family-held-out parent, the 12 arms matched to the protocol A
 # from-scratch runs (design passed on the plan entry). Run on the laptop by `site launch` once the parent's resume
-# segment has ended with RUN_DONE; submits the whole batch at once (one wave), then records each run on the plan.
+# segment has ended with RUN_DONE; submits the whole batch at once (one wave); `site submit --item` records each run.
 # --no-sync: the code is the CC checkout synced before the launch was queued (the commit is in the launch note).
 #     bash scripts/launch_kit_aft.sh
 set -u
@@ -18,8 +18,6 @@ sub() {  # <time> <dataset> <n> [args...]
     out=$(site submit ccin2p3 FA scripts/job_kit.sh --item kit_benchmark --no-sync --est-gpu-hours 1.6 \
         --note "A_ft from $P" --env KIT_PARENT=$P --hdr=--time="$t" -- "$1" "$2" 8000 A_ft "${@:3}" 2>&1)
     echo "$out" | tail -2
-    run=$(echo "$out" | grep -oE "FA-ccin2p3-[0-9a-f]{8}" | tail -1)
-    [ -n "$run" ] && python3 tools/plan.py run kit_benchmark "$run"
 }
 OFF="+data.offshell_zero=true"
 for n in 900000 100000; do

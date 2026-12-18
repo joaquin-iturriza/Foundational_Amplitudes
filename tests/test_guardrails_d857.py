@@ -4,7 +4,6 @@ HOOKS = os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks")
 sys.path.insert(0, HOOKS)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import send_check  # noqa: E402
-import plan  # noqa: E402
 
 CAP = 'Two-loop histograms.\nAsked again: "please send the two loop histograms again"'
 
@@ -47,7 +46,7 @@ def test_resend_allowed_by_his_last_message(tmp_path, monkeypatch):
 
 def test_resend_with_valid_asked_again_passes(tmp_path, monkeypatch):
     f = resent_fig(tmp_path, monkeypatch)
-    monkeypatch.setattr(plan, "said_minute", lambda q: "2026-12-06T04:06")
+    monkeypatch.setattr(send_check, "said_minute", lambda q: "2026-12-06T04:06")
     monkeypatch.setattr(send_check, "NOTES", [])
     ti = {"files": [f], "caption": CAP}
     assert send_check._asked_again_ok(ti)
@@ -55,7 +54,7 @@ def test_resend_with_valid_asked_again_passes(tmp_path, monkeypatch):
 
 
 def test_asked_again_quote_he_never_typed_fails(monkeypatch):
-    monkeypatch.setattr(plan, "said_minute", lambda q: None)
+    monkeypatch.setattr(send_check, "said_minute", lambda q: None)
     assert not send_check._asked_again_ok({"caption": CAP})
 
 

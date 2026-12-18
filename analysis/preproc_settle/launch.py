@@ -295,7 +295,6 @@ def submit(r, dry):
     print(out.strip().splitlines()[-1] if out.strip() else "(no output)")
     m = re.findall(r"FA-[a-z0-9]+-[0-9a-f]{8}", out)
     if m:
-        subprocess.run(["python3", "tools/plan.py", "run", "preproc_settle", m[-1]], cwd=ROOT)
         return m[-1]
     print(out)
     return None

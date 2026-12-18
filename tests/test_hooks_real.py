@@ -33,10 +33,6 @@ def fixtures():
         named.update(re.findall(r"\bFA-[a-z0-9]+-[0-9a-f]{8}\b", e["msg"] or ""))
     have = {r["id"] for r in led["runs"]}
     scenario("A1: every run an event names is in the fixture's runs", named <= have, sorted(named - have)[:5])
-    for sub in ("plan_before", "plan_head"):
-        p = os.path.join(HF.DEFAULT_OUT, sub)
-        scenario("A1: %s has the plan and its state" % sub, os.path.getsize(os.path.join(p, "plan.yaml")) > 1000
-                 and os.path.exists(os.path.join(p, ".state.json")))
 
 
 # ------------------------------------------------------------------ A2, A3: a sandbox for the dispatcher
@@ -516,7 +512,6 @@ def switch_a():
 
 # ================================================================== B: the hook set
 SUBAGENTS = os.path.expanduser("~/.claude/projects/-home-joaquin-work-FA/%s/subagents" % MAIN)
-STATE_HEAD = os.path.join(HF.DEFAULT_OUT, "plan_head", "." + "state.json")
 
 
 def _load_hook(name):
@@ -531,51 +526,6 @@ def _load_hook(name):
 def _iso(t):
     import datetime as dt
     return dt.datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp()
-
-
-def agent_spans(state):
-    """{entry: [(start, end)]}: each recorded step agent's first to last transcript record, read from the night's
-    subagent transcripts (in place)."""
-    out = {}
-    for eid, v in state.items():
-        if eid.startswith("_") or not isinstance(v, dict):
-            continue
-        for x in v.get("steps") or []:
-            f = os.path.join(SUBAGENTS, "agent-%s.jsonl" % x.get("agent"))
-            if not os.path.exists(f):
-                continue
-            ts = [_iso(m.group(1)) for line in open(f, errors="replace")
-                  for m in [re.search(r'"timestamp":"([^"]+)"', line)] if m]
-            if ts:
-                out.setdefault(eid, []).append((min(ts), max(ts)))
-    return out
-
-
-def stop_acked_runs():
-    """B1: the acked-runs demand. Every RUN event of the night was acked with a note naming its run: plan.acked_runs
-    counts all of them handled, so no step is demanded for those run ends."""
-    d = tempfile.mkdtemp(prefix="acked_")
-    led = HF.load()
-    c = sqlite3.connect(os.path.join(d, "runs.db"))
-    for t in ("events", "runs"):
-        rows = led[t]
-        cols = sorted({k for r in rows for k in r})
-        c.execute("CREATE TABLE %s (%s)" % (t, ",".join(cols)))
-        c.executemany("INSERT INTO %s (%s) VALUES (%s)" % (t, ",".join(cols), ",".join("?" * len(cols))),
-                      [[r.get(k) for k in cols] for r in rows])
-    c.commit()
-    runs = sorted({re.search(r"\b(FA-[a-z0-9]+-[0-9a-f]{8})\b", e["msg"]).group(1) for e in led["events"]
-                   if e["kind"] == "RUN"})
-    code = ("import json, sys; sys.path.insert(0, %r); import plan; print(json.dumps(sorted(plan.acked_runs(set(%r)))))"
-            % (os.path.join(ROOT, "tools"), runs))
-    shutil.copy(os.path.join(HF.DEFAULT_OUT, "plan_before", "plan.yaml"), d)
-    env = dict(os.environ, PLAN_TEST="1", PLAN_ROOT=d, PLAN_FILE=os.path.join(d, "plan.yaml"),
-               PLAN_RUNS_DB=os.path.join(d, "runs.db"))
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=d)
-    got = json.loads(r.stdout or "[]")
-    scenario("B1: the acked-runs demand: of the %d runs whose end events were acked, %d count as handled (a note "
-             "naming them), so none is demanded" % (len(runs), len(got)), got == runs and len(runs) > 200,
-             (r.stderr[-500:], sorted(set(runs) - set(got))[:5]))
 
 
 NIGHT_SUBMIT = re.compile(r"site\s+submit|sweep_manager\.py\s+submit|launch_\w+\.sh|\bsbatch\b|condor_submit|"
@@ -1164,7 +1114,7 @@ def budget_gate():
 # suite ran through the dispatcher was plan_check
 GROUPS = {"fixtures": fixtures, "incident_tool": incident_tool, "dispatcher": dispatcher,
           "switch_a": switch_a,
-          "stop_acked_runs": stop_acked_runs, "submit_budget": submit_budget,
+          "submit_budget": submit_budget,
           "attribution": attribution, "guards_selftest": guards_selftest, "run_end_markers": run_end_markers,
           "budget_gate_reading": budget_gate_reading, "budget_gate": budget_gate}
 

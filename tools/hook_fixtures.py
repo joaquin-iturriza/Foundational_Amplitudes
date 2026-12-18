@@ -9,10 +9,6 @@ build writes DIR (default tests/fixtures/hooks_20261029/):
   ledger.json       rows of ~/.local/share/ccorch/runs.db: the events of the window (FA and project-less), the runs
                     they name or that were submitted or ended in it, and every FA item and decision (the state the
                     events were judged against), read through a read-only connection
-  plan_before/      plan/plan.yaml at 2720709b^ (the plan as it stood when "the acked-runs demand" refused the turn
-                    ends) and plan/.state.json cut to the steps recorded before that commit (the state file is not in
-                    git; its steps carry their time)
-  plan_head/        plan/plan.yaml at the commit the fixture was built at and the live plan/.state.json
   queue_catalog_v4_default.json   the lhe_parts queue of the default-share generation on CC-IN2P3, read with one
                     `site run` (a python reader printing one JSON line, no write): per state the task names with their
                     mtime, the spec files with their sha1, and the first line of every .err file (the 908 IndexError
@@ -32,7 +28,6 @@ TRANSCRIPTS = os.path.expanduser("~/.claude/projects/-home-joaquin-work-FA")
 CET = dt.timezone(dt.timedelta(hours=1))
 START = dt.datetime(2026, 10, 29, 20, 0, 0, tzinfo=CET)
 END = dt.datetime(2026, 10, 30, 3, 56, 37, tzinfo=CET)        # the last event of the night (id 2416)
-DEMAND_COMMIT = "2720709b"                                    # plan: an acked run end counts as handled
 EXPECTED = {"events": 227, "RUN": 224, "TIMEOUT": 159, "COMPLETED": 34, "FAILED": 31, "MAINTAIN": 3, "acked": 227,
             "IndexError": 908}
 QUEUE = "catalog_v4_default"
@@ -91,32 +86,6 @@ def build_ledger(db=DB):
     items = _rows(c, "SELECT * FROM items WHERE project='FA' ORDER BY id")
     decisions = _rows(c, "SELECT * FROM decisions WHERE project='FA' ORDER BY recorded")
     return {"window": [t0, t1], "events": events, "runs": runs, "items": items, "decisions": decisions}
-
-
-def _git(*a):
-    return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True, check=True).stdout
-
-
-def build_plan(out):
-    before = _git("rev-parse", DEMAND_COMMIT + "^").strip()
-    head = _git("rev-parse", "HEAD").strip()
-    t_demand = int(_git("log", "-1", "--format=%ct", DEMAND_COMMIT).strip())
-    common = _git("rev-parse", "--git-common-dir").strip()          # the state is gitignored: the main checkout's
-    main = os.path.dirname(common if os.path.isabs(common) else os.path.join(ROOT, common))
-    state = json.load(open(os.path.join(main, "plan", ".state.json")))
-    for sub, rev in (("plan_before", before), ("plan_head", head)):
-        os.makedirs(os.path.join(out, sub), exist_ok=True)
-        open(os.path.join(out, sub, "plan.yaml"), "w").write(_git("show", "%s:plan/plan.yaml" % rev))
-    json.dump(state, open(os.path.join(out, "plan_head", ".state.json"), "w"), indent=1, sort_keys=True)
-    cut = {}
-    for k, v in state.items():
-        if k.startswith("_") or not isinstance(v, dict):
-            continue
-        steps = [s for s in v.get("steps") or [] if _epoch(s.get("at")) <= t_demand]
-        if steps or not v.get("steps"):
-            cut[k] = dict(v, steps=steps)
-    json.dump(cut, open(os.path.join(out, "plan_before", ".state.json"), "w"), indent=1, sort_keys=True)
-    return {"plan_before": before, "plan_head": head, "demand_commit_time": t_demand}
 
 
 def _epoch(s):
@@ -242,7 +211,6 @@ def main(argv=None):
         os.makedirs(a.out, exist_ok=True)
         man = {"window": [START.isoformat(), END.isoformat()], "built": dt.datetime.now(CET).isoformat(timespec="seconds")}
         json.dump(build_ledger(), open(os.path.join(a.out, "ledger.json"), "w"), indent=1, sort_keys=True)
-        man["plan"] = build_plan(a.out)
         if not a.no_remote:
             json.dump(build_queue(), open(os.path.join(a.out, "queue_%s.json" % QUEUE), "w"), separators=(",", ":"))
         man["transcripts"] = sorted(transcript_files())

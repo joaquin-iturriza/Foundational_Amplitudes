@@ -316,26 +316,6 @@ def test_c4_target():
     assert S.overrun([(0, 0, 10), (9 * 3600, 0, 10)], 0, 4.0) == (9.0, None)  # past 2x with nothing done
 
 
-def test_c4_plan_target():
-    with tempfile.TemporaryDirectory() as d:
-        os.makedirs(os.path.join(d, "plan"))
-        pf = os.path.join(d, "plan", "plan.yaml")
-        open(pf, "w").write("entries:\n- id: gen\n  status: running\n  title: gen\n")
-        env = dict(os.environ, PLAN_TEST="1", PLAN_ROOT=d, PLAN_FILE=pf)
-        plan = lambda *a: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plan.py")] + list(a), env=env,
-                                         capture_output=True, text=True)
-        assert plan("target-check", "gen", "--jobs", "3").returncode == 0           # 3 jobs: passes
-        r = plan("target-check", "gen", "--jobs", "10")
-        assert r.returncode == 1 and "needs a wall-time target" in r.stdout, r     # 10 jobs: refused
-        assert plan("target", "gen", "--batch", "catalog_v4_w3", "--wall", "4", "--jobs", "10").returncode == 0
-        assert plan("target-check", "gen", "--jobs", "10").returncode == 0
-        t = json.loads(plan("targets", "--json").stdout)
-        assert t[0]["batch"] == "catalog_v4_w3" and t[0]["wall_h"] == 4.0 and t[0]["entry"] == "gen" and t[0]["start_ts"]
-        assert plan("collection", "gen", "--job", "scripts/job_catalog_v3_short.sh").returncode == 0
-        assert json.loads(plan("collections", "--json").stdout)[0]["job"] == "scripts/job_catalog_v3_short.sh"
-    print("[C4 plan] target-check: 3 jobs pass, 10 refused until `plan target`; targets and collections listed")
-
-
 if __name__ == "__main__":
     test_c1_sorting()
     test_c1_cases()
@@ -344,5 +324,4 @@ if __name__ == "__main__":
     test_c2_queues()
     test_c3_collection()
     test_c4_target()
-    test_c4_plan_target()
     print("all ok")

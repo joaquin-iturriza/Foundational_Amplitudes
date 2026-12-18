@@ -7,9 +7,10 @@ git world (a bare origin and a clone holding copies of the scripts under test); 
   auto_push.sh         trunk is pushed; a feature branch is never published
   repo_hygiene.py      an ended agent's merged worktree is folded and removed (--fold-agents), a running one is kept,
                        an ended one with unmerged commits is listed; merged local and remote branches are listed;
-                       a clean world exits 0; an agent with no transcript is listed, never folded; a plan entry's
-                       owner is never folded (a live one not listed, a closed one listed); an open model-trial arm is
-                       not listed, a recorded one is
+                       a clean world exits 0; an agent with no transcript is listed, never folded; a live worker is
+                       never folded nor listed (a background launch pending in its transcript, or its id in a
+                       not-done section's "in flight"); one named only by a done section is folded; an unreadable
+                       STUDIES.md folds nothing (design H12); an open model-trial arm is not listed, a recorded one is
   model_trial.py       setup makes a detached worktree (no zz_trial_* branch)
 
     .venv-cpu/bin/python tests/test_repo_hygiene.py
@@ -34,11 +35,12 @@ def world():
     sh("git clone -q origin.git repo 2>/dev/null; true", t)
     r = os.path.join(t, "repo")
     sh("git checkout -q -b trunk 2>/dev/null || true; git config user.email t@t; git config user.name t", r)
-    for f in ("scripts/remove_worktree.sh", "scripts/fold_worktree.sh", "tools/repo_hygiene.py",
-              ".claude/hooks/auto_push.sh"):
+    for f in ("scripts/remove_worktree.sh", "scripts/fold_worktree.sh", "tools/repo_hygiene.py", "tools/outbox.py",
+              ".claude/hooks/words_log.py", ".claude/hooks/auto_push.sh"):
         os.makedirs(os.path.dirname(os.path.join(r, f)), exist_ok=True)
         shutil.copy(os.path.join(ROOT, f), os.path.join(r, f))
     open(os.path.join(r, ".gitignore"), "w").write("worktrees/\n.claude/worktrees/\n")
+    open(os.path.join(r, "STUDIES.md"), "w").write("# Studies\n")
     sh("git add -A && git commit -qm base && git push -q -u origin trunk", r)
     return t, r
 
@@ -184,26 +186,53 @@ def hygiene(r, env, *args):
     return p.returncode, p.stdout + p.stderr
 
 
-def test_repo_hygiene_never_folds_unknown_agent_or_plan_owner():
+def waiting_transcript(tdir, aid, notified):
+    """a worker that launched `site wait` in the background and ended its turn; `notified`: the task-notification came"""
+    d = os.path.join(tdir, "sess", "subagents")
+    os.makedirs(d, exist_ok=True)
+    f = os.path.join(d, "agent-%s.jsonl" % aid)
+    tu = "toolu_w" + aid
+    recs = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": tu, "name": "Bash", "input": {
+                "command": "site wait FA --item x", "run_in_background": True}}]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": tu,
+                                                      "content": "Command running in background with ID: b%s" % aid[:6]}]}},
+            {"type": "assistant", "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "waiting"}]}}]
+    if notified:
+        recs.append({"type": "user", "message": {"content": "<task-notification><tool-use-id>%s</tool-use-id>"
+                                                            "<status>completed</status></task-notification>" % tu}})
+        recs.append({"type": "assistant", "message": {"stop_reason": "end_turn", "content": []}})
+    open(f, "w").write("".join(json.dumps(x) + "\n" for x in recs))
+    os.utime(f, (time.time() - 3600, time.time() - 3600))
+
+
+def test_repo_hygiene_never_folds_unknown_agent_or_live_worker():
+    """design H12: a worker waiting on its `site wait` has ended its turn; it is live while its launch is pending or
+    a not-done section's "in flight" names it, and an unreadable STUDIES.md folds nothing"""
     t, r = world()
     tdir = os.path.join(t, "transcripts")
-    unknown, live_owner, closed_owner = "a" + "4" * 16, "a" + "5" * 16, "a" + "6" * 16
-    for aid in (unknown, live_owner, closed_owner):
+    unknown, waiting, flight, woke, done_only = ("a" + c * 16 for c in "45678")
+    for aid in (unknown, waiting, flight, woke, done_only):
         feature(r, ".claude/worktrees/agent-%s" % aid, "worktree-agent-%s" % aid, merge=True)
-    transcript(tdir, live_owner, True, 3600)        # ended by its transcript: a stopped owner waiting on jobs
-    transcript(tdir, closed_owner, True, 3600)
-    owners_file = os.path.join(t, "owners.yaml")
-    with open(owners_file, "w") as fh:
-        fh.write(json.dumps({"entries": [
-            {"id": "e_live", "owner": {"agent": live_owner, "state": "stopped"}},
-            {"id": "e_closed", "owner": {"agent": closed_owner, "state": "closed"}}]}))
-    env = dict(os.environ, HYGIENE_TRANSCRIPTS=tdir, HYGIENE_PLAN=owners_file)
-    rc, out = hygiene(r, env, "--fold-agents")
-    for aid in (unknown, live_owner, closed_owner):
+    waiting_transcript(tdir, waiting, notified=False)
+    waiting_transcript(tdir, woke, notified=True)          # its wait came back and it ended: folded
+    transcript(tdir, flight, True, 3600)
+    transcript(tdir, done_only, True, 3600)
+    open(os.path.join(r, "STUDIES.md"), "w").write(
+        "# Studies\n\n## s1: open\n\n- status: running\n- in flight: worker %s, its site wait on FA-ccin2p3-0000000a\n\n"
+        "## s2: closed\n\n- status: done\n- in flight: worker %s\n" % (flight, done_only))
+    env = dict(os.environ, HYGIENE_TRANSCRIPTS=tdir)
+    bad = dict(env, HYGIENE_STUDIES=os.path.join(t, "no_such_STUDIES.md"))
+    rc, out = hygiene(r, bad, "--fold-agents")
+    assert rc != 0 and "No such file" in out, out
+    for aid in (unknown, waiting, flight, woke, done_only):          # an unreadable source folds nothing
         assert os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
+    rc, out = hygiene(r, env, "--fold-agents")
+    for aid in (unknown, waiting, flight):
+        assert os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
+    for aid in (woke, done_only):
+        assert not os.path.isdir(os.path.join(r, ".claude/worktrees/agent-" + aid)), out
     assert rc == 1 and "agent_unknown" in out and unknown in out, out
-    assert live_owner not in out, out
-    assert "closed owner of plan entry e_closed" in out, out
+    assert waiting not in out and flight not in out, out
 
 
 def test_repo_hygiene_open_trial_arm_not_listed():

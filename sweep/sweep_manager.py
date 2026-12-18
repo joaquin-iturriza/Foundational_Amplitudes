@@ -546,9 +546,8 @@ def submit_sweeps(sweep_dirs, weight=None, registry=DEFAULT_REGISTRY, dry_run=Fa
 
 def stamp_submitted(reg, before):
     """Every sweep this call submitted jobs for is stamped in the registry with the work items `site run --item` named
-    (CCORCH_WORK) and the time, and announced in one machine-readable line (SWEEP_SUBMITTED). tools/plan.py reads the
-    stamp back through `state` and records the sweep on its plan entry: a sweep submitted here never reached the plan
-    before (the Muon test's two searches ran for hours unrecorded, 2026-10-26)."""
+    (CCORCH_WORK) and the time, and announced in one machine-readable line (SWEEP_SUBMITTED), so the sweep is tied to its study's item (the Muon test's two searches ran for hours unrecorded,
+    2026-10-26)."""
     items = (json.loads(os.environ.get("CCORCH_WORK") or "{}") or {}).get("items") or []
     site = os.environ.get("CCORCH_SITE") or ""
     for name, n0 in before.items():
@@ -559,8 +558,6 @@ def stamp_submitted(reg, before):
         entry["submitted_at"] = int(time.time())
         print("SWEEP_SUBMITTED " + json.dumps({"site": site, "sweep": name, "items": entry["items"],
                                                "jobs": len(entry["jobs"])}, sort_keys=True))
-        print(f"  plan: recorded on its entry at the next `plan next` or stop; now: python3 tools/plan.py run "
-              f"<entry> --sweep {site or '<site>'}:{name}")
 
 
 def _sweep_state_condor(want, reg):
@@ -609,7 +606,7 @@ RECENT_H = 48      # `state` reports, besides the named and live sweeps, those s
 
 
 def sweep_state(names=(), registry=DEFAULT_REGISTRY):
-    """Read only, for tools/plan.py: one line `SWEEP_STATE {"sweeps": {name: facts | null}}` for the named sweeps
+    """Read only: one line `SWEEP_STATE {"sweeps": {name: facts | null}}` for the named sweeps
     (null: not in the registry), every sweep with a job in the queue and every one submitted within RECENT_H hours.
     facts: dir, live (its jobs still in squeue), submitted (jobs recorded), scripts (trial scripts in jobs/), results
     (result files), items and submitted_at (stamp_submitted's stamp; absent on sweeps submitted before it)."""
@@ -880,7 +877,7 @@ def build_parser():
     s = sub.add_parser("status", help="show per-sweep running/pending/done")
     s.set_defaults(func=cmd_status)
 
-    s = sub.add_parser("state", help="read only: one SWEEP_STATE JSON line for tools/plan.py (named, live and "
+    s = sub.add_parser("state", help="read only: one SWEEP_STATE JSON line (named, live and "
                                      "recently submitted sweeps)")
     s.add_argument("sweeps", nargs="*", help="sweep names or dirs to report even if ended")
     s.set_defaults(func=lambda a: sweep_state(a.sweeps, registry=a.registry))

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Collect finished runs home in one call: the mechanical step of a plan entry (read the log, copy the reads, count,
-ack, record), so a step agent spends one tool call on it instead of dozens.
+"""Collect finished runs home in one call: the mechanical step of a study (read the log, copy the reads, count), so a
+worker spends one tool call on it instead of dozens. The worker writes the result into its section (design H12).
 
-    python3 tools/collect_run.py <run> [<run> ...] --entry <plan entry> [--dest DIR] [--axes H1,H5,...]
+    python3 tools/collect_run.py <run> [<run> ...] --entry <study> [--dest DIR] [--axes H1,H5,...]
                                  [--prefix-filter auto|none|<prefix>] [--arm ARM] [--dry-run]
 
 Per run:
-  1. one `site logs` read (the whole log, counted as read for `site ack`), filtered here to the lines that matter:
+  1. one `site logs` read (the whole log), filtered here to the lines that matter:
      `<axis> ZERO_SHOT {json}` (tools/zero_shot_parent.py; per axis the probes read, errored and non-finite),
      V3_RECIPE_CHECK / V3_AXIS_SKIPPED, the done marker V3_SHORT_DONE, Traceback, non-finite gradient skips and
      "Training diverged";
@@ -19,21 +19,18 @@ Per run:
      short_reads.py reads). The site folder holds the latest job's reads of an axis (the job moves earlier ones to
      <axis>.prev_<job>): collect a run before a later job of the same arm re-reads that axis;
   3. counts against the axis recipes (recipes/catalog_<cat>_heldout_<axis>.yaml, the shared held-out recipes, the pp
-     test recipe);
-  4. if nothing is off: `site ack` of the run's open events with a one-line summary, and
-     `plan evidence <entry> --run <run> --path <dest>`.
+     test recipe).
 Physics (tools/pool_physics.py zs_status): every scored probe's ZERO_SHOT record carries its physics check; a probe read
 with a mismatch on purpose is named with its reason in the summary, a probe refused for a mismatch is an errored probe,
 and a probe read without the check (code before it) is off unless --allow-physics-unchecked "<reason>".
 One compact summary per run. Exit 1 if anything is off (an expected probe without a prediction, an errored or
 non-finite probe, an axis skipped, a Traceback, a non-finite step or a divergence, no done marker, the run not
-finished); such a run is neither acked nor recorded: the step stops and reports.
+finished): the worker stops and reports.
 
 Covers every arm of scripts/job_catalog_v3_short.sh (training, mode eval with V3_AXES, both catalogs, the cross reads;
 mode smoke gets the log checks only, nothing copied), and any run whose log carries no ZERO_SHOT lines (a plain
-training or prep job): there only the log checks, the result.json when the log names a run_dir, the ack and the
-evidence. --dry-run reads the log and fetches into a temporary folder that is removed, so nothing is written, acked or
-recorded.
+training or prep job): there only the log checks, the result.json when the log names a run_dir. --dry-run reads the log and fetches into a temporary folder that is
+removed, so nothing is written.
 """
 import argparse, base64, io, json, math, os, re, shlex, shutil, subprocess, sys, tarfile, tempfile
 
@@ -41,7 +38,6 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import pool_physics  # noqa: E402  (standard library only at import)
 SITE = shlex.split(os.environ.get("PLAN_SITE", "site"))
-PLAN = [sys.executable, os.path.join(HERE, "tools", "plan.py")]
 CROSS_PREFIX = {"XV3": "v3_", "XV4": "v4_", "PP": "pp13_", "PP4": ("pp13v4_", "pp13_"), "EE4": "ee4_",
                 "HD4": "hd_", "HD5": "hd_", "DAN": "dc_", "DANID": "v4_"}  # the job's rule
 # EE4 entries excluded by decision (pool_physics.DROPPED: ee4_epem_cgsxwm, its 3 TeV block dropped, D193); the job
@@ -193,11 +189,6 @@ def extract(blob, into):
             t.extract(m, into, filter="data")
 
 
-def open_events(run):
-    r = sh(SITE + ["events", "--project", "FA"])
-    return [l.split()[0] for l in r.stdout.splitlines() if run in l and re.match(r"^\s*E\d+", l)]
-
-
 def collect(run, a):
     off, notes = [], []
     r = sh(SITE + ["runs", "--id", run])
@@ -314,15 +305,15 @@ def collect(run, a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs", nargs="+")
-    ap.add_argument("--entry", required=True, help="the plan entry (and site work item) the runs belong to")
+    ap.add_argument("--entry", required=True, help="the study (site work item) the runs belong to")
     ap.add_argument("--dest", help="home folder of the reads (default analysis/catalog_v3/data/short_reads/<arm>)")
     ap.add_argument("--axes", help="comma list; default every axis the log read")
     ap.add_argument("--prefix-filter", default="auto",
                     help="auto (the run's catalog per axis), none, or one prefix for every axis")
     ap.add_argument("--arm", help="the arm, when the log does not name it (no done marker)")
-    ap.add_argument("--dry-run", action="store_true", help="read and count only: nothing written, acked or recorded")
+    ap.add_argument("--dry-run", action="store_true", help="read and count only: nothing written")
     ap.add_argument("--allow-physics-unchecked", metavar="REASON",
-                    help="collect probes read before the physics check existed (the reason goes into the ack note)")
+                    help="collect probes read before the physics check existed (the reason goes into the summary)")
     a = ap.parse_args()
     bad = 0
     for run in a.runs:
@@ -332,17 +323,8 @@ def main():
             print("  OFF " + o)
         if off:
             bad = 1
-            print("  not acked, not recorded")
-            continue
-        evs = open_events(run)
-        if a.dry_run:
-            print("  dry run: would ack %s and record --run %s%s" % (",".join(evs) or "no open event", run,
-                                                                    " --path " + dest if dest else ""))
-            continue
-        for e in evs:
-            sh(SITE + ["ack", e, "--note", "collected by tools/collect_run.py: " + summary[:600]], check=True)
-        sh(PLAN + ["evidence", a.entry, "--run", run] + (["--path", dest] if dest else []), check=True)
-        print("  acked %s; evidence recorded on %s" % (",".join(evs) or "no open event", a.entry))
+        elif dest:
+            print("  %s %s" % ("dry run: would write" if a.dry_run else "written to", dest))
     sys.exit(bad)
 
 

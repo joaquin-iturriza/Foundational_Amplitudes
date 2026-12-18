@@ -202,14 +202,14 @@ def _lines_with(data, needle):
 
 def background_launches(transcript, needle):
     """[{tool_use_id, task, pos, ended, output_file, launched_at, ended_at}] for each Bash run_in_background whose
-    command holds `needle`, read from the transcript: launched = its result says "Command running in background with
+    command holds `needle` (every one when it is ""), read from the transcript: launched = its result says "Command running in background with
     ID"; ended = a task-notification naming its tool-use id came after (the times: the records' timestamps, or None)."""
     try:
         data = open(transcript, "rb").read()
     except (OSError, TypeError):
         return []
     out, seen = [], set()
-    for pos, line in _lines_with(data, needle.encode()):
+    for pos, line in _lines_with(data, needle.encode() or b'"run_in_background"'):
         if pos in seen or b'"tool_use"' not in line:
             continue
         seen.add(pos)
