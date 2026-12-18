@@ -361,6 +361,15 @@ def test_forward_amplitude_w_exchange_side():
         np.testing.assert_allclose(out, [-M[0, 0, 2] * L2[0], 0.0])   # t side (c = 0.99), u side (W) 0
 
 
+def test_amp_version_follows_the_values(monkeypatch):
+    """the id is U_amp's values on probe rows: a change to a helper it reads (_charge) changes it"""
+    import loop_factor as lf
+    v = lf.amp_version()
+    assert lf.amp_version() == v
+    monkeypatch.setattr(lf, "_charge", lambda x: 0.0)
+    assert lf.amp_version() != v
+
+
 def test_forward_amplitude_versioned():
     """the stats carry 'amplitude@<id>'; another id is refused by the frozen-stats check and by loop_factor"""
     from experiment import check_frozen_target_over_born, loop_forward

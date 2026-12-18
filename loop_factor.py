@@ -196,12 +196,31 @@ def _fwd_amplitude(p, pdg, s, col, M):
 
 
 def amp_version():
-    """The identity of forward='amplitude''s terms (stored in the frozen stats as 'amplitude@<id>', refused on mismatch by
-    experiment.check_frozen_target_over_born, as u2_version does for U2): a hash of the functions that make them"""
+    """The identity of forward='amplitude''s U (stored in the frozen stats as 'amplitude@<id>', refused on mismatch by
+    experiment.check_frozen_target_over_born): U_amp itself on fixed synthetic 2 -> 2 probe rows (as u2_version does for
+    U2), so every function, constant and gate it reads counts and a comment edit does not. Processes: each branch of
+    _fwd_amplitude (quark pair, Regge C_F / C_A, W side, massive V V), the soft skip and the soft term kept."""
     import hashlib
-    import inspect
-    src = "".join(inspect.getsource(f) for f in (_fwd_amplitude, _w_side, _soft_never, _Lside, exchange_casimir))
-    return hashlib.sha1(src.encode()).hexdigest()[:12]
+    E = 250.0
+    c = np.array([0.999, 0.9, 0.3, -0.5, -0.95])
+    vals = []
+    for pdg, m in (([2, -2, 1, -1], 0.0), ([2, 21, 22, 2], 0.0), ([2, 3, 4, 1], 0.0), ([2, -2, 23, 23], 91.19),
+                   ([2, -2, 21, 23], 91.19), ([2, -2, 21, 22], 0.0), ([21, 2, 21, 2], 0.0), ([2, 21, 2, 23], 91.19)):
+        m3, m4 = (0.0, m) if 21 in pdg[2:] or 2 in pdg[2:] else (m, m)
+        k3 = (4 * E * E + m3 ** 2 - m4 ** 2) / (4 * E)
+        P = np.sqrt(k3 ** 2 - m3 ** 2)
+        sn = np.sqrt(1 - c ** 2)
+        p = np.array([[E, 0, 0, E, E, 0, 0, -E, k3, P * a, 0, P * b, 2 * E - k3, -P * a, 0, -P * b] for a, b in zip(sn, c)])
+        cc, legs = None, None
+        # several colour structures: a fixed matrix with the Casimirs and colour conservation as the sidecar
+        M = {(2, 3, 4, 1): [[CF, 1 / 6, -7 / 6, -1 / 3], [1 / 6, CF, -1 / 3, -7 / 6], [-7 / 6, -1 / 3, CF, 1 / 6],
+                            [-1 / 3, -7 / 6, 1 / 6, CF]],
+             (21, 2, 21, 2): [[CA, -1, -1, -1], [-1, CF, -1, 2 / 3], [-1, -1, CA, -1], [-1, 2 / 3, -1, CF]]}.get(tuple(pdg))
+        if M is not None:
+            cc, legs = np.broadcast_to(np.array(M), (len(c), 4, 4)), [0, 1, 2, 3]
+        vals += list(loop_factor(p, np.tile(pdg, (len(c), 1)), soft_x0=0.7, forward="amplitude", cc=cc, cc_legs=legs))
+    # shortcut: 8 significant digits absorb CPU float noise; a value sitting on a rounding edge would flip the id
+    return hashlib.sha1(" ".join(f"{v:.8g}" for v in vals).encode()).hexdigest()[:12]
 
 
 def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None,

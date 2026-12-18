@@ -16,6 +16,7 @@ when a control fails: b b~ -> b b~ t and b g -> b g t (c0 - U_dl at C_A = 3 with
 (truth - qqv_closed.py one constant, spread <= 1e-6 of c0's, in either Born convention), every cc check.
     python3 analysis/loop_r/forward_synth.py collect   # CC CPU job -> data/forward_synth.json
     python3 analysis/loop_r/forward_synth.py summary   # controls, per side and sqrt s: a_inf and d of each series, outcomes
+    python3 analysis/loop_r/forward_synth.py amp_read  # step 27: U_amp on the v2 points -> data/forward_amp_read.json
 """
 import json
 import os
@@ -65,9 +66,9 @@ def events(sqrts, side, m2, m3, V=V):
     return p, v
 
 
-def coeffs(v, y):
+def coeffs(v, y, full=False):
     """{k: (a, its error from the fit's residuals)}: the L^2 coefficient of a L^2 + b L + c over |t|/s in
-    [10^-(k+1), 10^-(k-1)], L = ln(1/v), for every k the points cover"""
+    [10^-(k+1), 10^-(k-1)], L = ln(1/v), for every k the points cover; full: (a, da, b, db)"""
     L = np.log(1 / v)
     out = {}
     for k in range(1, int(round(-np.log10(v.min())))):
@@ -76,7 +77,8 @@ def coeffs(v, y):
             c, cov = np.polyfit(L[m], y[m], 2, cov="unscaled")
             res = y[m] - np.polyval(c, L[m])
             s2 = float(res @ res) / max(m.sum() - 3, 1)
-            out[k] = (float(c[0]), float(np.sqrt(max(cov[0, 0] * s2, 0.0))))
+            e = np.sqrt(np.maximum(np.diag(cov) * s2, 0.0))
+            out[k] = (float(c[0]), float(e[0])) + ((float(c[1]), float(e[1])) if full else ())
     return out
 
 
@@ -261,57 +263,6 @@ def plot(S, rs="1000", tag=""):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
-if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "collect":
-        sys.path.insert(0, ROOT)
-        from analysis.common.readers import site_python
-        d = site_python(SITE, ["v1"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
-        json.dump(d, open(OUT, "w"), indent=1)
-        print(json.dumps(summary(d)))
-    elif cmd == "collect_all":   # v2: every side (sides_all), the same read per side
-        sys.path.insert(0, ROOT)
-        from analysis.common.readers import site_python
-        d = site_python(SITE, ["v2"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
-        json.dump(d, open(OUT_ALL, "w"), indent=1)
-        print(json.dumps(summary(d)["controls"]))
-    elif cmd == "plot":
-        S = summary(json.load(open(OUT)))
-        for rs in ("1000", "10000", "100000"):   # one figure per sqrt s, the same layout
-            plot(S, rs, f"_{int(rs) // 1000}TeV")
-    elif cmd == "summary":
-        print(json.dumps(summary(json.load(open(OUT)))))
-    elif cmd == "selftest":
-        # placed kinematics: |(p0 - p_X)^2|/s = v on each side, momentum conserved, masses on shell
-        for side, (m2, m3) in (("t", (0, 0)), ("u", (91.19, 0)), ("t", (80.4, 80.4))):
-            p, v = events(1e4, side, m2, m3)
-            X = 2 if side == "t" else 3
-            q = p[:, 0] - p[:, X]
-            assert np.allclose(-(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1)) / 1e8, v, rtol=1e-6)
-            assert np.allclose(p[:, 0] + p[:, 1], p[:, 2] + p[:, 3])
-            assert np.allclose(p[:, 2, 0] ** 2 - (p[:, 2, 1:] ** 2).sum(1), m2 ** 2, atol=1e-3)
-        L = np.log(1 / V)
-        q = a_inf(V, 0.4 * L ** 2 - 2 * L + 1)
-        assert abs(q[0] - 0.4) < 1e-9 and q[1] < 1e-8, q
-        # the outcome rule, one case each, and iii when a control fails
-        A = lambda a, d=0.01: {"a_inf": a, "d": d}
-        assert outcome(A(0.02), A(-0.7)) == "ii" and outcome(A(0.46), A(-0.67)) == "iv" and outcome(A(0.5), A(0.2)) == "i"
-        assert outcome(A(0.5), A(0.001)) == "i"
-        Lv = np.log(1 / V)
-        side = lambda c0a, ua: {"1000": {"v": V.tolist(), "n_bad": 0, "c0": (c0a * Lv ** 2 + Lv).tolist(),
-                                         **{k: (ua * Lv ** 2).tolist() for k in ("Urun", "Uch", "Uch_nosoft", "Urun.dl")}}}
-        dd = {"x:u": side(-0.21, -0.67), "v4_bbx_bbx_nlo:t": side(3.0, 0.0), "v4_bg_bg_nlo:t": side(3.0, 0.0),
-              "v4_bbx_aa_nlo:t": side(1.0, 0.0)}
-        dd["v4_bbx_aa_nlo:t"]["1000"]["closed"] = (np.array(dd["v4_bbx_aa_nlo:t"]["1000"]["c0"]) + 0.3).tolist()
-        sm = summary(dd)
-        assert sm["controls_pass"] and sm["sides"]["x:u"]["1000"]["outcome_Urun"] == "iv", sm["controls"]
-        dd["v4_bg_bg_nlo:t"] = side(2.0, 0.0)
-        assert summary(dd)["sides"]["x:u"]["1000"]["outcome_Urun"] == "iii"
-        print("SELFTEST DONE")
-    else:
-        sys.exit(__doc__)
-
-
 def amp_read(d):
     """step 27 test (i) (design rev 3): on the placed points of every side (data/forward_synth_all.json), U_amp =
     loop_factor forward='amplitude' (soft_x0 0.7 as configured; its skip acts where the gluon cannot be soft) rebuilt
@@ -347,15 +298,64 @@ def amp_read(d):
                 q = a_inf(v, y)
                 if q:
                     row[tag] = {"a_inf": q[0], "d": q[1]}
-            if max(m2, m3) > 0:   # A4: per decade, the L^2 and L coefficients (their fit errors beside)
-                L = np.log(1 / v)
+            if max(m2, m3) > 0:   # A4: per decade, [a, da, b, db] (the L^2 and L coefficients, their fit errors)
                 for tag, y in (("c0-Udl", c0 - dl), ("c0-Uamp", c0 - Ua)):
-                    ks = {}
-                    for k in range(1, int(round(-np.log10(v.min())))):
-                        m = (v <= 10.0 ** -(k - 1) * 1.0001) & (v >= 10.0 ** -(k + 1) / 1.0001) & np.isfinite(y)
-                        if m.sum() >= 6:
-                            c = np.polyfit(L[m], y[m], 2)
-                            ks[str(k)] = [float(c[0]), float(c[1])]
-                    row["decades_" + tag] = ks
+                    row["decades_" + tag] = {str(k): list(x) for k, x in coeffs(v, y, full=True).items()}
             o[rs] = row
     return out
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "collect":
+        sys.path.insert(0, ROOT)
+        from analysis.common.readers import site_python
+        d = site_python(SITE, ["v1"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
+        json.dump(d, open(OUT, "w"), indent=1)
+        print(json.dumps(summary(d)))
+    elif cmd == "collect_all":   # v2: every side (sides_all), the same read per side
+        sys.path.insert(0, ROOT)
+        from analysis.common.readers import site_python
+        d = site_python(SITE, ["v2"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
+        json.dump(d, open(OUT_ALL, "w"), indent=1)
+        print(json.dumps(summary(d)["controls"]))
+    elif cmd == "plot":
+        S = summary(json.load(open(OUT)))
+        for rs in ("1000", "10000", "100000"):   # one figure per sqrt s, the same layout
+            plot(S, rs, f"_{int(rs) // 1000}TeV")
+    elif cmd == "amp_read":   # step 27 test (i) and A4: data/forward_amp_read.json from data/forward_synth_all.json
+        r = amp_read(json.load(open(OUT_ALL)))
+        json.dump(r, open(os.path.join(HERE, "data", "forward_amp_read.json"), "w"), indent=1)
+        print(json.dumps({k: {rs: row.get("c0-Uamp") for rs, row in o.items() if isinstance(row, dict)}
+                          for k, o in r.items()}))
+    elif cmd == "summary":
+        print(json.dumps(summary(json.load(open(OUT)))))
+    elif cmd == "selftest":
+        # placed kinematics: |(p0 - p_X)^2|/s = v on each side, momentum conserved, masses on shell
+        for side, (m2, m3) in (("t", (0, 0)), ("u", (91.19, 0)), ("t", (80.4, 80.4))):
+            p, v = events(1e4, side, m2, m3)
+            X = 2 if side == "t" else 3
+            q = p[:, 0] - p[:, X]
+            assert np.allclose(-(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1)) / 1e8, v, rtol=1e-6)
+            assert np.allclose(p[:, 0] + p[:, 1], p[:, 2] + p[:, 3])
+            assert np.allclose(p[:, 2, 0] ** 2 - (p[:, 2, 1:] ** 2).sum(1), m2 ** 2, atol=1e-3)
+        L = np.log(1 / V)
+        q = a_inf(V, 0.4 * L ** 2 - 2 * L + 1)
+        assert abs(q[0] - 0.4) < 1e-9 and q[1] < 1e-8, q
+        # the outcome rule, one case each, and iii when a control fails
+        A = lambda a, d=0.01: {"a_inf": a, "d": d}
+        assert outcome(A(0.02), A(-0.7)) == "ii" and outcome(A(0.46), A(-0.67)) == "iv" and outcome(A(0.5), A(0.2)) == "i"
+        assert outcome(A(0.5), A(0.001)) == "i"
+        Lv = np.log(1 / V)
+        side = lambda c0a, ua: {"1000": {"v": V.tolist(), "n_bad": 0, "c0": (c0a * Lv ** 2 + Lv).tolist(),
+                                         **{k: (ua * Lv ** 2).tolist() for k in ("Urun", "Uch", "Uch_nosoft", "Urun.dl")}}}
+        dd = {"x:u": side(-0.21, -0.67), "v4_bbx_bbx_nlo:t": side(3.0, 0.0), "v4_bg_bg_nlo:t": side(3.0, 0.0),
+              "v4_bbx_aa_nlo:t": side(1.0, 0.0)}
+        dd["v4_bbx_aa_nlo:t"]["1000"]["closed"] = (np.array(dd["v4_bbx_aa_nlo:t"]["1000"]["c0"]) + 0.3).tolist()
+        sm = summary(dd)
+        assert sm["controls_pass"] and sm["sides"]["x:u"]["1000"]["outcome_Urun"] == "iv", sm["controls"]
+        dd["v4_bg_bg_nlo:t"] = side(2.0, 0.0)
+        assert summary(dd)["sides"]["x:u"]["1000"]["outcome_Urun"] == "iii"
+        print("SELFTEST DONE")
+    else:
+        sys.exit(__doc__)

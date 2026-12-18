@@ -1,0 +1,3943 @@
+{
+ "v4_bb_bbz_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_bb_bbz_nlo_112-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_bbx_aa_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_aa_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.664301644660701,
+    "vb_rel_spread": 0.18182372650516987,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 0.3271969280540743,
+    "absU_median": 2.7078807665485938,
+    "vbu_iqr": 0.1876415235793214,
+    "vbuch_iqr": 0.1876415235793214,
+    "vbuchns_iqr": 0.1876415235793214
+   },
+   "v4_bbx_aa_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6159579388338257,
+    "vb_rel_spread": 0.20726078864950612,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 0.3115525514715176,
+    "absU_median": 2.677747472866859,
+    "vbu_iqr": 0.2072836069516244,
+    "vbuch_iqr": 0.2072836069516244,
+    "vbuchns_iqr": 0.2072836069516244
+   },
+   "v4_bbx_aa_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6359899341617408,
+    "vb_rel_spread": 0.1646593178777156,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 0.3276709377135072,
+    "absU_median": 2.675501141814362,
+    "vbu_iqr": 0.19349299030358047,
+    "vbuch_iqr": 0.19349299030358047,
+    "vbuchns_iqr": 0.19349299030358047
+   },
+   "v4_bbx_aa_nlo_20-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.645214080812624,
+    "vb_rel_spread": 0.20972691203424573,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 0.33292540318217734,
+    "absU_median": 2.6877199884059637,
+    "vbu_iqr": 0.19382471589032946,
+    "vbuch_iqr": 0.19382471589032946,
+    "vbuchns_iqr": 0.19382471589032946
+   }
+  }
+ },
+ "v4_bbx_aag_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_aag_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -9.365332261502616,
+    "vb_rel_spread": 2.8716549097003705,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 9.259977949264206,
+    "absU_median": 9.365332261502616,
+    "vbu_iqr": 5.198433723738347,
+    "vbuch_iqr": 5.198433723738347,
+    "vbuchns_iqr": 3.3135462467537544
+   },
+   "v4_bbx_aag_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -9.16434714657714,
+    "vb_rel_spread": 2.877348523509082,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 9.300524495025563,
+    "absU_median": 9.16434714657714,
+    "vbu_iqr": 5.2387584287588345,
+    "vbuch_iqr": 5.2387584287588345,
+    "vbuchns_iqr": 3.2771921247140674
+   },
+   "v4_bbx_aag_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -9.429329526605802,
+    "vb_rel_spread": 3.0026600030470183,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 9.682850752534003,
+    "absU_median": 9.429329526605802,
+    "vbu_iqr": 5.164785334558646,
+    "vbuch_iqr": 5.164785334558646,
+    "vbuchns_iqr": 3.4614973050959352
+   }
+  }
+ },
+ "v4_bbx_addx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_addx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.226677754394416,
+    "vb_rel_spread": 1.1588692395896225,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 6.267521002511481,
+    "absU_median": 6.226677754394416,
+    "vbu_iqr": 5.759859213967532,
+    "vbuch_iqr": 5.759859213967532,
+    "vbuchns_iqr": 5.759859213967532
+   },
+   "v4_bbx_addx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.402558048416655,
+    "vb_rel_spread": 1.1183452463658063,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 6.535459956300636,
+    "absU_median": 6.402558048416655,
+    "vbu_iqr": 5.853204565224705,
+    "vbuch_iqr": 5.853204565224705,
+    "vbuchns_iqr": 5.853204565224705
+   },
+   "v4_bbx_addx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.072248901868824,
+    "vb_rel_spread": 1.2263248051817452,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 6.748265540462291,
+    "absU_median": 6.072248901868824,
+    "vbu_iqr": 5.750138796238636,
+    "vbuch_iqr": 5.750138796238636,
+    "vbuchns_iqr": 5.750138796238636
+   }
+  }
+ },
+ "v4_bbx_aepem_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_aepem_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5380954100846274,
+    "terms": [],
+    "vb_iqr": 1.6338252167178746,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.6338252167178746,
+    "vbuch_iqr": 1.6338252167178746,
+    "vbuchns_iqr": 1.6338252167178746
+   },
+   "v4_bbx_aepem_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5497024004219425,
+    "terms": [],
+    "vb_iqr": 1.7254236647645982,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.7254236647645982,
+    "vbuch_iqr": 1.7254236647645982,
+    "vbuchns_iqr": 1.7254236647645982
+   },
+   "v4_bbx_aepem_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5245301317790231,
+    "terms": [],
+    "vb_iqr": 1.6298109405665455,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.6298109405665455,
+    "vbuch_iqr": 1.6298109405665455,
+    "vbuchns_iqr": 1.6298109405665455
+   }
+  }
+ },
+ "v4_bbx_agz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_agz_nlo_112-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -10.933907803230547,
+    "vb_rel_spread": 1.6859306296850967,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 9.541972428890734,
+    "absU_median": 10.933907803230547,
+    "vbu_iqr": 6.156890924115508,
+    "vbuch_iqr": 6.156890924115508,
+    "vbuchns_iqr": 3.8133348405795084
+   },
+   "v4_bbx_agz_nlo_112-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.054620304361107,
+    "vb_rel_spread": 1.6614222357886028,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 10.086814737639639,
+    "absU_median": 11.054620304361107,
+    "vbu_iqr": 6.236982979171953,
+    "vbuch_iqr": 6.236982979171953,
+    "vbuchns_iqr": 3.8447901605528703
+   },
+   "v4_bbx_agz_nlo_112-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -10.76256752012393,
+    "vb_rel_spread": 1.7798828751253002,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 9.336099679644144,
+    "absU_median": 10.76256752012393,
+    "vbu_iqr": 6.108700028491398,
+    "vbuch_iqr": 6.108700028491398,
+    "vbuchns_iqr": 3.649756318274978
+   }
+  }
+ },
+ "v4_bbx_ataptam_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_ataptam_nlo_31-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5386220399984128,
+    "terms": [],
+    "vb_iqr": 1.6406046529065543,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.6406046529065543,
+    "vbuch_iqr": 1.6406046529065543,
+    "vbuchns_iqr": 1.6406046529065543
+   },
+   "v4_bbx_ataptam_nlo_31-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5522293781244888,
+    "terms": [],
+    "vb_iqr": 1.715702875488466,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.715702875488466,
+    "vbuch_iqr": 1.715702875488466,
+    "vbuchns_iqr": 1.715702875488466
+   },
+   "v4_bbx_ataptam_nlo_31-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5318969670746779,
+    "terms": [],
+    "vb_iqr": 1.62844003976919,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.62844003976919,
+    "vbuch_iqr": 1.62844003976919,
+    "vbuchns_iqr": 1.62844003976919
+   }
+  }
+ },
+ "v4_bbx_az_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_az_nlo_102-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6472251805541926,
+    "vb_rel_spread": 0.5119421597277479,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 1.4177608327258713,
+    "absU_median": 2.7173823566168,
+    "vbu_iqr": 0.49518159791477867,
+    "vbuch_iqr": 0.49518159791478045,
+    "vbuchns_iqr": 0.49518159791478045
+   },
+   "v4_bbx_az_nlo_102-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6327639700302266,
+    "vb_rel_spread": 0.4957123056112615,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 1.472142878951325,
+    "absU_median": 2.714592391511672,
+    "vbu_iqr": 0.5201991378198123,
+    "vbuch_iqr": 0.5201991378198123,
+    "vbuchns_iqr": 0.5201991378198123
+   },
+   "v4_bbx_az_nlo_102-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.655097705067125,
+    "vb_rel_spread": 0.49598303358302637,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 1.3409059983606415,
+    "absU_median": 2.7107409771529225,
+    "vbu_iqr": 0.5139590312503568,
+    "vbuch_iqr": 0.5139590312503577,
+    "vbuchns_iqr": 0.5139590312503577
+   }
+  }
+ },
+ "v4_bbx_azz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_azz_nlo_193-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5595052222708319,
+    "terms": [],
+    "vb_iqr": 4.226236891944406,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.226236891944406,
+    "vbuch_iqr": 4.226236891944406,
+    "vbuchns_iqr": 4.226236891944406
+   },
+   "v4_bbx_azz_nlo_193-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5592138100095564,
+    "terms": [],
+    "vb_iqr": 4.333636564815636,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.333636564815636,
+    "vbuch_iqr": 4.333636564815636,
+    "vbuchns_iqr": 4.333636564815636
+   },
+   "v4_bbx_azz_nlo_193-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5541241163727572,
+    "terms": [],
+    "vb_iqr": 4.3165551162208295,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.3165551162208295,
+    "vbuch_iqr": 4.3165551162208295,
+    "vbuchns_iqr": 4.3165551162208295
+   },
+   "v4_bbx_azz_nlo_193-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5725257699144228,
+    "terms": [],
+    "vb_iqr": 4.353668741763503,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.353668741763503,
+    "vbuch_iqr": 4.353668741763503,
+    "vbuchns_iqr": 4.353668741763503
+   }
+  }
+ },
+ "v4_bbx_bbx_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_bbx_bbx_nlo_20-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_bbx_ccx_qcdborn_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_ccx_qcdborn_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.4267244900680245,
+    "vb_rel_spread": 0.7624871533685535,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 3.7546736871985944,
+    "absU_median": 2.4267244900680245,
+    "vbu_iqr": 2.417693042107036,
+    "vbuch_iqr": 3.036325960847801,
+    "vbuchns_iqr": 3.036325960847801
+   },
+   "v4_bbx_ccx_qcdborn_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.5918533626700193,
+    "vb_rel_spread": 0.8021075305607406,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 4.012588656571435,
+    "absU_median": 2.5918533626700193,
+    "vbu_iqr": 2.582497117251805,
+    "vbuch_iqr": 3.167787044141192,
+    "vbuchns_iqr": 3.167787044141192
+   },
+   "v4_bbx_ccx_qcdborn_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.4003971117464245,
+    "vb_rel_spread": 0.7552864536388443,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 3.833370530145711,
+    "absU_median": 2.4003971117464245,
+    "vbu_iqr": 2.468852967067481,
+    "vbuch_iqr": 3.072998129505168,
+    "vbuchns_iqr": 3.072998129505168
+   }
+  }
+ },
+ "v4_bbx_epemh_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_epemh_nlo_145-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 8.560027399725139e-14,
+    "terms": [],
+    "vb_iqr": 1.1812772982011666e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.1812772982011666e-13,
+    "vbuch_iqr": 1.1812772982011666e-13,
+    "vbuchns_iqr": 1.1812772982011666e-13
+   },
+   "v4_bbx_epemh_nlo_145-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 9.361694898138521e-14,
+    "terms": [],
+    "vb_iqr": 1.1812772982011666e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.1812772982011666e-13,
+    "vbuch_iqr": 1.1812772982011666e-13,
+    "vbuchns_iqr": 1.1812772982011666e-13
+   },
+   "v4_bbx_epemh_nlo_145-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 7.963230484239617e-14,
+    "terms": [],
+    "vb_iqr": 1.0746958878371515e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.0746958878371515e-13,
+    "vbuch_iqr": 1.0746958878371515e-13,
+    "vbuchns_iqr": 1.0746958878371515e-13
+   },
+   "v4_bbx_epemh_nlo_145-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 7.80289698455694e-14,
+    "terms": [],
+    "vb_iqr": 1.0702549957386509e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.0702549957386509e-13,
+    "vbuch_iqr": 1.0702549957386509e-13,
+    "vbuchns_iqr": 1.0702549957386509e-13
+   }
+  }
+ },
+ "v4_bbx_epemz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_epemz_nlo_112-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.392411307501693,
+    "terms": [],
+    "vb_iqr": 2.597120918080054,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.597120918080054,
+    "vbuch_iqr": 2.597120918080054,
+    "vbuchns_iqr": 2.597120918080054
+   },
+   "v4_bbx_epemz_nlo_112-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.40603390466190925,
+    "terms": [],
+    "vb_iqr": 2.700098479190775,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.700098479190775,
+    "vbuch_iqr": 2.700098479190775,
+    "vbuchns_iqr": 2.700098479190775
+   },
+   "v4_bbx_epemz_nlo_112-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.4103754153911043,
+    "terms": [],
+    "vb_iqr": 2.7095513488889162,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.7095513488889162,
+    "vbuch_iqr": 2.7095513488889162,
+    "vbuchns_iqr": 2.7095513488889162
+   },
+   "v4_bbx_epemz_nlo_112-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.4295303891607799,
+    "terms": [],
+    "vb_iqr": 2.763488475280311,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.763488475280311,
+    "vbuch_iqr": 2.763488475280311,
+    "vbuchns_iqr": 2.763488475280311
+   }
+  }
+ },
+ "v4_bbx_gvevex_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_gvevex_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.145422925756229,
+    "vb_rel_spread": 1.6297730435025402,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.1771722384384145,
+    "absU_median": 8.145422925756229,
+    "vbu_iqr": 6.435738335812346,
+    "vbuch_iqr": 6.435738335812346,
+    "vbuchns_iqr": 3.6875181760043927
+   },
+   "v4_bbx_gvevex_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.126538406372555,
+    "vb_rel_spread": 1.4955029377545794,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.317205238847329,
+    "absU_median": 8.126538406372555,
+    "vbu_iqr": 6.3063639214534515,
+    "vbuch_iqr": 6.3063639214534515,
+    "vbuchns_iqr": 3.572422649579857
+   },
+   "v4_bbx_gvevex_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -7.971150602698382,
+    "vb_rel_spread": 1.5264188468858964,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 6.81608687092365,
+    "absU_median": 7.971150602698382,
+    "vbu_iqr": 6.604137559037296,
+    "vbuch_iqr": 6.604137559037296,
+    "vbuchns_iqr": 3.715740122740546
+   }
+  }
+ },
+ "v4_bbx_gwpwm_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_gwpwm_nlo_172-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.39524025906345,
+    "vb_rel_spread": 0.963743046718338,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 19.49030349141628,
+    "absU_median": 11.39524025906345,
+    "vbu_iqr": 13.263234782539968,
+    "vbuch_iqr": 13.263234782539968,
+    "vbuchns_iqr": 13.714815857259234
+   },
+   "v4_bbx_gwpwm_nlo_172-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.386958383480984,
+    "vb_rel_spread": 0.9704112658943062,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 19.90583311367462,
+    "absU_median": 11.386958383480984,
+    "vbu_iqr": 13.211835667160333,
+    "vbuch_iqr": 13.211835667160333,
+    "vbuchns_iqr": 14.167780862015878
+   },
+   "v4_bbx_gwpwm_nlo_172-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.278741200589709,
+    "vb_rel_spread": 1.033201336919876,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 20.287484432259685,
+    "absU_median": 11.278741200589709,
+    "vbu_iqr": 13.246142274330445,
+    "vbuch_iqr": 13.246142274330445,
+    "vbuchns_iqr": 14.019311748481272
+   }
+  }
+ },
+ "v4_bbx_gz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_gz_nlo_102-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -4.351436634119432,
+    "vb_rel_spread": 1.0733548078967121,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.278793319458401,
+    "absU_median": 4.351436634119432,
+    "vbu_iqr": 2.7970156972225455,
+    "vbuch_iqr": 3.94646423425554,
+    "vbuchns_iqr": 4.0285072843965875
+   },
+   "v4_bbx_gz_nlo_102-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -4.3222702938869,
+    "vb_rel_spread": 1.0535071032852372,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.508679467597338,
+    "absU_median": 4.3222702938869,
+    "vbu_iqr": 2.778889282011714,
+    "vbuch_iqr": 4.298060431208649,
+    "vbuchns_iqr": 4.181796073621055
+   },
+   "v4_bbx_gz_nlo_102-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -4.225061657425312,
+    "vb_rel_spread": 1.0538068287246345,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.1919878016959835,
+    "absU_median": 4.225061657425312,
+    "vbu_iqr": 2.56147727860513,
+    "vbuch_iqr": 4.037235952275531,
+    "vbuchns_iqr": 4.032591865923275
+   }
+  }
+ },
+ "v4_bbx_gzz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_gzz_nlo_193-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.568178360107135,
+    "vb_rel_spread": 1.9054303246431834,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.044339654516861,
+    "absU_median": 11.568178360107135,
+    "vbu_iqr": 6.83120680733666,
+    "vbuch_iqr": 6.83120680733666,
+    "vbuchns_iqr": 4.12826026858602
+   },
+   "v4_bbx_gzz_nlo_193-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.698807047647755,
+    "vb_rel_spread": 1.9342774230712747,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 10.136579866752752,
+    "absU_median": 11.698807047647755,
+    "vbu_iqr": 6.672810339586002,
+    "vbuch_iqr": 6.672810339586002,
+    "vbuchns_iqr": 4.056142070879719
+   },
+   "v4_bbx_gzz_nlo_193-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.567019078354004,
+    "vb_rel_spread": 1.9704844400610129,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 10.542648763176787,
+    "absU_median": 11.567019078354004,
+    "vbu_iqr": 6.5165154407966055,
+    "vbuch_iqr": 6.5165154407966055,
+    "vbuchns_iqr": 4.264714472490832
+   }
+  }
+ },
+ "v4_bbx_hhz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_hhz_nlo_342-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.1515508243875822e-12,
+    "terms": [],
+    "vb_iqr": 1.2647660696529783e-12,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2647660696529783e-12,
+    "vbuch_iqr": 1.2647660696529783e-12,
+    "vbuchns_iqr": 1.2647660696529783e-12
+   },
+   "v4_bbx_hhz_nlo_342-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.2063314367791638e-12,
+    "terms": [],
+    "vb_iqr": 1.383337888682945e-12,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.383337888682945e-12,
+    "vbuch_iqr": 1.383337888682945e-12,
+    "vbuchns_iqr": 1.383337888682945e-12
+   },
+   "v4_bbx_hhz_nlo_342-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.197780316796085e-12,
+    "terms": [],
+    "vb_iqr": 1.3735679260662437e-12,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.3735679260662437e-12,
+    "vbuch_iqr": 1.3735679260662437e-12,
+    "vbuchns_iqr": 1.3735679260662437e-12
+   },
+   "v4_bbx_hhz_nlo_342-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 9.677017447514457e-13,
+    "terms": [],
+    "vb_iqr": 1.1155520951433573e-12,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.1155520951433573e-12,
+    "vbuch_iqr": 1.1155520951433573e-12,
+    "vbuchns_iqr": 1.1155520951433573e-12
+   }
+  }
+ },
+ "v4_bbx_htaptam_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_htaptam_nlo_146-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.0884863145123958e-13,
+    "terms": [],
+    "vb_iqr": 1.3944401189291966e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.3944401189291966e-13,
+    "vbuch_iqr": 1.3944401189291966e-13,
+    "vbuchns_iqr": 1.3944401189291966e-13
+   },
+   "v4_bbx_htaptam_nlo_146-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.317406922392662e-13,
+    "terms": [],
+    "vb_iqr": 1.4033219031261979e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.4033219031261979e-13,
+    "vbuch_iqr": 1.4033219031261979e-13,
+    "vbuchns_iqr": 1.4033219031261979e-13
+   },
+   "v4_bbx_htaptam_nlo_146-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.1677623226888303e-13,
+    "terms": [],
+    "vb_iqr": 1.3944401189291966e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.3944401189291966e-13,
+    "vbuch_iqr": 1.3944401189291966e-13,
+    "vbuchns_iqr": 1.3944401189291966e-13
+   },
+   "v4_bbx_htaptam_nlo_146-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.2390216558811314e-13,
+    "terms": [],
+    "vb_iqr": 1.3100631690576847e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.3100631690576847e-13,
+    "vbuch_iqr": 1.3100631690576847e-13,
+    "vbuchns_iqr": 1.3100631690576847e-13
+   }
+  }
+ },
+ "v4_bbx_hvevex_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_hvevex_nlo_125-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.0742344478739352e-13,
+    "terms": [],
+    "vb_iqr": 1.2567724638756772e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2567724638756772e-13,
+    "vbuch_iqr": 1.2567724638756772e-13,
+    "vbuchns_iqr": 1.2567724638756772e-13
+   },
+   "v4_bbx_hvevex_nlo_125-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.2122994059340186e-13,
+    "terms": [],
+    "vb_iqr": 1.2656542480726785e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2656542480726785e-13,
+    "vbuch_iqr": 1.2656542480726785e-13,
+    "vbuchns_iqr": 1.2656542480726785e-13
+   },
+   "v4_bbx_hvevex_nlo_125-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.1089733728051821e-13,
+    "terms": [],
+    "vb_iqr": 1.305622276959184e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.305622276959184e-13,
+    "vbuch_iqr": 1.305622276959184e-13,
+    "vbuchns_iqr": 1.305622276959184e-13
+   },
+   "v4_bbx_hvevex_nlo_125-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.0858140895176845e-13,
+    "terms": [],
+    "vb_iqr": 1.2789769243681803e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2789769243681803e-13,
+    "vbuch_iqr": 1.2789769243681803e-13,
+    "vbuchns_iqr": 1.2789769243681803e-13
+   }
+  }
+ },
+ "v4_bbx_hwpwm_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_hwpwm_nlo_286-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.9408206768529224,
+    "terms": [],
+    "vb_iqr": 25.731806693289357,
+    "absU_median": 0.0,
+    "vbu_iqr": 25.731806693289357,
+    "vbuch_iqr": 25.731806693289357,
+    "vbuchns_iqr": 25.731806693289357
+   },
+   "v4_bbx_hwpwm_nlo_286-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.9389098211596367,
+    "terms": [],
+    "vb_iqr": 26.867592027110106,
+    "absU_median": 0.0,
+    "vbu_iqr": 26.867592027110106,
+    "vbuch_iqr": 26.867592027110106,
+    "vbuchns_iqr": 26.867592027110106
+   },
+   "v4_bbx_hwpwm_nlo_286-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.9051769503346009,
+    "terms": [],
+    "vb_iqr": 24.679844752627414,
+    "absU_median": 0.0,
+    "vbu_iqr": 24.679844752627414,
+    "vbuch_iqr": 24.679844752627414,
+    "vbuchns_iqr": 24.679844752627414
+   }
+  }
+ },
+ "v4_bbx_hzz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_hzz_nlo_308-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.3794568015757626,
+    "terms": [],
+    "vb_iqr": 2.6168297008317993,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.6168297008317993,
+    "vbuch_iqr": 2.6168297008317993,
+    "vbuchns_iqr": 2.6168297008317993
+   },
+   "v4_bbx_hzz_nlo_308-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.3913351856190621,
+    "terms": [],
+    "vb_iqr": 2.633949647226604,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.633949647226604,
+    "vbuch_iqr": 2.633949647226604,
+    "vbuchns_iqr": 2.633949647226604
+   },
+   "v4_bbx_hzz_nlo_308-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.4015757003009092,
+    "terms": [],
+    "vb_iqr": 2.6465152625113997,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.6465152625113997,
+    "vbuch_iqr": 2.6465152625113997,
+    "vbuchns_iqr": 2.6465152625113997
+   },
+   "v4_bbx_hzz_nlo_308-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.41497640624126975,
+    "terms": [],
+    "vb_iqr": 2.684672434238243,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.684672434238243,
+    "vbuch_iqr": 2.684672434238243,
+    "vbuchns_iqr": 2.684672434238243
+   }
+  }
+ },
+ "v4_bbx_taptam_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_taptam_nlo_21-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 3.652040826105418e-15,
+    "terms": [],
+    "vb_iqr": 1.1546319456101628e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.1546319456101628e-14,
+    "vbuch_iqr": 1.1546319456101628e-14,
+    "vbuchns_iqr": 1.1546319456101628e-14
+   },
+   "v4_bbx_taptam_nlo_21-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 3.919263325576547e-15,
+    "terms": [],
+    "vb_iqr": 1.2434497875801753e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2434497875801753e-14,
+    "vbuch_iqr": 1.2434497875801753e-14,
+    "vbuchns_iqr": 1.2434497875801753e-14
+   },
+   "v4_bbx_taptam_nlo_21-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 3.919263325576546e-15,
+    "terms": [],
+    "vb_iqr": 1.199040866595169e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.199040866595169e-14,
+    "vbuch_iqr": 1.199040866595169e-14,
+    "vbuchns_iqr": 1.199040866595169e-14
+   }
+  }
+ },
+ "v4_bbx_tapvtwm_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_tapvtwm_nlo_92-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 2.2028335665129863,
+    "terms": [],
+    "vb_iqr": 5.646730687059058,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.646730687059058,
+    "vbuch_iqr": 5.646730687059058,
+    "vbuchns_iqr": 5.646730687059058
+   },
+   "v4_bbx_tapvtwm_nlo_92-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 2.137046732362561,
+    "terms": [],
+    "vb_iqr": 5.4327732675887255,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.4327732675887255,
+    "vbuch_iqr": 5.4327732675887255,
+    "vbuchns_iqr": 5.4327732675887255
+   },
+   "v4_bbx_tapvtwm_nlo_92-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 2.294886516687102,
+    "terms": [],
+    "vb_iqr": 5.708064305490087,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.708064305490087,
+    "vbuch_iqr": 5.708064305490087,
+    "vbuchns_iqr": 5.708064305490087
+   },
+   "v4_bbx_tapvtwm_nlo_92-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 2.1265566055239846,
+    "terms": [],
+    "vb_iqr": 5.710764350425848,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.710764350425848,
+    "vbuch_iqr": 5.710764350425848,
+    "vbuchns_iqr": 5.710764350425848
+   }
+  }
+ },
+ "v4_bbx_vevex_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_vevex_nlo_10-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 7.74945248466272e-15,
+    "terms": [],
+    "vb_iqr": 2.1316282072803006e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.1316282072803006e-14,
+    "vbuch_iqr": 2.1316282072803006e-14,
+    "vbuchns_iqr": 2.1316282072803006e-14
+   },
+   "v4_bbx_vevex_nlo_10-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 7.927600817643471e-15,
+    "terms": [],
+    "vb_iqr": 2.042810365310288e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.042810365310288e-14,
+    "vbuch_iqr": 2.042810365310288e-14,
+    "vbuchns_iqr": 2.042810365310288e-14
+   },
+   "v4_bbx_vevex_nlo_10-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 7.571304151681966e-15,
+    "terms": [],
+    "vb_iqr": 2.042810365310288e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.042810365310288e-14,
+    "vbuch_iqr": 2.042810365310288e-14,
+    "vbuchns_iqr": 2.042810365310288e-14
+   },
+   "v4_bbx_vevex_nlo_10-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 7.838526651153095e-15,
+    "terms": [],
+    "vb_iqr": 2.1316282072803006e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.1316282072803006e-14,
+    "vbuch_iqr": 2.1316282072803006e-14,
+    "vbuchns_iqr": 2.1316282072803006e-14
+   }
+  }
+ },
+ "v4_bbx_wpwm_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bbx_wpwm_nlo_161-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6932977653695915,
+    "vb_rel_spread": 1.2035777916742418,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 23.987408323386024,
+    "absU_median": 2.7414616968704753,
+    "vbu_iqr": 23.28174158596582,
+    "vbuch_iqr": 23.187051777164935,
+    "vbuchns_iqr": 23.187051777164935
+   },
+   "v4_bbx_wpwm_nlo_161-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.670051270426581,
+    "vb_rel_spread": 1.1777770177358022,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 26.00766023242819,
+    "absU_median": 2.7369459336565374,
+    "vbu_iqr": 25.31284873352827,
+    "vbuch_iqr": 25.24098780834411,
+    "vbuchns_iqr": 25.24098780834411
+   },
+   "v4_bbx_wpwm_nlo_161-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6773487992146987,
+    "vb_rel_spread": 1.1521633614246958,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 25.234116599151484,
+    "absU_median": 2.7270459297906973,
+    "vbu_iqr": 24.74001828381998,
+    "vbuch_iqr": 24.61934788820795,
+    "vbuchns_iqr": 24.61934788820795
+   }
+  }
+ },
+ "v4_bbx_wpwmz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_wpwmz_nlo_253-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.3617084391825793,
+    "terms": [],
+    "vb_iqr": 17.012409422749712,
+    "absU_median": 0.0,
+    "vbu_iqr": 17.012409422749712,
+    "vbuch_iqr": 17.012409422749712,
+    "vbuchns_iqr": 17.012409422749712
+   },
+   "v4_bbx_wpwmz_nlo_253-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.3551225753792508,
+    "terms": [],
+    "vb_iqr": 17.234573279063248,
+    "absU_median": 0.0,
+    "vbu_iqr": 17.234573279063248,
+    "vbuch_iqr": 17.234573279063248,
+    "vbuchns_iqr": 17.234573279063248
+   },
+   "v4_bbx_wpwmz_nlo_253-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 1.2927093578180346,
+    "terms": [],
+    "vb_iqr": 15.52978542266136,
+    "absU_median": 0.0,
+    "vbu_iqr": 15.52978542266136,
+    "vbuch_iqr": 15.52978542266136,
+    "vbuchns_iqr": 15.52978542266136
+   }
+  }
+ },
+ "v4_bbx_zzz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_bbx_zzz_nlo_274-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6252920512407374,
+    "terms": [],
+    "vb_iqr": 4.640747397489433,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.640747397489433,
+    "vbuch_iqr": 4.640747397489433,
+    "vbuchns_iqr": 4.640747397489433
+   },
+   "v4_bbx_zzz_nlo_274-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6221492430992474,
+    "terms": [],
+    "vb_iqr": 4.722131891739243,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.722131891739243,
+    "vbuch_iqr": 4.722131891739243,
+    "vbuchns_iqr": 4.722131891739243
+   },
+   "v4_bbx_zzz_nlo_274-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6207329437498731,
+    "terms": [],
+    "vb_iqr": 4.724262671375615,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.724262671375615,
+    "vbuch_iqr": 4.724262671375615,
+    "vbuchns_iqr": 4.724262671375615
+   },
+   "v4_bbx_zzz_nlo_274-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6431318695476909,
+    "terms": [],
+    "vb_iqr": 4.826916259865759,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.826916259865759,
+    "vbuch_iqr": 4.826916259865759,
+    "vbuchns_iqr": 4.826916259865759
+   }
+  }
+ },
+ "v4_bg_abg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_abg_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.700350625496206,
+    "vb_rel_spread": 4.662076782412237,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 17.298455199271693,
+    "absU_median": 10.700350625496206,
+    "vbu_iqr": 6.839704152617562,
+    "vbuch_iqr": 6.839704152617562,
+    "vbuchns_iqr": 6.839704152617562
+   },
+   "v4_bg_abg_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.79318429554878,
+    "vb_rel_spread": 6.640207310494897,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 16.442815026930617,
+    "absU_median": 10.79318429554878,
+    "vbu_iqr": 7.116965776323061,
+    "vbuch_iqr": 7.116965776323061,
+    "vbuchns_iqr": 7.116965776323061
+   },
+   "v4_bg_abg_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.568682479553406,
+    "vb_rel_spread": 5.907615794039024,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 17.33846664036555,
+    "absU_median": 10.568682479553406,
+    "vbu_iqr": 7.196556400454167,
+    "vbuch_iqr": 7.196556400454167,
+    "vbuchns_iqr": 7.196556400454167
+   }
+  }
+ },
+ "v4_bg_abz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_abz_nlo_112-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.3401292750121674,
+    "vb_rel_spread": 7.532162319777094,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.14710875397333,
+    "absU_median": 3.3401292750121674,
+    "vbu_iqr": 7.82834522358742,
+    "vbuch_iqr": 7.82834522358742,
+    "vbuchns_iqr": 7.521865555987705
+   },
+   "v4_bg_abz_nlo_112-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.3760602574120293,
+    "vb_rel_spread": 10.192123031020952,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.211002589207233,
+    "absU_median": 3.3760602574120293,
+    "vbu_iqr": 8.235757614477839,
+    "vbuch_iqr": 8.235757614477839,
+    "vbuchns_iqr": 8.204193892372153
+   },
+   "v4_bg_abz_nlo_112-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.199644366702863,
+    "vb_rel_spread": 9.066895716974749,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 10.783297076190864,
+    "absU_median": 3.199644366702863,
+    "vbu_iqr": 7.674803216860132,
+    "vbuch_iqr": 7.674803216860132,
+    "vbuchns_iqr": 7.590312000071317
+   },
+   "v4_bg_abz_nlo_112-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.332090569955171,
+    "vb_rel_spread": 10.504036336010397,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.465483282437074,
+    "absU_median": 3.332090569955171,
+    "vbu_iqr": 8.540815158477114,
+    "vbuch_iqr": 8.540815158477114,
+    "vbuchns_iqr": 8.486212668333584
+   }
+  }
+ },
+ "v4_bg_bbbx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_bbbx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.790688868966036,
+    "vb_rel_spread": 0.9196281758554677,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 11.111355846424745,
+    "absU_median": 10.790688868966036,
+    "vbu_iqr": 12.712247123040576,
+    "vbuch_iqr": 12.712247123040576,
+    "vbuchns_iqr": 12.712247123040576
+   },
+   "v4_bg_bbbx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.841104329896652,
+    "vb_rel_spread": 0.9023703001350949,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 11.408204017855688,
+    "absU_median": 10.841104329896652,
+    "vbu_iqr": 12.680936633311752,
+    "vbuch_iqr": 12.680936633311752,
+    "vbuchns_iqr": 12.680936633311752
+   },
+   "v4_bg_bbbx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.939563142109066,
+    "vb_rel_spread": 0.9322764226206119,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 10.943598037151283,
+    "absU_median": 10.939563142109066,
+    "vbu_iqr": 13.04482113920107,
+    "vbuch_iqr": 13.04482113920107,
+    "vbuchns_iqr": 13.04482113920107
+   }
+  }
+ },
+ "v4_bg_bccx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_bccx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -12.161308129327134,
+    "vb_rel_spread": 2.686287976290924,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.98522309994953,
+    "absU_median": 12.161308129327134,
+    "vbu_iqr": 16.593110857111853,
+    "vbuch_iqr": 16.593110857111853,
+    "vbuchns_iqr": 16.593110857111853
+   },
+   "v4_bg_bccx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -12.068605982229636,
+    "vb_rel_spread": 2.8596115050331585,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.416501499504225,
+    "absU_median": 12.068605982229636,
+    "vbu_iqr": 16.449484754851824,
+    "vbuch_iqr": 16.449484754851824,
+    "vbuchns_iqr": 16.449484754851824
+   },
+   "v4_bg_bccx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -12.15297307033504,
+    "vb_rel_spread": 2.7969009152845508,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.102122288385445,
+    "absU_median": 12.15297307033504,
+    "vbu_iqr": 15.941586249537252,
+    "vbuch_iqr": 15.941586249537252,
+    "vbuchns_iqr": 15.941586249537252
+   }
+  }
+ },
+ "v4_bg_bg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_bg_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -3.652297168173405,
+    "vb_rel_spread": 1.6898510087531904,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 15.61829807582139,
+    "absU_median": 3.652297168173405,
+    "vbu_iqr": 11.871763404868553,
+    "vbuch_iqr": 9.44351620460301,
+    "vbuchns_iqr": 9.44351620460301
+   },
+   "v4_bg_bg_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -3.4525035050838015,
+    "vb_rel_spread": 1.4735344451846597,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 14.746483274899592,
+    "absU_median": 3.4525035050838015,
+    "vbu_iqr": 12.087586881721933,
+    "vbuch_iqr": 8.915759308863231,
+    "vbuchns_iqr": 8.915759308863231
+   },
+   "v4_bg_bg_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -3.523428836387149,
+    "vb_rel_spread": 1.4796451840948113,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 14.89910480568475,
+    "absU_median": 3.523428836387149,
+    "vbu_iqr": 11.64519331598338,
+    "vbuch_iqr": 9.02479674453949,
+    "vbuchns_iqr": 9.02479674453949
+   }
+  }
+ },
+ "v4_bg_bhz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_bhz_nlo_227-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.572967978053466,
+    "vb_rel_spread": 6.481291583388856,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 14.920449985152626,
+    "absU_median": 3.572967978053466,
+    "vbu_iqr": 9.071137070755391,
+    "vbuch_iqr": 9.071137070755391,
+    "vbuchns_iqr": 8.327262786856735
+   },
+   "v4_bg_bhz_nlo_227-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.5848570652590697,
+    "vb_rel_spread": 5.9630010400213465,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 15.239420322600026,
+    "absU_median": 3.5848570652590697,
+    "vbu_iqr": 9.567871187110747,
+    "vbuch_iqr": 9.567871187110747,
+    "vbuchns_iqr": 8.530175521120192
+   },
+   "v4_bg_bhz_nlo_227-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.59573081311858,
+    "vb_rel_spread": 4.433817827746316,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 14.341038160392277,
+    "absU_median": 3.59573081311858,
+    "vbu_iqr": 9.041866452097075,
+    "vbuch_iqr": 9.041866452097075,
+    "vbuchns_iqr": 8.060754987860255
+   },
+   "v4_bg_bhz_nlo_227-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.5432225733939298,
+    "vb_rel_spread": 5.006086545874919,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 14.997131476201456,
+    "absU_median": 3.5432225733939298,
+    "vbu_iqr": 9.741245645163227,
+    "vbuch_iqr": 9.741245645163227,
+    "vbuchns_iqr": 8.942392192676078
+   }
+  }
+ },
+ "v4_bg_btaptam_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_btaptam_nlo_31-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.858320584006801,
+    "vb_rel_spread": 2.364925296136602,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.136611932183429,
+    "absU_median": 2.858320584006801,
+    "vbu_iqr": 2.5883379066066032,
+    "vbuch_iqr": 2.5883379066066032,
+    "vbuchns_iqr": 2.2793342009834827
+   },
+   "v4_bg_btaptam_nlo_31-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.892669034225152,
+    "vb_rel_spread": 2.4853174768509776,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.483741882088296,
+    "absU_median": 2.892669034225152,
+    "vbu_iqr": 2.7638789717899055,
+    "vbuch_iqr": 2.7638789717899055,
+    "vbuchns_iqr": 2.3995072718047177
+   },
+   "v4_bg_btaptam_nlo_31-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.950975194698941,
+    "vb_rel_spread": 2.8434564891551855,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.369157918659367,
+    "absU_median": 2.950975194698941,
+    "vbu_iqr": 2.737910623827156,
+    "vbuch_iqr": 2.737910623827156,
+    "vbuchns_iqr": 2.4358695487321405
+   }
+  }
+ },
+ "v4_bg_bwpwm_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_bwpwm_nlo_172-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.4464125822996223,
+    "vb_rel_spread": 2.70197078891343,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 14.530075180964179,
+    "absU_median": 3.4464125822996223,
+    "vbu_iqr": 10.584938368062051,
+    "vbuch_iqr": 10.584938368062051,
+    "vbuchns_iqr": 10.187681743422432
+   },
+   "v4_bg_bwpwm_nlo_172-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.436624166590973,
+    "vb_rel_spread": 2.6170600141340947,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 14.766580556048241,
+    "absU_median": 3.436624166590973,
+    "vbu_iqr": 10.16983342587478,
+    "vbuch_iqr": 10.16983342587478,
+    "vbuchns_iqr": 9.96206648690661
+   },
+   "v4_bg_bwpwm_nlo_172-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.481640796911246,
+    "vb_rel_spread": 2.4542312912544366,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 15.25019977191286,
+    "absU_median": 3.481640796911246,
+    "vbu_iqr": 10.84987347233256,
+    "vbuch_iqr": 10.84987347233256,
+    "vbuchns_iqr": 10.587903209046093
+   },
+   "v4_bg_bwpwm_nlo_172-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.4273513006610883,
+    "vb_rel_spread": 2.495092887590675,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 15.3605448950679,
+    "absU_median": 3.4273513006610883,
+    "vbu_iqr": 10.618130086702601,
+    "vbuch_iqr": 10.618130086702601,
+    "vbuchns_iqr": 10.213495980997127
+   }
+  }
+ },
+ "v4_bg_bz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_bg_bz_nlo_102-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -1.7337918286227434,
+    "vb_rel_spread": 1.6877497850288337,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.453469975917396,
+    "absU_median": 1.7337918286227434,
+    "vbu_iqr": 2.9446561010033667,
+    "vbuch_iqr": 6.185543102081369,
+    "vbuchns_iqr": 4.876659252339342
+   },
+   "v4_bg_bz_nlo_102-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -1.6568543752084577,
+    "vb_rel_spread": 1.5178248594604837,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.192686607466139,
+    "absU_median": 1.6568543752084577,
+    "vbu_iqr": 2.8595033806399757,
+    "vbuch_iqr": 6.036854808229911,
+    "vbuchns_iqr": 4.5514484302333225
+   },
+   "v4_bg_bz_nlo_102-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -1.7062871762456946,
+    "vb_rel_spread": 1.5278332358196143,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.322460338039032,
+    "absU_median": 1.7062871762456946,
+    "vbu_iqr": 2.7915419956117273,
+    "vbuch_iqr": 6.0498214164108415,
+    "vbuchns_iqr": 4.698034354019534
+   }
+  }
+ },
+ "v4_db_abd_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_db_abd_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -4.630749621829219,
+    "vb_rel_spread": 0.7733688673196791,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.333369339792455,
+    "absU_median": 4.718132752116517,
+    "vbu_iqr": 11.601096262960546,
+    "vbuch_iqr": 11.601096262960546,
+    "vbuchns_iqr": 11.601096262960546
+   },
+   "v4_db_abd_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -4.9202667680043755,
+    "vb_rel_spread": 0.7858160375709085,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.16315505950136,
+    "absU_median": 5.051139708821156,
+    "vbu_iqr": 11.328621628276519,
+    "vbuch_iqr": 11.328621628276519,
+    "vbuchns_iqr": 11.328621628276519
+   },
+   "v4_db_abd_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -4.628804813987951,
+    "vb_rel_spread": 0.7923027814269962,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 18.769308583666408,
+    "absU_median": 4.748410509025252,
+    "vbu_iqr": 10.768842817093269,
+    "vbuch_iqr": 10.768842817093269,
+    "vbuchns_iqr": 10.768842817093269
+   }
+  }
+ },
+ "v4_db_bd_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_db_bd_nlo_20-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_ddx_agg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ddx_agg_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -15.550044120025913,
+    "vb_rel_spread": 1.8355131802452396,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 23.804587724991194,
+    "absU_median": 15.550044120025913,
+    "vbu_iqr": 6.021803052764493,
+    "vbuch_iqr": 6.021803052764493,
+    "vbuchns_iqr": 6.021803052764493
+   },
+   "v4_ddx_agg_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -15.587912001221351,
+    "vb_rel_spread": 1.7903669575226797,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 23.46705184013916,
+    "absU_median": 15.587912001221351,
+    "vbu_iqr": 5.830142932473629,
+    "vbuch_iqr": 5.830142932473629,
+    "vbuchns_iqr": 5.830142932473629
+   },
+   "v4_ddx_agg_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -15.863225292802309,
+    "vb_rel_spread": 1.8295957729672896,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 24.289513187662756,
+    "absU_median": 15.863225292802309,
+    "vbu_iqr": 5.656638718462,
+    "vbuch_iqr": 5.656638718462,
+    "vbuchns_iqr": 5.656638718462
+   }
+  }
+ },
+ "v4_ddx_awpwm_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_ddx_awpwm_nlo_172-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5760372734548725,
+    "terms": [],
+    "vb_iqr": 2.7800645170073093,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.7800645170073093,
+    "vbuch_iqr": 2.7800645170073093,
+    "vbuchns_iqr": 2.7800645170073093
+   },
+   "v4_ddx_awpwm_nlo_172-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5954786818944084,
+    "terms": [],
+    "vb_iqr": 2.869088928049864,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.869088928049864,
+    "vbuch_iqr": 2.869088928049864,
+    "vbuchns_iqr": 2.869088928049864
+   },
+   "v4_ddx_awpwm_nlo_172-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5774875646204091,
+    "terms": [],
+    "vb_iqr": 2.7063873067802775,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.7063873067802775,
+    "vbuch_iqr": 2.7063873067802775,
+    "vbuchns_iqr": 2.7063873067802775
+   },
+   "v4_ddx_awpwm_nlo_172-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5988013703443968,
+    "terms": [],
+    "vb_iqr": 3.029232655418652,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.029232655418652,
+    "vbuch_iqr": 3.029232655418652,
+    "vbuchns_iqr": 3.029232655418652
+   }
+  }
+ },
+ "v4_ddx_bbxh_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ddx_bbxh_nlo_145-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.8880461985459593,
+    "vb_rel_spread": 2.265995004570813,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 11.166324478312998,
+    "absU_median": 2.8880461985459593,
+    "vbu_iqr": 5.449869184049806,
+    "vbuch_iqr": 5.449869184049806,
+    "vbuchns_iqr": 5.449869184049806
+   },
+   "v4_ddx_bbxh_nlo_145-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.969736892210717,
+    "vb_rel_spread": 2.212721736619326,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 11.226787471167677,
+    "absU_median": 2.969736892210717,
+    "vbu_iqr": 5.449161824264618,
+    "vbuch_iqr": 5.449161824264618,
+    "vbuchns_iqr": 5.449161824264618
+   },
+   "v4_ddx_bbxh_nlo_145-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.914448272422379,
+    "vb_rel_spread": 2.290789277963264,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 12.071800581493616,
+    "absU_median": 2.914448272422379,
+    "vbu_iqr": 5.820929088506369,
+    "vbuch_iqr": 5.820929088506369,
+    "vbuchns_iqr": 5.820929088506369
+   }
+  }
+ },
+ "v4_ddx_ggg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ddx_ggg_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -22.532013762692863,
+    "vb_rel_spread": 1.0002494725438915,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 22.571882561607225,
+    "absU_median": 22.532013762692863,
+    "vbu_iqr": 7.6204994660387975,
+    "vbuch_iqr": 7.6204994660387975,
+    "vbuchns_iqr": 7.6204994660387975
+   },
+   "v4_ddx_ggg_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -22.697063618238992,
+    "vb_rel_spread": 1.009215092611389,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 22.512124587352897,
+    "absU_median": 22.697063618238992,
+    "vbu_iqr": 7.320387151807047,
+    "vbuch_iqr": 7.320387151807047,
+    "vbuchns_iqr": 7.320387151807047
+   },
+   "v4_ddx_ggg_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -23.10083556816616,
+    "vb_rel_spread": 0.9763263727371705,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 23.356898674113932,
+    "absU_median": 23.10083556816616,
+    "vbu_iqr": 7.846711339266703,
+    "vbuch_iqr": 7.846711339266703,
+    "vbuchns_iqr": 7.846711339266703
+   }
+  }
+ },
+ "v4_ddx_ghz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ddx_ghz_nlo_227-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.883399869003824,
+    "vb_rel_spread": 1.74520937980732,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.59686467232384,
+    "absU_median": 11.883399869003824,
+    "vbu_iqr": 7.654130924542995,
+    "vbuch_iqr": 7.654130924542995,
+    "vbuchns_iqr": 6.633138289764801
+   },
+   "v4_ddx_ghz_nlo_227-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.939878578439405,
+    "vb_rel_spread": 1.7827856454872333,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.618411732544597,
+    "absU_median": 11.939878578439405,
+    "vbu_iqr": 7.569481089685796,
+    "vbuch_iqr": 7.569481089685796,
+    "vbuchns_iqr": 6.637322260241405
+   },
+   "v4_ddx_ghz_nlo_227-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -11.712586821786878,
+    "vb_rel_spread": 1.783003697964923,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 11.317167834722353,
+    "absU_median": 11.712586821786878,
+    "vbu_iqr": 7.672767684704527,
+    "vbuch_iqr": 7.672767684704527,
+    "vbuchns_iqr": 6.715646091657097
+   }
+  }
+ },
+ "v4_ddx_hg_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_ddx_hh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_ddx_hhh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_ddx_tapvtwm_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_ddx_tapvtwm_nlo_92-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5528211293323708,
+    "terms": [],
+    "vb_iqr": 3.521958939692855,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.521958939692855,
+    "vbuch_iqr": 3.521958939692855,
+    "vbuchns_iqr": 3.521958939692855
+   },
+   "v4_ddx_tapvtwm_nlo_92-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5519632670135755,
+    "terms": [],
+    "vb_iqr": 3.5153576709620857,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.5153576709620857,
+    "vbuch_iqr": 3.5153576709620857,
+    "vbuchns_iqr": 3.5153576709620857
+   },
+   "v4_ddx_tapvtwm_nlo_92-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5446447866592036,
+    "terms": [],
+    "vb_iqr": 3.4973754707247564,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.4973754707247564,
+    "vbuch_iqr": 3.4973754707247564,
+    "vbuchns_iqr": 3.4973754707247564
+   },
+   "v4_ddx_tapvtwm_nlo_92-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5506306286638233,
+    "terms": [],
+    "vb_iqr": 3.542348599062229,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.542348599062229,
+    "vbuch_iqr": 3.542348599062229,
+    "vbuchns_iqr": 3.542348599062229
+   }
+  }
+ },
+ "v4_ddx_wpwm_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ddx_wpwm_nlo_161-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6946286648192173,
+    "vb_rel_spread": 0.6310067192905607,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 1.974379041387528,
+    "absU_median": 2.7416965322667117,
+    "vbu_iqr": 1.4536818069710558,
+    "vbuch_iqr": 2.0878354495729163,
+    "vbuchns_iqr": 2.0878354495729163
+   },
+   "v4_ddx_wpwm_nlo_161-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.670051270426581,
+    "vb_rel_spread": 0.5949121576311647,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 1.8123920910867666,
+    "absU_median": 2.7369459336565374,
+    "vbu_iqr": 1.3935338844334062,
+    "vbuch_iqr": 2.1462328171750022,
+    "vbuchns_iqr": 2.1462328171750022
+   },
+   "v4_ddx_wpwm_nlo_161-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6773487992146987,
+    "vb_rel_spread": 0.6089772787673388,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 1.8009888261881164,
+    "absU_median": 2.7270459297906973,
+    "vbu_iqr": 1.4005905315040925,
+    "vbuch_iqr": 2.1329252993219674,
+    "vbuchns_iqr": 2.1329252993219674
+   }
+  }
+ },
+ "v4_dg_huwm_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_dg_huwm_nlo_216-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.5085214121307615,
+    "vb_rel_spread": 1.4507647329115725,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.913882483525339,
+    "absU_median": 3.5085214121307615,
+    "vbu_iqr": 4.618906962668126,
+    "vbuch_iqr": 4.618906962668126,
+    "vbuchns_iqr": 3.036602270109274
+   },
+   "v4_dg_huwm_nlo_216-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.5060108560713577,
+    "vb_rel_spread": 1.519385070746161,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.68947659479125,
+    "absU_median": 3.5060108560713577,
+    "vbu_iqr": 4.57853364605705,
+    "vbuch_iqr": 4.57853364605705,
+    "vbuchns_iqr": 2.982004886657645
+   },
+   "v4_dg_huwm_nlo_216-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.400777368028476,
+    "vb_rel_spread": 1.5172397747897666,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.721712376348793,
+    "absU_median": 3.400777368028476,
+    "vbu_iqr": 4.397141238447794,
+    "vbuch_iqr": 4.397141238447794,
+    "vbuchns_iqr": 3.0192451070984667
+   },
+   "v4_dg_huwm_nlo_216-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.624653856495375,
+    "vb_rel_spread": 1.575783158126702,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.853035427685551,
+    "absU_median": 3.624653856495375,
+    "vbu_iqr": 4.709900361147804,
+    "vbuch_iqr": 4.709900361147804,
+    "vbuchns_iqr": 3.206638454640718
+   }
+  }
+ },
+ "v4_dg_tamuvtx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_dg_tamuvtx_nlo_21-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.7608212710920546,
+    "vb_rel_spread": 2.505114893710189,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 6.067809103404716,
+    "absU_median": 2.7608212710920546,
+    "vbu_iqr": 3.5868130726002585,
+    "vbuch_iqr": 3.5868130726002585,
+    "vbuchns_iqr": 2.913832275953279
+   },
+   "v4_dg_tamuvtx_nlo_21-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.804480668463541,
+    "vb_rel_spread": 2.204081391575295,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 6.073999103545105,
+    "absU_median": 2.804480668463541,
+    "vbu_iqr": 3.608450667721882,
+    "vbuch_iqr": 3.608450667721882,
+    "vbuchns_iqr": 2.7373355178587175
+   },
+   "v4_dg_tamuvtx_nlo_21-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6494939739619867,
+    "vb_rel_spread": 2.287294852369465,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.860711921755096,
+    "absU_median": 2.6494939739619867,
+    "vbu_iqr": 3.6151179726166345,
+    "vbuch_iqr": 3.6151179726166345,
+    "vbuchns_iqr": 2.7640330703100258
+   }
+  }
+ },
+ "v4_dg_uwmz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_dg_uwmz_nlo_182-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.482135182442587,
+    "vb_rel_spread": 8.696312800944225,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 8.102389022526332,
+    "absU_median": 3.482135182442587,
+    "vbu_iqr": 4.584174334859496,
+    "vbuch_iqr": 4.584174334859496,
+    "vbuchns_iqr": 2.5805816744510452
+   },
+   "v4_dg_uwmz_nlo_182-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.461968383198112,
+    "vb_rel_spread": 11.621295832933875,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.836027124840573,
+    "absU_median": 3.461968383198112,
+    "vbu_iqr": 4.453454760945365,
+    "vbuch_iqr": 4.453454760945365,
+    "vbuchns_iqr": 2.666887743935234
+   },
+   "v4_dg_uwmz_nlo_182-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.525857564676521,
+    "vb_rel_spread": 81.66786443922939,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 8.56353974403963,
+    "absU_median": 3.525857564676521,
+    "vbu_iqr": 4.446045438820744,
+    "vbuch_iqr": 4.446045438820744,
+    "vbuchns_iqr": 2.8180758133970203
+   },
+   "v4_dg_uwmz_nlo_182-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -3.4487457372164556,
+    "vb_rel_spread": 8.040697317132071,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.701996782344687,
+    "absU_median": 3.4487457372164556,
+    "vbu_iqr": 4.7913246971475365,
+    "vbuch_iqr": 4.7913246971475365,
+    "vbuchns_iqr": 2.6094054234131505
+   }
+  }
+ },
+ "v4_ds_cdwm_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_ds_cdwm_nlo_101-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_dsx_acxu_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_dsx_acxu_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.494051971115643,
+    "vb_rel_spread": 0.3882405233365615,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.252806596192343,
+    "absU_median": 5.494051971115643,
+    "vbu_iqr": 11.018383996955123,
+    "vbuch_iqr": 11.018383996955123,
+    "vbuchns_iqr": 11.018383996955123
+   },
+   "v4_dsx_acxu_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.309371005663019,
+    "vb_rel_spread": 0.3785043943645102,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 18.724169282589067,
+    "absU_median": 5.309371005663019,
+    "vbu_iqr": 10.780820232115875,
+    "vbuch_iqr": 10.780820232115875,
+    "vbuchns_iqr": 10.780820232115875
+   },
+   "v4_dsx_acxu_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.179891003135493,
+    "vb_rel_spread": 0.38910772060241494,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.35198953346693,
+    "absU_median": 5.179891003135493,
+    "vbu_iqr": 10.911482579808983,
+    "vbuch_iqr": 10.911482579808983,
+    "vbuchns_iqr": 10.911482579808983
+   }
+  }
+ },
+ "v4_dsx_cxu_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_dsx_cxu_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.4260431471838424,
+    "vb_rel_spread": 0.36654530978566385,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 13.413312257713507,
+    "absU_median": 1.4260431471838424,
+    "vbu_iqr": 8.560712272707917,
+    "vbuch_iqr": 8.560712272707917,
+    "vbuchns_iqr": 8.560712272707917
+   },
+   "v4_dsx_cxu_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.1665402721006175,
+    "vb_rel_spread": 0.36987004914915533,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 12.087799566382746,
+    "absU_median": 1.1665402721006175,
+    "vbu_iqr": 7.933628932874409,
+    "vbuch_iqr": 7.933628932874409,
+    "vbuchns_iqr": 7.933628932874409
+   },
+   "v4_dsx_cxu_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.2190839863998348,
+    "vb_rel_spread": 0.35981841392072306,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 12.586065399364852,
+    "absU_median": 1.2190839863998348,
+    "vbu_iqr": 8.12235014959051,
+    "vbuch_iqr": 8.12235014959051,
+    "vbuchns_iqr": 8.12235014959051
+   }
+  }
+ },
+ "v4_dsx_cxuz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_dsx_cxuz_nlo_112-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.906992750969643,
+    "vb_rel_spread": 0.4298685363292811,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 18.76791757188026,
+    "absU_median": 5.906992750969643,
+    "vbu_iqr": 10.046431460183072,
+    "vbuch_iqr": 10.046431460183072,
+    "vbuchns_iqr": 10.046431460183072
+   },
+   "v4_dsx_cxuz_nlo_112-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.212008747906466,
+    "vb_rel_spread": 0.4127686055463199,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 18.202525501420737,
+    "absU_median": 6.212008747906466,
+    "vbu_iqr": 9.968202855049302,
+    "vbuch_iqr": 9.968202855049302,
+    "vbuchns_iqr": 9.968202855049302
+   },
+   "v4_dsx_cxuz_nlo_112-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.170884072429715,
+    "vb_rel_spread": 0.41475178829318143,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 18.96564369900743,
+    "absU_median": 6.170884072429715,
+    "vbu_iqr": 10.163472384100658,
+    "vbuch_iqr": 10.163472384100658,
+    "vbuchns_iqr": 10.163472384100658
+   }
+  }
+ },
+ "v4_dsx_dsxz_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_dsx_dsxz_nlo_112-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_epem_abbx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_epem_abbx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -1.883596440899976,
+    "vb_rel_spread": 1.5998917806206112,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 9.365722190119195,
+    "absU_median": 1.883596440899976,
+    "vbu_iqr": 5.046088519496269,
+    "vbuch_iqr": 5.046088519496269,
+    "vbuchns_iqr": 5.046088519496269
+   },
+   "v4_epem_abbx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -1.9934854344631328,
+    "vb_rel_spread": 1.6049457325338683,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 9.43949917416228,
+    "absU_median": 1.9934854344631328,
+    "vbu_iqr": 5.121846403679426,
+    "vbuch_iqr": 5.121846403679426,
+    "vbuchns_iqr": 5.121846403679426
+   },
+   "v4_epem_abbx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -1.9607570885022347,
+    "vb_rel_spread": 1.5396308285298945,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 9.735521120575138,
+    "absU_median": 1.9607570885022347,
+    "vbu_iqr": 5.400164288463857,
+    "vbuch_iqr": 5.400164288463857,
+    "vbuchns_iqr": 5.400164288463857
+   }
+  }
+ },
+ "v4_epem_ccx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_epem_ccx_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6295363507367046e-31,
+    "vb_rel_spread": 6.235191654326334e-15,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 1.7763568394002505e-14,
+    "absU_median": 2.6295363507367046e-31,
+    "vbu_iqr": 1.7763568394002505e-14,
+    "vbuch_iqr": 1.7763568394002505e-14,
+    "vbuchns_iqr": 1.7763568394002505e-14
+   },
+   "v4_epem_ccx_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6295363507367046e-31,
+    "vb_rel_spread": 7.125933319230096e-15,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 1.9539925233402755e-14,
+    "absU_median": 2.6295363507367046e-31,
+    "vbu_iqr": 1.9539925233402755e-14,
+    "vbuch_iqr": 1.9539925233402755e-14,
+    "vbuchns_iqr": 1.9539925233402755e-14
+   },
+   "v4_epem_ccx_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6295363507367046e-31,
+    "vb_rel_spread": 6.769636653268591e-15,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 1.865174681370263e-14,
+    "absU_median": 2.6295363507367046e-31,
+    "vbu_iqr": 1.865174681370263e-14,
+    "vbuch_iqr": 1.865174681370263e-14,
+    "vbuchns_iqr": 1.865174681370263e-14
+   },
+   "v4_epem_ccx_nlo_20-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6295363507367046e-31,
+    "vb_rel_spread": 6.680562486778213e-15,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 1.865174681370263e-14,
+    "absU_median": 2.6295363507367046e-31,
+    "vbu_iqr": 1.865174681370263e-14,
+    "vbuch_iqr": 1.865174681370263e-14,
+    "vbuchns_iqr": 1.865174681370263e-14
+   }
+  }
+ },
+ "v4_epem_hh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_epem_hhh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_aa_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_aag_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_accx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_gg_accx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -9.922223987786825,
+    "vb_rel_spread": 1.2065122493515477,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 10.08365190723309,
+    "absU_median": 9.922223987786825,
+    "vbu_iqr": 5.598702679133338,
+    "vbuch_iqr": 5.598702679133338,
+    "vbuchns_iqr": 5.598702679133338
+   },
+   "v4_gg_accx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.07874311181789,
+    "vb_rel_spread": 1.238467339936477,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 10.184802930210815,
+    "absU_median": 10.07874311181789,
+    "vbu_iqr": 5.543350093704979,
+    "vbuch_iqr": 5.543350093704979,
+    "vbuchns_iqr": 5.543350093704979
+   },
+   "v4_gg_accx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -9.969717938961741,
+    "vb_rel_spread": 1.2627200749110805,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 10.88328465886556,
+    "absU_median": 9.969717938961741,
+    "vbu_iqr": 5.751795316084115,
+    "vbuch_iqr": 5.751795316084115,
+    "vbuchns_iqr": 5.751795316084115
+   }
+  }
+ },
+ "v4_gg_ccxz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_gg_ccxz_nlo_112-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -11.293134107766196,
+    "vb_rel_spread": 1.362126722607971,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 11.351674503721432,
+    "absU_median": 11.293134107766196,
+    "vbu_iqr": 5.147552060100559,
+    "vbuch_iqr": 5.147552060100559,
+    "vbuchns_iqr": 5.147552060100559
+   },
+   "v4_gg_ccxz_nlo_112-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -11.010525740923606,
+    "vb_rel_spread": 1.3841629862897706,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 11.215548720449735,
+    "absU_median": 11.010525740923606,
+    "vbu_iqr": 5.26590400582744,
+    "vbuch_iqr": 5.26590400582744,
+    "vbuchns_iqr": 5.26590400582744
+   },
+   "v4_gg_ccxz_nlo_112-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -10.947114903418427,
+    "vb_rel_spread": 1.3297477818183177,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 10.969567894818802,
+    "absU_median": 10.947114903418427,
+    "vbu_iqr": 5.061717781402404,
+    "vbuch_iqr": 5.061717781402404,
+    "vbuchns_iqr": 5.061717781402404
+   }
+  }
+ },
+ "v4_gg_gg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_gg_gg_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.441476040475684,
+    "vb_rel_spread": 1.625367864115531,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 4.189141983524175,
+    "absU_median": 5.441476040475684,
+    "vbu_iqr": 4.0320184081120445,
+    "vbuch_iqr": 4.450799750091295,
+    "vbuchns_iqr": 4.450799750091295
+   },
+   "v4_gg_gg_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.299416089284427,
+    "vb_rel_spread": 1.6738175963839983,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 4.669322690612962,
+    "absU_median": 5.299416089284427,
+    "vbu_iqr": 4.347542358010388,
+    "vbuch_iqr": 4.998650056401042,
+    "vbuchns_iqr": 4.998650056401042
+   },
+   "v4_gg_gg_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.191814276530761,
+    "vb_rel_spread": 1.6123596015130803,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 4.2711391061206765,
+    "absU_median": 5.191814276530761,
+    "vbu_iqr": 3.8447476890111134,
+    "vbuch_iqr": 4.619137435254886,
+    "vbuchns_iqr": 4.619137435254886
+   }
+  }
+ },
+ "v4_gg_hg_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_hh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_hhh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_wpwm_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_za_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_gg_zz_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_ub_buz_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_ub_buz_nlo_112-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_ucx_cxuz_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_ucx_cxuz_nlo_112-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_ud_adu_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ud_adu_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -4.52645846155303,
+    "vb_rel_spread": 1.3096570873488629,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 25.058290991951264,
+    "absU_median": 4.668717842070867,
+    "vbu_iqr": 18.00242492969634,
+    "vbuch_iqr": 18.00242492969634,
+    "vbuchns_iqr": 18.00242492969634
+   },
+   "v4_ud_adu_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -4.994416980174448,
+    "vb_rel_spread": 1.331193849104888,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 24.723403834851727,
+    "absU_median": 5.144438722286499,
+    "vbu_iqr": 16.549254127857804,
+    "vbuch_iqr": 16.549254127857804,
+    "vbuchns_iqr": 16.549254127857804
+   },
+   "v4_ud_adu_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -4.588443838252871,
+    "vb_rel_spread": 1.3660773881212884,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 23.42316208023553,
+    "absU_median": 4.6897729975321925,
+    "vbu_iqr": 16.86394628596333,
+    "vbuch_iqr": 16.86394628596333,
+    "vbuchns_iqr": 16.86394628596333
+   }
+  }
+ },
+ "v4_ud_ddwp_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_ud_ddwp_nlo_101-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_udx_acsx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_acsx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.9219045663365995,
+    "vb_rel_spread": 6.418119302366743,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 13.615843850891762,
+    "absU_median": 1.9219045663365995,
+    "vbu_iqr": 10.461706002686284,
+    "vbuch_iqr": 10.461706002686284,
+    "vbuchns_iqr": 10.461706002686284
+   },
+   "v4_udx_acsx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.0019652157183376,
+    "vb_rel_spread": 5.935229210356993,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 13.961813401443548,
+    "absU_median": 2.0019652157183376,
+    "vbu_iqr": 10.076897093354862,
+    "vbuch_iqr": 10.076897093354862,
+    "vbuchns_iqr": 10.076897093354862
+   },
+   "v4_udx_acsx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.974670647169667,
+    "vb_rel_spread": 5.445177554100956,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 13.84679435106629,
+    "absU_median": 1.974670647169667,
+    "vbu_iqr": 10.479991740105229,
+    "vbuch_iqr": 10.479991740105229,
+    "vbuchns_iqr": 10.479991740105229
+   }
+  }
+ },
+ "v4_udx_adxu_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_adxu_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.7499369024038955,
+    "vb_rel_spread": 0.4433830952124213,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 15.312516798227552,
+    "absU_median": 2.9790248622911357,
+    "vbu_iqr": 12.307000160096173,
+    "vbuch_iqr": 12.307000160096173,
+    "vbuchns_iqr": 12.307000160096173
+   },
+   "v4_udx_adxu_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -3.019447636592672,
+    "vb_rel_spread": 0.4324294511707574,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 14.979723318881746,
+    "absU_median": 3.237922298322883,
+    "vbu_iqr": 12.188860237429399,
+    "vbuch_iqr": 12.188860237429399,
+    "vbuchns_iqr": 12.188860237429399
+   },
+   "v4_udx_adxu_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -2.827426790000668,
+    "vb_rel_spread": 0.41837388504947576,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 14.70643828043255,
+    "absU_median": 3.028365311186284,
+    "vbu_iqr": 12.277659912702823,
+    "vbuch_iqr": 12.277659912702823,
+    "vbuchns_iqr": 12.277659912702823
+   }
+  }
+ },
+ "v4_udx_awp_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_awp_nlo_92-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6542205167803794,
+    "vb_rel_spread": 0.9166760217524742,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 2.9904875197670746,
+    "absU_median": 2.715194325979323,
+    "vbu_iqr": 1.740946768505264,
+    "vbuch_iqr": 1.7409467685052649,
+    "vbuchns_iqr": 1.7409467685052649
+   },
+   "v4_udx_awp_nlo_92-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6340854319738036,
+    "vb_rel_spread": 0.8994996583552427,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 2.708921177396448,
+    "absU_median": 2.7167736214746117,
+    "vbu_iqr": 1.440137604227706,
+    "vbuch_iqr": 1.440137604227707,
+    "vbuchns_iqr": 1.440137604227707
+   },
+   "v4_udx_awp_nlo_92-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6552362369143347,
+    "vb_rel_spread": 0.9126529231182322,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 2.7334349368314883,
+    "absU_median": 2.70929570711023,
+    "vbu_iqr": 1.5411183078020976,
+    "vbuch_iqr": 1.5411183078020985,
+    "vbuchns_iqr": 1.5411183078020985
+   }
+  }
+ },
+ "v4_udx_csx_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_udx_csx_nlo_20-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_udx_ddxwp_nlo": {
+  "status": "needs_cc",
+  "pools": {
+   "pool": "v4_udx_ddxwp_nlo_101-6000GeV_train_mimicB_amplitudes.npy"
+  }
+ },
+ "v4_udx_epgve_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_epgve_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.331402456050427,
+    "vb_rel_spread": 1.7636620517022659,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.08784976698816,
+    "absU_median": 8.331402456050427,
+    "vbu_iqr": 6.315647744230704,
+    "vbuch_iqr": 6.315647744230704,
+    "vbuchns_iqr": 4.008203622796369
+   },
+   "v4_udx_epgve_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.644137464658208,
+    "vb_rel_spread": 1.7245987865616694,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.526015167597539,
+    "absU_median": 8.644137464658208,
+    "vbu_iqr": 6.429458232176818,
+    "vbuch_iqr": 6.429458232176818,
+    "vbuchns_iqr": 4.050291163381367
+   },
+   "v4_udx_epgve_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.226331137248147,
+    "vb_rel_spread": 1.7888948434651908,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.054775599858159,
+    "absU_median": 8.226331137248147,
+    "vbu_iqr": 6.339248181451098,
+    "vbuch_iqr": 6.339248181451098,
+    "vbuchns_iqr": 4.054458118335644
+   }
+  }
+ },
+ "v4_udx_ggwp_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_ggwp_nlo_101-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -17.920477305962088,
+    "vb_rel_spread": 1.7596480793998692,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 24.293185150313032,
+    "absU_median": 17.920477305962088,
+    "vbu_iqr": 6.9871253844391115,
+    "vbuch_iqr": 6.9871253844391115,
+    "vbuchns_iqr": 6.9871253844391115
+   },
+   "v4_udx_ggwp_nlo_101-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -17.874732907155234,
+    "vb_rel_spread": 1.639015380114668,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 24.85038882787409,
+    "absU_median": 17.874732907155234,
+    "vbu_iqr": 6.533424002925548,
+    "vbuch_iqr": 6.533424002925548,
+    "vbuchns_iqr": 6.533424002925548
+   },
+   "v4_udx_ggwp_nlo_101-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -17.600119034108012,
+    "vb_rel_spread": 1.7247666833260094,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 25.184041476821893,
+    "absU_median": 17.600119034108012,
+    "vbu_iqr": 6.447309049068279,
+    "vbuch_iqr": 6.447309049068279,
+    "vbuchns_iqr": 6.447309049068279
+   }
+  }
+ },
+ "v4_udx_gtapvt_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_gtapvt_nlo_21-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.55433570956572,
+    "vb_rel_spread": 1.7167048789998791,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.54477213407925,
+    "absU_median": 8.55433570956572,
+    "vbu_iqr": 6.571449895153964,
+    "vbuch_iqr": 6.571449895153964,
+    "vbuchns_iqr": 4.128213416467892
+   },
+   "v4_udx_gtapvt_nlo_21-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.622563975604432,
+    "vb_rel_spread": 1.7020187345130942,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.493632104097674,
+    "absU_median": 8.622563975604432,
+    "vbu_iqr": 6.425758398286477,
+    "vbuch_iqr": 6.425758398286477,
+    "vbuchns_iqr": 4.206196203222671
+   },
+   "v4_udx_gtapvt_nlo_21-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -8.503589811278573,
+    "vb_rel_spread": 1.7266252295597213,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 7.836857982071068,
+    "absU_median": 8.503589811278573,
+    "vbu_iqr": 6.610942706955116,
+    "vbuch_iqr": 6.610942706955116,
+    "vbuchns_iqr": 4.190761214880056
+   }
+  }
+ },
+ "v4_udx_gwp_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_gwp_nlo_92-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -4.255249276795309,
+    "vb_rel_spread": 1.1482831391791002,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.416626793937187,
+    "absU_median": 4.255249276795309,
+    "vbu_iqr": 2.583474297971767,
+    "vbuch_iqr": 4.090393379660564,
+    "vbuchns_iqr": 4.07119780145243
+   },
+   "v4_udx_gwp_nlo_92-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -4.268031698899563,
+    "vb_rel_spread": 1.1113118819438252,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.66948663245385,
+    "absU_median": 4.268031698899563,
+    "vbu_iqr": 2.561094405515067,
+    "vbuch_iqr": 4.472113382319191,
+    "vbuchns_iqr": 4.4043334089151545
+   },
+   "v4_udx_gwp_nlo_92-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -4.107354074303128,
+    "vb_rel_spread": 1.1317629161256635,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.379954281159749,
+    "absU_median": 4.107354074303128,
+    "vbu_iqr": 2.3832469038101443,
+    "vbuch_iqr": 4.204278858278085,
+    "vbuchns_iqr": 4.1616021320795795
+   }
+  }
+ },
+ "v4_udx_hwp_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_udx_hwp_nlo_206-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 4.402044590276493e-09,
+    "terms": [],
+    "vb_iqr": 1.2179093733521995e-08,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2179093733521995e-08,
+    "vbuch_iqr": 1.2179093733521995e-08,
+    "vbuchns_iqr": 1.2179093733521995e-08
+   },
+   "v4_udx_hwp_nlo_206-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 4.222634433036171e-09,
+    "terms": [],
+    "vb_iqr": 1.224921586384653e-08,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.224921586384653e-08,
+    "vbuch_iqr": 1.224921586384653e-08,
+    "vbuchns_iqr": 1.224921586384653e-08
+   },
+   "v4_udx_hwp_nlo_206-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 4.030672478773682e-09,
+    "terms": [],
+    "vb_iqr": 1.1714172298837866e-08,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.1714172298837866e-08,
+    "vbuch_iqr": 1.1714172298837866e-08,
+    "vbuchns_iqr": 1.1714172298837866e-08
+   }
+  }
+ },
+ "v4_udx_taptamwp_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_udx_taptamwp_nlo_101-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6814462825079719,
+    "terms": [],
+    "vb_iqr": 3.7320403477857647,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.7320403477857647,
+    "vbuch_iqr": 3.7320403477857647,
+    "vbuchns_iqr": 3.7320403477857647
+   },
+   "v4_udx_taptamwp_nlo_101-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6788458688083806,
+    "terms": [],
+    "vb_iqr": 4.173813245533593,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.173813245533593,
+    "vbuch_iqr": 4.173813245533593,
+    "vbuchns_iqr": 4.173813245533593
+   },
+   "v4_udx_taptamwp_nlo_101-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6613486881527775,
+    "terms": [],
+    "vb_iqr": 3.8202544031041903,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.8202544031041903,
+    "vbuch_iqr": 3.8202544031041903,
+    "vbuchns_iqr": 3.8202544031041903
+   },
+   "v4_udx_taptamwp_nlo_101-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6655258421710334,
+    "terms": [],
+    "vb_iqr": 4.003055790244923,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.003055790244923,
+    "vbuch_iqr": 4.003055790244923,
+    "vbuchns_iqr": 4.003055790244923
+   }
+  }
+ },
+ "v4_udx_tapvt_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_udx_tapvt_nlo_21-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 6.0570433213455716e-15,
+    "terms": [],
+    "vb_iqr": 1.687538997430238e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.687538997430238e-14,
+    "vbuch_iqr": 1.687538997430238e-14,
+    "vbuchns_iqr": 1.687538997430238e-14
+   },
+   "v4_udx_tapvt_nlo_21-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 6.4133399873070744e-15,
+    "terms": [],
+    "vb_iqr": 1.687538997430238e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.687538997430238e-14,
+    "vbuch_iqr": 1.687538997430238e-14,
+    "vbuchns_iqr": 1.687538997430238e-14
+   },
+   "v4_udx_tapvt_nlo_21-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 6.4133399873070744e-15,
+    "terms": [],
+    "vb_iqr": 1.7763568394002505e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.7763568394002505e-14,
+    "vbuch_iqr": 1.7763568394002505e-14,
+    "vbuchns_iqr": 1.7763568394002505e-14
+   }
+  }
+ },
+ "v4_udx_wpwpwm_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_udx_wpwpwm_nlo_242-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.7450469430005642,
+    "terms": [],
+    "vb_iqr": 4.781546751195863,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.781546751195863,
+    "vbuch_iqr": 4.781546751195863,
+    "vbuchns_iqr": 4.781546751195863
+   },
+   "v4_udx_wpwpwm_nlo_242-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.7387104717769175,
+    "terms": [],
+    "vb_iqr": 5.100061072536583,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.100061072536583,
+    "vbuch_iqr": 5.100061072536583,
+    "vbuchns_iqr": 5.100061072536583
+   },
+   "v4_udx_wpwpwm_nlo_242-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.7513388403340631,
+    "terms": [],
+    "vb_iqr": 4.826633374586755,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.826633374586755,
+    "vbuch_iqr": 4.826633374586755,
+    "vbuchns_iqr": 4.826633374586755
+   },
+   "v4_udx_wpwpwm_nlo_242-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.7703297562481815,
+    "terms": [],
+    "vb_iqr": 4.993792616196099,
+    "absU_median": 0.0,
+    "vbu_iqr": 4.993792616196099,
+    "vbuch_iqr": 4.993792616196099,
+    "vbuchns_iqr": 4.993792616196099
+   }
+  }
+ },
+ "v4_udx_wpz_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_udx_wpz_nlo_172-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.695670657001767,
+    "vb_rel_spread": 0.9740588699430828,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 3.145191180892778,
+    "absU_median": 2.7422179776256694,
+    "vbu_iqr": 1.905355391268757,
+    "vbuch_iqr": 1.9053553912687589,
+    "vbuchns_iqr": 1.9053553912687589
+   },
+   "v4_udx_wpz_nlo_172-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.6709431513960835,
+    "vb_rel_spread": 0.9686683814483584,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 2.982126105935909,
+    "absU_median": 2.7383392861839564,
+    "vbu_iqr": 1.5941195128303622,
+    "vbuch_iqr": 1.5941195128303622,
+    "vbuchns_iqr": 1.5941195128303622
+   },
+   "v4_udx_wpz_nlo_172-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.679401622410082,
+    "vb_rel_spread": 0.978598187128613,
+    "terms": [
+     "fwd"
+    ],
+    "vb_iqr": 2.8912765039463464,
+    "absU_median": 2.7281439077795344,
+    "vbu_iqr": 1.6164661765897668,
+    "vbuch_iqr": 1.6164661765897668,
+    "vbuchns_iqr": 1.6164661765897668
+   }
+  }
+ },
+ "v4_udx_wpzz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_udx_wpzz_nlo_263-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6897533128604327,
+    "terms": [],
+    "vb_iqr": 5.154459449035538,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.154459449035538,
+    "vbuch_iqr": 5.154459449035538,
+    "vbuchns_iqr": 5.154459449035538
+   },
+   "v4_udx_wpzz_nlo_263-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6904215428551401,
+    "terms": [],
+    "vb_iqr": 5.198937524603753,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.198937524603753,
+    "vbuch_iqr": 5.198937524603753,
+    "vbuchns_iqr": 5.198937524603753
+   },
+   "v4_udx_wpzz_nlo_263-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6744052126031684,
+    "terms": [],
+    "vb_iqr": 5.167487512722648,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.167487512722648,
+    "vbuch_iqr": 5.167487512722648,
+    "vbuchns_iqr": 5.167487512722648
+   },
+   "v4_udx_wpzz_nlo_263-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.7160444298988811,
+    "terms": [],
+    "vb_iqr": 5.438251314041091,
+    "absU_median": 0.0,
+    "vbu_iqr": 5.438251314041091,
+    "vbuch_iqr": 5.438251314041091,
+    "vbuchns_iqr": 5.438251314041091
+   }
+  }
+ },
+ "v4_ug_dtapvt_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ug_dtapvt_nlo_21-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.7712911280026438,
+    "vb_rel_spread": 1.8162744252721401,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.629716731517267,
+    "absU_median": 2.7712911280026438,
+    "vbu_iqr": 3.2280031108777494,
+    "vbuch_iqr": 3.2280031108777494,
+    "vbuchns_iqr": 2.8078199593360913
+   },
+   "v4_ug_dtapvt_nlo_21-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.7397149797061084,
+    "vb_rel_spread": 1.892471414212557,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.823365195147162,
+    "absU_median": 2.7397149797061084,
+    "vbu_iqr": 3.395463870730077,
+    "vbuch_iqr": 3.395463870730077,
+    "vbuchns_iqr": 2.9188212808979572
+   },
+   "v4_ug_dtapvt_nlo_21-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.7910717199368884,
+    "vb_rel_spread": 1.967870041349061,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.9060557966114064,
+    "absU_median": 2.7910717199368884,
+    "vbu_iqr": 3.4576719448828723,
+    "vbuch_iqr": 3.4576719448828723,
+    "vbuchns_iqr": 2.928518981612112
+   }
+  }
+ },
+ "v4_ug_epemu_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ug_epemu_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.7927081158489475,
+    "vb_rel_spread": 2.395962401337359,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.886149004666497,
+    "absU_median": 2.7927081158489475,
+    "vbu_iqr": 2.797424042212689,
+    "vbuch_iqr": 2.797424042212689,
+    "vbuchns_iqr": 2.192809478080401
+   },
+   "v4_ug_epemu_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.921895875386209,
+    "vb_rel_spread": 2.474119879190193,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.490695296279057,
+    "absU_median": 2.921895875386209,
+    "vbu_iqr": 2.687590102868502,
+    "vbuch_iqr": 2.687590102868502,
+    "vbuchns_iqr": 2.162902006562592
+   },
+   "v4_ug_epemu_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.8540562863392407,
+    "vb_rel_spread": 2.5485853642020486,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.121723227559582,
+    "absU_median": 2.8540562863392407,
+    "vbu_iqr": 2.800317832611758,
+    "vbuch_iqr": 2.800317832611758,
+    "vbuchns_iqr": 2.241782877254526
+   }
+  }
+ },
+ "v4_ug_taptamu_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_ug_taptamu_nlo_31-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.788618995476479,
+    "vb_rel_spread": 2.3414017920699237,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 4.892896510765408,
+    "absU_median": 2.788618995476479,
+    "vbu_iqr": 2.779761070821296,
+    "vbuch_iqr": 2.779761070821296,
+    "vbuchns_iqr": 2.181137091154108
+   },
+   "v4_ug_taptamu_nlo_31-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.9237391259456516,
+    "vb_rel_spread": 2.483644626593632,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.48476502431488,
+    "absU_median": 2.9237391259456516,
+    "vbu_iqr": 2.684026275058381,
+    "vbuch_iqr": 2.684026275058381,
+    "vbuchns_iqr": 2.1515512577968687
+   },
+   "v4_ug_taptamu_nlo_31-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -2.8623649916361065,
+    "vb_rel_spread": 2.535221161766117,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 5.1982751771980125,
+    "absU_median": 2.8623649916361065,
+    "vbu_iqr": 2.7860757819368054,
+    "vbuch_iqr": 2.7860757819368054,
+    "vbuchns_iqr": 2.225717172672771
+   }
+  }
+ },
+ "v4_us_acd_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_us_acd_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.494051971115643,
+    "vb_rel_spread": 0.4098033035964496,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 19.913160310456853,
+    "absU_median": 5.494051971115643,
+    "vbu_iqr": 12.435704145447804,
+    "vbuch_iqr": 12.435704145447804,
+    "vbuchns_iqr": 12.435704145447804
+   },
+   "v4_us_acd_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.309371005663021,
+    "vb_rel_spread": 0.4293986466273752,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 20.01451983755561,
+    "absU_median": 5.309371005663021,
+    "vbu_iqr": 12.629675265704584,
+    "vbuch_iqr": 12.629675265704584,
+    "vbuchns_iqr": 12.629675265704584
+   },
+   "v4_us_acd_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -5.179891003135494,
+    "vb_rel_spread": 0.43464540678368957,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 20.62421981499481,
+    "absU_median": 5.179891003135494,
+    "vbu_iqr": 12.722451887060398,
+    "vbuch_iqr": 12.722451887060398,
+    "vbuchns_iqr": 12.722451887060398
+   }
+  }
+ },
+ "v4_us_cd_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_us_cd_nlo_20-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.4260431471838424,
+    "vb_rel_spread": 0.3665453097856505,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 13.413312257713649,
+    "absU_median": 1.4260431471838424,
+    "vbu_iqr": 8.56071227270806,
+    "vbuch_iqr": 8.56071227270806,
+    "vbuchns_iqr": 8.56071227270806
+   },
+   "v4_us_cd_nlo_20-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.166540272100617,
+    "vb_rel_spread": 0.36987004914918076,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 12.0877995663825,
+    "absU_median": 1.166540272100617,
+    "vbu_iqr": 7.933628932874171,
+    "vbuch_iqr": 7.933628932874171,
+    "vbuchns_iqr": 7.933628932874171
+   },
+   "v4_us_cd_nlo_20-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -1.2190839863998348,
+    "vb_rel_spread": 0.3598184139206976,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 12.586065399364958,
+    "absU_median": 1.2190839863998348,
+    "vbu_iqr": 8.12235014959062,
+    "vbuch_iqr": 8.12235014959062,
+    "vbuchns_iqr": 8.12235014959062
+   }
+  }
+ },
+ "v4_us_cdg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_us_cdg_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -13.43789481188133,
+    "vb_rel_spread": 0.47947240976241096,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 21.02319934406169,
+    "absU_median": 13.43789481188133,
+    "vbu_iqr": 7.487223318647814,
+    "vbuch_iqr": 7.487223318647814,
+    "vbuchns_iqr": 7.487223318647814
+   },
+   "v4_us_cdg_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -14.122183059553674,
+    "vb_rel_spread": 0.4754345762054452,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 20.938464461149408,
+    "absU_median": 14.122183059553674,
+    "vbu_iqr": 7.489223968315763,
+    "vbuch_iqr": 7.489223968315763,
+    "vbuchns_iqr": 7.489223968315763
+   },
+   "v4_us_cdg_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -13.845085731193002,
+    "vb_rel_spread": 0.48689074935191906,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 22.14169402086997,
+    "absU_median": 13.845085731193002,
+    "vbu_iqr": 7.567632444901065,
+    "vbuch_iqr": 7.567632444901065,
+    "vbuchns_iqr": 7.567632444901065
+   }
+  }
+ },
+ "v4_uux_abbx_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_uux_abbx_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.099204386188336,
+    "vb_rel_spread": 2.1988971465166296,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 7.991413069242644,
+    "absU_median": 6.099204386188336,
+    "vbu_iqr": 5.114711142726713,
+    "vbuch_iqr": 5.114711142726713,
+    "vbuchns_iqr": 5.114711142726713
+   },
+   "v4_uux_abbx_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.309054846235918,
+    "vb_rel_spread": 2.212765548122221,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 8.210331290096212,
+    "absU_median": 6.309054846235918,
+    "vbu_iqr": 5.025887497663986,
+    "vbuch_iqr": 5.025887497663986,
+    "vbuchns_iqr": 5.025887497663986
+   },
+   "v4_uux_abbx_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.1374460399780055,
+    "vb_rel_spread": 2.180301505071669,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 8.188495818407528,
+    "absU_median": 6.1374460399780055,
+    "vbu_iqr": 5.3299884851044865,
+    "vbuch_iqr": 5.3299884851044865,
+    "vbuchns_iqr": 5.3299884851044865
+   }
+  }
+ },
+ "v4_uux_epemg_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_uux_epemg_nlo_30-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": -9.365332261502616,
+    "vb_rel_spread": 1.4496918669776655,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 6.516337016614832,
+    "absU_median": 9.365332261502616,
+    "vbu_iqr": 5.744309789803064,
+    "vbuch_iqr": 5.744309789803064,
+    "vbuchns_iqr": 2.4088414127015376
+   },
+   "v4_uux_epemg_nlo_30-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": -9.16434714657714,
+    "vb_rel_spread": 1.4790125225460338,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 6.6770226261067815,
+    "absU_median": 9.16434714657714,
+    "vbu_iqr": 5.742286973903487,
+    "vbuch_iqr": 5.742286973903487,
+    "vbuchns_iqr": 2.362337367622071
+   },
+   "v4_uux_epemg_nlo_30-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": -9.429329526605802,
+    "vb_rel_spread": 1.4395405107928436,
+    "terms": [
+     "dl",
+     "soft"
+    ],
+    "vb_iqr": 6.949511280414259,
+    "absU_median": 9.429329526605802,
+    "vbu_iqr": 5.90096083137672,
+    "vbuch_iqr": 5.90096083137672,
+    "vbuchns_iqr": 2.4491635083397534
+   }
+  }
+ },
+ "v4_uux_hg_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_uux_hh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_uux_hhh_loop": {
+  "status": "loop",
+  "pools": {}
+ },
+ "v4_uux_huux_nlo": {
+  "status": "U",
+  "pools": {
+   "v4_uux_huux_nlo_145-6000GeV_test_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.564466603160803,
+    "vb_rel_spread": 0.5851789136183528,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 24.353822533101745,
+    "absU_median": 6.564466603160803,
+    "vbu_iqr": 17.367507845404397,
+    "vbuch_iqr": 17.367507845404397,
+    "vbuchns_iqr": 17.367507845404397
+   },
+   "v4_uux_huux_nlo_145-6000GeV_val_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.8296122461258175,
+    "vb_rel_spread": 0.5734855521848061,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 23.82198736097904,
+    "absU_median": 6.8296122461258175,
+    "vbu_iqr": 17.97235560071994,
+    "vbuch_iqr": 17.97235560071994,
+    "vbuchns_iqr": 17.97235560071994
+   },
+   "v4_uux_huux_nlo_145-6000GeV_train_amplitudes.npy": {
+    "cc": true,
+    "U_median": -6.483289384594595,
+    "vb_rel_spread": 0.5640456762896053,
+    "terms": [
+     "dl"
+    ],
+    "vb_iqr": 23.501070429763946,
+    "absU_median": 6.483289384594595,
+    "vbu_iqr": 17.151122504150294,
+    "vbuch_iqr": 17.151122504150294,
+    "vbuchns_iqr": 17.151122504150294
+   }
+  }
+ },
+ "v4_uux_hvevex_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_uux_hvevex_nlo_125-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 8.150286233869412e-14,
+    "terms": [],
+    "vb_iqr": 1.0436096431476471e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.0436096431476471e-13,
+    "vbuch_iqr": 1.0436096431476471e-13,
+    "vbuchns_iqr": 1.0436096431476471e-13
+   },
+   "v4_uux_hvevex_nlo_125-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 8.943046315633759e-14,
+    "terms": [],
+    "vb_iqr": 1.0169642905566434e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.0169642905566434e-13,
+    "vbuch_iqr": 1.0169642905566434e-13,
+    "vbuchns_iqr": 1.0169642905566434e-13
+   },
+   "v4_uux_hvevex_nlo_125-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 8.907416649037607e-14,
+    "terms": [],
+    "vb_iqr": 1.0524914273446484e-13,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.0524914273446484e-13,
+    "vbuch_iqr": 1.0524914273446484e-13,
+    "vbuchns_iqr": 1.0524914273446484e-13
+   },
+   "v4_uux_hvevex_nlo_125-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 8.853972149143381e-14,
+    "terms": [],
+    "vb_iqr": 9.85878045867139e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 9.85878045867139e-14,
+    "vbuch_iqr": 9.85878045867139e-14,
+    "vbuchns_iqr": 9.85878045867139e-14
+   }
+  }
+ },
+ "v4_uux_hwpwm_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_uux_hwpwm_nlo_286-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.37031575161247804,
+    "terms": [],
+    "vb_iqr": 2.2042732152306455,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.2042732152306455,
+    "vbuch_iqr": 2.2042732152306455,
+    "vbuchns_iqr": 2.2042732152306455
+   },
+   "v4_uux_hwpwm_nlo_286-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.3771596171005095,
+    "terms": [],
+    "vb_iqr": 2.2703754439796695,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.2703754439796695,
+    "vbuch_iqr": 2.2703754439796695,
+    "vbuchns_iqr": 2.2703754439796695
+   },
+   "v4_uux_hwpwm_nlo_286-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.37646748355288395,
+    "terms": [],
+    "vb_iqr": 2.2268700676720936,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.2268700676720936,
+    "vbuch_iqr": 2.2268700676720936,
+    "vbuchns_iqr": 2.2268700676720936
+   },
+   "v4_uux_hwpwm_nlo_286-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.37861691655248486,
+    "terms": [],
+    "vb_iqr": 2.4014189379413526,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.4014189379413526,
+    "vbuch_iqr": 2.4014189379413526,
+    "vbuchns_iqr": 2.4014189379413526
+   }
+  }
+ },
+ "v4_uux_taptam_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_uux_taptam_nlo_21-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 3.8301891590861695e-15,
+    "terms": [],
+    "vb_iqr": 1.1546319456101628e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.1546319456101628e-14,
+    "vbuch_iqr": 1.1546319456101628e-14,
+    "vbuchns_iqr": 1.1546319456101628e-14
+   },
+   "v4_uux_taptam_nlo_21-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 3.919263325576546e-15,
+    "terms": [],
+    "vb_iqr": 1.2434497875801753e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2434497875801753e-14,
+    "vbuch_iqr": 1.2434497875801753e-14,
+    "vbuchns_iqr": 1.2434497875801753e-14
+   },
+   "v4_uux_taptam_nlo_21-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 3.8301891590861695e-15,
+    "terms": [],
+    "vb_iqr": 1.2434497875801753e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.2434497875801753e-14,
+    "vbuch_iqr": 1.2434497875801753e-14,
+    "vbuchns_iqr": 1.2434497875801753e-14
+   }
+  }
+ },
+ "v4_uux_vevex_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_uux_vevex_nlo_10-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 5.878894988364822e-15,
+    "terms": [],
+    "vb_iqr": 1.687538997430238e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.687538997430238e-14,
+    "vbuch_iqr": 1.687538997430238e-14,
+    "vbuchns_iqr": 1.687538997430238e-14
+   },
+   "v4_uux_vevex_nlo_10-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 6.235191654326326e-15,
+    "terms": [],
+    "vb_iqr": 1.7763568394002505e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.7763568394002505e-14,
+    "vbuch_iqr": 1.7763568394002505e-14,
+    "vbuchns_iqr": 1.7763568394002505e-14
+   },
+   "v4_uux_vevex_nlo_10-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 5.9679691548551975e-15,
+    "terms": [],
+    "vb_iqr": 1.687538997430238e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.687538997430238e-14,
+    "vbuch_iqr": 1.687538997430238e-14,
+    "vbuchns_iqr": 1.687538997430238e-14
+   },
+   "v4_uux_vevex_nlo_10-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 6.2351916543263246e-15,
+    "terms": [],
+    "vb_iqr": 1.7763568394002505e-14,
+    "absU_median": 0.0,
+    "vbu_iqr": 1.7763568394002505e-14,
+    "vbuch_iqr": 1.7763568394002505e-14,
+    "vbuchns_iqr": 1.7763568394002505e-14
+   }
+  }
+ },
+ "v4_uux_wpwmz_nlo": {
+  "status": "U0",
+  "pools": {
+   "v4_uux_wpwmz_nlo_253-6000GeV_test_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5776499369951504,
+    "terms": [],
+    "vb_iqr": 3.0762161048756473,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.0762161048756473,
+    "vbuch_iqr": 3.0762161048756473,
+    "vbuchns_iqr": 3.0762161048756473
+   },
+   "v4_uux_wpwmz_nlo_253-6000GeV_val_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5925842300459289,
+    "terms": [],
+    "vb_iqr": 3.224047573365615,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.224047573365615,
+    "vbuch_iqr": 3.224047573365615,
+    "vbuchns_iqr": 3.224047573365615
+   },
+   "v4_uux_wpwmz_nlo_253-6000GeV_train_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.5757748232627711,
+    "terms": [],
+    "vb_iqr": 2.9026217369787863,
+    "absU_median": 0.0,
+    "vbu_iqr": 2.9026217369787863,
+    "vbuch_iqr": 2.9026217369787863,
+    "vbuchns_iqr": 2.9026217369787863
+   },
+   "v4_uux_wpwmz_nlo_253-6000GeV_train_mimicB_amplitudes.npy": {
+    "cc": false,
+    "U_median": 0.0,
+    "vb_rel_spread": 0.6117921414583084,
+    "terms": [],
+    "vb_iqr": 3.121087233121887,
+    "absU_median": 0.0,
+    "vbu_iqr": 3.121087233121887,
+    "vbuch_iqr": 3.121087233121887,
+    "vbuchns_iqr": 3.121087233121887
+   }
+  }
+ }
+}

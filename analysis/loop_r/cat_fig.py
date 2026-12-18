@@ -4,6 +4,7 @@ data/cat_loop_ready_cc.json): two catalogue pretrainings that differ only in the
     python analysis/loop_r/cat_fig.py     # figs/m10_pools.{png,pdf} and figs/m10_regions.{png,pdf} through tools/plot.py
     python analysis/loop_r/cat_fig.py summary   # the numbers the write-up quotes (JSON)
     python analysis/loop_r/cat_fig.py hists     # figs/m10_delta and figs/m10_tp_<pool> (see hists())
+    python analysis/loop_r/cat_fig.py spread    # step 27 (C): the target spreads against x (JSON)
 m10_pools: per one-loop pool trained on V/B in both arms, m = med|ln(|V_pred|/|V_true|)| of the V/B - U arm against the
 V/B arm's (log-log, y = x), the U != 0 pools (the tested change) and the U = 0 pools (the same target in both arms: the
 pair's noise). m10_regions: the U != 0 pools' test events pooled, m per equal-count bin of y_min and of sqrt(s_hat).
@@ -94,11 +95,34 @@ ARMS = {"a": {"label": r"pretrained on $V/B$", "color": "red"},
         "b": {"label": r"pretrained on $V/B-U$", "color": "blue"}}
 
 
+def _tp_local(raw, n=40):
+    """true-against-predicted counts of one pool on a grid chosen from its own rows (re-binning job FA-ccin2p3-54ab1c78,
+    cat_read.py --hists @2d26772db): every value of both arms' truth and prediction inside (Joaquin 2026-11-16: the
+    range the largest of the two; nothing clipped); log bins when all values share a sign, else bins equal in
+    asinh(x/c), c = the median |truth| / 10, so the bulk is resolved and the outliers still binned. Returns (tp, the
+    x-scale keys of the spec)"""
+    v = {k: np.asarray(raw[k], float) for k in ("truth_a", "pred_a", "truth_b", "pred_b")}
+    allv = np.concatenate(list(v.values()))
+    assert np.isfinite(allv).all(), "a non-finite raw value"
+    if (allv > 0).all():
+        e = np.logspace(np.log10(allv.min()) - 1e-6, np.log10(allv.max()) + 1e-6, n + 1)
+        xs = {"xscale": "log"}
+    else:
+        c = float(np.median(np.abs(v["truth_a"])) / 10)
+        e = c * np.sinh(np.linspace(np.arcsinh(allv.min() / c) - 1e-6, np.arcsinh(allv.max() / c) + 1e-6, n + 1))
+        xs = {"xscale": "asinh", "xscale_kw": {"linear_width": c}}
+    cnt = lambda x: np.histogram(x, e)[0].tolist()
+    t = {"edges": e.tolist(), **{k: cnt(x) for k, x in v.items()}}
+    assert all(sum(t[k]) == len(v[k]) for k in v), "a row fell off the grid"
+    return t, xs
+
+
 def hists():
     """figs/m10_delta: |Delta| = |ln(|V_pred|/|V_true|)| of the two arms over the U pools' test events pooled (D42: log x,
     the fraction per unit log10|Delta|); figs/m10_tp_<pool>: true against predicted V/B per pool for the pools in TP
     (data/cat_hists_step10.json, cat_read.py --hists, CC CPU job FA-ccin2p3-aad8bd54)"""
     H = json.load(open(os.path.join(HERE, "data", "cat_hists_step10.json")))
+    Hr = json.load(open(os.path.join(HERE, "data", "cat_hists_step10_rows.json")))["per_pool"]   # FA-ccin2p3-54ab1c78
     band = D["primary"]["band"]
     x = {p: D["x"][p] for p in H["pools"] if p not in D["not_finite"]}
     pick = [p for p in x if x[p] > band] + sorted(x, key=x.get)[:5]
@@ -110,8 +134,9 @@ def hists():
                        "records": [{"arm": k, "edges": P["abs_edges"], "counts": P["abs_" + k]} for k in "ab"], "arms": ARMS})
     # one ratio axis over the set (cold read 2026-12-18: per-figure ticks could not be compared)
     shared = []
+    loc = {p: _tp_local(Hr[p]["raw"]) for p in pick}
     for p in pick:
-        t = H["per_pool"][p]["tp"]
+        t = loc[p][0]
         for k in "ab":
             q, tr = np.asarray(t["pred_" + k], float), np.asarray(t["truth_" + k], float)
             shared.append(np.where(tr > 0, q / np.where(tr > 0, tr, 1), np.nan).tolist())
@@ -122,13 +147,38 @@ def hists():
                                 "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "process": f"${TP[p]}$",
                                 "records": [{"arm": k, "edges": o["abs_edges"], "counts": o["abs_" + k]} for k in "ab"],
                                 "arms": ARMS})
-        t = o["tp"]
+        t, xs = loc[p]
         assert o["truth_max_rel_diff"] < 1e-12, "the arms' truths differ"
         draw("m10_tp_" + p, {"kind": "truepred", "out": f"analysis/loop_r/figs/m10_tp_{p}", "xlabel": r"$V/B$",
                              "process": f"${TP[p]}$", "shared_ratios": shared,
+                             **xs,
                              "records": [{"arm": k, "edges": t["edges"], "pred": t["pred_" + k], "truth": t["truth_" + k]}
                                          for k in "ab"], "arms": ARMS})
 
 
+def spread():
+    """step 27 (C): per U pool of the step-10 read, IQR(V/B - U)/IQR(V/B) under U_run, 'channel' with and without the
+    soft term, and median|U_run|/IQR(V/B) (test rows, data/cat_spread_step27.json: cat_loop_ready.py on the training
+    recipe, CC CPU job FA-ccin2p3-7b8bd112), each against x by Spearman; pools without a spread listed"""
+    from scipy.stats import spearmanr
+    S = json.load(open(os.path.join(HERE, "data", "cat_spread_step27.json")))
+    g = groups(json.load(open(os.path.join(HERE, "data", "cat_loop_ready_cc.json"))), set(D["a"]))
+    rows, miss = [], []
+    for p in g["U"]:
+        e = S.get(p)
+        if not e or e["status"] != "U":
+            miss.append([p, e and e["status"]])
+            continue
+        v = [x for n, x in e["pools"].items() if "_test_" in n][0]
+        rows.append([D["x"][p], v["vbu_iqr"] / v["vb_iqr"], v["vbuch_iqr"] / v["vb_iqr"], v["vbuchns_iqr"] / v["vb_iqr"],
+                     v["absU_median"] / v["vb_iqr"]])
+    A = np.array(rows)
+    out = {"n": len(rows), "missing": miss}
+    for j, n in enumerate(("iqr_ratio_run", "iqr_ratio_channel", "iqr_ratio_channel_nosoft", "absU_over_iqr"), 1):
+        r = spearmanr(A[:, 0], A[:, j])
+        out[n] = {"spearman_x": float(r.statistic), "p": float(r.pvalue), "median": float(np.median(A[:, j]))}
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
-    {"summary": summary, "hists": hists}.get((sys.argv[1:] or [""])[0], main)()
+    {"summary": summary, "hists": hists, "spread": spread}.get((sys.argv[1:] or [""])[0], main)()
