@@ -612,6 +612,7 @@ PART G. QUESTION TO YOU
    at least 8 times after it was switched off on 11-09. But it is a judgment, and your rule (12-04) is that hooks
    block only on facts. Bring it back as the one exception (one refusal per message of yours, at most), or leave
    it off?
+   Answer, 2026-12-18: "Off". reply_check stays off.
 
 REVIEW 2 (design-reviewer, 2026-12-18): FIX. All 14 changes applied:
 - the two empty notices are blocked;
