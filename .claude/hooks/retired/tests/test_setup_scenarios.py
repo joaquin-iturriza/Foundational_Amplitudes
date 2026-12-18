@@ -3,13 +3,16 @@ its review. Nothing live is touched: each runs on a temporary plan, state file, 
 subagent transcripts; `site` is a stub for every command that writes (decide, item add), and only site's read-only
 rules (_typed_texts, _interactive, TERMINAL) are imported from it. The claims verifier and the git hooks run in
 temporary git repositories.
-    python3 tests/test_setup_scenarios.py"""
-import _tmpdir  # noqa: F401  (temp files under one dir removed at exit)
+    python3 .claude/hooks/retired/tests/test_setup_scenarios.py"""
+import os, sys
+# retired with plan_check (design 2026-12 C10); its live groups run from tests/test_commit_checks.py
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+import _tmpdir  # noqa: F401,E402  (temp files under one dir removed at exit)
 import atexit, concurrent.futures as cf, datetime as dt, json, os, shutil, sqlite3, subprocess, sys, tempfile
 
 import yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN, CHECK = os.path.join(ROOT, "tools", "plan.py"), os.path.join(ROOT, ".claude", "hooks", "plan_check.py")
 VERIFY, MIGRATE = os.path.join(ROOT, "tools", "verify_claims.py"), os.path.join(ROOT, "tools", "plan_migrate.py")
 GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",

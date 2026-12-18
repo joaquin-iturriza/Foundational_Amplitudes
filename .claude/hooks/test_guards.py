@@ -8,6 +8,7 @@ Run:  python3 .claude/hooks/test_guards.py
 import json
 import os
 import subprocess
+import sys
 import tempfile
 
 REPO = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -25,8 +26,13 @@ ABLATION = ("#!/bin/bash\n#SBATCH --array=0-1\n"
             "python run.py training.loss=${LOSS} training.lr=0.004\n")
 
 
+def argv(hook):
+    """the dispatcher runs hooks by interpreter, so a hook file need not be executable"""
+    return ([sys.executable] if hook.endswith(".py") else ["bash"]) + [os.path.join(HOOKS, hook)]
+
+
 def run(hook, payload):
-    p = subprocess.run([os.path.join(HOOKS, hook)], input=json.dumps(payload),
+    p = subprocess.run(argv(hook), input=json.dumps(payload),
                        capture_output=True, text=True)
     return p.returncode == 2, p.stderr
 
@@ -89,6 +95,82 @@ def end_markers():
     return out + [bad]
 
 
+def run_x(cmd, payload, env):
+    """a hook with arguments and a test environment: (rc, stdout, stderr); payload may be raw text."""
+    p = subprocess.run(argv(cmd[0]) + cmd[1:], capture_output=True, text=True,
+                       input=payload if isinstance(payload, str) else json.dumps(payload), env={**os.environ, **env})
+    return p.returncode, p.stdout, p.stderr
+
+
+def say(desc, good):
+    print(f"  [{'PASS' if good else 'FAIL'}] {desc}")
+    return good
+
+
+def new_guards(d):
+    """the design 2026-12 hooks through their real entry points, on a temporary transcript, log, outbox and list."""
+    ok = []
+    tr = os.path.join(d, "s.jsonl")
+    rec = lambda r: open(tr, "a").write(json.dumps(r) + "\n")
+    typed = lambda u, text: rec({"type": "user", "uuid": u, "promptId": "p" + u, "origin": {"kind": "human"},
+                                 "promptSource": "typed", "timestamp": "2026-12-18T10:00:00.000Z",
+                                 "message": {"role": "user", "content": text}})
+    reply = lambda u, text: rec({"type": "assistant", "uuid": u, "message": {"content": [{"type": "text", "text": text}]}})
+    open(tr, "w").close()
+    log = os.path.join(d, "log.txt")
+    env = {"WORDS_LOG": log, "OUTBOX_DIR": os.path.join(d, "outbox"), "OUTBOX_PAUSE": os.path.join(d, "pause"),
+           "OUTBOX_RUNS_DB": os.path.join(d, "runs.db"), "OUTBOX_STUDIES": os.path.join(d, "S.md"),
+           "OUTBOX_NOTICES": os.path.join(d, "notices.pending"),
+           "OUTBOX_QUESTIONS_CMD": "printf '1. x\\n[open questions: 1, set abc123]\\n'",
+           "QUESTION_CHECK_CMD": "printf '1. x\\n[open questions: 1, set abc123]\\n'",
+           "QUESTION_CHECK_STATE": os.path.join(d, "qstate")}
+    base = {"session_id": "sess-selftest", "transcript_path": tr}
+
+    print("\nstudies_write_guard — a Write of an existing STUDIES.md is refused, Edit and a new file pass:")
+    ok.append(check("Write of the repo's STUDIES.md", "studies_write_guard.py",
+                    write(os.path.join(REPO, "STUDIES.md"), "x"), True))
+    ok.append(check("Edit of STUDIES.md", "studies_write_guard.py",
+                    {"tool_name": "Edit", "tool_input": {"file_path": os.path.join(REPO, "STUDIES.md")}}, False))
+    ok.append(check("Write of a STUDIES.md that does not exist yet", "studies_write_guard.py",
+                    write(os.path.join(d, "STUDIES.md"), "x"), False))
+    ok.append(say("its own error (unreadable input) exits 0",
+                  run_x(["studies_write_guard.py"], "not json", env)[0] == 0))
+
+    print("\nwords_log — a typed message is logged, a subagent's prompt is not:")
+    msg = "Rerun the fine-tunes at 8k with three seeds, selftest."
+    typed("u1", msg)
+    rc, _, _ = run_x(["words_log.py", "prompt"], {**base, "prompt": msg, "prompt_id": "pu1"}, env)
+    got = open(log).read() if os.path.exists(log) else ""
+    ok.append(say("typed message logged (rc 0)", rc == 0 and msg in got))
+    rc, _, _ = run_x(["words_log.py", "prompt"], {**base, "agent_id": "a1", "prompt": "agent brief, selftest"}, env)
+    ok.append(say("subagent prompt not logged", rc == 0 and "agent brief" not in open(log).read()))
+    ok.append(say("its own error exits 0", run_x(["words_log.py", "prompt"], "not json", env)[0] == 0))
+
+    print("\noutbox_hook — the empty waiting notice is blocked, a typed prompt passes, no holder refuses the turn end once:")
+    waiting = ("<task-notification>\n<task-id>a0123456789abcdef</task-id>\n<status>completed</status>\n<summary>Agent \"x\" is waiting "
+               "on its own background work</summary>\n<result>This agent has not reported yet: it is waiting on its own "
+               "background work and will deliver its report through SubagentHandback when that finishes.\n</result>\n"
+               "</task-notification>")
+    rc, out, _ = run_x(["outbox_hook.py", "prompt"], {**base, "prompt": waiting}, env)
+    ok.append(say("waiting notice blocked", rc == 0 and '"block"' in out))
+    rc, out, _ = run_x(["outbox_hook.py", "prompt"], {**base, "prompt": msg}, env)
+    ok.append(say("typed prompt passes", rc == 0 and '"block"' not in out))
+    ok.append(say("turn end with no batch holder refused", run_x(["outbox_hook.py", "stop"], base, env)[0] == 2))
+    ok.append(say("refused only once per turn", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
+    ok.append(say("its own error exits 0", run_x(["outbox_hook.py", "prompt"], "not json", env)[0] == 0))
+
+    print("\nquestion_check — a question without the current list marker is refused once, with it passes:")
+    reply("r1", "Joaquin, the runs ended.\nShould I rerun at 8k?")
+    rc, _, _ = run_x(["question_check.py"], base, env)
+    ok.append(say("question without the list refused", rc == 2))
+    ok.append(say("refused only once per turn", run_x(["question_check.py"], base, env)[0] == 0))
+    typed("u2", "next, selftest")
+    reply("r2", "Should I rerun at 8k?\n\n1. x\n[open questions: 1, set abc123]")
+    ok.append(say("question with the current marker passes", run_x(["question_check.py"], base, env)[0] == 0))
+    ok.append(say("its own error exits 0", run_x(["question_check.py"], "not json", env)[0] == 0))
+    return ok
+
+
 def main():
     d = tempfile.mkdtemp()
     bad, good = os.path.join(d, "bad.sh"), os.path.join(d, "good.sh")
@@ -140,6 +222,8 @@ def main():
     ok.append(check("git stash --include-untracked", "git_verify_guard.py", gbash("git stash --include-untracked"), True))
     ok.append(check("git stash list", "git_verify_guard.py", gbash("git stash list"), False))
     ok.append(check("git stash push -- a", "git_verify_guard.py", gbash("git stash push -- a"), False))
+
+    ok += new_guards(d)
 
     print("\nagents — every .claude/agents/*.md inherits the main session's opus (mechanical-worker on sonnet, D213):")
     ok += agents_on_opus(os.path.join(REPO, ".claude", "agents"))

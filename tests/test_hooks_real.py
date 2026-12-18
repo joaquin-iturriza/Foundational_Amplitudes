@@ -449,10 +449,10 @@ runpy.run_path(%(scen)r, run_name="__main__")
 
 
 def scenarios_via_dispatch():
-    """A3: the scenarios of tests/test_setup_scenarios.py with every hook it runs from .claude/hooks/ run through the
+    """A3: the scenarios of .claude/hooks/retired/tests/test_setup_scenarios.py with every hook it runs from .claude/hooks/ run through the
     dispatcher give the same results as run directly (the suite has failures of its own on trunk: compared, not
     assumed green)."""
-    scen = os.path.join(ROOT, "tests", "test_setup_scenarios.py")
+    scen = os.path.join(ROOT, ".claude", "hooks", "retired", "tests", "test_setup_scenarios.py")
     d = tempfile.mkdtemp(prefix="scen_dispatch_")
     env = dict(os.environ, DISPATCH_STATE=os.path.join(d, "state.json"), WRAP_LOG=os.path.join(d, "wrapped.log"))
     res = {}
@@ -727,7 +727,7 @@ sys.exit(t.main())
 def scenarios_mapped(mapping, groups):
     """the named groups of test_setup_scenarios.py run with the old hooks and with each mapped to its replacement:
     [(direct line, mapped line)] that differ, and the number of results."""
-    scen = os.path.join(ROOT, "tests", "test_setup_scenarios.py")
+    scen = os.path.join(ROOT, ".claude", "hooks", "retired", "tests", "test_setup_scenarios.py")
     res = {}
     for mode in ("direct", "mapped"):
         env = dict(os.environ, SCEN_MAP=json.dumps(mapping if mode == "mapped" else {}), SCEN_GROUPS=",".join(groups))
