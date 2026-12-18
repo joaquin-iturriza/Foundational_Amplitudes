@@ -9,7 +9,7 @@
     python3 tools/hook_incident.py --resolve <hook> [--note N] [--user]   enable it again
     python3 tools/hook_incident.py --list [--user]                disabled hooks and the incident log
 
-<hook> is the name the registration gives the dispatcher (plan_check.py, or with its arguments, "review_backlog.sh
+<hook> is the name the registration gives the dispatcher (submit_guard.py, or with its arguments, "review_backlog.sh
 check"). A disable is never silent and never his without his recent words (design H3):
   --minutes N   N at most 30 (the loop breaker's LOOP_MINUTES): scoped to the main session, it expires and leaves a
                 notice for Joaquin's next message, as the loop breaker's keys do;
@@ -23,7 +23,7 @@ refused, the refusal's text, how many times in a row, the session), so a fix has
 (exit 0: the recorded call passes now; 2: still refused, with the text). --user acts on the user-level hooks
 (~/.claude/hooks). The logic is the dispatcher's own (dispatch.py), so its loop detection and this command write the
 same record."""
-import argparse, importlib.util, json, os, re, subprocess, sys
+import argparse, importlib.util, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
@@ -52,7 +52,6 @@ def replay(m, d, rec):
         return 1, "incident %s has no recorded hook input (opened by hand with no refusal seen); nothing to replay" \
             % rec["id"]
     name, *args = rec["hook"].split()
-    name = name.split(":")[0]      # a condition id plan_check.py:<condition> replays its hook
     path = os.path.join(d, name)
     if not os.path.isfile(path):
         return 1, "no hook %s in %s" % (name, d)
@@ -138,9 +137,7 @@ def main(argv=None):
             ap.error("--words: not his words of the last 30 minutes in %s (40 characters or more of one entry, or "
                      "the whole newest entry)" % words_log.LOG)
         extra = {"words_key": hit[0], "words": hit[1]}
-    if re.fullmatch(r"\w+", a.hook) and not os.path.isfile(os.path.join(d, a.hook)):   # a Stop-gate condition: disabled.json "plan_check.py:<condition>"
-        a.hook = "plan_check.py:" + a.hook
-    if not os.path.isfile(os.path.join(d, a.hook.split()[0].split(":")[0])):
+    if not os.path.isfile(os.path.join(d, a.hook.split()[0])):
         ap.error("no hook %s in %s" % (a.hook.split()[0], d))
     last = m.last_refusal(a.hook, hooks_dir=d) or {}
     rec = m.disable(a.hook, a.why, d, session=a.session or last.get("session"), last_refusal=last.get("msg"),
