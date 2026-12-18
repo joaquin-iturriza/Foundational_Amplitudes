@@ -1,4 +1,4 @@
-loop_r step 26 design (rev 2, 2026-12-18): the double logarithm left on the 2 -> 2 sides whose Born exchanges nothing
+loop_r step 26 design (rev 4, 2026-12-18): the double logarithm left on the 2 -> 2 sides whose Born exchanges nothing
 
 His words (verbatim):
 - "I understan that these papers describe these behaviors, but do they claim to be every possible universal structure
@@ -27,45 +27,62 @@ cross term -C_A(l_ig l_jg - l_ig l_ij - l_jg l_ij + l_ij^2) w(x_g), meant for a 
 pools with x_g = 2 p_g.P/s = 1 (an incoming gluon, or a final one in 2 -> 2), weight w = 1/(1 + (1/0.7)^4) = 0.194,
 and C_A w = 0.58 = 0.41 - (-0.17). So these 5 sides keep no term U lacks; U adds one there. The closed form of (a)
 gives c0 - U_dl -> -1/6 L^2 on q g -> q gamma's u side (synthetic kinematics, |u|/s down to 1e-7). Whether to switch
-the soft term off where the gluon cannot be soft (2 -> 2) changes D946's target: a question to Joaquin, not built.
-On the 4 + 3 four-quark sides and the W+W- sides, U_terms is dl only (W+W-: dl and the forward term) and r_ch = r_dl:
-the double log there is c0's own.
+the soft term off where the gluon cannot be soft (2 -> 2) changes D946's target (it is outside the term's definition, a soft final gluon, but a repair never changes the
+target he set): folded into the open forward='channel' question as one question on the per-side U, with its cases
+(incoming gluon: x_g = 1 always; massless 2 -> 2 final gluon: x_g = 1; q q~ -> g V: x_g = 1 - M_V^2/s, soft only near
+threshold; 2 -> 3 and beyond: unchanged) and what it does to the step-10 pair and the step-24 search; not built.
+On the four-quark sides U is U_dl alone, and the split of the w = 0.01 L^2 coefficient into c0's own and U_dl's (the
+design-reviewer's table from forward_cat.json c0_w*, rdl_w*) shows U_dl's own L^2 is the larger: b b~ -> c c~ u
+c0 -0.21 +- 0.06 against U_dl -0.67; b b~ -> b b~ u -0.21 against -0.69; d b -> b d t -1.21 against -2.47; d s -> d s u
+-0.92 against -2.50: the residual is mainly a double log U_dl carries that c0 lacks there, not one c0 carries that U lacks.
 
-Question in his framing: is the double log on these 7 (+4) sides another universal one-loop structure that U lacks,
-or what the finite windows leave of terms that vanish in the limit?
+Question in his framing, per side: c0's own asymptotic L^2 coefficient against U's on that side. Both readings of
+"another one" are covered: a term c0 has and U lacks, or a term U adds that the amplitude does not have.
 
-Design (CPU only, no training, no GPU):
-(a) q g -> q gamma (b g -> gamma b, d g -> gamma d): the published one-loop finite part of q q~ -> g gamma
-    (hep-ph/0201274 Eqs. 49, 52-53, masters 115-117), crossed: analysis/loop_r/qqv_closed.py @d34d436d4 evaluates it per
-    event on truncated Laurent series with every invariant continued at +i0, so the crossing is the same code; selftest:
-    poles = I^(1) Born at eps^-2 and eps^-1, c2 = -sum C_i, and the q q~ -> gamma gamma forward limit C_F(L^2 - 3L). Its
-    read on the pools (truth against closed form event by event; the same nested-window fits on both) is running now as
-    the step-21 (ii) check (CC CPU job FA-ccin2p3-ff180b93, which includes v4_bg_ab_nlo and v4_dg_ad_nlo).
-    Then a_inf, the L^2 coefficient of the closed form's own expansion at |t_side|/s -> 0 (evaluated on synthetic massless
-    kinematics at |t_side|/s down to 1e-6, the fit converging; no data needed since c0 depends on |t_side|/s alone).
-(b) q g -> q Z / W (b g -> b Z, d g -> u W-, d g -> d Z): massive, no exact massless closed form; their c0 - U_dl
-    reads -0.17 to -0.20 (d g -> d Z -0.33 +- noise at 0.01), as (a)'s massless -1/6: no closed form is built for them
-    unless they differ from (a) beyond 3 sigma; they follow (a)'s outcome and the soft-term question.
-(c) the four-quark sides (b b~ -> b b~ u, b b~ -> c c~ u, d b -> b d t; the no-verdict d d~ -> b b~ / c c~ / d d~ u,
-    d s -> d s u): the one-loop finite parts of q q~ -> q' q~' and the identical-flavour channels (Ellis and Sexton,
-    Nucl. Phys. B269 (1986) 445, in the form of Kunszt, Signer and Trocsanyi, hep-ph/9305239), implemented the way of (a)
-    (per-event Laurent series, any crossing), checked against the truth on the hand pool uubar_ddbar_qcdborn_nlo and the
-    catalogue's four-quark pools event by event (the same residual test as (a)), then a_inf per side from the expansion.
-    The gluon-exchange sides of the same pools are read beside as a control (the closed form must give C_A there).
-Read and outcome, stated before it (per side):
-- the closed form reproduces the truth when the spread of truth - closed form over the pool is below 1e-3 of the
-  spread of c0 (the residual is one constant, the scheme's); else (iii).
-- (i) a_inf != 0 (|a_inf| > 0.05) and the closed form's own a(w) at our events within 3 sigma of the truth's at every w:
-  the side keeps a term U lacks, of size a_inf; we then write its closed form in terms of the Born's colour
-  structures (is it the same expression on every side of a class, e.g. 0.41 on all q g -> q V u/t sides?), and it goes
-  to Joaquin as a proposal (it changes D946's preprocessing; not built until he says).
-- (ii) |a_inf| <= 0.05: the double log our windows see is the window's subleading terms; the side is closed as no term
-  (said in par:loopr_forward_cx).
-- (iii) the closed form does not reproduce the truth: the convention or the transcription is triaged first (as the
-  sign of the masters was in (a)), nothing is concluded on the side.
-Both outcomes change what is done next: (i) a proposal of a further U term with its formula; (ii) the 16 closed as
-power corrections, the answer to "another one" on these sides being no.
-Cost: CPU only: one CC CPU job per read (<= 1 h each, a few CPU-h in all); the work is (c)'s implementation.
-Cheaper alternatives considered: narrower windows on data (needs regeneration: at 0.01 the pools hold 74-527 events per
-side; a 0.001 window would need ~10x the events, generation cost, and still not reach the limit); fitting a
-power-corrected form on data (done in step 21, it does not separate a term from its corrections at these event counts).
+Design (rev 4; CPU only, no training, no GPU):
+(a) DONE (no run): q g -> q gamma's c0 - U_dl -> -1/6 L^2 from the closed form (qqv_closed.py @d34d436d4, synthetic
+    kinematics to |u|/s = 1e-7), as the pools read (-0.17). Its read on the pools' own events (CC CPU
+    FA-ccin2p3-ff180b93) is step 21 (ii)'s check, not this step's.
+(b) synthetic points, labelled by the truth's own evaluator (analysis/loop_r/forward_synth.py, one CC CPU job):
+    per side of the 16 (and controls: the gluon-exchange t side of b b~ -> b b~ and of b g -> b g, where c0 - U_dl must
+    reach C_A L^2 (step 21's gluon class); the quark-exchange t side of b b~ -> gamma gamma, which must
+    match qqv_closed.py's closed form point by point, MadLoop's deep-forward stability check), 2 -> 2 events placed at
+    |t_side|/s = 10^-1 ... 10^-6 (5 points per decade, fixed azimuth) at sqrt s = 1 TeV, 10 TeV and 100 TeV, and on a
+    side with a massive final down to 10^-10 at 100 TeV (|t| = 1 GeV^2 << M_V^2 << s), the final masses read from the
+    pool's own events.
+    Labels: mg5_pipeline_final.lhe_label_virt (nlo_virtual_pipeline.label_events, the catalog's evaluator at its
+    settings: mass_shift as the entry, alpha_s(M_Z) 0.118 stripped, mu^2 = s_hat), c0 = value/born, points with ok
+    False listed and left out. U on the same points: the U of the finished V/B - U runs (loop_factor forward=True,
+    soft_x0 0.7: "the U in force"), and the proposed forward='channel' with soft_x0 0.7 and with the soft term off,
+    each with its parts (dl, soft, fwd, ...) apart; the colour-correlated Borns on those points by tools/colour_born.setup +
+    colour_correlations (the sidecars' own route), checked against the pool's sidecar on 5 pool events per entry
+    (max abs difference < 1e-9, else the side is not read).
+    Per side and sqrt s: a(k) = the L^2 coefficient of a L^2 + b L + c fitted over |t|/s in [10^-(k+1), 10^-(k-1)],
+    for every k the points cover, for c0, each U and each part; a_inf = a(k_max) (the most forward window: k = 5 on
+    the 10^-6 grid, 9 on the massive one); d = max(|a(k_max) - a(k_max - 1)|, the fit's coefficient error from its
+    residuals, which carries MadLoop's precision).
+(c) literature (his "do they claim to be every possible universal structure at one loop?"): what is published on
+    one-loop double logs where the Born has no leading-power exchange (backward / flavour-exchange / non-Sudakov double
+    logs: candidates Gorshkov-Gribov-Lipatov-Frolov 1967-68, Kirschner-Lipatov 1982-83, Penin 2014, Liu-Penin
+    2017-18), each fetched and read before it is cited: what it covers, whether any claims completeness, and its
+    coefficient set against c0's a_inf per side where it applies.
+Outcome per side and per U, stated before the read, on Delta = a_inf(c0 - U):
+- (ii) |Delta| <= 3 d: no term left; what the pools' windows saw is power corrections; the side is closed as no term.
+- (iv) Delta beyond 3 d with the sign opposite to U's own a_inf (U's present): U over-subtracts, it adds a double log
+  the amplitude lacks (as the soft term on q g -> q V, and U_dl on the four-quark sides by the table above); the part
+  that is off is named from the parts' a_inf; the next step is a per-pair or per-side switch in U of
+  forward='channel''s kind, a proposal to Joaquin with what it does to the finished V/B - U runs (the step-10 pair and
+  the configured step-24 search carry the soft term on).
+- (i) otherwise (Delta beyond 3 d, U's a_inf not present or of Delta's sign): a term c0 has that U lacks; its formula in
+  the Born's colour structures is sought (the same on every side of a class?), and it goes to Joaquin as a proposal
+  (D946's target), not built.
+- (iii) the controls fail (MadLoop against qqv_closed.py: truth - closed form not one constant, its spread above 1e-6
+  of c0's; or the gluon-exchange side's c0 - U_dl not C_A within 3 d), or the cc Borns fail their check: triage
+  first, no conclusion on any side.
+Both outcomes change what is done next: (i)/(iv) a proposal of a change to U with its formula; (ii) the side closed.
+Cost: CPU only: one CC CPU job (16 + 3 sides x 3 sqrt s x 26 points ~ 1500 MadLoop points of 2 -> 2, seconds each
+at most, plus the MadLoop backends' build where absent), a few CPU-h; (c) is reading.
+Alternatives: narrower windows on the pools need regenerated pools (sampled phase space puts few events there: 74-527
+per side at 0.01); placing points directly at |t|/s down to 1e-6 is cheaper and noise-free. A hand transcription of
+the four-quark finite parts (Ellis-Sexton / KST) is built only if MadLoop's ok flags or its agreement with qqv_closed.py
+fail below some |t|/s.
