@@ -707,7 +707,7 @@ def test_h2_lockless_supervisor_with_a_fresh_beat_is_not_doubled():
     w.supervisor(None, beat_age=300)
     w.typed("hello")
     assert stop(w)[0] == 0
-    w.supervisor(None, beat_age=2 * 1200 + 60)
+    w.supervisor(None, beat_age=w.ob.SUP_STALE_S + 60)
     w.typed("next")
     assert stop(w)[0] == 2
     w.close()
@@ -1054,3 +1054,31 @@ def test_h3_disable_needs_minutes_at_most_30_or_his_recent_words():
     _log(w, "Yes", age_s=60, key="kyes")                                  # the newest entry, a minute old
     _incident(w, hooks, "--resolve", "g.py")
     assert _incident(w, hooks, "g.py", "--why", "x", "--words", "Yes").returncode == 0
+
+
+def test_h2_take_skips_events_written_acked_by_work_events_off():
+    """repo-reviewer 2026-12-18: H1 writes non-allow-listed events already acked; take must not print them"""
+    w = World()
+    _events(w, [("FA", "ALERT", "a", "first", None)])
+    w.ob.take([S], w.tr)
+    import sqlite3
+    c = sqlite3.connect(w.env["OUTBOX_RUNS_DB"])
+    c.execute("INSERT INTO events (ts, project, kind, key, msg, acked, ack_note) VALUES (1, 'FA', 'ALERT', 'r', "
+              "'a per-run alert', 1, 'work_events off (design H1): routine')")
+    c.commit(); c.close()
+    _events(w, [("FA", "ALERT", "site-down:ccin2p3", "ccin2p3 down", None)])
+    msg = w.ob.take([S], w.tr)
+    assert "ccin2p3 down" in msg and "a per-run alert" not in msg
+
+
+def test_h2_second_stop_of_a_turn_spends_no_told_once_marker():
+    """repo-reviewer 2026-12-18: the marker is read before the facts are judged"""
+    w = World()
+    w.supervisor(None)
+    w.typed("hello")
+    assert stop(w)[0] == 2                                    # no holder, no supervisor: refused once
+    w.supervisor(os.getpid(), beat_age=w.ob.SUP_STALE_S + 120)  # an orphan goes stale before the second Stop
+    assert stop(w)[0] == 0 and not os.path.exists(os.path.join(w.ob.DIR, "supervisor.FA.orphan_told"))
+    w.typed("next turn")
+    rc, _, err = stop(w)
+    assert rc == 2 and "tell Joaquin: supervisor pid" in err

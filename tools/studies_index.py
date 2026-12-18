@@ -55,7 +55,8 @@ def index(text):
         if is_done(sec):
             done.append(head)
             continue
-        waits = re.findall(r"(ready|waits on [^\n;)]*)", sec.split("- next", 1)[1] if "- next" in sec else "")
+        nxt = re.search(r"^- next steps:.*\n((?:[ \t]+.*\n?)*)", sec, re.M)   # that field only, not plan history
+        waits = re.findall(r"(ready|waits on [^\n;)]*)", nxt.group(0) if nxt else "")
         out.append(f"{head}: {status(sec)}" + (f" | {'; '.join(dict.fromkeys(waits))}" if waits else ""))
     if done:
         out.append("%d done section(s), not listed (read one by its name when the work touches it)" % len(done))
@@ -230,7 +231,12 @@ def hold_mismatches(text):
         st = re.search(r"^- status: (.*)$", sec, re.M)
         st = st.group(1).strip() if st else "?"
         it = items.get(study)
-        if it is None or it == "done":
+        if it is None:
+            continue
+        if it == "done":
+            if not st.startswith("done"):
+                out.append("  %s: STUDIES.md status '%s' but site item 'done' (reopening it needs its own decision in "
+                           "force: `site item set FA %s --decision D<n>`, else his call)" % (study, st[:60], study))
             continue
         if st.startswith("held") != (it == "held"):
             out.append("  %s: STUDIES.md status '%s' but site item '%s'; make them agree (`site item`, or the "

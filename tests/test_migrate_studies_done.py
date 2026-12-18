@@ -28,7 +28,8 @@ def test_done_sections():
     assert "- next steps:" not in s                                        # a done section's steps are history
     c = _sec(out, "catalog_case")
     assert "questions closed" in c and "settled by D887" in c and "open questions to Joaquin" not in c
-    assert not [q for q in si.open_questions(out) if q[0] != "orchestrator_kit"]
+    assert not [q for q in si.open_questions(out) if q[0] not in ("orchestrator_kit", "llm_compare")]
+    assert "- status: running" in _sec(out, "llm_compare")   # the off-shellness ask: no decision settles it
     k = _sec(out, "orchestrator_kit")
     assert "- status: running" in k and "waits on Joaquin" in k
     assert "- status: running" in _sec(out, "hp_defaults")

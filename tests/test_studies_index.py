@@ -115,9 +115,10 @@ def test_h1_holds_that_disagree():
     finally:
         del os.environ["STUDIES_RUNS_DB"]
         importlib.reload(si)
-    assert len(lines) == 2, lines
+    assert len(lines) == 3, lines
     assert lines[0].startswith("  a: STUDIES.md status 'running' but site item 'held'")
     assert lines[1].startswith("  b: STUDIES.md status 'held' but site item 'active'")
+    assert lines[2].startswith("  d: STUDIES.md status 'running' but site item 'done'")   # design H7
 
 
 # ------------------------------------------------------------------ design H2-H7: what the index adds
@@ -208,3 +209,24 @@ def test_h_index_lines():
     assert "  orphan_x (held)" in out and "named_in_step (" not in out and "gone" not in out
     # H6: the sections with no folder line
     assert "Sections with no `- folder:` line (1" in out and ": d" in out.split("no `- folder:` line")[1]
+
+
+def test_h7_reopened_section_with_done_item_flagged_and_waits_from_next_steps_only():
+    d = tempfile.mkdtemp()
+    db = os.path.join(d, "runs.db")
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE items (project TEXT, id TEXT, status TEXT)")
+    c.execute("INSERT INTO items VALUES ('FA', 'r', 'done')")
+    c.commit()
+    doc = ("## r: reopened\n\n- status: running (H7)\n- next steps:\n  - [1] x (waits on Joaquin: q)\n"
+           "- plan's last steps (history, the study is done):\n  - [1] old (ready)\n")
+    os.environ["STUDIES_RUNS_DB"] = db
+    try:
+        import importlib
+        m = importlib.reload(si)
+        lines, idx = m.hold_mismatches(doc), m.index(doc)
+    finally:
+        del os.environ["STUDIES_RUNS_DB"]
+        importlib.reload(si)
+    assert len(lines) == 1 and "site item 'done'" in lines[0]
+    assert idx == ["r: running (H7) | waits on Joaquin: q"], idx

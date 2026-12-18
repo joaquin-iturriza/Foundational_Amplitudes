@@ -681,9 +681,9 @@ def supervisor_fact(session, transcript, t=None):
     except (OSError, ValueError):
         age = None
     if not alive:
-        # no lock file at all but a beat within two intervals: a supervisor older than the lock runs; starting a second
-        # would feed CC and prune twice. shortcut: up to 40 min of a dead lockless one unflagged, until all hold the lock
-        if not os.path.exists(SUP_LOCK) and age is not None and age <= 2 * 1200:
+        # no lock file at all but a beat within 3 intervals plus PASS_LIMIT: a supervisor older than the lock runs, and
+        # starting a second would feed CC and prune twice. shortcut: a dead lockless one goes unflagged that long
+        if not os.path.exists(SUP_LOCK) and age is not None and age <= SUP_STALE_S:
             return None
         return ("no live supervisor holds %s: start `site supervise --project FA` with run_in_background (Bash)."
                 % SUP_LOCK)
@@ -752,18 +752,18 @@ def stop(inp):
     session, transcript = inp.get("session_id") or "?", inp.get("transcript_path")
     if transcript:
         scan_queued(session, transcript)
+    turn = str(words_log.turn_start_uuid(transcript))
+    sp = path(session, "stopcheck")
+    try:
+        if open(sp).read().strip() == turn:
+            return 0, ""        # refused once this turn already; judged no further, so no told-once marker is spent
+    except OSError:
+        pass
     facts = [("OUTBOX", holder_fact(session, transcript)), ("SUPERVISOR", supervisor_fact(session, transcript)),
              ("QUESTION LIST", question_fact(inp) if transcript else None)]
     facts = [(k, f) for k, f in facts if f]
     if not facts:
         return 0, ""
-    turn = str(words_log.turn_start_uuid(transcript))
-    sp = path(session, "stopcheck")
-    try:
-        if open(sp).read().strip() == turn:
-            return 0, ""                                    # refused once this turn already
-    except OSError:
-        pass
     os.makedirs(DIR, exist_ok=True)
     open(sp, "w").write(turn)
     return 2, "TURN END, %d fact(s) to act on:\n%s" % (len(facts), "\n".join(
@@ -960,13 +960,14 @@ def new_events():
         c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=10)
         q = ("SELECT id, kind, COALESCE(key,''), COALESCE(msg,''), acked, COALESCE(ack_note,'') FROM events WHERE "
              "kind IN (%s) AND (project='FA' OR project IS NULL) AND " % ",".join("?" * len(EVENT_KINDS)))
+        top = c.execute("SELECT MAX(id) FROM events").fetchone()[0] or 0     # first: an insert after it waits
+        q += "id <= ? AND COALESCE(ack_note,'') NOT LIKE 'work_events off%' AND "  # H1 writes those already acked
         rows = c.execute(q + ("id > ? ORDER BY id" if seen is not None else "acked IS NULL ORDER BY id"),
-                         EVENT_KINDS + ((seen,) if seen is not None else ())).fetchall()
-        top = c.execute("SELECT MAX(id) FROM events").fetchone()[0]
+                         EVENT_KINDS + (top,) + ((seen,) if seen is not None else ())).fetchall()
         c.close()
     except sqlite3.Error as e:
         return ["(the run registry's events could not be read: %s)" % e]
-    write_json(EVENTS_SEEN, {"last_id": top if top is not None else (seen or 0), "time": now()})
+    write_json(EVENTS_SEEN, {"last_id": max(top, seen or 0), "time": now()})
     out = ["E%d %s %s: %s%s" % (i, k, key[:60], " ".join(m.split())[:240],
                                 " (since acked: %s)" % note[:80] if acked else "") for i, k, key, m, acked, note in rows]
     return out[:30] + (["... and %d more: `site events --project FA`" % (len(out) - 30)] if len(out) > 30 else [])

@@ -151,13 +151,11 @@ CLOSED = {
                                  "so the study is running with that step",
     "2026-11-26T08:33:40+00:00": "moot: step 30 superseded step 16's verdict, reading the level gain against the "
                                  "re-measured run-to-run spread (b_c/g 2.09 > R_b 1.40, rerun_spread_c_level.json)",
-    "2026-11-27T01:10:50+00:00": "moot for this study: its final figures were set by D584-D588; the physics inputs of "
-                                 "the latest setup are preproc_settle's (D637, \"fold into the rest\")",
     "2026-11-25T07:12:27+00:00": "settled by D561 (2026-11-25T11:59, \"not use it where it hurts, and only where it "
                                  "helps\"): step 4 built it (4785e87f8, ba26fb9d1)",
     "2026-11-25T07:43:38+00:00": "settled by D561, as the ask above (the same question asked twice)",
-    "2026-12-13T20:51:12+00:00": "moot: it blocked nothing, and site checkouts move only by `site sync` (CLAUDE.md, "
-                                 "Clusters and jobs); later syncs replaced that checkout state",
+    "2026-12-13T20:51:12+00:00": "moot: it blocked nothing, and a site checkout moves only by `site sync` (CLAUDE.md, "
+                                 "Clusters and jobs), never by a hand reset",
     "2026-12-07T15:18:32+00:00": "settled by D887 (2026-12-08, \"redone, use lloca's best lr at the same size\") and "
                                  "D924 (the large-width pretrainings approved)",
 }
@@ -169,6 +167,9 @@ REOPEN = {
                            "2048 and in part at batch 128'), through notes-editor, then list it to Joaquin (ready)"),
     "orchestrator_kit": ("running (2026-12-18, design H7: its open question below; site item reopened under D546)",
                          "  - [1] the cluster-side gate test (waits on Joaquin: the question below)"),
+    "llm_compare": ("running (2026-12-18, design H7: its open question below, which no decision settles; site item "
+                    "reopened under D525)",
+                    "  - [1] the off-shellness input's encoding (waits on Joaquin: the question below)"),
     "hp_defaults": ("running (2026-12-18, design H7: its figures are being changed now, uncommitted "
                     "analysis/hp_defaults/figs, and agent_redesign step 38 holds them to be sent)",
                     "  - [2] write the agreed defaults into docs/results.tex (the plan's step 2, below), after the "

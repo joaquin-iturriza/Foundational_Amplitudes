@@ -851,6 +851,9 @@ H3. OLD HOOK FILES, AND DISABLES NO ONE IS TOLD OF (item 31)
       tests/test_words_outbox.py (the two notice blocks, C5) or a test of retired machinery (spool, waiter liveness,
       HANDBACK events). A case in neither is ported first.
     - Then the five files and those three tests move to .claude/hooks/retired/ (tests to retired/tests/).
+      Build note (2026-12-18): placement_guard.sh stays: `site` _placement_refusal runs it on every launch
+      (launch_pass's placement check), so it is not dead; it moves only when `site` calls submit_guard instead.
+      question_check.py moved with them (H2: its fact is in outbox.stop).
       test_guards.py loses its hpo_guard checks. D241 stays a rule; as a note the check had 0 refusals.
       hook_syntax_guard does not bring them back: it restores only files that still exist (l.75-76).
     - The notification_absorb key leaves disabled.json with the file. It disables nothing registered.
