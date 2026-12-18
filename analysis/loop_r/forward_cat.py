@@ -243,6 +243,29 @@ def facts(d):
                                  "quark": sum(0 < cx.get(k, 0) < 2 for k in left), "none": sum(cx.get(k, 0) == 0 for k in left)}
     out["fails"] = sorted(k for k, e in cf.items() if e["verdict"] == "fails")
     out["left_true"], out["left_channel"] = sm["n_left"], sm["n_channel"]["double log left"]
+    for k, e in out["hand"].items():   # the pull (a - C_F)/sigma of the hand Z Z sides at w = 0.01
+        if e["a01"] is not None:
+            e["pull01"] = (e["a01"] - cf[k]["C_x"]) / e["sig01"]
+    # the no-exchange sides that keep a double log under forward='channel' at w = 0.2, read in the narrower windows by
+    # the same rule (summary's: left when |a| > 3 sigma, no verdict when 3 sigma >= 7/12 or <= 50 events), on r_ch
+    nx, WK = {}, {0.2: "w02", 0.05: "w005", 0.01: "w001"}   # keys without dots or spaces (verify_claims)
+    for k in left:
+        p, s = k.split(":")
+        if cx.get(k, 0) != 0:
+            continue
+        o, r = d[p][s], {}
+        for w in WINDOWS:
+            if f"rch_w{w}" in o and f"rch_w{w}_hi" in o:
+                a = o[f"rch_w{w}"][0]
+                sg = float(np.hypot(o[f"rch_w{w}_err"][0], a - o[f"rch_w{w}_hi"][0]))
+                r[WK[w]] = {"a": a, "sigma": sg, "verdict": "no verdict" if 3 * sg >= BAR else
+                             "double log left" if abs(a) > 3 * sg else "none left"}
+            else:
+                r[WK[w]] = {"verdict": "no verdict"}
+        nx[k] = r
+    out["none_sides"] = nx
+    out["none_at_01"] = {v.replace(" ", "_"): sum(r["w001"]["verdict"] == v for r in nx.values())
+                         for v in ("double log left", "none left", "no verdict")}
     return out
 
 
