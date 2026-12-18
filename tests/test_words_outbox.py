@@ -531,3 +531,82 @@ def test_c5_holder_crashing_at_start_ends_broken_not_in_a_loop():
     out = w.prompt(w.report(A, "a finding"))                                         # reports go through,
     assert (out or {}).get("decision") != "block" and w.entries()[-1]["state"] == "in context"
     assert "broken" in out["hookSpecificOutput"]["additionalContext"]                # and Joaquin is told once
+
+
+def _repo(w, commits):
+    """a git repo of `commits` [(path, subject)], returning their short shas"""
+    g = os.path.join(w.d, "repo")
+    os.makedirs(g)
+    run = lambda *a: subprocess.run(["git", "-C", g] + list(a), capture_output=True, text=True, check=True).stdout
+    run("init", "-q")
+    shas = []
+    for i, (p, subj) in enumerate(commits):
+        os.makedirs(os.path.dirname(os.path.join(g, p)) or g, exist_ok=True)
+        open(os.path.join(g, p), "a").write("%d\n" % i)
+        run("add", p)
+        run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--no-verify", "-m", subj)
+        shas.append(run("rev-parse", "--short", "HEAD").strip())
+    w.ob.GIT = g
+    return shas
+
+
+def _runs(w, rows):
+    import sqlite3
+    c = sqlite3.connect(w.env["OUTBOX_RUNS_DB"])
+    c.execute("CREATE TABLE runs (id TEXT, project TEXT, item TEXT, state TEXT, submitted REAL)")
+    c.executemany("INSERT INTO runs VALUES (?, 'FA', 'ft_edge', 'COMPLETED', ?)", rows)
+    c.commit()
+    c.close()
+
+
+def _ts(s):
+    import datetime as _dt
+    return _dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=_dt.timezone.utc).timestamp()
+
+
+def test_c9_take_lists_missing_review_marks_for_a_finding():
+    w = World()
+    shas = _repo(w, [("analysis/ft_edge/a.py", "ft_edge: reader"), ("tools/x.py", "ft_edge: tool fix"),
+                     ("analysis/loop_r/b.py", "loop_r: other study")])
+    _runs(w, [("FA-ccin2p3-0000aaaa", _ts("2026-12-17 10:00")), ("FA-ccin2p3-0000bbbb", _ts("2026-12-15 09:00"))])
+    open(w.env["OUTBOX_STUDIES"], "w").write(
+        "## ft_edge: e\n- status: running\n- checks: design reviewed 2026-12-16: PASS; code reviewed %s; "
+        "words-check 2026-12-17\n" % shas[0])
+    w.agent_launch("toolu_f", A, "ft_edge worker", "brief")
+    w.ob.add(S, A, w.report(A, "finding: runs FA-ccin2p3-0000aaaa and FA-ccin2p3-0000bbbb, FA-ccin2p3-0000cccc")[34:-17],
+             "in context", t=_ts("2026-12-18 09:00"))
+    msg = w.ob.take([S], w.tr)
+    line = [l for l in msg.splitlines() if l.startswith("checks for ft_edge")][0]
+    assert "code reviewed: MISSING, 1 commit(s) of the study since %s: %s" % (shas[0], shas[1]) in line
+    assert shas[2] not in line                                            # another study's commit is not counted
+    assert "words-check: MISSING" in line                                 # dated before the report
+    assert "MISSING for FA-ccin2p3-0000bbbb" in line and "0000aaaa," not in line   # submitted before the review
+    assert "not in the run registry: FA-ccin2p3-0000cccc" in line
+
+
+def test_c9_take_all_marks_ok_and_routine_gets_no_checks():
+    w = World()
+    shas = _repo(w, [("analysis/ft_edge/a.py", "ft_edge: reader"), ("analysis/loop_r/b.py", "loop_r: x")])
+    _runs(w, [("FA-ccin2p3-0000aaaa", _ts("2026-12-17 10:00"))])
+    open(w.env["OUTBOX_STUDIES"], "w").write(
+        "## ft_edge: e\n- status: running\n- checks: design reviewed 2026-12-16: PASS; code reviewed %s; "
+        "words-check 2026-12-18T09:30\n" % shas[0])
+    w.agent_launch("toolu_f", A, "ft_edge worker", "brief")
+    w.agent_launch("toolu_g", B, "ft_edge second worker", "brief")
+    w.ob.add(S, A, w.report(A, "finding on FA-ccin2p3-0000aaaa")[34:-17], "in context", t=_ts("2026-12-18 09:00"))
+    w.ob.add(S, B, w.report(B, "acked", routine=True)[34:-17], "in context", t=_ts("2026-12-18 09:00"))
+    msg = w.ob.take([S], w.tr)
+    lines = [l for l in msg.splitlines() if l.startswith("checks for ft_edge")]
+    assert len(lines) == 1
+    assert "code reviewed: OK" in lines[0] and "words-check: OK" in lines[0] and "design reviewed: OK" in lines[0]
+
+
+def test_c9_no_marks_at_all():
+    w = World()
+    _repo(w, [("analysis/ft_edge/a.py", "ft_edge: reader")])
+    open(w.env["OUTBOX_STUDIES"], "w").write("## ft_edge: e\n- status: running\n- checks: none recorded\n")
+    w.agent_launch("toolu_f", A, "ft_edge worker", "brief")
+    w.ob.add(S, A, w.report(A, "a finding with no run")[34:-17], "in context")
+    line = [l for l in w.ob.take([S], w.tr).splitlines() if l.startswith("checks for ft_edge")][0]
+    assert "code reviewed: MISSING (no `code reviewed <commit>` in the section; 1 commit(s)" in line
+    assert "words-check: MISSING" in line and "design reviewed: no run named" in line

@@ -24,7 +24,8 @@ QFIELD = re.compile(r"^- (?:open )?questions to Joaquin:(.*)$")
 
 def sections(text):
     """[(study id, section text)] in file order."""
-    return [(s.splitlines()[0][3:].split(":")[0].strip(), s) for s in re.split(r"\n(?=## )", text)[1:]]
+    return [(s.splitlines()[0][3:].split(":")[0].strip(), s) for s in re.split(r"(?m)^(?=## )", text)
+            if s.startswith("## ")]
 
 
 def index(text):

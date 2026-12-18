@@ -560,7 +560,7 @@ def section(study):
         text = open(STUDIES).read()
     except OSError:
         return None
-    for sec in re.split(r"\n(?=## )", text)[1:]:
+    for sec in (x for x in re.split(r"(?m)^(?=## )", text) if x.startswith("## ")):   # a file may start with a section
         if sec.splitlines()[0][3:].split(":")[0].strip() == study:
             return sec
     return None
@@ -629,6 +629,93 @@ def not_routine(e, transcript):
     return None
 
 
+GIT = os.environ.get("OUTBOX_GIT") or ROOT
+RUN_ID = re.compile(r"\bFA-[a-z0-9]+-[0-9a-f]{8}\b")
+_DAY = r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::\d{2})?Z?)?"
+
+
+def _git(*args):
+    try:
+        r = subprocess.run(["git", "-C", GIT] + list(args), capture_output=True, text=True, timeout=60)
+    except Exception:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def study_commits(study, base):
+    """the study's commits after `base` (all of the last 30 days when there is none): those touching analysis/<study>/
+    or whose subject starts with its name. None when git cannot read the range (base not a commit here)."""
+    rng = ["%s..HEAD" % base] if base else ["--since=30.days"]
+    by_path = _git("log", "--format=%h", *rng, "--", "analysis/%s/" % study)
+    subjects = _git("log", "--format=%h %s", *rng)
+    if by_path is None or subjects is None:
+        return None
+    named = [l.split(" ", 1)[0] for l in subjects.splitlines()
+             if re.match(r"%s\b" % re.escape(study), l.split(" ", 1)[-1])]
+    return list(dict.fromkeys(by_path.split() + named))
+
+
+def _stamp(m):
+    """a mark's date/time as epoch seconds and whether it carried a time of day"""
+    d, hm = m
+    t = dt.datetime.strptime(d + (" " + hm if hm else ""), "%Y-%m-%d %H:%M" if hm else "%Y-%m-%d")
+    return t.replace(tzinfo=dt.timezone.utc).timestamp(), bool(hm)
+
+
+def run_submitted(ids):
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=10)
+        rows = dict(c.execute("SELECT id, submitted FROM runs WHERE id IN (%s)" % ",".join("?" * len(ids)), ids))
+        c.close()
+        return rows
+    except Exception:
+        return {}
+
+
+def review_checks(e, study):
+    """design C9: the three marks a study's section must carry before its finding goes to Joaquin, each OK or MISSING."""
+    sec = section(study) or ""
+    out = []
+    shas = re.findall(r"code reviewed ([0-9a-f]{7,40})\b", sec)
+    if not shas:
+        n = study_commits(study, None)
+        out.append("code reviewed: MISSING (no `code reviewed <commit>` in the section; %s commit(s) of the study in "
+                   "the last 30 days)" % ("?" if n is None else len(n)))
+    else:
+        best = None
+        for s in shas:
+            n = study_commits(study, s)
+            if n is not None and (best is None or len(n) < len(best[1])):
+                best = (s, n)
+        if best is None:
+            out.append("code reviewed: MISSING (%s is not a commit of this checkout)" % ", ".join(shas))
+        elif best[1]:
+            out.append("code reviewed: MISSING, %d commit(s) of the study since %s: %s" % (
+                len(best[1]), best[0], " ".join(best[1][:8]) + (" ..." if len(best[1]) > 8 else "")))
+        else:
+            out.append("code reviewed: OK (%s covers its commits)" % best[0])
+    words = [_stamp(m) for m in re.findall(r"words-check " + _DAY, sec)]
+    day = dt.datetime.fromtimestamp(e["time"], dt.timezone.utc).strftime("%Y-%m-%d")
+    after = [t for t, timed in words if (t >= e["time"] if timed else iso(t)[:10] >= day)]
+    out.append("words-check: OK" if after else "words-check: MISSING (none dated at or after the report, %s)"
+               % iso(e["time"]))
+    runs = list(dict.fromkeys(RUN_ID.findall(body_text(e["body"]))))
+    if runs:
+        designs = [_stamp(m)[0] for m in re.findall(r"design reviewed " + _DAY, sec)]
+        sub = run_submitted(runs)
+        unknown = [r for r in runs if not sub.get(r)]
+        bad = [r for r in runs if sub.get(r) and not any(iso(d)[:10] <= iso(sub[r])[:10] for d in designs)]
+        msg = "design reviewed: " + ("OK for its %d run(s)" % len(runs) if not bad else
+                                     "MISSING for %s (no design reviewed on or before submission)" % ", ".join(bad))
+        if unknown:
+            msg += "; not in the run registry: %s" % ", ".join(unknown)
+        out.append(msg)
+    else:
+        out.append("design reviewed: no run named in the report")
+    return "checks for %s (design C9; a MISSING one is done before this finding goes to Joaquin): %s" % (
+        study, " | ".join(out))
+
+
 def questions():
     try:
         r = subprocess.run(QUESTIONS_CMD, shell=True, capture_output=True, text=True, timeout=60, cwd=ROOT)
@@ -657,6 +744,10 @@ def take(sessions, transcript):
                            "%s)" % (e["id"], e["agent"], iso(e["time"]), first_line(e["body"]), e["id"]))
             else:
                 out.append("--- [%s] from %s at %s\n%s" % (e["id"], e["agent"], iso(e["time"]), body_text(e["body"])))
+            if not e["routine"]:
+                study = study_of(e["agent"], transcript)
+                if study:
+                    out.append(review_checks(e, study))
     for s, i in ids.items():
         set_state(s, set(i), "sent")
     head = "OUTBOX: %d report(s) for Joaquin in one message." % len(out)
