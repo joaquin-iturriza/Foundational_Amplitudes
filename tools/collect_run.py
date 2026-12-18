@@ -98,7 +98,7 @@ def finite(x):
 def parse_log(text):
     """the lines that matter, and what they say"""
     p = {"axes_checked": [], "skipped": [], "done": None, "tracebacks": [], "nonfinite_steps": 0, "diverged": None,
-         "zs": {}, "parent": None, "smoke": False}
+         "zs": {}, "parent": None, "smoke": False, "eval_fail": [], "eval_tb": []}
     lines = text.splitlines()
     for i, l in enumerate(lines):
         m = re.match(r"^(\S+) ZERO_SHOT (\{.*)$", l)
@@ -132,9 +132,16 @@ def parse_log(text):
             p["skipped"].append(l[:120])
         elif l.startswith("V3_SHORT_DONE"):
             p["done"] = l.split()[1] if len(l.split()) > 1 else "?"
+        elif l.startswith("EVAL_DELTA_FAIL "):
+            try:
+                p["eval_fail"].append(json.loads(l.split(" ", 1)[1])["run_dir"])
+            except (ValueError, KeyError):
+                p["tracebacks"].append(l[:200])
         elif l.startswith("Traceback"):
             last = next((x for x in lines[i + 1:i + 200] if x and not x.startswith((" ", "Traceback"))), "")
-            p["tracebacks"].append(last[:200])
+            # the in-job eval stage (tools/eval_delta.py frames) is kept apart: a rerun of the eval can cover it
+            late = any("tools/eval_delta.py" in x for x in lines[i + 1:i + 6])
+            p["eval_tb" if late else "tracebacks"].append(last[:200])
         elif "non-finite gradient norm" in l:
             p["nonfinite_steps"] += 1
         elif "Training diverged" in l:
@@ -189,6 +196,45 @@ def extract(blob, into):
             t.extract(m, into, filter="data")
 
 
+_EVAL_READS = {}
+
+
+def eval_reads(run):
+    """{run_dir: out_dir} of a COMPLETED scripts/job_eval_delta.sh run's EVAL_DELTA records (what it recorded it read)"""
+    if run not in _EVAL_READS:
+        row = sh(SITE + ["runs", "--id", run]).stdout.split()
+        ok = len(row) >= 4 and row[3] == "COMPLETED" and row[-1].endswith("job_eval_delta.sh")
+        got = {}
+        for l in (sh(SITE + ["logs", "-n", "100000000", run]).stdout.splitlines() if ok else []):
+            if l.startswith("EVAL_DELTA {"):
+                try:
+                    r = json.loads(l.split(" ", 1)[1])
+                    got[r["run_dir"]] = r["out_dir"]
+                except (ValueError, KeyError):
+                    pass
+        _EVAL_READS[run] = (run, got)
+    return _EVAL_READS[run]
+
+
+def eval_cover(p, site, a):
+    """A run whose training ended and only its in-job eval failed (EVAL_DELTA_FAIL, no divergence) is covered when
+    COMPLETED eval runs (--eval-run, else every COMPLETED job_eval_delta.sh run of the site) read each failed run dir.
+    Returns [(eval run, out_dir)] or None; a run that failed in training has no EVAL_DELTA_FAIL, so is never covered."""
+    if not p["eval_fail"] or p["diverged"] or p["nonfinite_steps"]:
+        return None
+    ids = a.eval_run or [r.split()[0] for r in sh(SITE + ["runs", "--project", "FA", "--site", site, "--state",
+                         "COMPLETED", "--limit", "500"]).stdout.splitlines() if r.split()[-1:] and
+                         r.split()[-1].endswith("job_eval_delta.sh")]
+    reads = [eval_reads(i) for i in ids]
+    cover = []
+    for rd in p["eval_fail"]:
+        hit = next(((i, g[rd]) for i, g in reads if rd in g), None)
+        if not hit:
+            return None
+        cover.append(hit)
+    return cover
+
+
 def collect(run, a):
     off, notes = [], []
     r = sh(SITE + ["runs", "--id", run])
@@ -198,10 +244,16 @@ def collect(run, a):
     site, state = row[2], row[3]
     if state not in FINISHED:
         return ["state %s, not finished" % state], "", None
-    if state != "COMPLETED":
-        off.append("state " + state)
     log = sh(SITE + ["logs", "-n", "100000000", run]).stdout
     p = parse_log(log)
+    cover = eval_cover(p, site, a) if state in ("COMPLETED", "FAILED") else None
+    if cover:
+        notes.append("training finished, its in-job eval failed; eval redone by " + ", ".join("%s (%s)" % c for c in cover))
+    else:
+        p["tracebacks"] += p["eval_tb"]
+        p["tracebacks"] += ["EVAL_DELTA_FAIL " + rd for rd in p["eval_fail"]]
+    if state != "COMPLETED" and not cover:
+        off.append("state " + state)
     arm = a.arm or p["done"] or (os.path.basename(p["parent"].rstrip("/")) if p["parent"] else None)
     m = re.search(r"runs/catalog_(v\d+)_short/", p["parent"] or "")
     cat = m.group(1) if m else (arm.split("_", 1)[0] if arm and re.match(r"v\d+_", arm) else "v3")
@@ -311,6 +363,8 @@ def main():
     ap.add_argument("--prefix-filter", default="auto",
                     help="auto (the run's catalog per axis), none, or one prefix for every axis")
     ap.add_argument("--arm", help="the arm, when the log does not name it (no done marker)")
+    ap.add_argument("--eval-run", action="append", help="a COMPLETED scripts/job_eval_delta.sh run that redid the eval "
+                    "of the runs (repeatable; default: found among the site's COMPLETED eval runs by the run dirs they read)")
     ap.add_argument("--dry-run", action="store_true", help="read and count only: nothing written")
     ap.add_argument("--allow-physics-unchecked", metavar="REASON",
                     help="collect probes read before the physics check existed (the reason goes into the summary)")
