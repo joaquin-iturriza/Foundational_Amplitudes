@@ -472,44 +472,6 @@ def scenarios_via_dispatch():
              res["direct"] and len(res["direct"]) == len(res["dispatch"]) and not diff, diff[:5])
 
 
-def switch_a():
-    """A4: the registration diff of switch-over A: every hook through the dispatcher, nothing added or removed, both
-    files; --revert puts them back."""
-    d = tempfile.mkdtemp(prefix="switch_a_")
-    proj, user = os.path.join(d, "p.json"), os.path.join(d, "u.json")
-    shutil.copy(os.path.join(ROOT, ".claude", "settings.json"), proj)
-    shutil.copy(os.path.expanduser("~/.claude/settings.json"), user)
-    before = {f: json.load(open(f)) for f in (proj, user)}
-    sw = lambda *a: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "switch_settings.py"), "--settings", proj,
-                                    "--user-settings", user] + list(a), capture_output=True, text=True)
-    r = sw("--switch", "A", "--apply")
-    cmds = lambda s: [(ev, g.get("matcher"), h["command"], h.get("timeout")) for ev, gs in s["hooks"].items()
-                      for g in gs for h in g["hooks"]]
-    for f, prefix in ((proj, 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py" '),
-                      (user, 'python3 "$HOME/.claude/hooks/dispatch.py" ')):
-        old, new = cmds(before[f]), cmds(json.load(open(f)))
-        # the old command ends with "/.claude/hooks/<hook>[ args]" (a closing quote dropped); the new one is the
-        # dispatcher followed by exactly that "<hook>[ args]"
-        done = all(o[2].startswith(prefix) for o in old)      # settings already switched over: apply is a no-op
-        same = len(old) == len(new) and (old == new if done else True) and all(o[0] == n[0] and o[1] == n[1] and o[3] == n[3] and n[2].startswith(prefix)
-                                            and (done or o[2].replace('"', "").endswith("/.claude/hooks/" + n[2][len(prefix):]))
-                                            for o, n in zip(old, new))
-        scenario("A4: %s: all %d registrations run through the dispatcher, same events, matchers and timeouts"
-                 % ("project" if f == proj else "user", len(new)), r.returncode == 0 and same,
-                 [(o[2], n[2]) for o, n in zip(old, new)][:3])
-        rest = lambda s: {k: v for k, v in s.items() if k != "hooks"}
-        scenario("A4: %s: nothing but the hooks changed" % ("project" if f == proj else "user"),
-                 rest(json.load(open(f))) == rest(before[f]))
-    again = sw("--switch", "A")
-    scenario("A4: applied twice is a no-op (an already dispatched command is kept)", again.stdout.strip() == "",
-             again.stdout[:300])
-    sw("--revert", "A")
-    scenario("A4: --revert A restores both files", all(json.load(open(f)) == before[f] for f in (proj, user)))
-    u = os.path.expanduser("~/.claude/hooks/dispatch.py")
-    scenario("A4: the user-level dispatcher is installed and is the same file as the project's",
-             os.path.exists(u) and open(u).read() == open(os.path.join(HOOKS, "dispatch.py")).read(), u)
-
-
 # ================================================================== B: the hook set
 SUBAGENTS = os.path.expanduser("~/.claude/projects/-home-joaquin-work-FA/%s/subagents" % MAIN)
 
@@ -692,25 +654,17 @@ def scenarios_mapped(mapping, groups):
         len(res["direct"]) == len(res["mapped"])
 
 
-def _repo_with_backlog(prefix):
+def _repo(prefix):
     repo = tempfile.mkdtemp(prefix=prefix)
     g = lambda *a: subprocess.run(["git", "-C", repo] + list(a), capture_output=True, text=True,
                                   env=dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                                            GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t"))
     g("init", "-q", "-b", "trunk")
-    os.makedirs(os.path.join(repo, ".claude", "hooks"))
     os.makedirs(os.path.join(repo, "tools"))
-    for f in ("review_backlog.sh",):      # retired (design 2026-12 C10); the attribution group still builds on this repo
-        shutil.copy(os.path.join(HOOKS, "retired", f), os.path.join(repo, ".claude", "hooks"))
-    for f in ("review_state.py", "attribution.py", "review_weight.py"):
-        shutil.copy(os.path.join(ROOT, "tools", f), os.path.join(repo, "tools"))
-    open(os.path.join(repo, ".gitignore"), "w").write(".claude/.review_state/\n")
+    shutil.copy(os.path.join(ROOT, "tools", "attribution.py"), os.path.join(repo, "tools"))
     open(os.path.join(repo, "a.py"), "w").write("x = 1\n")
     g("add", "."); g("commit", "-qm", "base")
-    rb = lambda *a, stdin="": subprocess.run(["bash", ".claude/hooks/review_backlog.sh"] + list(a), cwd=repo,
-                                             input=stdin, capture_output=True, text=True)
-    rb("init")
-    return repo, g, rb
+    return repo, g
 
 
 def names_of(sha, paths):
@@ -720,7 +674,7 @@ def names_of(sha, paths):
 
 def attribution():
     """B7: no attribution in a commit."""
-    repo, g, rb = _repo_with_backlog("rb7_")
+    repo, g = _repo("rb7_")
     os.makedirs(os.path.join(repo, ".githooks"))
     shutil.copy(os.path.join(ROOT, ".githooks", "commit-msg"), os.path.join(repo, ".githooks"))
     g("config", "core.hooksPath", ".githooks")
@@ -1113,7 +1067,6 @@ def budget_gate():
 # and design checks and review_backlog (design 2026-12 C10); scenarios_via_dispatch with them: the only hook the retired setup
 # suite ran through the dispatcher was plan_check
 GROUPS = {"fixtures": fixtures, "incident_tool": incident_tool, "dispatcher": dispatcher,
-          "switch_a": switch_a,
           "submit_budget": submit_budget,
           "attribution": attribution, "guards_selftest": guards_selftest, "run_end_markers": run_end_markers,
           "budget_gate_reading": budget_gate_reading, "budget_gate": budget_gate}

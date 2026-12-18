@@ -13,14 +13,14 @@ tools/verify_claims.py over every trunk commit since the last verified one (`pla
   - the same inside sh -c, bash -c, eval or a heredoc fed to a shell;
   - git merge <ref> and git cherry-pick <commit> whose incoming change to docs/results.tex fails
     tools/verify_claims.py (a fast-forward merge runs no hook, so the range is checked here, ff or not);
-  - git merge <ref> into trunk while the range changes a pillar's files its reviewer has not passed
-    (tools/review_state.py; agent redesign B6);
   - a git commit whose -m message attributes the work to an assistant (tools/attribution.py; B7).
 The command is read through cmdparse.py (shared by the Bash guards): heredoc bodies fed to python, cat, git ... are
 data and quoted strings are values, so a body or a message that only names these forms is not refused. A command that
 cannot be parsed is refused only when a risky form appears outside quotes and heredocs.
 A merge's range check gets CHECK_S seconds; past that the merge is let through (the state check catches it later).
-Installed with the switch-over (tools/switch_over.sh), which sets core.hooksPath once, before this guard exists."""
+core.hooksPath was set once by the D121 switch-over (tools/retired/switch_over.sh), before this guard existed. The
+merge's review check (unreviewed_merge, tools/review_state.py) went with the review backlogs (design C9, H12): a
+study's "code reviewed <commit>" line is the check now."""
 import json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -188,24 +188,6 @@ def check_range(repo, rng):
                          "trunk afterwards)\n" % (rng, CHECK_S))
         return None
     return None if r.returncode == 0 else (r.stdout + r.stderr).strip()[-1500:]
-
-
-def unreviewed_merge(repo, base, ref):
-    """Review before a merge (agent redesign B6): a merge into trunk (fast-forward or not) of a range that changes a
-    pillar's files the pillar's reviewer has not passed (tools/review_state.py) is refused; the threshold gate stays
-    the frequency, this is the floor."""
-    if git(repo, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip() != "trunk":
-        return None
-    top = git(repo, "rev-parse", "--show-toplevel").stdout.strip()
-    rs = os.path.join(top, "tools", "review_state.py")
-    if not os.path.exists(rs):
-        return None
-    r = subprocess.run([sys.executable, rs, "unreviewed", "%s..%s" % (base, ref), "--root", top], capture_output=True,
-                       text=True, timeout=60)
-    if r.returncode == 0:
-        return None
-    return ("merging %s into trunk brings changes no reviewer has passed (%s): run the pillar's reviewer on its "
-            "backlog (it advances its watermark on a pass), then merge" % (ref, "; ".join(r.stdout.split("\n")[:3]).strip()))
 
 
 def git(repo, *a):
@@ -412,7 +394,7 @@ def refusal(cmd, cwd, depth=0):
         if any(c.split("=")[0].lower() in ("core.hookspath",) for c in confs):
             return "git -c core.hooksPath (it skips the claims hooks)"
         if sub == "config" and not reads_hookspath(sub, args) and any(a.lower().split("=")[0] == "core.hookspath" for a in args):
-            return "git config core.hooksPath (set once by tools/switch_over.sh)"
+            return "git config core.hooksPath (set once by the D121 switch-over)"
         if sub == "commit" and commit_skips(args):
             return "git commit -n / --no-verify (it skips the claims check)"
         if sub == "commit":
@@ -433,9 +415,6 @@ def refusal(cmd, cwd, depth=0):
                     why = check_range(repo, "%s..%s" % (base, ref))
                     if why:
                         return "merging %s brings numbers the claims check refuses:\n%s" % (ref, why)
-                    why = unreviewed_merge(repo, base, ref)
-                    if why:
-                        return why
         if sub == "cherry-pick" and not any(a in ("--abort", "--continue", "--quit", "--skip") for a in args):
             for ref in refs(args, with_value=("-m", "--mainline", "-X", "--strategy", "--strategy-option")):
                 if ".." in ref:
