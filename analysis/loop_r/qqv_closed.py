@@ -16,6 +16,9 @@ e^{-eps gamma} Gamma(1-eps) = 1 + (pi^2/12) eps^2. Two Born conventions are kept
 4-dimensional one; the read says which reproduces the truth (up to a constant, the scheme's).
     python3 analysis/loop_r/qqv_closed.py selftest   # pole cancellation against I^(1), crossing symmetry, t <-> u
     python3 analysis/loop_r/qqv_closed.py collect    # CC CPU job on the pools (site_python) -> data/qqv_closed.json
+    python3 analysis/loop_r/qqv_closed.py facts      # the numbers the write-up quotes (one JSON line)
+    python3 analysis/loop_r/qqv_closed.py plot       # figs/qqv_closed.{png,pdf}: a(w) of the closed form to w = 1e-6
+                                                     # against the truth's on the pools' events
 """
 import json
 import os
@@ -201,6 +204,19 @@ def selftest():
     proc, s2, t2, u2, mu2 = agt_invariants(pc, [5, 21, 22, 5])
     assert s2[0] < 0 and u2[0] > 0 and np.isclose(u2[0], mu2[0]), (s2, t2, u2)
     assert np.isfinite(c_coeffs(proc, s2, t2, u2, mu2)[2]).all()
+    # synth_a's U_dl on g gamma is loop_factor's on the same massless points
+    import importlib
+    sys.path.insert(0, ROOT)
+    LF = importlib.import_module("loop_factor")
+    x = np.array([0.003, 0.2, 0.6])
+    E_ = 50.0
+    c = 1 - 2 * x
+    sn = np.sqrt(1 - c ** 2)
+    pp = np.zeros((3, 4, 4)); pp[:, 0] = [E_, 0, 0, E_]; pp[:, 1] = [E_, 0, 0, -E_]
+    pp[:, 3] = np.stack([np.full(3, E_), E_ * sn, 0 * x, E_ * c], 1); pp[:, 2] = np.stack([np.full(3, E_), -E_ * sn, 0 * x, -E_ * c], 1)
+    parts = {}
+    LF.loop_factor(pp, np.broadcast_to(np.array([1, -1, 22, 21]), (3, 4)), parts=parts)
+    assert np.allclose(parts["dl"], -CA / 2 * (np.log(1 / x) ** 2 + np.log(1 / (1 - x)) ** 2)), parts["dl"]
     print("SELFTEST DONE")
 
 
@@ -272,10 +288,69 @@ print("QQVCLOSED " + json.dumps(out))
 '''
 
 
+WS = 10.0 ** -np.arange(0.7, 6.01, 0.25)   # windows of the synthetic read, w = 0.2 down to 1e-6
+
+
+def synth_a(proc, w, n=4000):
+    """a(w) of the closed form's c0 - U_dl on a side (|t|/s < w), events flat in |t|/s (massless: c0 depends on
+    |t|/s alone), U_dl's L^2 on that side from loop_factor's colour matrix: 0 on gamma gamma; on g gamma the q-g pair
+    logs (loop_factor's colour matrix), checked against loop_factor in selftest"""
+    x = np.linspace(w / n, w, n)
+    s, t, u = np.ones_like(x), -x, -(1 - x)
+    c0 = c_coeffs(proc, s, t, u, 1.0)[2]
+    L = np.log(1 / x)
+    if proc == "ag":   # U_dl = sum over ordered pairs T_I.T_J ln^2(s/|s_IJ|)/2: the q q~ pair's log is 0 at mu^2 = s, the
+        # two q-g pairs carry T_q.T_g = -C_A/2 with |s_IJ| = |t| and |u|
+        c0 = c0 + CA / 2 * (L ** 2 + np.log(1 / (1 - x)) ** 2)
+    return float(np.polyfit(L, c0, 2)[0])
+
+
+def facts():
+    d = json.load(open(OUT))
+    sides = [(k, s, w) for k, v in d.items() for s in "tu" for w in (0.2, 0.05, 0.01) if f"truth_w{w}" in v[s]]
+    return {"n_pools": len(d), "best": sorted({v["best"] for v in d.values()}),
+            "res_rel_max": max(v["cdr"]["res_std"] / v["cdr"]["c0_std"] for v in d.values()),
+            "fit_diff_max": max(abs(d[k][s][f"truth_w{w}"][0] - d[k][s][f"closed_w{w}"][0]) for k, s, w in sides),
+            "aa_a01": [min(d[k][s]["truth_w0.01"][0] for k in d for s in "tu" if d[k]["proc"] == "aa"),
+                       max(d[k][s]["truth_w0.01"][0] for k in d for s in "tu" if d[k]["proc"] == "aa")],
+            "synth": {p: {f"{w:.0e}": synth_a(p, w) for w in (1e-2, 1e-4, 1e-6)} for p in ("aa", "ag")}}
+
+
+def plot():
+    import subprocess
+    d = json.load(open(OUT))
+    recs = []
+    for p, arm in (("aa", "cl_aa"), ("ag", "cl_ag")):
+        recs += [{"arm": arm, "x": float(w), "y": synth_a(p, w)} for w in WS]
+    for k, v in d.items():
+        if v["proc"] not in ("aa", "ag") or not k.startswith(("v4_bbx", "v4_ddx")):
+            continue
+        for s in "tu":
+            for w in (0.2, 0.05, 0.01):
+                if f"truth_w{w}" in v[s]:
+                    recs.append({"arm": "tr_" + v["proc"], "x": w, "y": v[s][f"truth_w{w}"][0]})
+    spec = {"kind": "metric", "out": "analysis/loop_r/figs/qqv_closed", "records": recs, "xscale": "log",
+            "xlabel": r"$w$, the window $|t_{\rm side}|/\hat s<w$", "legend": "upper right",
+            "ylabel": r"$a$ in $V/B-U_{\rm dl}=aL^2+bL+c$, $L=\ln(\hat s/|t_{\rm side}|)$",
+            "hline": {"y": CF, "label": r"$C_F=4/3$"},
+            "arms": {"cl_aa": {"label": r"published, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": None},
+                     "cl_ag": {"label": r"published, $q\bar q\to g\gamma$", "color": "red", "marker": None},
+                     "tr_aa": {"label": r"our pools, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": "o", "line": ""},
+                     "tr_ag": {"label": r"our pools, $q\bar q\to g\gamma$", "color": "red", "marker": "s", "line": ""}}}
+    os.makedirs(os.path.join(HERE, "data", "curve_specs"), exist_ok=True)
+    f = os.path.join(HERE, "data", "curve_specs", "qqv_closed.json")
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "selftest":
         selftest()
+    elif cmd == "facts":
+        print(json.dumps(facts()))
+    elif cmd == "plot":
+        plot()
     elif cmd == "collect":
         sys.path.insert(0, ROOT)
         from analysis.common.readers import site_python
