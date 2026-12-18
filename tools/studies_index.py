@@ -3,6 +3,10 @@ the studies with runs not ended in the run registry (runs.db, by item), the agen
 (.claude/outbox/<session>.jsonl, via `tools/outbox.py unsent --all`), the studies whose hold disagrees between their
 section's status and their `site item` (runs.db items, what siteconf.work_gate enforces), and the supervisor's heartbeat. Printed at
 session start and after a compaction, so the main session resumes from the files instead of from a summary.
+Design H2-H7 add: the open GUARD and MAINTAIN events and the open ALERTs by site (project FA or none); every
+disabled.json entry with its why and expiry ("not his words" for a key with no expiry whose words are not in his log);
+the supervisor_off file; every `- at once:` line (H4); every open `told Joaquin` line, oldest first (H5); the sections
+with no `- folder:` line (H6); done sections as one count; active or held site items no section names (H7).
 
     python3 tools/studies_index.py [STUDIES.md]
     python3 tools/studies_index.py --questions [STUDIES.md]
@@ -10,10 +14,16 @@ session start and after a compaction, so the main session resumes from the files
 --questions (design C6): every open question of every section's "questions to Joaquin" field, numbered and in full,
 then a marker line holding a hash of the open-question set, always the last line. The hash lives here only:
 question_hash() / marker() (the turn-end question check reads the marker this command prints).
-STUDIES_RUNS_DB, STUDIES_HEARTBEAT and STUDIES_OUTBOX_CMD override the sources (tests)."""
-import hashlib, os, re, sqlite3, subprocess, sys, time
+STUDIES_RUNS_DB, STUDIES_HEARTBEAT, STUDIES_OUTBOX_CMD, STUDIES_DISABLED (colon-separated disabled.json paths) and
+STUDIES_SUPERVISOR_OFF override the sources (tests)."""
+import datetime as dt, hashlib, json, os, re, sqlite3, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+import words_log  # noqa: E402
+DISABLED = (os.environ.get("STUDIES_DISABLED") or "%s:%s" % (os.path.join(ROOT, ".claude", "hooks", "disabled.json"),
+            os.path.expanduser("~/.claude/hooks/disabled.json"))).split(":")
+SUP_OFF = os.environ.get("STUDIES_SUPERVISOR_OFF") or os.path.join(ROOT, ".claude", "supervisor_off")
 RUNS_DB = os.environ.get("STUDIES_RUNS_DB") or os.path.expanduser("~/.local/share/ccorch/runs.db")
 HEARTBEAT = os.environ.get("STUDIES_HEARTBEAT") or os.path.expanduser("~/.local/share/ccorch/supervisor.FA.heartbeat")
 OUTBOX_CMD = os.environ.get("STUDIES_OUTBOX_CMD") or "python3 %s unsent --all" % os.path.join(ROOT, "tools", "outbox.py")
@@ -29,13 +39,118 @@ def sections(text):
             if s.startswith("## ")]
 
 
+def status(sec):
+    st = re.search(r"^- status: (.*)$", sec, re.M)
+    return st.group(1).strip() if st else "?"
+
+
+def is_done(sec):
+    return status(sec).startswith("done")
+
+
 def index(text):
-    out = []
+    """one line per study not done, then one count line for the done ones (design H7: the index stays short)."""
+    out, done = [], []
     for head, sec in sections(text):
-        st = re.search(r"^- status: (.*)$", sec, re.M)
+        if is_done(sec):
+            done.append(head)
+            continue
         waits = re.findall(r"(ready|waits on [^\n;)]*)", sec.split("- next", 1)[1] if "- next" in sec else "")
-        out.append(f"{head}: {st.group(1) if st else '?'}" + (f" | {'; '.join(dict.fromkeys(waits))}" if waits else ""))
+        out.append(f"{head}: {status(sec)}" + (f" | {'; '.join(dict.fromkeys(waits))}" if waits else ""))
+    if done:
+        out.append("%d done section(s), not listed (read one by its name when the work touches it)" % len(done))
     return out
+
+
+def no_folder(text):
+    """design H6: the sections with no `- folder:` line (a note)."""
+    return [h for h, sec in sections(text) if not re.search(r"^- folder: ", sec, re.M)]
+
+
+def at_once_lines(text):
+    """design H4: every `- at once:` line, with its study; one forgotten after its result keeps reports unbatched."""
+    return ["  %s: %s" % (h, m.group(0)[2:]) for h, sec in sections(text)
+            for m in re.finditer(r"^- at once: .*$", sec, re.M)]
+
+
+def told_lines(text):
+    """design H5: every open `told Joaquin <date>` line, oldest first."""
+    found = []
+    for h, sec in sections(text):
+        for l in sec.splitlines():
+            m = re.search(r"told Joaquin (\d{4}-\d{2}-\d{2})", l)
+            if m:
+                found.append((m.group(1), h, " ".join(l.split())))
+    return ["  %s: %s" % (h, l[:300]) for _, h, l in sorted(found, key=lambda x: x[0])]
+
+
+def orphan_items(text):
+    """design H7: active or held FA site items that no section names, by its id or in a step."""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=30)
+        items = c.execute("SELECT id, status FROM items WHERE project='FA' AND status IN ('active', 'held') "
+                          "ORDER BY id").fetchall()
+    except sqlite3.Error as e:
+        return ["  the item ledger could not be read: %s" % e]
+    return ["  %s (%s)" % (i, st) for i, st in items if not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(i), text)]
+
+
+def events():
+    """design H2: the open GUARD and MAINTAIN events one line each, the open ALERTs counted by site with the newest 3
+    (queue, launch, mechanical and other site-less alerts under "no site"); project FA, or none (GUARD events)."""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=30)
+        rows = c.execute("SELECT id, kind, COALESCE(key,''), COALESCE(msg,'') FROM events WHERE acked IS NULL AND "
+                         "kind IN ('GUARD', 'MAINTAIN', 'ALERT') AND (project='FA' OR project IS NULL) ORDER BY id"
+                         ).fetchall()
+        sites = [s for s, in c.execute("SELECT DISTINCT site FROM runs WHERE project='FA' AND site IS NOT NULL")]
+    except sqlite3.Error as e:
+        return ["  the run registry's events could not be read: %s" % e]
+    out = ["  E%d %s %s: %s" % (i, k, key[:60], " ".join(m.split())[:200]) for i, k, key, m in rows if k != "ALERT"]
+    groups = {}
+    for i, k, key, m in rows:
+        if k == "ALERT":
+            # by the key (site-down:<site>, a DISK command, a check's alert text); a message only mentions sites
+            site = next((s for s in sites if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(s), key)), None)
+            groups.setdefault(site or "no site", []).append((i, key, m))
+    for site, al in sorted(groups.items()):
+        out.append("  ALERT %s: %d open; newest: %s" % (site, len(al), " | ".join(
+            "E%d %s: %s" % (i, key[:40], " ".join(m.split())[:100]) for i, key, m in al[-3:][::-1])))
+    return out or ["  none"]
+
+
+def disabled_entries():
+    """design H3: every disabled.json entry, with its why and its expiry; a key with no expiry is his only while its
+    words are still found in his log."""
+    out = []
+    for p in DISABLED:
+        try:
+            d = json.load(open(p))
+        except (OSError, ValueError):
+            continue
+        for k, v in sorted(d.items()):
+            if v.get("expires"):
+                how = "expires %s" % v["expires"]
+            elif v.get("words") and words_log.span_in_log(v["words"], v.get("words_key")):
+                how = 'his words "%s"' % v["words"][:100]
+            else:
+                how = "not his words (no expiry and no words of his in the log): resolve it or ask him"
+            out.append("  %s (%s): %s; why: %s" % (k, p.replace(os.path.expanduser("~"), "~"), how,
+                                                  " ".join(str(v.get("why")).split())[:200]))
+    return out or ["  none"]
+
+
+def supervisor_off_line():
+    try:
+        rec = json.load(open(SUP_OFF))
+    except OSError:
+        return None
+    except ValueError:
+        rec = {}
+    w = str(rec.get("words") or "")
+    ok = bool(w) and words_log.span_in_log(w, rec.get("key"))
+    return "supervisor check OFF %s: \"%s\"" % ("on his words" if ok else "but NOT honoured (not his words in the log)",
+                                              w[:160])
 
 
 def open_questions(text):
@@ -162,6 +277,25 @@ def main(argv):
     print("Reports not yet sent to Joaquin (outbox; the first turn sends them with `tools/outbox.py take --all`):")
     print("\n".join(unsent()))
     print(heartbeat())
+    off = supervisor_off_line()
+    if off:
+        print(off)
+    print("Raised by the supervisor or the guards, open (fix each by a mechanical-worker, or ack it with what was done):")
+    print("\n".join(events()))
+    print("Checks switched off (disabled.json; on again with `tools/hook_incident.py --resolve <hook>`):")
+    print("\n".join(disabled_entries()))
+    for title, lines in (("Reports of these studies go to Joaquin at once (remove the line with the result he asked "
+                          "for):", at_once_lines(text)),
+                         ("What you told Joaquin you would do, open, oldest first:", told_lines(text)),
+                         ("Active or held site items no section names (give each a section or a step):",
+                          orphan_items(text))):
+        if lines:
+            print(title)
+            print("\n".join(lines))
+    nf = no_folder(text)
+    if nf:
+        print("Sections with no `- folder:` line (%d; set it when you next edit the section): %s" % (
+            len(nf), ", ".join(nf)))
 
 
 if __name__ == "__main__":

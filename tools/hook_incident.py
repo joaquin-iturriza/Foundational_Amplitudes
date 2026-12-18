@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Hook incidents: a hook that misbehaves, with what is needed to fix it on record (agent redesign, step A2).
 
-    python3 tools/hook_incident.py <hook> --why "<why>" [--user]   disable it: the dispatcher skips it from now on
+    python3 tools/hook_incident.py <hook> --why "<why>" (--minutes N | --words "<his words>") [--user]
+                                                                  disable it: the dispatcher skips it
     python3 tools/hook_incident.py --show <id> [--user]           the whole record of one incident
     python3 tools/hook_incident.py --replay <id> [--user]         run the hook again on the refusal it recorded
                                                                   (for real: a hook with side effects acts again)
@@ -9,19 +10,24 @@
     python3 tools/hook_incident.py --list [--user]                disabled hooks and the incident log
 
 <hook> is the name the registration gives the dispatcher (plan_check.py, or with its arguments, "review_backlog.sh
-check"). Disabling writes it to .claude/hooks/disabled.json, appends the incident to .claude/hooks/incidents.jsonl and
-opens one ALERT event for the project (`site event`); a hook already disabled adds nothing. The incident carries the
-hook's last refusal the dispatcher saw (the tool call refused, the refusal's text, how many times in a row, the
-session), so the ALERT has what a fix needs.
-
-An incident goes to the main session, never straight to the user: the main session fixes the hook at once when the
-fix is obvious and tests the fix with --replay (exit 0: the recorded call passes now; 2: still refused, with the text),
-or acks saying the guard was right. Only a call that is the user's, or a fix that is not obvious, reaches the user,
-through `site ack E<n> --needs-user "<what>"`. --user acts on the user-level hooks (~/.claude/hooks). The logic is
-the dispatcher's own (dispatch.py), so its loop detection and this command write the same record."""
+check"). A disable is never silent and never his without his recent words (design H3):
+  --minutes N   N at most 30 (the loop breaker's LOOP_MINUTES): scoped to the main session, it expires and leaves a
+                notice for Joaquin's next message, as the loop breaker's keys do;
+  --words W     his words, read from plan/joaquin_log.txt (this command has no transcript): 40 characters or more
+                verbatim from an entry of the last 30 minutes, or a shorter whole message that is the newest entry and
+                under 30 minutes old. The entry's key and the span go on the disabled.json entry; the session-start
+                index lists it at every start, as "not his words" once the span is no longer in the log.
+Disabling writes .claude/hooks/disabled.json and appends the incident to .claude/hooks/incidents.jsonl (no event); a
+hook already disabled adds nothing. The incident carries the hook's last refusal the dispatcher saw (the tool call
+refused, the refusal's text, how many times in a row, the session), so a fix has what it needs; --replay tests it
+(exit 0: the recorded call passes now; 2: still refused, with the text). --user acts on the user-level hooks
+(~/.claude/hooks). The logic is the dispatcher's own (dispatch.py), so its loop detection and this command write the
+same record."""
 import argparse, importlib.util, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+import words_log  # noqa: E402
 
 
 def _dispatch(user, hooks_dir=None):
@@ -64,10 +70,21 @@ def replay(m, d, rec):
                                                              ("\n" + err.strip()) if err.strip() else "")
 
 
+def whose(v):
+    """how a disabled.json entry stands: its expiry, his words still in the log, or neither."""
+    if v.get("expires"):
+        return "expires %s" % v["expires"]
+    if v.get("words") and words_log.span_in_log(v["words"], v.get("words_key")):
+        return 'his words "%s"' % v["words"][:80]
+    return "not his words"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("hook", nargs="?")
     ap.add_argument("--why")
+    ap.add_argument("--minutes", type=int)
+    ap.add_argument("--words")
     ap.add_argument("--resolve", metavar="HOOK")
     ap.add_argument("--note")
     ap.add_argument("--list", action="store_true")
@@ -82,7 +99,7 @@ def main(argv=None):
         off = m.disabled(d)
         print("disabled (%d):" % len(off))
         for h, v in sorted(off.items()):
-            print("  %-28s since %s: %s" % (h, v.get("time"), v.get("why")))
+            print("  %-28s since %s, %s: %s" % (h, v.get("time"), whose(v), v.get("why")))
         log = m.incidents(d)
         print("incidents (%d, last 10):" % len(log))
         for r in log[-10:]:
@@ -108,6 +125,19 @@ def main(argv=None):
         return 1
     if not a.hook or not a.why:
         ap.error("<hook> --why WHY, --show ID, --replay ID, --resolve HOOK or --list")
+    if (a.minutes is None) == (a.words is None):
+        ap.error("a disable needs --minutes N (at most %d) or --words \"<his words>\", one of them" % m.LOOP_MINUTES)
+    extra, scope = None, None
+    if a.minutes is not None:
+        if not 0 < a.minutes <= m.LOOP_MINUTES:
+            ap.error("--minutes %d: at most %d; a longer disable needs his words (--words)" % (a.minutes, m.LOOP_MINUTES))
+        scope = "main"
+    else:
+        hit = words_log.recent_words_of_log(a.words)
+        if not hit:
+            ap.error("--words: not his words of the last 30 minutes in %s (40 characters or more of one entry, or "
+                     "the whole newest entry)" % words_log.LOG)
+        extra = {"words_key": hit[0], "words": hit[1]}
     if re.fullmatch(r"\w+", a.hook) and not os.path.isfile(os.path.join(d, a.hook)):   # a Stop-gate condition: disabled.json "plan_check.py:<condition>"
         a.hook = "plan_check.py:" + a.hook
     if not os.path.isfile(os.path.join(d, a.hook.split()[0].split(":")[0])):
@@ -115,10 +145,11 @@ def main(argv=None):
     last = m.last_refusal(a.hook, hooks_dir=d) or {}
     rec = m.disable(a.hook, a.why, d, session=a.session or last.get("session"), last_refusal=last.get("msg"),
                     project_dir=os.environ.get("CLAUDE_PROJECT_DIR") or ROOT, inp=last.get("input"),
-                    count=last.get("count"))
+                    count=last.get("count"), scope=scope, minutes=a.minutes, extra=extra)
     if rec:
-        print("hook_incident: %s disabled; incident %s, an ALERT is open for a mechanical-worker (--replay %s tests a "
-              "fix on its last refusal, --resolve to enable it again)" % (a.hook, rec["id"], rec["id"]))
+        print("hook_incident: %s disabled (%s); incident %s (--replay %s tests a fix on its last refusal, --resolve to "
+              "enable it again)" % (a.hook, "for %d minutes in the main session" % a.minutes if a.minutes else
+                                    "on his words, listed at every session start", rec["id"], rec["id"]))
     else:
         print("hook_incident: %s was already disabled; nothing added" % a.hook)
     return 0

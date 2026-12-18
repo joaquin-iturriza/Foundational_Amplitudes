@@ -97,10 +97,10 @@ def test_hook_incident_accepts_condition():
     open(os.path.join(t, "plan_check.py"), "w").close()
     env = dict(os.environ, DISPATCH_STATE=os.path.join(t, "st.json"), DISPATCH_PROJECTS=os.path.join(t, "none.toml"),
                PLAN_TEST="1", PLAN_SITE="true")
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hook_incident.py"), "figures_handed_back", "--why", "t",
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hook_incident.py"), "figures_handed_back", "--why", "t", "--minutes", "5",
                         "--hooks-dir", t], capture_output=True, text=True, env=env, cwd=t)
     assert "no hook" not in r.stderr, r.stderr
-    assert "plan_check.py:figures_handed_back" in json.load(open(os.path.join(t, "disabled.json"))), (r.stdout, r.stderr)
+    assert "plan_check.py:figures_handed_back@main" in json.load(open(os.path.join(t, "disabled.json"))), (r.stdout, r.stderr)
 
 
 if __name__ == "__main__":

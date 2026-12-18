@@ -154,15 +154,15 @@ def incident_tool():
     b = Box()
     cli = lambda *a: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hook_incident.py"), "--hooks-dir",
                                      b.hooks] + list(a), capture_output=True, text=True, env=b.env, cwd=b.repo)
-    r = cli("plan_check.py", "--why", "refuses for runs already acked")
+    r = cli("plan_check.py", "--why", "refuses for runs already acked", "--minutes", "30")
     inc, calls = b.incidents(), b.site_calls()
-    scenario("A2: disabling plan_check.py writes disabled.json and incidents.jsonl and opens one ALERT",
-             r.returncode == 0 and "plan_check.py" in b.disabled() and len(inc) == 1
-             and inc[0]["why"] == "refuses for runs already acked" and len(calls) == 1 and "'ALERT'" in calls[0]
-             and "'--project', 'FA'" in calls[0], (r.stdout, r.stderr, inc, calls))
-    r2 = cli("plan_check.py", "--why", "again")
+    scenario("A2/H3: disabling plan_check.py for 30 minutes writes disabled.json (scoped, expiring) and incidents.jsonl "
+             "and opens no event", r.returncode == 0 and "plan_check.py@main" in b.disabled()
+             and b.disabled()["plan_check.py@main"].get("expires") and len(inc) == 1
+             and inc[0]["why"] == "refuses for runs already acked" and not calls, (r.stdout, r.stderr, inc, calls))
+    r2 = cli("plan_check.py", "--why", "again", "--minutes", "30")
     scenario("A2: a second --why on a disabled hook adds no event and no incident",
-             r2.returncode == 0 and len(b.site_calls()) == 1 and len(b.incidents()) == 1, (r2.stdout, b.site_calls()))
+             r2.returncode == 0 and not b.site_calls() and len(b.incidents()) == 1, (r2.stdout, b.site_calls()))
     rc, out = b.run()
     scenario("A3: a hook in disabled.json is not run (exit 0, a note)", rc == 0 and "disabled" in out and not b.ran(),
              (rc, out, b.ran()))
@@ -173,7 +173,7 @@ def incident_tool():
     r4 = cli("--list")
     scenario("A2: --list shows the incident and its resolution", r4.returncode == 0 and "incidents (2" in r4.stdout,
              r4.stdout)
-    r5 = cli("no_such_hook.py", "--why", "x")
+    r5 = cli("no_such_hook.py", "--why", "x", "--minutes", "5")
     scenario("A2: a hook that does not exist is refused", r5.returncode != 0, r5.stderr)
     # (a): an incident opened by hand carries the hook's last refusal the dispatcher saw
     b = Box()
@@ -181,14 +181,13 @@ def incident_tool():
     cmd = ("Bash", {"command": "bash .claude/hooks/review_backlog.sh advance repo-reviewer"})
     b.tool_use(*cmd)
     b.run("lock_guard.py", "PreToolUse", cmd)
-    r = _incident_cli(b, "lock_guard.py", "--why", "refuses the reviewer's own advance")
+    r = _incident_cli(b, "lock_guard.py", "--why", "refuses the reviewer's own advance", "--minutes", "10")
     inc = b.incidents()
-    msg = (b.site_calls() or [""])[-1]
     scenario("(a) an incident opened by hand (hook_incident.py --why) carries the last refusal: the call, its text, "
-             "the session; its ALERT is for the main session", r.returncode == 0 and len(inc) == 1
+             "the session; it opens no event (H3)", r.returncode == 0 and len(inc) == 1
              and inc[0]["call"] == list(cmd) and inc[0]["last_refusal"].startswith("lock guard: only")
-             and inc[0]["session"] == "s1" and "review_backlog.sh advance" in msg and "lock guard: only" in msg
-             and "for a mechanical-worker the main session launches" in msg and "--replay " + inc[0]["id"] in r.stdout, (r.stdout, inc, msg))
+             and inc[0]["session"] == "s1" and not b.site_calls() and "--replay " + inc[0]["id"] in r.stdout,
+             (r.stdout, inc, b.site_calls()))
 
 
 def _incident_cli(b, *a):
@@ -203,6 +202,10 @@ def incident_for_main_session(b, rec, call, hook, refusal_head, fixed_by, still_
     refusal with --replay."""
     alert = [c for c in b.site_calls() if "'event'" in c]
     msg = alert[-1] if alert else ""
+    if not still_on:          # a disable opens no event (design H3): the record carries what a fix needs
+        scenario("(a) %s: the disable opens no event; its incident record has the hook, the count and the session"
+                 % hook, not alert and rec.get("hook") == hook and rec.get("count") == 2 and rec.get("session") == "s1"
+                 and rec.get("disabled"), (alert, rec))
     need = ["HOOK INCIDENT " + rec["id"], "for a mechanical-worker the main session launches with this event (not addressed to the user", hook,
             "%s time(s) in a row" % rec.get("count"), "session s1", re.sub(r"\s+", " ", refusal_head)[:40], "--replay " + rec["id"],
             "--needs-user", "'--kind', 'ALERT'"]
@@ -210,12 +213,13 @@ def incident_for_main_session(b, rec, call, hook, refusal_head, fixed_by, still_
         need += [call[0], call[1]["file_path"]]
     else:
         need += ["the turn could not end", "--resolve"]
-    scenario("(a) %s: the incident's ALERT is for the main session and carries the hook, the call refused, the refusal "
-             "text, the count (%s) and the session, with the fix-first route and --needs-user as the only way to the "
-             "user" % (hook, rec.get("count")), alert and all(x in msg for x in need) and "reaches the user" not in msg
-             and rec.get("count") == 2 and rec.get("session") == "s1" and (rec.get("call") == list(call) if call
-                                                                            else rec.get("call") is None),
-             ([x for x in need if x not in msg], msg[:1500]))
+    if still_on:              # a tool-call guard's repeat still opens its ALERT (report())
+        scenario("(a) %s: the incident's ALERT is for the main session and carries the hook, the call refused, the "
+                 "refusal text, the count (%s) and the session, with the fix-first route and --needs-user as the only "
+                 "way to the user" % (hook, rec.get("count")), alert and all(x in msg for x in need)
+                 and "reaches the user" not in msg and rec.get("count") == 2 and rec.get("session") == "s1"
+                 and (rec.get("call") == list(call) if call else rec.get("call") is None),
+                 ([x for x in need if x not in msg], msg[:1500]))
     r = _incident_cli(b, "--show", rec["id"])
     scenario("(a) %s: --show prints the whole record (its recorded hook input included)" % hook,
              r.returncode == 0 and json.loads(r.stdout).get("input", {}).get("hook_event_name"), r.stdout[:400])
@@ -297,10 +301,10 @@ def dispatcher():
         rc2, out2 = b.run()
         inc = b.incidents()
         scenario("A3: the acked-runs demand (%s, %s): plan_check disabled at the second identical refusal, an incident "
-                 "and one ALERT opened, plan_check's refusal let through (exit 0)" % (t1[11:19], t2[11:19]),
+                 "recorded and no event (H3), plan_check's refusal let through (exit 0)" % (t1[11:19], t2[11:19]),
                  rc1 == 2 and rc2 == 0 and "plan_check.py@main" in b.disabled() and len(inc) == 1
                  and inc[0]["session"] == "s1" and inc[0]["last_refusal"].startswith(msg[:200])
-                 and len(b.site_calls()) == 1, (rc1, rc2, out2, inc))
+                 and not b.site_calls(), (rc1, rc2, out2, inc))
         rc3, out3 = b.run()
         scenario("A3: the next Stop skips it", rc3 == 0 and "disabled" in out3 and len(b.ran()) == 2, (rc3, b.ran()))
         if inc:

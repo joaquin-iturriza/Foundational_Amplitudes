@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 REPO = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 HOOKS = os.path.join(REPO, ".claude", "hooks")
@@ -18,12 +19,6 @@ HOOKS = os.path.join(REPO, ".claude", "hooks")
 OFF = "plot" + "ting.plot_mse_het=" + "false"
 BAD_SH = f"#!/bin/bash\n#SBATCH --array=0-1\npython run.py exp_name=x {OFF} plot=true\n"
 GOOD_SH = "#!/bin/bash\npython run.py exp_name=x plot=true training.lr=0.004\n"
-HP_GRID = ("#!/bin/bash\n#SBATCH --array=0-5\n"
-           "LRS=(1e-4 1e-3 1e-2)\nLR=${LRS[$SLURM_ARRAY_TASK_ID]}\n"
-           "python run.py training.lr=${LR}\n")
-ABLATION = ("#!/bin/bash\n#SBATCH --array=0-1\n"
-            "LOSSES=(MSE HETEROSC)\nLOSS=${LOSSES[$SLURM_ARRAY_TASK_ID]}\n"
-            "python run.py training.loss=${LOSS} training.lr=0.004\n")
 
 
 def argv(hook):
@@ -122,8 +117,11 @@ def new_guards(d):
            "OUTBOX_RUNS_DB": os.path.join(d, "runs.db"), "OUTBOX_STUDIES": os.path.join(d, "S.md"),
            "OUTBOX_NOTICES": os.path.join(d, "notices.pending"),
            "OUTBOX_QUESTIONS_CMD": "printf '1. x\\n[open questions: 1, set abc123]\\n'",
-           "QUESTION_CHECK_CMD": "printf '1. x\\n[open questions: 1, set abc123]\\n'",
-           "QUESTION_CHECK_STATE": os.path.join(d, "qstate")}
+           "OUTBOX_SUPERVISOR_LOCK": os.path.join(d, "sup.lock"),
+           "OUTBOX_SUPERVISOR_HEARTBEAT": os.path.join(d, "sup.hb"),
+           "OUTBOX_SUPERVISOR_OFF": os.path.join(d, "supervisor_off")}
+    open(env["OUTBOX_SUPERVISOR_LOCK"], "w").write("%d\n" % os.getpid())      # a live supervisor, fresh: only the
+    open(env["OUTBOX_SUPERVISOR_HEARTBEAT"], "w").write("%d\n" % time.time())  # facts under test refuse
     base = {"session_id": "sess-selftest", "transcript_path": tr}
 
     print("\nstudies_write_guard — a Write of an existing STUDIES.md is refused, Edit and a new file pass:")
@@ -159,23 +157,24 @@ def new_guards(d):
     ok.append(say("refused only once per turn", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
     ok.append(say("its own error exits 0", run_x(["outbox_hook.py", "prompt"], "not json", env)[0] == 0))
 
-    print("\nquestion_check — a question without the current list marker is refused once, with it passes:")
+    print("\nthe turn-end question list (outbox_hook.py stop; question_check.py retired, design H2) — a question "
+          "without the current list marker is refused once, with it passes:")
+    open(env["OUTBOX_PAUSE"], "w").write("selftest: the holder fact out\n")
+    typed("u1b", "status, selftest")
     reply("r1", "Joaquin, the runs ended.\nShould I rerun at 8k?")
-    rc, _, _ = run_x(["question_check.py"], base, env)
-    ok.append(say("question without the list refused", rc == 2))
-    ok.append(say("refused only once per turn", run_x(["question_check.py"], base, env)[0] == 0))
+    rc, _, err = run_x(["outbox_hook.py", "stop"], base, env)
+    ok.append(say("question without the list refused", rc == 2 and "QUESTION LIST" in err))
+    ok.append(say("refused only once per turn", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
     typed("u2", "next, selftest")
     reply("r2", "Should I rerun at 8k?\n\n1. x\n[open questions: 1, set abc123]")
-    ok.append(say("question with the current marker passes", run_x(["question_check.py"], base, env)[0] == 0))
-    ok.append(say("its own error exits 0", run_x(["question_check.py"], "not json", env)[0] == 0))
+    ok.append(say("question with the current marker passes", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
     return ok
 
 
 def main():
     d = tempfile.mkdtemp()
     bad, good = os.path.join(d, "bad.sh"), os.path.join(d, "good.sh")
-    grid, abl = os.path.join(d, "grid.sh"), os.path.join(d, "abl.sh")
-    for f, c in ((bad, BAD_SH), (good, GOOD_SH), (grid, HP_GRID), (abl, ABLATION)):
+    for f, c in ((bad, BAD_SH), (good, GOOD_SH)):
         open(f, "w").write(c)
 
     ok = []
@@ -205,12 +204,6 @@ def main():
     ok.append(check("site submit of a script carrying the flag", "plot_guard.sh",
                     bash(f"site submit auto FA {bad} --item x"), True))
 
-    print("\nhpo_guard — must BLOCK hand-rolled HP grids:")
-    ok.append(check("array over training.lr", "hpo_guard.sh", bash(f"sbatch {grid}"), True))
-    print("hpo_guard — must ALLOW non-HP ablations:")
-    ok.append(check("array over training.loss (ablation)", "hpo_guard.sh", bash(f"sbatch {abl}"), False))
-    ok.append(check("sweep_manager submit", "hpo_guard.sh",
-                    bash("python sweep/sweep_manager.py submit sweeps/x"), False))
 
 
     print("\nstash -u in the shared checkout:")

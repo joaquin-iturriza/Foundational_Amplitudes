@@ -5,15 +5,18 @@
     words_log.py prompt     UserPromptSubmit: logs the typed prompt, then scans the transcript as `stop` does
     words_log.py stop       Stop: scans the transcript from where the last scan ended for messages of human origin
                             (a message typed while a turn runs arrives as a queued command, and UserPromptSubmit is not
-                            known to fire for those) and logs any not logged yet
+                            known to fire for those) and logs any not logged yet; then, once per turn, puts the reply's
+                            unrecorded "I'll ..." lines into notices.pending as a note (design H5; never refuses)
 
 Only prompts with no agent_id are logged; notifications, agent reports and system frames are skipped by the prefixes
 reply_check skips. A record is human when the transcript says so (origin.kind "human"). Dedupe: the prompt id, else the
 same text in the same session within 5 minutes. Appends take a lock (two sessions at once). Never blocks: any error
 exits 0 with a note on stderr.
 
-The transcript readers here (human_records, turn_start_words, last_human_time) are shared with tools/outbox.py.
-WORDS_LOG overrides the log path (tests)."""
+The transcript readers here (human_records, turn_start_words, last_human_time) and the log readers (entries,
+recent_words_of_log, span_in_log: are these his recent words, are recorded words still his) are shared with
+tools/outbox.py, tools/hook_incident.py and tools/studies_index.py. WORDS_LOG, OUTBOX_STUDIES and OUTBOX_NOTICES
+override the paths (tests)."""
 import datetime as dt, fcntl, hashlib, json, os, re, sys, time
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -195,6 +198,119 @@ def last_human_time(path):
     return t
 
 
+# ------------------------------------------------------------------ reading the log back (design H2, H3)
+HEAD = re.compile(r"(?m)^==== (\S+) \| session \S+ \| \w+ \| key (\S+)\n")
+RECENT_S = 1800
+SPAN_MIN = 40
+
+
+def _norm(s):
+    return " ".join((s or "").split())
+
+
+def entries(log=None):
+    """[(epoch, key or None, his text)] of the log, in file order."""
+    try:
+        text = open(log or LOG, errors="replace").read()
+    except OSError:
+        return []
+    heads = list(HEAD.finditer(text))
+    out = []
+    for i, m in enumerate(heads):
+        body = text[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        his = body.split("\n-- Joaquin:\n", 1)
+        if len(his) == 2:
+            out.append((_epoch(m.group(1)) or 0, None if m.group(2) == "-" else m.group(2), his[1].strip()))
+    return out
+
+
+def recent_words_of_log(words, t=None, log=None):
+    """(entry key, span) when `words` are his, typed in the last 30 minutes: 40 characters or more found verbatim
+    (whitespace runs as one space) in a log entry whose time is within 30 minutes; a shorter text only as the whole
+    newest entry, under 30 minutes old. Else None: a "Yes" from days ago switches nothing off."""
+    t = t or time.time()
+    w, es = _norm(words), entries(log)
+    if not w or not es:
+        return None
+    if len(w) >= SPAN_MIN:
+        for ts, key, his in reversed(es):
+            if t - ts <= RECENT_S and w in _norm(his):
+                return key or "-", w
+        return None
+    ts, key, his = es[-1]
+    return (key or "-", w) if t - ts <= RECENT_S and _norm(his) == w else None
+
+
+def span_in_log(span, key=None, log=None):
+    """the recorded span is still found in the log: in the entry of that key when it has one, else in any entry (a
+    short span only as a whole entry). A record written by hand, with words he never typed, fails."""
+    s = _norm(span)
+    if not s:
+        return False
+    for ts, k, his in entries(log):
+        if key not in (None, "-") and k != key:
+            continue
+        h = _norm(his)
+        if (s in h) if len(s) >= SPAN_MIN else (h == s):
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ the main session's commitments (design H5)
+COMMIT = re.compile(r"\b(?:I'll|I will|I'm going to|[Nn]ext I)\b")
+STUDIES = os.environ.get("OUTBOX_STUDIES") or os.path.join(ROOT, "STUDIES.md")
+NOTICES = os.environ.get("OUTBOX_NOTICES", "").split(":")[0] or os.path.join(ROOT, ".claude", "hooks", "notices.pending")
+NOTE_HEAD = "said, not in a section: "
+
+
+def unrecorded_commitments(reply, studies_text):
+    """the reply's lines that say what the main session will do and have no 40-character span (or the whole line) in
+    STUDIES.md. A note, never a block: about half of such lines are quotes or talk about the rule (design H5)."""
+    st = _norm(studies_text)
+    out = []
+    for line in reply.splitlines():
+        l = _norm(line.strip(" -*>#"))
+        if not l or not COMMIT.search(l):
+            continue
+        if len(l) <= SPAN_MIN:
+            if l in st:
+                continue
+        elif any(l[i:i + SPAN_MIN] in st for i in range(0, len(l) - SPAN_MIN + 1)):
+            continue
+        out.append(l)
+    return out
+
+
+def commitments_note(transcript, ss):
+    """Stop, main session: the turn's reply to Joaquin (it starts "Joaquin") is checked once per turn; unrecorded lines
+    go to notices.pending as one note (tools/outbox.py pops it on a report that goes through, a typed message or take)."""
+    start, texts = None, []
+    for r in tail_records(transcript):
+        k = classify(r)
+        if not k:
+            continue
+        if k[0] in ("human", "start"):
+            start, texts = r.get("uuid"), []
+        elif k[0] == "assistant" and k[1]:
+            texts.append(k[1])
+    reply = "\n\n".join(texts)
+    if not start or ss.get("commit_turn") == start or not reply.lstrip().startswith("Joaquin"):
+        return 0
+    try:
+        studies = open(STUDIES, errors="replace").read()
+    except OSError:
+        studies = ""
+    lines = unrecorded_commitments(reply, studies)
+    ss["commit_turn"] = start
+    if not lines:
+        return 0
+    with open(NOTICES + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        with open(NOTICES, "a") as f:
+            f.write(NOTE_HEAD + " | ".join(x[:300] for x in lines) + "\n")
+    return len(lines)
+
+
 # ------------------------------------------------------------------ the log
 def _lock():
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
@@ -278,6 +394,11 @@ def run(mode, inp):
                 _append(session, {"kind": "typed", "text": p.strip(), "key": inp.get("prompt_id"),
                                   "time": _iso(), "answers": ans.answered()}, ss)
         scan(session, transcript, ss)
+        if mode == "stop" and transcript:
+            try:
+                commitments_note(transcript, ss)
+            except Exception as e:      # a note never blocks, and never stops the log
+                print("words_log.py: commitments note: %r" % (e,), file=sys.stderr)
         _save_state(st)
     finally:
         lk.close()

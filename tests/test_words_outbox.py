@@ -27,7 +27,11 @@ class World:
                     "OUTBOX_RUNS_DB": os.path.join(self.d, "runs.db"), "OUTBOX_STUDIES": os.path.join(self.d, "S.md"),
                     "OUTBOX_QUESTIONS_CMD": "printf 'Open questions: none\\n[questions 0 abc123]\\n'",
                     "OUTBOX_NOTICES": os.path.join(self.d, "notices.pending"), "WORDS_LOG": os.path.join(self.d, "log.txt"),
-                    "BATCH_POLL": "0.1", "CLAUDE_PROJECT_DIR": ROOT}
+                    "BATCH_POLL": "0.1", "CLAUDE_PROJECT_DIR": ROOT,
+                    "OUTBOX_SUPERVISOR_LOCK": os.path.join(self.d, "supervisor.lock"),
+                    "OUTBOX_SUPERVISOR_HEARTBEAT": os.path.join(self.d, "supervisor.hb"),
+                    "OUTBOX_SUPERVISOR_OFF": os.path.join(self.d, "supervisor_off"),
+                    "OUTBOX_EVENTS_SEEN": os.path.join(self.d, "events_seen.json")}
         os.environ.update(self.env)
         sys.path[:0] = [HOOKS, os.path.join(ROOT, "tools")]
         import words_log, outbox, batch_timer
@@ -36,6 +40,19 @@ class World:
         self.bt = importlib.reload(batch_timer)
         self.n = 0
         self.procs = []
+        self.supervisor(os.getpid())                       # a live supervisor with a fresh beat, unless a test says not
+
+    def supervisor(self, pid, beat_age=None, start=None):
+        """the lock names `pid` with its start ticks (None: no lock file), the heartbeat is beat_age seconds old
+        (default: fresh with a pid, 3 hours old without one)"""
+        beat_age = (0 if pid else 3 * 3600) if beat_age is None else beat_age
+        lk = self.env["OUTBOX_SUPERVISOR_LOCK"]
+        if pid is None:
+            if os.path.exists(lk):
+                os.unlink(lk)
+        else:
+            open(lk, "w").write("%d %s\n" % (pid, start or self.ob.proc_ticks(pid)))
+        open(self.env["OUTBOX_SUPERVISOR_HEARTBEAT"], "w").write("%d\n" % (time.time() - beat_age))
 
     def close(self):
         for p in self.procs:
@@ -427,9 +444,12 @@ def test_c10_dispatcher_notice_reaches_the_next_prompt_once():
 
 # ------------------------------------------------------------------ C6 the question list
 def q(w, reply, cmd="printf 'list\\n[questions 2 deadbeef]\\n'"):
+    """the question fact alone through the turn-end check (design H2: question_check.py moved into outbox.stop); the
+    pause takes the holder fact out"""
     w.say(reply)
-    env = dict(os.environ, QUESTION_CHECK_CMD=cmd, QUESTION_CHECK_STATE=w.env["OUTBOX_DIR"])
-    r = subprocess.run([sys.executable, os.path.join(HOOKS, "question_check.py")],
+    open(w.env["OUTBOX_PAUSE"], "w").write("test pause\n")
+    env = dict(os.environ, **dict(w.env, OUTBOX_QUESTIONS_CMD=cmd))
+    r = subprocess.run([sys.executable, os.path.join(HOOKS, "outbox_hook.py"), "stop"],
                        input=J({"session_id": S, "transcript_path": w.tr, "hook_event_name": "Stop"}),
                        capture_output=True, text=True, env=env)
     return r.returncode, r.stderr
@@ -624,3 +644,413 @@ def test_unsent_all_skips_the_holder_log():
         assert r.returncode == 0, r.stderr
     finally:
         h.close()
+
+
+# ------------------------------------------------------------------ H3: the cases of the retired notification_absorb tests
+def test_h3_mid_run_message_without_handback_is_held():
+    """test_handback_batch leak (1), 2026-11-12: a mid-run SendMessage with no hand-back marker is batched too."""
+    w = World()
+    w.holder()
+    mid = '<agent-message from="%s">\nJoaquin, the disk-usage count has finished.\n\n- tmp: 322\n</agent-message>' % A
+    assert w.prompt(mid)["decision"] == "block" and w.entries()[0]["state"] == "held"
+    w.close()
+
+
+def test_h3_old_outbox_entry_does_not_absorb_a_later_runs_notice():
+    """test_handback_batch leak (2): an older run's report of the same agent id does not absorb a later notice."""
+    w = World()
+    w.ob.add(S, A, w.report(A, "old run's report")[34:-17], "held", t=time.time() - w.ob.FRESH_S - 60)
+    note = ("<task-notification>\n<task-id>%s</task-id>\n<status>completed</status>\n<result>This agent's report was "
+            "delivered to you as a message from \"%s\" (its SubagentHandback call). Read it there.\n</result>\n"
+            "</task-notification>") % (A, A)
+    assert w.prompt(note) is None
+
+
+def test_h3_reused_pid_with_other_start_ticks_is_no_holder():
+    """test_handback_batch: a pid file whose start ticks differ from the live process (a reused pid) is not alive."""
+    w = World()
+    w.bash_bg("toolu_h", "python3 tools/batch_timer.py", "bh")
+    os.makedirs(w.ob.DIR, exist_ok=True)
+    open(w.ob.pid_path(S), "w").write("%d 12345\n" % os.getpid())
+    assert not w.ob.pid_ok(S) and w.prompt(w.report(A, "x")) is None
+
+
+def test_h3_prompt_inside_an_agent_passes():
+    w = World()
+    w.holder()
+    rc, out, _ = w.hook("outbox_hook.py", "prompt", {"hook_event_name": "UserPromptSubmit", "agent_id": B,
+                                                     "prompt": w.report(A, "x")})
+    assert rc == 0 and out.strip() == "" and w.entries() == []
+    w.close()
+
+
+# ------------------------------------------------------------------ H2: the one turn-end check, the supervisor side
+def stop(w, inp=None):
+    return w.hook("outbox_hook.py", "stop", dict({"hook_event_name": "Stop"}, **(inp or {})))
+
+
+def test_h2_no_live_supervisor_refused_once_then_passes():
+    w = World()
+    w.holder()
+    w.supervisor(None)
+    w.typed("hello")
+    rc, _, err = stop(w)
+    assert rc == 2 and "site supervise --project FA" in err and "run_in_background" in err and "OUTBOX" not in err
+    assert stop(w)[0] == 0                                                # the second Stop of that turn passes
+    w.close()
+
+
+def test_h2_lockless_supervisor_with_a_fresh_beat_is_not_doubled():
+    """a supervisor older than the lock (no lock file) beating within two intervals: no refusal, so no second one"""
+    w = World()
+    w.holder()
+    w.supervisor(None, beat_age=300)
+    w.typed("hello")
+    assert stop(w)[0] == 0
+    w.supervisor(None, beat_age=2 * 1200 + 60)
+    w.typed("next")
+    assert stop(w)[0] == 2
+    w.close()
+
+
+def test_h2_dead_pid_in_lock_is_no_supervisor():
+    w = World()
+    w.holder()
+    w.supervisor(999999, start="123")
+    w.typed("hello")
+    assert stop(w)[0] == 2
+    w.close()
+
+
+def test_h2_live_and_fresh_passes_stale_started_here_refused_with_pid():
+    w = World()
+    w.holder()
+    w.typed("hello")
+    assert stop(w)[0] == 0                                                # live, fresh beat
+    w.supervisor(os.getpid(), beat_age=w.ob.SUP_STALE_S + 120)
+    w.bash_bg("toolu_sup", "site supervise --project FA", "bsup")         # its launch is in this transcript
+    w.typed("next")
+    rc, _, err = stop(w)
+    assert rc == 2 and ("supervisor pid %d" % os.getpid()) in err and "kill pid %d" % os.getpid() in err
+    w.close()
+
+
+def test_h2_orphan_hung_supervisor_told_once():
+    w = World()
+    w.holder()
+    w.supervisor(os.getpid(), beat_age=w.ob.SUP_STALE_S + 120)           # alive, stale, no launch here
+    w.typed("hello")
+    rc, _, err = stop(w)
+    assert rc == 2 and "tell Joaquin: supervisor pid %d was not started by this session" % os.getpid() in err
+    w.typed("later turn")
+    assert stop(w)[0] == 0                                                # told once; later turns pass
+    w.close()
+
+
+def test_h2_no_holder_no_supervisor_no_list_one_refusal_naming_all_three():
+    w = World()
+    w.supervisor(None)
+    w.typed("status?")
+    w.say("Joaquin, the runs ended.\nShould I rerun at 8k?")
+    rc, _, err = stop(w)
+    assert rc == 2 and "3 fact(s)" in err and "batch_timer.py" in err and "site supervise" in err
+    assert "QUESTION LIST" in err
+    assert stop(w)[0] == 0
+
+
+def _sup_launches(w, n, quick=True, base=None):
+    base = base or time.time() - 600
+    for i in range(n):
+        t0 = base + i * 90
+        w.add({"type": "assistant", "uuid": w.uid(), "timestamp": w.ob.iso(t0), "message": {"content": [
+            {"type": "tool_use", "id": "toolu_s%d" % i, "name": "Bash",
+             "input": {"command": "site supervise --project FA", "run_in_background": True}}]}},
+              {"type": "user", "uuid": w.uid(), "message": {"content": [{"type": "tool_result", "tool_use_id":
+               "toolu_s%d" % i, "content": "Command running in background with ID: bs%d. Output is being written to: "
+               "/x" % i}]}, "toolUseResult": {"backgroundTaskId": "bs%d" % i}},
+              {"type": "queue-operation", "operation": "enqueue", "timestamp": w.ob.iso(t0 + (5 if quick else 300)),
+               "content": "<task-notification>\n<task-id>bs%d</task-id>\n<tool-use-id>toolu_s%d</tool-use-id>\n"
+               "<output-file>/x</output-file>\n<status>completed</status>\n</task-notification>" % (i, i)})
+
+
+def test_h2_three_quick_exits_broken_check_passes_told_once():
+    w = World()
+    w.holder()
+    w.supervisor(None)
+    _sup_launches(w, 3)
+    w.typed("hello")
+    assert stop(w)[0] == 0 and os.path.exists(w.ob.sup_broken_path())   # broken: no refusal, no loop
+    out = w.prompt("next message")
+    assert "supervisor cannot start" in out["hookSpecificOutput"]["additionalContext"]
+    assert w.prompt("and another") is None                                # told once
+    w.close()
+
+
+def test_h2_slow_exits_or_old_ones_do_not_break():
+    w = World()
+    w.holder()
+    w.supervisor(None)
+    _sup_launches(w, 3, quick=False)
+    w.typed("hello")
+    assert stop(w)[0] == 2 and not os.path.exists(w.ob.sup_broken_path())
+    w2 = World()
+    w2.holder()
+    w2.supervisor(None)
+    _sup_launches(w2, 3, base=time.time() - 3600)
+    w2.typed("hello")
+    assert stop(w2)[0] == 2
+    w.close(); w2.close()
+
+
+def test_h2_broken_file_goes_once_a_supervisor_lived_10_minutes():
+    w = World()
+    w.holder()
+    os.makedirs(w.ob.DIR, exist_ok=True)
+    w.ob.write_json(w.ob.sup_broken_path(), {"time": 1, "why": "x", "told": True})
+    w.supervisor(1)                                   # pid 1 started at boot: it has lived far longer than 10 minutes
+    w.typed("hello")
+    stop(w)
+    assert not os.path.exists(w.ob.sup_broken_path())
+    w.close()
+
+
+def test_h2_pause_passes_the_supervisor_check():
+    w = World()
+    w.supervisor(None)
+    open(w.env["OUTBOX_PAUSE"], "w").write("hold everything\n")
+    w.typed("hello")
+    assert stop(w)[0] == 0
+
+
+def _log(w, text, age_s=60, key="k1"):
+    t = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - age_s))
+    open(w.env["WORDS_LOG"], "a").write("==== %s | session %s | typed | key %s\n-- answers (last 1500 characters of the "
+                                        "message before it):\nx\n-- Joaquin:\n%s\n\n" % (t, S, key, text))
+
+
+def test_h2_supervisor_off_honoured_only_with_his_words():
+    w = World()
+    w.holder()
+    w.supervisor(None)
+    os.makedirs(w.ob.DIR, exist_ok=True)
+    w.ob.write_json(w.env["OUTBOX_SUPERVISOR_OFF"], {"key": "kx", "words": "keep the supervisor off until I say so, I am testing"})
+    w.typed("hello")
+    assert stop(w)[0] == 2                                                # written by hand: not honoured
+    os.unlink(w.env["OUTBOX_SUPERVISOR_OFF"])
+    words = "Switch the supervisor off for today, I am testing the sites by hand."
+    _log(w, words)
+    env = dict(os.environ, **w.env)
+    cli = lambda *a: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "outbox.py"), "supervisor-off"] + list(a),
+                                    capture_output=True, text=True, env=env)
+    assert cli("not his words at all, made up by an agent for its own sake").returncode == 2
+    assert cli(words).returncode == 0
+    w.typed("next")
+    assert stop(w)[0] == 0
+    assert "off on" in cli().stdout
+    assert cli("--lift").returncode == 0 and not os.path.exists(w.env["OUTBOX_SUPERVISOR_OFF"])
+
+
+def _events(w, rows):
+    import sqlite3
+    c = sqlite3.connect(w.env["OUTBOX_RUNS_DB"])
+    c.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, project TEXT, "
+              "item TEXT, kind TEXT, key TEXT, msg TEXT, acked INTEGER, ack_note TEXT, mute_until INTEGER)")
+    c.executemany("INSERT INTO events (ts, project, kind, key, msg, acked) VALUES (1, ?, ?, ?, ?, ?)", rows)
+    c.commit()
+    c.close()
+
+
+def test_h2_take_prints_events_opened_since_the_last_take():
+    w = World()
+    _events(w, [("FA", "ALERT", "disk:ccin2p3", "ccin2p3 disk at 97%", None),
+                ("FA", "RUN", "r:FAILED", "a run event", None), ("other", "ALERT", "x", "another project", None)])
+    msg = w.ob.take([S], w.tr)
+    assert "disk at 97%" in msg and "a run event" not in msg and "another project" not in msg
+    _events(w, [(None, "GUARD", "guard:x", "a guard misfired on a commit", None)])
+    msg2 = w.ob.take([S], w.tr)
+    assert "a guard misfired" in msg2 and "disk at 97%" not in msg2       # project NULL included; once each
+
+
+# ------------------------------------------------------------------ H4: at once, iterating
+SEC_A = "## ft_edge: the edge\n- status: running\n- next steps:\n  - [1] waits on runs\n"
+
+
+def _study(w, extra=""):
+    open(w.env["OUTBOX_STUDIES"], "w").write(SEC_A + extra)
+    w.agent_launch("toolu_fa", A, "ft_edge worker", "brief")
+
+
+def _age_entries(w, seconds):
+    es = w.entries()
+    for e in es:
+        e["time"] -= seconds
+    w.ob.save(S, es)
+
+
+def test_h4_quick_study_every_report_at_once_until_the_line_goes():
+    w = World()
+    _study(w, '- at once: "I need the figures quickly" (2026-12-18)\n')
+    w.holder()
+    assert w.prompt(w.report(A, "submitted 12 runs")) is None
+    _age_entries(w, 3 * 3600)                                             # the result, 3 h later
+    assert w.prompt(w.report(A, "the figures are ready")) is None
+    _study(w)                                                             # the line removed with the result sent
+    assert w.prompt(w.report(A, "a later step"))["decision"] == "block"
+    w.close()
+
+
+def test_h4_at_once_under_pause_is_held():
+    w = World()
+    _study(w, '- at once: "as soon as you have it" (2026-12-18)\n')
+    open(w.env["OUTBOX_PAUSE"], "w").write("hold everything\n")
+    assert w.prompt(w.report(A, "result"))["decision"] == "block"
+
+
+def _mark(w, agent, age_s):
+    os.makedirs(w.ob.DIR, exist_ok=True)
+    marks = w.ob.read_json(w.ob.path(S, "live.json"), [])
+    marks.append({"tool_use_id": "toolu_m%d" % len(marks), "prompt_sha": "x", "time": time.time() - age_s,
+                  "agent": agent, "tool": "SendMessage"})
+    w.ob.write_json(w.ob.path(S, "live.json"), marks)
+
+
+def test_h4_talk_about_another_study_does_not_keep_this_one_live():
+    w = World()
+    _study(w)
+    w.holder()
+    _mark(w, A, 31 * 60)                                                  # iterating on A 31 minutes ago
+    w.ob.add(S, A, w.report(A, "first figure")[34:-17], "in context", t=time.time() - 30 * 60)   # one through since
+    w.typed("Now on loop_r: what does the R distribution look like after the cut, roughly?", ts=now_ts())  # about B
+    assert w.prompt(w.report(A, "second figure"))["decision"] == "block"
+    words = "Redraw the edge figure with the per-region panels on a shared y axis please."
+    w.typed(words, ts=now_ts())
+    w.hook("outbox_hook.py", "live", {"hook_event_name": "PreToolUse", "tool_name": "SendMessage",
+                                      "tool_input": {"to": A, "message": "Joaquin: " + words}})
+    assert w.prompt(w.report(A, "third figure")) is None                  # new words to A: live again
+    w.close()
+
+
+def test_h4_his_words_in_the_section_keep_the_worker_live():
+    w = World()
+    words = "The edge study: I want the per-region error next to the delta plot, same axes."
+    w.typed(words, ts=now_ts(-20 * 60))
+    _study(w, '- his words:\n  - "%s" (2026-12-18)\n' % words)
+    w.holder()
+    assert w.prompt(w.report(A, "the per-region panel"))  is None          # no SendMessage, 20 minutes later
+    w2 = World()
+    w2.typed(words, ts=now_ts(-40 * 60))                                  # 40 minutes: ended
+    open(w2.env["OUTBOX_STUDIES"], "w").write(SEC_A + '- his words:\n  - "%s"\n' % words)
+    w2.agent_launch("toolu_fa", A, "ft_edge worker", "brief")
+    w2.holder()
+    assert w2.prompt(w2.report(A, "the panel"))["decision"] == "block"
+    w3 = World()
+    w3.typed("Yes", ts=now_ts(-60))                                       # a short message makes no section live
+    open(w3.env["OUTBOX_STUDIES"], "w").write(SEC_A + '- his words:\n  - "Yes"\n')
+    w3.agent_launch("toolu_fa", A, "ft_edge worker", "brief")
+    w3.holder()
+    assert w3.prompt(w3.report(A, "the panel"))["decision"] == "block"
+    for x in (w, w2, w3):
+        x.close()
+
+
+def test_h4_worker_from_his_words_first_report_3h_later_goes_through():
+    w = World()
+    _study(w)
+    w.holder()
+    _mark(w, A, 3 * 3600)
+    assert w.prompt(w.report(A, "the result")) is None                    # nothing through since his words yet
+    _age_entries(w, 0)
+    assert w.prompt(w.report(A, "a later one"))["decision"] == "block"    # one went through, 3 h after: batched
+    w.close()
+
+
+# ------------------------------------------------------------------ H5: the main session's commitments
+def test_h5_unrecorded_commitment_is_a_note_never_a_refusal():
+    w = World()
+    w.holder()
+    open(w.env["OUTBOX_STUDIES"], "w").write(SEC_A)
+    w.typed("status?")
+    w.say("Joaquin, the fine-tunes ended.\nI'll send you the curves of the three seeds once the last one is read.")
+    assert w.hook("words_log.py", "stop", {"hook_event_name": "Stop"})[0] == 0
+    assert stop(w)[0] == 0                                                # no refusal
+    out = w.prompt("ok")
+    ctx = out["hookSpecificOutput"]["additionalContext"]
+    assert "not in a section" not in ctx and "For you, not for Joaquin" in ctx and "send you the curves" in ctx
+    assert w.prompt("again") is None                                      # popped once
+    w.close()
+
+
+def test_h5_recorded_commitment_gives_no_note():
+    w = World()
+    line = "I'll send you the curves of the three seeds once the last one is read."
+    open(w.env["OUTBOX_STUDIES"], "w").write(SEC_A + '  - [2] send the curves (ready) told Joaquin 2026-12-18: "%s"\n'
+                                             % line)
+    w.typed("status?")
+    w.say("Joaquin, the fine-tunes ended.\n" + line)
+    w.hook("words_log.py", "stop", {"hook_event_name": "Stop"})
+    assert not os.path.exists(w.env["OUTBOX_NOTICES"]) or "curves" not in open(w.env["OUTBOX_NOTICES"]).read()
+
+
+def test_h5_note_survives_a_held_report_and_arrives_with_the_typed_message():
+    w = World()
+    w.holder()
+    open(w.env["OUTBOX_STUDIES"], "w").write(SEC_A)
+    w.typed("status?")
+    w.say("Joaquin, nothing new.\nI will rerun the 8k arm tonight with the fixed seed.")
+    w.hook("words_log.py", "stop", {"hook_event_name": "Stop"})
+    assert w.prompt(w.report(A, "held one"))["decision"] == "block"       # a held report's prompt does not take it
+    ctx = w.prompt("and?")["hookSpecificOutput"]["additionalContext"]
+    assert "rerun the 8k arm" in ctx
+    w.close()
+
+
+def test_h5_take_prints_the_open_line_with_its_studys_report():
+    w = World()
+    _study(w, '  - [2] send the curves (ready) told Joaquin 2026-12-18: "I\'ll send you the curves"\n')
+    w.ob.add(S, A, w.report(A, "the curves are drawn")[34:-17], "in context")
+    msg = w.ob.take([S], w.tr)
+    assert "open commitments of ft_edge" in msg and "told Joaquin 2026-12-18" in msg
+
+
+def test_h5_commitment_note_is_written_once_per_turn():
+    w = World()
+    open(w.env["OUTBOX_STUDIES"], "w").write(SEC_A)
+    w.typed("status?")
+    w.say("Joaquin, I'm going to rebuild the cache first.")
+    w.hook("words_log.py", "stop", {"hook_event_name": "Stop"})
+    w.hook("words_log.py", "stop", {"hook_event_name": "Stop"})
+    assert open(w.env["OUTBOX_NOTICES"]).read().count("rebuild the cache") == 1
+
+
+# ------------------------------------------------------------------ H3: disables need his recent words or a cap
+def _incident(w, hooks, *a):
+    return subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hook_incident.py"), "--hooks-dir", hooks]
+                          + list(a), capture_output=True, text=True, env=dict(os.environ, **w.env,
+                          DISPATCH_STATE=os.path.join(hooks, "st.json"), DISPATCH_PROJECTS=os.path.join(hooks, "x.toml")))
+
+
+def test_h3_disable_needs_minutes_at_most_30_or_his_recent_words():
+    import shutil
+    w = World()
+    hooks = tempfile.mkdtemp(prefix="hooks_")
+    shutil.copy(os.path.join(HOOKS, "dispatch.py"), hooks)
+    open(os.path.join(hooks, "g.py"), "w").close()
+    assert _incident(w, hooks, "g.py", "--why", "x").returncode != 0                 # neither flag
+    assert _incident(w, hooks, "g.py", "--why", "x", "--minutes", "120").returncode != 0
+    _log(w, "Yes", age_s=3 * 86400, key="kold")
+    assert _incident(w, hooks, "g.py", "--why", "x", "--words", "Yes").returncode != 0   # an old "Yes"
+    words = "Switch the g guard off, it keeps refusing my figure commits for no reason."
+    _log(w, words, age_s=120, key="knew")
+    r = _incident(w, hooks, "g.py", "--why", "his request", "--words", words)
+    d = json.load(open(os.path.join(hooks, "disabled.json")))
+    assert r.returncode == 0 and d["g.py"]["words_key"] == "knew" and d["g.py"]["words"] == words
+    assert not d["g.py"].get("expires")
+    r = _incident(w, hooks, "--list")
+    assert 'his words "Switch the g guard off' in r.stdout
+    _incident(w, hooks, "--resolve", "g.py")
+    r = _incident(w, hooks, "g.py", "--why", "loop", "--minutes", "20")
+    d = json.load(open(os.path.join(hooks, "disabled.json")))
+    assert r.returncode == 0 and d["g.py@main"]["expires"]
+    _log(w, "Yes", age_s=60, key="kyes")                                  # the newest entry, a minute old
+    _incident(w, hooks, "--resolve", "g.py")
+    assert _incident(w, hooks, "g.py", "--why", "x", "--words", "Yes").returncode == 0

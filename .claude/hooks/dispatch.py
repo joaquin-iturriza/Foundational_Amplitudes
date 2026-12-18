@@ -13,15 +13,16 @@ stderr and exit code through unchanged, except:
     loop with a core condition among them stays a refusal and opens the incident without disabling anything;
   - a loop: the same Stop (or SubagentStop) refusal (hook, sha1 of its message) twice in a row in one session or
     subagent, with no tool call in between and the same state (git HEAD, sha1 of plan/plan.yaml, the project's open
-    event ids): the turn cannot end. The hook is disabled through the incident record (disabled.json, incidents.jsonl,
-    an ALERT event) with why = the repeated message, and the turn ends (exit 0). That key is "<hook>@<scope>" (scope:
+    event ids): the turn cannot end. The hook is disabled through the incident record (disabled.json, incidents.jsonl;
+    no event: a disable is seen in the session-start index's listing of disabled.json and in its expiry notice, design
+    H3) with why = the repeated message, and the turn ends (exit 0). That key is "<hook>@<scope>" (scope:
     "main" or the agent id that looped) and expires after 30 minutes: then it is dropped and one line goes to
     notices.pending, which the outbox hook puts into the main session's next turn for Joaquin;
   - a tool-call guard (PreToolUse, PostToolUse...) refusing the identical call twice in a row the same way is the guard
     doing its job, not a loop (the agent can do something else; letting it through would make every guard
     bypassable by asking twice): the first repeat is recorded as an incident with one ALERT, the guard stays on and
     the refusal stands.
-An incident's ALERT is for a mechanical-worker the main session launches with it, never addressed to the user: it
+A tool-call guard's incident ALERT is for a mechanical-worker the main session launches with it, never addressed to the user: it
 carries what a fix needs (the hook, the event, the tool call refused, the refusal's text, how many times in a row, the
 session and agent) and says what to do: fix the hook at once when the fix is obvious and test it on the recorded refusal (`tools/hook_incident.py --replay
 <id>` runs the hook again on the recorded input), or ack saying the guard was right; it reaches the user only through
@@ -149,7 +150,7 @@ def incident_msg(rec, user_level=False):
                 (", then --resolve '%s'" % rec["hook"]) if rec.get("disabled") else "", tool_flag, rec["id"]))
 
 
-def _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count, disabled_now):
+def _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count, disabled_now, alert=True):
     inp = inp if isinstance(inp, dict) else None
     try:                                         # bounded as in the state: a huge Write is kept by its call, not input
         if inp is not None and len(json.dumps(inp)) > 20000:
@@ -162,26 +163,28 @@ def _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count
            "event": (inp or {}).get("hook_event_name"), "call": _call_of(inp), "last_refusal": last_refusal,
            "count": count, "disabled": disabled_now, "kept": not disabled_now, "input": inp,
            "project_dir": project_dir}
-    rec["event_id"] = _alert(incident_msg(rec, os.path.realpath(hooks_dir) == os.path.realpath(
-        os.path.expanduser("~/.claude/hooks"))), "hook-incident:" + rec["id"], project_dir)
+    if alert:
+        rec["event_id"] = _alert(incident_msg(rec, os.path.realpath(hooks_dir) == os.path.realpath(
+            os.path.expanduser("~/.claude/hooks"))), "hook-incident:" + rec["id"], project_dir)
     with open(os.path.join(hooks_dir, "incidents.jsonl"), "a") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
     return rec
 
 
 def disable(hook, why, hooks_dir=HERE, session=None, last_refusal=None, project_dir=None, inp=None, count=None,
-            scope=None, minutes=None):
-    """hook into disabled.json, one line into incidents.jsonl, one ALERT event for the main session. A hook already
-    disabled: nothing new (no second event), returns False. With scope ("main" or an agent id) the key is
-    "<hook>@<scope>" and it holds only there; with minutes it expires (expire() drops it and leaves a notice)."""
+            scope=None, minutes=None, extra=None):
+    """hook into disabled.json and one line into incidents.jsonl; no event (design H3: the index lists every entry,
+    an expiring one leaves a notice). A hook already disabled: nothing new, returns False. With scope ("main" or an
+    agent id) the key is "<hook>@<scope>" and it holds only there; with minutes it expires (expire() drops it and
+    leaves a notice). extra: fields kept on the entry (his words: "words", "words_key")."""
     path = os.path.join(hooks_dir, "disabled.json")
     key = "%s@%s" % (hook, scope) if scope else hook
     with _Lock(path):
         d = disabled(hooks_dir)
         if key in d:
             return False
-        rec = _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count, True)
-        d[key] = {"why": why, "time": rec["time"], "session": session, "incident": rec["id"]}
+        rec = _record(hook, why, hooks_dir, session, last_refusal, project_dir, inp, count, True, alert=False)
+        d[key] = dict(extra or {}, why=why, time=rec["time"], session=session, incident=rec["id"])
         if scope:
             d[key].update(hook=hook, scope=scope)
         if minutes:

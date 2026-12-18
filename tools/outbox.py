@@ -16,9 +16,18 @@ worker's reports are never held. A broken holder (.claude/outbox/<session>.broke
     python3 tools/outbox.py unsent [--all]     one line per unsent report (for the session-start index)
     python3 tools/outbox.py live               the live workers of this session and why
     python3 tools/outbox.py pause "<his words>" | --lift | (nothing: show)
+    python3 tools/outbox.py supervisor-off "<his words>" | --lift | (nothing: show)
+                                               his words of the last 30 minutes switch the turn-end supervisor check
+                                               off (design H2); honoured only while they are still in his words log
+
+A report also goes through at once while its study's section holds `- at once: "<his words>" (<date>)` (design H4).
+take also prints the GUARD, MAINTAIN and ALERT events opened since the last take and each reporting study's open
+`told Joaquin` lines (design H2, H5). stop() is the main session's one turn-end check: the holder, the supervisor (its
+lock's process and heartbeat, read never taken) and the question list, refused together once per turn.
 
 The hook (.claude/hooks/outbox_hook.py) calls prompt(), live_pre() and stop() from here. OUTBOX_DIR, OUTBOX_PAUSE,
-OUTBOX_RUNS_DB, OUTBOX_STUDIES, OUTBOX_QUESTIONS_CMD and OUTBOX_NOTICES override paths (tests). The session is
+OUTBOX_RUNS_DB, OUTBOX_STUDIES, OUTBOX_QUESTIONS_CMD, OUTBOX_NOTICES, OUTBOX_SUPERVISOR_LOCK, OUTBOX_SUPERVISOR_HEARTBEAT,
+OUTBOX_SUPERVISOR_OFF and OUTBOX_EVENTS_SEEN override paths (tests). The session is
 $CLAUDE_CODE_SESSION_ID unless --session is given."""
 import argparse, datetime as dt, fcntl, glob, hashlib, json, os, re, shlex, sqlite3, subprocess, sys, time
 
@@ -35,8 +44,15 @@ QUESTIONS_CMD = os.environ.get("OUTBOX_QUESTIONS_CMD") or "python3 %s --question
 # the dispatcher's lines for Joaquin (a check switched off and back on): the project's and the user-level copy's
 NOTICES = (os.environ.get("OUTBOX_NOTICES") or "%s:%s" % (os.path.join(ROOT, ".claude", "hooks", "notices.pending"),
            os.path.expanduser("~/.claude/hooks/notices.pending"))).split(":")
+SUP_LOCK = os.environ.get("OUTBOX_SUPERVISOR_LOCK") or os.path.expanduser("~/.local/share/ccorch/supervisor.FA.lock")
+SUP_BEAT = os.environ.get("OUTBOX_SUPERVISOR_HEARTBEAT") or os.path.expanduser(
+    "~/.local/share/ccorch/supervisor.FA.heartbeat")
+SUP_OFF = os.environ.get("OUTBOX_SUPERVISOR_OFF") or os.path.join(ROOT, ".claude", "supervisor_off")
+SUP_STALE_S = 3 * 1200 + 2400   # three supervisor intervals plus PASS_LIMIT (site SUPERVISE_INTERVAL, PASS_LIMIT)
+SUP_LIVED_S = 600         # a supervisor that lived this long clears its broken file
+QUICK_S, BROKEN_WINDOW_S = 60, 900   # 3 launches that ended within 60 s, inside 15 minutes: broken (as the holder)
 WINDOW_S = 600            # the batch window: the holder exits when the oldest held report is this old
-LIVE_S = 1800             # live ends 30 minutes after his last message, once its next report went through
+LIVE_S = 1800             # live ends 30 minutes after his newest words to the worker, once a report went through
 SPAN = 40                 # a verbatim span of his words this long marks a worker live
 FRESH_S = 900             # a notice that a report was delivered: the report came within this (notification_absorb)
 CONTEXT_CHARS = 9000      # the harness turns an additionalContext over 10,000 chars into a preview
@@ -185,9 +201,9 @@ def _lines_with(data, needle):
 
 
 def background_launches(transcript, needle):
-    """[{tool_use_id, task, pos, ended, output_file}] for each Bash run_in_background whose command holds `needle`,
-    read from the transcript: launched = its result says "Command running in background with ID"; ended = a
-    task-notification naming its tool-use id came after."""
+    """[{tool_use_id, task, pos, ended, output_file, launched_at, ended_at}] for each Bash run_in_background whose
+    command holds `needle`, read from the transcript: launched = its result says "Command running in background with
+    ID"; ended = a task-notification naming its tool-use id came after (the times: the records' timestamps, or None)."""
     try:
         data = open(transcript, "rb").read()
     except (OSError, TypeError):
@@ -210,7 +226,8 @@ def background_launches(transcript, needle):
             if needle not in str(ti.get("command", "")) or str(ti.get("run_in_background")).lower() != "true":
                 continue
             tu = b.get("id", "")
-            rec = {"tool_use_id": tu, "task": None, "pos": pos, "ended": False, "output_file": None}
+            rec = {"tool_use_id": tu, "task": None, "pos": pos, "ended": False, "output_file": None,
+                   "launched_at": words_log._epoch(r.get("timestamp")), "ended_at": None}
             for p2, l2 in _lines_with(data[pos:], tu.encode()):
                 m = re.search(rb"Command running in background with ID: (\w+)", l2)
                 if m and b'"tool_result"' in l2:
@@ -223,6 +240,9 @@ def background_launches(transcript, needle):
                 m = re.search(rb"<tool-use-id>" + re.escape(tu.encode()) + rb"</tool-use-id>\s*<output-file>([^<]+)"
                               rb"</output-file>", l3.replace(b"\\n", b"\n"))
                 rec["output_file"] = m.group(1).decode() if m else rec["output_file"]
+                if rec["ended_at"] is None:
+                    ts = re.search(rb'"timestamp":"([^"]+)"', l3)
+                    rec["ended_at"] = words_log._epoch(ts.group(1).decode()) if ts else None
             out.append(rec)
     return out
 
@@ -362,22 +382,40 @@ def _resolve(marks, transcript):
 
 
 def is_live(session, agent, transcript, t=None):
+    """design H4 (a), "actively iterating on it": the worker is live
+    - from his newest words passed to it (its newest mark) while no report since has gone through, then 30 minutes;
+      words about another study do not keep it live;
+    - or while its study's section holds a 40-character span of a message he typed in the last 30 minutes (he
+      iterates with the main session, which copies his words into the section), ending 30 minutes after it."""
     t = t or now()
     with Lock(session):
         marks = read_json(path(session, "live.json"), [])
         if _resolve(marks, transcript):
             write_json(path(session, "live.json"), marks)
     mine = [m for m in marks if m.get("agent") == agent]
-    if not mine:
-        return False
-    last = words_log.last_human_time(transcript) or max(m["time"] for m in mine)
-    through = any(e["agent"] == agent and e["time"] > last and e["state"] != "held" for e in load(session))
-    if through and t - last > LIVE_S:
+    if mine:
+        last = max(m["time"] for m in mine)
+        through = any(e["agent"] == agent and e["time"] > last and e["state"] != "held" for e in load(session))
+        if not through or t - last <= LIVE_S:
+            return True
         with Lock(session):
             write_json(path(session, "live.json"),
                        [m for m in read_json(path(session, "live.json"), []) if m.get("agent") != agent])
-        return False
-    return True
+    study = study_of(agent, transcript)
+    sec = section(study) if study else None
+    words = words_log.recent_words(transcript, LIVE_S, t) if sec else []
+    return bool(words and has_span(words, sec, short=()))
+
+
+AT_ONCE = re.compile(r"^- at once: .*$", re.M)
+
+
+def at_once(agent, transcript):
+    """design H4 (b), "I ask for something to be done quickly": the `- at once: "<his words>" (<date>)` line the main
+    session wrote into the report's study's section, or None."""
+    study = study_of(agent, transcript)
+    m = AT_ONCE.search(section(study) or "") if study else None
+    return m.group(0) if m else None
 
 
 # ------------------------------------------------------------------ the two empty notices (from notification_absorb)
@@ -446,7 +484,21 @@ def pop_notices(session):
                      % b.get("why", "3 exits within 60 s of their start inside 15 minutes"))
         b["told"] = True
         write_json(path(session, "broken"), b)
-    return ["Tell Joaquin in one line in your next message: " + l for l in lines]
+    sb = read_json(sup_broken_path())
+    if sb and not sb.get("told"):
+        lines.append("the supervisor cannot start (%s); its turn-end check is off until one lives 10 minutes: read "
+                     "its last output" % sb.get("why"))
+        sb["told"] = True
+        write_json(sup_broken_path(), sb)
+    out = []
+    for l in lines:
+        if l.startswith(words_log.NOTE_HEAD):       # design H5: a note for the main session, not a line for him
+            out.append("For you, not for Joaquin (design H5): you wrote what you will do, and STUDIES.md does not "
+                       "hold it; write each real commitment into its study's next steps as `told Joaquin <date>`, "
+                       "ignore the rest: " + l[len(words_log.NOTE_HEAD):])
+        else:
+            out.append("Tell Joaquin in one line in your next message: " + l)
+    return out
 
 
 # ------------------------------------------------------------------ UserPromptSubmit
@@ -480,7 +532,8 @@ def prompt(inp):
         return {"decision": "block", "reason": why}
     reports = agent_messages(p)
     if reports:
-        hold = bool(paused()) or (not broken(session) and not any(is_live(session, a, transcript) for a, _ in reports)
+        hold = bool(paused()) or (not broken(session) and not any(is_live(session, a, transcript) or
+                                                                  at_once(a, transcript) for a, _ in reports)
                                   and holder_alive(session, transcript))
         ids = [add(session, a, b, "held" if hold else "in context") for a, b in reports]
         if hold:
@@ -523,35 +576,198 @@ def scan_queued(session, transcript):
     write_json(path(session, "scan.json"), st)
 
 
+def holder_fact(session, transcript):
+    """the holder's turn-end fact (design C5), or None."""
+    # held ROUTINE reports need no wake: the holder never exits for them and take marks them sent unprinted
+    held = [e for e in load(session) if e["state"] == "held" and (not e["routine"] or not_routine(e, transcript))]
+    if paused() or broken(session) or holder_alive(session, transcript):
+        return None
+    if "DO NOT RESTART" in last_holder_notice(transcript):
+        return None
+    if not held:
+        return ("no batch holder runs in this session, so the next reports would each start a turn of their own. "
+                "Start it: Bash with run_in_background, `python3 tools/batch_timer.py`.")
+    return ("%d report(s) are held for the batch and no batch holder is running, so nothing would wake this session to "
+            "send them. Start it now: Bash with run_in_background, `python3 tools/batch_timer.py`; or send them now: "
+            "`python3 tools/outbox.py take`." % len(held))
+
+
+# ------------------------------------------------------------------ the supervisor, read never taken (design H2)
+def proc_start_epoch(pid):
+    try:
+        ticks = int(proc_ticks(pid))
+        btime = next(int(l.split()[1]) for l in open("/proc/stat") if l.startswith("btime "))
+        return btime + ticks / os.sysconf("SC_CLK_TCK")
+    except (TypeError, ValueError, OSError, StopIteration):
+        return None
+
+
+def supervisor_proc():
+    """(pid, start, alive) of the process the supervisor's lock file names; the lock is read, never taken, so this
+    cannot race a starting supervisor. The file holds the pid and the process start time (start ticks as in
+    /proc/<pid>/stat, or epoch seconds), as JSON {"pid", "start"} or as "<pid> <start>"."""
+    try:
+        raw = open(SUP_LOCK).read().strip()
+    except OSError:
+        return None, None, False
+    try:
+        j = json.loads(raw)
+        pid, start = int(j["pid"]), str(j.get("start", j.get("ticks", "")))
+    except (ValueError, TypeError, KeyError):
+        parts = raw.split()
+        try:
+            pid, start = int(parts[0]), (parts[1] if len(parts) > 1 else "")
+        except (IndexError, ValueError):
+            return None, None, False
+    ticks = proc_ticks(pid)
+    if ticks is None:
+        return pid, start, False
+    if not start or start == ticks:
+        return pid, start, True
+    try:
+        began = proc_start_epoch(pid)
+        return pid, start, began is not None and abs(float(start) - began) < 2
+    except ValueError:
+        return pid, start, False
+
+
+def supervisor_off():
+    """his words that switch the supervisor check off, honoured only while that span is still found in his words log
+    (`tools/outbox.py supervisor-off` records it); (text, honoured) or None."""
+    rec = read_json(SUP_OFF)
+    if rec is None:
+        return ("(no words: written by hand)", False) if os.path.exists(SUP_OFF) else None
+    words = str(rec.get("words") or "")
+    return words, bool(words) and words_log.span_in_log(words, rec.get("key"))
+
+
+def sup_broken_path():
+    return os.path.join(DIR, "supervisor.FA.broken")
+
+
+def supervisor_broken_check(transcript, t=None):
+    """a supervisor that dies at start (a syntax error in `site`, a bad projects.toml) writes nothing of its own: 3
+    launches of `site supervise` in this transcript whose end came within 60 s, inside 15 minutes, write the broken
+    file (design C5's rule for the holder). Returns the broken record or None."""
+    t = t or now()
+    b = read_json(sup_broken_path())
+    if b:
+        return b
+    quick = [l for l in background_launches(transcript, "site supervise")
+             if l["ended"] and l["launched_at"] and l["ended_at"] and l["ended_at"] - l["launched_at"] <= QUICK_S
+             and t - l["launched_at"] <= BROKEN_WINDOW_S]
+    if len(quick) < 3:
+        return None
+    b = {"time": t, "why": "%d launches of `site supervise` ended within 60 s of their start inside 15 minutes"
+         % len(quick), "told": False}
+    write_json(sup_broken_path(), b)
+    return b
+
+
+def supervisor_fact(session, transcript, t=None):
+    """the supervisor's turn-end fact, or None. It passes during his pause, under his supervisor_off words, and while
+    the broken file exists; the broken file goes once a supervisor has lived 10 minutes."""
+    t = t or now()
+    pid, start, alive = supervisor_proc()
+    if alive and os.path.exists(sup_broken_path()):
+        began = proc_start_epoch(pid)
+        if began is not None and t - began >= SUP_LIVED_S:
+            os.unlink(sup_broken_path())
+    off = supervisor_off()
+    if paused() or (off and off[1]) or supervisor_broken_check(transcript, t):
+        return None
+    try:
+        age = t - int(open(SUP_BEAT).read().strip())
+    except (OSError, ValueError):
+        age = None
+    if not alive:
+        # no lock file at all but a beat within two intervals: a supervisor older than the lock runs; starting a second
+        # would feed CC and prune twice. shortcut: up to 40 min of a dead lockless one unflagged, until all hold the lock
+        if not os.path.exists(SUP_LOCK) and age is not None and age <= 2 * 1200:
+            return None
+        return ("no live supervisor holds %s: start `site supervise --project FA` with run_in_background (Bash)."
+                % SUP_LOCK)
+    if age is not None and age <= SUP_STALE_S:
+        return None
+    ago = "no heartbeat" if age is None else "last pass %.0f min ago" % (age / 60)
+    if any(not l["ended"] for l in background_launches(transcript, "site supervise")):
+        return "supervisor pid %d, %s: read its output, kill pid %d, restart it." % (pid, ago, pid)
+    told = os.path.join(DIR, "supervisor.FA.orphan_told")
+    if read_json(told) == {"pid": pid, "start": start}:
+        return None
+    write_json(told, {"pid": pid, "start": start})
+    return ("tell Joaquin: supervisor pid %d was not started by this session, %s (it is not killed from here)."
+            % (pid, ago))
+
+
+# ------------------------------------------------------------------ the question list (design C6, was question_check)
+HEADING = re.compile(r"^\s*(?:#+\s*|\*\*)?(?:open\s+)?questions?\b", re.I)
+
+
+def reply_of(transcript):
+    """(the turn's start uuid, the text the main session wrote since it)."""
+    start, texts = None, []
+    for r in words_log.tail_records(transcript):
+        k = words_log.classify(r)
+        if not k:
+            continue
+        if k[0] in ("human", "start"):
+            start, texts = r.get("uuid"), []
+        elif k[0] == "assistant" and k[1]:
+            texts.append(k[1])
+    return start, "\n\n".join(texts)
+
+
+def asks(reply):
+    for line in reply.splitlines():
+        if line.rstrip().endswith("?") or HEADING.match(line):
+            return line.strip()
+    return None
+
+
+def question_fact(inp):
+    """a reply that asks Joaquin something carries the current open-question list's marker line (the last line of
+    `studies_index.py --questions`, a hash of the set, so an old pasted list fails); else the fact. The list tool
+    failing or printing nothing is no fact."""
+    _, reply = reply_of(inp.get("transcript_path"))
+    reply = reply or str(inp.get("last_assistant_message") or "")
+    line = asks(reply)
+    if not line:
+        return None
+    out = questions()
+    lines = [l for l in out.splitlines() if l.strip()]
+    if out.startswith("(the open-question list could not be printed") or not lines or lines[-1].strip() in reply:
+        return None
+    return ("this reply asks something (%r) but does not end with the open-question list. Run `python3 "
+            "tools/studies_index.py --questions` and put its whole output, its last line included, at the end of the "
+            "message." % line[:120])
+
+
 def stop(inp):
-    """(exit code, message) for the turn-end holder check: held reports and no holder running refuses."""
+    """(exit code, message) for the main session's turn end: the holder, the supervisor and the question list are
+    judged together on the turn's first Stop and refused in one message naming each, once per turn (Claude Code
+    runs separate Stop hooks in parallel, so two hooks could not share the marker)."""
     if inp.get("agent_id"):
         return 0, ""
     session, transcript = inp.get("session_id") or "?", inp.get("transcript_path")
     if transcript:
         scan_queued(session, transcript)
-    # held ROUTINE reports need no wake: the holder never exits for them and take marks them sent unprinted
-    held = [e for e in load(session) if e["state"] == "held" and (not e["routine"] or not_routine(e, transcript))]
-    if paused() or broken(session) or holder_alive(session, transcript):
+    facts = [("OUTBOX", holder_fact(session, transcript)), ("SUPERVISOR", supervisor_fact(session, transcript)),
+             ("QUESTION LIST", question_fact(inp) if transcript else None)]
+    facts = [(k, f) for k, f in facts if f]
+    if not facts:
         return 0, ""
-    if "DO NOT RESTART" in last_holder_notice(transcript):
-        return 0, ""
-    if not held:
-        # the holder runs all the time (design C5): one refusal per turn, cleared by one command
-        turn = str(words_log.turn_start_uuid(transcript))
-        sp = path(session, "hcheck")
-        try:
-            if open(sp).read().strip() == turn:
-                return 0, ""
-        except OSError:
-            pass
-        os.makedirs(DIR, exist_ok=True)
-        open(sp, "w").write(turn)
-        return 2, ("OUTBOX: no batch holder runs in this session, so the next reports would each start a turn of "
-                   "their own. Start it: Bash with run_in_background, `python3 tools/batch_timer.py`.")
-    return 2, ("OUTBOX: %d report(s) are held for the batch and no batch holder is running, so nothing would wake this "
-               "session to send them. Start it now: Bash with run_in_background, `python3 tools/batch_timer.py`; or "
-               "send them now: `python3 tools/outbox.py take`." % len(held))
+    turn = str(words_log.turn_start_uuid(transcript))
+    sp = path(session, "stopcheck")
+    try:
+        if open(sp).read().strip() == turn:
+            return 0, ""                                    # refused once this turn already
+    except OSError:
+        pass
+    os.makedirs(DIR, exist_ok=True)
+    open(sp, "w").write(turn)
+    return 2, "TURN END, %d fact(s) to act on:\n%s" % (len(facts), "\n".join(
+        "%d. %s: %s" % (i, k, f) for i, (k, f) in enumerate(facts, 1)))
 
 
 # ------------------------------------------------------------------ take: the window message
@@ -726,8 +942,38 @@ def questions():
         return "(the open-question list could not be printed: %r)" % (e,)
 
 
+TOLD = re.compile(r"told Joaquin (\d{4}-\d{2}-\d{2})")
+EVENT_KINDS = ("GUARD", "MAINTAIN", "ALERT")
+EVENTS_SEEN = os.environ.get("OUTBOX_EVENTS_SEEN") or os.path.join(DIR, "events_seen.FA.json")
+
+
+def told_lines(sec):
+    """the section's open commitments of the main session (design H5): its lines with `told Joaquin <date>`."""
+    return [" ".join(l.split()) for l in (sec or "").splitlines() if TOLD.search(l)]
+
+
+def new_events():
+    """[line] per GUARD, MAINTAIN or ALERT event opened since the last take (project FA, or none: GUARD events carry
+    no project), and moves the mark; the first take ever lists the open ones (design H2)."""
+    seen = (read_json(EVENTS_SEEN) or {}).get("last_id")
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=10)
+        q = ("SELECT id, kind, COALESCE(key,''), COALESCE(msg,''), acked, COALESCE(ack_note,'') FROM events WHERE "
+             "kind IN (%s) AND (project='FA' OR project IS NULL) AND " % ",".join("?" * len(EVENT_KINDS)))
+        rows = c.execute(q + ("id > ? ORDER BY id" if seen is not None else "acked IS NULL ORDER BY id"),
+                         EVENT_KINDS + ((seen,) if seen is not None else ())).fetchall()
+        top = c.execute("SELECT MAX(id) FROM events").fetchone()[0]
+        c.close()
+    except sqlite3.Error as e:
+        return ["(the run registry's events could not be read: %s)" % e]
+    write_json(EVENTS_SEEN, {"last_id": top if top is not None else (seen or 0), "time": now()})
+    out = ["E%d %s %s: %s%s" % (i, k, key[:60], " ".join(m.split())[:240],
+                                " (since acked: %s)" % note[:80] if acked else "") for i, k, key, m, acked, note in rows]
+    return out[:30] + (["... and %d more: `site events --project FA`" % (len(out) - 30)] if len(out) > 30 else [])
+
+
 def take(sessions, transcript):
-    out, ids = [], {}
+    out, ids, n, studies = [], {}, 0, []
     for s in sessions:
         for e in load(s):
             if e["state"] == "sent":
@@ -744,13 +990,26 @@ def take(sessions, transcript):
                            "%s)" % (e["id"], e["agent"], iso(e["time"]), first_line(e["body"]), e["id"]))
             else:
                 out.append("--- [%s] from %s at %s\n%s" % (e["id"], e["agent"], iso(e["time"]), body_text(e["body"])))
-            if not e["routine"]:
-                study = study_of(e["agent"], transcript)
-                if study:
-                    out.append(review_checks(e, study))
+            n += 1
+            study = study_of(e["agent"], transcript)
+            if study and not e["routine"]:
+                out.append(review_checks(e, study))
+            if study and study not in studies:
+                studies.append(study)
+                told = told_lines(section(study))
+                if told:
+                    out.append("open commitments of %s to Joaquin (design H5; one this report makes due is done or "
+                               "told): %s" % (study, " | ".join(told)))
     for s, i in ids.items():
         set_state(s, set(i), "sent")
-    head = "OUTBOX: %d report(s) for Joaquin in one message." % len(out)
+    head = "OUTBOX: %d report(s) for Joaquin in one message." % n
+    ev = new_events()
+    if ev:
+        out += ["", "Raised by the supervisor or the guards since the last take (fix each by a mechanical-worker, or "
+                "ack it with what was done):"] + ["  " + l for l in ev]
+    notes = pop_notices(sessions[0] if sessions else "?")
+    if notes:
+        out += [""] + notes
     tail = [] if paused() else ["Restart the holder now: Bash with run_in_background, `python3 tools/batch_timer.py`."]
     return "\n".join([head] + out + ["", "Open questions (end the message with this list, marker line included):",
                                      questions(), ""] + tail)
@@ -762,7 +1021,7 @@ def transcript_of(session):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["take", "show", "unsent", "live", "pause"])
+    ap.add_argument("cmd", choices=["take", "show", "unsent", "live", "pause", "supervisor-off"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--session", default=os.environ.get("CLAUDE_CODE_SESSION_ID") or "?")
     ap.add_argument("--transcript", help="the session's transcript (default: found from the session id)")
@@ -804,6 +1063,23 @@ def main(argv=None):
             print("paused: every report is held and nothing wakes the session until the pause is lifted")
         else:
             print(paused() or "not paused")
+    elif a.cmd == "supervisor-off":
+        if a.lift:
+            if os.path.exists(SUP_OFF):
+                os.unlink(SUP_OFF)
+            print("supervisor check on again")
+        elif a.args:
+            hit = words_log.recent_words_of_log(" ".join(a.args))
+            if not hit:
+                print("supervisor-off: not his words of the last 30 minutes in %s (40 characters or more of one entry, "
+                      "or the whole newest entry); nothing written" % words_log.LOG, file=sys.stderr)
+                return 2
+            write_json(SUP_OFF, {"key": hit[0], "words": hit[1], "time": now()})
+            print("supervisor check off on his words; the session-start index says so at every start")
+        else:
+            off = supervisor_off()
+            print("supervisor check on" if not off else 'off on "%s"%s' % (off[0], "" if off[1] else
+                                                                           " (not honoured: not his words in the log)"))
     return 0
 
 

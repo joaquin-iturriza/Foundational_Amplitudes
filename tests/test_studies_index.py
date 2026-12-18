@@ -12,7 +12,7 @@ sections with a marker line holding a hash of the set, as its last line.
       items and sections with no item are not
 """
 import _tmpdir  # noqa: F401
-import os, sqlite3, subprocess, sys, tempfile, time
+import json, os, sqlite3, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -118,3 +118,93 @@ def test_h1_holds_that_disagree():
     assert len(lines) == 2, lines
     assert lines[0].startswith("  a: STUDIES.md status 'running' but site item 'held'")
     assert lines[1].startswith("  b: STUDIES.md status 'held' but site item 'active'")
+
+
+# ------------------------------------------------------------------ design H2-H7: what the index adds
+H_DOC = """# Studies
+
+## a: study a
+
+- status: running
+- folder: analysis/a/
+- at once: "I need the figures quickly" (2026-12-18)
+- next steps:
+  - [1] send the curves (ready) told Joaquin 2026-12-18: "I'll send you the curves"
+  - [2] the cut (ready) told Joaquin 2026-12-16: "I'll redo the cut"
+
+## b: study b
+
+- status: done
+- folder: none yet
+
+## c: study c
+
+- status: done
+- folder: analysis/c/
+- next steps:
+  - [1] reads item named_in_step
+
+## d: study d
+
+- status: held
+"""
+
+
+def _hworld(d):
+    db = os.path.join(d, "runs.db")
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE runs (id TEXT, project TEXT, item TEXT, state TEXT, submitted INTEGER, site TEXT)")
+    c.execute("INSERT INTO runs VALUES ('r', 'FA', 'a', 'COMPLETED', 1, 'ccin2p3')")
+    c.execute("CREATE TABLE items (project TEXT, id TEXT, status TEXT)")
+    c.executemany("INSERT INTO items VALUES ('FA',?,?)", [("a", "active"), ("orphan_x", "held"),
+                                                          ("named_in_step", "active"), ("gone", "done")])
+    c.execute("CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, project TEXT, item TEXT, "
+              "kind TEXT, key TEXT, msg TEXT, acked INTEGER, ack_note TEXT, mute_until INTEGER)")
+    c.executemany("INSERT INTO events (project, kind, key, msg, acked) VALUES (?,?,?,?,?)", [
+        (None, "GUARD", "g", "a guard misfired", None), ("FA", "MAINTAIN", "m", "prune exited 255", None),
+        ("FA", "ALERT", "site-down:ccin2p3", "ccin2p3 did not answer two passes", None),
+        ("FA", "ALERT", "queue:q1:blocked", "no workers", None), ("FA", "ALERT", "x", "acked one", 1),
+        ("other", "ALERT", "y", "another project", None), ("FA", "RUN", "r:FAILED", "a run", None)])
+    c.commit()
+    log = os.path.join(d, "log.txt")
+    t = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
+    open(log, "w").write("==== %s | session s | typed | key k1\n-- answers (x):\nx\n-- Joaquin:\nSwitch the g guard off "
+                         "for the week, it refuses every figure commit.\n\n" % t)
+    dis = os.path.join(d, "disabled.json")
+    json.dump({"g.py": {"why": "his request", "words": "Switch the g guard off for the week, it refuses every",
+                        "words_key": "k1"},
+               "h.py": {"why": "by hand"},
+               "l.py@main": {"why": "loop", "expires": "2026-12-18T15:00:00+00:00"}}, open(dis, "w"))
+    off = os.path.join(d, "supervisor_off")
+    json.dump({"key": "kz", "words": "words nobody typed into the log at any time at all"}, open(off, "w"))
+    md = os.path.join(d, "S.md")
+    open(md, "w").write(H_DOC)
+    return dict(os.environ, STUDIES_RUNS_DB=db, WORDS_LOG=log, STUDIES_DISABLED=dis, STUDIES_SUPERVISOR_OFF=off,
+                STUDIES_HEARTBEAT=os.path.join(d, "hb"), STUDIES_OUTBOX_CMD="true"), md
+
+
+def test_h_index_lines():
+    import json as _j  # noqa: F401
+    d = tempfile.mkdtemp()
+    env, md = _hworld(d)
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "studies_index.py"), md], env=env,
+                         capture_output=True, text=True, check=True).stdout
+    # H7: done sections as one count line, not one line each
+    assert "  a: running" in out and "  b: done" not in out and "2 done section(s)" in out, out
+    # H2: GUARD (no project) and MAINTAIN each, ALERTs by site with a "no site" group; acked, other project, RUN not
+    assert "E1 GUARD g: a guard misfired" in out and "E2 MAINTAIN m" in out
+    assert "ALERT ccin2p3: 1 open" in out and "ALERT no site: 1 open" in out
+    assert "acked one" not in out and "another project" not in out and "a run" not in out
+    # H3: every disabled.json entry, his words checked against the log
+    assert 'g.py' in out and 'his words "Switch the g guard off' in out
+    assert "h.py" in out and "not his words" in out.split("h.py", 1)[1].splitlines()[0]
+    assert "l.py@main" in out and "expires 2026-12-18T15:00:00+00:00" in out
+    assert "supervisor check OFF but NOT honoured" in out
+    # H4, H5: at-once and told lines (oldest first)
+    assert 'a: at once: "I need the figures quickly" (2026-12-18)' in out
+    told = [l for l in out.splitlines() if "told Joaquin 20" in l]
+    assert len(told) == 2 and "2026-12-16" in told[0] and "2026-12-18" in told[1], told
+    # H7: an active or held item no section names; one named in a step is not an orphan
+    assert "  orphan_x (held)" in out and "named_in_step (" not in out and "gone" not in out
+    # H6: the sections with no folder line
+    assert "Sections with no `- folder:` line (1" in out and ": d" in out.split("no `- folder:` line")[1]
