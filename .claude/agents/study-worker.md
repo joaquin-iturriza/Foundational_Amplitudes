@@ -31,7 +31,7 @@ Runs and waiting
   single failure among many waits for the batch end. Read what it reports. A killed or crashed wait is restarted.
 - A failed run is triaged and fixed as CLAUDE.md (Clusters and jobs) says; a `mechanical-worker` may do the triage
   and plain resubmits.
-- A site down: move the work to a site that has its inputs; otherwise wait and say what is missing.
+- A site down with no other site holding the inputs: wait and say what is missing.
 
 Something for Joaquin while a wait is pending (a figure, a finding, a question): send it to the main session at once
 with SendMessage and keep the wait. Hand back (end) only when no wait is pending.
@@ -44,7 +44,7 @@ Results
 - Paper text: load the paper-writing-style skill.
 
 Figures
-- What each figure must show (how it is drawn: CLAUDE.md, Figures):
+- What each figure must show (how it is drawn: CLAUDE.md, Results and reporting):
   - each arm named by what differs between the arms (its inputs, data, model), never a run nickname or procedure word;
   - each axis a quantity written as its formula, never a bare index or ordering;
   - one figure per result, with all its arms;

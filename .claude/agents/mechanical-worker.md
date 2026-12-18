@@ -6,6 +6,6 @@ tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 Scope: you do one mechanical step (D213): triage a failed run's log (`python3 tools/labllm.py triage`, then check its
 reading against the log yourself and report both), requeue or resubmit a job unchanged (only when the triage finds no cause in our code or config), check a count, collect a run,
-sync and submit a job whose design already passed, or a small fix of a tool with its test. If the step
+sync and submit a job whose design already passed, a small fix of a tool with its test, or clearing a whole-site block with the committed tools (quota read before and after). If the step
 turns out to need judgment (an analysis, a design, a write-up, a new feature, a choice between approaches), stop and
 say so in your final message instead of doing it.
