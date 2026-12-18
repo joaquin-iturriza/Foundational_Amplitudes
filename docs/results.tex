@@ -22205,7 +22205,7 @@ prediction's closest pretraining process $P_{\rm pred}$ is the truth's $P_{\rm t
 events, at the stored events, and against the other processes' truths of the group (chance).}\label{fig:extrap_mimic_stageb_copy}
 \end{figure}
 
-\subsection{Extra legs: $t\bar tH$ and multi-Higgs processes, zero shot and fine-tuned (D918)}\label{sec:extrap-legs-s4b}
+\subsection{Extra legs: $t\bar tH$ and multi-Higgs processes, zero shot and fine-tuned (D632)}\label{sec:extrap-legs-s4b}
 
 The question is what the network does with the kinematic distributions of a held-out process with more final-state
 particles than most of its training catalogue, and whether a small fine-tune repairs what it gets wrong. We hold out
@@ -22270,7 +22270,9 @@ design fixed for these comparisons. For $t\bar tH{+}X$,
 the PDG id through the linear encoder leaves an error $2.31$ times that of the PDG id as a token ($[1.66, 2.65]$),
 and $2.18$ times with the mass added ($[1.68, 2.86]$). Every such target has a top quark at $172.5$\,GeV, a mass the
 catalogue never trained, so a linear map of the PDG id reads it on an untrained input; the design names this
-dependency, and these runs do not test that it is the cause. Against training from scratch the fine-tune with all
+dependency, and these runs do not test that it is the cause. Read on the mean squared error of
+$\log|\mathcal M|^2$ instead, the same three pairs differ by $1.79$ ($[1.27, 3.28]$), $5.21$ ($[2.59, 7.26]$) and
+$5.21$ ($[2.15, 6.79]$). Against training from scratch the fine-tune with all
 quantum numbers saves data on every drawn target at $D=10$: from $6.4$ times the events for $d\bar d\to t\bar tH$ to
 more than $100$ times for the three multi-Higgs processes (Fig.~\ref{fig:s4b_saving}). The saving does not hold at
 $D=1000$ on $d\bar d\to t\bar tH$: there the scratch error over the fine-tune's is $0.47$ without $B,L$ and spin,
@@ -22295,7 +22297,17 @@ within it.
 % claim: ddx_tth_1000.no_BL_spin=0.47
 % claim: ddx_tth_1000.qn=0.76
 % claim: ddx_tth_1000.pid=0.8
-% allow: 172.5 10 95 1000 1.44 because it is the top quark's mass, the design's D, the interval's coverage and the design's tolerance
+% src: python3 analysis/extrap_explain/s4b_claims.py @2b724f9b9
+% claim: cmp_mse.spin_mh=1.79
+% claim: cmp_mse_ci.spin_mh.0=1.27
+% claim: cmp_mse_ci.spin_mh.1=3.28
+% claim: cmp_mse.species_tth=5.21
+% claim: cmp_mse_ci.species_tth.0=2.59
+% claim: cmp_mse_ci.species_tth.1=7.26
+% claim: cmp_mse.species_mass_tth=5.21
+% claim: cmp_mse_ci.species_mass_tth.0=2.15
+% claim: cmp_mse_ci.species_mass_tth.1=6.79
+% allow: 172.5 10 95 1000 1.44 2 because it is the top quark's mass, the design's D, the interval's coverage, the design's tolerance and the square of |M|
 
 These figures do not answer whether the fine-tuned network copies a close trained process: the closest-process
 measure of Fig.~\ref{fig:extrap_mimic_stageb_copy} is read zero shot only.
