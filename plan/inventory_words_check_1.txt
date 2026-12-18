@@ -1,0 +1,78 @@
+Words-check of plan/inventory_2026-12.txt, first version (commit 334a3c433), unedited:
+
+1. "I want you to go through the system that we have and truly think for once about what's happening, why do we keep having to add patch after patch after patch"
+   PARTLY: Part 0 has one finding, that about 45 of your rules were dropped with the plan machinery. Rows 15 and 23 name two failures (240 stop refusals, the 38-hour spool). Nowhere does the inventory say why patches kept piling up across the whole system. It sorts pieces into keep, drop and so on; it does not diagnose the cause.
+
+2. "Go through everything we have now and really think what works, what doesn't and why, what you plan to keep, what you plan to remove or replace completely, what can be modified to fit into the new design."
+   PARTLY: every row gets a KEEP, MODIFY, REPLACE, DROP, RESTORE or ASK verdict. "What works and why" is given only for some rows. Most KEEP rows (the T, W, C, G and R rules) state no evidence that the rule worked or failed.
+   Pieces that exist but have no row:
+   - .claude/skills/ (figure-style, paper-writing-style; only R1 mentions paper-writing-style)
+   - ~/.claude/skills/weekly-deck
+   - .claude/commands/review-now.md (it drives the review backlog that row 18 drops)
+   - the hook data files .claude/{md_allowlist, hpo_grid_allowlist, plot_disable_allowlist, site_bound_allowlist, figure_pair_ignore, forbidden_figs}.txt, plan_map.json, continuous.json, claudemd_baseline.json
+   - settings.json env (CLAUDE_CODE_AUTO_COMPACT_WINDOW), permissions, enabledPlugins (ponytail on), settings.local.json, the user-level autoMode rules
+   - .githooks/commit-msg and pre-push (only pre-commit and pre-merge are named)
+   - ~/.claude/hooks/dispatch.py, the user-level dispatcher (row 14 covers FA's)
+   - plan/CLAUDE_new.txt, plan/rebuild_2026-12.txt, plan/pretrain_seed_decisions.txt, plan/debris_lists
+   - the supervisor's FA config (row 6.13 names parts to drop but not the file)
+   Part 8 says the 374 scripts in tools/ and scripts/ were not covered.
+
+3. "Make sure you understand what I want, if you are not sure ask."
+   DONE: Part 9 asks 6 questions.
+
+4. "Everything should survive, I'm not even sure this is the full list..."
+   PARTLY: STUDIES.md has 38 sections, which equals the plan's 28 held plus 10 running entries. The open work in results.tex's hand-off sections has not moved: bigrun-open, div-open, prior-open and catalog-open have 0 mentions in STUDIES.md (ladder-open has 3). R5 only says they "move there".
+   Read as your rules, several rows marked KEEP have lost clauses in the new files with no RESTORE noted (see 9).
+
+5. "If it's feasible to do more in parallel, I'd prefer that."
+   DONE: Part 6 "Normal" says a fresh study-worker is started per independent part.
+
+6. [p] keep moving on what does not depend on a pending result; take the obvious next step; wait only for real input
+   DONE: Part 6 row 10, W3 and W18; the new CLAUDE.md says "Take the next step when the result and Joaquin's framing make it obvious".
+
+7. [p] design review stays only if it really reviews
+   DONE: Part 4 row 2 (design-reviewer rewritten, W17's list added); row 11 brings back the design gate as a "design PASS <date>" line.
+
+8. "Yes" (to switching off the hooks except the safety guards)
+   PARTLY: disabled.json holds 16 entries; the 5 hooks Part 0 says were switched back on are absent from it (checked). Two errors:
+   - Row 26 calls worktree_guard.sh "KEEP (note only, cheap)", but it is in disabled.json (I-f297e391), so it is off.
+   - Row 24 says reply_check.py "blocked once" and calls for RESTORE. It has been off since 2026-11-09 (I-edf7c73a) for a misfire: "it scans only the current turn's assistant text". The row does not mention that defect.
+
+9. "Why couldn't they be sections of a single file? I want to avoid documents that drift apart."
+   UNCLEAR: it could mean the study notes (one STUDIES.md, which was done) or all guidance. Under the second reading, Part 3 keeps 14 separate reference files plus a new "working-on-studies" section, and CLAUDE.md grows to about 2,500 words alongside them.
+   Rows marked KEEP or "in new" whose text is not in the current /home/joaquin/work/FA/CLAUDE.md or /home/joaquin/work/CLAUDE.md:
+   - W13 "KEEP (in new)": the new FA CLAUDE.md has no rule fixing a defect where every later run picks it up. Only the mistake bullet "fix it where it would recur" is close. The row is wrong.
+   - G6 (hooks block only on facts), G7 (hook_incident.py), G8 (no memory files), G9 (no new .md): all KEEP, none in the new CLAUDE.md.
+   - G2 "pushing needs no asking", G3 "the retired ccin2p3/jeanzay branches": missing from new.
+   - T3 "only my words stop or wait stop work"; T4 "how to make work succeed is tried, not asked"; T5 "descriptive names for arms, sweeps, run dirs": missing; each row says KEEP.
+   - R13 "bare power law a labelled diagnostic only"; R18 "ordered so the comparison reads": missing; each row says KEEP.
+   - Part 2b "Decisions recorded in your exact words. KEEP": the new ~/work/CLAUDE.md drops "its covers name only what his words name, never an option of ours he did not pick".
+   - Part 2b "No attribution. KEEP": the new file drops "a mention found is removed, rewriting history if needed, never touching real co-authors".
+   Rows checked and correct (old text against new): T1, T11, T13, W1, W4, W8, W10, W26, C6, R6, R7, R11, R17, G1, G5; 2b site use, login nodes, CC notice, lab LLM. Every bullet of the old FA CLAUDE.md (c8353055d: 19 talking, 28 may-do, 8 cluster, 9 git, 18 results) and of CLAUDE.md.bak-20261218 has a row.
+
+10. "there is a spirit of what they were trying to do that I doubt is possible to accomplish without a single hook"
+    DONE: Part 1 hooks are kept or brought back; row 28 proposes a Stop check for a run in flight with no wait covering it.
+
+11. "Then that fresh reader should stay ... it should not be used if I'm asking directly for a figure to look at at the moment"
+    DONE: T9 "cold read only for figures made while you are away"; Part 5 row 4 defines "away"; the new CLAUDE.md Figures section matches.
+
+12. "still something has to be done about context drift, an agent working on something reaching its context limit"
+    DONE: Part 6 row 7. context_note.py (WORKER_AT=300000, NOTE_BELOW=60000) tells workers at 300k and the main session 60k tokens before auto-compaction.
+
+13. "What was your reason to remove the batching for updates?"
+    DONE: Row 23 and Part 5 row 1 admit the batching [D324, D416] was dropped and bring it back without the spool. Part 9 question 3 asks whether the 10-minute window is wanted.
+
+14. "HUHHHH???????????????? I LITERALLY ASKED YOU TO DO THAT" (each piece: what it was there to do, what does that job now)
+    PARTLY: each listed row says what the piece did and what replaces it. Two gaps:
+    - The unlisted pieces in item 2.
+    - Part 7 tools/agent_tasks.py reads "DROP if the trial is over. Not checked." That is a lookup that could have been done.
+    Row 15(b) checked: pre-commit and pre-merge-commit both run tools/verify_claims.py. Row 1 checked: trunk is 1 commit ahead of origin, which is the inventory commit 334a3c433 itself.
+
+15. "Okay, that sounds better, go ahead" (fresh agent checks finished work; big task in pieces, starting with the inventory)
+    DONE: /home/joaquin/work/FA/plan/inventory_2026-12.txt exists, committed in 334a3c433; words-check.md exists.
+
+Not asked for:
+- The inventory puts "KEEP" on rows whose rule is no longer in force (worktree_guard off; G6 to G9 and the clauses listed in item 9 missing from the new CLAUDE.md). That hides drops as keeps.
+- Part 0 states as fact that the new CLAUDE.md "lets [the main session] do short work itself", which reverses your W21 without asking. The inventory asks about it (question 1) but the reversal is still live in /home/joaquin/work/FA/CLAUDE.md.
+
+Not checked: the full text of the reference sections, the supervisor config file, and the inventory's claims about site wait beyond its docstring (which confirms it returns at the first failed run).
