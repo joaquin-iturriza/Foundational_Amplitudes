@@ -556,20 +556,38 @@ def ft_dsigma_jobs():
     return out
 
 
-def _dsigma_hists(t, zd, rec, window=None):
-    """dsigma histograms of read zd (t, q, pool, pool_row) of drawn target t on step 2's edges (rec: {(probe, sqrts):
-    step 2 record}): per observable pred (sum of |M|^2_pred/|M|^2_true), pred_w2 (sum of its squares, the weighted
-    count's variance), truth and whether it equals step 2's; with window (lo, hi) the share of events above hi"""
+def read_momenta(zd):
+    """a zero_shot_parent read zd (pool, pool_row) -> its events' momenta (N, n, 4), PDG ids (N, n) and sqrt(s_hat) of
+    the incoming pair, in the read's event order"""
     from analysis.common.readers import split_pool
     src = np.load(str(zd["pool"]), mmap_mode="r")
     pr = np.asarray(zd["pool_row"])
     rows = np.asarray(src[np.sort(pr)])[np.argsort(np.argsort(pr))]
     mom, pdg, _ = split_pool(rows, (rows.shape[1] - 1) // 5)
+    P = mom[:, 0] + mom[:, 1]
+    return mom, pdg, np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+
+
+def load_cell_reads(d, t):
+    """the step 10 (c) reads of drawn target t in directory d: {name: npz dict} for its own test pool and its dsigma
+    pool; refuses (ValueError) a read not of the test split, with unequal t and q, empty, or an own pool not of the
+    10000 events the cell's m was made on"""
+    z = {n: dict(np.load(os.path.join(d, n + ".npz"))) for n in {t, DSIGMA.get(t, t)}}
+    bad = [f"{n}: split {str(v['split'])}, {len(v['t'])} events, {len(v['q'])} predictions" for n, v in z.items()
+           if str(v["split"]) != "test" or len(v["q"]) != len(v["t"]) or not len(v["t"])]
+    if bad or len(z[t]["t"]) != 10000:
+        raise ValueError("; ".join(bad) or f"own pool {len(z[t]['t'])} events, not 10000")
+    return z
+
+
+def _dsigma_hists(t, zd, rec, window=None):
+    """dsigma histograms of read zd (t, q, pool, pool_row) of drawn target t on step 2's edges (rec: {(probe, sqrts):
+    step 2 record}): per observable pred (sum of |M|^2_pred/|M|^2_true), pred_w2 (sum of its squares, the weighted
+    count's variance), truth and whether it equals step 2's; with window (lo, hi) the share of events above hi"""
+    mom, pdg, sh = read_momenta(zd)
     fin = pdg[0, 2:]
     if family_of_pdg(fin) != family(t):
         raise ValueError(f"PDG ids {fin.tolist()} are not of family {family(t)}")
-    P = mom[:, 0] + mom[:, 1]
-    sh = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
     w = np.exp(np.asarray(zd["q"], float) - np.asarray(zd["t"], float))
     ee = DSIGMA.get(t, "").startswith("ee4_")
     hs = []
@@ -644,12 +662,8 @@ def ft_dsigma_remote(site):
             continue
         d = os.path.join(siteconf.SCRATCH, FT_DSIGMA, k)
         try:
-            z = {n: dict(np.load(os.path.join(d, n + ".npz"))) for n in {t, DSIGMA.get(t, t)}}
+            z = load_cell_reads(d, t)
             own = z[t]
-            bad = [f"{n}: split {str(v['split'])}, {len(v['t'])} events, {len(v['q'])} predictions" for n, v in z.items()
-                   if str(v["split"]) != "test" or len(v["q"]) != len(v["t"]) or not len(v["t"])]
-            if bad or len(own["t"]) != 10000:   # not the read the cell's m was made on
-                raise ValueError("; ".join(bad) or f"own pool {len(own['t'])} events, not 10000")
             ok, chk = per_event_check(own, np.load(os.path.join(cells[k]["run_dir"], "sigma_stage", "preds_test.npz")))
             win = yaml.safe_load(open(os.path.join(ROOT, f"recipes/catalog_v4_datasaving_{t}.yaml")))["processes"][0]["sqrts"]
             r = {"m_own": float(np.median(np.abs(own["q"] - own["t"]))), "n_own": int(len(own["t"])), "check": chk,
