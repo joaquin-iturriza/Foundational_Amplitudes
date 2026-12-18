@@ -1,48 +1,62 @@
 #!/usr/bin/env python3
-"""Run a command fully detached from the calling agent; when it exits, post a `site event` on the entry so the
-waiter wakes and the entry's owner is resumed.
+"""Run a command fully detached from the calling agent (it survives the session); when it exits, write a done-file.
 
-  tools/detach.py --entry <plan entry> [--name <label>] -- <command...>
-  tools/detach.py --entry <plan entry> --name <label> --each "<cmd 1>" --each "<cmd 2>" ...
+  tools/detach.py [--entry <study>] [--name <label>] [--sweep <sweeps_local/name> ...] -- <command...>
+  tools/detach.py [--entry <study>] --name <label> [--sweep ...] --each "<cmd 1>" --each "<cmd 2>" ...
 
---each: N shell commands started in parallel as one detached job; one DONE event (FAIL, message starting "FAILED:", when any rc != 0) when all have ended, its message
-and the main log listing each command's rc (rc of the job = the largest); command i's output in <log>.<i>. Parallel
-background batches go through it, so the owner (and the main session) is woken once per batch, not once per part.
+For long-lived local processes such as sweep drivers (design C3, 2026-12-18). The end is no `site event` any more: the
+done-file `<log>.done`, and `<dir>/detach.done` for each --sweep dir, is a JSON line {"rc", "label", "log", "pid",
+"entry", "ended"}, written atomically when the command ends; `site wait --sweep <dir>` reads it (rc 0: the driver
+ended; rc != 0: its own exit). A done-file left in a --sweep dir by an earlier driver is moved to detach.done.prev
+when the new one starts, so the wait never reads the old end.
 
-Prints the log path and the PID at once. Log: ~/.local/share/ccorch/detached/<timestamp>_<label>.log.
-Event: kind DONE, or FAIL with message "FAILED: ..." when rc != 0 (routing is by --item, any kind is routed), key detach:<label>:<pid>; DETACH_SITE replaces the
-`site` command (tests)."""
+--each: N shell commands started in parallel as one detached job; one done-file when all have ended, rc = the
+largest, and the main log lists each command's rc; command i's output in <log>.<i>.
+
+Prints the log path and the PID at once. Log: ~/.local/share/ccorch/detached/<timestamp>_<label>.log."""
 import argparse, os, re, subprocess, time
 
 D = os.path.expanduser("~/.local/share/ccorch/detached")
 
+# writes $log.done and every --sweep dir's detach.done (paths after "--done", up to "--"), each through a .tmp + mv
+DONE = r'''
+done_files() {  # rc
+  local js f
+  js=$(printf '{"rc": %d, "label": "%s", "log": "%s", "pid": %d, "entry": "%s", "ended": %d}' \
+       "$1" "$label" "$log" "$$" "$entry" "$(date +%s)")
+  for f in "$log.done" "${dones[@]}"; do printf '%s\n' "$js" > "$f.tmp" && mv -f "$f.tmp" "$f"; done
+}
+'''
+
 WRAP = r'''
 log="$1"; label="$2"; entry="$3"; shift 3
+dones=(); while [ "$1" != "--" ]; do dones+=("$1"); shift; done; shift
+''' + DONE + r'''
 "$@" </dev/null >>"$log" 2>&1
 rc=$?
-last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | cut -c1-200)
-kind=DONE; pre=""; [ "$rc" -ne 0 ] && { kind=FAIL; pre="FAILED: "; }
-"${DETACH_SITE:-site}" event --project FA --kind "$kind" --item "$entry" --key "detach:$label:$$" \
-  --msg "$pre$label exited rc=$rc; log $log; last line: $last" >>"$log" 2>&1
+echo "[detach] $label exited rc=$rc; last line: $(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | cut -c1-200)" >>"$log"
+done_files "$rc"
 '''
 
 WRAP_EACH = r'''
 log="$1"; label="$2"; entry="$3"; shift 3
+dones=(); while [ "$1" != "--" ]; do dones+=("$1"); shift; done; shift
+''' + DONE + r'''
 i=0; pids=()
 for c in "$@"; do i=$((i+1)); echo "[$i] $c" >>"$log"; bash -c "$c" </dev/null >"$log.$i" 2>&1 & pids+=($!); done
 rcs=(); max=0; i=0
 for p in "${pids[@]}"; do i=$((i+1)); wait "$p"; r=$?; rcs+=("$i:rc=$r"); [ "$r" -gt "$max" ] && max=$r
   echo "[$i] rc=$r; last line: $(grep -v '^[[:space:]]*$' "$log.$i" | tail -n 1 | cut -c1-160)" >>"$log"; done
-kind=DONE; pre=""; [ "$max" -ne 0 ] && { kind=FAIL; pre="FAILED: "; }
-"${DETACH_SITE:-site}" event --project FA --kind "$kind" --item "$entry" --key "detach:$label:$$" \
-  --msg "$pre$label: $i commands ended, rc=$max (${rcs[*]}); log $log (outputs $log.<i>)" >>"$log" 2>&1
+echo "[detach] $label: $i commands ended, rc=$max (${rcs[*]})" >>"$log"
+done_files "$max"
 '''
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--entry", required=True)
+    ap.add_argument("--entry", default="", help="the study the command belongs to (recorded in the done-file)")
     ap.add_argument("--name")
+    ap.add_argument("--sweep", action="append", default=[], help="a sweeps_local/<name> dir the command drives (repeat)")
     ap.add_argument("--each", action="append", default=[], help="a shell command of a parallel batch (repeat)")
     ap.add_argument("cmd", nargs=argparse.REMAINDER)
     a = ap.parse_args()
@@ -54,13 +68,23 @@ def main():
     if a.each and not a.name:
         ap.error("--each needs --name")
     label = re.sub(r"[^A-Za-z0-9_.-]", "_", a.name or os.path.basename(cmd[0]))
+    dones = []
+    for d in a.sweep:
+        if not os.path.isdir(d):
+            ap.error("--sweep %s: no such directory" % d)
+        f = os.path.join(os.path.abspath(d), "detach.done")
+        if os.path.exists(f):
+            os.replace(f, f + ".prev")
+        dones.append(f)
     os.makedirs(D, exist_ok=True)
     log = os.path.join(D, "%s_%s.log" % (time.strftime("%Y%m%d-%H%M%S"), label))
-    p = subprocess.Popen(["bash", "-c", WRAP_EACH if a.each else WRAP, "detach", log, label, a.entry] + (a.each or cmd),
-                         stdin=subprocess.DEVNULL,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
-                         cwd=os.getcwd())
+    entry = re.sub(r'["\\]', "_", a.entry)
+    p = subprocess.Popen(["bash", "-c", WRAP_EACH if a.each else WRAP, "detach", log, label, entry] + dones + ["--"]
+                         + (a.each or cmd), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True, cwd=os.getcwd())
     print("log %s\npid %d" % (log, p.pid))
+    for f in dones:
+        print("done-file %s" % f)
 
 
 main()

@@ -169,18 +169,18 @@ def test_detach_each():
                               "--each", "sleep 1; echo three"], env=env, capture_output=True, text=True, check=True)
         log = out.stdout.split()[1]
         for _ in range(100):
-            if os.path.exists(calls):
+            if os.path.exists(log + ".done"):
                 break
             time.sleep(0.1)
-        time.sleep(0.3)
-        lines = open(calls).read().splitlines()
+        done = json.load(open(log + ".done"))
         body = open(log).read()
-        assert len(lines) == 1 and "--kind DONE" in lines[0] and "3 commands ended, rc=3" in lines[0] \
-            and "1:rc=0 2:rc=3 3:rc=0" in lines[0], lines
+        # the end is one done-file (design C3, 2026-12-18), no `site event`
+        assert not os.path.exists(calls) and done["rc"] == 3, (done, os.path.exists(calls))
+        assert "3 commands ended, rc=3 (1:rc=0 2:rc=3 3:rc=0)" in body, body
         assert "[2] rc=3; last line: two" in body and "[3] rc=0; last line: three" in body, body
         for f in glob.glob(log + "*"):
             os.unlink(f)
-        print("B4 ok: 3 commands, one DONE:", lines[0][:140])
+        print("B4 ok: 3 commands, one done-file:", done)
 
 
 def test_owners_waits():
