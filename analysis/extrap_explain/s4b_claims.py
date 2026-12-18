@@ -34,6 +34,9 @@ cmp_ = {"spin_mh": ("multih", "no_BL_spin/no_BL"), "species_tth": ("tth", "speci
         "species_mass_tth": ("tth", "species_mass/pid"), "best_tth": ("tth", "pid_best/qn_best"),
         "best_mh": ("multih", "pid_best/qn_best")}
 out["cmp"] = {k: round(10 ** rd["a"][f][c]["D"], 2) for k, (f, c) in cmp_.items()}
+out["cmp_ci"] = {k: [round(10 ** v, 2) for v in rd["a"][f][c]["ci95"]] for k, (f, c) in cmp_.items()}
+# d dbar -> t tbar H at D = 1000: m_scratch/m_fine-tune of the arms drawn in fig s4bft_saving_key (below 1: scratch better)
+out["ddx_tth_1000"] = {a: round(sv_[a]["1000"]["ratio"], 2) for sv_ in [rd["b"]["v4_ddx_httx"]] for a in ("qn", "no_BL_spin", "pid")}
 out["band"] = round(10 ** rd["a"]["tth"]["band"], 2)
 out["n_targets"] = rd["a"]["tth"]["n"]
 sv = rd["b"]
