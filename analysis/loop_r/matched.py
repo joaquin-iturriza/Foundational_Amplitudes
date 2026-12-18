@@ -133,8 +133,8 @@ _B2 = {}
 
 
 def _at_b2(fam, pre="lr_kfac_", k16=True):
-    """tags function of search family <pre><fam>[16k]_<proc>_d<k> (16k at d7, d8 when k16): its run at B2 and seed s; None
-    where the family has no search; a search without its B2 run gives a tag no read holds (listed missing)."""
+    """tags function of search family <pre><fam>[16k]_<proc>_d<k> (16k at d7, d8 when k16): its run at B2 and seed s; a
+    cell with no search in batch_choice.json or no B2 run gives a tag no read holds, so it is listed missing."""
     def t(p, k, s):
         if not _B2:
             _B2["choice"] = {x["sweep"]: x for x in json.load(open(_BC))["searches"]}
@@ -144,7 +144,7 @@ def _at_b2(fam, pre="lr_kfac_", k16=True):
         sw = f"{pre}{fam}{'16k' if k16 and k >= 7 else ''}_{p}_d{k}"
         c = _B2["choice"].get(sw)
         if c is None:
-            return None
+            return f"{sw}__no_batch_choice_s{s}"
         arm = "K" if c["best_batch"] == c["choices"][1] else "F"
         return _B2.get((sw, s), {}).get(arm, f"{sw}__no_B2_run_s{s}")
     return t
