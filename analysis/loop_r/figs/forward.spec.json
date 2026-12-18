@@ -916,28 +916,28 @@
  ],
  "arms": {
   "c0": {
-   "label": "$V/B$",
+   "label": "$U=0$",
    "color": "blue",
    "marker": "o"
   },
   "c0_R": {
-   "label": "$V/B-C_F(L^2-3L)$",
+   "label": "$U=C_F(L^2-3L)$",
    "color": "vermillion",
    "marker": "s"
   },
   "r_dl": {
-   "label": "$V/B-U_{\\rm dl}$",
+   "label": "$U=U_{\\rm dl}$",
    "color": "green",
    "marker": "^"
   },
   "c0_mCF": {
-   "label": "$V/B-C_FL^2$",
+   "label": "$U=C_FL^2$",
    "color": "purple",
    "marker": "D",
    "line": null
   },
   "r_dl_m76": {
-   "label": "$V/B-U_{\\rm dl}-\\frac{7}{6}L^2$",
+   "label": "$U=U_{\\rm dl}+\\frac{7}{6}L^2$",
    "color": "purple",
    "marker": "D",
    "line": null

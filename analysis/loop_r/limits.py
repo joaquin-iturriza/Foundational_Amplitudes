@@ -512,6 +512,12 @@ def forward_summary(d):
             out.setdefault(k, {}).setdefault(y, {})[side] = e2
     out["ee_uu_nlo"]["max_abs_a"] = max(abs(f[w + s]["coef_c0"][0]) for f in [d["ee_uu_nlo"]["forward"]]
                                         for w in ("fit_", "fit_hi_") for s in "tu")
+    # the earlier read on the same pools (cos theta* of the first final, never fitted): Z Z's c0 median in its most
+    # forward bin and the largest bin median over |cos theta*| < 0.6
+    cb = d["uubar_ZZ_nlo"]["cos_bins"]
+    out["earlier"] = {"zz_c0_q50_forward": max(cb["c0_q50"][0], cb["c0_q50"][-1]),
+                      "zz_cos_forward": max(abs(cb["x"][0]), abs(cb["x"][-1])),
+                      "zz_c0_q50_central_max": max(q for x, q in zip(cb["x"], cb["c0_q50"]) if abs(x) < 0.6)}
     out["CF"] = CF
     return out
 
@@ -609,11 +615,12 @@ def plot_forward():
     one panel per process and side; the bin means (the fits are least squares) with their standard errors; on Z Z and the
     d d~ t side also V/B less the double log alone, with its least-squares line b L + c over the fit window"""
     d = json.load(open(OUT))
-    arms = {"c0": {"label": r"$V/B$", "color": "blue", "marker": "o"},
-            "c0_R": {"label": r"$V/B-C_F(L^2-3L)$", "color": "vermillion", "marker": "s"},
-            "r_dl": {"label": r"$V/B-U_{\rm dl}$", "color": "green", "marker": "^"},
-            "c0_mCF": {"label": r"$V/B-C_FL^2$", "color": "purple", "marker": "D", "line": None},
-            "r_dl_m76": {"label": r"$V/B-U_{\rm dl}-\frac{7}{6}L^2$", "color": "purple", "marker": "D", "line": None},
+    # each arm named by the U it subtracts, so the y axis V/B - U reads as the preprocessing (D946) with that U
+    arms = {"c0": {"label": r"$U=0$", "color": "blue", "marker": "o"},
+            "c0_R": {"label": r"$U=C_F(L^2-3L)$", "color": "vermillion", "marker": "s"},
+            "r_dl": {"label": r"$U=U_{\rm dl}$", "color": "green", "marker": "^"},
+            "c0_mCF": {"label": r"$U=C_FL^2$", "color": "purple", "marker": "D", "line": None},
+            "r_dl_m76": {"label": r"$U=U_{\rm dl}+\frac{7}{6}L^2$", "color": "purple", "marker": "D", "line": None},
             "lin": {"label": r"$bL+c$", "color": "grey", "marker": None, "line": "--"}}
     panels, recs = [], []
     for k, side, keys, lin, xl in (("uubar_ZZ_nlo", "t", ("c0", "c0_R", "c0_mCF"), "c0_mCF", r"$L=\ln(\hat s/|t|)$"),
