@@ -108,11 +108,24 @@ def hists():
     draw("m10_delta", {"kind": "delta", "abs": True, "out": "analysis/loop_r/figs/m10_delta",
                        "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)",
                        "records": [{"arm": k, "edges": P["abs_edges"], "counts": P["abs_" + k]} for k in "ab"], "arms": ARMS})
+    # one ratio axis over the set (cold read 2026-12-18: per-figure ticks could not be compared)
+    shared = []
     for p in pick:
         t = H["per_pool"][p]["tp"]
-        assert H["per_pool"][p]["truth_max_rel_diff"] < 1e-12, "the arms' truths differ"
+        for k in "ab":
+            q, tr = np.asarray(t["pred_" + k], float), np.asarray(t["truth_" + k], float)
+            shared.append(np.where(tr > 0, q / np.where(tr > 0, tr, 1), np.nan).tolist())
+    for p in pick:
+        o = H["per_pool"][p]
+        assert all(o[f"n_{z}_{k}"] == 0 for z in ("zero", "nonfinite") for k in "ab"), (p, "a |Delta| of 0 or non-finite")
+        draw("m10_delta_" + p, {"kind": "delta", "abs": True, "out": f"analysis/loop_r/figs/m10_delta_{p}",
+                                "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "process": f"${TP[p]}$",
+                                "records": [{"arm": k, "edges": o["abs_edges"], "counts": o["abs_" + k]} for k in "ab"],
+                                "arms": ARMS})
+        t = o["tp"]
+        assert o["truth_max_rel_diff"] < 1e-12, "the arms' truths differ"
         draw("m10_tp_" + p, {"kind": "truepred", "out": f"analysis/loop_r/figs/m10_tp_{p}", "xlabel": r"$V/B$",
-                             "process": f"${TP[p]}$",
+                             "process": f"${TP[p]}$", "shared_ratios": shared,
                              "records": [{"arm": k, "edges": t["edges"], "pred": t["pred_" + k], "truth": t["truth_" + k]}
                                          for k in "ab"], "arms": ARMS})
 
