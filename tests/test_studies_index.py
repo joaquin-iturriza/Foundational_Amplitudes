@@ -8,6 +8,8 @@ sections with a marker line holding a hash of the set, as its last line.
   Q3  the marker is the last line --questions prints (what the turn-end check compares)
   I1  runs not ended are listed by item, ended ones are not; an item with no section says so
   I2  unsent outbox reports are listed; a stale heartbeat says STALE
+  H1  a study held in its section but active in the item ledger, or the reverse, is flagged; agreeing ones, done
+      items and sections with no item are not
 """
 import _tmpdir  # noqa: F401
 import os, sqlite3, subprocess, sys, tempfile, time
@@ -95,3 +97,24 @@ def test_i1_i2_index():
     assert "zz_item (no section): 1 run(s)" in out and "  b:" not in out.split("runs not ended")[1], out
     assert "[abc] held from a0000000000000001" in out, out
     assert "supervisor: STALE" in out, out
+
+
+def test_h1_holds_that_disagree():
+    d = tempfile.mkdtemp()
+    db = os.path.join(d, "runs.db")
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE items (project TEXT, id TEXT, status TEXT)")
+    c.executemany("INSERT INTO items VALUES ('FA',?,?)", [("a", "held"), ("b", "active"), ("c", "active"),
+                                                          ("d", "done"), ("e", "held")])
+    c.commit()
+    doc = DOC + "\n## d: done one\n\n- status: running\n\n## e: agrees\n\n- status: held (D1)\n\n## f: no item\n\n- status: held\n"
+    os.environ["STUDIES_RUNS_DB"] = db
+    try:
+        import importlib
+        lines = importlib.reload(si).hold_mismatches(doc)
+    finally:
+        del os.environ["STUDIES_RUNS_DB"]
+        importlib.reload(si)
+    assert len(lines) == 2, lines
+    assert lines[0].startswith("  a: STUDIES.md status 'running' but site item 'held'")
+    assert lines[1].startswith("  b: STUDIES.md status 'held' but site item 'active'")

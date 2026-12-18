@@ -1,6 +1,7 @@
 """The session-start index (design C3, C5, C11): one line per study in STUDIES.md (id, status, its next steps' waits),
 the studies with runs not ended in the run registry (runs.db, by item), the agents' reports not yet sent to Joaquin
-(.claude/outbox/<session>.jsonl, via `tools/outbox.py unsent --all`) and the supervisor's heartbeat. Printed at
+(.claude/outbox/<session>.jsonl, via `tools/outbox.py unsent --all`), the studies whose hold disagrees between their
+section's status and their `site item` (runs.db items, what siteconf.work_gate enforces), and the supervisor's heartbeat. Printed at
 session start and after a compaction, so the main session resumes from the files instead of from a summary.
 
     python3 tools/studies_index.py [STUDIES.md]
@@ -101,6 +102,27 @@ def in_flight(studies):
     return out or ["  none"]
 
 
+def hold_mismatches(text):
+    """[line] per study whose hold disagrees between its section's status and its `site item` (the items table of
+    runs.db, which siteconf.work_gate enforces at submission): held in one place and not in the other."""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=30)
+        items = dict(c.execute("SELECT id, status FROM items WHERE project='FA'").fetchall())
+    except sqlite3.Error as e:
+        return ["  the item ledger could not be read: %s" % e]
+    out = []
+    for study, sec in sections(text):
+        st = re.search(r"^- status: (.*)$", sec, re.M)
+        st = st.group(1).strip() if st else "?"
+        it = items.get(study)
+        if it is None or it == "done":
+            continue
+        if st.startswith("held") != (it == "held"):
+            out.append("  %s: STUDIES.md status '%s' but site item '%s'; make them agree (`site item`, or the "
+                       "section, after his words)" % (study, st[:60], it))
+    return out or ["  none"]
+
+
 def heartbeat():
     try:
         age = time.time() - int(open(HEARTBEAT).read().strip())
@@ -135,6 +157,8 @@ def main(argv):
     print("\n".join("  " + l[:300] for l in lines))  # full detail is in the section
     print("Studies with runs not ended (run registry, by item; start a worker for one with no live worker):")
     print("\n".join(in_flight({s for s, _ in sections(text)})))
+    print("Holds that disagree between STUDIES.md and the item ledger (siteconf.work_gate submits by the item):")
+    print("\n".join(hold_mismatches(text)))
     print("Reports not yet sent to Joaquin (outbox; the first turn sends them with `tools/outbox.py take --all`):")
     print("\n".join(unsent()))
     print(heartbeat())
