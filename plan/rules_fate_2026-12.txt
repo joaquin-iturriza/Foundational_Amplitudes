@@ -28,10 +28,10 @@ T19 | merged with R12 | the words stopped; a partial reading flagged once | FA T
 What you may do (FA)
 W1  | kept, short + component | failed through the restatement chain, not the wording | FA What you may do (done as said, disagreement open, ambiguity asked back); C1 log, C2 sections, C7, words-check carry the words
 W2  | kept, short | worked for named runs, failed on investigations and added scope | FA What you may do ("Run X" ... fewer or more is his call)
-W3  | component | bundling happened inside owners and the hand-back batching | worker: something for Joaquin goes by SendMessage at once (C3), live reports never held (C5)
+W3  | component | bundling happened inside owners and the hand-back batching | worker: something for Joaquin goes back at once, by hand-back or SendMessage (C3; a pending wait still wakes it), live reports never held (C5)
 W4  | kept | no recurrence | FA What you may do: only the reference he gave
 W5  | component | the producer checking itself missed changes | words-check (B6, C9)
-W6  | dropped (design C13: "no case ever") | no evidence it fired or failed | the claudemd-keeper objects that the ponytail plugin is live, so the interaction is real: left to Joaquin
+W6  | kept, one line (was dropped by design C13 as "no case ever") | no case recorded, but the claudemd-keeper pointed out the ponytail plugin is live now (its "smallest change" mode loads into every agent), so the interaction it guards is real and cheap to state | FA What you may do: "smallest change" governs code, never a study's arms, seeds, probes or horizons
 W7  | merged into W2 | recurred through our own hooks' refusals (placement, quota checks dropped in C10) | FA What you may do: a refusal is a gap to fix, never a reason to shrink
 W8  | kept | no complaint after the rule | FA What you may do (submission report names each config) [D237]
 W9  | merged into W8 | disclosure happened; the difference itself is now asked before (W2) | FA What you may do: the report opens with any difference

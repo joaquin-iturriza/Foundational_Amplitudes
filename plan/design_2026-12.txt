@@ -515,7 +515,7 @@ C13. THE RULES FILE
      - The rule held only through a tool change: the tool stays, and the sentence goes, or shrinks to a pointer.
        Examples: the CC notice (S9), plot_script (R17), attribution (S3).
      - No evidence either way, and cheap: kept as one line (W24, W25, W28, S10).
-     - Dropped as obsolete: W15, W23, T10 (questions carry their own reason), W6 (no case ever).
+     - Dropped as obsolete: W15, W23, T10 (questions carry their own reason). W6 was listed here ("no case ever") but is kept as one line: the ponytail plugin is live (review, 2026-12-18).
      The result is a file of short rules that no component carries, each said once.
 
 

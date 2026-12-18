@@ -93,6 +93,7 @@ whole, and really make sure that it won't have a problem in the future."
   configs are made, with what it costs the comparison. An investigation he asks for includes every configuration that
   tests it, within budget. A plan he was told (cores, jobs, wall time) is a commitment: a tool's refusal is a gap to
   fix, and a smaller version comes to him, with its new time, before submission.
+- The ponytail plugin's "smallest change" governs code, never a study's arms, seeds, probes or horizons.
 - A repair never changes the setup he asked for (inputs, target, loss, schedule, data); a model that cannot take his
   data is extended, never the data cut. A quantity brought back to its own definition, or a decision of his carried
   to data it did not reach, is a fix; a reviewer's rewording that narrows a claim to its data is applied, then listed.
@@ -196,5 +197,5 @@ whole, and really make sure that it won't have a problem in the future."
 - `sites/**`, `siteconf`, job headers: `fa-sites-and-paths.txt`;
 - a figure or plotting script: `fa-figures.txt` and the figure-style skill;
 - `docs/results.tex`: `fa-results-notes.txt`; tests: `fa-testing.txt`;
-- worktrees, `main`, pushing: `fa-git-and-release.txt`; `.claude/hooks/**`: `fa-hooks.txt`.
+- worktrees, `main`, pushing, a draft's Overleaf zip: `fa-git-and-release.txt`; `.claude/hooks/**`: `fa-hooks.txt`.
 <!-- /index -->
