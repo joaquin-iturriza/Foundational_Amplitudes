@@ -457,3 +457,77 @@ def test_c6_no_question_or_broken_tool_passes():
     assert q(w, "Joaquin, the runs ended. Nothing waits on you.")[0] == 0
     w.typed("again")
     assert q(w, "## Questions\n1. which?", cmd="exit 3")[0] == 0
+
+
+def now_ts(dt_s=0):
+    return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + dt_s))
+
+
+def live_marked(w, prompt):
+    w.hook("outbox_hook.py", "live", {"hook_event_name": "PreToolUse", "tool_name": "SendMessage",
+                                      "tool_input": {"to": A, "message": prompt}})
+    return len(w.ob.read_json(w.ob.path(S, "live.json"), []))
+
+
+def test_c5_short_message_passed_on_whole_is_live():
+    w = World()
+    w.typed("do it quickly", ts=now_ts())
+    assert live_marked(w, "Joaquin's words: do it quickly. Redraw figure 3.") == 1
+
+
+def test_c5_off_live_only_whole_and_in_the_turn_it_started():
+    w = World()
+    w.typed("Off", ts=now_ts(-60))
+    assert live_marked(w, "Joaquin answered: Off. Leave reply_check off.") == 1      # its own turn: live
+    w2 = World()
+    w2.typed("Off", ts=now_ts(-120))
+    w2.notification_start("<task-notification><task-id>bz</task-id></task-notification>")   # a later turn
+    assert live_marked(w2, "Joaquin answered: Off. Leave reply_check off.") == 0
+    w3 = World()
+    w3.typed("Off", ts=now_ts())
+    assert live_marked(w3, "Turn the plotting flag on, then send it.") == 0          # "Off" not in it as a word run
+    assert not w3.ob.has_span(["Off"], "Offset the axis", short=["Off"])            # inside a word: not his message
+    assert w3.ob.has_span(["Off"], "he said: Off.", short=["Off"])
+
+
+def test_c5_long_message_older_than_30_min_is_not_live():
+    w = World()
+    w.typed(HIS, ts=now_ts(-3600))
+    w.notification_start("<task-notification><task-id>bz</task-id></task-notification>")
+    assert live_marked(w, "Your brief: " + HIS) == 0
+    w.typed(HIS, ts=now_ts(-600))
+    assert live_marked(w, "Your brief: " + HIS) == 1
+
+
+def test_c5_turn_end_no_holder_refused_once_then_passes():
+    w = World()
+    w.typed("hello")
+    rc, _, err = w.hook("outbox_hook.py", "stop", {"hook_event_name": "Stop"})
+    assert rc == 2 and "batch_timer.py" in err
+    assert w.hook("outbox_hook.py", "stop", {"hook_event_name": "Stop"})[0] == 0     # once per turn
+    w.typed("next")
+    assert w.hook("outbox_hook.py", "stop", {"hook_event_name": "Stop"})[0] == 2
+    p = w.holder()                                                        # the one command clears it
+    w.typed("third")
+    assert w.hook("outbox_hook.py", "stop", {"hook_event_name": "Stop"})[0] == 0
+    w.close()
+
+
+def test_c5_holder_crashing_at_start_ends_broken_not_in_a_loop():
+    w = World()
+    os.makedirs(w.ob.pid_path(S))                                         # writing the pid file crashes every holder
+    env = dict(os.environ, **w.env)
+    rcs = []
+    for i in range(4):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "batch_timer.py"), "--session", S],
+                           capture_output=True, text=True, env=env, timeout=10)
+        rcs.append((r.returncode, "DO NOT RESTART" in r.stdout))
+        w.bash_bg("toolu_c%d" % i, "python3 tools/batch_timer.py", "bc%d" % i)
+        w.bash_end("toolu_c%d" % i, "bc%d" % i, (r.stdout or r.stderr).splitlines()[-1:])
+    assert [x[0] != 0 for x in rcs[:3]] == [True] * 3 and rcs[3] == (0, True), rcs
+    assert w.ob.broken(S)
+    w.typed("hello")
+    assert w.hook("outbox_hook.py", "stop", {"hook_event_name": "Stop"})[0] == 0     # broken: no refusal, no loop
+    out = w.prompt(w.report(A, "a finding"))                                         # reports go through,
+    assert (out or {}).get("decision") != "block" and w.entries()[-1]["state"] == "in context"
+    assert "broken" in out["hookSpecificOutput"]["additionalContext"]                # and Joaquin is told once

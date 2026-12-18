@@ -164,6 +164,27 @@ def turn_start_words(path):
     return words
 
 
+def recent_words(path, seconds, t=None):
+    """the texts Joaquin typed in the last `seconds` (by the transcript's timestamps)."""
+    t = t or time.time()
+    out = []
+    for r in tail_records(path):
+        k = classify(r)
+        if k and k[0] in ("human", "queued") and (_epoch(k[3]) or 0) >= t - seconds:
+            out.append(k[1])
+    return out
+
+
+def turn_start_uuid(path):
+    """the uuid of the record that started the current turn, or None."""
+    u = None
+    for r in tail_records(path):
+        k = classify(r)
+        if k and k[0] in ("human", "start"):
+            u = r.get("uuid")
+    return u
+
+
 def last_human_time(path):
     """epoch of Joaquin's last message in the transcript tail, or None."""
     t = None

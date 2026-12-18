@@ -277,11 +277,20 @@ def _norm(s):
     return " ".join((s or "").split())
 
 
-def has_span(words, text, n=SPAN):
-    """a verbatim span of n or more characters of any of `words` is in `text` (whitespace runs count as one space)."""
+def has_span(words, text, n=SPAN, short=()):
+    """a verbatim span of min(n, its length) characters of any of `words` is in `text` (whitespace runs count as one
+    space). A message shorter than n counts only whole and only when it is in `short` (the messages that started
+    this turn): "Off" quoted in a longer brief is chance, "do it quickly" passed on in its own turn is not."""
     t = _norm(text)
+    short = {_norm(x) for x in short}
     for w in words:
         w = _norm(w)
+        if not w:
+            continue
+        if len(w) < n:
+            if w in short and re.search(r"(?<!\w)%s(?!\w)" % re.escape(w), t):
+                return True
+            continue
         for i in range(0, len(w) - n + 1):
             if w[i:i + n] in t:
                 return True
@@ -302,13 +311,14 @@ def named_files(text, limit=1 << 20):
 
 def live_pre(inp):
     """PreToolUse Agent|SendMessage in the main session: the call is marked live when its prompt (or a brief file it
-    names) holds a verbatim span of his words typed in this turn. Never refuses."""
+    names) holds a verbatim span of a message he typed in the last 30 minutes (has_span). Never refuses."""
     if inp.get("agent_id") or inp.get("tool_name") not in ("Agent", "SendMessage"):
         return
     ti = inp.get("tool_input") or {}
     prompt = str(ti.get("prompt") or ti.get("message") or "")
-    words = words_log.turn_start_words(inp.get("transcript_path"))
-    if not words or not has_span(words, "\n".join([prompt] + named_files(prompt))):
+    words = words_log.recent_words(inp.get("transcript_path"), LIVE_S)
+    if not words or not has_span(words, "\n".join([prompt] + named_files(prompt)),
+                                 short=words_log.turn_start_words(inp.get("transcript_path"))):
         return
     session = inp.get("session_id") or "?"
     with Lock(session):
@@ -522,10 +532,23 @@ def stop(inp):
         scan_queued(session, transcript)
     # held ROUTINE reports need no wake: the holder never exits for them and take marks them sent unprinted
     held = [e for e in load(session) if e["state"] == "held" and (not e["routine"] or not_routine(e, transcript))]
-    if not held or paused() or broken(session) or holder_alive(session, transcript):
+    if paused() or broken(session) or holder_alive(session, transcript):
         return 0, ""
     if "DO NOT RESTART" in last_holder_notice(transcript):
         return 0, ""
+    if not held:
+        # the holder runs all the time (design C5): one refusal per turn, cleared by one command
+        turn = str(words_log.turn_start_uuid(transcript))
+        sp = path(session, "hcheck")
+        try:
+            if open(sp).read().strip() == turn:
+                return 0, ""
+        except OSError:
+            pass
+        os.makedirs(DIR, exist_ok=True)
+        open(sp, "w").write(turn)
+        return 2, ("OUTBOX: no batch holder runs in this session, so the next reports would each start a turn of "
+                   "their own. Start it: Bash with run_in_background, `python3 tools/batch_timer.py`.")
     return 2, ("OUTBOX: %d report(s) are held for the batch and no batch holder is running, so nothing would wake this "
                "session to send them. Start it now: Bash with run_in_background, `python3 tools/batch_timer.py`; or "
                "send them now: `python3 tools/outbox.py take`." % len(held))
