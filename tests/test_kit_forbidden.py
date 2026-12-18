@@ -57,6 +57,16 @@ def test_hook_refuses_commit():
     assert kf.check_staged() == []
 
 
+def test_small_rational_ratio_passes_real_value_refused():
+    """Misfire 2026-12-18: 9/7 (a histogram count ratio in a curve spec) matched a listed string by coincidence."""
+    ratio = repr(9 / 7)      # 1.2857142857142858
+    rx = {ratio: "derived/checks.json", SECRET: "derived/x.json"}
+    d = "+++ b/analysis/loop_r/data/curve_specs/a.json\n@@ -0,0 +1 @@\n+   %s,\n"
+    assert kf.hits_in_diff(d % ratio, rx=rx) == []
+    assert kf.hits_in_diff(d % SECRET, rx=rx) == ["analysis/loop_r/data/curve_specs/a.json:1 (listed from derived/x.json)"]
+    assert kf.small_rational(ratio) and not kf.small_rational(SECRET) and not kf.small_rational(repr(0.1234567891234))
+
+
 def _hook(cmd, cwd):
     env = dict(os.environ, KIT_FORBIDDEN_LIST=kf.LIST)
     r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "kit_value_guard.py")], env=env,

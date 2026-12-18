@@ -15,6 +15,7 @@ notes_kit_twoloop.txt. The earlier benchmark sets (kit_vb_limits.json, vb_limits
 not listed. Only strings with at least 8 significant digits are listed (repr, %.10g, %.8g), minus every token also written in our tracked files at HEAD or in runs/, so short common numbers
 never match. Used by .claude/hooks/kit_value_guard.py and tools/plan.py.
 shortcut: a value rounded to fewer than 5 digits is not caught; extend build() if KIT values are ever quoted so."""
+from fractions import Fraction
 import functools, glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -105,10 +106,21 @@ def load():
     return {r[0]: (r[1] if len(r) > 1 else "?") for r in rows}
 
 
+def small_rational(tok, qmax=20):
+    """True for a float that is exactly p/q with 1 < q <= qmax (9/7 = 1.2857142857142858): a ratio of two small counts,
+    not a measured value; it matched a listed string by coincidence (a histogram ratio in a curve spec, 2026-12-18)."""
+    try:
+        x = float(tok)
+    except ValueError:
+        return False
+    f = Fraction(x).limit_denominator(qmax)
+    return f.denominator > 1 and float(f) == x
+
+
 def _has(rx, line):
     """The backups/ source file of the first listed value in the line, else ''."""
     for m in NUM.finditer(line) if rx else ():
-        if m.group(0).lstrip("+-") in rx:
+        if m.group(0).lstrip("+-") in rx and not small_rational(m.group(0)):
             return rx[m.group(0).lstrip("+-")]
     return ""
 
