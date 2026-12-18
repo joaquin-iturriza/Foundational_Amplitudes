@@ -52,7 +52,9 @@ def test_r6_conflict_fixed_in_every_carrier():
 
 def test_compact_worker_retired():
     assert not os.path.exists(os.path.join(REPO, ".claude/agents/compact-worker.md"))
-    assert os.path.exists(os.path.join(REPO, ".claude/agents/retired/compact-worker.md"))
+    # Claude Code loads agent files from subdirectories of .claude/agents/, so retired ones live outside it
+    assert not os.path.exists(os.path.join(REPO, ".claude/agents/retired"))
+    assert os.path.exists(os.path.join(REPO, "plan/retired/agents/compact-worker.md"))
 
 
 def test_reference_list_names_existing_sections():
