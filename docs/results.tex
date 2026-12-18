@@ -469,14 +469,16 @@ $\sigma$ does not cover on noise-free sides.
   \label{fig:loopr_qqv_closed}
 \end{figure}
 
-\paragraph{The sides that exchange nothing, on points placed down to $|t|/\hat s=10^{-6}$ (2026-12-18).}\label{par:loopr_forward_synth}
+\paragraph{The sides that exchange nothing, on placed points (2026-12-18).}\label{par:loopr_forward_synth}
 On the sixteen sides where the Born exchanges nothing (par.~\ref{par:loopr_forward_cx}), the question from
 ``Why exactly wouldn't there be another one?'' (2026-12-05) is whether the amplitude keeps a forward double log that
 $U$ lacks. The pools hold too few events at small $|t|/\hat s$, so we place $2\to2$ points at
-$|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade at $\sqrt{\hat s}=1$, $10$ and $100$\,TeV, label them with the
+$|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade ($26$ points) at $\sqrt{\hat s}=1$, $10$ and $100$\,TeV, and at
+$100$\,TeV down to $10^{-10}$ on the five sides with a massive final ($46$ points, $|t|$ down to $1$\,GeV$^2\ll M_V^2$);
+on the two $W^+W^-$ sides at $1$\,TeV the kinematic limit leaves $17$. We label them with the
 catalogue's one-loop evaluator and fit $aL^2+bL+c$ over the last two decades, for $V/B$ and for three versions of $U$:
 as trained, with the forward term per side, and per side with the soft-gluon term off. On every side whose fit
-settles ($a_\infty$ moving by less than $0.01$ from the fit one decade higher in $|t|/\hat s$), $V/B$ carries no double log that $U$ lacks
+settles ($d<0.01$, $d$ the larger of $a_\infty$'s change from the fit one decade higher in $|t|/\hat s$ and its fit error), $V/B$ carries no double log that $U$ lacks
 (Fig.~\ref{fig:loopr_forward_synth}); where $V/B-U$ keeps one, $U$ adds it. On the seven four-quark sides the
 $I$-operator double logs are twice the amplitude's, at $1$\,TeV $-2.47$ against $-1.193\pm0.0001$ on $db\to bd$, and no
 version of $U$ changes them. On $qg\to\gamma q$ they add $\tfrac16L^2$ that the amplitude lacks; the closed form of
@@ -485,17 +487,18 @@ at $|t|/\hat s<10^{-7}$. Switching the soft-gluon term off removes the $0.58\,L^
 $qg\to q'W$, where at $1$\,TeV $V/B$ then reads $0.164\pm0.003$ and $U$ $0.17$; at $10$\,TeV these fits do not settle
 ($\pm0.15$). The per-side forward term removes the $1.33\,L^2$ that $U$ subtracts on the $q\bar q\to W^+W^-$ side
 without quark exchange, where the $V/B$ fit itself does not settle at any energy ($\pm0.4$ to $\pm1.5$), so it is
-consistent with no double log but does not show it. At $100$\,TeV the five sides with a massive final carry $46$
-points, down to $|t|/\hat s=10^{-10}$, and the evaluator returns no value at some of the points below $|t|/\hat s=10^{-7}$, which are left out of
-the fits: $5$ points at $|t|/\hat s\le4\times10^{-8}$ on $bg\to bZ$ and $dg\to dZ$, $4$ at
+consistent with no double log but does not show it. At $100$\,TeV the evaluator returns no value at some of the
+massive sides' points below $|t|/\hat s=10^{-7}$, which are left out of the fits: $5$ points at $|t|/\hat s\le4\times10^{-8}$ on $bg\to bZ$ and $dg\to dZ$, $4$ at
 $\le1.6\times10^{-9}$ on $dg\to uW^-$, $5$ at $\le4\times10^{-9}$ on $d\bar d\to W^+W^-$ and $7$ at
 $\le6.3\times10^{-9}$ on $u\bar u\to W^+W^-$; no point fails at $1$ or $10$\,TeV. The controls hold where their fit
 settles: on the gluon-exchange side $V/B-U_\text{dl}$ reaches $C_A$ on $bg\to bg$, $3.000\pm0.002$ at all three
 energies, and on $b\bar b\to b\bar b$, $2.999\pm0.002$ at $1$\,TeV, where at $10$ and $100$\,TeV its fit does not
-settle ($2.94\pm0.09$, $3.25\pm0.19$, within $3\sigma$ of $C_A$); $b\bar b\to\gamma\gamma$ agrees with the closed form
+settle ($2.94\pm0.09$, $3.25\pm0.19$); $b\bar b\to\gamma\gamma$ agrees with the closed form
 at all three.
 % src: python3 analysis/loop_r/forward_synth.py summary @4506186a7
 % claim: sides.v4_bg_bz_nlo:t.100000.n=46
+% claim: sides.v4_ddx_wpwm_nlo:t.1000.n=17
+% claim: sides.v4_uux_wpwm_nlo:u.1000.n=17
 % claim: sides.v4_bg_bz_nlo:t.100000.n_bad=5
 % claim: sides.v4_bg_bz_nlo:t.100000.bad_vmax=4e-8
 % claim: sides.v4_dg_dz_nlo:t.100000.n_bad=5
@@ -541,9 +544,9 @@ at all three.
   \caption{The asymptotic coefficient $a_\infty$ of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part
     over the Born, $V/B$, against the same coefficient of $U$, the universal one-loop logarithms subtracted in training,
     on the sides of $2\to2$ one-loop processes where the Born exchanges nothing. Points placed at
-    $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$, $10$ and $100$\,TeV (top to bottom), labelled by the catalogue's
+    $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$, $10$ and $100$\,TeV (top to bottom; at $100$\,TeV down to $10^{-10}$ on sides with a massive final), labelled by the catalogue's
     one-loop evaluator; $a_\infty$ is the $L^2$ coefficient of a quadratic fit in $L$ over the last two decades, its
-    error bars the change from the same fit one decade higher in $|t_\text{side}|/\hat s$, for $V/B$ and for $U$ (hidden where smaller than the marker). Dashed: $V/B-U$ keeps no
+    error bars $d$, the larger of the change from the same fit one decade higher in $|t_\text{side}|/\hat s$ and the fit error, for $V/B$ and for $U$ (hidden where smaller than the marker). Dashed: $V/B-U$ keeps no
     double log. Left: $U$ as in training, its forward term on every pool and its soft-gluon term on; middle: the
     forward term only on the side where the Born exchanges something; right: the same with the soft-gluon term off. On
     the four-quark sides $U$ is its $I$-operator double logs alone, which no panel changes. Markers: four-quark processes
