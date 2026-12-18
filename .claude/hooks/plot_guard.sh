@@ -2,8 +2,8 @@
 # PreToolUse(Bash|Write|Edit|MultiEdit) hook — refuse to configure a RUN with plotting disabled, and (plot_script_guard.py)
 # a new figure script of its own under analysis/ or tools/.
 #
-# Why: CLAUDE.md, Conventions: "Always keep `plot: true` in sweep/experiment configs — I always
-# want plots." The model (me) shipped a plotting-disable flag in SEVEN scripts and both sweep
+# Why: CLAUDE.md, Results and reporting: "no run is configured with plotting off" (the user: "I always
+# want plots"). The model (me) shipped a plotting-disable flag in SEVEN scripts and both sweep
 # configs — copy-pasted from an old hand-off script, never once checking what it gated. It gated
 # mse.pdf, the mu-MSE-vs-step curve: the single plot showing whether mu is descending or
 # plateaued. The live investigation was *"why won't mu fit?"*. So the exact diagnostic needed was
@@ -49,7 +49,7 @@ emit() {
     echo "Offending:"
     printf '%s\n' "$2" | sed 's/^/    /'
     echo ""
-    echo "CLAUDE.md (Conventions): 'Always keep plot: true in sweep/experiment configs.'"
+    echo "CLAUDE.md (Results and reporting): 'no run is configured with plotting off.'"
     echo ""
     echo "ASK WHAT THE FLAG GATES before disabling it. Precedent: a plotting-disable flag was"
     echo "copy-pasted through 7 scripts + 2 sweep configs with nobody checking; it gated mse.pdf,"
