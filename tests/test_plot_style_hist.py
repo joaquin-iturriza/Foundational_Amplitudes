@@ -375,3 +375,42 @@ def test_no_drop_to_floor():
     for p in ax.patches:
         v = p.get_data().values
         assert p.get_data().baseline is None and np.all(np.isnan(v) | (v > 0))
+
+
+def _bulk_below_one(tmp, ratio_h, h_mult):
+    """storyline4b's case (cold read 2026-12-18): bins 0.44-3.8 against 1, the bulk at 0.5-0.7, drawn through
+    tools/plot.py truepred; returns the ratio panel's labels and the figure's style warnings"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+    import plot as P
+    e = list(np.geomspace(1, 100, 17))
+    t = [100.0] * 16
+    q = [44, 50, 52, 55, 57, 58, 60, 61, 62, 63, 65, 68, 70, 150, 250, 380]   # the middle half 0.55-0.66
+    out = os.path.join(tmp, "bulk")
+    seen, save = [], ps.save
+    ps.save = lambda fig, *a, **k: (seen.append(fig), save(fig, *a, **k))[1]
+    try:
+        P.draw({"kind": "truepred", "arms": {"a": {"label": "a", "color": "C0"}}, "records": [{"arm": "a", "edges": e, "truth": t, "pred": q}],
+            "log_ratio": False, "pow_ticks": False, "ratio_h": ratio_h, "h_mult": h_mult, "xscale": "log", "xlabel": "x", "out": out})
+    finally:
+        ps.save = save
+    fig = seen[0]
+    r = [c for a in fig.axes for c in [a] + a.child_axes if c.get_yscale() == "function"][0]   # the asinh ratio panel (an inset)
+    labs = [float(x.get_text()) for x in r.get_yticklabels() if x.get_text()]
+    return labs, ps.style_warnings(fig), r
+
+
+def test_ratio_labels_reach_the_bulk(tmp_path):
+    """the storyline4b panel (ratio_h 0.5, h_mult 1.6): a label inside the bulk below 1, labels a font height apart"""
+    labs, _, r = _bulk_below_one(str(tmp_path), 0.5, 1.6)
+    assert any(0.44 <= v <= 0.75 for v in labs), labs
+    fig = r.figure
+    ys = sorted(r.transData.transform([(1, v) for v in labs])[:, 1])
+    fs_px = matplotlib.font_manager.FontProperties(size=matplotlib.rcParams["ytick.labelsize"]).get_size_in_points() * fig.dpi / 72
+    assert all(b - a >= fs_px for a, b in zip(ys, ys[1:])), (labs, ys, fs_px)
+
+
+def test_ratio_labels_missing_bulk_warns(tmp_path):
+    """a quarter-height panel has no room for a label between 1 and the bulk: the save says so"""
+    labs, warns, _ = _bulk_below_one(str(tmp_path), None, 1.0)
+    assert not any(0.44 <= v <= 0.75 for v in labs), labs   # the case this replays
+    assert any("miss the middle half" in w for w in warns), (labs, warns)

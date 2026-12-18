@@ -889,15 +889,38 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         r.set_ylim(float(inv(zl - pad)), float(inv(zh + pad)))
         # ordinary round ticks inside the data range, 1 among them, spread so labels do not collide (cold read
         # 2026-12-15: ticks at 1 and the rounded edge alone, e.g. "3.8", read as an unlabelled axis)
-        cand = [float(t) for t in mpl.ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]).tick_values(*ratio)
-                if ratio[0] - 1e-12 <= t <= ratio[1] + 1e-12 and t > 0]
-        prio = [1.0] + sorted(cand, key=lambda t: abs(t - 1))
+        # candidates on each side of 1 apart (cold read 2026-12-18 of storyline4b: one locator over 0.44-3.8 stepped by
+        # 1 and offered nothing below 1, so the bulk at 0.5-0.7 had no label); after 1, per side the one nearest that
+        # side's median ratio (the bulk), then the farthest (the range), then the rest nearest 1 first
+        fin = np.concatenate([np.asarray(x, float)[np.isfinite(np.asarray(x, float))] for x in (shared_ratios or rats)])   # a figure's panels: one set of ticks
+        loc = mpl.ticker.MaxNLocator(nbins=4, steps=[1, 2, 2.5, 5, 10])
+        side = {s: [float(t) for t in loc.tick_values(a, b) if a - 1e-12 <= t <= b + 1e-12 and 0 < t != 1.0]
+                for s, (a, b) in (("lo", (ratio[0], 1.0)), ("hi", (1.0, ratio[1]))) if b > a}
+        prio = [1.0]
+        for s, c in side.items():
+            q = fin[fin < 1] if s == "lo" else fin[fin > 1]
+            if c and q.size:
+                prio.append(min(c, key=lambda t: abs(float(fwd(t)) - float(fwd(np.median(q))))))
+        for c in side.values():
+            if c:
+                prio.append(max(c, key=lambda t: abs(float(fwd(t)))))
+        prio += sorted(sum(side.values(), []), key=lambda t: abs(t - 1))
+        prio = list(dict.fromkeys(prio))
         ticks = _spread(prio, fwd, gap=0.18)
-        # and a label's height apart on the panel itself (cold read 2026-12-16: "60" over "20" on dan_on_v4_dist_PP4)
-        h_pt = r.get_position().height * r.figure.get_figheight() * 72
+        # and a label's height apart on the panel as laid out (cold read 2026-12-16: "60" over "20" on
+        # dan_on_v4_dist_PP4): the box ps.layout gives it, the plot's height times its h_mult times the ratio share
+        h_pt = ax.get_position().height * ax.figure.get_figheight() * 72 * getattr(ax, "_ps_h_mult", 1.0) * rh
         fs = mpl.font_manager.FontProperties(size=mpl.rcParams["ytick.labelsize"]).get_size_in_points()
-        ticks = _spread([t for t in prio if t in ticks], fwd, gap=min(1.0, 1.3 * fs / h_pt), span=zh - zl + 2 * pad)
+        g = min(1.0, 1.3 * fs / h_pt) * (zh - zl + 2 * pad)
+        ticks = _spread([t for t in prio if t in ticks], fwd, gap=g / (zh - zl + 2 * pad), span=zh - zl + 2 * pad)
         labels = [f"{v:.6f}".rstrip("0").rstrip(".") for v in ticks]
+        # the middle half of the ratios outside the labelled span cannot be read off the axis; no picker can label a
+        # bulk that sits under a label's height from 1 on a short panel: said on save (a quarter label height of slack)
+        zq, zt = fwd(np.percentile(fin, [25, 75])), [float(fwd(t)) for t in ticks]
+        if zq[0] < min(zt) - g / 4 or zq[1] > max(zt) + g / 4:
+            ax.figure._ps_extra_warns = getattr(ax.figure, "_ps_extra_warns", []) + [
+                f"ratio panel labels {', '.join(labels)} miss the middle half of its ratios ({np.percentile(fin, 25):.3g}-"
+                f"{np.percentile(fin, 75):.3g}): give the ratio panel more height (ratio_h)"]
     else:
         pad = 0.1 * (ratio[1] - ratio[0])   # a small margin: every bin inside the frame, none on its edge
         r.set_ylim(ratio[0] - pad, ratio[1] + pad)

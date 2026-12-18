@@ -359,7 +359,9 @@ def overlay(o, st, figs, name):
               "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True, "fit_top": True,
               "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
               "xlabel": xl, "ratio_h": 0.5}
-        pdraw({**sp, **ratio_axis(recs), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}_{a}", "records": recs})
+        # one ratio axis for the three figures of an observable (cold read 2026-12-18: p_T,H asinh beside two log ones)
+        same = [x for p in NAMED for x in H[p][obs] if x["arm"] in KEY_ARMS]
+        pdraw({**sp, **ratio_axis(same), "xscale": "log", "out": f"{figs}/{name}_overlay_tth_{obs}_{a}", "records": recs})
 
 def ratio_summary(o):
     """Per drawn distribution and arm, as the ratio panel shows it (the bins drawn, with true events): the median of
