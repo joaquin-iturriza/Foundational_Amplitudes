@@ -113,52 +113,6 @@ def hook(aid, event="SubagentStop"):
     return r.returncode, r.stderr
 
 
-def test_subagent_stop_owner_refused_once_with_every_step():
-    setup_module()
-    rc, err = hook(OWNER)
-    lines = [l for l in err.splitlines() if "steps you leave uncovered" in l]
-    assert rc == 2 and len(lines) == 1, err
-    named = {int(x) for x in re.findall(r"step (\d+):", lines[0])}
-    assert {18, 19, 21} <= named, err
-
-
-def test_subagent_stop_owner_passes_with_waits_and_a_date_wait():
-    setup_module()
-    with plan.transaction() as (d, st):
-        e = plan.entry(d, "agent_redesign")
-        e["step_waits"] = {str(k): "FA-ccin2p3-0badc0de" for k, _ in plan.nexts(e)}   # a run id: its end wakes
-        e["step_waits"]["21"] = "on or after 2099-01-01"         # a date not yet come: quiet
-    rc, err = hook(OWNER)
-    assert rc == 0, err
-    with plan.transaction() as (d, st):
-        plan.entry(d, "agent_redesign")["step_waits"]["21"] = "on or after 2020-01-01"   # its date has come
-    rc, err = hook(OWNER)
-    named = {int(x) for x in re.findall(r"step (\d+):", err)}
-    assert rc == 2 and named == {21}, err
-
-
-def test_subagent_stop_non_owner_passes():
-    setup_module()                                 # every step uncovered, but the agent owns no entry
-    rc, err = hook("a" + "0" * 16)
-    assert rc == 0, err
-
-
-
-def test_subagent_stop_corrupt_plan_refuses_only_the_owner():
-    setup_module()
-    good = open(PLAN).read()
-    try:
-        with open(PLAN, "w") as fh:
-            fh.write(good + "\n  : [unclosed\n")           # no longer parses
-        rc, err = hook("a" + "0" * 16)
-        assert rc == 0, err                              # a reviewer or worker cannot repair the plan: passes
-        rc, err = hook(OWNER)
-        assert rc == 2 and "leave-check failed" in err, err
-    finally:
-        with open(PLAN, "w") as fh:
-            fh.write(good)
-
-
 def test_leave_check_refuses_uncommitted_owned_paths():
     """A temporary git repo: only a modified/untracked, non-ignored path under analysis/<id>/ or a hand-off file fails."""
     setup_module()
@@ -211,21 +165,3 @@ def test_open_detach_failure_blocks_leaving():
         plan.events_by_item = old
 
 
-def test_owner_at_close_line_with_fresh_handoff_passes():
-    """2026-12-14 loop_r: owner a65ea258aa4bbaae5 at 311k, hand-off written, refused twice for an uncoverable step."""
-    setup_module()
-    old = plan.agent_context
-    try:
-        with plan.transaction() as (d, st):
-            plan.entry(d, "agent_redesign")["handoff"] = {"state": "x", "written": plan.now().isoformat()}
-        import importlib.util
-        sp = importlib.util.spec_from_file_location("pc", os.path.join(ROOT, ".claude", "hooks", "plan_check.py"))
-        pc = importlib.util.module_from_spec(sp); sp.loader.exec_module(pc)
-        d, st = plan.load()
-        e = plan.entry(d, "agent_redesign")
-        plan.agent_context = lambda a, path=None: {"tokens": 311000}
-        assert pc.closing_with_handoff(plan, e, OWNER)
-        plan.agent_context = lambda a, path=None: {"tokens": 100000}
-        assert not pc.closing_with_handoff(plan, e, OWNER)
-    finally:
-        plan.agent_context = old

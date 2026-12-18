@@ -3,8 +3,36 @@ A subagent past WORKER_AT is told to write where it stands into its STUDIES.md s
 NOTE_BELOW tokens before auto-compaction, is told to write into STUDIES.md whatever of Joaquin's words and state is
 not there yet. Repeated every STEP tokens past the mark. Compaction loses detail; ending on files loses none."""
 import json, os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from context_guard import context_tokens, window_tokens
+
+
+def context_tokens(path):
+    """The current context: the last assistant call's input, cache read and cache write, from the transcript's tail
+    (moved from context_guard.py when it was retired, design 2026-12 C10). Unreadable: 0."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - (1 << 20)))
+            lines = f.read().split(b"\n")
+    except (OSError, TypeError):
+        return 0
+    for line in reversed(lines):
+        if b'"usage"' not in line:
+            continue
+        try:
+            u = json.loads(line)["message"]["usage"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        return (u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+                + u.get("cache_creation_input_tokens", 0))
+    return 0
+
+
+def window_tokens():
+    try:
+        return int(os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW") or 400000)
+    except ValueError:
+        return 400000
+
 
 WORKER_AT, NOTE_BELOW, STEP = 300000, 60000, 50000
 STATE = os.path.join(os.environ.get("TMPDIR", "/tmp"), "fa_context_note")

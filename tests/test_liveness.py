@@ -155,41 +155,6 @@ def test_case3_routine_with_live_job_wakes(tmp_path):
     assert "--acked-note" in (tmp_path / "args").read_text()       # nothing live: routine again
 
 
-def test_case3_worker_leave_check(tmp_path):
-    """A non-owner agent is refused only for a run it submitted (the `  run <id>  (` line in its own transcript) that is
-    live, filed on a running entry whose owner is not working, and in none of its waits; a command that only names the
-    entry (a grep of `--item X`) refuses nothing (repo-reviewer a64aac10 on 2c8b71ca6)."""
-    import json
-    env = world(tmp_path)
-    agent = "a1c8639c5f719e9eb"
-    c = sqlite3.connect(env["PLAN_RUNS_DB"])
-    c.execute("insert into runs (id, project, site, state, item, job, submitted) values ('FA-ccin2p3-1a2b3c4d', 'FA', "
-              "'ccin2p3', 'PENDING', 'catalog_coverage', 'ccj_ab99a020c2d9', ?)", (int(time.time()),))
-    c.commit()
-    _edit(tmp_path, "catalog_coverage", next={29: "Read the CPU job."}, step_waits={}, step_waits_at={})
-    t = tmp_path / "agent.jsonl"
-    grep = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {
-        "command": "grep -n -- '--item catalog_coverage' plan/plan.yaml"}}]}}
-    sub = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {
-        "command": "site run --job ccin2p3 FA --item catalog_coverage -- python3 tools/fb_collect.py"}}]}}
-    res = {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content":
-           "  job ccj_ab99a020c2d9: submitted, job 66925165\n  run FA-ccin2p3-1a2b3c4d  (CPU job 66925165 on ccin2p3"}]}}
-    inp = {"hook_event_name": "SubagentStop", "agent_id": agent, "agent_transcript_path": str(t)}
-    hook = [sys.executable, os.path.join(ROOT, ".claude", "hooks", "plan_check.py")]
-    run = lambda: subprocess.run(hook, input=json.dumps(inp), env=env, capture_output=True, text=True)
-    t.write_text(json.dumps(grep) + "\n")
-    r = run()
-    assert r.returncode == 0, r.stderr                         # only named the entry: passes
-    t.write_text(json.dumps(grep) + "\n" + json.dumps(dict(res, message={"content": [dict(
-        res["message"]["content"][0], tool_use_id="t0")]})) + "\n")
-    assert run().returncode == 0                               # another call's output naming the run: not its submission
-    t.write_text(json.dumps(grep) + "\n" + json.dumps(sub) + "\n" + json.dumps(res) + "\n")
-    r = run()
-    assert r.returncode == 2 and "FA-ccin2p3-1a2b3c4d" in r.stderr and "catalog_coverage" in r.stderr, r.stderr
-    _edit(tmp_path, "catalog_coverage", step_waits={29: "FA-ccin2p3-1a2b3c4d"})
-    assert run().returncode == 0                               # waited on: its end wakes the owner
-
-
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

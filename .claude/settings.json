@@ -8,16 +8,6 @@
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(git worktree:*)",
-      "Bash(bash .claude/hooks/review_backlog.sh advance:*)",
-      "Bash(.claude/hooks/review_backlog.sh advance:*)",
-      "Bash(bash .claude/hooks/review_backlog.sh begin:*)",
-      "Bash(.claude/hooks/review_backlog.sh begin:*)",
-      "Bash(bash .claude/hooks/review_backlog.sh status:*)",
-      "Bash(.claude/hooks/review_backlog.sh status:*)",
-      "Bash(bash /home/joaquin/work/FA/.claude/hooks/review_backlog.sh advance:*)",
-      "Bash(/home/joaquin/work/FA/.claude/hooks/review_backlog.sh advance:*)",
-      "Bash(bash /home/joaquin/work/FA/.claude/hooks/review_backlog.sh begin:*)",
-      "Bash(/home/joaquin/work/FA/.claude/hooks/review_backlog.sh begin:*)",
       "Bash(site run * -- *sweep/prune.py*)"
     ]
   },
@@ -49,18 +39,18 @@
             "timeout": 90
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py",
-            "timeout": 300
-          }
-        ]
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" studies_write_guard.py"
+          }
+        ]
+      },
       {
         "matcher": "Agent|SendMessage",
         "hooks": [
@@ -72,25 +62,8 @@
         ]
       },
       {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" studies_write_guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "Edit|Write|MultiEdit",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" worktree_guard.sh"
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" review_backlog.sh gate"
-          },
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" hook_syntax_guard.py pre"
@@ -100,10 +73,6 @@
       {
         "matcher": "Write",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" md_guard.sh"
-          },
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plot_guard.sh"
@@ -116,10 +85,6 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" worktree_fold_guard.sh"
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" review_backlog.sh bashpre"
           },
           {
             "type": "command",
@@ -137,21 +102,8 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_files_guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_files_guard.py"
-          },
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" part_hold_guard.py"
@@ -164,10 +116,6 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" kit_value_guard.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" one_answer_guard.py"
           }
         ]
       },
@@ -205,44 +153,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" submit_guard.py reserve",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" submit_guard.py",
             "timeout": 120
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" review_guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" review_guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Agent|SendMessage",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" brief_guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Agent|SendMessage|SendUserFile",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_push.py pre"
           }
         ]
       },
@@ -254,46 +166,18 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" wait_guard.py"
           }
         ]
-      }
-    ],
-    "PostToolUseFailure": [
+      },
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" submit_guard.py spend"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plot_guard.sh"
           }
         ]
       }
     ],
     "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" submit_guard.py spend"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_guard.py"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" owner_handoff.py",
-            "timeout": 30
-          }
-        ]
-      },
       {
         "matcher": "Bash",
         "hooks": [
@@ -313,75 +197,10 @@
         ]
       },
       {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" review_guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Agent|SendMessage",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" owner_context.py",
-            "timeout": 60
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Grep|Glob|Bash|Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_push.py post"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" delegation_note.py"
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_note.py"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_guard.py"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_push.py session"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_guard.py"
           }
         ]
       }
@@ -398,17 +217,6 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" outbox_hook.py prompt",
             "timeout": 30
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" plan_check.py",
-            "timeout": 300
           }
         ]
       }

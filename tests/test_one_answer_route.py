@@ -30,35 +30,6 @@ DECIDE = 'site decide FA --kind prefer --quote "understand why" --covers loop_tr
 YAML = "python3 -c \"import yaml; print(yaml.safe_load(open('plan/plan.yaml')))\""
 
 
-def test_d760_replay_refused():
-    rc, err = run(world(True), DECIDE)
-    assert rc == 2 and "plan.py answer loop_transfer_uudd" in err and "why does nothing transfer" in err
-
-
-def test_no_open_ask_passes():
-    assert run(world(False), DECIDE)[0] == 0
-
-
-def test_plan_answer_passes():
-    assert run(world(True), 'python3 tools/plan.py answer loop_transfer_uudd --kind prefer --quote "x"')[0] == 0
-
-
-def test_agent_passes():
-    assert run(world(True), DECIDE, agent_id="a1")[0] == 0
-
-
-def test_yaml_parse_refused_main_only():
-    d = world(True)
-    assert run(d, YAML)[0] == 2
-    assert run(d, "cat plan/plan.yaml | head")[0] == 2
-    assert run(d, "python3 - <<'EOF'\nimport yaml\nyaml.safe_load(open('plan/plan.yaml'))\nEOF")[0] == 2
-    assert run(d, YAML, agent_id="a1")[0] == 0
-
-
-def test_plan_show_passes():
-    assert run(world(True), "python3 tools/plan.py show x")[0] == 0
-
-
 def test_questions_count():
     d = world(True)
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plan.py"), "questions", "--count"], capture_output=True,

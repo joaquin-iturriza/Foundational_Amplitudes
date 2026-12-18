@@ -4,7 +4,6 @@ HOOKS = os.path.join(os.path.dirname(__file__), "..", ".claude", "hooks")
 sys.path.insert(0, HOOKS)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import send_check  # noqa: E402
-import stop_conditions as sc  # noqa: E402
 import plan  # noqa: E402
 
 CAP = 'Two-loop histograms.\nAsked again: "please send the two loop histograms again"'
@@ -68,17 +67,3 @@ BOUNDARY = {"type": "system", "subtype": "compact_boundary"}
 SAY = {"type": "assistant", "message": {"content": [{"type": "text", "text": "Joaquin, status."}]}}
 
 
-def test_first_message_after_compaction_without_reads_refused():
-    recs = [bash("site digest"), BOUNDARY, bash("site decisions"), SAY]   # the digest before the boundary does not count
-    out, _ = sc.post_compact_reads({"transcript_path": ""}, records=recs)
-    assert out and "site digest" in out[0] and "plan next" in out[0] and "site decisions" not in out[0]
-
-
-def test_first_message_after_compaction_with_reads_passes():
-    recs = [BOUNDARY, bash("site digest --project FA"), bash("python3 tools/plan.py next"), bash("site decisions --project FA"), SAY]
-    assert sc.post_compact_reads({}, records=recs) == ([], [])
-
-
-def test_no_message_or_no_boundary_passes():
-    assert sc.post_compact_reads({}, records=[BOUNDARY, bash("ls")]) == ([], [])
-    assert sc.post_compact_reads({}, records=[SAY]) == ([], [])

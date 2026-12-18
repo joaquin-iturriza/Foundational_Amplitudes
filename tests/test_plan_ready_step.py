@@ -35,16 +35,6 @@ def acts(plan, d, st, t):
     return plan.owner_actions(d, st, t=t, msgs=[], events={})
 
 
-def test_live_run_and_ready_step_owner_stopped(tmp_path, monkeypatch):
-    plan = load(tmp_path)
-    d, st, t = world(plan, monkeypatch, "stopped")
-    a = acts(plan, d, st, t)
-    assert len(a) == 1 and a[0][1] == "resume" and "ready step 2 of ent has no one working on it" in a[0][3], a
-    import plan_check
-    out = plan_check.owner_problems(d, st, [])
-    assert any("ready step 2 of ent has no one working on it" in x for x in out), out
-
-
 def test_owner_working_not_flagged(tmp_path, monkeypatch):
     plan = load(tmp_path)
     d, st, t = world(plan, monkeypatch, "working")

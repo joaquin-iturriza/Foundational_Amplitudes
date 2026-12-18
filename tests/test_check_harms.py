@@ -102,32 +102,6 @@ def _review_guard(st, tr):
     return m
 
 
-def test_review_lock_fix_verdict_holder_keeps_lock():
-    """The harm: a fresh reviewer begins a backlog whose reviewer returned 'fix first' and waits, stopped, for the
-    fixes (so it is continued, not replaced). Recorded: 12 of the 32 refusals of 2026-11-26..12-14 came while such a
-    holder had been quiet 69-156 min (tests/fixtures/check_misfires/review_lock.json); a 30-min transcript-quiet
-    release (bee5ee9cb) lets every one of them through, so the lock keeps its 180-min expiry."""
-    import tempfile, time
-    call = lambda m, a, v: m.bash({"agent_type": "repo-reviewer", "agent_id": a, "tool_input": {
-        "command": "bash .claude/hooks/review_backlog.sh %s repo-reviewer" % v}})
-    with tempfile.TemporaryDirectory() as st, tempfile.TemporaryDirectory() as tr:
-        m = _review_guard(st, tr)
-        assert call(m, "af6866df8", "begin") == 0
-        lock = os.path.join(st, "repo-reviewer.lock")
-        open(lock, "w").close()
-        t = os.path.join(tr, "proj", "sess", "subagents", "agent-af6866df8.jsonl")
-        os.makedirs(os.path.dirname(t))
-        open(t, "w").close()
-        assert call(m, "a3bd19408", "begin") == 2                 # 2026-11-24's double begin, same second
-        for quiet in [x["holder_quiet_min"] for x in _misfires("review_lock") if x["verdict"] == "fix"
-                      and x["holder_quiet_min"] >= 30]:
-            q = time.time() - quiet * 60
-            os.utime(lock, (q, q)); os.utime(t, (q, q))
-            assert call(m, "a3bd19408", "begin") == 2, quiet      # 2026-12-04T20:05..20:21: holder 107-124 min quiet
-        open(os.path.join(st, "repo-reviewer.agent"), "w").write("af6866df8\n")
-        assert m.agent({"tool_name": "Agent", "tool_input": {"subagent_type": "repo-reviewer"}}) == 2
-
-
 # --- site sync refuses a checkout with uncommitted job code (~/.local/bin/site cmd_sync: "deploy before submitting, so
 # the job runs the code you think it runs") ------------------------------------------------------------------------
 
@@ -182,30 +156,6 @@ def _piped_refused(cmd):
     return any("hides the submission's exit status" in x for x in (g.placement(cmd, cmdparse.scan_text(cmd)) or []))
 
 
-def test_piped_real_submit_refused():
-    """The harm: a piped submission that spends a pick unit. The 155 recorded refusals of 2026-11-29..12-14 whose
-    piped `site submit` submits (tests/fixtures/check_misfires/piped_submit.json, kind 'submits') stay refused."""
-    real = [x for x in _misfires("piped_submit") if x["kind"] == "submits"]
-    assert len(real) == 155
-    for x in real:
-        assert _piped_refused(x["command"]), (x["ts"], x["command"][:200])
-    cmd = "site submit ccin2p3 FA scripts/job_catalog_v3_short.sh --item x -- v4 --check"   # --check of the job, after --
-    assert _piped_refused(cmd + " | tail") and not _piped_refused("set -o pipefail; " + cmd + " | tail")
-
-
-def test_piped_check_help_spend_no_unit_and_pass():
-    """--check and --help submit nothing: submit_guard spends no unit for them (named_submissions), so a pipe hides no
-    refund. The 108 recorded refusals whose every piped submit is --check, --help or -h now pass."""
-    import cmdparse, submit_guard as g
-    misf = [x for x in _misfires("piped_submit") if x["kind"] == "check/help"]
-    assert len(misf) == 108
-    for x in misf:
-        c = x["command"]
-        assert not _piped_refused(c), (x["ts"], c[:200])
-        units = [sp for sp in g.named_submissions(cmdparse.scan_text(c)) if sp[0] != "auto" and not sp[0].startswith("-")]
-        assert not units, (x["ts"], c[:200])
-
-
 # --- plan ask refuses a repeat of an answered question (653aed009; CLAUDE.md: an open question is argued once, again
 # only with something new) -------------------------------------------------------------------------------------------
 
@@ -247,46 +197,9 @@ def _stall_gate(tmp_path, owner_mode):
     return r.returncode, r.stderr
 
 
-def test_stalled_entry_refuses_stop_owner_mode(tmp_path):
-    """The harm, in the live setup (owner mode: settings.json registers owner_context.py)."""
-    rc, err = _stall_gate(tmp_path, "1")
-    assert rc == 2 and "catalog_coverage is STALLED" in err, err
-
-
-def test_stalled_entry_refuses_stop_step_mode(tmp_path):
-    """The same world in step mode (no owners): the Stop must still be refused on catalog_coverage, by the STALLED
-    gate or by step mode's own 'waited on runs that ended' check. a0968bbd9 ran the STALLED gate in owner mode only."""
-    rc, err = _stall_gate(tmp_path, "0")
-    assert rc == 2 and "catalog_coverage" in err, err
-
-
 # --- context_guard: an auto-compaction while a message of Joaquin's has no plan record (92e96e14c, 2026-12-03, after
 # the V/B pretraining message of 2026-12-02 13:25 was lost to a compaction; cb2341b07's once-per-cycle bound applies
 # to the model's items only, which since 660f7fad6 never hold a compaction) ---------------------------------------
-
-def test_unmapped_message_holds_every_auto_compaction(tmp_path, monkeypatch, capsys):
-    """The harm: the second auto-compaction of a cycle (the REFUSED marker written by the first) with his message
-    still unmapped, under 1.3x the window. 7cde0e6c3 let it through (read REFUSED); it stays refused. Above 1.3x it
-    goes through carrying the item (the bound)."""
-    import io, context_guard as cg
-    for k in ("WANTED", "CHECKED", "FLUSHED", "REFUSED", "CARRY"):
-        monkeypatch.setattr(cg, k, str(tmp_path / k))
-    um = "2026-12-02T13:25 'pretrain on V/B, not on the trees': no plan record"
-    monkeypatch.setattr(cg, "unmapped_lines", lambda tr: [um])
-    monkeypatch.setattr(cg, "pending", lambda tr: [])
-    monkeypatch.setattr(cg, "window_tokens", lambda: 500000)
-    size = [400000]
-    monkeypatch.setattr(cg, "context_tokens", lambda tr: size[0])
-
-    def pre():
-        monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"hook_event_name": "PreCompact", "trigger": "auto",
-                                                                   "transcript_path": str(tmp_path / "t.jsonl")})))
-        return cg.main()
-    assert pre() == 2 and um in capsys.readouterr().err
-    assert os.path.exists(cg.REFUSED)
-    assert pre() == 2                                  # the second of the cycle: still held
-    size[0] = 660000
-    assert pre() == 0 and um in open(cg.CARRY).read()  # past 1.3x: through, carried
 
 
 # --- the supervisor's idle wake, site idle_pass (2026-11-05: warm_start listed RESUME with nothing of it running and
