@@ -52,15 +52,26 @@ fi
 for s in "${SPECS[@]}"; do
   IFS=: read -r p w _ <<< "$s"
   base=$(python -c "import mg5_pipeline_final as mg; print(mg.PROCESSES['$p']['virt_base'])") || exit 1
+  found=0
   for role in train val test; do
     # the exact file the generator wrote (datagen.pool_path; VOB_RECIPE: the recipe whose sampling built it, e.g. a
     # one-loop mixture's _smix pool; unset: the flat pool)
     pool=$(python -c "import datagen; print(datagen.pool_path('$p', ${w%-*}, ${w#*-}, '$role', spec='${VOB_RECIPE:-}' or None))") || exit 1
+    # VOB_ONLY_MISSING=1 (plan loop_r step 23: catalog_v4 entries whose frozen val/test pools lack a sidecar while
+    # their train pool may have one): a role with no pool, or whose sidecar exists, is skipped and named (an existing
+    # sidecar is never rewritten; born_of_pool would overwrite it); a process with no pool at all still fails below
+    if [ "${VOB_ONLY_MISSING:-0}" = 1 ]; then
+      [ -e "$pool" ] || { echo "SKIPPED_ROLE $p $role (no pool $pool)"; continue; }
+      found=1
+      [ -e "${pool%.npy}.born.npy" ] && { echo "SKIPPED_ROLE $p $role (sidecar exists ${pool%.npy}.born.npy)"; continue; }
+    fi
     [ -e "$pool" ] || { echo "no pool $pool"; exit 1; }
+    found=1
     python tools/nlo_virtual_pipeline.py "$base" --born-of "$pool" --n 100000000 --out "$OUT/${p}_${w}GeV_${role}.npz" \
       > "$OUT/${p}_${role}.log" 2>&1 &
     pids+=($!)
   done
+  [ $found = 1 ] || { echo "no pool of $p in any role"; exit 1; }
 done
 rc=0
 for p in "${pids[@]}"; do wait "$p" || rc=1; done

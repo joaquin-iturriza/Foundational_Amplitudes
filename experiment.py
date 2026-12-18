@@ -298,6 +298,15 @@ def loop_switch(v):
     return bool(v) if v in (None, False, True) else sorted(str(t) for t in v)
 
 
+def loop_forward(v):
+    """data.target_loop_factor_forward as loop_factor takes it: False, True (today's term) or 'channel' (the per-channel
+    rule, plan loop_r step 22); the strings 'true'/'false' of a sweep yaml as bools, anything else refused"""
+    if isinstance(v, str) and v.lower() in ("true", "false"):
+        return v.lower() == "true"
+    assert v in (None, False, True, "channel"), f"data.target_loop_factor_forward={v!r}: False, True or 'channel'"
+    return v if v == "channel" else bool(v)
+
+
 def r_factor_switched(stats, data_cfg, ft):
     """An R parent's stats (target_physics_factor on, target_over_born off) under a declared V/B fine-tune
     (fine_tune.target_switch vb/vbk/vbsu, data.target_over_born): resolve_target_keys turns R off for the V/B target, so
@@ -323,7 +332,7 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
     _x0s, _x0c = stats.get("target_loop_factor_soft_x0", None), data_cfg.get("target_loop_factor_soft_x0", None)
     assert own or _x0s == _x0c or (_vbk and _x0s is None), (
         f"frozen data stats were fitted with target_loop_factor_soft_x0={_x0s}, this run sets {_x0c}")
-    _fws, _fwc = bool(stats.get("target_loop_factor_forward", False)), bool(data_cfg.get("target_loop_factor_forward", False))
+    _fws, _fwc = loop_forward(stats.get("target_loop_factor_forward", False)), loop_forward(data_cfg.get("target_loop_factor_forward", False))
     assert own or _fws == _fwc or (_vbk and not _fws), (
         f"frozen data stats were fitted with target_loop_factor_forward={_fws}, this run sets {_fwc}")
     _sls, _slc = bool(stats.get("target_loop_factor_single_logs", False)), bool(data_cfg.get("target_loop_factor_single_logs", False))
@@ -3874,7 +3883,7 @@ class AmplitudeExperiment(BaseExperiment):
             _lk = kit_base_name(name)
             _loopK = loop_factor(particles, pdg_ids,
                                  soft_x0=self.cfg.data.get("target_loop_factor_soft_x0", None),
-                                 forward=bool(self.cfg.data.get("target_loop_factor_forward", False)),
+                                 forward=loop_forward(self.cfg.data.get("target_loop_factor_forward", False)),
                                  single_logs=bool(self.cfg.data.get("target_loop_factor_single_logs", False)),
                                  switched=loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                                  cc=_cc, cc_legs=_cc_legs, parts=_parts)[:, None]
@@ -4033,7 +4042,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_over_born": bool(self.cfg.data.get("target_over_born", False)),
                 "target_loop_factor": bool(self.cfg.data.get("target_loop_factor", False)),
                 "target_loop_factor_soft_x0": self.cfg.data.get("target_loop_factor_soft_x0", None),
-                "target_loop_factor_forward": bool(self.cfg.data.get("target_loop_factor_forward", False)),
+                "target_loop_factor_forward": loop_forward(self.cfg.data.get("target_loop_factor_forward", False)),
                 "target_loop_factor_single_logs": bool(self.cfg.data.get("target_loop_factor_single_logs", False)),
                 "target_loop_factor_switch": loop_switch(self.cfg.data.get("target_loop_factor_switch", False)),
                 "target_loop_line": bool(self.cfg.data.get("target_loop_line", False)),

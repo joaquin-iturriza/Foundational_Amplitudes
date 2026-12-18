@@ -164,7 +164,7 @@ def test_target_switch_vb_declared_only():
     """An R parent's frozen stats (target_over_born false) under a V/B fine-tune are accepted only with
     fine_tune.target_switch=vb (D748); the undeclared mismatch, and the reverse V/B -> R, stay refused"""
     src = open(os.path.join(ROOT, "experiment.py")).read()
-    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "check_frozen_target_over_born")]
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "loop_forward", "check_frozen_target_over_born")]
     g = {}
     exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
     chk = g["check_frozen_target_over_born"]
@@ -186,7 +186,7 @@ def test_target_switch_vbk_declared_only():
     """A parent without data.target_loop_factor under a V/B/K fine-tune is accepted only with
     fine_tune.target_switch=vbk (from a V/B parent, or an R parent); undeclared, or K -> no K, refused (plan loop_r)"""
     src = open(os.path.join(ROOT, "experiment.py")).read()
-    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "check_frozen_target_over_born")]
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "loop_forward", "check_frozen_target_over_born")]
     g = {}
     exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
     chk = g["check_frozen_target_over_born"]
@@ -209,7 +209,7 @@ def test_target_switch_vbsu_declared_only():
     """A parent without data.target_loop_subtract (R, or V/B) under a V/B - U fine-tune is accepted only with
     fine_tune.target_switch=vbsu (kit_benchmark step 33); undeclared, another switch, or U -> none or line, refused"""
     src = open(os.path.join(ROOT, "experiment.py")).read()
-    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "check_frozen_target_over_born")]
+    fns = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ("loop_switch", "loop_forward", "check_frozen_target_over_born")]
     g = {}
     exec(compile(ast.Module(fns, []), "experiment.py", "exec"), g)
     chk = g["check_frozen_target_over_born"]

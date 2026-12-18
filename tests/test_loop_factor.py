@@ -244,3 +244,68 @@ def test_single_logs_complete_the_ioperator(pdg):
     np.testing.assert_allclose(parts["dl"], parts0["dl"], rtol=1e-13)
     d = limits.u_ioperator(p, pdg, s) - parts["dl"] - parts["sl"]
     assert np.ptp(d) < 1e-9 * (1 + np.abs(d).max())
+
+
+def test_exchange_casimir_per_channel():
+    """plan loop_r step 22: the particle a 2->2 Born exchanges on each side (t: beam 1 with final 1, u: with final 2)"""
+    from loop_factor import exchange_casimir as C
+    CA, CF = 3.0, 4.0 / 3.0
+    cases = {(21, 21, 21, 21): (CA, CA), (5, 5, 5, 5): (CA, CA), (5, -5, 5, -5): (CA, 0), (5, 21, 5, 21): (CA, CF),
+             (1, 5, 5, 1): (0, CA), (5, -5, 21, 21): (CF, CF), (5, -5, 22, 22): (CF, CF), (2, -1, 24, 23): (CF, CF),
+             (2, -2, 24, -24): (CF, 0), (1, -1, 24, -24): (0, CF), (5, -5, 24, -24): (0, CF),
+             (5, 21, 22, 5): (CF, 0), (1, 21, 1, 23): (0, CF), (1, 21, 2, -24): (0, CF), (2, 3, 4, 1): (0, 0),
+             (2, -2, 1, -1): (0, 0), (11, -11, 5, -5): (0, 0), (2, -2, 12, -12): (0, 0), (2, -1, 25, 24): (0, 0),
+             (2, -1, 4, -3): (0, 0)}
+    for pdg, want in cases.items():
+        assert (C(pdg, 2), C(pdg, 3)) == pytest.approx(want), pdg
+        # beam order: swapping the beams swaps the sides
+        assert (C((pdg[1], pdg[0], pdg[2], pdg[3]), 3), C((pdg[1], pdg[0], pdg[2], pdg[3]), 2)) == pytest.approx(want), pdg
+
+
+def test_forward_channel_mode():
+    """forward='channel': C_X L^2 on the smaller side, today's term where both sides exchange a quark, one side only on
+    W+W-, the 7/6 term on q q~ -> q' q~' by the quark's line in either beam order; forward=True unchanged"""
+    import loop_factor as lf
+    E, c = 250.0, np.array([0.95, -0.3, -0.97])
+    sn = np.sqrt(1 - c ** 2)
+    rows = lambda k: np.array([[E, 0, 0, E, E, 0, 0, -E, E, k * a, 0, k * b, E, -k * a, 0, -k * b] for a, b in zip(sn, c)])
+    s = (2 * E) ** 2
+    P = rows(np.sqrt(E ** 2 - 80.4 ** 2))
+    p = P.reshape(-1, 4, 4)
+    t, u = np.abs(lf._dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2])), np.abs(lf._dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+    Lf = np.log(s / np.minimum(t, u))
+    n = len(P)
+    zz = np.tile([2, -2, 23, 23], (n, 1))
+    np.testing.assert_allclose(loop_factor(P, zz, forward="channel"), loop_factor(P, zz, forward=True), rtol=1e-12)
+    pa, pc = {}, {}
+    loop_factor(P, np.tile([2, -2, 24, -24], (n, 1)), forward="channel", parts=pc)
+    np.testing.assert_allclose(pc["fwd"], np.where(t < u, 4 / 3 * (Lf ** 2 - 3 * Lf), 0.0), rtol=1e-12, atol=1e-12)
+    gcc = np.broadcast_to(4 * np.eye(4) - 1, (n, 4, 4))   # Casimirs C_A, colour conserving: only fwd is read
+    loop_factor(P, np.tile([21, 21, 21, 21], (n, 1)), forward="channel", parts=pa, cc=gcc, cc_legs=[0, 1, 2, 3])
+    np.testing.assert_allclose(pa["fwd"], 3.0 * Lf ** 2, rtol=1e-12)
+    Q = rows(E)
+    q = Q.reshape(-1, 4, 4)
+    tq, uq = (np.abs(lf._dot(q[:, 0] - q[:, i], q[:, 0] - q[:, i])) for i in (2, 3))
+    for pdg, v in (([2, -2, 1, -1], tq), ([-2, 2, 1, -1], uq), ([5, -5, -4, 4], uq), ([1, -1, 5, -5], tq)):
+        pq = {}
+        cc = np.broadcast_to(lf._UUDD, (n, 4, 4))   # conserving, Casimirs C_F (u u~ -> d d~'s own): only fwd is read
+        loop_factor(Q, np.tile(pdg, (n, 1)), forward="channel", parts=pq, cc=cc, cc_legs=[0, 1, 2, 3])
+        np.testing.assert_allclose(pq["fwd"], 7 / 6 * np.log(s / v) ** 2, rtol=1e-12)
+    dd = np.tile([2, -2, 1, -1], (n, 1))
+    np.testing.assert_allclose(loop_factor(Q, dd, forward="channel"), loop_factor(Q, dd, forward=True), rtol=1e-12)
+    with pytest.raises(AssertionError):
+        loop_factor(P, zz, forward="regge")
+
+
+def test_forward_mode_through_experiment():
+    """plan loop_r step 22: data.target_loop_factor_forward passes through as False / True / 'channel' (a sweep yaml's
+    'true' a bool), and a parent fitted with today's term is refused under 'channel' (frozen stats)"""
+    from experiment import check_frozen_target_over_born, loop_forward
+    assert loop_forward("true") is True and loop_forward("false") is False and loop_forward(None) is False
+    assert loop_forward("channel") == "channel" and loop_forward(True) is True
+    with pytest.raises(AssertionError):
+        loop_forward("regge")
+    cfg = {"target_over_born": True, "target_loop_factor_forward": "channel"}
+    with pytest.raises(AssertionError, match="target_loop_factor_forward"):
+        check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": True}, cfg, None, False)
+    check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": "channel"}, cfg, None, False)

@@ -13,6 +13,7 @@ Outcome (stated before the read): r keeps a forward double log on a side when |a
 exchange) the single log -3 C_F L in U is confirmed when |b_r| <= 3 sigma_b on both sides.
     python3 analysis/loop_r/forward_cat.py collect   # a CPU job on CC (site_python) -> data/forward_cat.json
     python3 analysis/loop_r/forward_cat.py summary   # per pool and side: a, b of c0 and r, sigma, verdict (JSON)
+    python3 analysis/loop_r/forward_cat.py closed_form   # v3: step 21, the L^2 of c0 - U_dl against C_x per side
 """
 import json
 import os
@@ -24,7 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "data", "forward_cat.json")
 BAR = 7.0 / 12.0
-READ_VERSION = 2   # 1: the training share only (ad88a495a); 2: every 2 -> 2 one-loop virtual, roles recorded
+READ_VERSION = 3   # 1: the training share only (ad88a495a); 2: every 2 -> 2 one-loop virtual, roles recorded;
+# 3 (plan loop_r steps 21-23): nested windows, the power-corrected fit, r under forward="channel" beside today's
+WINDOWS = (0.2, 0.05, 0.01)   # |t_side|/s below which a side is fitted (step 21's design)
 LOOPS = "recipes/catalog_v4_loops.yaml"
 HAND = {"uubar_ZZ_nlo": (192, 1000), "uubar_ddbar_qcdborn_nlo": (25, 1000)}   # limits.POOLS' windows
 
@@ -54,7 +57,7 @@ def read_one(name, win):
     from analysis.loop_r.limits import _dot, _fit, FWD_Y
     from experiment import AmplitudeExperiment as E
     from loop_factor import loop_factor
-    c0s, Us, ps, roles = [], [], [], []
+    c0s, Us, Uchs, Udls, ps, roles = [], [], [], [], [], []
     for role, d in (("train", datagen.train_cache_dir()), ("val", datagen.frozen_dir()), ("test", datagen.frozen_dir())):
         f = find_pool(name, win, role=role, data_dir=d, any_window=True)
         if f is None:
@@ -70,15 +73,21 @@ def read_one(name, win):
         legs, cc = E._cc_born_of_pool(f, len(a))
         p = a[:, :16].reshape(-1, 4, 4)
         pdg = [int(v) for v in a[0, 16:20]]
-        parts = {}
-        loop_factor(p, np.broadcast_to(np.asarray(pdg), (len(a), 4)), soft_x0=0.7, forward=True, cc=cc, cc_legs=legs,
-                    parts=parts)
-        U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(a),)) for v in parts.values()) if parts else np.zeros(len(a))
-        c0s.append(a[:, -1] / b); Us.append(U); ps.append(p)
+        def U_of(fwd):
+            parts = {}
+            loop_factor(p, np.broadcast_to(np.asarray(pdg), (len(a), 4)), soft_x0=0.7, forward=fwd, cc=cc, cc_legs=legs,
+                        parts=parts)
+            return parts, (sum(np.broadcast_to(np.asarray(v, np.float64), (len(a),)) for v in parts.values())
+                           if parts else np.zeros(len(a)))
+        parts, U = U_of(True)
+        _, Uch = U_of("channel")
+        Udl = np.broadcast_to(np.asarray(parts.get("dl", 0.0), np.float64), (len(a),))
+        c0s.append(a[:, -1] / b); Us.append(U); Uchs.append(Uch); Udls.append(Udl); ps.append(p)
         mshift = r.get("mass_shift")
     if not c0s:
         return {"skip": "no pool"}
-    c0, U, p = np.concatenate(c0s), np.concatenate(Us), np.concatenate(ps)
+    c0, U, Uch, p = np.concatenate(c0s), np.concatenate(Us), np.concatenate(Uchs), np.concatenate(ps)
+    Udl = np.concatenate(Udls)
     P = p[:, 0] + p[:, 1]
     s = _dot(P, P)
     rs = np.sqrt(s)
@@ -86,14 +95,34 @@ def read_one(name, win):
     u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     out = {"pdg": pdg, "n": int(len(c0)), "roles": roles, "mass_shift": mshift, "U_terms": sorted(parts),
            "U_const": bool(np.ptp(U) < 1e-9 * max(1.0, np.abs(U).max())), "sqrts": [float(rs.min()), float(rs.max())]}
+    from loop_factor import exchange_casimir
+    out["C_x"] = {"t": float(exchange_casimir(pdg, 2)), "u": float(exchange_casimir(pdg, 3))}
     for side, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
         L = np.log(s / v)
         o = out[side] = {}
+        ys = (("c0", c0), ("r", c0 - U), ("rch", c0 - Uch), ("rdl", c0 - Udl))
         for tag, m in (("all", m0 & (L > np.log(1 / FWD_Y))), ("hi", m0 & (L > np.log(1 / FWD_Y)) & (rs > 500))):
             o["n_" + tag] = int(m.sum())
             if m.sum() > 50:
-                for k, y in (("c0", c0), ("r", c0 - U)):
+                for k, y in ys:
                     o[f"{k}_{tag}"], o[f"{k}_{tag}_err"] = _fit(L[m], y[m])
+        # step 21: nested windows (each over all sqrt s and over sqrt s > 500) and, on the widest, the fit with
+        # O(|t|/s) power corrections on every coefficient: y = (a + a'x) L^2 + (b + b'x) L + c + c'x, x = |t_side|/s
+        for w in WINDOWS:
+            for tag, m in (("", m0 & (v / s < w)), ("_hi", m0 & (v / s < w) & (rs > 500))):
+                o[f"n_w{w}{tag}"] = int(m.sum())
+                if m.sum() > 50:
+                    for k, y in ys:
+                        o[f"{k}_w{w}{tag}"], o[f"{k}_w{w}{tag}_err"] = _fit(L[m], y[m])
+        m = m0 & (v / s < FWD_Y)
+        if m.sum() > 50:
+            x = (v / s)[m]
+            X = np.stack([L[m] ** 2, x * L[m] ** 2, L[m], x * L[m], np.ones(m.sum()), x], 1)
+            rng = np.random.default_rng(0)
+            for k, y in ys:
+                c = np.linalg.lstsq(X, y[m], rcond=None)[0]
+                bs = [np.linalg.lstsq(X[i], y[m][i], rcond=None)[0] for i in (rng.integers(0, len(x), len(x)) for _ in range(200))]
+                o[f"{k}_pc"], o[f"{k}_pc_err"] = [float(q) for q in c], [float(q) for q in np.std(bs, 0)]
     return out
 
 
@@ -142,6 +171,39 @@ def summary(d):
             "skipped": {k: v.get("skip") or "error" for k, v in d.items() if "t" not in v}}
 
 
+def closed_form(d):
+    """step 21's read (design 2026-12-18, the reviewer's FIX applied): per side with C_x > 0 (a gluon or a quark the Born
+    exchanges there), a = the L^2 coefficient of r_dl = c0 - U_dl, predicted C_x; dev(w) = a(w) - C_x. Holds:
+    |dev(0.01)| <= |dev(0.2)|/2 + 3 sigma(0.01) (a = C_x against a = the 0.2 window's value, split halfway, or C_x within
+    noise), sigma = hypot(bootstrap std, all - hi window) as step 19's; fails otherwise; no verdict when 3 sigma(0.01)
+    >= 7/12 (step 19's bar) or a window with 50 events or fewer (the side is listed with its n). Beside: the
+    power-corrected fit on the 0.2 window, a_pc against C_x within 3 sigma."""
+    out = {}
+    for k, v in d.items():
+        if "t" not in v or "C_x" not in v:
+            continue
+        for side in "tu":
+            C, o = v["C_x"][side], v[side]
+            if C <= 0:
+                continue
+            # sigma = hypot(bootstrap std, all - hi window), as step 19's; a window without its hi fit has no verdict
+            ok = [w for w in WINDOWS if f"rdl_w{w}" in o and f"rdl_w{w}_hi" in o]
+            a = {w: o[f"rdl_w{w}"][0] for w in ok}
+            sg = {w: float(np.hypot(o[f"rdl_w{w}_err"][0], o[f"rdl_w{w}"][0] - o[f"rdl_w{w}_hi"][0])) for w in ok}
+            e = {"C_x": C, "a": a, "sigma": sg, "n": {w: o.get(f"n_w{w}") for w in WINDOWS}}
+            if 0.01 in a and 0.2 in a:
+                d01, d02 = a[0.01] - C, a[0.2] - C
+                e["verdict"] = ("no verdict" if 3 * sg[0.01] >= BAR else
+                                "holds" if abs(d01) <= abs(d02) / 2 + 3 * sg[0.01] else "fails")
+            else:
+                e["verdict"] = "no verdict"
+            if "rdl_pc" in o:
+                e["a_pc"], e["sig_pc"] = o["rdl_pc"][0], o["rdl_pc_err"][0]
+                e["pc_holds"] = bool(abs(e["a_pc"] - C) <= 3 * e["sig_pc"])
+            out[f"{k}:{side}"] = e
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "collect":
@@ -155,5 +217,7 @@ if __name__ == "__main__":
         print(json.dumps(summary(d)))
     elif cmd == "summary":
         print(json.dumps(summary(json.load(open(OUT)))))
+    elif cmd == "closed_form":
+        print(json.dumps(closed_form(json.load(open(OUT)))))
     else:
         sys.exit(__doc__)

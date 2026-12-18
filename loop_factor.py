@@ -68,6 +68,35 @@ SW_Y, SW_BETA, SW_SUD = 0.2, 0.15, 4 * 173.0 ** 2 / 2000.0 ** 2
 SW_TERMS = ("dl", "fwd", "coul", "sud")   # double log, forward, Coulomb, Sudakov
 
 
+# electric charges in units of e, by |PDG| (antiparticles: the sign flips), for the exchange rule below
+_CHARGE = {1: -1 / 3, 2: 2 / 3, 3: -1 / 3, 4: 2 / 3, 5: -1 / 3, 6: 2 / 3, 11: -1, 12: 0, 13: -1, 14: 0, 15: -1, 16: 0,
+           21: 0, 22: 0, 23: 0, 24: 1, 25: 0}
+
+
+def _charge(x):
+    return _CHARGE[abs(int(x))] * (1 if int(x) > 0 else -1)
+
+
+def exchange_casimir(pdg, f):
+    """The Casimir of the one particle a 2->2 Born can exchange between beam 1 and final f (2: t side, 3: u side; the
+    partner pair is beam 2 and the other final), plan loop_r step 22: C_A when each pair is one coloured parton going
+    to itself (a gluon), C_F when each pair is a quark and a gluon or colourless vector (gamma, Z, W) whose charges
+    differ by a quark's (a quark; u -> W+ yes, u -> W- no), 0 otherwise (colourless exchange only, or none). At
+    leading power the one-loop Regge trajectory leaves exactly this times L^2 in V/B - U_dl (analysis/loop_r design
+    of steps 21-23)."""
+    g = 5 - f
+    pairs = ((pdg[0], pdg[f]), (pdg[1], pdg[g]))
+    if all(a == b and _massless_type(a) for a, b in pairs):
+        return CA
+    def quark(a, b):   # one quark and one gluon or colourless vector, their charges a quark's apart
+        nq = sum(_massless_type(x) == "q" for x in (a, b))
+        no = sum(_massless_type(x) == "g" or abs(int(x)) in _VECTORS for x in (a, b))
+        return nq == 1 and no == 1 and round(abs(_charge(a) - _charge(b)) * 3) in (1, 2)
+    if all(quark(a, b) for a, b in pairs):
+        return CF
+    return 0.0
+
+
 def _part(parts, name, x):
     """x, also summed into parts[name] when a dict is given (loop_factor's per-term U, plan loop_r step 14)"""
     if parts is not None:
@@ -122,6 +151,10 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     against C_F; L: fitted -2.7 to -3.4 against -4, the Z mass;
     hep-ph/0201274, hep-ph/0201240); u u~ -> d d~, U += (7/6) ln^2(s_hat/|t|), the excess of V/B - U_dl over the
     t-side limit (fitted 1.12-1.25; hep-ph/0010212).
+    forward='channel' (plan loop_r step 22; True stays today's term, which every finished V/B - U run used): on the
+    side with the smaller |s_X|, U += C_X ln^2(s_hat/|s_X|), C_X = exchange_casimir (the one-loop Regge trajectory of
+    the particle the Born exchanges there: C_A, C_F or 0), today's -3 C_F L on q q~ -> two colourless vectors where
+    C_X = C_F, and the 7/6 term on every q q~ -> q' q~' on the side of the quark's fermion line.
     cc, cc_legs (plan loop_r step 8): the pool's colour-correlated Borns, row-aligned (experiment._cc_born_of_pool):
     U_dl takes <T_I.T_J>/B per event from them (cc_matrix), which a Born with several colour structures needs; where
     the closed form exists the two must agree.
@@ -166,7 +199,27 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
         li, lj, lij = L(i, g), L(j, g), L(i, j)
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
         U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4))
-    if forward and len(pdg) == 4 and not top:
+    assert forward in (False, True, "channel"), f"loop_factor: forward={forward!r} (False, True or 'channel')"
+    if forward == "channel" and len(pdg) == 4 and not top:
+        t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+        u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+        Ct, Cu = exchange_casimir(pdg, 2), exchange_casimir(pdg, 3)
+        Lf = np.log(s / np.minimum(t_, u_))
+        C = np.where(t_ < u_, Ct, Cu)
+        fw = C * Lf ** 2
+        if [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS:
+            fw = fw - 3 * np.where(C == CF, CF, 0.0) * Lf   # today's single log, on a quark-exchange side only
+        U += _part(parts, "fwd", fw * W(np.exp(-Lf), SW_Y, "fwd"))
+        ty = [_massless_type(x) for x in pdg]
+        if ty == ["q"] * 4 and abs(pdg[0]) == abs(pdg[1]) and abs(pdg[2]) == abs(pdg[3]) and abs(pdg[0]) != abs(pdg[2]) \
+                and pdg[0] == -pdg[1] and pdg[2] == -pdg[3]:
+            # q q~ -> q' q~' (s-channel gluon): the measured 7/6 L^2 on the side pairing the incoming and outgoing
+            # quark (today's u u~ -> d d~ term, any flavours and beam order)
+            f = 2 + [int(x) > 0 for x in pdg[2:]].index(True)
+            side = f if pdg[0] > 0 else 5 - f
+            v = t_ if side == 2 else u_
+            U += _part(parts, "fwd", 7.0 / 6.0 * np.log(s / v) ** 2 * W(v / s, SW_Y, "fwd"))
+    elif forward and len(pdg) == 4 and not top:
         t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
         u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
         if [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS:
