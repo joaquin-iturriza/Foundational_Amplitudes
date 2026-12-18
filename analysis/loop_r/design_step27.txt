@@ -185,3 +185,64 @@ Single logs (reviewer FIX on rev 4): any message proposing U_amp says in the sam
   single logs (b ~ -4.0 on gluon exchange and q q~ -> g gamma / g g, -5.9 g g -> g g, -2.33 / -0.67 q q~ -> q' q~',
   -8.0 the W side) and that their design is next; it never says U_amp removes the universal one-loop structure.
 Case 11 (was missing in the numbering): a side with a massive exchanged quark (top): today's term, listed gap.
+
+==== rev 6 (2026-12-19, after the design-reviewer's FIX on rev 5) ====
+What rev 5's review and a4_check.py (c656319ca, data/a4_check.json) found: a per-decade 3 d bar on a(k), b(k) cannot pass
+any closed form on these near-exact points, because the rev-5 form leaves by design the paper's bounded function
+c(|t|/M^2) (DKS: V/B - U_dl = C_F [L^2 - 3L - sum_i (l_i^2 - 3 l_i)] + c(|t|/M^2)), whose slope a two-decade fit reads as
+b(k) = -0.3 to -0.7 +- 0.03 above M^2 and up to +-20 in the transition. So rev 6 judges the form against the paper itself.
+A4's form is unchanged from rev 5 (a_side (L^2 - sum_i l_i^2) + b_side (L - sum_i l_i), l_i = ln(1 + M_i^2/|s_X|),
+M_i^2 = p_i^2 of the row; massless sides unchanged; the top-exchange side left as today's term, a listed gap).
+
+Test T1, the paper point by point (analysis/loop_r/dks/a4_dks.py, run before the build on the a4_check emulation of
+rev 5, again after it with U_amp from loop_factor, --built): on every placed point (data/forward_synth_all.json, all
+three energies) of the 12 sides with a light-quark exchange and a massive final that DKS covers:
+  R = (c0 - U_dl) - 2 C_F X,  X = DKS's finite remainder (dkshp.py, 60 digits) at the point's |t| and masses,
+  decay-angle averaged by Monte Carlo, 8 replicas of 80 decay configurations, sigma = the replicas' standard error;
+  Z Z (uubar_ZZ_nlo t, u; v4_bbx_zz_nlo t, u), W Z (v4_udx_wpz_nlo t, u), the two W+W- quark-exchange sides
+  (v4_uux_wpwm_nlo t, v4_ddx_wpwm_nlo u): DKS primitive a (eqs. 2.8, 2.14-2.20); Z gamma (v4_bbx_az_nlo t, u),
+  W gamma (v4_udx_awp_nlo t, u): eqs. 4.4-4.7. For W Z, W+W- and W gamma the code takes the Z Z / Z gamma primitive
+  with the W masses; DKS's s-channel (triple-gauge) primitives are not coded: R itself shows whether that matters.
+  Pass: R is one constant K per side and energy (DKS's pole part, which the I operator removes, depends on s only:
+  the scheme constant), max_i |R_i - K| / sigma_i <= 4 on every point (about 1200 points: one 4-sigma point by chance
+  ~8%). Since U_amp - U_dl is the rev-5 term exactly, T1 passing means c0 - U_amp = c_DKS + K point by point,
+  c_DKS = 2 C_F (X - g), g = (L^2 - sum l_i^2)/2 - 3/2 (L - sum l_i): U_amp leaves the paper's remainder and nothing else.
+  The size of max|R - K| is listed against each pool's IQR(V/B) (data/cat_spread_step27.json, test rows; known for
+  v4_bbx_az 1.42, v4_udx_wpz 3.15, v4_udx_awp 2.99, v4_ddx_wpwm 1.97; the others are not in the step-10 U pools).
+  Pre-check (4 replicas of 40, 2026-12-19, kept in the scratchpad): K = 2.42-2.65 on all 36 side-energies (one scheme
+  constant across processes); max|R - K| 0.08-0.74 (forward |t|/s <= 1e-3: 0.08-0.54) on values of c0 - U_dl from 3
+  to 480; R - K scatters without trend except on W gamma u at |t|/s 0.04-0.006 (+0.3 to +0.45 at 100 TeV, the bulk
+  side, where the missing s-channel primitive would sit); pulls up to 49, because 4 replicas understate sigma: the
+  8-replica run (in progress) sets sigma; if T1 fails only by sigma, the next attempt is more replicas, not a new form.
+Test T2, what U_amp leaves (listed against IQR(V/B), judged only on its slope): c_DKS's range over the points (pre-check:
+  6.0-7.9 on V V', 3.2-3.8 on V gamma; above M^2 1.1-2.7 and 0.9-1.9) and its local slope dc_DKS/dL over the most
+  forward decade. Judged: at 100 TeV, where that decade lies at |t| <= 1e-8 s << M^2, |dc_DKS/dL| < 0.25 (bounded: no
+  log left; pre-check 0.02-0.16); at 10 TeV the forward decade is the transition (|t| 100-1000 GeV^2, slope 0.6-1.5)
+  and at 1 TeV above it: listed, not judged.
+Test T3, a(k) of c0 - U_amp only where c_DKS is flat (its own a(k) within 3 d of 0 and |b(k)| < 1): k = 9 at 100 TeV
+  (pre-check a(9) -0.02 to -0.05 +- 0.01), |a| <= 3 d or 0.05. Elsewhere a(k), b(k) are listed (a4_check.json).
+Sides with no point-by-point source (listed with a4_check's a(k)/b(k) and max|c0 - U_amp| variation against IQR(V/B),
+  not judged): q q~ -> g V (v4_bbx_gz, v4_udx_gwp, both sides) and q g -> q V's quark-exchange side (v4_bg_bz u,
+  v4_dg_dz u, v4_dg_uwm u): the rev-5 form carried by topology, unsourced; their b(k) is -3.5 to -4.7 above M^2 (the
+  -3 C_F L that U lacks there) and +0.9 to +1.1 at k = 9. q g -> q V's no-exchange side (v4_bg_bz t, v4_dg_dz t,
+  v4_dg_uwm t) is BDK App. IV's, sourced but not coded point by point: listed (a(k) |<= 0.13|, b(k) 0.2-0.8 off the
+  transition). The top-exchange side (v4_bbx_wpwm u): a gap, stated with its numbers (a(k) -3.9 / -4.2 and b(k) +86 / +92
+  at k = 5, 6; +1.27 / +1.32 and -78 / -80 at k = 8, 9, 100 TeV, under today's massless term).
+Outcome and next step: T1 and T2 pass -> A4 built under forward="amplitude" (amp_version changes with it), T1 rerun
+  --built (U_amp from loop_factor, must give the same R), then amp_read, test (ii) as rev 5 (the U_amp term fitted on
+  the pools' stored rows, CC CPU job with (iii)), par:loopr_forward_cx rewritten from the placed-point verdicts, and
+  the merged question (3 + 4, part B in plain words) with the single logs V/B - U_amp keeps, with numbers. T1 fails on
+  a side beyond sigma -> that side's DKS primitive set coded in full (the s-channel primitives for W Z / W+W- / W gamma)
+  and T1 redone there before anything is built for it. T2 fails (a slope left at |t| << M^2) -> the form misses a log
+  below M^2: the leading term of c_DKS at |t| << M^2 read from the paper's box function and added to A4.
+Cost: local CPU only (T1 ~30 min on 10 cores), 0 GPU; the CC CPU job of test (ii)/(iii) as rev 5 (~1 h).
+Rev 6 T1 / T2 read (8 x 80 replicas, data/a4_dks.json, a4_dks.py at the commit that adds it; pre-build, on a4_check's
+  rev-5 emulation): K = 2.47-2.69 on all 36 side-energies; 1100 points, 116 beyond 3 sigma (2.97 expected by chance),
+  79 beyond 4. By side: Z Z (uubar_ZZ t, u; v4_bbx_zz t, u) and Z gamma (v4_bbx_az t, u) pass at every energy (max pull
+  <= 3.7) except uubar_ZZ t at 10 TeV (one point at 4.3); max|R - K| 0.07-0.30 on values of c0 - U_dl up to 480.
+  Every side with a W fails beyond sigma: W gamma (pulls 8-26, max|R - K| up to 0.48, the u side's +0.4 at |t|/s
+  0.04-0.006), W Z (5-11, up to 0.41), the W+W- quark sides at 100 TeV (4.9, 5.1; pass at 1 and 10 TeV): these use the
+  Z primitive with W masses, without DKS's s-channel (triple-gauge) primitives, so per the stated rule their full
+  primitive set is coded and T1 redone there before A4 is built for them. Their deviation is still at most 0.48 against
+  IQR(V/B) 1.97-3.15 of those pools. T2 passes: dc_DKS/dL over the most forward decade at 100 TeV 0.01-0.14 (< 0.25)
+  on all 12 sides: the remainder is bounded below M^2.
