@@ -123,7 +123,7 @@ TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop|too
                           r"sweep/gen_ho2\.py$|scripts/job_u2)")
 TWOLOOP_WORD = re.compile(r"two[- _]?loops?|(?<![A-Za-z0-9])2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
                           r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|(?<!v4_)gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
-DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
+DEC = re.compile(r"(?<![\w.])(?!(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?!\w))[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
 CONSTANTS = "twoloop_constants.py"
 REVIEWED = "tools/kit_constants.reviewed"
 
