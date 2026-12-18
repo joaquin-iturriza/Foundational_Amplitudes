@@ -234,6 +234,9 @@ def facts(d):
         # why a side has no verdict: its 0.01 window too thin for both fits, else 3 sigma(0.01) over the bar
         o["no_verdict"]["n_floor"] = sum(1 for e in nv if 0.01 not in e["a"])
         o["no_verdict"]["n_noise"] = sum(1 for e in nv if 0.01 in e["a"])
+    out["hand"] = {k: {"a01": e["a"].get(0.01), "sig01": e["sigma"].get(0.01), "a02": e["a"].get(0.2), "verdict": e["verdict"]}
+                   for k, e in cf.items() if k.startswith("uubar_ZZ_nlo")}
+    out["n_exchange_sides"] = len(cf)
     out["fails"] = sorted(k for k, e in cf.items() if e["verdict"] == "fails")
     out["left_true"], out["left_channel"] = sm["n_left"], sm["n_channel"]["double log left"]
     return out
