@@ -23,7 +23,11 @@ recipes=$(for p in ${PROBES//,/ }; do echo recipes/transfer_probe_$p.yaml; done)
 for parent in ${PARENTS//,/ } "$@"; do
   [ -f "$parent/data_stats.json" ] || { echo "ZERO_SHOT_MISSING $parent"; continue; }
   # ZS_ARGS: extra zero_shot_parent.py flags (e.g. --split test --eval-subsample 10000); ZS_SAVE: per-probe npz under $SCRATCH
-  python tools/zero_shot_parent.py --parent "$parent" ${ZS_ARGS:-} ${ZS_SAVE:+--save-dir "$SCRATCH/$ZS_SAVE"} $recipes | tee "$TMPDIR/zs_$$.out"
+  # ZS_SAVE_PER_PARENT=1: each parent its own folder $SCRATCH/$ZS_SAVE/<run name>, the folder under runs/ (several parents
+  # read on the same probes would overwrite each other's <probe>.npz in one folder)
+  save=${ZS_SAVE:+$SCRATCH/$ZS_SAVE}
+  [ -n "${ZS_SAVE_PER_PARENT:-}" ] && save="$save/$(echo "$parent" | sed -E 's#^(.*/)?runs/([^/]+)/.*#\2#')"
+  python tools/zero_shot_parent.py --parent "$parent" ${ZS_ARGS:-} ${save:+--save-dir "$save"} $recipes | tee "$TMPDIR/zs_$$.out"
   # a probe that errors makes the job fail (2026-12-02: 65 of 65 refused at lap_pe_basis and the job ended exit 0)
   grep '^ZERO_SHOT ' "$TMPDIR/zs_$$.out" | grep -q '"error"' && { echo "ZERO_SHOT_ERRORS $parent"; rc=1; }
 done

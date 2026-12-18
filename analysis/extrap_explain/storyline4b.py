@@ -512,9 +512,77 @@ def ft_remote(site):
     print("S4BFT " + json.dumps(out))
 
 
+DRAWN = ("v4_gg_httx", "v4_ddx_httx", "dc_ssx_zhh", "v4_ddx_hhwpwm", "v4_epem_hhvevex")
+FT_DSIGMA = "zz_s4bft_dsigma"   # $SCRATCH/<this>/<sweep>/<probe>.npz: job_zero_shot_parent.sh, ZS_SAVE_PER_PARENT=1
+
+
+def ft_dsigma_jobs():
+    """step 10 (c): per (site, drawn target) the best trials' final models (sigma_stage) and the recipes they are read on:
+    the target's own test pool (its 1e4 events, the m of data/s4bft_m_*.json again: the read's self-check) and, when its
+    test pool is not MadEvent, step 2's dsigma pool (recipes/s4b_dsigma)"""
+    out = {}
+    for k, c in sorted(json.load(open(FT_CELLS)).items()):
+        t = re.match(r"s4bft_.+?_((?:v4|dc)_.+)_d\d_t\d+$", k).group(1)
+        if t in DRAWN:
+            j = out.setdefault(f"{c['site']}/{t}", {"site": c["site"], "parents": [], "recipes":
+                               [f"recipes/catalog_v4_datasaving_{t}.yaml"] + ([f"recipes/s4b_dsigma/{DSIGMA[t]}.yaml"] if t in DSIGMA else [])})
+            j["parents"].append(os.path.join(c["run_dir"], "sigma_stage"))
+    return out
+
+
+def ft_dsigma_remote(site):
+    """on `site`: per drawn cell, its read of the target's own test pool (m, the self-check) and its dsigma histograms on
+    step 2's edges (data/storyline4b.json hists, before the pair merge), the truth beside to check the same events;
+    prints one S4BFT_DSIGMA line"""
+    import siteconf
+    from analysis.common.readers import split_pool
+    o = json.load(open(os.path.join(HERE, "data", "storyline4b.json")))
+    rec = {(r["probe"], r.get("sqrts")): r for r in o["hists"]}
+    cells = {k: v for k, v in json.load(open(FT_CELLS)).items() if v["site"] == site}
+    out = {}
+    for k in sorted(cells):
+        t = re.match(r"s4bft_.+?_((?:v4|dc)_.+)_d\d_t\d+$", k).group(1)
+        if t not in DRAWN:
+            continue
+        d = os.path.join(siteconf.SCRATCH, FT_DSIGMA, k)
+        try:
+            z = {n: dict(np.load(os.path.join(d, n + ".npz"))) for n in {t, DSIGMA.get(t, t)}}
+        except OSError as e:
+            out[k] = {"error": str(e)}
+            continue
+        own = z[t]
+        r = {"m_own": float(np.median(np.abs(own["q"] - own["t"]))), "n_own": int(len(own["t"])), "hists": []}
+        zd = z[DSIGMA.get(t, t)]
+        src = np.load(str(zd["pool"]), mmap_mode="r")
+        pr = np.asarray(zd["pool_row"])
+        rows = np.asarray(src[np.sort(pr)])[np.argsort(np.argsort(pr))]
+        mom, pdg, _ = split_pool(rows, (rows.shape[1] - 1) // 5)
+        fin = pdg[0, 2:]
+        P = mom[:, 0] + mom[:, 1]
+        sh = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
+        w = np.exp(zd["q"].astype(float) - zd["t"].astype(float))
+        ee = DSIGMA.get(t, "").startswith("ee4_")
+        for E in (np.unique(np.round(sh)) if ee else [None]):
+            sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
+            s2 = rec[(t, float(E) if ee else None)]
+            obs = observables(mom[sel], fin, family(t))
+            if not ee:
+                obs = {"shat": sh[sel], **obs}
+            h = {"sqrts": float(E) if ee else None, "n_dsigma": int(sel.sum())}
+            for x, v in obs.items():
+                e = np.asarray(s2[x][0]["edges"])
+                tr = np.histogram(v, e)[0]
+                h[x] = {"pred": np.histogram(v, e, weights=w[sel])[0].tolist(), "truth": tr.tolist(),
+                        "same_truth_as_step2": bool(np.array_equal(tr, s2[x][0]["truth"]))}
+            r["hists"].append(h)
+        out[k] = r
+    print("S4BFT_DSIGMA " + json.dumps(out))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote", "ft_cells", "ft_remote"])
+    ap.add_argument("cmd", choices=["read", "draw", "selftest", "remote", "ft_cells", "ft_remote", "ft_dsigma_jobs",
+                                    "ft_dsigma_remote"])
     ap.add_argument("--ablation", default=os.path.join(ROOT, "analysis/qn_embedding/out/ablation_selfcheck.json"),
                     help="qn_embedding's read of the controls: the groups' probe lists (and the QN m that picks the drawn probes)")
     ap.add_argument("--as", dest="alias", action="append", default=[], metavar="ARM=RUN")
@@ -533,6 +601,10 @@ def main():
         return print(len(ft_cells()), "cells ->", FT_CELLS)
     if a.cmd == "ft_remote":
         return ft_remote(a.site)
+    if a.cmd == "ft_dsigma_jobs":
+        return print(json.dumps(ft_dsigma_jobs(), indent=1))
+    if a.cmd == "ft_dsigma_remote":
+        return ft_dsigma_remote(a.site)
     path = os.path.join(HERE, "data", a.out + ".json")
     if a.cmd == "read":
         from analysis.common.readers import site_python
