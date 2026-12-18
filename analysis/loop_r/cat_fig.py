@@ -36,8 +36,8 @@ def main():
         "kind": "diag", "out": "analysis/loop_r/figs/m10_pools", "records": recs,
         "panels": [{"label": None}], "ncols": 1, "xscale": "log", "yscale": "log", "diag_label": "equal error",
         "xlabel": f"${M}$\n pretrained on $V/B$", "ylabel": f"${M}$\n pretrained on $V/B-U$",
-        "arms": {"U": {"label": r"pool, $U\neq0$", "color": "blue", "marker": "o"},
-                 "U0": {"label": r"pool, $U=0$", "color": "grey", "marker": "s", "open": True}}})
+        "arms": {"U": {"label": r"pool, $U\neq0$", "color": "black", "marker": "D"},
+                 "U0": {"label": r"pool, $U=0$", "color": "grey", "marker": "^", "open": True}}})
     R = D["regions"]
     rr = []
     for i, key in enumerate(("y_min", "sqrt_shat")):
@@ -70,7 +70,8 @@ def summary():
            "worse": {p: [D["a"][p]["m"], D["b"][p]["m"]] for p in U if D["x"][p] > band},
            "regions": {k: {"edges": D["regions"][k]["edges"], "m_vb": D["regions"][k]["m_a"],
                            "m_vbu": D["regions"][k]["m_b"]} for k in ("y_min", "sqrt_shat")},
-           "n_events": D["regions"]["n_events"], "skipped": D["regions"]["skipped"]}
+           "n_events": D["regions"]["n_events"], "skipped": D["regions"]["skipped"],
+           "n_U0": len(g["U0"]), "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"])}
     print(json.dumps(out, indent=1))
 
 

@@ -491,13 +491,13 @@
  "arms": {
   "U": {
    "label": "pool, $U\\neq0$",
-   "color": "blue",
-   "marker": "o"
+   "color": "black",
+   "marker": "D"
   },
   "U0": {
    "label": "pool, $U=0$",
    "color": "grey",
-   "marker": "s",
+   "marker": "^",
    "open": true
   }
  }
