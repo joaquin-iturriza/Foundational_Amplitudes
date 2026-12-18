@@ -1,0 +1,121 @@
+FATE OF EVERY OLD RULE (2026-12-18), per C13 of plan/design_2026-12.txt
+Old rules: FA CLAUDE.md at c8353055d (T, W, C, G, R) and ~/work/CLAUDE.md.bak-20261218 (shared). Evidence:
+plan/evidence/rules_talking.txt, rules_maydo.txt, rules_clusters_git.txt, rules_results.txt (the rule's "summary").
+"FA" = ~/work/FA/CLAUDE.md, "work" = ~/work/CLAUDE.md, "worker" = .claude/agents/study-worker.md.
+Format: id | fate | evidence | where it lives now
+
+Talking to me (FA)
+T1  | kept | held as written; its hook hid the drift signal and went | FA Talking: start with "Joaquin"
+T2  | kept, short | real misses caught, many in December when replies carried many relayed items (now one batched message, C5) | FA Talking: answer first, looked up, no placeholder
+T3  | kept, short | AskUserQuestion part held; work stopping came from per-entry holds (plan gone) | FA Talking: no AskUserQuestion, only "stop"/"wait" stop work; no_blocking_question hook
+T4  | component + short rule | failed through question lists built from owners' records | C6 (FA How work runs: question with why it is his, log and decisions searched); "one correct answer is made" kept in FA Talking
+T5  | kept, short | run codes left figures; internal names in messages came from relayed plan vocabulary (relay gone) | FA Talking: name things by what they are
+T6  | split | grew to ten parts over seven commits, complaints never stopped | result frame in FA Talking; figure content in the worker's figure list (C8)
+T7  | component | failed through the relay design and six clashing clauses (rewrite vs verbatim, every question vs D297) | C5 batching + C6 list in FA How work runs; his 2026-12-18 answer 2 overrides D297
+T8  | component | most frequent complaint; send_check proxies passed unreadable figures | C8: worker's figure list (exact-file change, resend beside old, fixes resent together, cold read only when away)
+T9  | component | run codes left figures, readability did not improve | worker's figure list (arms named by what differs, axes as formulas)
+T10 | dropped | go-requests for released work kept coming, same failure as T4 | questions carry their own reason (C6)
+T11 | kept, short | no apology held; "fix where it recurs" became a rule or hook per mistake | FA Talking: no apology, fix per "How to fix and how to design"
+T12 | kept, short | fixes tested only on the instance and recurred | FA Talking (mistake line): what changed, cases tested, untested as not fixed; words-check reads it
+T13 | kept, short | wrong statements continued after its prose hook went | FA Talking: read from its source in that turn
+T14 | merged into T13 | the placeholder stopped reaching him after 12-04 | FA Talking: "not checked" only for what no lookup settles
+T15 | merged into T13 | one later complaint, on responsibility, not reading | FA Talking: an agent's work read from its transcript and files
+T16 | kept, short | no recurrence of the truncated search | FA Talking: an absence names the whole search
+T17 | component | waits-on lists built from owners' records that paraphrased him | C1 log + C2 sections ("waits on Joaquin: <question>") + C6
+T18 | component | 18 entries missing on its one large test, from plan records | session-start index and studies_index --questions (C6, C11)
+T19 | merged with R12 | the words stopped; a partial reading flagged once | FA Talking: a training claim comes with its curves, after provenance
+
+What you may do (FA)
+W1  | kept, short + component | failed through the restatement chain, not the wording | FA What you may do (done as said, disagreement open, ambiguity asked back); C1 log, C2 sections, C7, words-check carry the words
+W2  | kept, short | worked for named runs, failed on investigations and added scope | FA What you may do ("Run X" ... fewer or more is his call)
+W3  | component | bundling happened inside owners and the hand-back batching | worker: something for Joaquin goes by SendMessage at once (C3), live reports never held (C5)
+W4  | kept | no recurrence | FA What you may do: only the reference he gave
+W5  | component | the producer checking itself missed changes | words-check (B6, C9)
+W6  | dropped | no case ever | -
+W7  | merged into W2 | recurred through our own hooks' refusals (placement, quota checks dropped in C10) | FA What you may do: a refusal is a gap to fix, never a reason to shrink
+W8  | kept | no complaint after the rule | FA What you may do (submission report names each config) [D237]
+W9  | merged into W8 | disclosure happened; the difference itself is now asked before (W2) | FA What you may do: the report opens with any difference
+W10 | kept | D926 ended the complaint; the hook's fires were form | FA What you may do (cost stated, not asked); submit_guard budget becomes a note
+W11 | kept | no evidence either way, cheap | FA What you may do: never confirm-first
+W12 | kept | recurred about 6 times, through refusals passed up (those hooks dropped) | FA What you may do: easy fix done then reported
+W13 | merged | did not hold: a fix known to one owner was not where the next looked | FA Clusters (failed run fixed where every later run picks it up) + "How to fix and how to design"
+W14 | kept, short | one recurrence (one-loop sampling) | FA What you may do: a repair never changes the setup
+W15 | dropped | plan.py goes; entries open with nobody on them | STUDIES.md (C2); --item kept in work
+W16 | kept, short | misses lived in an earlier owner's or a compacted context (now log + sections + few hand-offs) | FA What you may do: search results.tex, STUDIES.md, the log, decisions
+W17 | component | gate enforced bookkeeping; no review compared a design with his words | C7: design-reviewer point 1 against his words verbatim; no submission gate; FA How work runs (checks)
+W18 | kept, short | exact complaint did not return | FA What you may do: a dead end ends one attempt
+W19 | component | entry-level holds coarser than his words | C2: held status with his words, release covers what its words name (FA How work runs); "takes every step that follows" in the worker line
+W20 | component | the step text, not his words, was read | C1/C3: the brief carries his messages verbatim (FA How work runs)
+W21 | replaced by his words | held loosely; its cost was the relay | his 2026-12-18 answer 1: main session works only when he specifically asks (FA How work runs)
+W22 | component | 55 owners on one study, 16 losses at hand-offs | C3: one worker resumed across its waits (FA How work runs, worker)
+W23 | dropped | enforced a pasted block, mostly ceremony; step_prompt.txt goes | the brief's contents in FA How work runs (C3)
+W24 | kept, one line | no recurrence | FA What you may do
+W25 | kept, one line | no recurrence after the spec was saved and passed | FA What you may do
+W26 | kept | no complaint | FA What you may do: μP only
+W27 | kept | one-HP proposals stopped | FA What you may do [D241]
+W28 | kept, one line | no evidence either way | FA What you may do: code lookup to the lab LLM first [D541]
+
+Clusters and jobs (FA)
+C1  | kept, short | followed 67 times, no complaint; its mechanical-worker/owner relay goes | FA Clusters (triage, checked, cause fixed); the worker does it, mechanical-worker kept for triage and plain resubmits (D213)
+C2  | kept, short | wording fine, estimates wrong both ways | FA Clusters: --time is the work's need with room; submit_guard wall check
+C3  | rewritten | failed through its own smoke counter-clause until D928 | FA Clusters: D928's form only (whole batch, one wave, no test job)
+C4  | component | no repeat; only the design reviewer enforced it | design-reviewer point 3 (inherited config keys)
+C5  | merged into C3 | too little time to judge | FA Clusters [D928]
+C6  | kept, short | the hook stopped by-hand pruning | FA Clusters: prune_site.sh bare and alone; delete_debris.py --manifest
+C7  | kept, one line | no complaint, hook fired twice | FA Clusters: memmap cache
+C8  | kept, short | agents knew it and still sent a 100x cost as an option; no tool computes it | FA Results (margin above 2x is a finding to fix); design-reviewer point 6 reads cost
+(old FA C: KIT values) | kept | kit_value_guard real catches | FA Clusters (D901, D903), words into backups/studies_kit.txt
+
+Code and git (FA)
+G1  | kept, short | data-loss guard never misfired into a loss | FA Code and git; worktree_fold_guard kept (C10)
+G2  | kept, short | stash guard real catches; "pushing needs no asking" dropped: auto_push pushes | FA Code and git
+G3  | kept | one near-miss, no repeat | FA Code and git
+G4  | replaced | locks and gates held work, reviews missed what he cared about | C9: repo-reviewer passes a study's commits before its finding goes; no backlogs or locks (FA How work runs)
+G5  | kept | the letter held | FA Code and git
+G6  | kept | his hook complaints stopped after it | FA Code and git
+G7  | rewritten | came back 9 times; the disable path switched off the whole gate | FA Code and git: a worker fixes a misfire at once with a replay test; the dispatcher's scoped 30-minute disable (C10)
+G8  | kept | no failures | FA Code and git (now naming agent definitions, skills and sections)
+G9  | kept | no stray docs; md_guard dropped (misfires on scratch drafts) | FA Code and git
+
+Results and reporting (FA)
+R1  | rewritten | clashed with "numbers in every result" + standalone captions (a table in a caption, 12-08) | FA Results: plot or nothing; worker figure list: no tables in a figure or its caption
+R2  | kept, short + component | failed through briefs without his draft | FA Results (only named sections, done sections untouched, writer and reviewer get his draft and comments verbatim) (C9)
+R3  | kept, short | first part untested; figure fixes beyond the ask failed | FA Results (brought back as shown); worker figure list (only the asked change)
+R4  | kept, short | one incident, no repeat | FA Results (written for the paper, nothing from email)
+R5  | component | no complaint on the split; hand-offs move to STUDIES.md | FA How work runs (findings only in results.tex, sections point)
+R6  | rewritten | "MSE only beside it" contradicted his 12-14 words | FA Results: median headline, delta and MSE both shown, "they measure different things" (2026-12-14)
+R7  | kept, widened | numbers caught wrong were in captions and messages | FA Results: every number, in results.tex, a caption or a message, from a committed tool
+R8  | kept, one line | one breach, no complaint | FA Results
+R9  | kept, one line | no flipped draft conclusion after the rule | FA Results
+R10 | kept, one line | came back in a new form | FA Results
+R11 | kept | no complaint once in CLAUDE.md | FA Results [D276]
+R12 | rewritten | badly trained runs kept reaching him; he asked for curves himself | FA Talking: curves in the same message (with T19)
+R13 | kept | no repeat | FA Results
+R14 | kept, short | no direct repeat | FA Results
+R15 | component | the model figure never reached the drawer, only a description | worker: the model figure file itself, its layout (C8)
+R16 | component | later failures were about which arms, not consistency | worker figure list: one arm set per comparison
+R17 | tool + pointer | enforced by hooks, not raised again | FA Figures pointer; plot_script_guard, plot_guard
+R18 | component | ordering complaint came back twice; nothing checked it | worker figure list: ordered so the comparison reads, absolute values on a log scale
+
+Shared ~/work rules, talking (rules_talking.txt S1-S3)
+S1  | component (FA) + one clause (work) | did not hold: the wake machinery, not the words | FA: C5 batching; work: "jobs finishing are not news"
+S2  | dropped | whether digest ran was not checked; returns now start from the session-start index and the held reports | FA How work runs (index, C11)
+S3  | component | holds went wider than his words through per-entry holds | C2 (held with his words; release covers what they name)
+
+Shared ~/work rules, clusters (rules_clusters_git.txt S1-S10) and the unnumbered ones
+S1  | kept | string-matched hook misfired; rule itself sound | work Clusters
+S2  | kept, short | agents erred both ways on "costly" | work What you may do (adds: nothing running reads it; never asked)
+S3  | kept | every refusal a real catch | work What you may do; git_verify + commit-msg hook
+S4  | kept, short | the placement guard was ceremony (dropped in C10); the rule's aim stands | work Clusters (site pick, every site up, data on one site is a gap)
+S5  | kept | no repeat after D544 | work Clusters
+S6  | kept | no failures | work Clusters
+S7  | reversed | no-polling held; the watch machinery failed 12 times | work: no sleep loops or polls, each project says how it waits; FA: a worker's one background `site wait` (C3)
+S8  | kept | came back both ways; hook retired as noise | work Clusters (state from site runs and logs; site down once, naming the hop)
+S9  | tool + one line | fixed by the site tool stripping the notice | work Clusters [D176]
+S10 | kept, one line | no evidence either way | work Clusters
+decision in exact words | kept | the ledger still records decisions | work What you may do
+no work without an item | kept, short | --item is the study's name now | work What you may do
+job_probe for infrastructure | kept, one line | no evidence either way, cheap | work Clusters
+event routing (who reads a log and acks) | dropped | events are no longer waited on (C4); a worker handles its own runs' failures | FA Clusters (failed run) and worker
+one branch per repo | kept | no failures | work Code and git
+reference index (pushed sections) | rewritten | 69% of push blocks answered by resending the same call | FA and work Reference: which section to read for which work, not pushed
