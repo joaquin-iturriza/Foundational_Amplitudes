@@ -336,9 +336,12 @@ runs' override files, the catalogue pretraining's \code{config.yaml}).
   \label{fig:loopr_forward}
 \end{figure}
 
-\paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} The one-loop
-preprocessing is $V/B-U$ since D946 (``the preprocessing is V/B-U now, not V/B'', 2026-12-14), and D828 carries it from
-single pools to the catalogue. The question is whether a catalog\_v4 pretraining learns its one-loop pools better on
+\paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} Across the
+catalogue $V/B-U$ falls short of a clear gain over plain $V/B$: level on the median error, better on the pools $V/B$
+learns worst, worse on the easiest. The question comes from ``we want something a la R that handles loops''
+(2026-12-04, D805), carried to the whole catalogue by ``Yes, that's perfect, move on with that then'' (2026-12-05,
+D828, his yes to the plan's catalogue extension), with ``the preprocessing is V/B-U now, not V/B'' (2026-12-14, D946).
+The question is whether a catalog\_v4 pretraining learns its one-loop pools better on
 $V/B-U$ than on plain $V/B$, per pool and per region. We train two pretrainings that differ only in that target:
 $\mu$P L-GATr slim on catalog\_v4's training recipe ($1153$ pools, the trees on $R$ in both), at the catalogue search's
 best hyperparameters (learning rate $8.38\times10^{-3}$, batch $8192$, $134156$ steps, heteroscedastic loss, seed $42$),
@@ -351,7 +354,7 @@ design's rule (better needs a mean below $-2$ standard errors and more pools bel
 band and $5$ above it (Fig.~\ref{fig:loopr_cat_pools}). On $\text{MSE}(\ln|V|)$, the same paired log ratio has mean
 $-0.76$ with standard error $0.19$ over these pools and $+0.08$ ($0.07$) over the $U=0$ pools: the squared error, which the
 largest misses dominate, falls beyond twice its standard error, while the median measure stays level by the rule. The $1045$ tree pools do not move, mean $x=+0.004$ with
-standard error $0.006$, nor do the $16$ loop-induced and $13$ constant-$V/B$ pools, on $R$ in both arms (D375),
+standard error $0.006$, nor do the $16$ loop-induced and $13$ constant-$V/B$ pools, on $R$ in both arms (D375, the constant-$V/B$ pools kept on $R$),
 $+0.01$ ($0.07$) and $+0.08$ ($0.05$). The gain sits on the pools $V/B$ learns worst: above the median
 $m_{V/B}=0.169$ the mean $x$ is $-0.50$ ($31$ pools, standard error $0.08$), below it $+0.15$ ($32$ pools, $0.12$), a
 Spearman correlation of $-0.66$ between $m_{V/B}$ and $x$. Four of the five worse pools are $q\bar q$ into two
@@ -366,7 +369,8 @@ bins of $y_\text{min}=\min_{i<j}|(p_i+p_j)^2|/\hat s$ below $0.15$; it is about 
 ($0.0304$ against $0.0307$) and worse above $0.27$, $0.0082$ against $0.0037$; these are per-bin medians of one seed, with no noise
 estimate. At one seed and the catalogue's own
 hyperparameters, $V/B-U$ therefore helps the one-loop pools $V/B$ learns worst and costs accuracy on the easiest ones, the
-$q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them).
+$q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them). The design's next comparison for a level outcome is each target at its own best learning rate,
+a search per arm at the same horizon.
 % src: python3 analysis/loop_r/cat_fig.py summary @078104b72
 % claim: primary.band=0.383
 % claim: mse_x.U.mean=-0.76
