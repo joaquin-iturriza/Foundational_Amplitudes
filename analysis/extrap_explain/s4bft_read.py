@@ -238,7 +238,7 @@ def captions(res):
         r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ on its test events; per row, two pretrainings a / b (the "
         "row's label; " + "; ".join(ARMD[a] for a in QN_SIDE + PID_SIDE) + "): for each process the ratio m_a/m_b averaged geometrically over "
         "D = 10, 100, 1000, the point the median over the family's processes, the bar its 95% interval from a bootstrap over processes. Legend: "
-        "the two families, " + fams + ". The last row of each family sets the best PDG-id pretraining against the best quantum-number one, each "
+        fams + ". The last row of each family sets the best PDG-id pretraining against the best quantum-number one, each "
         "the one of lowest median m over the family on these data (" + "; ".join(
             f"{S.FAMILIES[f]}: {ARMN[res['a'][f]['best']['pid']]} against {ARMN[res['a'][f]['best']['qn']]}" for f in order) + "). "
         "Open circles: the $t\\bar tH{+}X$ rows with a PDG-id linear pretraining, whose parents never trained the input of a 172.5 GeV top "
