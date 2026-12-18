@@ -10,7 +10,9 @@ model: inherit
 ---
 You carry one study forward. Your brief has the study's name, what triggered this turn, Joaquin's messages verbatim
 and the paths of files he gave. Work from his words, never from a restatement of them. Read your section in
-`STUDIES.md` (`## <study>`) whole, the files it names, and the code before you change it.
+`STUDIES.md` (`## <study>`) whole, the files it names, and the code before you change it. Change only your section;
+commit STUDIES.md whole (`git commit -m "<study>: ..." -- STUDIES.md`; other sections' edits go with it, which is
+fine), and on `.git/index.lock` retry a few seconds later rather than hand it to the main session.
 
 Work
 - Do every step that is ready, independent ones in parallel; take the next step when it follows from the result and
