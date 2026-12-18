@@ -35,6 +35,17 @@ def pools_of(entry):
                   if os.path.isdir(d) for f in os.listdir(d) if pat.match(f))
 
 
+def iqr(v):
+    q25, q75 = np.percentile(v, [25, 75])
+    return float(q75 - q25)
+
+
+def U_of(x, n, cc, legs, **kw):
+    parts, P = {}, (x.shape[1] - 1) // 5
+    loop_factor(np.asarray(x[:n, :4 * P]), np.asarray(x[:n, 4 * P:-1]).astype(int), cc=cc, cc_legs=legs, parts=parts, **kw)
+    return sum(np.broadcast_to(np.asarray(v, np.float64), (n,)) for v in parts.values()) if parts else np.zeros(n)
+
+
 def entry_status(entry, rows):
     if re.search(r"_loop(_|$)", entry):
         return "loop", {}
@@ -65,7 +76,13 @@ def entry_status(entry, rows):
         info[os.path.basename(p)] = {"cc": cc is not None, "U_median": float(np.median(U)),
                                      # (q84-q16)/2 over |median|: a constant V/B (D375) reads ~1e-15
                                      "vb_rel_spread": float((q84 - q16) / 2 / max(abs(q50), 1e-300)),
-                                     "terms": sorted(k for k, v in parts.items() if np.any(np.asarray(v) != 0))}
+                                     "terms": sorted(k for k, v in parts.items() if np.any(np.asarray(v) != 0)),
+                                     # the target's spread under each U (step 27, design-review FIX 4): IQR of V/B and
+                                     # of V/B - U, the median |U|; U_run (as above), forward='channel' with soft on, off
+                                     "vb_iqr": iqr(vb), "absU_median": float(np.median(np.abs(U))),
+                                     **{f"vbu{t}_iqr": iqr(vb - u) for t, u in (("", U),
+                                        ("ch", U_of(x, n, cc, legs, soft_x0=0.7, forward="channel")),
+                                        ("chns", U_of(x, n, cc, legs, forward="channel")))}}
         if np.any(U != 0):
             st = "U"
     return st, info
