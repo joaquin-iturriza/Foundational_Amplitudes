@@ -26,6 +26,7 @@ for parent in ${PARENTS//,/ } "$@"; do
   # ZS_SAVE_PER_PARENT=1: each parent its own folder $SCRATCH/$ZS_SAVE/<run name>, the folder under runs/ (several parents
   # read on the same probes would overwrite each other's <probe>.npz in one folder)
   save=${ZS_SAVE:+$SCRATCH/$ZS_SAVE}
+  [ -n "${ZS_SAVE_PER_PARENT:-}" ] && [ -z "$save" ] && { echo "ZS_SAVE_PER_PARENT needs ZS_SAVE"; exit 2; }
   [ -n "${ZS_SAVE_PER_PARENT:-}" ] && save="$save/$(echo "$parent" | sed -E 's#^(.*/)?runs/([^/]+)/.*#\2#')"
   python tools/zero_shot_parent.py --parent "$parent" ${ZS_ARGS:-} ${save:+--save-dir "$save"} $recipes | tee "$TMPDIR/zs_$$.out"
   # a probe that errors makes the job fail (2026-12-02: 65 of 65 refused at lap_pe_basis and the job ended exit 0)

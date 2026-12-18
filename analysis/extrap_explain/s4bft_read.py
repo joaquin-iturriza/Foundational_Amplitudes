@@ -63,7 +63,29 @@ def load():
     # differ between D, so a curve across D is not paired event by event)
     bad = {t: len(s) for t, s in sha.items() if len(s) != 1}
     assert not bad, f"cells of one (target, D) read on different test rows: {bad}"
-    return out, mse
+    return out, mse, rows_check(cells)
+
+
+def rows_check(cells):
+    """data/s4bft_rows_<site>.json (storyline4b.py ft_remote at f080d1257): every cell's test rows as a set equal
+    across the three D of its target and to step 2's zero-shot read of that target; each cell's best checkpoint step
+    against its T(D) (design step 10 v2: best_step > 0.9 T marks T(D) short). -> {cell: {best_step, T, short}}"""
+    r = {}
+    for site in ("ccin2p3", "jeanzay"):
+        r.update(json.load(open(os.path.join(DATA, f"s4bft_rows_{site}.json"))))
+    s2 = r.pop("step2_rows")
+    assert all(len(v) == 40 for v in s2.values()), {t: v for t, v in s2.items() if len(v) != 40}   # a sha, not "N reads"
+    miss = sorted(set(cells) - set(r))
+    assert not miss, f"cells without a rows read: {miss[:5]} ({len(miss)})"
+    bad = [k for k in cells if r[k]["pool_row_set_sha"] != s2[NAME.match(k).group(2)]]
+    assert not bad, f"cells scored on other test events than step 2's zero-shot read: {bad[:5]} ({len(bad)})"
+    one = [k for k in cells if r[k].get("n_result_json") != 1 or r[k].get("best_step") is None]
+    assert not one, f"cells without exactly one result json with best_step: {one[:5]} ({len(one)})"
+    out = {}
+    for k in cells:
+        T = int(re.search(r"_t(\d+)$", k).group(1))
+        out[k] = {"best_step": r[k]["best_step"], "T": T, "short": r[k]["best_step"] > 0.9 * T}
+    return out
 
 
 def saving(ms, mf, d):
@@ -90,7 +112,7 @@ def geo(x):
     return float(10 ** np.mean(np.log10(x)))
 
 
-def analyse(m, mse, fam_of, bands, rng=None):
+def analyse(m, mse, fam_of, bands, steps=None, rng=None):
     """bands: {family: step 2's band}; (a) per family storyline4b.analyse_family on each target's geometric mean over D"""
     rng = rng or np.random.default_rng(42)
     res = {"a": {}, "b": {}}
@@ -107,8 +129,17 @@ def analyse(m, mse, fam_of, bands, rng=None):
         for s, side in SCRATCH.items():
             for a in side:
                 res["b"][t][a] = {str(d): {"m_ft": m[a][t][d], "m_scr": m[s][t][d], "ratio": m[s][t][d] / m[a][t][d],
-                                           "saving": saving(m[s][t], m[a][t][d], d)} for d in DS}
+                                           "saving": saving(m[s][t], m[a][t][d], d),
+                                           "T_short": [c for c in (cell(a, t, d), cell(s, t, d)) if steps and steps[c]["short"]]}
+                                  for d in DS}
+    if steps:
+        res["best_step_over_T"] = {k: v["best_step"] / v["T"] for k, v in sorted(steps.items())}
+        res["T_short"] = sorted(k for k, v in steps.items() if v["short"])
     return res
+
+
+def cell(arm, t, d):
+    return f"s4bft_{arm}_{t}_d{ {10: 2, 100: 4, 1000: 6}[d]}_t{ {10: 800, 100: 7680, 1000: 8500}[d]}"
 
 
 COMPS = ("no_BL/qn", "no_BL_spin/qn", "no_BL_spin/no_BL", "pid/qn", "species/pid", "species_mass/pid",
@@ -200,6 +231,10 @@ def fam_text(res):
 
 
 def label_saving(v):
+    return _label_saving(v) + (" (best step past 0.9 T)" if v.get("T_short") else "")
+
+
+def _label_saving(v):
     s = v["saving"]
     if s is None:
         return "same"
@@ -264,7 +299,11 @@ def selftest():
     m = {a: {f"v4_t{i}": {d: (2 if a == "no_BL_spin" else 1) * (1 + 0.01 * i) * (1 + 0.1 * (d == 100)) for d in DS}
              for i in range(19)} for a in QN_SIDE + PID_SIDE}
     m["scr_qn"] = m["scr_pid"] = {"v4_t0": ms}
-    r = analyse(m, m, {t: "tth" if i < 10 else "multih" for i, t in enumerate(sorted(m["qn"]))}, {"tth": 0.09, "multih": 0.09}, rng)
+    r = analyse(m, m, {t: "tth" if i < 10 else "multih" for i, t in enumerate(sorted(m["qn"]))}, {"tth": 0.09, "multih": 0.09}, rng=rng)
+    st = {cell(a, t, d): {"best_step": 1, "T": 2, "short": a == "qn" and d == 1000} for a in m for t in m[a] for d in DS}
+    rb = analyse(m, m, {t: "tth" if i < 10 else "multih" for i, t in enumerate(sorted(m["qn"]))}, {"tth": 0.09, "multih": 0.09}, st, rng)["b"]["v4_t0"]
+    assert rb["qn"]["1000"]["T_short"] == [cell("qn", "v4_t0", 1000)] and not rb["qn"]["10"]["T_short"]
+    assert label_saving(rb["qn"]["1000"]).endswith("(best step past 0.9 T)")
     x = r["a"]["tth"]["no_BL_spin/qn"]
     assert x["verdict"] == "WORSE" and abs(x["D"] - np.log10(2)) < 1e-9, x
     assert r["a"]["tth"]["no_BL/qn"]["verdict"] == "LEVEL" and "no_BL_spin/no_BL" in r["a"]["tth"]
@@ -277,11 +316,12 @@ def main():
         return selftest()
     o = json.load(open(os.path.join(DATA, "storyline4b.json")))
     fam_of = {p: f for f, g in o["families"].items() for p in g["qn"]}
-    m, mse = load()
+    m, mse, steps = load()
     bands = {f: o["result"][f]["band"] for f in ("tth", "multih")}
     # step 2's band per family, the largest of its probes' groups: H3 on both (the design's 0.090)
     assert all(abs(w - A.bands()["H3"]) < 1e-12 for w in bands.values()), bands
-    res = analyse(m, mse, fam_of, bands)
+    res = analyse(m, mse, fam_of, bands, steps)
+    print("cells with best_step > 0.9 T:", res["T_short"])
     json.dump(res, open(os.path.join(DATA, "s4bft_read.json"), "w"), indent=1)
     for f, r in res["a"].items():
         print(f, f"band {r['band']:.4f}", {a: round(v, 3) for a, v in r["median_m"].items()}, "best", r["best"])

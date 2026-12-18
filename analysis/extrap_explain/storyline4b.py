@@ -482,7 +482,7 @@ def ft_remote(site):
     cells = {k: v for k, v in json.load(open(FT_CELLS)).items() if v["site"] == site}
     out = {}
     for k, c in cells.items():
-        rj = glob.glob(os.path.join(siteconf.PROJECT_DIR, "sweeps", k, "results", f"hp{c['hp_idx']:04d}_t*.json"))
+        rj = sorted(glob.glob(os.path.join(siteconf.PROJECT_DIR, "sweeps", k, "results", f"hp{c['hp_idx']:04d}_t*.json")))
         rs = [json.load(open(f)) for f in rj]
         rs = [r for r in rs if "best_step" in r]
         bs = {"best_step": rs[-1]["best_step"], "last_val_step": (rs[-1].get("val_steps") or [None])[-1],
@@ -527,6 +527,8 @@ def ft_dsigma_jobs():
             j = out.setdefault(f"{c['site']}/{t}", {"site": c["site"], "parents": [], "recipes":
                                [f"recipes/catalog_v4_datasaving_{t}.yaml"] + ([f"recipes/s4b_dsigma/{DSIGMA[t]}.yaml"] if t in DSIGMA else [])})
             j["parents"].append(os.path.join(c["run_dir"], "sigma_stage"))
+            # the read m reproduces: the test split, its 1e4 events (zero_shot_parent's defaults are val, 2000)
+            j["env"] = {"ZS_ARGS": "--split test --eval-subsample 10000", "ZS_SAVE": FT_DSIGMA, "ZS_SAVE_PER_PARENT": "1"}
     return out
 
 
@@ -551,6 +553,11 @@ def ft_dsigma_remote(site):
             out[k] = {"error": str(e)}
             continue
         own = z[t]
+        bad = [f"{n}: split {str(v['split'])}, {len(v['t'])} events, {len(v['q'])} predictions" for n, v in z.items()
+               if str(v["split"]) != "test" or len(v["q"]) != len(v["t"]) or not len(v["t"])]
+        if bad or len(own["t"]) != 10000:   # refused: not the read the cell's m was made on
+            out[k] = {"error": "; ".join(bad) or f"own pool {len(own['t'])} events, not 10000"}
+            continue
         r = {"m_own": float(np.median(np.abs(own["q"] - own["t"]))), "n_own": int(len(own["t"])), "hists": []}
         zd = z[DSIGMA.get(t, t)]
         src = np.load(str(zd["pool"]), mmap_mode="r")
@@ -558,17 +565,23 @@ def ft_dsigma_remote(site):
         rows = np.asarray(src[np.sort(pr)])[np.argsort(np.argsort(pr))]
         mom, pdg, _ = split_pool(rows, (rows.shape[1] - 1) // 5)
         fin = pdg[0, 2:]
+        if family_of_pdg(fin) != family(t):
+            out[k] = {"error": f"PDG ids {fin.tolist()} are not of family {family(t)}"}
+            continue
         P = mom[:, 0] + mom[:, 1]
         sh = np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0))
         w = np.exp(zd["q"].astype(float) - zd["t"].astype(float))
         ee = DSIGMA.get(t, "").startswith("ee4_")
         for E in (np.unique(np.round(sh)) if ee else [None]):
             sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
-            s2 = rec[(t, float(E) if ee else None)]
+            s2 = rec.get((t, float(E) if ee else None))
+            if s2 is None:   # an energy step 2 did not draw: listed, the other energies still read
+                r["hists"].append({"sqrts": float(E) if ee else None, "error": "no step 2 record"})
+                continue
             obs = observables(mom[sel], fin, family(t))
             if not ee:
                 obs = {"shat": sh[sel], **obs}
-            h = {"sqrts": float(E) if ee else None, "n_dsigma": int(sel.sum())}
+            h = {"sqrts": float(E) if ee else None, "n_dsigma": int(sel.sum()), "same_n_as_step2": int(sel.sum()) == s2["n_dsigma"]}
             for x, v in obs.items():
                 e = np.asarray(s2[x][0]["edges"])
                 tr = np.histogram(v, e)[0]
