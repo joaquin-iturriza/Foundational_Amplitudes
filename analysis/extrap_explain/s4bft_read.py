@@ -33,6 +33,12 @@ BAND = float(np.log10(1.44))   # the largest measured fine-tune seed band (resul
 NAME = re.compile(r"s4bft_(.+?)_((?:v4|dc)_.+)_d(\d)_t\d+$")
 QN_SIDE, PID_SIDE = ("qn", "no_BL", "no_BL_spin"), ("pid", "species", "species_mass")
 SCRATCH = {"scr_qn": QN_SIDE, "scr_pid": PID_SIDE}
+ARMN = {"qn": "all quantum numbers", "no_BL": "without B, L", "no_BL_spin": "without B, L, spin", "pid": "PDG id, token",
+        "species": "PDG id, linear", "species_mass": "PDG id + mass, linear"}
+TEXP = {"v4_gg_httx": "g g -> t tbar H", "v4_ddx_httx": "d dbar -> t tbar H", "dc_ssx_zhh": "s sbar -> Z H H",
+        "v4_ddx_hhwpwm": "d dbar -> W+ W- H H", "v4_epem_hhvevex": "e-e+ -> nu_e nubar_e H H"}
+TEX = {"v4_gg_httx": r"$gg\to t\bar tH$", "v4_ddx_httx": r"$d\bar d\to t\bar tH$", "dc_ssx_zhh": r"$s\bar s\to ZHH$",
+       "v4_ddx_hhwpwm": r"$d\bar d\to W^+W^-HH$", "v4_epem_hhvevex": r"$e^-e^+\to\nu_e\bar\nu_e HH$"}
 
 
 def load():
@@ -122,6 +128,64 @@ def draw(m, res, zs):
         pdraw({"kind": "box", "out": f"{figs}/s4bft_box{tag}", "records": [r for r in recs if r["arm"] in grp],
                "arms": {a: st[a] for a in grp}, "groups": groups, "xscale": "log", "xlabel": YL,
                "legend": "upper right", "row_in": 0.45})
+    # (b): m against D on the five drawn targets, each fine-tune beside both scratch arms (scratch on each side's inputs)
+    sc = {"scr_qn": {"label": "from scratch, all quantum numbers", "color": "k", "marker": "s", "line": "--"},
+          "scr_pid": {"label": "from scratch, PDG id, token", "color": "k", "marker": "s", "open": True, "line": ":"}}
+    tg = sorted(m["scr_qn"], key=lambda t: (S.family(t) or "", t))
+    for tag, grp in S.ARM_SPLIT.items():
+        arms = {a: {**st[a], "marker": st[a].get("marker", "o")} for a in grp} | sc
+        recs = [{"panel": i, "arm": a, "x": d, "y": m[a][t][d]} for i, t in enumerate(tg) for a in arms for d in DS]
+        pdraw({"kind": "panels", "out": f"{figs}/s4bft_saving{tag}", "records": recs, "arms": arms,
+               "panels": [{"label": TEX[t], "xticks": list(DS), "xticklabels": ["10", "100", "1000"]} for t in tg],
+               "ncols": 3, "legend_spare": True, "panel_loc": "upper right", "xscale": "log", "yscale": "log",
+               "xlabel": r"$D$, training events of the target", "ylabel": YL})
+
+
+ARMD = {"qn": '"all quantum numbers" (charge, spin, colour, baryon number B, lepton number L, ...)',
+        "no_BL": '"without $B$, $L$" (all quantum numbers but B and L)', "no_BL_spin": '"without $B$, $L$, spin" (all quantum numbers but B, L and spin)',
+        "pid": '"PDG id, token" (the particle\'s PDG id as a learned token)', "species": '"PDG id, linear" (the PDG id through the linear property encoder)',
+        "species_mass": '"PDG id + mass, linear" (the PDG id and the mass columns through the linear property encoder)'}
+PRE = ("Six pretrainings on the same training catalogue of tree and one-loop processes (one run each, same model, data and seed) differ only "
+       "in how each particle is described to the network; each is fine-tuned on one held-out target process with $D$ of its events "
+       "(an 8-trial learning-rate search per target and $D$, the best trial by validation loss, its model after the uncertainty fit), "
+       "and scored on that target's 1e4 test events. ")
+
+
+def captions(res):
+    """one caption per figure, numbers from res; -> captions/s4bft_caps.json"""
+    nm = {"tth": "t tbar H", "multih": "multi-Higgs"}
+    def calls(g):
+        out = []
+        for f in ("multih", "tth"):
+            c = res["a"][f]["compare"]
+            k = [x for x in c if x.split("/")[0] in g or x.split("/")[1] in g]
+            out.append(nm[f] + ": " + "; ".join(f"{ARMN[x.split('/')[0]]} against {ARMN[x.split('/')[1]]} ratio {10 ** c[x]['D']:.2f} "
+                                                f"(95% interval {10 ** c[x]['ci95'][0]:.2f} to {10 ** c[x]['ci95'][1]:.2f}, {c[x]['verdict'].lower()})" for x in k))
+        return ". ".join(out)
+    caps = {}
+    for tag, g in S.ARM_SPLIT.items():
+        caps["s4bft_box" + tag] = (
+            r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ per held-out target process, for two families of 19 "
+            "held-out processes each, top to bottom: $HH{+}X$ (two or more Higgs bosons) and $t\\bar tH{+}X$ (a t tbar pair and one Higgs), each read zero shot "
+            "(the pretraining alone) and fine-tuned with $D$ = 10, 100, 1000 training events of the target. " + PRE
+            + "Boxes: quartiles over the 19 processes, middle line the median, whiskers the extremes. Arms (legend, 3 of the 6): "
+            + ", ".join(ARMD[a] for a in g) + ". Read, the median over the family's 57 (process, $D$) fine-tuned cells of each process's own ratio of "
+            "errors, its 95% interval from a bootstrap over processes, called worse or better when that interval stays clear of 1 by more than "
+            "the factor 1.44 a fine-tune's error moves between seeds: " + calls(g) + ".")
+        rd = []
+        for t, r in res["b"].items():
+            rd.append(TEXP[t] + ": " + "; ".join(f"{ARMN[a]} " + " / ".join(
+                ("same" if v["saving"] is None else {"=": "", ">": "above ", "<": "below "}[v["saving"][0]] + f"{v['saving'][1]:.2g}") for v in r[a].values())
+                for a in g))
+        caps["s4bft_saving" + tag] = (
+            r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ against $D$, the number of training events of the target, "
+            "one panel per held-out target process (the panel's label). " + PRE + "Beside them the same target trained from scratch with the same "
+            "search and events, on the inputs of the quantum-number pretrainings (black filled squares, dashed) and of the PDG-id token pretraining "
+            "(black open squares, dotted). Arms (legend): " + ", ".join(ARMD[a] for a in g) + ", and the two from-scratch arms. "
+            "Read, the data a fine-tune saves, D_scratch/D (the D at which the from-scratch arm on that pretraining's inputs reaches the fine-tune's "
+            "error, log-linear between the three D, over the D of the fine-tune), at D = 10 / 100 / 1000 ('same' where the two errors are within "
+            "the seed factor 1.44; 'above' a lower bound where scratch at 1000 is still worse): " + "; ".join(rd) + ".")
+    return caps
 
 
 def selftest():
@@ -154,6 +218,13 @@ def main():
     for t, r in res["b"].items():
         print(t, {a: {d: (round(v["ratio"], 2), v["saving"]) for d, v in x.items()} for a, x in r.items()})
     draw(m, res, o["families"])
+    caps = captions(res)
+    json.dump(caps, open(os.path.join(HERE, "captions", "s4bft_caps.json"), "w"), indent=1)
+    import subprocess
+    for n, c in caps.items():
+        r = subprocess.run([sys.executable, os.path.join(S.ROOT, "tools", "check_caption.py"), os.path.join(HERE, "figs", n + ".png"), c],
+                           cwd=S.ROOT, capture_output=True, text=True)
+        print(n, (r.stdout + r.stderr).strip()[-300:])
 
 
 if __name__ == "__main__":
