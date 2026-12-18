@@ -16,7 +16,8 @@ Replays on a scratch registry with a fake clock; the code under test is ~/.local
   W7  --sweep: a driver with no change for 2 h exits 5; its done-file rc=0 exits 0, rc=1 exits 7; three new failed trials
       exit 4; failures already there when the wait began do not count
   W8  on exit the wait prints the "his words" field of its runs' item's STUDIES.md section (design H10 item 17);
-      an item with no section prints none
+      an item with no section prints none; a --sweep with no run in flight prints the words of the active or held
+      item whose globs name the sweep (finding 7, H review), never of a `*` item
 
 Run:  .venv-cpu/bin/python -m pytest tests/test_site_wait_exits.py
 """
@@ -325,3 +326,23 @@ def test_w8_exit_prints_his_words(world, monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(w2.m, "cfg_projects", lambda: {"FA": {"local": str(tmp_path)}})
     code, _ = w2.wait(["FA-ccin2p3-000000ff"])
     assert code == 0 and "his words" not in capsys.readouterr().out
+
+
+def test_w8_sweep_prints_its_items_words(world, monkeypatch, capsys, tmp_path):
+    """repo-reviewer finding 7 (H review): a `site wait --sweep` with no run in flight prints the words of the item
+    whose --match names the sweep (active or held), not those of an item matching every name (`*`) or of a done one"""
+    w = world()
+    (tmp_path / "STUDIES.md").write_text(
+        "# Studies\n\n## sw_study: s\n\n- status: running\n- his words:\n  - \"drive that sweep\" (2026-12-02)\n"
+        "\n## every: e\n\n- his words: \"every run\"\n\n## gone: g\n\n- his words: \"done item\"\n")
+    monkeypatch.setattr(w.m, "cfg_projects", lambda: {"FA": {"local": str(tmp_path)}})
+    for iid, match, st in (("sw_study", "zz_other_*,s1*", "held"), ("every", "*", "active"), ("gone", "s1", "done")):
+        w.c.execute("INSERT INTO items (project,id,title,decision,match,status,created,updated) VALUES (?,?,?,?,?,?,?,?)",
+                    ("FA", iid, iid, "D1", match, st, 1, 1))
+    w.c.commit()
+    d = sweep_dir(w.tmp, {"0": {"rid": "r0", "status": "observed"}})
+    os.utime(os.path.join(d, "driver_state.json"), (T0, T0))
+    code, _ = w.wait(sweep=[d])
+    out = capsys.readouterr().out
+    assert code == 5 and "his words (STUDIES.md, sw_study)" in out and "drive that sweep" in out, out
+    assert "every run" not in out and "done item" not in out, out
