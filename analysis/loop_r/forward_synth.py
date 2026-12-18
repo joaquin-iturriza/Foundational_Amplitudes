@@ -1,16 +1,21 @@
-"""loop_r step 26 (design analysis/loop_r/design_step26.txt rev 3): c0's own asymptotic L^2 coefficient against U's on
-the 2 -> 2 sides whose Born exchanges nothing, on synthetic points labelled by the truth's own evaluator.
+"""loop_r step 26 (design analysis/loop_r/design_step26.txt rev 4, design reviewed 2026-12-18): c0's own asymptotic L^2
+coefficient against U's on the 2 -> 2 sides whose Born exchanges nothing, on synthetic points labelled by the truth's
+own evaluator.
 
 Per side: 2 -> 2 events placed at |t_side|/s = 10^-1 ... 10^-6 (5 per decade, fixed azimuth; t side |(p0-p2)^2|,
-u side |(p0-p3)^2|) at sqrt s = 1, 10, 100 TeV, the final masses the pool's own; labelled with
-mg5_pipeline_final.lhe_label_virt (the catalog's evaluator at its settings), c0 = value/born, ok False listed and left
-out. U on the same points: loop_factor forward='channel' with soft_x0 0.7 and with the soft term off, and U_dl alone,
-the colour-correlated Borns by tools/colour_born (setup + colour_correlations), checked against the pool's sidecar on 5
-pool events (max abs difference < 1e-9, else the side is not read). Per side and sqrt s: a(k), the L^2 coefficient of
-a L^2 + b L + c over decades k, k+1 (k = 1..4), for c0, U_dl, U_ch, U_ch without soft; a_inf = a(4), d = |a(4) - a(3)|.
-The control t side of b b~ -> gamma gamma is also compared with qqv_closed.py point by point.
+u side |(p0-p3)^2|) at sqrt s = 1, 10, 100 TeV, on a side with a massive final down to 10^-10 at 100 TeV (|t| = 1 GeV^2
+<< M_V^2 << s), the final masses the pool's own; labelled with mg5_pipeline_final.lhe_label_virt (the catalog's
+evaluator at its settings), c0 = value/born, ok False counted and left out. U on the same points, each with its parts
+(dl, soft, fwd, ...): Urun, the U of the finished V/B - U runs (forward=True, soft_x0 0.7, the U in force); Uch and
+Uch_nosoft, the proposed forward='channel' with the soft term on and off; the colour-correlated Borns by
+tools/colour_born (setup + colour_correlations), checked against the pool's sidecar on 5 pool events (< 1e-9, else
+the side is not read). Per series: a(k), the L^2 coefficient of a L^2 + b L + c over |t|/s in [10^-(k+1), 10^-(k-1)];
+a_inf = a(k_max), d = max(|a(k_max) - a(k_max - 1)|, the fit's coefficient error from its residuals). Outcome per U on
+Delta = a_inf(c0 - U) (outcome()): ii no term, iv U over-subtracts, i a term c0 has that U lacks; iii on every side
+when a control fails: b b~ -> b b~ t and b g -> b g t (c0 - U_dl at C_A = 3 within 3 d), b b~ -> gamma gamma t
+(truth - qqv_closed.py one constant, spread <= 1e-6 of c0's, in either Born convention), every cc check.
     python3 analysis/loop_r/forward_synth.py collect   # CC CPU job -> data/forward_synth.json
-    python3 analysis/loop_r/forward_synth.py summary   # per side: a_inf and d of c0, of each U, and of c0 - U
+    python3 analysis/loop_r/forward_synth.py summary   # controls, per side and sqrt s: a_inf and d of each series, outcomes
 """
 import json
 import os
@@ -126,8 +131,22 @@ def read_side(key):
             from analysis.loop_r import qqv_closed as Q
             proc, s, t, u, mu2 = Q.agt_invariants(p, pdg)
             r["closed"] = Q.c_coeffs(proc, s, t, u, mu2)[2].tolist()
+            r["closed4"] = Q.c_coeffs(proc, s, t, u, mu2, born4=True)[2].tolist()
         out[str(int(rs))] = r
     return out
+
+
+CONTROLS = {"v4_bbx_bbx_nlo:t": "gluon", "v4_bg_bg_nlo:t": "gluon", "v4_bbx_aa_nlo:t": "closed"}
+
+
+def outcome(D, Uo):
+    """design rev 4, on Delta = a_inf(c0 - U): (ii) |Delta| <= 3 d; (iv) Delta beyond 3 d with the sign opposite to U's
+    own present a_inf (U over-subtracts); (i) otherwise (a term c0 has that U lacks)"""
+    if abs(D["a_inf"]) <= 3 * D["d"]:
+        return "ii"
+    if abs(Uo["a_inf"]) > 3 * Uo["d"] and np.sign(D["a_inf"]) != np.sign(Uo["a_inf"]):
+        return "iv"
+    return "i"
 
 
 def summary(d):
@@ -143,23 +162,36 @@ def summary(d):
             row = {"n_bad": r["n_bad"]}
             Uk = [k for k in r if k.startswith("U")]
             for tag, y in [("c0", c0)] + [(k, np.array(r[k])) for k in Uk] + \
-                          [("c0-" + k, c0 - np.array(r[k])) for k in ("Urun", "Uch", "Uch_nosoft")]:
+                          [("c0-" + k, c0 - np.array(r[k])) for k in ("Urun", "Uch", "Uch_nosoft", "Urun.dl") if k in r]:
                 q = a_inf(v, y)
                 if q:
                     row[tag] = {"a_inf": q[0], "d": q[1], "a": q[2]}
-            # the outcome (design rev 4), per U: Delta = a_inf(c0 - U); (ii) |Delta| <= 3 d; (iv) Delta present with the
-            # sign opposite to U's own a_inf (U over-subtracts); (i) otherwise (a term c0 has that U lacks)
-            for U in ("Urun", "Uch", "Uch_nosoft"):
-                D, Uo = row.get("c0-" + U), row.get(U)
-                if D and Uo:
-                    row["outcome_" + U] = ("ii" if abs(D["a_inf"]) <= 3 * D["d"] else
-                                           "iv" if abs(Uo["a_inf"]) > 3 * Uo["d"] and np.sign(D["a_inf"]) != np.sign(Uo["a_inf"])
-                                           else "i")
-            if "closed" in r:
-                res = c0 - np.array(r["closed"])
-                row["closed_spread_rel"] = float(np.nanstd(res) / np.nanstd(c0))
+            for tag in ("closed", "closed4"):   # both Born conventions of qqv_closed.py: truth - closed form one constant?
+                if tag in r:
+                    res = c0 - np.array(r[tag])
+                    row[tag + "_spread_rel"] = float(np.nanstd(res) / np.nanstd(c0))
             o[rs] = row
-    return out
+    # the controls (design (iii)): the gluon-exchange sides' c0 - U_dl at C_A within 3 d, MadLoop against the closed form
+    # (either Born convention, the one passing named), every cc check below 1e-9
+    ctl = {}
+    for key, kind in CONTROLS.items():
+        for rs, row in ((k, x) for k, x in out.get(key, {}).items() if k.isdigit()):
+            if kind == "gluon":
+                D = row.get("c0-Urun.dl")
+                ctl[f"{key}@{rs}"] = bool(D and abs(D["a_inf"] - 3.0) <= 3 * D["d"])
+            else:
+                ok = [t for t in ("closed", "closed4") if row.get(t + "_spread_rel", 1.0) <= 1e-6]
+                ctl[f"{key}@{rs}"] = ok[0] if ok else False
+        if not any(k.startswith(key + "@") for k in ctl):
+            ctl[key] = False   # a control that was not read fails
+    ctl["cc"] = all(x.get("cc_check_max") is None or x["cc_check_max"] < 1e-9 for x in out.values())
+    good = all(bool(v) for v in ctl.values())
+    for key, o in out.items():
+        for rs, row in ((k, x) for k, x in o.items() if k.isdigit()):
+            for U in ("Urun", "Uch", "Uch_nosoft"):
+                if row.get("c0-" + U) and row.get(U):
+                    row["outcome_" + U] = outcome(row["c0-" + U], row[U]) if good else "iii"
+    return {"controls": ctl, "controls_pass": good, "sides": out}
 
 
 SITE = r'''
@@ -180,7 +212,7 @@ if __name__ == "__main__":
     if cmd == "collect":
         sys.path.insert(0, ROOT)
         from analysis.common.readers import site_python
-        d = site_python(SITE, ["v1"], "FWDSYNTH", job=True, timeout=600, job_timeout=10800)
+        d = site_python(SITE, ["v1"], "FWDSYNTH", job=True, timeout=600, job_timeout=21600)
         json.dump(d, open(OUT, "w"), indent=1)
         print(json.dumps(summary(d)))
     elif cmd == "summary":
@@ -197,6 +229,20 @@ if __name__ == "__main__":
         L = np.log(1 / V)
         q = a_inf(V, 0.4 * L ** 2 - 2 * L + 1)
         assert abs(q[0] - 0.4) < 1e-9 and q[1] < 1e-8, q
+        # the outcome rule, one case each, and iii when a control fails
+        A = lambda a, d=0.01: {"a_inf": a, "d": d}
+        assert outcome(A(0.02), A(-0.7)) == "ii" and outcome(A(0.46), A(-0.67)) == "iv" and outcome(A(0.5), A(0.2)) == "i"
+        assert outcome(A(0.5), A(0.001)) == "i"
+        Lv = np.log(1 / V)
+        side = lambda c0a, ua: {"1000": {"v": V.tolist(), "n_bad": 0, "c0": (c0a * Lv ** 2 + Lv).tolist(),
+                                         **{k: (ua * Lv ** 2).tolist() for k in ("Urun", "Uch", "Uch_nosoft", "Urun.dl")}}}
+        dd = {"x:u": side(-0.21, -0.67), "v4_bbx_bbx_nlo:t": side(3.0, 0.0), "v4_bg_bg_nlo:t": side(3.0, 0.0),
+              "v4_bbx_aa_nlo:t": side(1.0, 0.0)}
+        dd["v4_bbx_aa_nlo:t"]["1000"]["closed"] = (np.array(dd["v4_bbx_aa_nlo:t"]["1000"]["c0"]) + 0.3).tolist()
+        sm = summary(dd)
+        assert sm["controls_pass"] and sm["sides"]["x:u"]["1000"]["outcome_Urun"] == "iv", sm["controls"]
+        dd["v4_bg_bg_nlo:t"] = side(2.0, 0.0)
+        assert summary(dd)["sides"]["x:u"]["1000"]["outcome_Urun"] == "iii"
         print("SELFTEST DONE")
     else:
         sys.exit(__doc__)
