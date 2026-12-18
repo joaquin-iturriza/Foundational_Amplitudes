@@ -917,7 +917,8 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         # the middle half of the ratios outside the labelled span cannot be read off the axis; no picker can label a
         # bulk that sits under a label's height from 1 on a short panel: said on save (a quarter label height of slack)
         zq, zt = fwd(np.percentile(fin, [25, 75])), [float(fwd(t)) for t in ticks]
-        if zq[0] < min(zt) - g / 4 or zq[1] > max(zt) + g / 4:
+        inside = any(zq[0] - g / 4 <= z <= zq[1] + g / 4 for z in zt)   # a label at the bulk reads it as well
+        if not inside and (zq[0] < min(zt) - g / 4 or zq[1] > max(zt) + g / 4):
             ax.figure._ps_extra_warns = getattr(ax.figure, "_ps_extra_warns", []) + [
                 f"ratio panel labels {', '.join(labels)} miss the middle half of its ratios ({np.percentile(fin, 25):.3g}-"
                 f"{np.percentile(fin, 75):.3g}): give the ratio panel more height (ratio_h)"]
