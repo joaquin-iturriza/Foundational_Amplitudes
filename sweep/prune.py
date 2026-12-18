@@ -243,13 +243,77 @@ def git_blob(path):
 
 
 def words_current(studies=None, now=None):
-    """None when this checkout's STUDIES.md is the laptop's committed one (CCORCH_HOLDS' studies_blob, the laptop's
-    `git rev-parse HEAD:STUDIES.md`), else why not: a site's copy can lag without limit, and the word holds read it"""
-    want = ccorch_holds(now).get("studies_blob")
+    """None when the word holds read here are the laptop's: this checkout's STUDIES.md is the laptop's committed one
+    (CCORCH_HOLDS' studies_blob, the laptop's `git rev-parse HEAD:STUDIES.md`), or it is the one at the site's commit
+    (base_blob) and CCORCH_HOLDS carries the words the laptop's has beyond it (extra, words_extra()); else why not: a
+    site's copy can lag without limit, and the word holds read it"""
+    h = ccorch_holds(now)
+    want = h.get("studies_blob")
     have = git_blob(studies or os.path.join(REPO, "STUDIES.md"))
     if not want:
         return "the laptop's STUDIES.md blob was not passed"
-    return None if want == have else "STUDIES.md here (%s) is not the laptop's (%s)" % (have[:10], want[:10])
+    if want == have or (have == h.get("base_blob") and isinstance(h.get("extra"), dict)):
+        return None
+    return "STUDIES.md here (%s) is neither the laptop's (%s) nor the site commit's the laptop read (%s)" % (
+        have[:10], want[:10], (h.get("base_blob") or "none passed")[:10])
+
+
+def words_extra(studies=None, now=None):
+    """{study id: words} the laptop's STUDIES.md holds beyond this checkout's (CCORCH_HOLDS' extra, when this checkout's
+    blob is its base_blob; {} when this checkout's is the laptop's). Callers check words_current() first."""
+    h = ccorch_holds(now)
+    have = git_blob(studies or os.path.join(REPO, "STUDIES.md"))
+    if have != h.get("studies_blob") and have == h.get("base_blob"):
+        return {k: set(v) for k, v in (h.get("extra") or {}).items()}
+    return {}
+
+
+def words_delta(head_text, base_text, plan_file=None):
+    """{study id: [words]} that open_words(head, past=()) has and open_words(base, past=()) lacks, per study (the
+    union of both is open_words(head) for every study: run on the laptop, for a site whose checkout holds base).
+    Only changed sections are read; the frozen plan is loaded only when a plan entry counts in head but not in base
+    (its section done in base, absent or not done in head)."""
+    def secs(text):
+        f = os.path.join(_tmp_dir(), "S.md")
+        open(f, "w").write(text)
+        return sections(f)
+    hs, bs = secs(head_text), secs(base_text)
+    tok = lambda t: set(re.findall(r"[A-Za-z0-9_.*-]+", t))
+    out = {}
+    for sid, s in hs.items():
+        if s["done"]:
+            continue
+        b = bs.get(sid)
+        if b and not b["done"] and b["text"] == s["text"]:
+            continue
+        new = tok(s["text"]) - (tok(b["text"]) if b and not b["done"] else set())
+        if new:
+            out[sid] = new
+    need = {sid for sid, b in bs.items() if b["done"] and not hs.get(sid, {}).get("done")}
+    if need:
+        import yaml
+        for e in _frozen_plan(plan_file):
+            if e.get("id") in need and e.get("status") not in ("done", "withdrawn"):
+                out.setdefault(e["id"], set()).update(tok(yaml.safe_dump(e)))
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def _tmp_dir():
+    import tempfile
+    return tempfile.mkdtemp(prefix="words_delta_")
+
+
+def words_delta_main(argv):
+    """`prune.py words-delta --base <commit>`: run by `site` on the laptop (projects.toml holds_words_cmd) for an
+    upkeep command on a site whose checkout is at <commit>: one JSON line {"base_blob", "extra"}."""
+    ap = argparse.ArgumentParser(prog="prune.py words-delta")
+    ap.add_argument("--base", required=True)
+    a = ap.parse_args(argv)
+    git = lambda *x: __import__("subprocess").run(["git", "-C", REPO] + list(x), capture_output=True, text=True,
+                                                   check=True).stdout
+    base_blob = git("rev-parse", "%s:STUDIES.md" % a.base).strip()
+    extra = words_delta(git("show", "HEAD:STUDIES.md"), git("show", "%s:STUDIES.md" % a.base))
+    print(json.dumps({"base_blob": base_blob, "extra": extra}, separators=(",", ":")))
 
 
 def open_words(studies=None, plan_file=None, skip=(), past=("findings", "history", "evidence", "dead_ends")):
@@ -497,4 +561,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["words-delta"]:
+        words_delta_main(sys.argv[2:])
+    else:
+        main()

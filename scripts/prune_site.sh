@@ -2,7 +2,8 @@
 # The supervisor's storage upkeep for one site (projects.toml `maintain`): sweep/prune.py there, at most every 6 h,
 # its per-sweep manifests appended on the laptop (~/.local/share/ccorch/artifacts/FA/prune/<site>.jsonl).
 # What open studies hold reaches the site as CCORCH_HOLDS, which `site run` reads from the run registry here at each
-# call, with the laptop's STUDIES.md blob (design H11); each tool raises without it, and deletes nothing.
+# call, with the laptop's STUDIES.md blob and the words the site's checkout lacks (design H11, holds_words_cmd); each
+# tool raises without it, and deletes nothing.
 set -o pipefail
 site=$1
 out=~/.local/share/ccorch/artifacts/FA/prune; mkdir -p "$out"
@@ -28,6 +29,13 @@ else
 fi
 grep '^PRUNE ' "$tmp" | sed 's/^PRUNE //' >> "$out/$site.jsonl"
 grep '^SUMMARY' "$tmp"
+# a word class skipped (the site's STUDIES.md is neither the laptop's nor the site commit's the laptop read the words
+# beyond, or those words did not fit): exit 1, so the supervisor opens one MAINTAIN event (seen in the index and take)
+# instead of a line in its output only (repo-reviewer finding 7 on cff4a5fa5); `site sync` of the site clears it
+if [ $rc -eq 0 ] && grep -q '^SUMMARY preds: SKIPPED' "$tmp"; then
+    echo "prune_site: the preds class was skipped on $site (its word holds could not be read as the laptop's); site sync $site FA clears it"
+    rc=1
+fi
 [ $rc -eq 0 ] || tail -5 "$tmp"
 rm -f "$tmp"
 exit $rc

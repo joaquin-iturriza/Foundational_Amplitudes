@@ -9,6 +9,11 @@ sections, with the word classes skipped when the site's STUDIES.md is not the la
   P5  a STUDIES.md blob that differs from the laptop's -> the word classes are skipped
   P6  a study done in its section but open in the frozen plan -> prunable; not done -> held; a `- runs:` line holds
   P7  the other projects' `site run` and `site submit` unchanged (against the pre-H11 site)
+  P9  repo-reviewer finding 7 on cff4a5fa5: a site's STUDIES.md behind the laptop's no longer skips the word classes:
+      words_delta gives the laptop's words the site's copy lacks (a reopened study brings its frozen plan words);
+      delete_debris on a checkout at that base keeps a pred dir only the laptop's section names; a copy at neither
+      blob still skips; `site run --item '*'` passes base_blob and extra (over WORDS_EXTRA_MAX left out), a work
+      run asks no site; prune_site.sh exits 1 on a skipped preds class (one MAINTAIN event)
 Run:  .venv-cpu/bin/python -m pytest tests/test_prune_holds.py
 """
 import _tmpdir  # noqa: F401
@@ -293,3 +298,72 @@ def test_P8_path_globs_hold_their_family(tmp_path, monkeypatch):
     held = lambda n: [i for i, g in holds if fnmatch.fnmatchcase(n, g)]
     assert held("tp3_rerun") == ["d"] and held("catalog_norm") == ["c"] and held("catalog_v3_short") == ["v"]
     assert held("plain_a") == ["x"] and held("catalog_norm_short") == []
+
+
+def test_P9_lagging_copy_reads_the_laptops_words(tmp_path, monkeypatch):
+    base = "# Studies\n\n## s1: t\n\n- status: held\n- next steps:\n  - [1] x\n\n## re: r\n\n- status: done\n"
+    head = SECTION + "\n## re: r\n\n- status: running\n\n## new: n\n\n- status: running\n- next: zz_v4_short_armnew\n"
+    plan = os.path.join(str(tmp_path), "plan.yaml")
+    open(plan, "w").write("entries:\n- {id: re, status: running, title: planword_re}\n- {id: s1, status: held}\n")
+    d = prune.words_delta(head, base, plan)
+    assert "zz_v4_short_armsection" in d["s1"] and "armnew" not in str(d.get("s1")) and "zz_v4_short_armnew" in d["new"]
+    assert "planword_re" in d["re"]                                     # reopened: its frozen plan words come along
+    assert prune.words_delta(base, base, plan) == {}
+    # delete_debris on a site checkout at base, the laptop at head
+    t = str(tmp_path)
+    s, p, b = _tree(t)
+    _pred_dirs(s)
+    st = os.path.join(t, "STUDIES.md")
+    open(st, "w").write(base)
+    open(os.path.join(t, "plan2.yaml"), "w").write("entries: []\n")
+    hb = lambda txt: prune.git_blob(_w(t, "h.md", txt))
+    holds = lambda **k: json.dumps(dict({"ts": time.time(), "holds": [], "studies_blob": hb(head)}, **k))
+    run = lambda h: subprocess.run([sys.executable, DD, "--manifest", os.path.join(t, "m.tsv"), "--studies", st, "--plan",
+                                    os.path.join(t, "plan2.yaml"), "--classes", "preds"], capture_output=True, text=True,
+                                   check=True, env=dict(os.environ, SCRATCH=s, PROJECT_DIR=p, USER="x", CCORCH_HOLDS=h,
+                                                        PATH=b + os.pathsep + os.environ["PATH"])).stdout
+    out = run(holds(base_blob=hb(base) + "0", extra=d))                 # a copy at neither blob: skipped, as before
+    assert "SKIPPED preds" in out and os.path.isdir(os.path.join(s, "zz_v4_short_armfree")), out
+    out = run(holds(base_blob=hb(base), extra=d))
+    assert "SKIPPED" not in out and os.path.isdir(os.path.join(s, "zz_v4_short_armsection")), out
+    assert not os.path.isdir(os.path.join(s, "zz_v4_short_armfree")), out
+
+
+def _w(t, name, text):
+    f = os.path.join(t, name)
+    open(f, "w").write(text)
+    return f
+
+
+def test_P9_site_run_passes_the_words_the_site_lacks(site, monkeypatch):
+    m, wc = site
+    cfg = m.cfg_projects()
+    cfg["FA"]["holds_words_cmd"] = "words"
+    asked = []
+    monkeypatch.setattr(m, "deployed_sha", lambda *a: asked.append(a) or "abc1234567")
+    got = {"base_blob": "b" * 40, "extra": {"new": ["zz_v4_short_armnew"]}}
+    monkeypatch.setattr(m, "_run_local", lambda cmd, cwd, t: (0, "x\n" + json.dumps(got)) if cmd == "words --base abc1234567"
+                        else (1, "no"))
+    h = holds_of(run_check(m, "FA", item=["*"]))
+    assert h["base_blob"] == "b" * 40 and h["extra"] == got["extra"] and len(asked) == 1
+    h = holds_of(run_check(m, "FA", item=["X"]))                        # work: no site asked, no words
+    assert "extra" not in h and len(asked) == 1
+    got["extra"] = {"new": ["w%06d" % i for i in range(m.WORDS_EXTRA_MAX // 8)]}
+    h = holds_of(run_check(m, "FA", item=["*"]))                        # too big for one ssh argument: left out
+    assert "extra" not in h and "base_blob" not in h
+
+
+def test_P9_prune_site_skipped_preds_exits_1(tmp_path):
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "site").write_text("#!/bin/bash\necho 'SUMMARY ccin2p3 applied: 0 sweeps'\n"
+                            "echo 'SUMMARY preds: SKIPPED preds: STUDIES.md here (x) is neither'\nexit 0\n")
+    os.chmod(b / "site", 0o755)
+    env = dict(os.environ, PATH=str(b) + os.pathsep + os.environ["PATH"], HOME=str(tmp_path))
+    r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "prune_site.sh"), "ccin2p3"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 1 and "preds class was skipped on ccin2p3" in r.stdout, (r.returncode, r.stdout, r.stderr)
+    (b / "site").write_text("#!/bin/bash\necho 'SUMMARY preds: deleted 0.1 GiB'\nexit 0\n")
+    r = subprocess.run(["bash", os.path.join(ROOT, "scripts", "prune_site.sh"), "ccin2p3"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout

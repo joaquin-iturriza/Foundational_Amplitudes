@@ -44,8 +44,9 @@ CPU job (scripts/job_delete_debris.sh), never on a login node. Classes, each re-
            _torch_load reads <run>/models without it); only with --classes link_listed
 Scheduler logs (*.out in the checkout root) are never deleted here: committed analyses parse them (ws_objective_check.py,
 cited as % src: in docs/results.tex; size_figs.py), so they are evidence, not debris (design review 2026-11-25).
-preds and run_preds read the study words of this checkout's STUDIES.md: when it is not the laptop's committed one
-(CCORCH_HOLDS' studies_blob, passed by `site`), they delete nothing and print SKIPPED.
+preds and run_preds read the study words of this checkout's STUDIES.md, plus the words the laptop's has beyond it
+(CCORCH_HOLDS' extra, for a checkout at the site commit `site` read): when it is neither the laptop's committed one nor
+that commit's, they delete nothing and print SKIPPED (scripts/prune_site.sh then exits 1: a MAINTAIN event).
 A class whose listed total exceeds 2x its expected size (--expect-gib) is skipped and reported. Writes the manifest (class, apparent bytes, path) to --manifest before deleting anything, then deletes and prints the
 apparent GiB per class. --dry-run lists only.
     python tools/delete_debris.py --manifest $SCRATCH/zz_cc_disk/deleted.tsv [--dry-run]
@@ -214,10 +215,14 @@ def pred_dirs(scratch, pred_days, plan):
 
 def open_entry_words(plan, skip=()):
     """{study id: the words of its open work}: sweep/prune.py open_words() over this checkout's STUDIES.md and the
-    frozen plan (design H11)"""
+    frozen plan (design H11), plus the laptop's words this checkout lacks (prune.words_extra)"""
     sys.path.insert(0, os.path.join(ROOT, "sweep"))
     import prune
-    return prune.open_words(STUDIES_MD, plan_file=plan, skip=skip)
+    w = prune.open_words(STUDIES_MD, plan_file=plan, skip=skip)
+    for sid, extra in prune.words_extra(STUDIES_MD).items():
+        if sid not in skip:
+            w.setdefault(sid, set()).update(extra)
+    return w
 
 
 def words_skip():

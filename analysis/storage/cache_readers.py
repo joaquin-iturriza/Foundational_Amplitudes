@@ -55,6 +55,8 @@ def main():
             print("SKIPPED in-use list: %s" % skip)
             sys.exit(3)
         texts = prune.open_words(a.studies, plan_file=a.plan, past=())   # a plan entry's whole record, as before
+        for sid, extra in prune.words_extra(a.studies).items():           # the laptop's words this copy lacks
+            texts.setdefault(sid, set()).update(extra)
         words = set().union(*texts.values())
         globs = [w for w in words if "*" in w and len(w.replace("*", "")) >= 6]     # a family named as a glob
         for r in allrec:
