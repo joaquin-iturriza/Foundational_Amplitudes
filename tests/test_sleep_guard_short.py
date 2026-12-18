@@ -32,3 +32,16 @@ def test_pause_forms_that_misfired_pass():
     for c in ("sleep 5.9; ls", "sleep 1m", "sleep 3 3; ls", "for i in 1 2 3; do sleep 2; done",
               "while sleep 1; do ls; done", "sleep 100; cat out"):
         assert rc(c) == 2, c
+
+
+@pytest.mark.skipif(not os.path.exists(HOOK), reason="no user-level hook")
+def test_refusal_names_the_projects_wait(tmp_path):
+    """FA design H13: an FA agent's sleep is told `site wait`; a likelihoods agent's (tools/wait_runs.py present) is
+    told tools/wait_runs.py, as before."""
+    def text(pdir):
+        return subprocess.run(["bash", HOOK], input=json.dumps({"tool_input": {"command": "sleep 30"}}),
+                              capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=str(pdir))).stderr
+    fa = tmp_path / "fa"; fa.mkdir()
+    lk = tmp_path / "lk"; (lk / "tools").mkdir(parents=True); (lk / "tools" / "wait_runs.py").write_text("")
+    assert "`site wait <run ids>`" in text(fa) and "wait_runs.py" not in text(fa)
+    assert "use tools/wait_runs.py" in text(lk) and "site wait" not in text(lk)
