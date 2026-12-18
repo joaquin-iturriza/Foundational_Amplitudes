@@ -1,4 +1,4 @@
-finetune_mechanism, design of 2026-12-18 (v2, after design-reviewer FIX of v1): two steps reopened by words-check
+finetune_mechanism, design of 2026-12-18 (v3, after two design-reviewer FIX rounds; PASS 2026-12-18): two steps reopened by words-check
 2026-12-18 on commit 5e2c2a819
 
 Step A (D539 "But these input settings were decided for a reason? why are they causing a problem now? We need to
@@ -81,6 +81,14 @@ Only if this leaves the exposure question open does a matched-exposure 9-process
 64000 x 9e5/2.5e6 events, sampler uniform over events, use_balanced_sampler false in both parents' configs), its
 fine-tunes first at Fg's chosen trials.
 Cost: 3 x 1.06 + 3 x 0.33 = 4.2 GPU-h. Disk: a fine-tune run dir as Fn's.
+
+Failure cases. A run that blows up (validation above ten times its best so far; u u~ g did at D539's fixed HPs) is
+listed apart and read at its best checkpoint, as D539; if a cell's arm has two or more blown-up seeds, its read is
+listed as not resolved and the cell gets seeds 45-47. A run that fails (crash, data, time limit) is triaged from its log
+(tools/labllm.py triage), the cause fixed where later runs pick it up, then resubmitted. A Z+4g run near its 4 h limit
+(estimate 2.5 h): its wall is read from the first job to end and the rest resubmitted with that wall x 1.3 if they
+time out. Placement: lxplus refused the sync (its checkout has uncommitted plan/plan.yaml and sweep/drive.py), Jean Zay
+is not picked unless asked, so all 18 runs went to CC.
 
 Total ~29 GPU-h now; contingent: up to 15 for step A's (c), up to 28 for step B's searches, the walk (b) sized when read. Budget: D511 (100 h ahead of time), D520 (above 30 h allowed for a
 reasonable design after trying to shrink it).
