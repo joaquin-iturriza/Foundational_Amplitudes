@@ -123,6 +123,49 @@ STEPS["2m"] = {"procs": ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nl
 STEPS["3c"] = {"procs": ("uubar_Zg_nlo", "v4_epem_ccxg_nlo"), "arms": ("vb", "vbon", "vbk", "vbks"),
                "pairs": (("vbk", "vb"), ("vbks", "vb"), ("vbks", "vbk")), "ks": (4, 5, 6), "seeds": (42,),
                "bar_from": "3"}
+# plan loop_r step [20] (D904 "run with a fixed batch size, and the lr found", D906 "all of them"): the lr_kfac steps at
+# the fixed batch B2 = choices[1] of each search, at the search's kept lr, seeds 42-44, no seed-43-parent run (D922):
+# the cell's fixed-batch rerun (arm F of kit_twoloop_data step 29, read in transfer_read_batch.json) where the search
+# kept another batch, else its kept-trial rerun (arm K), which ran at B2
+_FB = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "transfer_read_batch.json")
+_BC = os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")
+_B2 = {}
+
+
+def _at_b2(fam, pre="lr_kfac_", k16=True):
+    """tags function of search family <pre><fam>[16k]_<proc>_d<k> (16k at d7, d8 when k16): its run at B2 and seed s; None
+    where the family has no search; a search without its B2 run gives a tag no read holds (listed missing)."""
+    def t(p, k, s):
+        if not _B2:
+            _B2["choice"] = {x["sweep"]: x for x in json.load(open(_BC))["searches"]}
+            for r in json.load(open(_FB)):
+                if not r["p43"]:
+                    _B2.setdefault((r["sweep"], r["seed"]), {})[r["arm"]] = r["tag"]
+        sw = f"{pre}{fam}{'16k' if k16 and k >= 7 else ''}_{p}_d{k}"
+        c = _B2["choice"].get(sw)
+        if c is None:
+            return None
+        arm = "K" if c["best_batch"] == c["choices"][1] else "F"
+        return _B2.get((sw, s), {}).get(arm, f"{sw}__no_B2_run_s{s}")
+    return t
+
+
+_VB2 = _at_b2("scrvb")
+STEPS["3cB2"] = {"procs": STEPS["3c"]["procs"], "arms": ("vb", "vbk", "vbks"), "pairs": STEPS["3c"]["pairs"],
+                 "ks": (4, 5, 6), "tags": {"vb": _VB2, "vbk": _at_b2("vbk_scrvb"), "vbks": _at_b2("vbksoft_scrvb")}}
+STEPS["17sB2"] = {"procs": STEPS["17s"]["procs"], "arms": ("vb", "vbklo"), "pairs": STEPS["17s"]["pairs"],
+                  "ks": (4, 5, 6), "tags": {"vb": _VB2, "vbklo": _at_b2("vbkl_scrvb")}}
+STEPS["20sB2"] = {"procs": STEPS["20s"]["procs"], "arms": ("vb", "vbslo"), "pairs": STEPS["20s"]["pairs"],
+                  "ks": (4, 5, 6), "tags": {"vb": _VB2, "vbslo": _at_b2("vbsl_scrvb")}}
+# the best-against-best steps on loop_r's own ltumk_shstd_* searches (matched_runs.py k_configs), at B2 the same way
+_LB2 = _at_b2("scrvb", "ltumk_shstd_")
+for _st, _arm, _fam in (("2m", "vbkmix", "scrvbk"), ("13", "vbthr", "scrvbthr"), ("17", "vbklo", "scrvbkl"),
+                        ("23", "vbsuo", "scrvbsu")):
+    STEPS[_st + "B2"] = {"procs": STEPS[_st]["procs"], "arms": ("vb", _arm), "pairs": STEPS[_st]["pairs"],
+                         "ks": STEPS[_st].get("ks", KS), "tags": {"vb": _LB2, _arm: _at_b2(_fam, "ltumk_shstd_", _fam != "scrvbthr")}}
+STEPS["20B2"] = {"procs": STEPS["20"]["procs"], "arms": ("vb", "vbsuo", "vbslo"), "pairs": STEPS["20"]["pairs"],
+                 "ks": STEPS["20"]["ks"], "tags": {"vb": _LB2, "vbsuo": _at_b2("scrvbsu", "ltumk_shstd_"),
+                                                   "vbslo": _at_b2("scrvbsl", "ltumk_shstd_")}}
 W, N = (335.0, 355.0), ((295.0, 335.0), (355.0, 395.0))          # step 12: 2 m_t window and its neighbours (GeV)
 WC, NC = (585.0, 605.0), ((545.0, 585.0), (605.0, 645.0))        # its control, no internal threshold
 
