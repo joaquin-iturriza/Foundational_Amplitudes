@@ -506,7 +506,7 @@ def forward_summary(d):
             lo, hi = f["fit_" + side], f["fit_hi_" + side]
             a, e, ah = lo["coef_" + y][0], lo["err_" + y][0], hi["coef_" + y][0]
             sig = float(np.hypot(e, a - ah))
-            e2 = {"a": a, "a_err": e, "a_hi": ah, "a_hi_err": hi["err_" + y][0], "sigma": sig, "n": lo["n"], "n_hi": hi["n"]}
+            e2 = {"a": a, "a_err": e, "a_hi": ah, "b": lo["coef_" + y][1], "b_hi": hi["coef_" + y][1], "three_sigma": 3 * sig, "a_hi_err": hi["err_" + y][0], "sigma": sig, "n": lo["n"], "n_hi": hi["n"]}
             if want is not None and k != "ee_uu_nlo" and (k, side) != ("uubar_ddbar_qcdborn_nlo", "u"):   # d d~ u side: measured only
                 e2["want"], e2["pull"] = want, (a - want) / sig
             out.setdefault(k, {}).setdefault(y, {})[side] = e2
