@@ -1013,8 +1013,10 @@ def claims_state():
                                     text=True).stdout.strip()
     ap = subprocess.run(["bash", os.path.join(ROOT, ".claude", "hooks", "auto_push.sh")], capture_output=True,
                         text=True, env=dict(env, CLAUDE_PROJECT_DIR=repo))
-    scenario("4 (sixth review): auto_push runs no check, pushes trunk only up to the last verified commit",
-             ap.returncode == 0 and remote() == base and "wait for the claims check" in ap.stdout
+    # design 2026-12 C10: auto_push pushes every committed trunk commit (the claims gate went stale on 12-17); the git
+    # hooks check the claims at commit and push, and git_verify_guard refuses --no-verify
+    scenario("4: auto_push runs no check and pushes every committed trunk commit",
+             ap.returncode == 0 and remote() == g("rev-parse", "HEAD").stdout.strip()
              and not os.path.exists(os.path.join(repo, "plan", ".claims_cache.json")), ap.stdout + ap.stderr)
     open(tex, "w").write(open(tex).read().replace("\nAn unsourced number, $0.66$.\n", "\n"))
     g("commit", "-qam", "fix", "--no-verify")
@@ -1033,25 +1035,7 @@ def fourth_lower():
     scenario("lower: reading a plan file into a temp file is allowed (the redirect is not into the plan)", rc == 0, out)
     rc, out = hook(GUARD_FILES, {"tool_name": "Bash", "tool_input": {"command": "cat /tmp/y > plan/plan.yaml"}})
     scenario("lower: a redirect into a plan file is still refused", rc == 2, out)
-    rc_src = open(os.path.join(ROOT, ".claude", "hooks", "reply_check.py")).read()
-    # ef9230f3e (2026-10-29) dropped the already-settled rule (wrong on every firing): only answered questions are checked
-    scenario("lower: reply_check carries neither the already-settled rule nor the self-explanation rule",
-             "must not ask the researcher to decide something the decisions above already settle" not in rc_src
-             and "self-explanation" not in rc_src)
-    import importlib.util, tempfile
-    spec = importlib.util.spec_from_file_location("reply_check", os.path.join(ROOT, ".claude", "hooks", "reply_check.py"))
-    rcm = importlib.util.module_from_spec(spec); spec.loader.exec_module(rcm)
-    tr = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
-    for rec in ({"type": "user", "message": {"content": "keep it as it is"}},
-                {"type": "assistant", "message": {"content": [{"type": "text", "text": "Joaquin, kept."}]}},
-                {"type": "user", "isCompactSummary": True,
-                 "message": {"content": "This session is being continued ... 6. All user messages: why would you?"}},
-                {"type": "user", "message": {"content": "<system-reminder>an agent report</system-reminder>"}}):
-        tr.write(json.dumps(rec) + "\n")
-    tr.close()
-    msgs, _ = rcm.scan(tr.name)
-    scenario("lower: reply_check never takes a compaction summary for a new user message (it quotes old questions)",
-             msgs == ["keep it as it is"], str(msgs))
+    # the reply_check scenarios went with it (retired, Joaquin 2026-12-18 'Off')
     so = open(os.path.join(ROOT, "tools", "switch_over.sh")).read()
     scenario("lower: the switch-over stops on a failed migration commit and deletes the retired hook files",
              "|| true" not in so and "git rm -q .claude/hooks/plan_guard.py" in so)
