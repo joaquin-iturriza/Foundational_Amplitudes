@@ -160,7 +160,7 @@ def draw(m, res, zs):
     assert len(w) == 1, w   # one shaded band for both families (step 2: 0.0897 each)
     w = w.pop()
     pdraw({"kind": "ranked", "out": f"{figs}/s4bft_compare", "order": "given", "arms": fam_st, "legend": "lower right",
-           "records": [{"arm": "tth_sp" if untrained(r) else r["family"], "label": f"{ARMN[r['a']]} / {ARMN[r['b']]}", "x": 10 ** r["D"],
+           "records": [{"arm": "tth_sp" if untrained(r) else r["family"], "label": ("best of each side: " if r["key"] == "pid_best/qn_best" else "") + f"{ARMN[r['a']]} / {ARMN[r['b']]}", "x": 10 ** r["D"],
                         "xerr": [10 ** r["D"] - 10 ** r["ci95"][0], 10 ** r["ci95"][1] - 10 ** r["D"]]} for r in rows],
            "xspan": {"lo": 10 ** -w, "hi": 10 ** w, "label": "seed band"}, "vlines": [1], "xscale": "log",
            "xlabel": r"$\mathrm{median}_{\rm targets}\,\overline{m_a/m_b}$, $m=\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
@@ -237,14 +237,16 @@ def captions(res):
         "Does the particle description change the fine-tuned error? " + PRE + "Per held-out target process m = "
         r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$ on its test events; per row, two pretrainings a / b (the "
         "row's label; " + "; ".join(ARMD[a] for a in QN_SIDE + PID_SIDE) + "): for each process the ratio m_a/m_b averaged geometrically over "
-        "D = 10, 100, 1000, the point the median over the family's processes, the bar its 95% interval from a bootstrap over processes. Legend: "
-        + fams + ". The last row of each family sets the best PDG-id pretraining against the best quantum-number one, each "
+        "D = 10, 100, 1000 (the overline of the x axis), the point the median over the family's processes, the bar its 95% interval from a bootstrap over processes. Legend: "
+        + fams + ". The last row of each family ('best of each side: ...') sets the best PDG-id pretraining against the best quantum-number one, each "
         "the one of lowest median m over the family on these data (" + "; ".join(
             f"{S.FAMILIES[f]}: {ARMN[res['a'][f]['best']['pid']]} against {ARMN[res['a'][f]['best']['qn']]}" for f in order) + "). "
-        "Open circles: the $t\\bar tH{+}X$ rows with a PDG-id linear pretraining, whose parents never trained the input of a 172.5 GeV top "
-        "(the PDG id and mass columns of the linear encoder), read apart. "
-        f"Grey band: ratios within the seed-to-seed spread of the pretrainings, a factor {10 ** res['a'][order[0]]['band']:.2f} "
-        "(the zero-shot read's band); the dotted line marks equal errors. A row is called worse or better when its interval lies wholly "
+        "Open circles (\"top untrained\"): the $t\\bar tH{+}X$ rows with a PDG-id linear pretraining. Every $t\\bar tH{+}X$ target has a top "
+        "quark at its physical mass, 172.5 GeV, while the pretraining catalogue holds the top only at 50, 300 and 600 GeV; these two "
+        "pretrainings read the top through a linear map of its PDG id (and mass), so they are read apart. "
+        f"Grey band: a factor {10 ** res['a'][order[0]]['band']:.2f} either side of 1, the spread between two pretrainings that differ only "
+        "in their seed, measured on their zero-shot errors (each arm here is one pretraining, so this is the run-to-run spread borrowed "
+        "for these fine-tunes; the scatter of the fine-tunes themselves over the 19 processes is in the bars); the dotted line marks equal errors. A row is called worse or better when its interval lies wholly "
         "outside the band: " + "; ".join(f"{S.FAMILIES[r['family']]} {ARMN[r['a']]} / {ARMN[r['b']]} {10 ** r['D']:.2f} "
                                           f"[{10 ** r['ci95'][0]:.2f}, {10 ** r['ci95'][1]:.2f}] {r['verdict'].lower()}" for r in rows) + ".")
     return caps
