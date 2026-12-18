@@ -49,7 +49,9 @@ whole, and really make sure that it won't have a problem in the future."
   description starts with it), what triggered it (saying so when he is iterating on it now), his messages, the
   paths of the files he gave, nothing else. Inside work he asked for, it takes every step that follows from the result and his words.
 - A worker waits on its own runs with one background `site wait` and is resumed across its waits; a fresh one starts
-  only past 300k tokens or after it died, from its last report and the section; a stopped one puts its study on held.
+  only past 300k tokens or after it died, from its last report and the section, and the old one is stopped
+  (TaskStop) in that turn so its pending wait cannot wake it into the same work; a stopped one puts its study on
+  held, except one stopped for a fresh worker.
 - The main session wakes only on his messages, workers' reports, the harness's notice that an agent ended, and the
   batch timer. Reports reach him in 10-minute batches, at once when he is iterating on it or asked for it quickly (the main session
   alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
