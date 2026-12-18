@@ -309,7 +309,7 @@ def _truepred_body(ps, spec, recs, fig, ax):
             c = spec.get("xscale_kw", {}).get("linear_width", 1.0)
             lo, hi = ax.get_xlim()
             T = lambda v: np.arcsinh(v / c)
-            gap = (T(hi) - T(lo)) / 8   # labels at least an eighth of the axis apart
+            gap = (T(hi) - T(lo)) / 10   # labels at least a tenth of the axis apart
             cand = [sg * 10.0 ** e for e in range(int(np.floor(np.log10(c))) - 1, int(np.ceil(np.log10(max(abs(lo), abs(hi), c)))) + 1)
                     for sg in (1, -1) if lo <= sg * 10.0 ** e <= hi]
             keep = [0.0] if lo <= 0 <= hi else []
@@ -319,7 +319,9 @@ def _truepred_body(ps, spec, recs, fig, ax):
             for a in (ax, r):
                 a.xaxis.set_major_locator(mt.FixedLocator(sorted(keep)))
                 a.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f"${v:g}$"))
-                a.xaxis.set_minor_locator(mt.NullLocator())
+                # unlabelled minors at m x 10^e (cold read 2026-12-19: values between decades could not be read)
+                a.xaxis.set_minor_locator(mt.FixedLocator([sg * m * 10.0 ** e for e in range(int(np.floor(np.log10(c))) - 1, 12)
+                                                           for m in range(1, 10) for sg in (1, -1) if lo <= sg * m * 10.0 ** e <= hi]))
         ax.tick_params(axis="x", which="both", labelbottom=False)   # the scale change re-labels the main panel
     if spec.get("xlabel"):   # the shared x label sits on the ratio axis: the main axes carries it hidden, so the legend file names it
         ax.set_xlabel(spec["xlabel"])
