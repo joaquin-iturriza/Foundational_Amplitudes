@@ -15,6 +15,8 @@ Replays on a scratch registry with a fake clock; the code under test is ~/.local
   W6  a site alert naming the batch's site (opened during the wait) exits 6; one about another site does not
   W7  --sweep: a driver with no change for 2 h exits 5; its done-file rc=0 exits 0, rc=1 exits 7; three new failed trials
       exit 4; failures already there when the wait began do not count
+  W8  on exit the wait prints the "his words" field of its runs' item's STUDIES.md section (design H10 item 17);
+      an item with no section prints none
 
 Run:  .venv-cpu/bin/python -m pytest tests/test_site_wait_exits.py
 """
@@ -297,3 +299,29 @@ def test_w7_sweep(world, monkeypatch):
     w.m._sleep = sleep
     code, h = w.wait(sweep=[d])
     assert code == 4 and 600 / H <= h < 700 / H, (code, h)
+
+
+def test_w8_exit_prints_his_words(world, monkeypatch, capsys, tmp_path):
+    w = world()
+    (tmp_path / "STUDIES.md").write_text(
+        "# Studies\n\n## ft_x: a study\n\n- status: running\n- his words:\n  - \"look into anything and everything\" "
+        "(2026-12-01)\n  - \"and the weights too\"\n- decisions: D1\n\n## other: x\n\n- his words: \"not this one\"\n")
+    monkeypatch.setattr(w.m, "cfg_projects", lambda: {"FA": {"local": str(tmp_path)}})
+    rs = ids(2)
+    for i, r in enumerate(rs):
+        w.add(r, state="RUNNING", seen=T0)
+        w.at(600 * (i + 1), r, "COMPLETED")
+    w.c.execute("UPDATE runs SET item='ft_x'")
+    w.c.commit()
+    code, _ = w.wait(rs)
+    out = capsys.readouterr().out
+    assert code == 0 and "his words (STUDIES.md, ft_x)" in out and "look into anything and everything" in out \
+        and "and the weights too" in out and "D1" not in out.split("his words")[-1] and "not this one" not in out, out
+    w2 = world()
+    w2.add("FA-ccin2p3-000000ff", state="RUNNING", seen=T0)
+    w2.at(600, "FA-ccin2p3-000000ff", "COMPLETED")
+    w2.c.execute("UPDATE runs SET item='no_section'")
+    w2.c.commit()
+    monkeypatch.setattr(w2.m, "cfg_projects", lambda: {"FA": {"local": str(tmp_path)}})
+    code, _ = w2.wait(["FA-ccin2p3-000000ff"])
+    assert code == 0 and "his words" not in capsys.readouterr().out
