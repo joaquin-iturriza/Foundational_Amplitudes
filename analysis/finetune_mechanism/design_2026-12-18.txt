@@ -1,66 +1,86 @@
-finetune_mechanism, design of 2026-12-18: two steps reopened by words-check 2026-12-18 on commit 5e2c2a819
+finetune_mechanism, design of 2026-12-18 (v2, after design-reviewer FIX of v1): two steps reopened by words-check
+2026-12-18 on commit 5e2c2a819
 
-Step A (D539 items "why are they causing a problem now?", "We need to understand this"; D529)
+Step A (D539 "But these input settings were decided for a reason? why are they causing a problem now? We need to
+understand this"; D529)
 -------------------------------------------------------------------------------------------
-Question. The rescale (model.input_soft_eps=1e-8) was adopted (D374 input arms, D392 "we incorporate anything that
-provides a gain") on a bulk gain of e+e- -> u u~ g at 1e5 events: bulk_test MSE(log10|M|^2) 5.35e-4 with it against
-8.24e-4 without (ratio 0.65), ONE seed each (runs/kit/kit_A_ee_uug_me2_n100000_t8000{,_softrescale}; data
-analysis/kit_benchmark/data/kit_fig_A_inputs.json, strata 'bulk_test/bulk/log10_me2'.logmse). In finetune_mechanism
-(par:ftm_d539) the same rescale, searched per arm at batch 2048, 1953 steps, WSD, MuonAdamW, base kit_A_uq_zgggg,
-3 seeds, costs the u u~ g bulk 2.18x [1.32,3.58] at 1e4 and 1.68x [0.93,3.07] (unresolved) at 1e5. "Why now" is
-answered only by the untested sentence "the bulk gain of D374 does not carry over to this setup".
-First question to settle: was the D374 bulk gain real (beyond seed spread) at its own setup?
+The reason. The rescale (model.input_soft_eps=1e-8) was adopted (D374 input arms, D392) for the soft limit of
+e+e- -> u u~ g (deepest soft bin 14180 -> 0.393, plan/plan.yaml:49516-49530); that gain holds at the D539 setup too
+(-4.46/-4.57 dec, par:ftm_d539). A bulk gain was read on the side: bulk_test MSE(log10|M|^2) 5.35e-4 with it against
+8.24e-4 without (0.65x), ONE seed each (analysis/kit_benchmark/data/kit_fig_A_inputs.json). Its carry-over was checked
+on u u~ g g and t t~, never on Z+4g, the process with the problem. At the D539 setup (batch 2048, 1953 steps, WSD,
+base kit_A_uq_zgggg, searched lr, 3 seeds) the rescale costs the Z+4g bulk 2.28x [2.03,2.57] at 1e4 and 2.07x
+[1.57,2.71] at 1e5. "Why now" is then: is the Z+4g cost a property of the process (present at D374's setup too) or of
+the setup (absent at D374's setup)? And was D374's u u~ g bulk gain real?
 
-Design. Rerun D374's two arms at its own setup, today's code, seeds 42, 43, 44 each (seed 42 rerun too, so both
-arms are at one commit; the Nov-11 single runs are shown beside them, not pooled):
-  site submit <site> FA scripts/job_kit.sh -- kit_ee_uug__me2 100000 8000 A tag=d374rep_off seed=<s> ++model.input_soft_eps=0.0
-  site submit <site> FA scripts/job_kit.sh -- kit_ee_uug__me2 100000 8000 A tag=d374rep_soft seed=<s> ++model.input_soft_eps=1e-8
-  (mode A: base config = runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/config.yaml, the catalog
-  model and inputs: LLoCa muP, MuonAdamW, CosineAnnealingLR, batch 16384, 8000 steps, lr by the parent law at
-  T=8000, D=1e5 (job_kit.sh), float64, heterosc_select mu_mse, then the sigma stage and tools/kit_predict.py.)
-  Before submission: check that trial_1262's config holds model.input_soft_eps / input_pair_logs (so the off arm is
-  truly off and pair logs are at the D374 arms' value), Hydra --cfg job locally on a copy of the config for both arms.
-Measure: bulk_test MSE(log10|M|^2) (kit_predict, 2e5 events) and the validation mu-MSE at the best checkpoint
-(val_loss_no_reg family); r = three-seed geometric mean soft/off with its 2-sigma interval, as d539_read.py.
-Outcomes:
-  (a) r's interval above or covering 1: the D374 gain was single-seed noise; "why now": the rescale never had a bulk
-      gain, it was taken in on one seed; nothing in the later setups removed it. Write up, step A ends.
-  (b) r's interval below 1 (gain reproduced): the gain is real at D374's setup and lost at the D539 setup; next is a
-      walk from one setup to the other on u u~ g 1e5, one difference at a time (batch/steps at fixed epochs,
-      schedule cosine->WSD, base config catalog trial_1262 -> kit_A_uq_zgggg, searched lr), designed then.
-Cost: 6 runs. D374 ran ~1.5 GPU-h each (D374's cover); 9 GPU-h; time limit 04:00 (job_kit.sh default) -- to be
-checked against the Nov-11 runs' wall time before submission. Disk: a kit run dir ~ tens of MB.
+Design. Both processes at D374's own setup, today's code, rescale off / on, seeds 42, 43, 44 (seed 42 rerun so all arms
+are at one commit; the Nov-11 single runs shown beside, not pooled):
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2   100000 8000 A tag=d374rep_off  seed=<s> ++model.input_soft_eps=0.0
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2   100000 8000 A tag=d374rep_soft seed=<s> ++model.input_soft_eps=1e-8
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_uq_zgggg__me2 100000 8000 A tag=d374rep_off  seed=<s> ++model.input_soft_eps=0.0
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_uq_zgggg__me2 100000 8000 A tag=d374rep_soft seed=<s> ++model.input_soft_eps=1e-8
+  Mode A: base config runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262/config.yaml (LLoCa muP,
+  MuonAdamW, CosineAnnealingLR, batch 16384, 8000 steps, lr by the parent law at T=8000, D=1e5), float64,
+  heterosc_select mu_mse, sigma stage, tools/kit_predict.py. trial_1262 has no input_soft_eps / input_pair_logs keys
+  (defaults 0, x0 1, neutrinos not skipped: D374's full rescale), so the off arm is D374's off arm. job_kit.sh's
+  changes since Nov 11 do not touch training (reviewer read). seed= is appended after the script's seed=42 (plan
+  34472-34513, used before).
+Measure: bulk_test MSE(log10|M|^2) (kit_predict) per run, and the best-checkpoint validation mu-MSE; per process
+r = three-seed geometric mean soft/off with its 2-sigma interval, as d539_read.py.
+Outcomes, per process:
+  (a) interval covers 1 and excludes 0.65 (u u~ g): D374's bulk gain is not reproduced; for Z+4g, interval above 1:
+      the cost is the process's, present at the setup the rescale was adopted at, so "why now" is that it was never
+      tried on Z+4g.
+  (b) interval below 1: reproduced (u u~ g) / for Z+4g, an interval below D539's 2.07 [1.57,2.71] (covering 1 or below
+      it): the cost is absent or reduced at D374's setup, so it comes from the setup. Then the walk
+      on Z+4g 1e5 from D374's setup to D539's, one difference per step, 2 arms x 3 seeds each, in order:
+      (b1) batch 16384 -> 2048 at fixed epochs (8000 -> 64000 steps), (b1') 64000 -> 1953 steps at batch 2048
+      (D539's step count), (b2) cosine -> WSD (cooldown 1/8), (b3) base trial_1262 -> kit_A_uq_zgggg,
+      (b4) the per-arm lr search; the step at which r's interval reaches D539's 2.07 [1.57,2.71] names the cause. Sized and submitted when (b) is read.
+  (c) interval covers both 1 and 0.65 (or, for Z+4g, 1 and the D539 2.07): unresolved; then seeds 45-47 of both arms
+      of that process (6 runs), stated now. The u u~ g 1e5 per-seed sigma_ln at D539 (~0.37) gives 2SE ~0.60 on 3
+      seeds against D374's ln 0.65 = -0.43, so (c) is likely for u u~ g; six seeds per arm are then the read.
+Cost and time: u u~ g ran 1.71 h submit-to-end on Nov 11 (FA-ccin2p3-1a14c791, queue included, on a Tesla V100-SXM2-32GB, the slowest GPU type on CC, so the limit holds on any type picked): --hdr=--time=02:15:00,
+6 x 1.7 = 10.2 GPU-h. Z+4g at this setup has no earlier run: 7 particles against 5, estimated 2.5 h each
+(assumption: per-step cost x1.5 for the longer token list), --hdr=--time=04:00:00, read from its first jobs;
+6 x 2.5 = 15 GPU-h. Step A ~25 GPU-h, +10-15 for the (c) extension. Disk: kit run dirs tens of MB each.
 
-Step B (D519 "get to the bottom of what's happening", D513 open points, D529)
+Step B (D519 "I want you to get to the bottom of what's happening, how is it possible that fine tuning with our current
+setup is so much worse?", D513, D529)
 -----------------------------------------------------------------------------
 Problem. The dilution answer (par:ftm_zng4g: Fg/Fn 0.65 [0.48,0.88] at 1e4/b128, Fg/S 0.98; Fg1k/Fn1k 1.31 at 1e3)
-compares fine-tunes from two parents read at different points of their schedules: the 9-process gluon/Z parent
-(FA-ccin2p3-1f2d9ad5, same 64000 steps as the 28-process parent, 3.1x per-process exposure) overfit three
-high-multiplicity pools in its WSD cooldown (val NLL udbar_Wggg -3.3 -> 63.9, ee_uugg -1.9 -> 101, ee_bbbargg
--1.7 -> 141), so its best checkpoint is validation 43 of 50, before the cooldown, while the 28-process parent
-(FA-ccin2p3-9a73698a) is read at its last, after the cooldown. The study itself found a fine-tune's step-0 shock
-depends on whether the parent is before or after its cooldown (par:ftm_restart_test). So Fg/Fn mixes process count
-with cooldown stage; and the 1e4 and 1e3 cells disagree in direction.
+compares fine-tunes from parents at different schedule stages: the 9-process gluon/Z parent (FA-ccin2p3-1f2d9ad5, same
+64000 steps, 3.1x per-process exposure) overfit three high-multiplicity pools in its WSD cooldown, so it was read at
+its best checkpoint, validation 43 of 50 (pre-cooldown, step ~55000); the 28-process parent (FA-ccin2p3-9a73698a) at
+its last, after the cooldown.
+Design (reviewer's cheaper form). Fine-tune from the 28-process parent's own pre-cooldown snapshot,
+runs/data_saving/dsave_parent_finale_zng_uq_w_noset_lr1p89e-3/models/model_run0_step56000.pt.gz (exists, read on CC
+2026-12-18), at Fn's chosen trials, seeds 42-44: Fn_pre at 1e4 (31250 steps) and Fn_pre1k at 1e3 (3125 steps).
+  configs: sweep/sweep_config_ftmech_zng4g_ftnosetpre_b128.yaml, sweep/sweep_config_ftmech_zng4g_d1e3_ftnosetpre_b128.yaml
+  (= the Fn configs with only sweep_name and pretrained_path changed);
+  chunks: analysis/finetune_mechanism/seed_chunks/zng4g{,_d1e3}_ftnosetpre_b128_s{42,43,44}.txt (Fn's chosen-trial HPs);
+  site submit <site> FA scripts/job_seed_batch.sh --item finetune_mechanism --hdr=--time=01:30:00 -- <1e4 chunk>
+  site submit <site> FA scripts/job_seed_batch.sh --item finetune_mechanism --hdr=--time=00:30:00 -- <1e3 chunk>
+Read: Fg/Fn_pre and Fg1k/Fn_pre1k, three-seed geometric mean with 2-sigma seed interval (zng4g_ftnoset_read.py /
+zng4g_d1e3_read.py with the new arm added), beside Fn (post-cooldown) and S. Same steps, lr, schedule and stage;
+only the process set (with its 3.1x exposure at same compute) differs. Two start differences remain and are named: the
+1000-step gap (55000 vs 56000), and Fg starts from the gluon parent's model_run0_best.pt.gz (after its sigma stage)
+while Fn_pre starts from a raw snapshot before any sigma stage; how much the sigma rows move a fine-tune was read by the
+sigma-head reset arm (sweep/sweep_config_ftmech_zng4g_sigreset_b128.yaml, fine_tune.reset_sigma_head, D515 arm 2c).
+Rule: the 2-sigma seed interval excluding 1; parent-to-parent variance is unmeasured and said so.
+HP bias: Fg is at its own searched optimum, Fn_pre at Fn's HPs (chosen for the post-cooldown start), which pushes
+Fg/Fn_pre down. Outcomes:
+  1e4: interval covers 1 -> the Fg gain over Fn came from the stage, not the process set (the bias works against this
+       outcome, so it stands). Interval below 1 -> not concluded yet: Fn_pre's own 16-trial search with the Fn config's
+       window, seeds 43, 44 of its chosen trial (~19 GPU-h), then best against best.
+  1e3: Fg1k/Fn_pre1k above 1 -> breadth counts at 1e3 whatever the stage (stands, bias against it). Below or covering
+       1 -> Fn_pre1k's 24-trial search as its siblings ran it (16 on the narrow window, then sweep/extend_sweep.py
+       --low 6e-4 --high 6e-2 and 8 more; ~8.6 GPU-h) before it is read.
+  Fn_pre/Fn reads the stage effect within one parent.
+Only if this leaves the exposure question open does a matched-exposure 9-process parent follow (iters 23040 =
+64000 x 9e5/2.5e6 events, sampler uniform over events, use_balanced_sampler false in both parents' configs), its
+fine-tunes first at Fg's chosen trials.
+Cost: 3 x 1.06 + 3 x 0.33 = 4.2 GPU-h. Disk: a fine-tune run dir as Fn's.
 
-Design. A 9-process parent at matched per-process exposure: the gluon parent's exact command with only iters
-changed, iters = 64000 x 9/28 = 20571 (same batch 16384, WSD with the cooldown the last 1/8, lr 1.89e-3, flags off,
-float32, ++training.allow_tf32=false, seed 42):
-  site submit <site> FA scripts/job_datasaving_parent.sh -- finale flags=off recipe=recipes/transfer_finale_gluon.yaml
-     tag=zng_uq_w_noset_glu_expmatch iters=20571 lr=1.89e-3 ++training.allow_tf32=false
-  It then differs from the 28-process parent only in its process set (and so in total steps), each process seeing the
-  same number of events; its cooldown completes on pools it has not overfit (exposure as the 28-process parent's,
-  which did not overfit). Read first: its per-process validation curves (glu_parent_curves.py) to confirm no
-  cooldown overfit and best checkpoint = last; if it still overfits, the parent is listed apart and the cause read.
-  Then its fine-tunes, Fge, exactly as Fg's: sweep/sweep_config_ftmech_zng4g_ftglu_b128.yaml and
-  sweep/sweep_config_ftmech_zng4g_d1e3_ftglu_b128.yaml with only pretrained_path and sweep_name changed (16 trials at
-  1e4 / 24 at 1e3, seeds 43, 44 of each chosen trial), read against Fn, Fn1k and S, S1k already run, same reader
-  (zng4g_ftnoset_read.py, zng4g_d1e3_read.py), the old Fg kept beside it as "same-compute parent, pre-cooldown".
-Outcomes: Fge/Fn <= 0.79 (beyond the parent-to-parent spread 0.79-1.27) at 1e4 -> dilution holds at matched exposure
-and matched schedule stage; inside the spread -> the Fg gain came from the pre-cooldown checkpoint or the extra
-exposure, not from dilution; same reading at 1e3, where the old cell went the other way.
-Cost: parent ~2.6 GPU-h (7.97 h for 64000 steps on V100, scaled by 9/28 in steps) ; Fge 1e4 16 x 1.06 + 2 x 1.06 =
-19.1; Fge 1e3 26 x 0.33 = 8.6; ~30 GPU-h, fine-tunes submitted when the parent ends.
-
-Total both steps ~39 GPU-h. Budget: D511 (100 h ahead of time), D520 (above 30 h allowed for a reasonable design after
-trying to shrink it). Shrinking considered: step A's seed 42 rerun could reuse the Nov-11 runs (saves 3 GPU-h but
-mixes commits); step B's 1e3 cell could be dropped (saves 8.6 GPU-h but the 1e3 cell is the one that disagrees).
+Total ~29 GPU-h now; contingent: up to 15 for step A's (c), up to 28 for step B's searches, the walk (b) sized when read. Budget: D511 (100 h ahead of time), D520 (above 30 h allowed for a
+reasonable design after trying to shrink it).
