@@ -14,7 +14,7 @@ eps^0 coefficient of 2 Re <M0|M1> / <M0|M0> in units of alpha_s/2pi with (4pi)^e
 dropped, mu^2 = s_hat of the incoming pair; AGT's S_eps = (4pi)^eps e^{-eps gamma}, so the series is multiplied by
 e^{-eps gamma} Gamma(1-eps) = 1 + (pi^2/12) eps^2. Two Born conventions are kept: the D-dimensional Born (CDR) and the
 4-dimensional one; the read says which reproduces the truth (up to a constant, the scheme's).
-    python3 analysis/loop_r/qqv_closed.py selftest   # pole cancellation against I^(1), crossing symmetry, t <-> u
+    python3 analysis/loop_r/qqv_closed.py selftest   # poles = I^(1) Born (also on the crossed q g channel), c2, t <-> u, forward C_F(L^2 - 3L), crossed U_dl
     python3 analysis/loop_r/qqv_closed.py collect    # CC CPU job on the pools (site_python) -> data/qqv_closed.json
     python3 analysis/loop_r/qqv_closed.py facts      # the numbers the write-up quotes (one JSON line)
     python3 analysis/loop_r/qqv_closed.py plot       # figs/qqv_closed.{png,pdf}: a(w) of the closed form to w = 1e-6
@@ -204,6 +204,17 @@ def selftest():
     proc, s2, t2, u2, mu2 = agt_invariants(pc, [5, 21, 22, 5])
     assert s2[0] < 0 and u2[0] > 0 and np.isclose(u2[0], mu2[0]), (s2, t2, u2)
     assert np.isfinite(c_coeffs(proc, s2, t2, u2, mu2)[2]).all()
+    # the crossing: on q g -> gamma q (AGT s < 0, every invariant at +i0) the poles are still I^(1) Born
+    xc = np.logspace(-7, -1, 20)
+    N1, LO = m01("ag", -xc, -(1 - xc), np.ones_like(xc), 1.0)
+    res = N1 - mul(i1("ag", -xc, -(1 - xc), np.ones_like(xc), 1.0), LO)
+    assert np.abs(res[O - 2]).max() < 1e-9 * np.abs(LO[O]).max() and np.abs(res[O - 1]).max() < 1e-9 * np.abs(LO[O]).max()
+    # the forward limit of q q~ -> gamma gamma: c0 -> C_F (L^2 - 3L) + const, |t|/s from 1e-7 to 1e-5
+    xf = np.logspace(-7, -5, 50)
+    af, bf, _ = np.polyfit(np.log(1 / xf), c_coeffs("aa", np.ones_like(xf), -xf, -(1 - xf), 1.0)[2], 2)
+    assert abs(af - CF) < 1e-3 and abs(bf + 3 * CF) < 2e-2, (af, bf)
+    # synth_cross's U_dl is loop_factor's on the same points: c0 - U_dl -> -1/6 on q g -> gamma q's u side
+    assert abs(synth_cross(1e-6) + 1 / 6) < 1e-2, synth_cross(1e-6)
     # synth_a's U_dl on g gamma is loop_factor's on the same massless points
     import importlib
     sys.path.insert(0, ROOT)
@@ -305,6 +316,25 @@ def synth_a(proc, w, n=4000):
     return float(np.polyfit(L, c0, 2)[0])
 
 
+def synth_cross(w, n=400):
+    """a(w) of the closed form's c0 - U_dl on q g -> gamma q's u side (|u|/s < w, u = (p_q,in - p_q,out)^2), events
+    flat in log |u|/s (the crossing of q q~ -> g gamma: AGT s = u_ours < 0, u = s_hat), U_dl from loop_factor on the
+    same massless momenta (b(p0) g(p1) -> gamma(p2) b(p3))"""
+    sys.path.insert(0, ROOT)
+    from loop_factor import loop_factor
+    x = np.logspace(np.log10(w) - 3, np.log10(w), n)
+    c0 = c_coeffs("ag", -x, -(1 - x), np.ones_like(x), 1.0)[2]
+    E_, c = 50.0, 1 - 2 * x
+    sn = np.sqrt(np.clip(1 - c ** 2, 0, None))
+    p = np.zeros((n, 4, 4)); p[:, 0] = [E_, 0, 0, E_]; p[:, 1] = [E_, 0, 0, -E_]
+    p[:, 3] = np.stack([np.full(n, E_), E_ * sn, 0 * x, E_ * c], 1)
+    p[:, 2] = np.stack([np.full(n, E_), -E_ * sn, 0 * x, -E_ * c], 1)
+    parts = {}
+    loop_factor(p, np.broadcast_to(np.array([5, 21, 22, 5]), (n, 4)), soft_x0=0.7, forward=True, parts=parts)
+    dl = np.broadcast_to(np.asarray(parts.get("dl", 0.0), float), (n,))
+    return float(np.polyfit(np.log(1 / x), c0 - dl, 2)[0])
+
+
 def facts():
     d = json.load(open(OUT))
     sides = [(k, s, w) for k, v in d.items() for s in "tu" for w in (0.2, 0.05, 0.01) if f"truth_w{w}" in v[s]]
@@ -315,7 +345,8 @@ def facts():
                        max(d[k][s]["truth_w0.01"][0] for k in d for s in "tu" if d[k]["proc"] == "aa")],
             # events below 0.01 over those below 0.05 on each q q~ side (0.2 for events spread evenly in |t|/s)
             "n01_over_n05": [f(d[k][s]["n_w0.01"] / d[k][s]["n_w0.05"] for k in d if k.startswith(("v4_bbx", "v4_ddx"))
-                               and d[k]["proc"] in ("aa", "ag") for s in "tu") for f in (min, max)],
+                               and d[k]["proc"] in ("aa", "ag") for s in "tu" if d[k][s]["n_w0.05"]) for f in (min, max)],
+            "cross_u": {f"{w:.0e}": synth_cross(w) for w in (1e-2, 1e-4, 1e-7)},   # q g -> gamma q, u side
             "synth": {p: {f"{w:.0e}": synth_a(p, w) for w in (1e-2, 1e-4, 1e-6)} for p in ("aa", "ag")}}
 
 
@@ -328,22 +359,25 @@ def plot():
     for k, v in d.items():
         if v["proc"] not in ("aa", "ag") or not k.startswith(("v4_bbx", "v4_ddx")):
             continue
-        for s in "tu":
+        q = k.split("_")[1][0]   # b or d
+        for s, jit in (("t", 0.8), ("u", 1.25)):   # the t side drawn just left of w, the u side just right
             for w in (0.2, 0.05, 0.01):
                 if f"truth_w{w}" in v[s]:
-                    recs.append({"arm": "tr_" + v["proc"], "x": w, "y": v[s][f"truth_w{w}"][0]})
-                    recs.append({"arm": "pe_" + v["proc"], "x": w, "y": v[s][f"closed_w{w}"][0]})
+                    recs.append({"arm": f"tr_{v['proc']}_{q}", "x": w * jit, "y": v[s][f"truth_w{w}"][0]})
+                    recs.append({"arm": "pe_" + v["proc"], "x": w * jit, "y": v[s][f"closed_w{w}"][0]})
     spec = {"kind": "metric", "out": "analysis/loop_r/figs/qqv_closed", "records": recs, "xscale": "log",
             "xlabel": r"$w$, the window $|t_{\rm side}|/\hat s<w$", "legend_cell": True,
-            "ylabel": r"$a$ in $V/B-U_{\rm dl}=aL^2+bL+c$, $L=\ln(\hat s/|t_{\rm side}|)$",
+            "ylabel": r"$a$, the coefficient of $L^2$",
             "hline": {"y": CF, "label": r"$C_F=4/3$"},
-            "arms": {"cl_aa": {"label": r"published, even in $|t|/\hat s$, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": None},
-                     "cl_ag": {"label": r"published, even in $|t|/\hat s$, $q\bar q\to g\gamma$", "color": "red", "marker": None},
-                     "tr_aa": {"label": r"our pools' truth, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": "o", "line": "", "ms": 4},
-                     "tr_ag": {"label": r"our pools' truth, $q\bar q\to g\gamma$", "color": "red", "marker": "s", "line": "", "ms": 4},
-                     "pe_aa": {"label": r"published, our pools' events, $q\bar q\to\gamma\gamma$", "color": "blue", "marker": "o",
+            "arms": {"cl_aa": {"label": r"published, $q\bar q\to\gamma\gamma$, spread evenly", "color": "blue", "marker": None},
+                     "cl_ag": {"label": r"published, $q\bar q\to g\gamma$, spread evenly", "color": "red", "marker": None},
+                     "tr_aa_b": {"label": r"truth, $b\bar b\to\gamma\gamma$", "color": "blue", "marker": "o", "line": "", "ms": 4},
+                     "tr_aa_d": {"label": r"truth, $d\bar d\to\gamma\gamma$", "color": "blue", "marker": "D", "line": "", "ms": 4},
+                     "tr_ag_b": {"label": r"truth, $b\bar b\to g\gamma$", "color": "red", "marker": "o", "line": "", "ms": 4},
+                     "tr_ag_d": {"label": r"truth, $d\bar d\to g\gamma$", "color": "red", "marker": "D", "line": "", "ms": 4},
+                     "pe_aa": {"label": r"published, $q\bar q\to\gamma\gamma$, pool events", "color": "blue", "marker": "o",
                                "line": "", "open": True, "ms": 9},
-                     "pe_ag": {"label": r"published, our pools' events, $q\bar q\to g\gamma$", "color": "red", "marker": "s",
+                     "pe_ag": {"label": r"published, $q\bar q\to g\gamma$, pool events", "color": "red", "marker": "o",
                                "line": "", "open": True, "ms": 9}}}
     os.makedirs(os.path.join(HERE, "data", "curve_specs"), exist_ok=True)
     f = os.path.join(HERE, "data", "curve_specs", "qqv_closed.json")
