@@ -14,7 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
-from analysis.loop_r.cat_read import groups  # noqa: E402
+from analysis.loop_r.cat_read import groups, mean_se  # noqa: E402
 
 D = json.load(open(os.path.join(HERE, "data", "cat_read_step10.json")))
 SPEC = os.path.join(HERE, "data", "curve_specs")
@@ -58,20 +58,27 @@ def summary():
     the noise band, the region bins; every number the write-up quotes beyond cat_read.py's primary and trees"""
     from scipy.stats import spearmanr
     g = groups(json.load(open(os.path.join(HERE, "data", "cat_loop_ready_cc.json"))), set(D["a"]))
-    U = g["U"]
+    U = [p for p in g["U"] if p not in D["not_finite"]]   # as cat_read.main: a non-finite pool is listed apart
+    assert len(U) == D["primary"]["n"], "U pools differ from the read's"
     ma, x = np.array([D["a"][p]["m"] for p in U]), np.array([D["x"][p] for p in U])
     med = float(np.median(ma))
     half = {}
     for k, m in (("above", ma > med), ("below", ma <= med)):
         half[k] = {"n": int(m.sum()), "mean_x": float(x[m].mean()), "se": float(x[m].std(ddof=1) / np.sqrt(m.sum()))}
     band = D["primary"]["band"]
-    out = {"primary": D["primary"], "trees": D["trees"], "median_m_vb": med, "halves": half,
+    out = {"groups": D["groups"], "not_finite": D["not_finite"], "primary": D["primary"], "trees": D["trees"], "median_m_vb": med, "halves": half,
            "spearman_m_vb_x": float(spearmanr(ma, x).statistic), "median_ratio": float(np.median(np.exp(x))),
            "worse": {p: [D["a"][p]["m"], D["b"][p]["m"]] for p in U if D["x"][p] > band},
            "regions": {k: {"edges": D["regions"][k]["edges"], "m_vb": D["regions"][k]["m_a"],
                            "m_vbu": D["regions"][k]["m_b"]} for k in ("y_min", "sqrt_shat")},
            "n_events": D["regions"]["n_events"], "skipped": D["regions"]["skipped"],
-           "n_U0": len(g["U0"]), "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"])}
+           "n_U0": len(g["U0"]),
+           # beside m: x on MSE(ln|V|) per pool, and x on the pools on R in both arms (loop-induced, constant V/B)
+           "mse_x": {k: dict(zip(("mean", "se"), mean_se([np.log(D["b"][p]["mse_ln"] / D["a"][p]["mse_ln"])
+                                                          for p in g[k] if p not in D["not_finite"]])))
+                     for k in ("U", "U0")},
+           "R_x": {k: dict(zip(("mean", "se"), mean_se([D["x"][p] for p in g[k] if p not in D["not_finite"]])),
+                           n=len(g[k])) for k in ("loop", "const_vb")}, "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"])}
     print(json.dumps(out, indent=1))
 
 
