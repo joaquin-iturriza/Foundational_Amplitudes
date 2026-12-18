@@ -337,9 +337,9 @@ runs' override files, the catalogue pretraining's \code{config.yaml}).
 \end{figure}
 
 \paragraph{The forward double logarithm on every $2\to2$ one-loop pool (2026-12-18).}\label{par:loopr_forward_cx}
-The question asked of $V/B-U$, ``Why exactly wouldn't there be another one?'' (2026-12-05), has a general answer on the catalogue:
-each side of a $2\to2$ pool keeps $aL^2$ with $a=C_x$, the Casimir of the particle its Born exchanges there ($C_A=3$
-for a gluon, $C_F=\tfrac43$ for a quark, $0$ for none), the one-loop Regge trajectory of par.~\ref{par:loopr_forward}
+The question asked of $V/B-U$, ``Why exactly wouldn't there be another one?'' (2026-12-05), has a partial answer on the catalogue:
+a side of a $2\to2$ pool whose Born exchanges a gluon or a quark keeps $aL^2$ with $a=C_x$, the Casimir of the exchanged
+particle ($C_A=3$ for a gluon, $C_F=\tfrac43$ for a quark), the one-loop Regge trajectory of par.~\ref{par:loopr_forward}
 carried from quark to gluon exchange. We read $V/B-U_\text{dl}$, truth only, on the $48$ $2\to2$ one-loop virtuals of
 catalog\_v4 (training and held-out) and the two pools of par.~\ref{par:loopr_forward}, each side apart, fitting
 $aL^2+bL+c$ over $|t_\text{side}|/\hat s<w$ for $w=0.2$, $0.05$, $0.01$, with $\sigma$ as in par.~\ref{par:loopr_forward}
@@ -356,8 +356,10 @@ $u\bar u\to ZZ$, whose $a=1.29$ and $1.27$ at $w=0.2$ par.~\ref{par:loopr_forwar
 $-0.06\pm0.36$ and $-0.13\pm0.38$, so the narrower windows do not confirm $C_F$ there, and the earlier reading holds only for
 the $w=0.2$ window. With the term subtracted per channel (\code{loop\_factor} \code{forward='channel'}), $36$ of the
 $100$ sides still keep a double logarithm by the rule of par.~\ref{par:loopr_forward} (read at $w=0.2$), against $53$
-with the forward terms of the target in use.
-% src: python3 analysis/loop_r/forward_cat.py facts @780680d52
+with the forward terms of the target in use: $10$ of the $36$ are gluon sides, where the $w=0.2$ window has not yet reached
+$C_A$, $10$ are quark sides, and $16$ are sides whose Born exchanges nothing, which keep a double logarithm no closed form
+here describes: a further term.
+% src: python3 analysis/loop_r/forward_cat.py facts @719ebe3aa
 % claim: n_exchange_sides=50
 % claim: n_catalog=48
 % claim: n_pools=50
@@ -387,11 +389,14 @@ with the forward terms of the target in use.
 % claim: n_sides=100
 % claim: left_channel=36
 % claim: left_true=53
+% claim: left_channel_by_cx.gluon=10
+% claim: left_channel_by_cx.quark=10
+% claim: left_channel_by_cx.none=16
 % allow: 3 0 0.2 0.05 0.01 7 12 2 1 4 500 because they are the fit's high-energy window in GeV, the Casimirs C_A = 3 and C_F = 4/3, the design's windows and its bar 7/12, and the exponent of L^2
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_cx.pdf}
-  % src: python3 analysis/loop_r/forward_cat.py plot @780680d52
+  % src: python3 analysis/loop_r/forward_cat.py plot @719ebe3aa
   \caption{The one-loop finite part over the Born at $\mu^2=\hat s$ less the double logarithms of Catani's $I$
     operator, $V/B-U_\text{dl}$, on the sides of the $2\to2$ one-loop catalog\_v4 pools and of $u\bar u\to ZZ$ and
     $u\bar u\to d\bar d$ where the Born exchanges a gluon (upper left) or a quark (upper right: sides with a verdict;
