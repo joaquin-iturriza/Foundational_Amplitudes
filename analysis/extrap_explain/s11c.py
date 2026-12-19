@@ -223,7 +223,10 @@ def label(cands):
             n = mom.shape[1] - 2
             mt = np.where(mass(mom) < 1e-3, 0, mass(mom))
             ft = np.log(amp)   # the truth's |M|^2 (the pool's label); with scale below, w_P = |M_P|^2 s'^(n-2) / (|M_H|^2 s^(n-2))
-            al_h = np.asarray(mg.compute_alphas(sh), float)
+            # H's alpha_s by its pool's own rule: the .alphas.npy sidecar on the read's rows, else the running rule
+            side = str(z0["pool"])[:-len(".npy")] + ".alphas.npy"
+            al_h = (np.asarray(np.load(side, mmap_mode="r")[np.asarray(z0["pool_row"])], float) if os.path.exists(side)
+                    else np.asarray(mg.compute_alphas(sh), float))
             # design rev 2 (3): the pool rows, amp and mom line up with what the network read: H's own labeller on its
             # rows (1e-6) where its standalone builds, else ln amp against the read's t (correlation 1 to 1e-6)
             if t in mg.PROCESSES:
@@ -270,9 +273,20 @@ def label(cands):
                         mm = dimless_map(mom[:, perm], mt[[k - 2 for k in perm[2:]]], MP)
                         rs2 = mm[:, 0, 0] + mm[:, 1, 0]
                         # design rev 2 (2): conservation, P's masses and finite positive labels on the mapped events
-                        cons = float(np.max(np.abs(mm[:, :2].sum(1) - mm[:, 2:].sum(1)) / rs2[:, None]))
+                        # energy: exact by the bisection; 3-momentum: the map scales every final 3-momentum by one
+                        # factor xi, so its imbalance is xi times the input events' own (LHE precision), not more
+                        ri = rest(mom[:, perm])
+                        rsi = ri[:, 0, 0] + ri[:, 1, 0]
+                        e_cons = float(np.max(np.abs(mm[:, 2:, 0].sum(1) - rs2) / rs2))
+                        p_in = np.linalg.norm(ri[:, 2:, 1:].sum(1), axis=-1) / rsi
+                        j = np.argmax(np.linalg.norm(ri[:, 2:, 1:], axis=-1), 1)
+                        ar = np.arange(len(mm))
+                        xi = np.linalg.norm(mm[ar, 2 + j, 1:], axis=-1) / rs2 / (np.linalg.norm(ri[ar, 2 + j, 1:], axis=-1) / rsi)
+                        p_ex = np.linalg.norm(mm[:, 2:, 1:].sum(1), axis=-1) / rs2 - xi * p_in
+                        cons = max(e_cons, float(np.max(p_ex)))
+                        # masses on m^2 (a sqrt of E^2 - p^2 loses half the digits on a massless leg)
                         mm2 = mm[:, 2:, 0] ** 2 - (mm[:, 2:, 1:] ** 2).sum(-1)
-                        mres = float(np.max(np.abs(np.sqrt(np.clip(mm2, 0, None)) - MP) / np.maximum(MP, rs2[:, None])))
+                        mres = float(np.max(np.abs(mm2 - MP ** 2) / rs2[:, None] ** 2))
                         M2.append(lab(P, mm, np.asarray(mg.compute_alphas(rs2, alphas_mz=amz), float)))
                         M2h.append(lab(P, mm, al_h))   # every assignment: the sensitivity changes alpha_s only
                         if cons > 1e-9 or mres > 1e-9 or not (np.all(np.isfinite(M2[-1])) and np.all(M2[-1] > 0)):
