@@ -299,3 +299,10 @@ Step 11c revision 2 (2026-12-19; repo-reviewer FIX at b957d6001, design-reviewer
   denominator. alpha_s sensitivity on every assignment.
 - The v2 -> v3 changes of P_true are split: the new P_true a mass variant, or not (the equal-population bin edges are
   built over all candidate events, so the new pools move every probe's bins; a tie within the resolution).
+  One tie rule for s4b and step 8 (repo-reviewer FIX at d78dc97b6 (6)): the v3 closest and its runner-up within the
+  resolution, D_true_2nd - D_true_Ptrue <= resolution (s11c.py v3diff's v3_tie, step8_fetch's changed_not_variant_tie).
+- The distributions figure (s11c_ds; repo-reviewer FIX at d78dc97b6 (4)): per kind (e+e-, quark-initiated and
+  g g-initiated t t~ H + X, H H t t~) two targets, chosen on the PDG id, linear zero-shot c_dsigma toward S_true: the
+  largest (first row, where a copy is largest) and the median (second row, the typical one; the lower middle one for an
+  even count). On each target the (energy, observable, read S_true member) where the member's distribution differs most
+  from the truth's (the L2 norm of the log ratio over the truth's ten equal-population bins), gated members excluded.

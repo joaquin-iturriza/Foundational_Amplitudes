@@ -225,7 +225,8 @@ def label(cands):
             ft = np.log(amp)   # the truth's |M|^2 (the pool's label); with scale below, w_P = |M_P|^2 s'^(n-2) / (|M_H|^2 s^(n-2))
             # H's alpha_s by its pool's own rule: the .alphas.npy sidecar on the read's rows, else the running rule
             side = str(z0["pool"])[:-len(".npy")] + ".alphas.npy"
-            al_h = (np.asarray(np.load(side, mmap_mode="r")[np.asarray(z0["pool_row"])], float) if os.path.exists(side)
+            al_h_source = "sidecar" if os.path.exists(side) else "running"
+            al_h = (np.asarray(np.load(side, mmap_mode="r")[np.asarray(z0["pool_row"])], float) if al_h_source == "sidecar"
                     else np.asarray(mg.compute_alphas(sh), float))
             # design rev 2 (3): the pool rows, amp and mom line up with what the network read: H's own labeller on its
             # rows (1e-6) where its standalone builds, else ln amp against the read's t (correlation 1 to 1e-6)
@@ -241,7 +242,7 @@ def label(cands):
             obs.update({"sum_m_over_sqrt_s": kx[:, 0], "ln_y_min": kx[:, 1], "ln_t_min": kx[:, 2]})
             ee = POOLS[t].startswith("ee4_")
             rec = {"n_events": int(len(mom)), "pool": str(z0["pool"]), "H_check": hchk, "H_check_kind":
-                   "labeller" if t in mg.PROCESSES else "corr(ln amp, t)", "P": {}}
+                   "labeller" if t in mg.PROCESSES else "corr(ln amp, t)", "al_h_source": al_h_source, "P": {}}
             for P in plist:
                 try:
                     f, mp, pdg_p, amp_p, al_p, _ = pool_of(P, "val")
@@ -436,6 +437,8 @@ def v3diff():
                    # a change is a variant entering, or the bin edges moving (compute's equal-population edges are over
                    # all candidate events, so the 109 new pools move every probe's bins) / a tie within the resolution
                    "P_true_v3_variant": "__mt" in p3[f"main/{t}"],
+                   # a tie as step8_fetch: the v3 closest and its runner-up within the resolution
+                   "v3_tie": v["D_true_2nd"] - v["D_true_Ptrue"] <= v["resolution"],
                    "v2_P_true_gap_v3": float(tr[v["kept"].index(p2[f"main/{t}"])] - v["D_true_Ptrue"])
                    if p2[f"main/{t}"] in v["kept"] else None}
         c = set(St3) | {x for a in ARMS6 for x in r3[(t, a, "zs")]["S_pred"]} | ({Ptop} if Ptop else set())
@@ -451,9 +454,9 @@ def v3diff():
           f"{sum('__mt' in d['P_true_v3'] for d in diff.values())}/{n}; P_top in S_true {sum(d['P_top_in_S_true'] for d in diff.values())}/{n}; "
           f"candidates {sum(len(c) for c in cands.values())}")
     ch = [d for d in diff.values() if d["P_true_v2"] != d["P_true_v3"]]
-    print(f"of the {len(ch)} changes: new P_true a mass variant {sum(d['P_true_v3_variant'] for d in ch)}; not a variant, old "
-          f"within the resolution {sum(not d['P_true_v3_variant'] and d['v2_P_true_gap_v3'] is not None and d['v2_P_true_gap_v3'] <= d['resolution'] for d in ch)}, "
-          f"beyond {sum(not d['P_true_v3_variant'] and d['v2_P_true_gap_v3'] is not None and d['v2_P_true_gap_v3'] > d['resolution'] for d in ch)}")
+    nv = [d for d in ch if not d["P_true_v3_variant"]]
+    print(f"of the {len(ch)} changes: new P_true a mass variant {len(ch) - len(nv)}; not a variant {len(nv)}, of them a tie "
+          f"(v3 closest and runner-up within the resolution) {sum(d['v3_tie'] for d in nv)}")
     return diff
 
 
@@ -497,6 +500,17 @@ def step8_fetch():
         print(g, r["n"], "P_true changed", len(r["P_true_changed"]), "top", len(r["P_true_top_v3"]),
               {k: v for k, v in r.items() if k.endswith("Ptrue")}, "missing", r["missing_candidate_pools"])
     json.dump(out, open(os.path.join(HERE, "data", "s11c_step8_v3diff.json"), "w"), indent=1)
+
+
+def step8_counts():
+    """the v2 -> v3 change of the step-8 probes' closest trained process, summed over the groups of
+    data/s11c_step8_v3diff.json, one JSON line (docs/results.tex claims)"""
+    import json
+    d = json.load(open(os.path.join(HERE, "data", "s11c_step8_v3diff.json")))
+    n = lambda k: sum(len(r[k]) for r in d.values())
+    print(json.dumps({"n": sum(r["n"] for r in d.values()), "changed": n("P_true_changed"),
+                      "to_variant": n("P_true_changed") - n("changed_not_variant"), "not_variant": n("changed_not_variant"),
+                      "not_variant_tie": n("changed_not_variant_tie")}))
 
 
 KISH_MIN = NB * 10   # mimic_measure.NMIN effective events a bin on average
@@ -654,17 +668,15 @@ def draw():
 
 def ds_targets():
     """per kind (e+e-, quark-initiated, g g t t~ H + X; H H t t~) the target with the largest PDG id, linear zero-shot
-    c_dsigma toward S_true (data/s11c_read.json): where the copy, if any, is largest"""
+    c_dsigma toward S_true (data/s11c_read.json), where the copy, if any, is largest; then per kind the typical one,
+    its median target (the lower of the two middle ones for an even count): the first row, then the second"""
     import json
     import storyline4b as S
     per = json.load(open(os.path.join(HERE, "data", "s11c_read.json")))["per_target"]
     kind = lambda t: "hhttx" if S.family(t) == "multih" else "ee" if "_epem_" in t else "gg" if "_gg_" in t else "q"
     c = lambda t: per[t]["species_zs"]["S_true"]["c"]
-    out = []
-    for k in ("ee", "q", "gg", "hhttx"):
-        ts = [t for t in per if kind(t) == k and c(t) is not None]
-        out.append(max(ts, key=c))
-    return out
+    ts = {k: sorted((t for t in per if kind(t) == k and c(t) is not None), key=c) for k in ("ee", "q", "gg", "hhttx")}
+    return [v[-1] for v in ts.values()] + [v[(len(v) - 1) // 2] for v in ts.values()]
 DS_ARMS = {"truth": ("truth", "k", "--"), "P": (r"$P\in S_{\rm true}$", "orange", None),
            "qn_zs": ("all quantum numbers, zero shot", "blue", None),
            "species_zs": ("PDG id, linear, zero shot", "vermillion", None),
@@ -711,7 +723,7 @@ def draw_ds():
               "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$"}
         panels.append({"label": f"{tex(t)}{en}\n$P$: {tex(P)}", "xlabel": f"$F_t$ of {nm[o]}"})
     base = os.path.join(HERE, "figs", "s11c_ds")
-    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
+    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True, "ncols": 4,
            "panel_loc": "upper left",
            "ylabel": r"$(N/N_{\rm tot})/(N_t/N_{t,\rm tot})$", 
            "arms": {k: {"label": v[0], "color": v[1], "step": True, **({"linestyle": v[2], "zorder": 5} if v[2] else {})} for k, v in DS_ARMS.items()}})
@@ -729,6 +741,16 @@ def claims():
                "n_c_S": v.get("n_c_S")} for k, v in d["family"].items()}
     out["gated"] = d["gated_members"]
     out["not_read"] = len(d["not_read"])
+    import storyline4b as S
+    per = d["per_target"]
+    cS = lambda t, st: per[t][st]["S_true"]["c"]
+    # the H H t t~ block rests on its few read targets: each target's c_dsigma toward S_true per state
+    out["multih_per_target"] = {t: {st: r2(cS(t, st)) for st in STATES} for t in sorted(per)
+                                if S.family(t) == "multih" and any(cS(t, st) is not None for st in STATES)}
+    # the text's bounds: the largest |family median| of t t~ H + X over a group of states
+    groups = {"zs_noBL_spin_token": ["no_BL_zs", "no_BL_spin_zs", "pid_zs"], "d10": [s_ for s_ in STATES if s_.endswith("_d10")],
+              "d1000": [s_ for s_ in STATES if s_.endswith("_d1000")]}
+    out["tth_max_abs_c"] = {g: r2(max(abs(d["family"][f"tth/{st}/S_true"]["c"]) for st in sts)) for g, sts in groups.items()}
     print(json.dumps(out))
 
 
@@ -747,5 +769,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read", "claims", "draw"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "claims": claims, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "step8_counts", "where", "read", "claims", "draw"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "step8_counts": step8_counts, "where": where, "read": read, "claims": claims, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()

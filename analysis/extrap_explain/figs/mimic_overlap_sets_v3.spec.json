@@ -1,0 +1,445 @@
+{
+ "kind": "stack",
+ "out": "analysis/extrap_explain/figs/mimic_overlap_sets_v3",
+ "records": [
+  {
+   "arm": "overlap",
+   "group": 0,
+   "y": 0.7551020408163265,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 0,
+   "y": 0.24489795918367352,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 0,
+   "y": 0.05909863945578231,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 0,
+   "y": 0.9409013605442177,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 1,
+   "y": 0.8,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 1,
+   "y": 0.19999999999999996,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 1,
+   "y": 0.22000000000000003,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 1,
+   "y": 0.78,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 2,
+   "y": 0.8333333333333334,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 2,
+   "y": 0.16666666666666663,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 2,
+   "y": 0.022241231822070145,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 2,
+   "y": 0.9777587681779298,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 3,
+   "y": 0.2727272727272727,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 3,
+   "y": 0.7272727272727273,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 3,
+   "y": 0.01515151515151515,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 3,
+   "y": 0.9848484848484849,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 4,
+   "y": 0.95,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 4,
+   "y": 0.050000000000000044,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 4,
+   "y": 0.025988700564971753,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 4,
+   "y": 0.9740112994350283,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 5,
+   "y": 0.8863636363636364,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 5,
+   "y": 0.11363636363636365,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 5,
+   "y": 0.01955602536997886,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 5,
+   "y": 0.9804439746300211,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 6,
+   "y": 0.8125,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 6,
+   "y": 0.1875,
+   "set": 0,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 6,
+   "y": 0.04044967598628214,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "disjoint",
+   "group": 6,
+   "y": 0.9595503240137179,
+   "set": 1,
+   "panel": 0
+  },
+  {
+   "arm": "overlap",
+   "group": 0,
+   "y": 0.7346938775510204,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 0,
+   "y": 0.26530612244897955,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 0,
+   "y": 0.05399659863945577,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 0,
+   "y": 0.9460034013605443,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 1,
+   "y": 0.84,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 1,
+   "y": 0.16000000000000003,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 1,
+   "y": 0.2316666666666667,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 1,
+   "y": 0.7683333333333333,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 2,
+   "y": 0.875,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 2,
+   "y": 0.125,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 2,
+   "y": 0.020744225834046195,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 2,
+   "y": 0.9792557741659538,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 3,
+   "y": 0.3181818181818182,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 3,
+   "y": 0.6818181818181819,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 3,
+   "y": 0.03246753246753247,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 3,
+   "y": 0.9675324675324676,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 4,
+   "y": 0.8666666666666667,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 4,
+   "y": 0.1333333333333333,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 4,
+   "y": 0.02740112994350282,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 4,
+   "y": 0.9725988700564971,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 5,
+   "y": 0.8181818181818182,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 5,
+   "y": 0.18181818181818177,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 5,
+   "y": 0.012684989429175475,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 5,
+   "y": 0.9873150105708245,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 6,
+   "y": 0.8125,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 6,
+   "y": 0.1875,
+   "set": 0,
+   "panel": 1
+  },
+  {
+   "arm": "overlap",
+   "group": 6,
+   "y": 0.040323432026900446,
+   "set": 1,
+   "panel": 1
+  },
+  {
+   "arm": "disjoint",
+   "group": 6,
+   "y": 0.9596765679730995,
+   "set": 1,
+   "panel": 1
+  }
+ ],
+ "arms": {
+  "overlap": {
+   "label": "sets share a process",
+   "color": "blue"
+  },
+  "disjoint": {
+   "label": "disjoint sets",
+   "color": "grey"
+  }
+ },
+ "groups": [
+  "flavour swaps",
+  "new final states",
+  "more legs",
+  "one loop",
+  "hard regions",
+  "new combinations",
+  "all"
+ ],
+ "xlim": [
+  0,
+  1
+ ],
+ "xlabel": "$N_{S_{\\rm pred}\\cap S_{\\rm true}\\neq\\emptyset}/N_{\\rm group}$",
+ "process_loc": "upper left",
+ "row_in": 0.45,
+ "ncol": 1,
+ "legend_pt": "min",
+ "panels": [
+  {
+   "label": "quantum numbers"
+  },
+  {
+   "label": "PDG ids"
+  }
+ ],
+ "legend_panel": 1,
+ "legend": "upper right",
+ "sets": [
+  {
+   "label": "own truth"
+  },
+  {
+   "label": "other processes' truths",
+   "hatch": "///"
+  }
+ ]
+}

@@ -1229,11 +1229,11 @@ def sets_of(v, S, arm):
 
 
 def sets_read(a):
+    """fetch the sets (CC CPU job: call again once ended) into data/mimic_sets<MM_V>.json, then per tag, group and
+    network the counts of the D918 measure (sets_of)"""
     global MM_V
     if a.mm_v is not None:
         MM_V = a.mm_v
-    """fetch the sets (CC CPU job: call again once ended) into data/mimic_sets.json, then per tag, group and network
-    the counts of the D918 measure (sets_of)"""
     from analysis.common.readers import site_python
     dst = os.path.join(HERE, "data", f"mimic_sets{MM_V}.json")
     if not os.path.exists(dst) or a.refetch:
