@@ -206,11 +206,12 @@ def blowup_fig():
                      for j, g in enumerate(grid)]
             info[f"{D}/{verdict}"] = {"n": len(ks), "lr_peak_over_T": float(np.median(lr_pk)) if lr_pk else None,
                                       "best_over_T": float(np.median(best)), "end_over_min": float(np.median(ys[:, -1]))}
-    arms = {"blew up": {"label": "the rule's 'blew up' cells", "color": "vermillion", "marker": None, "err_light": True},
+    arms = {"blew up": {"label": "cells that blew up", "color": "vermillion", "marker": None, "err_light": True},
             "clean": {"label": "clean cells", "color": "blue", "marker": None, "line": "--", "err_light": True}}
     base = os.path.join(HERE, "figs", "s4b_blowup_curves")
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "yscale": "log",
            "panels": [{"label": f"$D={D[1:]}$"} for D in ("d10", "d100", "d1000")], "panel_loc": "lower right",
+           "ylim": [0.8, 300], "fixed_y": True, "yticks": [1, 3, 10, 30, 100, 300],   # the upper bars unclipped, values readable
            "xlabel": r"training step $/\,T$", "ylabel": r"validation $\mu$-MSE / its minimum"})
     json.dump(info, open(os.path.join(HERE, "data", "s4b_blowup_curves.json"), "w"), indent=1)
     return base, info

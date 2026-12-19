@@ -116,7 +116,7 @@ for t, p in PROC.items():
             "as a density (1/N) dN/dDelta, each arm drawn over the range its events fill (the zero shot binned on its own "
             "range, which holds all its events; the fine-tunes in fixed bins of 0.05 from -2.95 to 2.95, a bin without events drawn "
             "down to the frame). " + PRE + (ZS if tag == "qn" else ". ") + txt
-            + "m = med|Delta| per arm: " + "; ".join(ms) + ". Share of each fine-tuned or from-scratch arm's 10000 events below -2.95 / "
+            + "m = med|Delta| per arm: " + "; ".join(ms) + ". Share of each " + ("fine-tuned or from-scratch" if tag == "scr" else "fine-tuned") + " arm's 10000 events below -2.95 / "
             "above +2.95, outside its bins and not drawn: "
             + "; ".join(f"{NM[a]} {OV[f'{t}/{tag}/{a}'][0] / 100:.2g}% / {OV[f'{t}/{tag}/{a}'][1] / 100:.2g}%"
                         for a in arms if not a.endswith("_zs")) + ".")
@@ -133,28 +133,32 @@ for _tag, _cell in EEN.FIG_CELLS.items():
     _rd = []
     for _E in ("1000", "3000"):
         _o = _v[_E]["obs"]["fwd_nu"]
-        _g = [x["med"] - y["med"] for x, y in zip(_o["dsigma"], _o["own"]) if min(x["n"], y["n"]) >= 20]
+        _g = [x["med"] - y["med"] for x, y in zip(_o["dsigma"], _o["own"]) if min(x["n"], y["n"]) >= EEN.NMIN_FIG]
         _rd.append(f"at {_E} GeV the own pool holds {_v[_E]['own_n']} events, the MadEvent sample "
                    f"{sum(x['n'] for x in _o['dsigma'])}, of which {sum(x['n'] for x, y in zip(_o['dsigma'], _o['own']) if y['n'] < EEN.NMIN_FIG)} "
                    f"fall in bins where the own pool has fewer than {EEN.NMIN_FIG} events"
-                   + (f"; in the {len(_g)} bins where both samples hold at least 20 events, the MadEvent median minus the own "
-                      f"pool's: {', '.join(f'{g:.2f}' for g in _g)}" if _g else "; no bin holds 20 events of both samples"))
+                   + (f"; in the {len(_g)} bins where both samples hold at least {EEN.NMIN_FIG} events, the MadEvent median minus the own "
+                      f"pool's: {', '.join(f'{g:.2f}' for g in _g)}" if _g else f"; no bin holds {EEN.NMIN_FIG} events of both samples"))
     caps["ee_region_fwd_nu_" + _tag] = (
-        f"e-e+ -> nu_e nubar_e H H, held out of pretraining, fine-tuned with D = {_tag[1:]} of its events from the pretraining "
-        "with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...; an 8-trial learning-rate "
+        f"e-e+ -> nu_e nubar_e H H, held out of pretraining, fine-tuned from the pretraining with all quantum numbers on "
+        f"D = {_tag[1:]} of its events (the pretraining described by all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...; an 8-trial learning-rate "
         "search, the best trial and checkpoint by the validation mu-MSE). Two event samples are read: MadEvent unweighted "
-        "events generated at the fixed collider energy sqrt(s) of the column (1000 or 3000 GeV), and the events of the "
+        "events (distributed as |M|^2, hence forward neutrinos) generated at the fixed collider energy sqrt(s) of the column (1000 or 3000 GeV), and the events of the "
         "target's own test pool, drawn by the same sampler as its training events over 250 to 6000 GeV, that fall in the "
         "log-spaced sqrt(s) bin (about +-12% wide) holding that energy. x: 1 - |cos theta_nu|, theta_nu the angle to the beam "
         "of the more forward of the two neutrinos, in log bins of half a decade. Top: the median of "
         "log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over each sample's events in the bin, drawn where the bin "
-        f"holds at least {EEN.NMIN_FIG} of them. Bottom: each sample's share of its events in the bin. Counts: " + "; ".join(_rd) + ".")
+        f"holds at least {EEN.NMIN_FIG} of them; the same y range at D = 100 and 1000. Bottom: each sample's share of its "
+        "events in the bin (data only, the same at every D). Counts: " + "; ".join(_rd) + ".")
 _bc = json.load(open(os.path.join(EE, "data", "s4b_blowup_curves.json")))
 caps["s4b_blowup_curves"] = (
     "The validation mu-MSE (the mean squared error of the predicted mean on the target's validation events, at each of "
     "about 100 evaluations) over its own minimum, against the training step over the run's length T, for the 714 fine-tuned "
     "and from-scratch best trials (6 pretrainings x 38 held-out targets x D = 10, 100, 1000 training events of the target, "
-    "plus two from-scratch arms on 5 targets), one panel per D; lines: the median over cells, bars: their 16-84% range. "
+    "pretrainings described by all quantum numbers, without B, L, without B, L, spin, the PDG id as a token, the PDG id "
+    "through a linear encoder and the PDG id + mass through it; plus training from scratch on the inputs of all quantum "
+    "numbers and of the PDG-id token, on 5 targets), one panel per D, fine-tunes and from-scratch runs pooled (no "
+    "from-scratch run blew up); lines: the median over cells, bars: their 16-84% range. "
     "A cell 'blew up' when its validation mu-MSE and its training loss (the per-batch Gaussian negative log-likelihood "
     "as exp(2 NLL), an estimate of its MSE) both rise more than 5x over their running minima at one evaluation and the "
     "best validation mu-MSE after it stays above the minimum before it; 'clean' otherwise. Cells per panel, blew up / clean: " + "; ".join(
@@ -175,12 +179,14 @@ for _fam in ("tth", "multih"):
             "each curve's mean over the target's test events removed so shapes along x are compared, on the target's "
             "test events (bins holding fewer than 10 of them left out). Curves (legend): the truth; P_true, the trained process "
             "closest to the target's truth by D^2 (the variance of the difference of two such profiles, averaged over the "
-            "three observables), its truth reweighted to the target's x within each bin, named in the panel as "
-            "'closest'; where the zero-shot prediction is closest to another trained process, that process's truth, named "
-            "'zero shot's'; the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton "
+            "three observables; any trained process, tree or one-loop, '(1-loop)' in its name), its events reweighted so that "
+            "within each bin their x follows the target's, named in the panel as 'closest'; P_pred, the trained process "
+            "closest by D^2 to the zero-shot prediction, drawn and named 'zero shot's' only where it is not P_true (it is "
+            "closest to the prediction by construction, so the copy signal is the prediction following P_true); the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton "
             "number L, ...) read on the target unseen (zero shot), and fine-tuned on it with D = "
             f"{_D[1:]} of its events (an 8-trial learning-rate search, the best trial and checkpoint by the validation "
-            "mu-MSE). A prediction that copies its closest trained process follows the P_true curve, not the truth.")
+            "mu-MSE). Panels in alphabetical order of the initial state. A prediction that copies its closest trained process "
+            "follows the P_true curve, not the truth.")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():

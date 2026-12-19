@@ -158,8 +158,8 @@ def region_fig(site="jeanzay", tag="d1000", energies=("1000", "3000")):
                         recs.append({"panel": i, "arm": pool, "x": float(xc[b]), "y": x["n"] / N})
             panels.append({"label": f"$\\sqrt{{s}}={E}$ GeV", "xlabel": r"$1-|\cos\theta_\nu|$ of the more forward neutrino",
                            "ylabel": {"med": r"$\mathrm{med}\,\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$ in the bin",
-                                      "share": "share of the pool's events in the bin"}[row],
-                           **({"yscale": "log"} if row == "share" else {}), **({"hline": 0} if row == "med" else {})})
+                                      "share": "share of the sample's events in the bin"}[row],
+                           **({"yscale": "log"} if row == "share" else {"ylim": [-3.0, 0.5]})})   # one y range at every D (cold read)
     base = os.path.join(HERE, "figs", f"ee_region_fwd_nu_{tag}")
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": len(energies),
            "sharey": False, "xscale": "log", "xlim": [2e-5, 1], "panel_loc": "lower right", "legend_panel": 2, "legend": "upper left"})
