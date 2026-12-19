@@ -705,6 +705,20 @@ def draw_ds():
     return [os.path.basename(base)]
 
 
+def claims():
+    """the numbers docs/results.tex quotes from data/s11c_read.json, one JSON line: per family/state/role c (median, 95%
+    interval), the targets read, the null, c_S on the same targets; the gate counts"""
+    import json
+    d = json.load(open(os.path.join(HERE, "data", "s11c_read.json")))
+    r2 = lambda x: None if x is None else round(x, 2)
+    out = {k: {"c": [r2(v["c"]), *map(r2, v["ci"])], "n": v["n"], "of": v["of"], "null": r2(v["null"]),
+               "c_S": [r2(x) for x in v["c_S_same_targets"]] if v.get("c_S_same_targets") else None,
+               "n_c_S": v.get("n_c_S")} for k, v in d["family"].items()}
+    out["gated"] = d["gated_members"]
+    out["not_read"] = len(d["not_read"])
+    print(json.dumps(out))
+
+
 def where():
     import siteconf
     print("S11C_SCRATCH", siteconf.SCRATCH)
@@ -720,5 +734,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read", "draw"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read", "claims", "draw"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "claims": claims, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
