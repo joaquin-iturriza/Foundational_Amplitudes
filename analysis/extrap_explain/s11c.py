@@ -578,7 +578,8 @@ def read(path=None):
         ts = [t for t in per if S.family(t) == f]
         for st in STATES:
             for role in ("S_true", "S_pred", "P_true", "P_top"):
-                v = np.array([per[t][st][role]["c"] for t in ts if per[t][st][role]["c"] is not None])
+                tr_ = [t for t in ts if per[t][st][role]["c"] is not None]
+                v = np.array([per[t][st][role]["c"] for t in tr_])
                 nu = np.array([per[t][st][role]["null"] for t in ts if per[t][st][role]["null"] is not None])
                 if not len(v):
                     continue
@@ -586,6 +587,12 @@ def read(path=None):
                 fam[f"{f}/{st}/{role}"] = {"n": int(len(v)), "of": len(ts), "c": float(np.median(v)),
                                            "ci": [float(x) for x in np.quantile(bs, [0.025, 0.975])],
                                            "null": float(np.median(nu)) if len(nu) else None}
+                # the profile c_S (step 11b, v3) over the same targets, the same bootstrap, for the figure beside c_dsigma
+                cs = np.array([r3[(t, *st.rsplit("_", 1))]["c_S"] for t in tr_ if r3[(t, *st.rsplit("_", 1))]["c_S"] is not None])
+                if len(cs):
+                    bs = [np.median(rng.choice(cs, len(cs))) for _ in range(2000)]
+                    fam[f"{f}/{st}/{role}"]["c_S_same_targets"] = [float(np.median(cs)), *map(float, np.quantile(bs, [0.025, 0.975]))]
+                    fam[f"{f}/{st}/{role}"]["n_c_S"] = int(len(cs))
     out = {"per_target": per, "family": fam, "not_read": why, "gated_members": gated,
            "gates": {"kish_min": KISH_MIN, "window_max": WIN_MAX}}
     if path is None:
@@ -608,7 +615,6 @@ def draw():
     import storyline4b as S
     from tools.plot import draw as pdraw
     rd = json.load(open(os.path.join(HERE, "data", "s11c_read.json")))["family"]
-    prof = json.load(open(os.path.join(HERE, "data", "s4b_copy_sets_v3.json")))["summary"]
     recs = []
     for f in ("tth", "multih"):
         for st in STATES:
@@ -619,7 +625,7 @@ def draw():
                 recs.append({"arm": "ds", "label": lab, "x": r["c"], "xerr": [r["c"] - r["ci"][0], r["ci"][1] - r["c"]]})
                 if r["null"] is not None:
                     recs.append({"arm": "null", "label": lab, "x": r["null"]})
-            p = prof[f"main/{f}/{a}/{D}"]["c_S"]
+            p = (r or {}).get("c_S_same_targets")   # c_S over the targets c_dsigma is read on
             if p and p[0] is not None:
                 recs.append({"arm": "prof", "label": lab, "x": p[0], "xerr": [p[0] - p[1], p[2] - p[0]]})
     base = os.path.join(HERE, "figs", "s11c_c")
@@ -628,7 +634,7 @@ def draw():
                     "prof": {"label": r"$|\mathcal{M}|^2$ profiles, $c_S$", "color": "orange", "marker": "s", "open": True},
                     "null": {"label": "truth's other half as prediction", "color": "k", "marker": "x"}},
            "vlines": [0, 1], "rule_before": [len(STATES)], "h_mult": 2.6,
-           "xlabel": r"$c=\langle q-t,\,P-t\rangle/\|P-t\|^2$ toward $S_{\rm true}$, median over targets"})
+           "xlabel": r"$c=\langle q_A-t_A,\,P_B-t_B\rangle/\langle P_A-t_A,\,P_B-t_B\rangle$ toward $S_{\rm true}$, median over targets"})
     return [os.path.basename(base)]
 
 
