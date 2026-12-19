@@ -221,7 +221,7 @@ for tag, grp in GRP.items():
     caps["s4b_copy_sets" + tag] = (
         "Four shares of a family's 19 held-out targets against D, the number of the target's training events (zero shot drawn at the "
         "left, at the place of D = 1; the arms set slightly apart along D). The first three rows are the set read (D918), its three "
-        "outcomes, which add up to 1: first row, the share whose prediction is nearer its own closest "
+        "outcomes, which add up to 1: first row, the share whose prediction is nearer its own closest (the trained process closest to the prediction) "
         "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); second row, the "
         "share between the two (\"in between\", undecided); third row, the share whose prediction is at least as near its own truth as "
         "its closest trained process (\"nearer own truth\"); fourth row, the share whose S_pred and S_true share a process "
@@ -235,11 +235,15 @@ for tag, grp in GRP.items():
         + "; ".join(f"{FAM[f]} {sd['summary'][f'main/{f}/qn/zs']['null_defined']} of 19" for f in FAM) + "). Grey band (\"from "
         "scratch, lowest to highest\"): the lowest to the highest share of " + SCR + " ("
         + "; ".join(f"{FAM[f]}: {', '.join(_all[f])}" for f in FAM) + "); a share over two or three targets takes only the values 0, 1/3, 1/2, 2/3 or 1. "
-        "The band runs between the two input arms, the points are shares over 19 targets; networks trained from scratch have no zero shot.")
+        "The band runs between the two input arms, the points are shares over 19 targets; networks trained from scratch have no zero shot. "
+        "The band is what the outcomes give with nothing to copy: at D = 10 the from-scratch networks are also nearer pretraining, so a "
+        "pretraining's share there is read against it. The fourth row answers the overlap question of the set read: a prediction set "
+        "that shares a process with the truth's set lands near the same trained processes as its truth; far above chance, it is a "
+        "match, not a copy, and for a fine-tune it means matching the truth.")
     caps["s4b_copy_cS" + tag] = (
         "The pooled copy fraction c_S of the prediction toward the truth's set S_true against D, the number of the target's training "
         "events (zero shot drawn at the left, at the place of D = 1; the arms set slightly apart along D): the median over the family's "
-        "19 targets where c_S is defined, bars its 95% bootstrap interval over targets; left the family t tbar H + X, right H H + X. "
+        "held-out targets where c_S is defined (counts at the end), bars its 95% bootstrap interval over targets; left the family t tbar H + X, right H H + X. "
         + SETS + D2 + "c_S = sum_P <q - t, P - t> / sum_P |P - t|^2 over the members P of S_true where c(P) is defined (not within "
         "the truth's noise), a projection of the prediction's error on the set's directions pooled over the set; undefined where no "
         "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, lowest to highest\"): the lowest to the highest c_S of "
@@ -264,11 +268,11 @@ PRED = {"": ("\"zero shot, all quantum numbers\", the pretraining with all quant
 for (x, nm), (st, pr) in ((a, b) for a in OBSN.items() for b in PRED.items()):
     caps["s4b_copy_ds_" + x + st] = (
         f"Events per bin against {nm}, ratio N_ev/N_ev,true to the truth below (one of four observables drawn: sqrt(s_hat), m_HH, pT_HH, y_HH). " + DSE + "Lines (legend): truth; " + pr + ", "
-        "events weighted |M|^2_pred/|M|^2_true; \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
+        "events weighted |M|^2_pred/|M|^2_true and not normalised (a wrong rate would show); \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
         "the two trained neighbours whose distributions differ from the truth's by more than the truth's two halves differ from each "
         "other, on " + " and ".join(f"{_res[n]} ({NN[n]})" for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")) + " of the four observables "
         f"(e+ e- -> W+ W- H H, the third, on {_res['v4_epem_hhwpwm']}, and is not drawn). Bins as in the zero-shot distributions of this target, "
-        "neighbouring bins merged where the truth has few events.")
+        "neighbouring bins merged where the truth has few events, so the bins differ in width.")
 _cs = {n: [o for o in dsr.values() if o.get("N") == n and o.get("c")] for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")}
 caps["s4b_copy_ds_c"] = (
     "The copy fraction on the dsigma distributions, c_dsigma = <q - t, N - t>/|N - t|^2, against D, the number of training events of "
