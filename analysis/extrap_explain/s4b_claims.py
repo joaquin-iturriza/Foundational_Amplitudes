@@ -71,8 +71,29 @@ s11["blow"] = {"n": len(bl), "blew": len(blown), "scr_blew": sum(1 for k, v in b
                # evaluations counted from 1 as the text reads them (best_idx, joint are 0-based curve positions)
                "best_eval_med": float(np.median([v["best_idx"] + 1 for v in blown])), "jump_eval_med": float(np.median([v["joint"][0] + 1 for v in blown])),
                "scr_rise_max": r2(bs["scratch_joint_rise"]["max"]), "scr_rise_med": r2(bs["scratch_joint_rise"]["median"])}
+# where the first joint rise falls against the learning-rate peak, and the recorded best_step (the checkpoint the run
+# kept) against the rise's step, both on the blown-up cells' own val_steps (notes-editor 2026-12-19)
+cv = {k: v for s_ in ("ccin2p3", "jeanzay") for k, v in json.load(open(os.path.join(D, f"s4b_curves_{s_}.json"))).items()}
+rise, pk, kept_before = [], [], 0
+for k, v in bl.items():
+    if v.get("verdict") != "blew up":
+        continue
+    vs = np.asarray(cv[k]["val_steps"], float)
+    rise.append(vs[v["joint"][0]] / vs[-1])
+    pk.append(vs[int(np.nanargmax([np.nan if a is None else a for a in cv[k]["lr"]]))] / vs[-1])
+    kept_before += cv[k]["best_step"] < vs[v["joint"][0]]
+rise, pk = np.array(rise), np.array(pk)
+s11["blow"]["lr_peak"] = r2(np.median(pk))
+s11["blow"]["rise_over_T"] = [round(float(x), 3) for x in np.quantile(rise, (0.16, 0.5, 0.84))]
+s11["blow"]["rise_before_peak_pct"] = round(100 * float((rise < pk).mean()))
+s11["blow"]["kept_before_rise"] = int(kept_before)
+bd = json.load(open(os.path.join(D, "s4b_build.json")))
+cell = lambda a, t, d: next(v for k, v in bd.items() if k.startswith(f"s4bft_{a}_{t}_{d}_"))
+W = json.load(open(os.path.join(D, "storyline4b.json")))["whole"]
+s11["gg"] = {"m_qn": [r2(W["v4_gg_httx"]["qn"][0])] + [round(cell("qn", "v4_gg_httx", d)["m"], 3) for d in ("d2", "d4", "d6")],
+             "mse_qn": [round(W["v4_gg_httx"]["qn"][1], 1)] + [round(cell("qn", "v4_gg_httx", d)["mse"], 4) for d in ("d2", "d4", "d6")],
+             "mse_scr_qn": [round(cell("scr_qn", "v4_gg_httx", d)["mse"], 4) for d in ("d2", "d4", "d6")]}
 bc = json.load(open(os.path.join(D, "s4b_blowup_curves.json")))
-s11["blow"]["lr_peak"] = r2(bc["d10/clean"]["lr_peak_over_T"])
 s11["blow"]["end_over_min_blew"] = [round(bc[f"{d}/blew up"]["end_over_min"]) for d in ("d10", "d100", "d1000")]
 cells = EEN.region_cells()
 for c, v in cells.items():
