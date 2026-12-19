@@ -162,17 +162,17 @@ for _cell in sorted(_cells):
         "events in the bin (data only, the same at every D). Counts: " + "; ".join(_rd) + ".")
 _bc = json.load(open(os.path.join(EE, "data", "s4b_blowup_curves.json")))
 caps["s4b_blowup_curves"] = (
-    "Top row: MSE_mu,val(s)/min MSE_mu,val, the validation mu-MSE (the mean squared error of the predicted mean on the target's validation events, at each of "
-    "about 100 evaluations, s the training step) over its own minimum; bottom row: exp(2 NLL_train(s)) over its minimum at steps up to s (its running minimum, the ratio the rule reads), NLL_train the training loss defined below; "
-    "both against s_step/T, s_step the training step and T the run's length, for the 714 fine-tuned "
+    "Top row: V(s) over its minimum over the whole run, V the validation mu-MSE (the mean squared error of the predicted mean on the target's validation events, at each of "
+    "about 100 evaluations) and s the training step; bottom row: L(s) over its running minimum (its minimum over steps up to s, the ratio the rule reads), L = exp(2 NLL) of the training loss defined below; "
+    "the two rows divide by different minima; both against s/T, T the run's length, for the 714 fine-tuned "
     "and from-scratch best trials (6 pretrainings x 38 held-out targets x D = 10, 100, 1000 training events of the target, "
-    "pretrainings described by all quantum numbers, without B, L, without B, L, spin, the PDG id as a token, the PDG id "
-    "through a linear encoder and the PDG id + mass through it; plus training from scratch on the inputs of all quantum "
+    "the six pretrainings: all quantum numbers; all but B and L; all but B, L and spin; the PDG id as a token; the PDG id "
+    "through a linear encoder; the PDG id and mass through it; plus training from scratch on the inputs of all quantum "
     "numbers and of the PDG-id token, on 5 targets), one column per D, fine-tunes and from-scratch runs pooled (no "
     "from-scratch run blew up); lines: the median over cells, bars: their 16-84% range. "
     "A cell 'blew up' when its validation mu-MSE and its training loss (the per-batch Gaussian negative log-likelihood, "
     "its median per validation interval, as exp(2 NLL), an estimate of its MSE) both rise more than 5x over their running minima at one evaluation and the "
-    "best validation mu-MSE after it stays above the minimum before it; 'clean' otherwise. Cells per panel, blew up / clean: " + "; ".join(
+    "best validation mu-MSE after it stays above the minimum before it; 'clean' otherwise (a cell's own rise passes 5x; the median over cells can stay below it, as at D = 10). Cells per panel, blew up / clean: " + "; ".join(
         f"D = {D[1:]}: {_bc[D + '/blew up']['n']} / {_bc[D + '/clean']['n']}" for D in ("d10", "d100", "d1000"))
     + ". Median over cells of the step of the learning-rate peak over T: " + ", ".join(
         f"{_bc[D + '/clean']['lr_peak_over_T']:.2f}" for D in ("d10", "d100", "d1000"))
