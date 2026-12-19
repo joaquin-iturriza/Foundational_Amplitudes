@@ -332,7 +332,8 @@ def label_fetch():
     d, pend = {}, 0
     for sh in shards:
         try:
-            d.update(site_python(LABEL_SRC, sh, "S11C", job_timeout=10 * 3600))
+            # S11C_ATTEMPT: a new job after a fix (site_python reads the last result of an identical command)
+            d.update(site_python(LABEL_SRC + f"# attempt {os.environ.get('S11C_ATTEMPT', '1')}\n", sh, "S11C", job_timeout=10 * 3600))
         except SystemExit as e:   # submitted or not ended yet: the call again reads it
             if "runs as a CPU job" not in str(e.code):
                 raise
