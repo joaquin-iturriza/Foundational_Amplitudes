@@ -22617,11 +22617,12 @@ family at a given $D$ when, over the targets where the truth's other half is def
 pretraining than nearer their own truth and than that other half read as a prediction.
 For $t\bar tH{+}X$ zero shot, the pretraining with all quantum numbers is nearer pretraining on \num{12} of the
 \num{19} targets, in between on \num{0} and nearer its own truth on \num{7}, Fig.~\ref{fig:s4b_copy_sets}. Over the six
-pretrainings the count nearer pretraining runs from \num{7} to \num{17}, and four of them copy: all quantum numbers,
-without $B$, $L$ and spin (\num{14}, \num{2}, \num{3} nearer pretraining, in between, nearer own truth), the PDG id
-with a linear embedding (\num{17}, \num{1}, \num{1}) and the PDG id and mass with a linear embedding (\num{11},
-\num{5}, \num{3}). The pretrainings without $B$ and $L$ (\num{7}, \num{4}, \num{8}) and with the PDG id as a token
-(\num{8}, \num{1}, \num{10}) do not. Fine-tuning removes the copy: at $D=10$ at most \num{7} targets are nearer
+pretrainings the count nearer pretraining runs from \num{7} to \num{17}. Over the \num{18} targets where the truth's
+other half is defined, four of them copy (counts nearer pretraining, in between, nearer own truth): all quantum
+numbers (\num{12}, \num{0}, \num{6}), without $B$, $L$ and spin (\num{13}, \num{2}, \num{3}), the PDG id with a
+linear embedding (\num{16}, \num{1}, \num{1}) and the PDG id and mass with a linear embedding (\num{11}, \num{4},
+\num{3}). The pretrainings without $B$ and $L$ (\num{6}, \num{4}, \num{8}) and with the PDG id as a token (\num{7},
+\num{1}, \num{10}) do not. Fine-tuning removes the copy: at $D=10$ at most \num{7} targets are nearer
 pretraining, from $D=100$ on at most \num{1}, at most \num{5} lie in between for any family, pretraining and $D$, and
 no fine-tune copies. For $HH{+}X$ no pretraining copies, zero shot or fine-tuned: zero shot, \num{1} to \num{5}
 targets are nearer pretraining against \num{12} to \num{16} nearer their own truth. The truth's own other half, read
@@ -22630,31 +22631,18 @@ zero-shot count is not noise of the measure.
 For zero shot with all quantum numbers, $S_\text{pred}$ shares a process with $S_\text{true}$ on \num{13} of the
 $t\bar tH{+}X$ targets against \num{2.0} expected by chance, and every fine-tune at $D=1000$ on all \num{19}; for a
 fine-tune the overlap means matching the truth, not copying. Networks trained from scratch on $D=10$ events, which
-never saw a trained process, are nearer pretraining on \num{3} of their \num{5} targets and nearer their own truth on
-\num{2}, for both inputs (all quantum numbers, the PDG id as a token), so by the same rule they copy too: at small $D$
-this outcome needs no pretraining.
-% src: python3 analysis/extrap_explain/s4b_claims.py @6aef0af64
+never saw a trained process, copy by the same rule on one family each. With all quantum numbers as inputs they
+copy on $HH{+}X$ (\num{2} nearer pretraining against \num{1} nearer own truth, of \num{3} targets) and not on
+$t\bar tH{+}X$ (\num{1} against \num{1}, of \num{2}). With the PDG id as a token they copy on $t\bar tH{+}X$ (\num{2}
+against \num{0}) and not on $HH{+}X$ (\num{1} against \num{2}). The fine-tunes on the same targets and $D$ are nearer
+pretraining on none. At small $D$ this outcome needs no pretraining.
+% src: python3 analysis/extrap_explain/s4b_claims.py @c2bba60a0
 % claim: s11.b.outcomes.main/tth/qn/zs.2=12
 % claim: s11.b.n=19
 % claim: s11.b.outcomes.main/tth/qn/zs.1=0
 % claim: s11.b.outcomes.main/tth/qn/zs.0=7
 % claim: s11.b.tth_zs_range6.0=7
 % claim: s11.b.tth_zs_range6.1=17
-% claim: s11.b.outcomes.main/tth/no_BL_spin/zs.2=14
-% claim: s11.b.outcomes.main/tth/no_BL_spin/zs.1=2
-% claim: s11.b.outcomes.main/tth/no_BL_spin/zs.0=3
-% claim: s11.b.outcomes.main/tth/species/zs.2=17
-% claim: s11.b.outcomes.main/tth/species/zs.1=1
-% claim: s11.b.outcomes.main/tth/species/zs.0=1
-% claim: s11.b.outcomes.main/tth/species_mass/zs.2=11
-% claim: s11.b.outcomes.main/tth/species_mass/zs.1=5
-% claim: s11.b.outcomes.main/tth/species_mass/zs.0=3
-% claim: s11.b.outcomes.main/tth/no_BL/zs.2=7
-% claim: s11.b.outcomes.main/tth/no_BL/zs.1=4
-% claim: s11.b.outcomes.main/tth/no_BL/zs.0=8
-% claim: s11.b.outcomes.main/tth/pid/zs.2=8
-% claim: s11.b.outcomes.main/tth/pid/zs.1=1
-% claim: s11.b.outcomes.main/tth/pid/zs.0=10
 % claim: s11.b.tth_d10_max6=7
 % claim: s11.b.d100_max6=1
 % claim: s11.b.undecided_max6=5
@@ -22668,11 +22656,39 @@ this outcome needs no pretraining.
 % claim: s11.b.ov_tth_zs_qn=13
 % claim: s11.b.ov_chance_tth_zs_qn=2.0
 % claim: s11.b.ov_tth_d1000_min6=19
-% claim: s11.b.outcomes.scr/drawn5/scr_qn/d10.2=3
-% claim: s11.b.outcomes.scr/drawn5/scr_qn/d10.0=2
-% claim: s11.b.outcomes.scr/drawn5/scr_pid/d10.2=3
-% claim: s11.b.outcomes.scr/drawn5/scr_pid/d10.0=2
-% allow: 10 100 1000 six four 5 because they are the design's D, the number of pretrainings and of drawn targets
+% claim: s11.b.outcomes_nd.main/tth/qn/zs.2=12
+% claim: s11.b.outcomes_nd.main/tth/qn/zs.0=6
+% claim: s11.b.null_copy.tth.1=18
+% claim: s11.b.outcomes_nd.main/tth/no_BL_spin/zs.2=13
+% claim: s11.b.outcomes_nd.main/tth/no_BL_spin/zs.1=2
+% claim: s11.b.outcomes_nd.main/tth/no_BL_spin/zs.0=3
+% claim: s11.b.outcomes_nd.main/tth/species/zs.2=16
+% claim: s11.b.outcomes_nd.main/tth/species/zs.1=1
+% claim: s11.b.outcomes_nd.main/tth/species/zs.0=1
+% claim: s11.b.outcomes_nd.main/tth/species_mass/zs.2=11
+% claim: s11.b.outcomes_nd.main/tth/species_mass/zs.1=4
+% claim: s11.b.outcomes_nd.main/tth/species_mass/zs.0=3
+% claim: s11.b.outcomes_nd.main/tth/no_BL/zs.2=6
+% claim: s11.b.outcomes_nd.main/tth/no_BL/zs.1=4
+% claim: s11.b.outcomes_nd.main/tth/no_BL/zs.0=8
+% claim: s11.b.outcomes_nd.main/tth/pid/zs.2=7
+% claim: s11.b.outcomes_nd.main/tth/pid/zs.1=1
+% claim: s11.b.outcomes_nd.main/tth/pid/zs.0=10
+% claim: s11.b.scr_d10_fam.multih/scr_qn.2=2
+% claim: s11.b.scr_d10_fam.multih/scr_qn.0=1
+% claim: s11.b.scr_d10_fam.multih/scr_qn.3=3
+% claim: s11.b.scr_d10_fam.tth/scr_qn.2=1
+% claim: s11.b.scr_d10_fam.tth/scr_qn.0=1
+% claim: s11.b.scr_d10_fam.tth/scr_qn.3=2
+% claim: s11.b.scr_d10_fam.tth/scr_pid.2=2
+% claim: s11.b.scr_d10_fam.tth/scr_pid.0=0
+% claim: s11.b.scr_d10_fam.multih/scr_pid.2=1
+% claim: s11.b.scr_d10_fam.multih/scr_pid.0=2
+% claim: s11.b.scr_d10_fam.tth/qn.2=0
+% claim: s11.b.scr_d10_fam.multih/qn.2=0
+% claim: s11.b.scr_d10_fam.tth/pid.2=0
+% claim: s11.b.scr_d10_fam.multih/pid.2=0
+% allow: 10 100 1000 six four 2 3 because they are the design's D, the number of pretrainings and the from-scratch targets per family
 
 Beside this read we add two measures of our own, the pooled projection $c_S$ and the cosine below; neither is part
 of the read chosen. Pooling the projection over the set,
