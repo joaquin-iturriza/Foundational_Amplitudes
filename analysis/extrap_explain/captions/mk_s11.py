@@ -228,9 +228,9 @@ for tag, grp in GRP.items():
         "\"truth's other half, nearer pretraining\" (top row): the share of targets whose truth on one half of the test events, read as "
         "a prediction of the other half, is nearer pretraining, the same at every D (targets where it is defined: "
         + "; ".join(f"{FAM[f]} {sd['summary'][f'main/{f}/qn/zs']['null_defined']} of 19" for f in FAM) + "). Grey band (\"from "
-        "scratch, range over inputs and targets\"): the lowest to the highest share of " + SCR + " ("
+        "scratch, lowest to highest\"): the lowest to the highest share of " + SCR + " ("
         + "; ".join(f"{FAM[f]}: {', '.join(_all[f])}" for f in FAM) + "); a share over two or three targets takes only the values 0, 1/3, 1/2, 2/3 or 1. "
-        "The band spans single-target values, the points shares over 19 targets; networks trained from scratch have no zero shot.")
+        "The band runs between the two input arms, the points are shares over 19 targets; networks trained from scratch have no zero shot.")
     caps["s4b_copy_cS" + tag] = (
         "The pooled copy fraction c_S of the prediction toward the truth's set S_true against D, the number of the target's training "
         "events (zero shot drawn at the left, at the place of D = 1; the arms set slightly apart along D): the median over the family's "
