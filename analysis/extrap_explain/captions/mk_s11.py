@@ -219,13 +219,18 @@ SETS = ("Sets (D918): S_true is the set of trained processes whose D^2 to the ta
         "half-to-half spread of the closest one's; S_pred the same for the prediction. ")
 for tag, grp in GRP.items():
     caps["s4b_copy_sets" + tag] = (
-        "Three shares of a family's 19 held-out targets against D, the number of the target's training events (zero shot drawn at the "
-        "left, at the place of D = 1; the arms set slightly apart along D): top row, the share whose prediction is nearer its own closest "
-        "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); middle row, the share "
-        "whose S_pred and S_true share a process (\"sets overlap\"); bottom row, the share whose prediction is at least as near its own truth as its closest trained process (\"nearer own truth\"; the rest of the targets, between the two, are undecided); left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
+        "Four shares of a family's 19 held-out targets against D, the number of the target's training events (zero shot drawn at the "
+        "left, at the place of D = 1; the arms set slightly apart along D). The first three rows are the set read (D918), its three "
+        "outcomes, which add up to 1: first row, the share whose prediction is nearer its own closest "
+        "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); second row, the "
+        "share between the two (\"in between\", undecided); third row, the share whose prediction is at least as near its own truth as "
+        "its closest trained process (\"nearer own truth\"); fourth row, the share whose S_pred and S_true share a process "
+        "(\"sets overlap\"). Open rings (\"verdict: copies\", first row): the cells the set read calls a copier, by the rule of the "
+        "zero-shot read on the whole catalogue: over the targets where the truth's other half is defined, more targets nearer "
+        "pretraining than nearer own truth, and more than the truth's other half. Left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
         + PRE + ZS + ARMS[tag] + '"sets shared by chance": the overlap share expected when each prediction set is compared with the '
         "truth sets of the family's other targets, the median over the three drawn pretrainings, bars to their range. "
-        "\"truth's other half, nearer pretraining\" (top row): the share of targets whose truth on one half of the test events, read as "
+        "\"truth's other half, nearer pretraining\" (first row): the share of targets whose truth on one half of the test events, read as "
         "a prediction of the other half, is nearer pretraining, the same at every D (targets where it is defined: "
         + "; ".join(f"{FAM[f]} {sd['summary'][f'main/{f}/qn/zs']['null_defined']} of 19" for f in FAM) + "). Grey band (\"from "
         "scratch, lowest to highest\"): the lowest to the highest share of " + SCR + " ("
@@ -251,10 +256,14 @@ _res = {n: sum(1 for o in dsr.values() if o.get("N") == n and o.get("resolved"))
 NN = {"v4_uux_hhwpwm": "u ubar", "v4_bbx_hhwpwm": "b bbar"}
 OBSN = {"shat": "sqrt(s_hat), the mass of the incoming parton pair", "msys": "m_HH, the mass of the Higgs pair",
         "pt_hh": "pT_HH, the transverse momentum of the Higgs pair", "y_hh": "y_HH, the rapidity of the Higgs pair in the partonic rest frame"}
-for x, nm in OBSN.items():
-    caps["s4b_copy_ds_" + x] = (
-        f"Events per bin against {nm}, ratio N_ev/N_ev,true to the truth below (one of four observables drawn: sqrt(s_hat), m_HH, pT_HH, y_HH). " + DSE + "Lines (legend): truth; \"zero shot, all quantum numbers\", "
-        "the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen, "
+PRED = {"": ("\"zero shot, all quantum numbers\", the pretraining with all quantum numbers (charge, spin, colour, baryon number "
+              "B, lepton number L, ...) read on the target unseen"),
+        **{f"_d{D}": (f"\"all quantum numbers, D = {D}\", the pretraining with all quantum numbers (charge, spin, colour, baryon "
+                      f"number B, lepton number L, ...) fine-tuned on the target with D = {D} of its events (an 8-trial learning-rate "
+                      "search, the best trial and checkpoint by the validation mu-MSE)") for D in (10, 100, 1000)}}
+for (x, nm), (st, pr) in ((a, b) for a in OBSN.items() for b in PRED.items()):
+    caps["s4b_copy_ds_" + x + st] = (
+        f"Events per bin against {nm}, ratio N_ev/N_ev,true to the truth below (one of four observables drawn: sqrt(s_hat), m_HH, pT_HH, y_HH). " + DSE + "Lines (legend): truth; " + pr + ", "
         "events weighted |M|^2_pred/|M|^2_true; \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
         "the two trained neighbours whose distributions differ from the truth's by more than the truth's two halves differ from each "
         "other, on " + " and ".join(f"{_res[n]} ({NN[n]})" for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")) + " of the four observables "
