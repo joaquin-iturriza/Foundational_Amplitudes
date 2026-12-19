@@ -611,14 +611,15 @@ up to $|a_\infty|=3.00$ at $1$\,TeV; on the $42$ of them whose fit settles there
 $|a_\infty|\le0.041$ (Fig.~\ref{fig:loopr_forward_amp}, upper panels). The largest left are two four-quark sides whose
 Born mixes QCD and electroweak orders, whose colour state the flavour-exchange term does not describe; the top-quark
 exchange side keeps $a_\infty=-1.361\pm0.025$ at $100$\,TeV. On the pools' own window $|t_\text{side}|/\hat s<0.01$
-(lower left) the rule of par.~\ref{par:loopr_forward_cx} passes on $35$ sides, gives no verdict on $12$, has too few
+(lower left) a side passes when $|a|$ of $V/B-U_\text{amp}$ is below that of $V/B-U$ by more than two combined
+errors or within two errors of zero, with no verdict when three errors reach $7/12$. This rule passes on $35$ sides, gives no verdict on $12$, has too few
 events on $15$ and fails on $6$; on $32$ the two versions of $U$ agree. The $6$ are the massive quark-exchange sides of
-$b\bar b\to ZZ$, $u\bar d\to W^+Z$ and $q\bar q\to W^+W^-$: $V/B-U$ reads $a=-0.29$ to $-0.14$, each within its error
-of about $0.25$ of zero, and $V/B-U_\text{amp}$ reads $a=0.21$ to $0.23$ with errors at most $0.09$. Their window lies
+$b\bar b\to ZZ$, $u\bar d\to W^+Z$ and $q\bar q\to W^+W^-$: $V/B-U$ reads $a=-0.29$ to $-0.14$, each within $1.3$ of its error
+($0.23$ to $0.27$) of zero, and $V/B-U_\text{amp}$ reads $a=0.21$ to $0.23$ with errors at most $0.09$. Their window lies
 at $|t_\text{side}|$ of the order of $M_V^2$ (median at most $1.02\,M_V^2$), where the published remainder's own $L^2$
 coefficient is not zero. We find that on the same events $V/B-U_\text{amp}$ differs from the remainder by a constant:
 the $L^2$ coefficient of the difference is at most $0.010$ in size on the four sides of $b\bar b\to ZZ$ and $u\bar u\to
-ZZ$, within three bootstrap errors (lower right). What the rule reads on these sides is therefore the remainder's shape
+ZZ$, within three bootstrap errors (lower right), and its $L$ coefficient is within $1.6$ of its error. What the rule reads on these sides is therefore the remainder's shape
 where $|t_\text{side}|$ crosses $M_V^2$, not a logarithm $U_\text{amp}$ lacks. The four $W$ sides are compared with the
 $Z$-pair remainder evaluated with $W$ masses, the remainder's extra $s$-channel piece for $W$ pairs not being coded: the
 $L^2$ coefficient of the difference is at most $0.029$ in size, its $L$ coefficient up to $0.47\pm0.11$ in size on
@@ -627,10 +628,10 @@ forward single logarithms, since $U$ carries $-3C_FL$ on $q\bar q\to VV'$ only. 
 coefficient is $-4.01$ to $-3.99$ on the $14$ massless quark-exchange sides and the $2$ gluon-exchange sides whose fit
 settles, and $-6.16$ on the eight four-quark gluon-exchange sides and $-5.86$ on $gg\to gg$, whose fits do not settle;
 it is $-0.03$ on $q\bar q\to\gamma\gamma$, which carries $U$'s term, and $-2.39$ to $-0.68$ on the four mixed-order
-four-quark sides. On the sides that exchange no gluon or quark it is $-8.00$ on the $W$-exchange sides of $us\to cd$ and
+four-quark sides. On the other sides without a massive final that exchange no gluon or quark it is $-8.00$ on the $W$-exchange sides of $us\to cd$ and
 $d\bar s\to\bar cu$, $-2.33$ and $-0.67$ on the two sides of $q\bar q\to q'\bar q'$, $+0.33$ on the $u$ side of
 $qg\to\gamma q$ and zero on the rest.
-% src: python3 analysis/loop_r/forward_synth.py amp_facts @920f27067
+% src: python3 analysis/loop_r/forward_synth.py amp_facts @a318ba68b
 % claim: 1000.n_changed=64
 % claim: 1000.n_settled=42
 % claim: 1000.amp_settled_abs_max=0.041
@@ -644,7 +645,10 @@ $qg\to\gamma q$ and zero on the rest.
 % claim: pools.unchanged=32
 % claim: fails_range.a_r_min=-0.29
 % claim: fails_range.a_r_max=-0.14
-% claim: fails.v4_bbx_zz_nlo:t.sig_r=0.25
+% claim: fails_range.sig_r_min=0.23
+% claim: fails_range.sig_r_max=0.27
+% claim: fails_range.a_r_pull_max=1.3
+% claim: dks.z_b_R_pull_max=1.6
 % claim: fails_range.a_ramp_min=0.21
 % claim: fails_range.a_ramp_max=0.23
 % claim: fails_range.sig_ramp_max=0.09
@@ -671,7 +675,7 @@ $qg\to\gamma q$ and zero on the rest.
 % claim: single_100TeV.v4_ddx_bbx_qcdborn_nlo:t.b=-2.33
 % claim: single_100TeV.v4_ddx_bbx_qcdborn_nlo:u.b=-0.67
 % claim: single_100TeV.v4_dg_ad_nlo:u.b=0.33
-% allow: 2610.40823 9803250 9708239 0.01 1 100 3 2 10^{-6} 10^{-10} 10^{-1} 0 500 50 because they are the placed grid's ends, a = 0, the high-energy fit cut in GeV, they are the arXiv numbers, the pool window of par:loopr_forward_cx, the placed energies in TeV, the -3 C_F L term's factor and the exponent of L^2, the fit's event floor
+% allow: 2610.40823 9803250 9708239 0.01 1 100 3 2 10^{-6} 10^{-10} 10^{-1} 0 500 50 7 because they are the placed grid's ends, a = 0, the high-energy fit cut in GeV, they are the arXiv numbers, the pool window of par:loopr_forward_cx, the placed energies in TeV, the -3 C_F L term's factor and the exponent of L^2, the fit's event floor, the no-verdict bar 7/12 of par:loopr_forward_cx
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
