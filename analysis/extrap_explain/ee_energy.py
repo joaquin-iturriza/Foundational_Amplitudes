@@ -113,9 +113,11 @@ def region_cell(d, e):
         so_, sd_ = (np.digitize(so, e) - 1) == b, np.round(sd) == E
         per = {}
         for k in REGION:
-            ed = np.concatenate([[-np.inf], FIXED[k], [np.inf]]) if k in FIXED else \
-                np.unique(np.quantile(Od[k][sd_], np.linspace(0, 1, 11)))
-            ed[0], ed[-1] = -np.inf, np.inf
+            if k in FIXED:
+                ed = np.concatenate([[-np.inf], FIXED[k], [np.inf]])
+            else:
+                ed = np.unique(np.quantile(Od[k][sd_], np.linspace(0, 1, 11)))
+                ed[0], ed[-1] = -np.inf, np.inf
             io, idd = np.digitize(Oo[k][so_], ed) - 1, np.digitize(Od[k][sd_], ed) - 1
             per[k] = {"edges": ed[1:-1].tolist(), "own": [stats(ro[so_][io == i]) for i in range(len(ed) - 1)],
                       "dsigma": [stats(rd[sd_][idd == i]) for i in range(len(ed) - 1)],

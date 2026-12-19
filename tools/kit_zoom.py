@@ -565,7 +565,9 @@ def stability():
                 continue
             q = v / np.minimum.accumulate(v)
             t = r.get("train")
-            verdict = blowup(v, None if t is None or None in t else t)["verdict"]   # validation read with training
+            # a training curve at or below zero (a signed NLL) cannot be read by the ratio rule: none, as blowup refuses it
+            t = None if t is None or None in t or min(t) <= 0 else t
+            verdict = blowup(v, t)["verdict"]   # validation read with training
             rows[k] = (os.path.basename(f), len(v), float(q.max()), int(q.argmax()), float(v.min()), float(v[-1] / v.min()),
                        verdict)
     for k, (f, n, j, at, best, last, verdict) in sorted(rows.items()):

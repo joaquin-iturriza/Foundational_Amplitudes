@@ -28,6 +28,7 @@ DATA = os.path.join(HERE, "data")
 DS = ("d10", "d100", "d1000")
 XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
 DELTA_LAB = r"$\frac{1}{N}\,dN/d\Delta$"
+OVER = {}   # per figure and arm: events beyond -3 / +3 (the fine-tunes' edge bins), for the captions
 
 
 def density(counts, edges):
@@ -35,15 +36,23 @@ def density(counts, edges):
     return c / c.sum() / np.diff(e), e
 
 
-def step_recs(arm, counts, edges):
-    """a 'panels' step arm: x the left edges and the last right edge, y repeated there; empty bins left out of the
-    log axis by a floor at the smallest nonzero density / 10"""
-    y, e = density(counts, edges)
+FLOOR = 1e-6   # an empty bin's drawn density: below the axis (YMIN), so the line drops to the frame
+
+
+def step_recs(arm, counts, edges, clipped=False):
+    """a 'panels' step arm: x the left edges and the last right edge, y repeated there, over the arm's own support;
+    an empty bin drawn at FLOOR (to the frame; cold read 2026-12-19: a floor inside the axis read as events); with
+    clipped (s4b_copy.cell_stats clips Delta into HEDGES) the two edge bins are overflow, left out, returned apart"""
+    c = np.asarray(counts, float)
+    over = [int(c[0]), int(c[-1])] if clipped else [0, 0]
+    y, e = density(c, edges)
+    if clipped:
+        y, e = y[1:-1], e[1:-1]
     k = np.flatnonzero(y > 0)
     lo, hi = k.min(), k.max() + 1          # the arm's own support
     y, e = y[lo:hi], e[lo:hi + 1]
-    y = np.where(y > 0, y, y[y > 0].min() / 10)
-    return [{"panel": 0, "arm": arm, "x": float(x), "y": float(v)} for x, v in zip(e, list(y) + [y[-1]])]
+    y = np.where(y > 0, y, FLOOR)
+    return [{"panel": 0, "arm": arm, "x": float(x), "y": float(v)} for x, v in zip(e, list(y) + [y[-1]])], over
 
 
 def load():
@@ -72,13 +81,19 @@ def deltas(cells, o, pdraw, figs):
             recs = []
             for a in arms:
                 arm, D = a.rsplit("_", 1)
-                recs += (step_recs(a, zs[arm]["counts"], zs[arm]["edges"]) if D == "zs"
-                         else step_recs(a, cells[(arm, t, D)]["hist"], HEDGES))
+                r, ov = (step_recs(a, zs[arm]["counts"], zs[arm]["edges"]) if D == "zs"
+                         else step_recs(a, cells[(arm, t, D)]["hist"], HEDGES, clipped=True))
+                recs += r
+                OVER[f"{t}/{tag}/{a}"] = ov
+            n = 10000   # every arm's test events (s4b_build n; step 2's read of the same events)
+            ymin = 0.5 / (n * float(np.diff(HEDGES)[0]))   # half an event in a fine-tune bin
+            ytop = 3 * max(x["y"] for x in recs)
             base = f"{figs}/s4b_delta_{t}_{tag}"
             pdraw({"kind": "panels", "out": base, "records": recs,
                    "arms": {a: {**s, "step": True, "marker": None} for a, s in arms.items()},
-                   "panels": [{"label": proc + ("" if tag == "qn" else r", $D=10$")}], "panel_loc": "upper right",
-                   "yscale": "log", "xlabel": r"$\Delta=\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
+                   "panels": [{"label": proc + ("" if tag == "qn" else r", $D=10$"), "ylim": [ymin, ytop]}],
+                   "panel_loc": "upper left", "legend": "upper right", "fixed_y": True,
+                   "yscale": "log", "xlabel": r"$\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
                    "ylabel": DELTA_LAB})
             out.append(os.path.basename(base))
     return out
@@ -120,8 +135,10 @@ def draw_thirds(res, pdraw, figs):
 def selftest():
     y, e = density([0, 2, 2, 0], [0, 1, 2, 4, 5])
     assert np.allclose(y, [0, 0.5, 0.25, 0]) and np.isclose((y * np.diff(e)).sum(), 1)
-    r = step_recs("a", [0, 2, 2, 0], [0, 1, 2, 4, 5])
-    assert [x["x"] for x in r] == [1, 2, 4] and [x["y"] for x in r] == [0.5, 0.25, 0.25]
+    r, ov = step_recs("a", [0, 2, 2, 0], [0, 1, 2, 4, 5])
+    assert [x["x"] for x in r] == [1, 2, 4] and [x["y"] for x in r] == [0.5, 0.25, 0.25] and ov == [0, 0]
+    r, ov = step_recs("a", [3, 2, 0, 2, 1], [0, 1, 2, 3, 4, 5], clipped=True)
+    assert ov == [3, 1] and [x["x"] for x in r] == [1, 2, 3, 4] and r[1]["y"] == FLOOR
     print("selftest ok")
 
 
@@ -132,10 +149,11 @@ def main():
     figs = os.path.join(HERE, "figs")
     cells, o = load()
     res = thirds(cells, o)
-    json.dump({"src": "data/s4b_build.json, data/storyline4b.json", "thirds": res}, open(os.path.join(DATA, "s4b_partc.json"), "w"), indent=1)
     for k, v in res.items():
         print(f"{k:30s}", [round(x, 3) for x in v["median_m"]])
     figs_out = deltas(cells, o, pdraw, figs) + draw_thirds(res, pdraw, figs)
+    json.dump({"src": "data/s4b_build.json, data/storyline4b.json", "thirds": res, "overflow": OVER},
+              open(os.path.join(DATA, "s4b_partc.json"), "w"), indent=1)
     print(len(figs_out), "figures:", " ".join(figs_out))
 
 

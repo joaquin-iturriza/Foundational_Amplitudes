@@ -39,3 +39,11 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f()
     print("ok")
+
+
+def test_signed_curve_refused():
+    import pytest
+    with pytest.raises(ValueError):
+        blowup([1.0, -0.5, -1.0], [1.0, 0.5, 0.2])
+    with pytest.raises(ValueError):
+        blowup([1.0, 0.5, 0.2], [-9.0, -9.1, -9.2])

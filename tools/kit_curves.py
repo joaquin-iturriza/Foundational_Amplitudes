@@ -614,6 +614,11 @@ def blowup(val, train):
     checkpoint after the spike). A validation-only jump is reported, never flagged.
     Returns {verdict: 'blew up' | 'clean' | 'no train curve', val_jump, joint (evaluations), recovered}."""
     v = np.asarray(val, float)
+    # a ratio to the running minimum means nothing once a curve reaches zero or below (a signed NLL: repo review
+    # 2026-12-19, extrap_explain's HETEROSC curves read 'clean' by construction): refused, never read
+    for name, c in (("validation", v), ("training", None if train is None else np.asarray(train, float))):
+        if c is not None and (c[np.isfinite(c)] <= 0).any():
+            raise ValueError(f"blowup: the {name} curve has values <= 0 (a signed loss?): pass an MSE (e.g. exp(2 NLL))")
     qv = v / np.fmin.accumulate(v)
     out = {"val_jump": float(np.nanmax(qv)), "val_jump_at": int(np.nanargmax(qv)), "joint": [], "recovered": True}
     if train is None or len(train) != len(v):

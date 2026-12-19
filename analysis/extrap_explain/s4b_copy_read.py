@@ -161,7 +161,8 @@ def copy_rows(v, arm, P):
     a = v[arm]
     tp, tp2 = v["true"][i], v["true_replicate"][i]
     vals = [a["D_pred_truth"], tp, a["cand"][i], a["D_pred_truth_R2"], tp2, a["cand_rep"][i]]
-    defined = all(np.isfinite(vals)) and tp > v["noise"] + v["resolution"]
+    fl = v["noise"] + v["resolution"]
+    defined = all(np.isfinite(vals)) and tp > fl and tp2 > fl   # both halves clear of the truth's noise (repo review)
     return {"c": cfrac(*vals[:3]) if defined else None, "c_R2": cfrac(*vals[3:]) if defined else None,
             "D_true_P": tp, "floor": v["noise"] + v["resolution"]}
 
@@ -227,7 +228,9 @@ def read():
                 o = {"n": len(sel)}
                 for P in ("true", "zs_pred"):
                     c = [x[P]["c"] for x in sel if P in x and x[P]["c"] is not None]
+                    rep = [abs(x[P]["c"] - x[P]["c_R2"]) for x in sel if P in x and x[P]["c"] is not None]
                     o[P] = {"median": boot_median(c, rng), "n_defined": len(c),
+                            "median_abs_c_minus_cR2": float(np.median(rep)) if rep else None,
                             "n_undefined": sum(P in x and x[P]["c"] is None for x in sel)}
                 o["outcomes"] = {k: sum(x["outcome"] == k for x in sel) for k in ("truth", "undecided", "pretraining")}
                 o["P_pred_is_P_true"] = sum(x["P_pred"] == x["P_true"] for x in sel)
@@ -260,30 +263,43 @@ def draw(res):
     figs = os.path.join(HERE, "figs")
     st6 = arm_sets()[0]
     out = []
+    # one y range over both figures of the six pretrainings (cold read 2026-12-19: the halves of one comparison on
+    # different scales); the arms side by side at each D (x times DODGE) so equal values do not hide each other
+    meds = [res["summary"][f"main/{f}/{a}/{D}"]["true"]["median"] for f in ("tth", "multih") for a in S.ARMS6 for D in XD]
+    lo, hi = min(m[1] for m in meds if m), max(m[2] for m in meds if m)
+    ylim = [lo - 0.08 * (hi - lo), hi + 0.08 * (hi - lo)]
+    DODGE = (0.88, 1.0, 1.14)
     for tag, grp in S.ARM_SPLIT.items():
         recs = []
         for i, fam in enumerate(("tth", "multih")):
-            for a in grp:
+            for a, dx in zip(grp, DODGE):
                 for D, x in XD.items():
                     med = res["summary"][f"main/{fam}/{a}/{D}"]["true"]["median"]
                     if med:
-                        recs.append({"panel": i, "arm": a, "x": x, "y": med[0], "yerr": [med[0] - med[1], med[2] - med[0]]})
+                        recs.append({"panel": i, "arm": a, "x": x * dx, "y": med[0], "yerr": [med[0] - med[1], med[2] - med[0]]})
         base = f"{figs}/s4b_copy_c{tag}"
         pdraw({"kind": "panels", "out": base, "records": recs,
                "arms": {a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
-               "ylabel": r"$\mathrm{median}_{\rm targets}\," + CLAB[3:]})
+               "ylim": ylim, "fixed_y": True, "ylabel": r"$\mathrm{median}_{\rm targets}\," + CLAB[3:]})
         out.append(os.path.basename(base))
     sc = {"qn": {**st6["qn"], "label": "fine-tuned, all quantum numbers", "marker": "o", "line": ""},
           "pid": {**st6["pid"], "label": "fine-tuned, PDG id, token", "marker": "s", "line": ""},
           "scr_qn": {"label": "from scratch, all quantum numbers", "color": "k", "marker": "h", "line": ""},
           "scr_pid": {"label": "from scratch, PDG id, token", "color": "k", "marker": "h", "open": True, "line": "", "ms": 9}}
-    recs = [{"panel": 0, "arm": r["arm"], "x": r["m"], "y": r["true"]["c"]} for r in res["rows"]
-            if r["call"] == "scr" and r["true"]["c"] is not None and r["m"]]
+    sc["qn_zs"] = {**st6["qn"], "label": "zero shot, all quantum numbers", "marker": "D", "open": True, "line": ""}
+    sc["pid_zs"] = {**st6["pid"], "label": "zero shot, PDG id, token", "marker": "D", "open": True, "line": "", "ms": 8}
+    zm = json.load(open(os.path.join(HERE, "data", "storyline4b.json")))["whole"]   # step 2's zero-shot m, same events
+    drawn = {r["target"] for r in res["rows"] if r["call"] == "scr"}
+    pt = lambda r, arm, x: {"panel": 0, "arm": arm, "x": x, "y": r["true"]["c"], "yerr": abs(r["true"]["c"] - r["true"]["c_R2"])}
+    recs = [pt(r, r["arm"], r["m"]) for r in res["rows"] if r["call"] == "scr" and r["true"]["c"] is not None and r["m"]]
+    recs += [pt(r, r["arm"] + "_zs", zm[r["target"]][r["arm"]][0]) for r in res["rows"]
+             if r["call"] == "main" and r["D"] == "zs" and r["arm"] in ("qn", "pid") and r["target"] in drawn
+             and r["true"]["c"] is not None]
     base = f"{figs}/s4b_copy_scratch"
-    pdraw({"kind": "panels", "out": base, "records": recs, "arms": sc, "panels": [{"label": "five drawn targets"}],
+    pdraw({"kind": "panels", "out": base, "records": recs, "arms": sc, "panels": [{"label": "five targets"}],
            "panel_loc": "lower right", "xscale": "log",
            "xlabel": r"$m=\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": CLAB})
     out.append(os.path.basename(base))
