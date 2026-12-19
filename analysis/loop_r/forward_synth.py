@@ -352,7 +352,7 @@ def placed_facts(amp, cat, synth):
             dk = e["100000"]["decades_" + tag]
             m.setdefault(tag + ".above", []).extend(dk[str(j)][0] for j in range(1, 5))
             m.setdefault(tag + ".k9", []).append(dk["9"][0])
-    out["massive_100TeV"] = {t: rng(x) for t, x in m.items()}
+    out["massive_100TeV"] = {"n": len(m["c0-Udl.k9"]), **{t: rng(x) for t, x in m.items()}}
     return out
 
 
