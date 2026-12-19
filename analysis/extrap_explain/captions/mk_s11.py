@@ -207,8 +207,9 @@ _all = {f: sorted({PN[r["target"]] for r in _scr if r["family"] == f}) for f in 
 SCR = ('the two from-scratch arms (all quantum numbers and PDG id, token: the same learning-rate search and the same target events, '
        'no pretraining, so no trained process to copy), at D = 10, 100, 1000, on the drawn targets of the family, each target\'s test '
        'events split into halves on their own random draw')
-BAND_C = (' Grey band ("from scratch, range over its targets"): the lowest to the highest c of ' + SCR + ' where c is defined ('
-          + "; ".join(f"{FAM[f]}: {', '.join(_def[f])}" for f in FAM) + '): the value c takes with nothing to copy.')
+BAND_C = (' Grey band ("from scratch, range over inputs and targets"): the lowest to the highest c of ' + SCR + ' where c is defined ('
+          + "; ".join(f"{FAM[f]}: {', '.join(_def[f])}" for f in FAM) + '): the value c takes with nothing to copy. The band spans single-target values, the points medians over targets; '
+          'networks trained from scratch have no zero shot.')
 for tag in GRP:
     caps["s4b_copy_c" + tag] += BAND_C
 sd = json.load(open(os.path.join(EE, "data", "s4b_copy_sets.json")))
@@ -222,16 +223,18 @@ for tag, grp in GRP.items():
         "whose S_pred and S_true share a process (\"sets overlap\"); left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
         + PRE + ZS + ARMS[tag] + '"sets shared by chance": the overlap share expected when each prediction set is compared with the '
         "truth sets of the family's other targets, the median over the three drawn pretrainings, bars to their range. Grey band (\"from "
-        "scratch, range over its targets\"): the lowest to the highest share of " + SCR + " ("
-        + "; ".join(f"{FAM[f]}: {', '.join(_all[f])}" for f in FAM) + ").")
+        "scratch, range over inputs and targets\"): the lowest to the highest share of " + SCR + " ("
+        + "; ".join(f"{FAM[f]}: {', '.join(_all[f])}" for f in FAM) + "); a share over two or three targets takes only the values 0, 1/3, 1/2, 2/3 or 1. "
+        "The band spans single-target values, the points shares over 19 targets; networks trained from scratch have no zero shot.")
     caps["s4b_copy_cS" + tag] = (
         "The pooled copy fraction c_S of the prediction toward the truth's set S_true against D, the number of the target's training "
         "events (zero shot drawn at the left, at the place of D = 1; the arms set slightly apart along D): the median over the family's "
         "19 targets where c_S is defined, bars its 95% bootstrap interval over targets; left the family t tbar H + X, right H H + X. "
         + SETS + D2 + "c_S = sum_P <q - t, P - t> / sum_P |P - t|^2 over the members P of S_true where c(P) is defined (not within "
         "the truth's noise), a projection of the prediction's error on the set's directions pooled over the set; undefined where no "
-        "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, range over its targets\"): the lowest to the highest c_S of "
-        + SCR + " where c_S is defined.")
+        "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, range over inputs and targets\"): the lowest to the highest c_S of "
+        + SCR + " where c_S is defined. The band spans single-target values, the points medians over targets; networks trained from "
+        "scratch have no zero shot. Targets with c_S defined: " + "; ".join(f"{FAM[f]} {sd['summary'][f'main/{f}/qn/zs']['n_c_S']} of 19" for f in FAM) + ".")
 # step 11b (2): the copy test on the dsigma distributions (s4b_copy_read.py ds_fig)
 dsr = json.load(open(os.path.join(EE, "data", "s4b_copy_dsigma.json")))
 _nev = json.load(open(os.path.join(EE, "data", "s4b_copy_dsigma_nb.json")))["v4_ddx_hhwpwm"]["n_events"]
@@ -243,7 +246,7 @@ OBSN = {"shat": "sqrt(s_hat), the mass of the incoming parton pair", "msys": "m_
         "pt_hh": "pT_HH, the transverse momentum of the Higgs pair", "y_hh": "y_HH, the rapidity of the Higgs pair in the partonic rest frame"}
 for x, nm in OBSN.items():
     caps["s4b_copy_ds_" + x] = (
-        f"Events per bin against {nm}, ratio to the truth below. " + DSE + "Lines (legend): truth; \"zero shot, all quantum numbers\", "
+        f"Events per bin against {nm}, ratio N_ev/N_ev,true to the truth below (one of four observables drawn: sqrt(s_hat), m_HH, pT_HH, y_HH). " + DSE + "Lines (legend): truth; \"zero shot, all quantum numbers\", "
         "the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen, "
         "events weighted |M|^2_pred/|M|^2_true; \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
         "the two trained neighbours whose distributions differ from the truth's by more than the truth's two halves differ from each "
@@ -255,8 +258,10 @@ caps["s4b_copy_ds_c"] = (
     "the target d dbar -> W+ W- H H (zero shot drawn at the left, at the place of D = 1; the two lines set slightly apart along D). "
     "t, q and N are the logarithms of the normalised histograms of the truth, of the prediction (events weighted |M|^2_pred/|M|^2_true) "
     "and of the neighbour N at the target's events, over the bins where the truth has at least 10 events; c_dsigma = 0, the "
-    "prediction's error is unrelated to N's difference; c_dsigma = 1, the prediction is N's distribution. " + DSE + "Points: the median "
-    "over the observables (sqrt(s_hat), m_HH, pT_HH, y_HH) where |N - t| exceeds the truth's half-to-half distance (u ubar -> W+ W- H H: "
+    "prediction's error is unrelated to N's difference; c_dsigma = 1, the prediction is N's distribution; the inner product the plain "
+    "sum over those bins (the bin rule of the profiles). The zero shot already lies on the truth within its statistical spread "
+    "(its distance from the truth below the distance between the truth's two halves), so a copy would show as c_dsigma near 1. " + DSE + "Points: the median "
+    "over the observables (sqrt(s_hat), m_HH, pT_HH, y_HH) where ||N - t|| exceeds the truth's half-to-half distance (u ubar -> W+ W- H H: "
     f"{len(_cs['v4_uux_hhwpwm'])} of 4; b bbar -> W+ W- H H: {len(_cs['v4_bbx_hhwpwm'])} of 4), bars their range. The prediction: the "
     "pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen "
     "(zero shot) and fine-tuned on it with D of its events (an 8-trial learning-rate search per D, the best trial and checkpoint by "
