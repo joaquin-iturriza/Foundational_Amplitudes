@@ -15,6 +15,7 @@ def test_prebuild_capped(monkeypatch):
     sw = drive.Sweep.__new__(drive.Sweep)
     sw.name, sw.spec, sw.seed, sw.st = "a", "recipes/r.yaml", 42, {"trials": {}, "prebuild": {}}
     sw.sidecars = ()
+    sw.cfg = {"paths": {"project_dir": "/p"}}         # no base_config or parent: parent_ok needs no read
     sw.save = lambda: None
     a = types.SimpleNamespace(dry_run=False, item="i", prebuild_disk_gb=1.0)
     for _ in range(12):                                 # submit, poll FAILED (cleared), submit, ...

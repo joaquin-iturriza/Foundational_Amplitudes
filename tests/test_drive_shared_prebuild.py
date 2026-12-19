@@ -9,6 +9,7 @@ def _sweep(name):
     sw = drive.Sweep.__new__(drive.Sweep)
     sw.name, sw.spec, sw.seed, sw.st = name, "recipes/r.yaml", 42, {"trials": {}, "prebuild": {}}
     sw.sidecars = ()
+    sw.cfg = {"paths": {"project_dir": "/p"}}         # no base_config or parent: parent_ok needs no read
     sw.save = lambda: None
     return sw
 
