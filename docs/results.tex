@@ -368,7 +368,7 @@ all $30$ exchange sides without a massive final settle ($d<0.01$) with $a_\infty
 on the $12$ gluon sides and $1.333$ to $1.335$ on the $18$ quark sides (diamonds in Fig.~\ref{fig:loopr_forward_cx}).
 On the $20$ quark sides with a massive final the coefficient is $C_F$ only while $|t_\text{side}|\gg M_V^2$: at
 $100$\,TeV, on the $19$ of them other than the top-quark exchange of $b\bar b\to W^+W^-$, the coefficient fitted per
-decade of $|t_\text{side}|/\hat s$ is $1.16$ to $1.40$ where $|t_\text{side}|\ge 10^{5}$\,GeV$^2$ and $-1.39$ to $-0.03$
+decade of $|t_\text{side}|/\hat s$ is $1.30$ to $1.37$ in the decades below $|t_\text{side}|/\hat s=10^{-2}$ where $|t_\text{side}|\ge 10^{5}$\,GeV$^2$ and $-1.39$ to $-0.03$
 where $|t_\text{side}|\le100$\,GeV$^2$. At the pools' energies their narrowest window lies at $|t|\sim M_V^2$, below
 $1.20\,M_Z^2$ on $u\bar u\to ZZ$, so it tests neither regime. With the term subtracted per channel (\code{loop\_factor} \code{forward='channel'}), $36$ of the
 $100$ sides still keep a double logarithm at $w=0.2$ (a residual $|a|>3\sigma$ with $3\sigma<\tfrac7{12}$), against $53$
@@ -418,7 +418,7 @@ other $7$ keep a double logarithm that no closed form here describes.
 % claim: hand.uubar_ZZ_nlo:t.pull01=-3.9
 % claim: hand.uubar_ZZ_nlo:u.pull01=-3.9
 % claim: hand.uubar_ZZ_nlo:t.t01max_over_mZ2=1.20
-% src: python3 analysis/loop_r/forward_synth.py placed_facts @d3900d818
+% src: python3 analysis/loop_r/forward_synth.py placed_facts @808e6c257
 % claim: 1000.gluon.n=12
 % claim: 1000.gluon.settled=12
 % claim: 1000.gluon.holds=12
@@ -431,8 +431,8 @@ other $7$ keep a double logarithm that no closed form here describes.
 % claim: 1000.quark.a_max=1.335
 % claim: 1000.massive.n=20
 % claim: massive_100TeV.n=19
-% claim: massive_100TeV.c0-Udl.above.0=1.16
-% claim: massive_100TeV.c0-Udl.above.1=1.40
+% claim: massive_100TeV.c0-Udl.above.0=1.30
+% claim: massive_100TeV.c0-Udl.above.1=1.37
 % claim: massive_100TeV.c0-Udl.k9.0=-1.39
 % claim: massive_100TeV.c0-Udl.k9.1=-0.03
 % allow: 3 0 0.2 0.05 0.01 7 12 2 1 4 500 30 10^{-6} 10^{-4} 10^{5} 100 because they are the fit's high-energy window in GeV, the Casimirs C_A = 3 and C_F = 4/3, the design's windows and its bar 7/12, the exponent of L^2, the gluon plus quark side count (12 + 18), the placed grid's last point, the threshold of par:loopr_qqv_closed, and the decade edges at sqrt s = 100 TeV (k <= 4: |t| >= 1e-5 s; k = 9: |t| <= 1e-8 s)
@@ -703,8 +703,9 @@ estimate. The distributions of $V/B$ on the ten pools at either end of $x$ (Fig.
 predictions differ: on the pools where $V/B$ changes sign, the $V/B$ pretraining puts events near $V/B=0$ where the truth has
 none, while $V/B-U$ follows the truth. On the four $q\bar q\to VV'$ pools the two predictions look alike, because
 their median errors, $m_{V/B}$ from $1.25\times10^{-4}$ to $3.00\times10^{-3}$, lie far below the width of a bin. Pooled over the $U\neq0$ pools, $V/B-U$ halves
-the tail of large errors: a fraction $0.069$ of its test events lies beyond $|\Delta|=1.27$, the first bin edge of
-Fig.~\ref{fig:loopr_cat_delta} above $|\Delta|=1$, against $0.139$ for $V/B$, with no noise estimate. At one seed and the catalogue's own
+the large errors: the $90$th percentile of $|\Delta|$ is $0.95$ against $1.80$ for $V/B$, where the median moves
+only from $0.113$ to $0.087$ (Fig.~\ref{fig:loopr_cat_delta}; percentiles interpolated within its bins), with no noise
+estimate. At one seed and the catalogue's own
 hyperparameters, $V/B-U$ therefore helps the one-loop pools $V/B$ learns worst and costs accuracy on the easiest ones, the
 $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them).
 % src: python3 analysis/loop_r/cat_fig.py summary @078104b72
@@ -759,10 +760,11 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
 % claim: regions.y_min.m_vbu.7=0.0082
 % claim: min_m_vb_U0=0.027
 % claim: groups.U0=16
-% src: python3 analysis/loop_r/cat_fig.py summary @945f2aa3d
-% claim: tail.b=0.069
-% claim: tail.a=0.139
-% claim: tail.edge=1.27
+% src: python3 analysis/loop_r/cat_fig.py summary @808e6c257
+% claim: tail.b.q90=0.95
+% claim: tail.a.q90=1.80
+% claim: tail.a.q50=0.113
+% claim: tail.b.q50=0.087
 % allow: U=0 U\neq0 8.38\times10^{-3} 1153 8192 134156 42 200 95 2 8 79 1.47 because they are the recipe's pool count, the catalogue search's best hyperparameters and seed (sweep/sweep_config_catcase_v4_qn.yaml, its trial 1333, run FA-ccin2p3-4d935e31, rerun for both arms as trial_1333_rerun_m10vb / _m10vbsu), the test events per pool (data.eval_subsample), the percentile and the 2 SE of the design's rule, the bin count, the pools drawn (63 + 16), e^{0.383}
 \begin{figure}[t]
   \centering
@@ -819,7 +821,7 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
   % claim: primary.n_better=24
   % claim: n_within=34
   % claim: primary.n_worse=5
-  % allow: 40 0.3 30 10 0 1 because they are the value V/B = 0, the reference |Delta| = 1 the tail starts above, the bin count, the ratio axis range shared by the set and the asinh scale's divisor
+  % allow: 40 0.3 30 10 0 90 because they are the value V/B = 0, the percentile, the bin count, the ratio axis range shared by the set and the asinh scale's divisor
   \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red), one on $V/B-U$
     (blue, its prediction converted back to $V/B$), on ten one-loop pools: the distribution of the finite part over the
     Born at $\mu^2=\hat s$, $V/B$, over each pool's $200$ test events, truth (black, drawn on top) against each
@@ -838,17 +840,16 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
   \centering
   \includegraphics{../analysis/loop_r/figs/m10_delta.pdf}
   % src: python3 analysis/loop_r/cat_fig.py hists @945f2aa3d
-  % src: python3 analysis/loop_r/cat_fig.py summary @945f2aa3d
-  % claim: tail.edge=1.27
-  % claim: tail.a=0.139
-  % claim: tail.b=0.069
+  % src: python3 analysis/loop_r/cat_fig.py summary @808e6c257
+  % claim: tail.a.q90=1.80
+  % claim: tail.b.q90=0.95
   % claim: n_events=12600
   % claim: primary.n=63
   \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red), one on $V/B-U$
     (blue): the distribution of $|\Delta|$, $\Delta=\ln(|V_\text{pred}|/|V_\text{true}|)$, over the $12600$ test
     events of the $63$ one-loop pools with $U\neq0$ taken together, as the fraction of events per unit
-    $\log_{10}|\Delta|$, one seed each; the bins from the edge $|\Delta|=1.27$ up hold $0.139$ of the $V/B$
-    pretraining's events and $0.069$ of the $V/B-U$ one.}
+    $\log_{10}|\Delta|$, one seed each; the $90$th percentile of $|\Delta|$, interpolated within the bins, is $1.80$
+    for the $V/B$ pretraining and $0.95$ for the $V/B-U$ one.}
   \label{fig:loopr_cat_delta}
 \end{figure}
 
