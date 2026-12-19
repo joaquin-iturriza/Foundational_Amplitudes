@@ -15,7 +15,7 @@ records them in the registry. The code under test is ~/.local/bin/site (cmd_canc
 Run:  .venv-cpu/bin/python -m pytest tests/test_site_cancel.py
 """
 import _tmpdir  # noqa: F401
-import argparse, os, subprocess, sys, tempfile
+import argparse, os, re, subprocess, sys, tempfile
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,12 +49,18 @@ def fake(m, monkeypatch, answers):
             return answers.get("rc", 0), "" if not answers.get("rc") else "error: Invalid job id specified"
         if "-o Start" in cmd:
             return 0, answers.get("start", "2026-12-19T10:00:00") + "\n"
-        a = answers.get(cmd.split()[1 if cmd.startswith("condor") else 2].strip("'"), "PENDING")
+        condor = "condor_q" in cmd or "condor_history" in cmd
+        jid = re.search(r"(?:condor_q|condor_history|sacct -j) '?(\d+)", cmd).group(1)
+        a = answers.get(jid, "PENDING")
         if isinstance(a, list):
             a = a.pop(0) if len(a) > 1 else a[0]
         if isinstance(a, Exception):
             raise a
-        return 0, {"PENDING": "PENDING", "IDLE": "1", "UNKNOWN": ""}.get(a, a) + "\n"
+        if condor:
+            if "condor_history" in cmd:
+                return 0, "CCORCH_RC=0\n"
+            return 0, {"PENDING": "1", "IDLE": "1", "UNKNOWN": ""}.get(a, a) + "\nCCORCH_RC=0\n"
+        return 0, {"PENDING": "PENDING", "UNKNOWN": ""}.get(a, a) + "\nCCORCH_RC=0\n"
     monkeypatch.setattr(m, "run_ssh", run_ssh)
 
 
@@ -209,3 +215,166 @@ def test_k7b_unregistered_cancel_needs_item_then_passes(m, monkeypatch, capsys):
         _run(m, monkeypatch, ["scancel", "999"], item=["a"])     # unknown to the registry, item named: goes
     with pytest.raises(RuntimeError, match="reached the site"):
         _run(m, monkeypatch, ["scancel", "1"], item=["a"])       # registered but ended: not ours to guard
+
+
+# ---- the cancel class closed (design 2, 2026-12-19): the site's scancel/condor_rm gate, records, condor reads
+#  G1  the gate's id reading: 123_4, 123_[1-3], 123.0, lists, option values skipped; selectors (-u, --me, -all, a user)
+#  G2  the gate refuses ids of another item's live registered run and selectors while runs are live; else runs the real
+#      command and logs every id sent with its exit code (sweep_manager cancel's and resubmit_scaling_jobs' argv)
+#  G3  record_gate: a cancel record with rc 0 marks the registered live runs among its ids CANCELLED, never goes to
+#      gpu_window; rc != 0 leaves the registry to the supervisor
+#  G4  site run: an array/list form of a registered live run's id is refused; a selector while runs are live is
+#      refused; the command carries CCORCH_CANCEL_OTHER (other items' live base ids) and the gate is required
+#  G5  rebalance drops other items' registered ids before it cancels
+#  G6  condor read: queue and history both empty -> UNKNOWN (was COMPLETED); "4 0" COMPLETED, "4 1" FAILED, "3" REMOVED;
+#      a failed query -> unread (RuntimeError)
+#  G7  a run seen running that its scheduler no longer knows is recorded COMPLETED (its log sorts it), never UNKNOWN
+#      for good; G8 record_cancels re-reads (a job ended just before keeps its state) and records whole jobs only
+import importlib.util, json as _json, stat
+
+
+def _gate():
+    spec = importlib.util.spec_from_file_location("gate_t", os.path.expanduser("~/.local/bin/site_gate.py"))
+    g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
+    return g
+
+
+def test_g1_cancel_ids():
+    g = _gate()
+    assert g.cancel_ids("scancel", ["123_4", "124_[1-3]", "125,126", "-s", "KILL", "--signal=TERM"]) == (
+        ["123", "124", "125", "126"], [])
+    assert g.cancel_ids("scancel", ["-u", "joaquin"]) == ([], ["-u"])
+    assert g.cancel_ids("scancel", ["--me"])[1] == ["--me"]
+    assert g.cancel_ids("condor_rm", ["4567.0", "-name", "bigbird01"]) == (["4567"], [])
+    assert g.cancel_ids("condor_rm", ["-all"])[1] == ["-all"] and g.cancel_ids("condor_rm", ["jiturriz"])[1] == ["jiturriz"]
+
+
+def _real(tmp, rc):
+    p = os.path.join(tmp, "realcancel")
+    with open(p, "w") as f:
+        f.write("#!/bin/sh\nexit %d\n" % rc)
+    os.chmod(p, stat.S_IRWXU)
+    return p
+
+
+def test_g2_gate_refuses_and_logs(tmp_path):
+    g = _gate()
+    log = str(tmp_path / "gate.log")
+    env = {"CCORCH_CANCEL_OTHER": "500 501", "CCORCH_CANCEL_LIVE": "1", "CCORCH_GATE_LOG": log, "CCORCH_SITE": "cc"}
+    assert g.gate_cancel("scancel", ["499", "500"], env, _real(str(tmp_path), 0)) == 1 and not os.path.exists(log)
+    assert g.gate_cancel("scancel", ["-u", "me"], env, _real(str(tmp_path), 0)) == 1
+    # sweep_manager.py cancel (scancel <its jids>) and resubmit_scaling_jobs.py (scancel <to_cancel>): pass, logged
+    assert g.gate_cancel("scancel", ["700", "701_3"], env, _real(str(tmp_path), 0)) == 0
+    assert g.gate_cancel("condor_rm", ["702"], env, _real(str(tmp_path), 1)) == 1
+    recs = [_json.loads(l) for l in open(log)]
+    assert [(r["cancel"], r["partial"], r["rc"]) for r in recs] == [(["700"], ["701"], 0), (["702"], [], 1)]
+
+
+def test_g3_record_gate_cancels(m, monkeypatch, capsys):
+    fake(m, monkeypatch, {"3": "PENDING"})              # still live at the re-read: ours
+    out = "hi\nCCORCH_GPU " + _json.dumps({"cancel": ["3", "999"], "rc": 0, "site": "cc", "t": 5}) + "\n" + \
+          "CCORCH_GPU " + _json.dumps({"cancel": ["2"], "rc": 1, "site": "cc"}) + "\n"
+    assert m.record_gate("FA", "cc", out) == "hi\n"
+    assert state(m, "r-live") == ("CANCELLED", 5) and state(m, "r-gone")[0] == "PENDING"
+    assert m.ldb().execute("SELECT COUNT(*) FROM gpu_window").fetchone()[0] == 0
+    o = capsys.readouterr().out
+    assert "r-live PENDING -> CANCELLED" in o and "exited 1" in o
+
+
+@pytest.mark.parametrize("cmd", [["scancel", "3_[1-2]"], ["scancel", "999,3"], ["condor_rm", "4.0"]])
+def test_g4_site_run_array_forms(m, monkeypatch, capsys, cmd):
+    if cmd[0] == "condor_rm":
+        monkeypatch.setitem(SITES, "cc", dict(SITES["lx"]))
+        c = m.db(); c.execute("UPDATE runs SET site='cc' WHERE id='r-lx'"); c.commit()
+    with pytest.raises(SystemExit, match="2"):
+        _run(m, monkeypatch, cmd, item=["a"])
+    assert "registered runs" in capsys.readouterr().err
+
+
+def test_g4b_selector_and_env(m, monkeypatch, capsys):
+    with pytest.raises(SystemExit, match="2"):
+        _run(m, monkeypatch, ["scancel", "-u", "me"], item=["a"])
+    assert "cancel by job id" in capsys.readouterr().err
+    monkeypatch.setattr(m, "project_of", lambda p: {"local": "/x"})
+    monkeypatch.setattr(m, "ensure_gate", lambda sc: None)
+    monkeypatch.setattr(m, "holds_env", lambda *a: "")
+    monkeypatch.setattr(m, "work_env", lambda *a: "{}")
+    a = argparse.Namespace(project="FA", site="cc", cmd=["--", "python", "sweep/rebalance.py"], quote=False,
+                           job=False, recurring=False, item=["a"], timeout=60, check=True, allow_stale=True)
+    m.cmd_run(a)
+    inner = capsys.readouterr().out
+    assert "CCORCH_CANCEL_OTHER=5 " in inner and "CCORCH_CANCEL_LIVE=1" in inner   # r-other (item b) only
+    assert m._GATE_STAMP in inner                                                   # the gate is required
+
+
+def test_g5_rebalance_keeps_other_items_runs(monkeypatch):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sweep"))
+    import rebalance
+    monkeypatch.setenv("CCORCH_CANCEL_OTHER", "500 501")
+    assert rebalance._not_others(["499", "500", "501"]) == ["499"]
+
+
+def _condor(m, monkeypatch, q, h, qrc=0):
+    def run_ssh(sc, cmd, timeout=120, **k):
+        if "condor_q" in cmd:
+            return 0, "%sCCORCH_RC=%d\n" % (q, qrc)
+        return 0, "%sCCORCH_RC=0\n" % h
+    monkeypatch.setattr(m, "run_ssh", run_ssh)
+    return m._sched_state(SITES["lx"], "4")
+
+
+def test_g6_condor_reads(m, monkeypatch):
+    assert _condor(m, monkeypatch, "", "") == "UNKNOWN"
+    assert _condor(m, monkeypatch, "", "4 0\n") == "COMPLETED"
+    assert _condor(m, monkeypatch, "", "4 1\n") == "FAILED"
+    assert _condor(m, monkeypatch, "", "3 undefined\n") == "REMOVED"
+    assert _condor(m, monkeypatch, "2\n", "") == "RUNNING"
+    with pytest.raises(RuntimeError):
+        _condor(m, monkeypatch, "", "", qrc=1)
+    with pytest.raises(RuntimeError):
+        _condor(m, monkeypatch, "Error: communication error\n", "")
+
+
+def test_g7_no_record_settles(m, monkeypatch):
+    # seen running, now in neither condor_q nor condor_history: COMPLETED, so the supervisor sorts its log; never seen
+    # running: UNKNOWN (pending backstop)
+    c = m.db(); c.execute("UPDATE runs SET state='RUNNING', running_seen=1 WHERE id='r-lx'"); c.commit()
+    monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (0, "CCORCH_RC=0\n"))
+    m.cmd_poll(argparse.Namespace(runs=["r-lx", "r-live"]))
+    assert state(m, "r-lx")[0] == "COMPLETED"
+    c.execute("UPDATE runs SET state='IDLE', running_seen=NULL WHERE id='r-lx'"); c.commit()
+    m.cmd_poll(argparse.Namespace(runs=["r-lx"]))
+    assert state(m, "r-lx")[0] == "UNKNOWN"
+
+
+def test_g8_record_rereads_and_whole_jobs(m, monkeypatch):
+    # rc 0 but the job had completed just before (MinJobAge): the read COMPLETED (with a start) is recorded
+    fake(m, monkeypatch, {"3": "COMPLETED"})
+    m.record_gate("FA", "cc", "CCORCH_GPU " + _json.dumps({"cancel": ["3"], "rc": 0, "site": "cc"}) + "\n")
+    assert state(m, "r-live")[0] == "COMPLETED"
+    # one array task cancelled (partial): the run is left to the supervisor
+    fake(m, monkeypatch, {"2": "PENDING"})
+    m.record_gate("FA", "cc", "CCORCH_GPU " + _json.dumps({"cancel": [], "partial": ["2"], "rc": 0}) + "\n")
+    assert state(m, "r-gone")[0] == "PENDING"
+    g = _gate()
+    assert g.cancel_ids("scancel", ["2_4", "5", "6.0"], with_whole=True)[2] == ["5", "6"]
+    assert g.cancel_ids("condor_rm", ["7", "8.1"], with_whole=True)[2] == ["7"]
+
+
+def test_g9_strict_sacct_and_no_record_timing(m, monkeypatch):
+    # slurmdbd down: sacct prints nothing and exits nonzero -> unread, never UNKNOWN; no marker and no answer -> unread
+    monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (0, "CCORCH_RC=1\n"))
+    with pytest.raises(RuntimeError):
+        m._sched_state(SITES["cc"], "3")
+    monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (255, ""))
+    with pytest.raises(RuntimeError):
+        m._sched_state(SITES["cc"], "3")
+    monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (0, "CCORCH_RC=0\n"))
+    assert m._sched_state(SITES["cc"], "3") == "UNKNOWN"
+    # seen running 10 min ago with 1 h wall: a forgotten job stays UNKNOWN; past wall + 1 h: COMPLETED
+    import time as _t
+    c = m.db(); c.execute("UPDATE runs SET state='RUNNING', running_seen=?, wall_s=3600 WHERE id='r-live'",
+                          (int(_t.time()) - 600,)); c.commit()
+    assert m._no_record(c, "r-live", "UNKNOWN") == "UNKNOWN"
+    c.execute("UPDATE runs SET running_seen=? WHERE id='r-live'", (int(_t.time()) - 3 * 3600,)); c.commit()
+    assert m._no_record(c, "r-live", "UNKNOWN") == "COMPLETED" and m._no_record(c, "r-live", "RUNNING") == "RUNNING"

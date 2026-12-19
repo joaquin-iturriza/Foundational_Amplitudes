@@ -251,6 +251,16 @@ def inventory(prefixes, scope, window_h):
                                      "running_scope": sum(q.get(n, (0,))[0] for n in names), "sweeps": sweeps}))
 
 
+def _not_others(ids):
+    """ids without the live registered runs of other work items (CCORCH_CANCEL_OTHER, set by `site run`): the site's
+    gate refuses a cancel naming any, which would stop the whole release on every pass; those stay queued here."""
+    other = set((os.environ.get("CCORCH_CANCEL_OTHER") or "").split())
+    keep = [i for i in ids if re.match(r"\d*", str(i)).group(0) not in other]
+    if len(keep) < len(ids):
+        print(f"KEEP {len(ids) - len(keep)} job(s): registered runs of another work item (site cancel moves them)")
+    return keep
+
+
 def release(dest, names):
     import siteconf
     q = _queue()
@@ -260,7 +270,7 @@ def release(dest, names):
                 or q.get(name, (0,))[0]):
             print(f"KEEP {name}: it has started here")
             continue
-        ids = q.get(name, (0, 0, []))[2]
+        ids = _not_others(q.get(name, (0, 0, []))[2])
         if ids:
             cmd = ["condor_rm"] if siteconf.CLUSTER.get("scheduler") == "htcondor" else ["scancel"]
             subprocess.run(cmd + ids, check=True)
@@ -298,11 +308,12 @@ def release_trials(dest, names):
             idle, dag = nodes.get(name, ([], []))
             if dag:
                 subprocess.run(["condor_hold"] + dag, check=True)
+            idle = _not_others(idle)
             if idle:
                 subprocess.run(["condor_rm"] + idle, check=True)
             n = len(idle)
         else:
-            ids = q.get(name, (0, 0, []))[2]
+            ids = _not_others(q.get(name, (0, 0, []))[2])
             if ids:
                 subprocess.run(["scancel"] + ids, check=True)
             n = len(ids)
