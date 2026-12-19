@@ -195,7 +195,7 @@ def draw(res):
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
-               "ylabel": r"$\mathrm{median}_{\rm targets}\,c$, " + CLAB})
+               "ylabel": r"$\mathrm{median}_{\rm targets}\," + CLAB[3:]})
         out.append(os.path.basename(base))
     sc = {"qn": {**st6["qn"], "label": "fine-tuned, all quantum numbers", "marker": "o", "line": ""},
           "pid": {**st6["pid"], "label": "fine-tuned, PDG id, token", "marker": "s", "line": ""},
