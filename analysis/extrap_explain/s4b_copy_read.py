@@ -25,10 +25,13 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
 
-DATA = os.path.join(HERE, "data", "s4b_copy_v2.json")
-DATA_ALL = os.path.join(HERE, "data", "s4b_copy_v2_all.json")   # every covering candidate (fetch_all, step 11b)
-OUT = os.path.join(HERE, "data", "s4b_copy_read.json")
-OUT_SETS = os.path.join(HERE, "data", "s4b_copy_sets.json")
+# S4B_V=v3: the compute with the mass variants among the candidates (step 11c), its own data files (v2's kept)
+V = os.environ.get("S4B_V", "v2")
+SUF = "" if V == "v2" else f"_{V}"
+DATA = os.path.join(HERE, "data", f"s4b_copy_{V}.json")
+DATA_ALL = os.path.join(HERE, "data", f"s4b_copy_{V}_all.json")   # every covering candidate (fetch_all, step 11b)
+OUT = os.path.join(HERE, "data", f"s4b_copy_read{SUF}.json")
+OUT_SETS = os.path.join(HERE, "data", f"s4b_copy_sets{SUF}.json")
 PARTS = ("p0", "p1", "p2", "p3", "scr")
 DS = ("zs", "d10", "d100", "d1000")
 NBOOT, SEED = 2000, 0
@@ -38,7 +41,7 @@ import json, os, sys
 import numpy as np
 from analysis.extrap_explain.mimic_measure import null_copy
 parts = sys.argv[1:]
-ds = {p: json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure_rw_s4b_{p}_v2.json"))) for p in parts}
+ds = {p: json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure_rw_s4b_{p}_@V@.json"))) for p in parts}
 keep = {}
 for d in ds.values():   # every candidate any arm or the truth names, per probe, over all parts
     for pr, v in d["probes"].items():
@@ -72,7 +75,7 @@ print("S4BCOPY " + json.dumps(out))
 def fetch(full=False):
     from analysis.common.readers import site_python
     os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
-    src = FETCH_SRC.replace('os.environ.get("S4B_ALL")', "True") if full else FETCH_SRC
+    src = (FETCH_SRC.replace('os.environ.get("S4B_ALL")', "True") if full else FETCH_SRC).replace("@V@", V)
     d = site_python(src, list(PARTS), "S4BCOPY", job_timeout=600)
     json.dump(d, open(DATA_ALL if full else DATA, "w"))
     print({p: len(v["probes"]) for p, v in d.items()}, "->", DATA_ALL if full else DATA)
@@ -246,8 +249,9 @@ def read():
                 o["P_pred_is_P_true"] = sum(x["P_pred"] == x["P_true"] for x in sel)
                 summ[f"{call}/{fam or 'drawn5'}/{arm}/{D}"] = o
     nulls = {f"{c}/{pr}": r["null_copy"] for (c, pr), r in probes.items() if "v" in r}
-    out = {"src": "data/s4b_copy_v2.json (mimic_measure compute @f244f94f4, FA-ccin2p3-6da1beaa fe14a93e 7eadba5f "
-                  "b49032b9 ca47a1fd)", "n_targets": sum("v" in r for (c, _), r in probes.items() if c == "main"),
+    out = {"src": {"v2": "data/s4b_copy_v2.json (mimic_measure compute @f244f94f4, FA-ccin2p3-6da1beaa fe14a93e 7eadba5f "
+                  "b49032b9 ca47a1fd)", "v3": "data/s4b_copy_v3.json (mimic_measure compute @9ff1819ea, mass variants among "
+                  "the candidates: FA-ccin2p3-4686b00f ed614520 8568013b 42d1801a e298a11b)"}[V], "n_targets": sum("v" in r for (c, _), r in probes.items() if c == "main"),
            "P_true": {f"{c}/{pr}": r.get("P_true") for (c, pr), r in probes.items()}, "errors": errors,
            "null_copy": nulls, "summary": summ, "rows": rows}
     json.dump(out, open(OUT, "w"), indent=1)
@@ -339,7 +343,7 @@ def sets():
                 "overlap_chance": ex, "overlap_chance_sd": sd,
                 "n_S_true_median": float(np.median([len(x["S_true"]) for x in sel if x["S_true"]] or [np.nan]))}
     out = {"src": DATA_ALL, "summary": summ, "rows": rows, "errors": errors}
-    json.dump(out, open(os.path.join(HERE, "data", "s4b_copy_sets.json"), "w"), indent=1)
+    json.dump(out, open(OUT_SETS, "w"), indent=1)
     for k, o in summ.items():
         f = lambda m: ("%.2f [%.2f, %.2f]" % tuple(m)) if m else "-"
         print(f"{k:28s} c_S {f(o['c_S']):22s} ({o['n_c_S']:2d}) {o['outcomes']} null {o['null_copy']} overlap {o['overlap']}/{o['n_sets']} chance {o['overlap_chance']:.1f} cos in/out {f(o['cos_in'])} / {f(o['cos_out'])}")
