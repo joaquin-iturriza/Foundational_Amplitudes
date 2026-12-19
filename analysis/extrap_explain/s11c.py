@@ -633,21 +633,21 @@ def draw():
     for f in ("tth", "multih"):
         for st in STATES:
             a, D = st.rsplit("_", 1)
-            lab = f"{S.FAMILIES[f]}, {ARMN[a]}, " + ("zero shot" if D == "zs" else f"$D={D[1:]}$")
+            lab = ({"tth": S.FAMILIES["tth"], "multih": r"$HHt\bar t$"}[f]) + ", " + f"{ARMN[a]}, " + ("zero shot" if D == "zs" else f"$D={D[1:]}$")
             r = rd.get(f"{f}/{st}/S_true")
             if r:
-                recs.append({"arm": "ds", "label": lab, "x": r["c"], "xerr": [r["c"] - r["ci"][0], r["ci"][1] - r["c"]]})
+                recs.append({"arm": "ds", "row": lab, "label": lab, "x": r["c"], "xerr": [r["c"] - r["ci"][0], r["ci"][1] - r["c"]]})
                 if r["null"] is not None:
-                    recs.append({"arm": "null", "label": lab, "x": r["null"]})
+                    recs.append({"arm": "null", "row": lab, "label": lab, "x": r["null"], "xerr": [0, 0]})
             p = (r or {}).get("c_S_same_targets")   # c_S over the targets c_dsigma is read on
             if p and p[0] is not None:
-                recs.append({"arm": "prof", "label": lab, "x": p[0], "xerr": [p[0] - p[1], p[2] - p[0]]})
+                recs.append({"arm": "prof", "row": lab, "label": lab, "x": p[0], "xerr": [p[0] - p[1], p[2] - p[0]]})
     base = os.path.join(HERE, "figs", "s11c_c")
     pdraw({"kind": "ranked", "out": base, "order": "given", "legend": "lower right", "records": recs,
-           "arms": {"ds": {"label": r"kinematic distributions, $c_{d\sigma}$", "color": "blue", "marker": "o"},
-                    "prof": {"label": r"$|\mathcal{M}|^2$ profiles, $c_S$", "color": "orange", "marker": "s", "open": True},
-                    "null": {"label": "truth's other half as prediction", "color": "k", "marker": "x"}},
-           "vlines": [0, 1], "rule_before": [len(STATES)], "h_mult": 2.6,
+           "arms": {"ds": {"label": r"$c_{d\sigma}$ (distributions)", "color": "blue", "marker": "o"},
+                    "prof": {"label": r"$c_S$ ($|\mathcal{M}|^2$ profiles)", "color": "orange", "marker": "s", "open": True},
+                    "null": {"label": "null", "color": "k", "marker": "x"}},
+           "vlines": [0, 1], "rule_before": [len(STATES)], "h_mult": 1.6,
            "xlabel": r"$c=\langle q_A-t_A,\,P_B-t_B\rangle/\langle P_A-t_A,\,P_B-t_B\rangle$ toward $S_{\rm true}$, median over targets"})
     return [os.path.basename(base)]
 

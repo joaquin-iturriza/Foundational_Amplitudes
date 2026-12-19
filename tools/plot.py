@@ -45,7 +45,8 @@ kind "stack": horizontal stacked bars, one bar per group (groups top to bottom, 
   (process_loc), the legend in panel legend_panel (default 0).
 kind "strip": one value per run of each arm (its seeds), the arms side by side along x in legend order, each arm's
   median a horizontal tick; records {arm, y}; keys ylabel, yscale, ylim; the arms are named in the legend (no x ticks).
-kind "ranked": one point per arm (records {arm, x, xerr [below, above]}), arms best (smallest x) at the top, each named by its
+kind "ranked": one point per arm (records {arm, x, xerr [below, above]}; with "row" on every record, the arms of one row
+share it, dodged in y), arms best (smallest x) at the top, each named by its
   label on the y axis (no legend); keys xlabel, xscale, xlim, height; "order": "given" keeps the records' order (top
   first), a record's "label" names its row in place of its arm's, "legend" (a corner) then keys the arms (e.g. groups
   of rows), "xspan" {lo, hi, label} shades a range (e.g. a noise band), "vlines" marks x values, "rule_before" (row indices) a
@@ -601,15 +602,21 @@ def ranked(ps, spec, recs):
     for v in spec.get("vlines", []):
         ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
     seen = set()
+    # records with a "row" share that row (labelled once), each arm dodged in y by its order in spec["arms"]
+    rows = list(dict.fromkeys(d["row"] for d in rs)) if all("row" in d for d in rs) else None
+    arms = list(spec["arms"])
     for i, d in enumerate(rs):
         kw = _style(ps, spec["arms"][d["arm"]])
         lab = kw.get("label") if spec.get("legend", "none") != "none" and d["arm"] not in seen else None
         seen.add(d["arm"])
         kw.update(linestyle="None", label=lab)
-        ax.errorbar([d["x"]], [i], xerr=np.array(d["xerr"], float).reshape(2, 1), capsize=2, **kw)
-    ax.set_yticks(range(len(rs)))
-    ax.set_yticklabels([d.get("label", spec["arms"][d["arm"]]["label"]) for d in rs])
-    ax.set_ylim(len(rs) - 0.5, -0.5)
+        y = i if rows is None else rows.index(d["row"]) + 0.25 * (arms.index(d["arm"]) - (len(arms) - 1) / 2)
+        ax.errorbar([d["x"]], [y], xerr=np.array(d.get("xerr", [0, 0]), float).reshape(2, 1), capsize=2, **kw)
+    n = len(rs) if rows is None else len(rows)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([d.get("label", spec["arms"][d["arm"]]["label"]) for d in rs] if rows is None else
+                       [next(d.get("label", r) for d in rs if d["row"] == r) for r in rows])
+    ax.set_ylim(n - 0.5, -0.5)
     ax.tick_params(axis="y", which="both", length=0)
     for i in spec.get("rule_before", []):   # a grey rule above row i, setting groups of rows apart
         ax.axhline(i - 0.5, color=ps.C.grey, lw=0.8, zorder=0)

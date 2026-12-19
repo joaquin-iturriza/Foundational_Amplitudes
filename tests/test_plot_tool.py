@@ -590,3 +590,26 @@ def test_ranked_given_order_labels_band_legend(tmp_path):
     assert [t.get_text() for t in ax.get_yticklabels()] == ["row 0", "row 1", "row 2"]
     assert sorted(t.get_text() for t in ax.get_legend().get_texts()) == ["band", "first family", "second family"]
     assert any(list(l.get_ydata()) == [1.5, 1.5] for l in ax.get_lines())
+
+
+def test_ranked_rows_shared_and_dodged(tmp_path):
+    """s11c_c (extrap_explain, 2026-12-19): records with "row" share one labelled row per row, arms dodged in y."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": a, "row": r, "label": r, "x": x, "xerr": [0.1, 0.1]}
+                for r, a, x in [("A", "f", 1.0), ("A", "g", 2.0), ("B", "f", 1.5), ("B", "g", 0.5)]]
+        tp.draw({"kind": "ranked", "order": "given", "arms": {"f": {"label": "first"}, "g": {"label": "second", "marker": "s"}},
+                 "records": recs, "legend": "lower right", "xlabel": "$x$"}, str(tmp_path / "rr"))
+    finally:
+        ps.save = orig
+    ax = seen["rr"].axes[0]
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["A", "B"]
+    ys = sorted({round(float(y), 3) for l in ax.get_lines() for y in l.get_ydata()})
+    assert {-0.125, 0.125, 0.875, 1.125} <= set(ys)
