@@ -51,7 +51,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from s4b_copy import parse  # noqa: E402
 import ee_energy as EEN  # noqa: E402
 r2 = lambda x: round(float(x), 2)
-cs = json.load(open(os.path.join(D, "s4b_copy_read.json")))["summary"]
+# S4B_V=v3: the copy read on the compute with the mass variants among the candidates (9ff1819ea); v2 the earlier
+SUF = "" if os.environ.get("S4B_V", "v2") == "v2" else "_" + os.environ["S4B_V"]
+cs = json.load(open(os.path.join(D, f"s4b_copy_read{SUF}.json")))["summary"]
 s11 = {"c": {}, "blow": {}, "ee": {}, "thirds": {}}
 for a in ("qn", "no_BL_spin", "pid"):
     s11["c"][f"tth_zs_{a}"] = [r2(x) for x in cs[f"main/tth/{a}/zs"]["true"]["median"]]
@@ -110,7 +112,7 @@ for c, v in cells.items():
 th = json.load(open(os.path.join(D, "s4b_partc.json")))["thirds"]
 s11["thirds"]["tth_qn_d1000"] = [round(x, 3) for x in th["tth/qn/d1000"]["median_m"]]
 # step 11b: D918's sets on the fine-tunes (data/s4b_copy_sets.json), part B's count, the dsigma copy test
-st = json.load(open(os.path.join(D, "s4b_copy_sets.json")))
+st = json.load(open(os.path.join(D, f"s4b_copy_sets{SUF}.json")))
 # the three pretrainings fig:s4b_copy_sets / fig:s4b_copy_cS draw (storyline4b.KEY_ARMS; notes-editor 2026-12-19: ranges
 # over the six cited a figure of three)
 sm, A6 = st["summary"], ("qn", "no_BL_spin", "pid")
@@ -156,7 +158,7 @@ sr = [x for x in st["rows"] if x["call"] == "scr" and x["arm"] in ("scr_qn", "sc
 b["scr_d10_share"] = {f: sorted({round(sum(x["outcome"] == "pretraining" for x in sr if x["family"] == f and x["arm"] == a) /
                                        sum(1 for x in sr if x["family"] == f and x["arm"] == a), 2) for a in ("scr_qn", "scr_pid")})
                       for f in ("tth", "multih")}
-pcnt = json.load(open(os.path.join(D, "s4b_copy_profile_count.json")))["count"]
+pcnt = json.load(open(os.path.join(D, f"s4b_copy_profile_count{SUF}.json")))["count"]
 b["prof_tth_zs"], b["prof_tth_d1000"] = pcnt["tth/qn_zs"], pcnt["tth/qn_d1000"]
 b["prof_tth_d1000_truth"] = pcnt["tth/qn_d1000"][1] - pcnt["tth/qn_d1000"][0]
 b["scr_d10_tth_count"] = {a: sum(x["outcome"] == "pretraining" for x in sr if x["family"] == "tth" and x["arm"] == a) for a in ("scr_qn", "scr_pid")}
