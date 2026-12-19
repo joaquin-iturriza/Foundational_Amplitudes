@@ -1,0 +1,9 @@
+# extrap_explain step 11c dsigma read: ee4_epem_httxz, its entry of recipes/catalog_v4_ee_test.yaml with n_train 0, n_val 0 (zero-shot read of the MadEvent unweighted test pool)
+processes:
+- name: ee4_epem_httxz
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 0
+  n_val: 0
+  n_test: 2000

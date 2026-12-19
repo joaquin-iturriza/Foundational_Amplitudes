@@ -1,0 +1,9 @@
+# extrap_explain step 11c dsigma read: pp13_gg_hhttx, its entry of recipes/catalog_v4_pp_test.yaml with n_train 0, n_val 0 (zero-shot read of the MadEvent unweighted test pool)
+processes:
+- name: pp13_gg_hhttx
+  sqrts:
+  - 13000
+  - 13000
+  n_train: 0
+  n_val: 0
+  n_test: 2000
