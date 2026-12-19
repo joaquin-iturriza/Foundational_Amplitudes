@@ -418,6 +418,84 @@ def step8_fetch():
     json.dump(out, open(os.path.join(HERE, "data", "s11c_step8_v3diff.json"), "w"), indent=1)
 
 
+KISH_MIN = NB * 10   # mimic_measure.NMIN effective events a bin on average
+WIN_MAX = 0.5        # a (target, P, energy) with more of its mapped events outside P's trained sqrt(s) window: apart
+
+
+def cell_c(ox, st, Ps, er_of):
+    """pooled cross-fitted c over candidates Ps on one observable: sum c den / sum den over the members read
+    (Kish, window, resolved share >= 0.975, den > 0); None if none"""
+    num = den = 0.0
+    for P in Ps:
+        o = ox.get(P)
+        if o is None:
+            continue
+        er = er_of[P]
+        r = o["c"][st]
+        if er["kish"] < KISH_MIN or er["outside_window"] > WIN_MAX or r["resolved_share"] < 0.975 or not r["den"] > 0:
+            continue
+        num, den = num + r["c"] * r["den"], den + r["den"]
+    return num / den if den > 0 else None
+
+
+def read(path=None):
+    """data/s11c_label.json -> data/s11c_read.json: per target, state and role (S_true: pooled over the v3 S_true
+    members; P_true; P_top), the median over observables and energies of the cross-fitted c_dsigma, the null's, and the
+    family median over targets with a 95% bootstrap over targets; counts of what was read and why not"""
+    import json
+    import numpy as np
+    import storyline4b as S
+    lab = json.load(open(path or os.path.join(HERE, "data", "s11c_label.json")))
+    vd = json.load(open(os.path.join(HERE, "data", "s11c_v3diff.json")))
+    roles = {t: {"S_true": vd[t]["S_true_v3"], "P_true": [vd[t]["P_true_v3"]], "P_top": [vd[t]["P_top"]] if vd[t]["P_top"] else []}
+             for t in lab}
+    per, why = {}, {}
+    for t, rec in lab.items():
+        if "error" in rec:
+            why[t] = rec["error"]
+            continue
+        Pok = {P: x for P, x in rec["P"].items() if "error" not in x}
+        for P, x in rec["P"].items():
+            if "error" in x:
+                why[f"{t}/{P}"] = x["error"]
+        energies = sorted({E for x in Pok.values() for E in x["energies"]})
+        for st in STATES:
+            for role, Ps in roles[t].items():
+                vals, nulls = [], []
+                for E in energies:
+                    er_of = {P: x["energies"][E] for P, x in Pok.items() if E in x["energies"]}
+                    obs = {o for er in er_of.values() for o in er["obs"]}
+                    for o in obs:
+                        ox = {P: er["obs"][o] for P, er in er_of.items() if o in er["obs"]}
+                        c = cell_c(ox, st, Ps, er_of)
+                        if c is not None:
+                            vals.append(c)
+                            nulls += [ox[P]["null"] for P in Ps if P in ox and np.isfinite(ox[P]["null"])]
+                per.setdefault(t, {}).setdefault(st, {})[role] = {
+                    "c": float(np.median(vals)) if vals else None, "n_read": len(vals),
+                    "null": float(np.median(nulls)) if nulls else None}
+    rng = np.random.default_rng(0)
+    fam = {}
+    for f in ("tth", "multih"):
+        ts = [t for t in per if S.family(t) == f]
+        for st in STATES:
+            for role in ("S_true", "P_true", "P_top"):
+                v = np.array([per[t][st][role]["c"] for t in ts if per[t][st][role]["c"] is not None])
+                nu = np.array([per[t][st][role]["null"] for t in ts if per[t][st][role]["null"] is not None])
+                if not len(v):
+                    continue
+                bs = [np.median(rng.choice(v, len(v))) for _ in range(2000)]
+                fam[f"{f}/{st}/{role}"] = {"n": int(len(v)), "of": len(ts), "c": float(np.median(v)),
+                                           "ci": [float(x) for x in np.quantile(bs, [0.025, 0.975])],
+                                           "null": float(np.median(nu)) if len(nu) else None}
+    out = {"per_target": per, "family": fam, "not_read": why, "gates": {"kish_min": KISH_MIN, "window_max": WIN_MAX}}
+    if path is None:
+        json.dump(out, open(os.path.join(HERE, "data", "s11c_read.json"), "w"), indent=1)
+    for k, v in fam.items():
+        print(f"{k:28} c {v['c']:+.2f} [{v['ci'][0]:+.2f}, {v['ci'][1]:+.2f}] ({v['n']}/{v['of']})  null {v['null']}")
+    return out
+
+
 def where():
     import siteconf
     print("S11C_SCRATCH", siteconf.SCRATCH)
@@ -433,5 +511,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
