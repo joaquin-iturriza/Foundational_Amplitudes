@@ -185,6 +185,9 @@ def _reads(t):
         if len(f) != 1:
             raise IndexError(f"{t} {st}: {len(f)} reads")
         z = dict(np.load(f[0]))
+        # the read records its own site's pool path (Jean Zay's reads copied to CC): the same file in this site's DATA_DIR
+        z["pool"] = os.path.join(siteconf.DATA_DIR, os.path.basename(str(z["pool"])))
+        assert os.path.exists(z["pool"]), (t, st, "pool missing here", z["pool"])
         o = np.argsort(z["pool_row"])
         out[st] = {k: (v[o] if k in ("t", "q", "pool_row") else v) for k, v in z.items()}
     r0 = out[STATES[0]]
@@ -207,6 +210,7 @@ def label(cands):
     from dimless_map import dimless_map
     from common.readers import split_pool
     tr = {p["name"]: p for p in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_train.yaml")))["processes"]}
+    ee_proc = yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_ee_processes.yaml")))["processes"]
     mass = lambda mom: np.median(np.sqrt(np.clip(mom[:, 2:, 0] ** 2 - (mom[:, 2:, 1:] ** 2).sum(-1), 0, None)), 0)
     out = {}
     for t, plist in cands.items():
@@ -240,18 +244,20 @@ def label(cands):
                     MP = np.where(mass(mp) < 1e-3, 0, mass(mp))
                     lo, hi = tr[P]["sqrts"][0], tr[P]["sqrts"][-1]
                     asg = assignments(pdg[0], pdg_p)
+                    if sc_run > 1e-6:   # design: a labeller failing its check refuses the pair, listed
+                        rec["P"][P] = {"error": f"labeller self-check {sc_run:.1e} > 1e-6"}
+                        continue
                     M2, M2h = [], []
                     for perm in asg:
                         mm = dimless_map(mom[:, perm], mt[[k - 2 for k in perm[2:]]], MP)
                         rs2 = mm[:, 0, 0] + mm[:, 1, 0]
                         M2.append(lab(P, mm, np.asarray(mg.compute_alphas(rs2, alphas_mz=amz), float)))
-                        if len(M2h) == 0:
-                            M2h.append(lab(P, mm, al_h))
-                    M2 = np.asarray(M2)
+                        M2h.append(lab(P, mm, al_h))   # every assignment: the sensitivity changes alpha_s only
+                    M2, M2h = np.asarray(M2), np.asarray(M2h)
                     scale = (n - 2) * np.log(rs2 / sh) * 2   # ln (s'/s)^(n-2)
                     wP = np.exp(np.log(M2.mean(0)) + scale - ft)
                     wA = np.exp(np.log(M2) + scale - ft)
-                    wH = np.exp(np.log(M2h[0]) + scale - ft)
+                    wH = np.exp(np.log(M2h.mean(0)) + scale - ft)
                     # profile reproduction: f_P(phi x) against P's own val profile along the profile's x (level removed)
                     kP, sP = M.kin(mp)
                     kM, sM = M.kin(dimless_map(mom[:, asg[0]], mt[[k - 2 for k in asg[0][2:]]], MP))
@@ -268,7 +274,11 @@ def label(cands):
                         prof.append({"rms": float(np.std(d)), "rms_halves": float(np.std(dn)), "bins": int(ok.sum())})
                     pr = {"selfcheck_running_alphas": sc_run, "n_assign": len(asg), "assign": asg, "masses": MP.tolist(),
                           "window": [lo, hi], "profile_check": prof, "energies": {}}
-                    for E in (np.unique(np.round(sh)) if ee else [None]):
+                    Es = np.unique(np.round(sh)) if ee else [None]
+                    if ee:   # no ISR or beamstrahlung in the ee4 pools: sqrt(s_hat) is one of the entry's energies
+                        Ee = {float(np.round(x)) for x in ee_proc[POOLS[t]]["lhe"]["energies"]}
+                        assert set(Es.tolist()) <= Ee, (t, Es, Ee)
+                    for E in Es:
                         sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
                         half = (np.arange(sel.sum()) % 2) == 0
                         rsE = rs2[sel]
@@ -292,6 +302,7 @@ def label(cands):
                             tAB = hist_log(v[~half], one[~half], e, ok) - hist_log(v[half], one[half], e, ok)
                             den0 = float(np.dot(dA(wP[sel]), dB(wP[sel])))
                             ox["null"] = float(np.dot(tAB, dB(wP[sel])) / den0) if den0 > 0 else float("nan")
+                            ox["den0"] = den0
                             for st, zq in rd.items():
                                 wq = np.exp(np.asarray(zq["q"], float) - np.asarray(zq["t"], float))[sel]
                                 c, den = c_xfit(v, one, wq, wP[sel], e, ok, half)
@@ -359,7 +370,8 @@ def v3diff():
     r3 = {(r["target"], r["arm"], r["D"]): r for r in D("s4b_copy_sets_v3.json")["rows"] if r["call"] == "main"}
     allv = {pr: v for part in D("s4b_copy_v3_all.json").values() for pr, v in part["probes"].items()}
     nf = lambda p: int(mg.PROCESSES[p]["nfinal"])
-    top = lambda p: any(x in p.split("_", 2)[-1] for x in ("ttx", "t", "tx")) and "__mt" in p
+    # a trained top process: a mass variant with a t t~ pair in the final state (PDG ids 6 and -6)
+    top = lambda p: "__mt" in p and {6, -6} <= set(int(x) for x in mg.PROCESSES[p]["pdg_ids"][2:])
     diff, cands = {}, {}
     for t in POOLS:
         St2, St3 = r2[(t, "qn", "zs")]["S_true"], r3[(t, "qn", "zs")]["S_true"]
@@ -373,7 +385,12 @@ def v3diff():
                    "v2_P_true_in_v3_S_true": p2[f"main/{t}"] in St3, "P_top": Ptop,
                    "P_top_rank": names.index(Ptop) + 1 if Ptop else None,
                    "P_top_gap": float(tr[v["kept"].index(Ptop)] - v["D_true_Ptrue"]) if Ptop else None,
-                   "resolution": v["resolution"], "P_top_in_S_true": Ptop in St3 if Ptop else False}
+                   "resolution": v["resolution"], "P_top_in_S_true": Ptop in St3 if Ptop else False,
+                   # a change is a variant entering, or the bin edges moving (compute's equal-population edges are over
+                   # all candidate events, so the 109 new pools move every probe's bins) / a tie within the resolution
+                   "P_true_v3_variant": "__mt" in p3[f"main/{t}"],
+                   "v2_P_true_gap_v3": float(tr[v["kept"].index(p2[f"main/{t}"])] - v["D_true_Ptrue"])
+                   if p2[f"main/{t}"] in v["kept"] else None}
         c = set(St3) | {x for a in ARMS6 for x in r3[(t, a, "zs")]["S_pred"]} | ({Ptop} if Ptop else set())
         if f"{t}__mt50" in mg.PROCESSES:   # its own process at the three trained masses (design: all three drawn)
             c |= {f"{t}__mt{m}" for m in (50, 300, 600)}
@@ -386,6 +403,10 @@ def v3diff():
           f"{sum(d['v2_P_true_in_v3_S_true'] for d in diff.values())}/{n}; P_true a top process "
           f"{sum('__mt' in d['P_true_v3'] for d in diff.values())}/{n}; P_top in S_true {sum(d['P_top_in_S_true'] for d in diff.values())}/{n}; "
           f"candidates {sum(len(c) for c in cands.values())}")
+    ch = [d for d in diff.values() if d["P_true_v2"] != d["P_true_v3"]]
+    print(f"of the {len(ch)} changes: new P_true a mass variant {sum(d['P_true_v3_variant'] for d in ch)}; not a variant, old "
+          f"within the resolution {sum(not d['P_true_v3_variant'] and d['v2_P_true_gap_v3'] is not None and d['v2_P_true_gap_v3'] <= d['resolution'] for d in ch)}, "
+          f"beyond {sum(not d['P_true_v3_variant'] and d['v2_P_true_gap_v3'] is not None and d['v2_P_true_gap_v3'] > d['resolution'] for d in ch)}")
     return diff
 
 
@@ -403,13 +424,20 @@ def step8_fetch():
     src = M.FETCH_SRC.replace('f"mimic_measure{tag}_{g}.json"', 'f"mimic_measure{tag}_{g}_v3.json"')
     assert src != M.FETCH_SRC
     out = {}
-    for g, d in site_python(src, ["=_rw"] + list(STEP8), "MIMIC").items():
-        json.dump(d, open(os.path.join(HERE, "data", f"mimic_measure_rw_{g}_v3.json"), "w"))
+    loc = {g: os.path.join(HERE, "data", f"mimic_measure_rw_{g}_v3.json") for g in STEP8}
+    got = ({g: json.load(open(f)) for g, f in loc.items()} if all(map(os.path.exists, loc.values()))
+           else site_python(src, ["=_rw"] + list(STEP8), "MIMIC"))   # fetched once; the local copies after
+    for g, d in got.items():
+        json.dump(d, open(loc[g], "w"))
         o = json.load(open(os.path.join(HERE, "data", f"mimic_measure_rw_{g}.json")))
         ps = [p for p in d["probes"] if "error" not in d["probes"][p] and "error" not in o["probes"].get(p, {"error": 1})]
         r = {"n": len(ps), "missing_candidate_pools": d.get("missing_candidate_pools"),
              "P_true_changed": sorted(p for p in ps if d["probes"][p]["P_true"] != o["probes"][p]["P_true"]),
              "P_true_top_v3": sorted(p for p in ps if "__mt" in d["probes"][p]["P_true"])}
+        # a change not to a variant: the edges moved, or the v3 closest and runner-up within the resolution (a tie)
+        r["changed_not_variant"] = sorted(p for p in r["P_true_changed"] if "__mt" not in d["probes"][p]["P_true"])
+        r["changed_not_variant_tie"] = sorted(p for p in r["changed_not_variant"]
+                                              if d["probes"][p]["D_true_2nd"] - d["probes"][p]["D_true_Ptrue"] <= d["probes"][p]["resolution"])
         for a in d["reads"]:
             same = lambda x: sum(1 for p in ps if a in x["probes"][p] and x["probes"][p][a]["P_pred"] == x["probes"][p]["P_true"])
             r[f"{a}_Ppred_eq_Ptrue"] = [same(o), same(d)]
@@ -423,20 +451,40 @@ KISH_MIN = NB * 10   # mimic_measure.NMIN effective events a bin on average
 WIN_MAX = 0.5        # a (target, P, energy) with more of its mapped events outside P's trained sqrt(s) window: apart
 
 
-def cell_c(ox, st, Ps, er_of):
-    """pooled cross-fitted c over candidates Ps on one observable: sum c den / sum den over the members read
-    (Kish, window, resolved share >= 0.975, den > 0); None if none"""
-    num = den = 0.0
+def d2_map(prof):
+    """D2 between P's |M|^2 mapped onto the target's events and P's own validation profile: the mean over the
+    profile's three x of the level-removed variance of the bin difference (the profile measure's D2)"""
+    return sum(p["rms"] ** 2 for p in prof) / len(prof)
+
+
+def profile_ok(prof, res):
+    """design 11c: f_P(phi x) reproduces P's own profile within D2's resolution, above P's own half-to-half D2"""
+    return d2_map(prof) <= sum(p["rms_halves"] ** 2 for p in prof) / len(prof) + res
+
+
+def gate(o, st, er, prof_ok):
+    """why a (target, P, energy, observable) member is not read for state st, None when it is"""
+    r = o["c"][st]
+    return ("profile not reproduced" if not prof_ok else "kish" if er["kish"] < KISH_MIN else
+            "window" if er["outside_window"] > WIN_MAX else "unresolved" if r["resolved_share"] < 0.975 else
+            "den <= 0" if not r["den"] > 0 else None)
+
+
+def cell_c(ox, st, Ps, er_of, prof_ok):
+    """pooled cross-fitted c over candidates Ps on one observable, sum c den / sum den over the members read (gate),
+    and the null pooled over the same members the same way (its own den0 = <P_A - t_A, P_B - t_B> on the truth's
+    halves); (None, None) when no member is read"""
+    import numpy as np
+    num = den = nn = nd = 0.0
     for P in Ps:
         o = ox.get(P)
-        if o is None:
+        if o is None or gate(o, st, er_of[P], prof_ok[P]) is not None:
             continue
-        er = er_of[P]
         r = o["c"][st]
-        if er["kish"] < KISH_MIN or er["outside_window"] > WIN_MAX or r["resolved_share"] < 0.975 or not r["den"] > 0:
-            continue
         num, den = num + r["c"] * r["den"], den + r["den"]
-    return num / den if den > 0 else None
+        if np.isfinite(o["null"]) and o.get("den0", 0) > 0:
+            nn, nd = nn + o["null"] * o["den0"], nd + o["den0"]
+    return (num / den if den > 0 else None), (nn / nd if nd > 0 else None)
 
 
 def read(path=None):
@@ -448,9 +496,11 @@ def read(path=None):
     import storyline4b as S
     lab = json.load(open(path or os.path.join(HERE, "data", "s11c_label.json")))
     vd = json.load(open(os.path.join(HERE, "data", "s11c_v3diff.json")))
+    r3 = {(r["target"], r["arm"], r["D"]): r for r in json.load(open(os.path.join(HERE, "data", "s4b_copy_sets_v3.json")))["rows"]
+          if r["call"] == "main"}
     roles = {t: {"S_true": vd[t]["S_true_v3"], "P_true": [vd[t]["P_true_v3"]], "P_top": [vd[t]["P_top"]] if vd[t]["P_top"] else []}
              for t in lab}
-    per, why = {}, {}
+    per, why, gated = {}, {}, {}
     for t, rec in lab.items():
         if "error" in rec:
             why[t] = rec["error"]
@@ -460,18 +510,29 @@ def read(path=None):
             if "error" in x:
                 why[f"{t}/{P}"] = x["error"]
         energies = sorted({E for x in Pok.values() for E in x["energies"]})
+        prof_ok = {P: profile_ok(x["profile_check"], vd[t]["resolution"]) for P, x in Pok.items()}
+        for P, x in Pok.items():
+            if not prof_ok[P]:
+                why[f"{t}/{P}"] = f"profile not reproduced: D2(f_P(phi x), P) {d2_map(x['profile_check']):.3f}"
         for st in STATES:
-            for role, Ps in roles[t].items():
+            # the state's own arm's zero-shot S_pred (design (i)); P_true, P_top as v3diff
+            Sp = r3[(t, st.rsplit("_", 1)[0], "zs")]["S_pred"]
+            for role, Ps in {**roles[t], "S_pred": Sp}.items():
                 vals, nulls = [], []
                 for E in energies:
                     er_of = {P: x["energies"][E] for P, x in Pok.items() if E in x["energies"]}
                     obs = {o for er in er_of.values() for o in er["obs"]}
                     for o in obs:
                         ox = {P: er["obs"][o] for P, er in er_of.items() if o in er["obs"]}
-                        c = cell_c(ox, st, Ps, er_of)
+                        for P in Ps:
+                            if P in ox:
+                                g = gate(ox[P], st, er_of[P], prof_ok[P]) or "read"
+                                gated[g] = gated.get(g, 0) + 1
+                        c, nu = cell_c(ox, st, Ps, er_of, prof_ok)
                         if c is not None:
                             vals.append(c)
-                            nulls += [ox[P]["null"] for P in Ps if P in ox and np.isfinite(ox[P]["null"])]
+                        if nu is not None:
+                            nulls.append(nu)
                 per.setdefault(t, {}).setdefault(st, {})[role] = {
                     "c": float(np.median(vals)) if vals else None, "n_read": len(vals),
                     "null": float(np.median(nulls)) if nulls else None}
@@ -480,7 +541,7 @@ def read(path=None):
     for f in ("tth", "multih"):
         ts = [t for t in per if S.family(t) == f]
         for st in STATES:
-            for role in ("S_true", "P_true", "P_top"):
+            for role in ("S_true", "S_pred", "P_true", "P_top"):
                 v = np.array([per[t][st][role]["c"] for t in ts if per[t][st][role]["c"] is not None])
                 nu = np.array([per[t][st][role]["null"] for t in ts if per[t][st][role]["null"] is not None])
                 if not len(v):
@@ -489,12 +550,50 @@ def read(path=None):
                 fam[f"{f}/{st}/{role}"] = {"n": int(len(v)), "of": len(ts), "c": float(np.median(v)),
                                            "ci": [float(x) for x in np.quantile(bs, [0.025, 0.975])],
                                            "null": float(np.median(nu)) if len(nu) else None}
-    out = {"per_target": per, "family": fam, "not_read": why, "gates": {"kish_min": KISH_MIN, "window_max": WIN_MAX}}
+    out = {"per_target": per, "family": fam, "not_read": why, "gated_members": gated,
+           "gates": {"kish_min": KISH_MIN, "window_max": WIN_MAX}}
     if path is None:
         json.dump(out, open(os.path.join(HERE, "data", "s11c_read.json"), "w"), indent=1)
     for k, v in fam.items():
         print(f"{k:28} c {v['c']:+.2f} [{v['ci'][0]:+.2f}, {v['ci'][1]:+.2f}] ({v['n']}/{v['of']})  null {v['null']}")
     return out
+
+
+ARMN = {"qn": "all quantum numbers", "no_BL": "without $B$, $L$", "no_BL_spin": "without $B$, $L$, spin",
+        "pid": "PDG id, token", "species": "PDG id, linear", "species_mass": "PDG id + mass, linear"}
+
+
+def draw():
+    """figs/s11c_c: per family and network (six pretrainings zero shot; all QN and PDG id, token fine-tuned at D = 10,
+    all QN at 1000), the median over targets of c toward the nearly-closest trained set S_true (95% bootstrap over
+    targets): on the kinematic distributions (c_dsigma, this step) beside on the |M|^2 profiles (c_S, step 11b, the
+    v3 candidates), and the null (the truth's other half read as the prediction)"""
+    import json
+    import storyline4b as S
+    from tools.plot import draw as pdraw
+    rd = json.load(open(os.path.join(HERE, "data", "s11c_read.json")))["family"]
+    prof = json.load(open(os.path.join(HERE, "data", "s4b_copy_sets_v3.json")))["summary"]
+    recs = []
+    for f in ("tth", "multih"):
+        for st in STATES:
+            a, D = st.rsplit("_", 1)
+            lab = f"{S.FAMILIES[f]}, {ARMN[a]}, " + ("zero shot" if D == "zs" else f"$D={D[1:]}$")
+            r = rd.get(f"{f}/{st}/S_true")
+            if r:
+                recs.append({"arm": "ds", "label": lab, "x": r["c"], "xerr": [r["c"] - r["ci"][0], r["ci"][1] - r["c"]]})
+                if r["null"] is not None:
+                    recs.append({"arm": "null", "label": lab, "x": r["null"]})
+            p = prof[f"main/{f}/{a}/{D}"]["c_S"]
+            if p and p[0] is not None:
+                recs.append({"arm": "prof", "label": lab, "x": p[0], "xerr": [p[0] - p[1], p[2] - p[0]]})
+    base = os.path.join(HERE, "figs", "s11c_c")
+    pdraw({"kind": "ranked", "out": base, "order": "given", "legend": "lower right", "records": recs,
+           "arms": {"ds": {"label": r"kinematic distributions, $c_{d\sigma}$", "color": "blue", "marker": "o"},
+                    "prof": {"label": r"$|\mathcal{M}|^2$ profiles, $c_S$", "color": "orange", "marker": "s", "open": True},
+                    "null": {"label": "truth's other half as prediction", "color": "k", "marker": "x"}},
+           "vlines": [0, 1], "rule_before": [len(STATES)], "h_mult": 2.6,
+           "xlabel": r"$c=\langle q-t,\,P-t\rangle/\|P-t\|^2$ toward $S_{\rm true}$, median over targets"})
+    return [os.path.basename(base)]
 
 
 def where():
@@ -512,5 +611,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read", "draw"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "draw": lambda: print(draw()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()

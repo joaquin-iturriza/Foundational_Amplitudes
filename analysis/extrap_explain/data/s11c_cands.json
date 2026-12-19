@@ -23,11 +23,11 @@
   "v4_ddx_ghwpwm",
   "v4_dg_ahuwm",
   "v4_udx_auuxwp",
-  "v4_udx_bxtuux__mt300",
   "v4_udx_ghhwp",
   "v4_ug_adhwp",
   "v4_ug_bbxdwp",
   "v4_ug_ccxuz",
+  "v4_uux_aattx__mt50",
   "v4_uux_aepemz",
   "v4_uux_ataptamz",
   "v4_uux_btxwpz__mt50",
@@ -68,6 +68,7 @@
   "v4_dg_dhz__as090",
   "v4_dg_dhz__as150",
   "v4_epem_hwpwm",
+  "v4_gg_ttxz__mt50",
   "v4_udx_bxht__mt300",
   "v4_udx_hhwp",
   "v4_uux_hwpwm"
@@ -111,12 +112,12 @@
   "v4_epem_htaptamz",
   "v4_epem_hzzz",
   "v4_udx_ahhwp",
-  "v4_udx_bxtuux__mt300",
   "v4_udx_ccxwpz",
   "v4_udx_ghhwp",
   "v4_udx_huuxwp",
   "v4_ug_adhwp",
   "v4_ug_bbxdwp",
+  "v4_uux_aattx__mt50",
   "v4_uux_epemttx__mt50",
   "v4_uux_ghwpwm",
   "v4_uux_huuxz"
@@ -137,8 +138,8 @@
   "v4_bbx_hhz",
   "v4_bbx_wpwmz",
   "v4_bg_bzz",
+  "v4_gg_ttxz__mt50",
   "v4_ub_dtz__mt50",
-  "v4_udx_bxht__mt300",
   "v4_udx_hhwp",
   "v4_ug_dwpz"
  ],
@@ -192,7 +193,7 @@
   "v4_bbx_hzz",
   "v4_bg_bzz",
   "v4_dg_huwm",
-  "v4_udx_bxht__mt300",
+  "v4_gg_ttxz__mt50",
   "v4_udx_hwpz"
  ],
  "v4_gg_httxz": [
@@ -234,6 +235,7 @@
   "v4_ug_bbxdwp",
   "v4_ug_bbxuz",
   "v4_ug_ccxuz",
+  "v4_uux_aattx__mt50",
   "v4_uux_aepemz",
   "v4_uux_ataptamz",
   "v4_uux_btxwpz__mt50"
