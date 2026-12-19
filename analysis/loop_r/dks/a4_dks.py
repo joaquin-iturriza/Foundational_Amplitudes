@@ -10,6 +10,7 @@ over the points is listed against the pool's IQR(V/B) (data/cat_spread_step27.js
 c0 - U_amp is taken from the a4_check emulation of rev 5 (pre-build) or from loop_factor (--built).
     python analysis/loop_r/dks/a4_dks.py [--built]   -> data/a4_dks.json and one line per side and energy
     python analysis/loop_r/dks/a4_dks.py rev7        -> data/a4_rev7.json (design rev 7's tests on the built U_amp)
+    python analysis/loop_r/dks/a4_dks.py pools       -> data/a4_pools.json (test (ii'), the pools' window events)
 """
 import json
 import os
@@ -176,5 +177,43 @@ def main(built=False):
               f" max|c0-U_amp-c_DKS| {np.abs(r['residual_amp_minus_dks']).max():.3f} IQR(V/B) {r['iqr_vb']}")
 
 
+def pools(rep=4, n=40):
+    """step 27 test (ii') (design rev 8): on the pools' own window events (|t_side|/s < 0.01; forward_cat.py kin, CC CPU
+    job, data/forward_kin_step27.json), the paper's remainder c_DKS = 2 C_F (X - g) at each event's sqrt s, |t| and
+    masses; R = (c0 - U_amp) - c_DKS should be one constant (about 2.5, T1's K) per side; then the L^2 coefficient of
+    c0 - U_amp (a_amp, as forward_cat amp_test reads it) against that of c_DKS on the same events (a_dks; limits._fit,
+    bootstrap): pass when |a_amp - a_dks| <= 2 x their combined bootstrap std. -> data/a4_pools.json"""
+    global N, REP
+    N, REP = n, rep
+    from analysis.loop_r.limits import _fit
+    K = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "forward_kin_step27.json")))
+    jobs = []
+    for key, e in K.items():
+        ev, *masses = SIDES[key]
+        jobs += [(key, i, (ev, rs, t, masses, 7 * len(jobs) + i)) for i, (rs, t) in enumerate(zip(e["sqrts"], e["t"]))]
+    with Pool() as P:
+        X = P.map(X_point, [j[2] for j in jobs])
+    res = {}
+    for key, e in K.items():
+        idx = [j for j, job in enumerate(jobs) if job[0] == key]
+        x = np.array([X[j][0] for j in idx])
+        rs, t, ramp = (np.array(e[k]) for k in ("sqrts", "t", "ramp"))
+        masses = SIDES[key][1:]
+        L = np.log(rs ** 2 / t)
+        l = [np.log1p(M ** 2 / t) for M in masses]
+        g = (L ** 2 - sum(q ** 2 for q in l)) / 2 - 1.5 * (L - sum(l))
+        cd = 2 * CF * (x - g)
+        R = ramp - cd
+        fa, fd = _fit(L, ramp), _fit(L, cd)
+        comb = float(np.hypot(fa[1][0], fd[1][0]))
+        res[key] = {"n": len(t), "t_over_M2_median": float(np.median(t / max(masses) ** 2)), "K_median": float(np.median(R)),
+                    "R_iqr": float(np.subtract(*np.percentile(R, [75, 25]))), "a_amp": [fa[0][0], fa[1][0]],
+                    "a_dks": [fd[0][0], fd[1][0]], "verdict": "pass" if abs(fa[0][0] - fd[0][0]) <= 2 * comb else "fail"}
+        r = res[key]
+        print(f"{key:24s} n {r['n']} |t|/M^2 {r['t_over_M2_median']:.1f} K {r['K_median']:.2f} IQR(R) {r['R_iqr']:.2f} "
+              f"a_amp {fa[0][0]:+.3f}+-{fa[1][0]:.3f} a_dks {fd[0][0]:+.3f}+-{fd[1][0]:.3f} {r['verdict']}")
+    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
-    rev7() if "rev7" in sys.argv else main("--built" in sys.argv)
+    {"rev7": rev7, "pools": pools}.get((sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()

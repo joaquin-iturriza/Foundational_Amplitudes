@@ -281,3 +281,25 @@ Read on the built U_amp (loop_factor forward="amplitude" with A4, tests/test_loo
 Next as rev 5/6: amp_read again, test (ii) / (iii) (the CC CPU job), par:loopr_forward_cx from the placed-point verdicts,
   the merged question with the single logs V/B - U_amp keeps.
 design reviewed 2026-12-19: PASS (rev 7; the reviewer's two wording corrections applied).
+
+==== rev 8 (2026-12-19): test (ii) read on the built U_amp, its failing sides, the next attempt ====
+Test (ii) (forward_cat v4, FA-ccin2p3-2aba4871, data/forward_cat.json; `forward_cat.py amp_test`), rule as rev 3 at
+  w = 0.01: of 100 sides, 35 pass, 31 unchanged (U_amp = U_run), 15 too few events, 13 no verdict, 6 FAIL. The six are
+  the massive quark-exchange sides v4_bbx_zz t, u; v4_udx_wpz t, u; v4_uux_wpwm t; v4_ddx_wpwm u: a_run -0.14 to -0.29
+  (+- 0.23-0.27, level with 0) against a_amp +0.21 to +0.23 (+- 0.08-0.09). The hand u u~ -> Z Z passes (-1.39 / -1.46
+  -> -0.05 / -0.09; why it differs from the catalogue Z Z is read in (ii')). Cause stated as a hypothesis: at the pools' energies (<= 6 TeV)
+  the window |t|/s < 0.01 lies at |t| ~ 1-50 M^2, the transition, where the paper's bounded remainder c_DKS(|t|/M^2)
+  has curvature in L that a pure L^2 fit reads as a coefficient (as a4_check's a(2) = 0.41-0.48 at 1 TeV); the old
+  U_run read level there by an accidental cancellation (its plain L over-subtracts below M^2).
+Test (ii') (stated before the read): on each failing side's own window events (forward_cat.py kin, CC CPU job
+  FA-ccin2p3-553f1dc6: sqrt s, |t_side|, c0 - U_amp), c_DKS at each event's kinematics (dks/a4_dks.py pools, 4 x 40
+  replicas); (1) R = (c0 - U_amp) - c_DKS is one constant per side (median ~ 2.5, IQR well below the a_amp signal's
+  spread); (2) a_amp is within 2 combined bootstrap std of a_dks, the L^2 coefficient of c_DKS on the same events.
+  Both -> the fail is the paper's remainder in the transition, not a log U_amp leaves: test (ii) on these sides is
+  replaced by (ii') and stated so. (2) fails -> U_amp leaves something beyond DKS on the pools' events: that side is
+  named and the build is reconsidered there. Cost: one CC CPU job (minutes), local CPU ~20 min.
+Test (iii) (FA-ccin2p3-fb09eea3, data/cat_spread_step27_amp.json, 55 U pools with a spread; descriptive per (C)): U_amp
+  changes U on 21; IQR(V/B - U)/IQR(V/B) median over the 55 0.619 (U_run) and 0.624 (U_amp); narrower under U_amp on
+  u d~ -> W+ Z (0.61 -> 0.19), W+ gamma (0.58 -> 0.27), the incoming-gluon 2 -> 3 pools (0.50-0.73 -> 0.32-0.70);
+  wider on b b~ -> gamma Z (0.35 -> 0.60), q q~ -> g V and q g -> q V (0.54-0.65 -> 0.85-0.90), d d~ -> W+W- (0.74 ->
+  0.88), g g -> g g (0.96 -> 1.06).
