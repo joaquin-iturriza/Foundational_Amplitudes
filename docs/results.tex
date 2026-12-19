@@ -341,11 +341,11 @@ runs' override files, the catalogue pretraining's \code{config.yaml}).
 \end{figure}
 
 \paragraph{The forward double logarithm on every $2\to2$ one-loop pool (2026-12-18).}\label{par:loopr_forward_cx}
-The question asked of $V/B-U$, ``Why exactly wouldn't there be another one?'' (2026-12-05), has a partial answer on the catalogue:
-a side of a $2\to2$ pool whose Born exchanges a gluon keeps $aL^2$ with $a=C_A=3$ on every side with a verdict, and one
-exchanging a quark keeps $a=C_F=\tfrac43$ on $10$ of $38$ sides, the $6$ that fail lying within three percent of it:
-$a=C_x$, the Casimir of the exchanged particle, the one-loop Regge trajectory of par.~\ref{par:loopr_forward} carried
-from quark to gluon exchange. We read $V/B-U_\text{dl}$, truth only, on the $48$ $2\to2$ one-loop virtuals of
+The question asked of $V/B-U$, ``Why exactly wouldn't there be another one?'' (2026-12-05), has an answer on every
+side of a $2\to2$ pool whose Born exchanges a gluon or a massless quark: $V/B-U_\text{dl}$ keeps $aL^2$ with $a=C_x$,
+the Casimir of the exchanged particle ($C_A=3$, $C_F=\tfrac43$), the one-loop Regge trajectory of
+par.~\ref{par:loopr_forward} carried from quark to gluon exchange. The pools' own events do not reach that limit, so
+the verdict comes from points placed further forward. We read $V/B-U_\text{dl}$, truth only, on the $48$ $2\to2$ one-loop virtuals of
 catalog\_v4 (training and held-out) and the two pools of par.~\ref{par:loopr_forward}, each side apart, fitting
 $aL^2+bL+c$ over $|t_\text{side}|/\hat s<w$ for $w=0.2$, $0.05$, $0.01$, with $\sigma$ as in par.~\ref{par:loopr_forward}
 (Fig.~\ref{fig:loopr_forward_cx}). The rule, stated before the read: $a=C_x$ holds when
@@ -359,7 +359,17 @@ truth carries almost no noise ($\sigma(0.01)\le0.003$) and $a(0.01)$ is $1.31$--
 The other $22$ quark sides give no verdict, $5$ below the event floor and $17$ on the noise bar. Among them is
 $u\bar u\to ZZ$, whose $a=1.29$ and $1.27$ at $w=0.2$ par.~\ref{par:loopr_forward} read as $C_F$: at $w=0.01$ it is
 $-0.06\pm0.36$ and $-0.13\pm0.38$, pulls $(a-C_F)/\sigma$ of $-3.9$ on both sides, so the narrower windows do not
-confirm $C_F$ there, and the earlier reading holds only for the $w=0.2$ window. With the term subtracted per channel (\code{loop\_factor} \code{forward='channel'}), $36$ of the
+confirm $C_F$ there, and the earlier reading holds only for the $w=0.2$ window. No window the pools fill can carry
+an asymptotic verdict: on $q\bar q\to\gamma\gamma$ the published finite parts reach $C_F$ only near
+$|t|/\hat s=10^{-4}$ (par.~\ref{par:loopr_qqv_closed}). On points placed at $|t_\text{side}|/\hat s$ down to $10^{-6}$
+at $\sqrt{\hat s}=1$\,TeV, read by the asymptotic fit $a_\infty$ and its error $d$ of par.~\ref{par:loopr_forward_synth},
+all $30$ exchange sides without a massive final settle ($d<0.01$) with $a_\infty=C_x$ within $3d$: $2.998$ to $3.000$
+on the $12$ gluon sides and $1.333$ to $1.335$ on the $18$ quark sides (diamonds in Fig.~\ref{fig:loopr_forward_cx}).
+On the $20$ quark sides with a massive final the coefficient is $C_F$ only while $|t_\text{side}|\gg M_V^2$: at
+$100$\,TeV, on the $19$ of them other than the top-quark exchange of $b\bar b\to W^+W^-$, the coefficient fitted per
+decade of $|t_\text{side}|/\hat s$ is $1.16$ to $1.40$ where $|t_\text{side}|\ge 10^{5}$\,GeV$^2$ and $-1.39$ to $-0.03$
+where $|t_\text{side}|\le100$\,GeV$^2$. At the pools' energies their narrowest window lies at $|t|\sim M_V^2$, below
+$1.20\,M_Z^2$ on $u\bar u\to ZZ$, so it tests neither regime. With the term subtracted per channel (\code{loop\_factor} \code{forward='channel'}), $36$ of the
 $100$ sides still keep a double logarithm at $w=0.2$ (a residual $|a|>3\sigma$ with $3\sigma<\tfrac7{12}$), against $53$
 with the forward terms of the target in use: $10$ of the $36$ are gluon sides, where the $w=0.2$ window has not yet reached
 $C_A$, $10$ are quark sides, and $16$ are sides whose Born exchanges nothing. Read by the same criterion at $w=0.01$,
@@ -406,11 +416,31 @@ other $7$ keep a double logarithm that no closed form here describes.
 % claim: none_sides.v4_us_cd_nlo:t.w001.a=-0.01
 % claim: hand.uubar_ZZ_nlo:t.pull01=-3.9
 % claim: hand.uubar_ZZ_nlo:u.pull01=-3.9
-% allow: 3 0 0.2 0.05 0.01 7 12 2 1 4 500 because they are the fit's high-energy window in GeV, the Casimirs C_A = 3 and C_F = 4/3, the design's windows and its bar 7/12, and the exponent of L^2
+% claim: hand.uubar_ZZ_nlo:t.t01max_over_mZ2=1.20
+% src: python3 analysis/loop_r/forward_synth.py placed_facts @d3900d818
+% claim: 1000.gluon.n=12
+% claim: 1000.gluon.settled=12
+% claim: 1000.gluon.holds=12
+% claim: 1000.gluon.a_min=2.998
+% claim: 1000.gluon.a_max=3.000
+% claim: 1000.quark.n=18
+% claim: 1000.quark.settled=18
+% claim: 1000.quark.holds=18
+% claim: 1000.quark.a_min=1.333
+% claim: 1000.quark.a_max=1.335
+% claim: 1000.massive.n=20
+% claim: massive_100TeV.n=19
+% claim: massive_100TeV.c0-Udl.above.0=1.16
+% claim: massive_100TeV.c0-Udl.above.1=1.40
+% claim: massive_100TeV.c0-Udl.k9.0=-1.39
+% claim: massive_100TeV.c0-Udl.k9.1=-0.03
+% allow: 3 0 0.2 0.05 0.01 7 12 2 1 4 500 30 10^{-6} 10^{-4} 10^{5} 100 because they are the fit's high-energy window in GeV, the Casimirs C_A = 3 and C_F = 4/3, the design's windows and its bar 7/12, the exponent of L^2, the gluon plus quark side count (12 + 18), the placed grid's last point, the threshold of par:loopr_qqv_closed, and the decade edges at sqrt s = 100 TeV (k <= 4: |t| >= 1e-5 s; k = 9: |t| <= 1e-8 s)
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_cx.pdf}
-  % src: python3 analysis/loop_r/forward_cat.py plot @719ebe3aa
+  % src: python3 analysis/loop_r/forward_cat.py plot @a13e45068
+  % src: python3 analysis/loop_r/forward_cat.py facts @a13e45068
+  % claim: quark.holds.sig01_max=0.193
   \caption{The one-loop finite part over the Born at $\mu^2=\hat s$ less the double logarithms of Catani's $I$
     operator, $V/B-U_\text{dl}$, on the sides of the $2\to2$ one-loop catalog\_v4 pools and of $u\bar u\to ZZ$ and
     $u\bar u\to d\bar d$ where the Born exchanges a gluon (upper left) or a quark (upper right: sides with a verdict;
@@ -420,8 +450,15 @@ other $7$ keep a double logarithm that no closed form here describes.
     $\sigma$ (bootstrap spread and the change when only $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature). Colour: the
     verdict of the rule stated before the read, holds when $|a(0.01)-C_x|\le|a(0.2)-C_x|/2+3\sigma(0.01)$, fails
     otherwise, no verdict when $3\sigma(0.01)\ge\tfrac7{12}$ (half the smallest forward coefficient read before) or a window
-    holds $50$ events or fewer. Open squares, right of $w=0.2$: the fit with $O(|t|/\hat s)$ corrections on every
-    coefficient over $w=0.2$, in its side's colour. Dashed: the closed form $a=C_x$, the Casimir of the exchanged particle,
+    holds $50$ events or fewer. The six failing sides lie within three percent of $C_x$ at every $w$, but its truth is so free of noise
+    that $3\sigma(0.01)$ is smaller than the window's own departure from $C_x$; the four gluon sides without a verdict
+    have $50$ events or fewer at $w=0.01$. Error bars are one $\sigma$; the widest among the holding quark sides,
+    $\sigma(0.01)=0.193$, lies just inside the bar. The three lines far below $C_F$ at $w=0.01$ are sides with a massive final
+    ($u\bar u\to ZZ$ and the top-quark exchange of $b\bar b\to W^+W^-$). Open squares, right of $w=0.2$: the fit with $O(|t|/\hat s)$ corrections on every
+    coefficient over $w=0.2$, in its side's colour. Diamonds, left of $w=0.01$: on the sides without a massive final,
+    $a_\infty$, the same coefficient fitted on points placed at $\sqrt{\hat s}=1$\,TeV over $10^{-6}<|t_\text{side}|/\hat s<10^{-4}$,
+    labelled by the catalogue's one-loop evaluator, in its side's colour, one per side, spread in $x$ only to be
+    seen; sides with a massive final have none. Dashed: the closed form $a=C_x$, the Casimir of the exchanged particle,
     $C_A=3$ or $C_F=\tfrac43$; each panel has its own $y$ range.}
   \label{fig:loopr_forward_cx}
 \end{figure}
@@ -588,7 +625,12 @@ on $u\bar u\to d\bar d$ only. Over the $12600$ test events of the $U\neq0$ pools
 $V/B-U$ is lower in every $\sqrt{\hat s}$ bin, $m$ from $0.073$ to $0.102$ against $0.106$ to $0.123$, and in the six
 bins of $y_\text{min}=\min_{i<j}|(p_i+p_j)^2|/\hat s$ below $0.15$; it is about equal between $0.15$ and $0.27$
 ($0.0304$ against $0.0307$) and worse above $0.27$, $0.0082$ against $0.0037$; these are per-bin medians of one seed, with no noise
-estimate. At one seed and the catalogue's own
+estimate. The distributions of $V/B$ on the ten pools at either end of $x$ (Fig.~\ref{fig:loopr_cat_tp}) show where the
+gain sits: on the pools where $V/B$ changes sign, the $V/B$ pretraining puts events near $V/B=0$ where the truth has
+none, while $V/B-U$ follows the truth. On the four $q\bar q\to VV'$ pools the two predictions look alike, because
+their median errors, $m_{V/B}$ from $1.25\times10^{-4}$ to $3.00\times10^{-3}$, lie far below the width of a bin. Pooled over the $U\neq0$ pools, $V/B-U$ halves
+the tail of large errors: a fraction $0.069$ of its test events has $|\Delta|>1.27$, against $0.139$ for $V/B$
+(Fig.~\ref{fig:loopr_cat_delta}). At one seed and the catalogue's own
 hyperparameters, $V/B-U$ therefore helps the one-loop pools $V/B$ learns worst and costs accuracy on the easiest ones, the
 $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them).
 % src: python3 analysis/loop_r/cat_fig.py summary @078104b72
@@ -643,6 +685,10 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
 % claim: regions.y_min.m_vbu.7=0.0082
 % claim: min_m_vb_U0=0.027
 % claim: groups.U0=16
+% src: python3 analysis/loop_r/cat_fig.py summary @945f2aa3d
+% claim: tail.b=0.069
+% claim: tail.a=0.139
+% claim: tail.edge=1.27
 % allow: U=0 U\neq0 8.38\times10^{-3} 1153 8192 134156 42 200 95 2 8 79 1.47 because they are the recipe's pool count, the catalogue search's best hyperparameters and seed (sweep/sweep_config_catcase_v4_qn.yaml, its trial 1333, run FA-ccin2p3-4d935e31, rerun for both arms as trial_1333_rerun_m10vb / _m10vbsu), the test events per pool (data.eval_subsample), the percentile and the 2 SE of the design's rule, the bin count, the pools drawn (63 + 16), e^{0.383}
 \begin{figure}[t]
   \centering
@@ -670,6 +716,59 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
     collinear limits and largest on $2\to2$ events, and of $\sqrt{\hat s}$ (right), each point at the bin's geometric
     centre. The pools' errors differ by four decades, so a bin's median follows which pools fill it.}
   \label{fig:loopr_cat_regions}
+\end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_bbx_az_nlo.pdf}
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_bbx_aa_nlo.pdf}\\
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_udx_wpz_nlo.pdf}
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_ddx_wpwm_nlo.pdf}\\
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_bbx_ccx_qcdborn_nlo.pdf}
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_ddx_bbxh_nlo.pdf}\\
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_uux_abbx_nlo.pdf}
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_bg_abz_nlo.pdf}\\
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_bg_bz_nlo.pdf}
+  \includegraphics[width=0.49\linewidth]{../analysis/loop_r/figs/m10_tp_v4_udx_gtapvt_nlo.pdf}\\
+  % src: python3 analysis/loop_r/cat_fig.py hists @945f2aa3d
+  % src: python3 analysis/loop_r/cat_fig.py summary @945f2aa3d
+  % claim: tp.v4_bbx_az_nlo.0=2.38
+  % claim: tp.v4_bbx_aa_nlo.0=1.97
+  % claim: tp.v4_udx_wpz_nlo.0=1.47
+  % claim: tp.v4_ddx_wpwm_nlo.0=1.40
+  % claim: tp.v4_bbx_ccx_qcdborn_nlo.0=0.68
+  % claim: tp.v4_ddx_bbxh_nlo.0=-1.74
+  % claim: tp.v4_uux_abbx_nlo.0=-1.43
+  % claim: tp.v4_bg_abz_nlo.0=-0.99
+  % claim: tp.v4_bg_bz_nlo.0=-0.89
+  % claim: tp.v4_udx_gtapvt_nlo.0=-0.84
+  % claim: primary.band=0.383
+  % claim: primary.n_better=24
+  % claim: n_within=34
+  % claim: primary.n_worse=5
+  % allow: 40 0.3 30 10 0 because they are the value V/B = 0, the bin count, the ratio axis range shared by the set and the asinh scale's divisor
+  \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red), one on $V/B-U$
+    (blue, its prediction converted back to $V/B$), on ten one-loop pools: the distribution of the finite part over the
+    Born at $\mu^2=\hat s$, $V/B$, over each pool's $200$ test events, truth (black, drawn on top) against each
+    prediction, events per bin on a log axis. The $40$ bins span every truth and prediction of the pool: equal in
+    $\log_{10}(V/B)$ where $V/B$ has one sign, else equal in $\text{asinh}(V/B/c)$ with $c$ a tenth of the median
+    $|V/B|$ of the truth, so the axis is linear near $0$ and logarithmic beyond. Lower panels: predicted over true
+    events per bin, on one range ($0.3$ to $30$) for all ten; a bin with no predicted event sits at the floor, a bin
+    with no true event has no ratio, and a dot marks a ratio bin with no neighbour. The pools are the five where
+    $V/B-U$ is worse beyond the noise band and the five with the lowest $x=\ln(m_{V/B-U}/m_{V/B})$,
+    $m=\text{med}\,|\ln(|V_\text{pred}|/|V_\text{true}|)|$ per pool, left to right and top to bottom: $b\bar b\to\gamma Z$ ($x=2.38$), $b\bar b\to\gamma\gamma$ ($x=1.97$), $u\bar d\to W^+Z$ ($x=1.47$), $d\bar d\to W^+W^-$ ($x=1.40$), $b\bar b\to c\bar c$ ($x=0.68$), $d\bar d\to b\bar bH$ ($x=-1.74$), $u\bar u\to\gamma b\bar b$ ($x=-1.43$), $bg\to\gamma bZ$ ($x=-0.99$), $bg\to bZ$ ($x=-0.89$), $u\bar d\to g\tau^+\nu_\tau$ ($x=-0.84$). The noise band
+    is $|x|\le0.383$, the $95$th percentile of $|x|$ over the pools where $U=0$; of the $63$ pools with $U\neq0$, $24$
+    lie below it, $34$ inside and $5$ above.}
+  \label{fig:loopr_cat_tp}
+\end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/m10_delta.pdf}
+  % src: python3 analysis/loop_r/cat_fig.py hists @945f2aa3d
+  \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red), one on $V/B-U$
+    (blue): the distribution of $|\Delta|$, $\Delta=\ln(|V_\text{pred}|/|V_\text{true}|)$, over the $12600$ test
+    events of the $63$ one-loop pools with $U\neq0$ taken together, as the fraction of events per unit
+    $\log_{10}|\Delta|$.}
+  \label{fig:loopr_cat_delta}
 \end{figure}
 
 \subsection{Suprio's diagram factor $F_g$ against $F_R$ in a catalog\_v4 pretraining (2026-12-10)}\label{sec:fg-pair}
