@@ -1140,7 +1140,7 @@
   },
   {
    "panel": 2,
-   "arm": "massive",
+   "arm": "top",
    "x": -2.042286100111713,
    "xerr": 0.4331622813445839,
    "y": -2.0422861001117143,
@@ -1525,37 +1525,37 @@
   {
    "panel": 0,
    "arm": "zero",
-   "x": -3.2,
+   "x": -5.0,
    "y": 0.0
   },
   {
    "panel": 0,
    "arm": "zero",
-   "x": 3.2,
+   "x": 3.5,
    "y": 0.0
   },
   {
    "panel": 1,
    "arm": "zero",
-   "x": -3.2,
+   "x": -5.0,
    "y": 0.0
   },
   {
    "panel": 1,
    "arm": "zero",
-   "x": 3.2,
+   "x": 3.5,
    "y": 0.0
   },
   {
    "panel": 2,
    "arm": "zero",
-   "x": -3.2,
+   "x": -5.0,
    "y": 0.0
   },
   {
    "panel": 2,
    "arm": "zero",
-   "x": 3.2,
+   "x": 3.5,
    "y": 0.0
   },
   {
@@ -1572,6 +1572,27 @@
   }
  ],
  "arms": {
+  "none": {
+   "label": "no exchange",
+   "color": "grey",
+   "marker": "^",
+   "line": "",
+   "key": true
+  },
+  "massive": {
+   "label": "quark exchange, massive final",
+   "color": "red",
+   "marker": "D",
+   "line": "",
+   "key": true
+  },
+  "top": {
+   "label": "top-quark exchange, $U_{\\rm amp}=U$ there",
+   "color": "black",
+   "marker": "v",
+   "line": "",
+   "key": true
+  },
   "gluon": {
    "label": "gluon exchange",
    "color": "blue",
@@ -1583,20 +1604,6 @@
    "label": "quark exchange, massless final",
    "color": "green",
    "marker": "s",
-   "line": "",
-   "key": true
-  },
-  "massive": {
-   "label": "quark exchange, massive final",
-   "color": "red",
-   "marker": "D",
-   "line": "",
-   "key": true
-  },
-  "none": {
-   "label": "no exchange",
-   "color": "grey",
-   "marker": "^",
    "line": "",
    "key": true
   },

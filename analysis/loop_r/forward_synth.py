@@ -369,12 +369,16 @@ def amp_plot():
     cat = json.load(open(os.path.join(HERE, "data", "forward_cat.json")))
     syn = json.load(open(OUT_ALL))
     dks = json.load(open(os.path.join(HERE, "data", "a4_pools.json")))
-    CL = {"gluon": ("gluon exchange", "blue", "o"), "quark": ("quark exchange, massless final", "green", "s"),
-          "massive": ("quark exchange, massive final", "red", "D"), "none": ("no exchange", "grey", "^")}
+    # drawn in this order (the few massless-final quark sides last, above the rest)
+    CL = {"none": ("no exchange", "grey", "^"), "massive": ("quark exchange, massive final", "red", "D"),
+          "top": (r"top-quark exchange, $U_{\rm amp}=U$ there", "black", "v"),
+          "gluon": ("gluon exchange", "blue", "o"), "quark": ("quark exchange, massless final", "green", "s")}
 
     def cls(k):
         p, side = k.split(":")
         C = cat[p]["C_x"][side]
+        if k == "v4_bbx_wpwm_nlo:u":
+            return "top"
         return "none" if C <= 0 else "massive" if max(syn[k]["masses"]) > 0 else "gluon" if C > 2 else "quark"
     arms = {c: {"label": lab, "color": col, "marker": m, "line": "", "key": True} for c, (lab, col, m) in CL.items()}
     arms["diag"] = {"label": None, "color": "black", "marker": None, "line": ":"}
@@ -403,7 +407,7 @@ def amp_plot():
                                   "y": dks[k]["a_amp"][0], "yerr": dks[k]["a_amp"][1]})
     recs += later
     for i in range(3):
-        recs += [{"panel": i, "arm": "zero", "x": x, "y": 0.0} for x in (-3.2, 3.2)]
+        recs += [{"panel": i, "arm": "zero", "x": x, "y": 0.0} for x in (-5.0, 3.5)]
     recs += [{"panel": 3, "arm": "diag", "x": x, "y": x} for x in (-0.2, 0.35)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_amp", "records": recs, "arms": arms, "ncols": 2,
             "legend_spare": True, "sharey": False,
