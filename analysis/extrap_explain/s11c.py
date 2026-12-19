@@ -684,7 +684,7 @@ DS_ARMS = {"truth": ("truth", "k", "--"), "P": (r"$P\in S_{\rm true}$", "orange"
 
 
 def draw_ds():
-    """figs/s11c_ds: the kinematic distributions themselves on four targets: per target the (energy, observable, read
+    """figs/s11c_ds: the kinematic distributions themselves on eight targets (ds_targets: two per kind): per target the (energy, observable, read
     S_true member) where the member's distribution differs most from the truth's, each histogram over the truth's ten
     equal-population bins as (N/N_tot)/(N_t/N_t,tot) against the truth's cumulative fraction F_t: the truth is 1"""
     import json
