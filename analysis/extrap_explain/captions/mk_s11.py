@@ -165,6 +165,22 @@ caps["s4b_blowup_curves"] = (
         f"{_bc[D + '/blew up']['best_over_T']:.2f} / {_bc[D + '/clean']['best_over_T']:.2f}" for D in ("d10", "d100", "d1000"))
     + "; final over minimum, blew up / clean: " + "; ".join(
         f"{_bc[D + '/blew up']['end_over_min']:.0f} / {_bc[D + '/clean']['end_over_min']:.1f}" for D in ("d10", "d100", "d1000")) + ".")
+for _fam in ("tth", "multih"):
+    for _D in ("d1000", "d10"):
+        caps[f"s4b_copy_profiles_{_fam}_{_D}"] = (
+            f"The 19 held-out targets of the family {FAM[_fam]}, one panel each, and the kinematic profile of each beside "
+            "its closest trained process. In each panel: the mean of f = ln(|M|^2 s^(n-2)) (n final-state particles) in "
+            "bins of one observable x (of sum m_f/sqrt(s), ln y_min with y_min the smallest final-pair 2 p_i.p_j/s, and "
+            "ln t_min with t_min the smallest beam-final 2 p_a.p_i/s, the one along which the truth and P_true differ most), "
+            "each curve's mean over the target's test events removed so shapes along x are compared, on the target's "
+            "test events (bins holding fewer than 10 of them left out). Curves (legend): the truth; P_true, the trained process "
+            "closest to the target's truth by D^2 (the variance of the difference of two such profiles, averaged over the "
+            "three observables), its truth reweighted to the target's x within each bin, named in the panel as "
+            "'closest'; where the zero-shot prediction is closest to another trained process, that process's truth, named "
+            "'zero shot's'; the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton "
+            "number L, ...) read on the target unseen (zero shot), and fine-tuned on it with D = "
+            f"{_D[1:]} of its events (an 8-trial learning-rate search, the best trial and checkpoint by the validation "
+            "mu-MSE). A prediction that copies its closest trained process follows the P_true curve, not the truth.")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():
