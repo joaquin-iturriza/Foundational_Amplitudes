@@ -99,34 +99,38 @@ def read():
     import storyline4b as S
     from mimic_measure import outcome
     d = json.load(open(DATA))
+    # the scratch call draws its own split over its five targets (mimic_measure.group_splits over the reads' probes):
+    # its truth side differs from the main call's, so its rows (scratch and the matched fine-tunes) stay apart
     probes = {}
     for p in PARTS:
+        call = "scr" if p == "scr" else "main"
         for pr, v in d[p]["probes"].items():
             if "error" in v:
-                probes.setdefault(pr, {})["error_" + p] = v["error"]
+                probes.setdefault((call, pr), {})["error_" + p] = v["error"]
                 continue
-            rec = probes.setdefault(pr, {})
-            if "P_true" in rec:   # the scratch part re-reads the five drawn targets: same split, same truth
-                assert rec["P_true"] == v["P_true"] and np.isclose(rec["noise"], v["noise"]), pr
+            rec = probes.setdefault((call, pr), {})
             for k in ("P_true", "noise", "resolution", "D_true_Ptrue", "P_true_replicate", "null_copy"):
                 rec[k] = v[k]
-            rec.setdefault("v", {}).update({a: v for a in d[p]["reads"] if a in v})
+            rec["v"] = {a: v for a in d[p]["reads"] if a in v}
+    zs_name = {pr: {a: r["v"][a][a]["P_pred"] for a in r["v"] if a.endswith("_zs")}
+               for (call, pr), r in probes.items() if call == "main" and "v" in r}
     m = {}
     for s in ("ccin2p3", "jeanzay"):
         for k, x in json.load(open(os.path.join(HERE, "data", f"s4bft_m_{s}.json"))).items():
             if "m" in x:
                 arm, t, D = __import__("s4b_copy").parse(k)
                 m[(arm, t, D)] = x["m"]
-    rows, errors = [], {pr: {k: x for k, x in r.items() if k.startswith("error")} for pr, r in probes.items()
-                        if any(k.startswith("error") for k in r)}
-    for pr, r in sorted(probes.items()):
+    rows = []
+    errors = {f"{c}/{pr}": {k: x for k, x in r.items() if k.startswith("error")} for (c, pr), r in probes.items()
+              if any(k.startswith("error") for k in r)}
+    for (call, pr), r in sorted(probes.items()):
         if "v" not in r:
             continue
         for full, v in r["v"].items():
             arm, D = full.rsplit("_", 1)
-            zs = "qn_zs" if arm == "scr_qn" else "pid_zs" if arm == "scr_pid" else arm + "_zs"
-            Pz = r["v"][zs][zs]["P_pred"] if zs in r["v"] else None
-            row = {"target": pr, "family": S.family(pr), "arm": arm, "D": D, "m": m.get((arm, pr, D)),
+            zs = {"scr_qn": "qn", "scr_pid": "pid"}.get(arm, arm) + "_zs"   # scratch: its side's zero-shot P_pred
+            Pz = zs_name.get(pr, {}).get(zs)
+            row = {"call": call, "target": pr, "family": S.family(pr), "arm": arm, "D": D, "m": m.get((arm, pr, D)),
                    "P_true": r["P_true"], "P_pred": v[full]["P_pred"], "P_zs": Pz,
                    "outcome": outcome(v, full), "true": copy_rows(v, full, r["P_true"])}
             if Pz is not None:
@@ -134,10 +138,11 @@ def read():
             rows.append(row)
     rng = np.random.default_rng(SEED)
     summ = {}
-    for fam in ("tth", "multih"):
-        for arm in S.ARMS6 + ("scr_qn", "scr_pid"):
+    groups = [("main", fam, arm) for fam in ("tth", "multih") for arm in S.ARMS6] + \
+             [("scr", None, arm) for arm in ("scr_qn", "scr_pid", "qn", "pid")]
+    for call, fam, arm in groups:
             for D in DS:
-                sel = [x for x in rows if x["family"] == fam and x["arm"] == arm and x["D"] == D]
+                sel = [x for x in rows if x["call"] == call and fam in (None, x["family"]) and x["arm"] == arm and x["D"] == D]
                 if not sel:
                     continue
                 o = {"n": len(sel)}
@@ -147,10 +152,11 @@ def read():
                             "n_undefined": sum(P in x and x[P]["c"] is None for x in sel)}
                 o["outcomes"] = {k: sum(x["outcome"] == k for x in sel) for k in ("truth", "undecided", "pretraining")}
                 o["P_pred_is_P_true"] = sum(x["P_pred"] == x["P_true"] for x in sel)
-                summ[f"{fam}/{arm}/{D}"] = o
-    nulls = {pr: r["null_copy"] for pr, r in probes.items() if "v" in r}
+                summ[f"{call}/{fam or 'drawn5'}/{arm}/{D}"] = o
+    nulls = {f"{c}/{pr}": r["null_copy"] for (c, pr), r in probes.items() if "v" in r}
     out = {"src": "data/s4b_copy_v2.json (mimic_measure compute @f244f94f4, FA-ccin2p3-6da1beaa fe14a93e 7eadba5f "
-                  "b49032b9 ca47a1fd)", "n_targets": sum("v" in r for r in probes.values()), "errors": errors,
+                  "b49032b9 ca47a1fd)", "n_targets": sum("v" in r for (c, _), r in probes.items() if c == "main"),
+           "P_true": {f"{c}/{pr}": r.get("P_true") for (c, pr), r in probes.items()}, "errors": errors,
            "null_copy": nulls, "summary": summ, "rows": rows}
     json.dump(out, open(OUT, "w"), indent=1)
     for k, o in summ.items():
@@ -158,6 +164,51 @@ def read():
         print(f"{k:28s} n {o['n']:2d}  c(P_true) {('%.3f [%.3f, %.3f]' % tuple(t)) if t else '-':24s} "
               f"undef {o['true']['n_undefined']:2d}  outcomes {o['outcomes']}")
     print("->", OUT)
+    print(draw(out))
+
+
+XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
+CLAB = r"copy fraction $c=\frac{D^2(\mathrm{pred},\mathrm{true})+D^2(\mathrm{true},P_{\rm true})-D^2(\mathrm{pred},P_{\rm true})}{2\,D^2(\mathrm{true},P_{\rm true})}$"
+
+
+def draw(res):
+    """c against D per family (the family median over targets where c is defined, its 95% bootstrap interval), three
+    pretrainings per figure (storyline4b.ARM_SPLIT); and on the five drawn targets c against m for the fine-tunes
+    and the from-scratch arms of the scratch call (the false-copy control, matched on m)"""
+    import storyline4b as S
+    from s4bft_dsigma import arm_sets
+    from tools.plot import draw as pdraw
+    figs = os.path.join(HERE, "figs")
+    st6 = arm_sets()[0]
+    out = []
+    for tag, grp in S.ARM_SPLIT.items():
+        recs = []
+        for i, fam in enumerate(("tth", "multih")):
+            for a in grp:
+                for D, x in XD.items():
+                    med = res["summary"][f"main/{fam}/{a}/{D}"]["true"]["median"]
+                    if med:
+                        recs.append({"panel": i, "arm": a, "x": x, "y": med[0], "yerr": [med[0] - med[1], med[2] - med[0]]})
+        base = f"{figs}/s4b_copy_c{tag}"
+        pdraw({"kind": "panels", "out": base, "records": recs,
+               "arms": {a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
+               "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
+                           "hline": 0} for f in ("tth", "multih")],
+               "panel_loc": "upper right", "xscale": "log", "xlabel": r"$D$, training events of the target",
+               "ylabel": "median over targets of the\n" + CLAB})
+        out.append(os.path.basename(base))
+    sc = {"qn": {**st6["qn"], "label": "fine-tuned, all quantum numbers", "marker": "o", "line": ""},
+          "pid": {**st6["pid"], "label": "fine-tuned, PDG id, token", "marker": "s", "line": ""},
+          "scr_qn": {"label": "from scratch, all quantum numbers", "color": "k", "marker": "h", "line": ""},
+          "scr_pid": {"label": "from scratch, PDG id, token", "color": "k", "marker": "h", "open": True, "line": "", "ms": 9}}
+    recs = [{"panel": 0, "arm": r["arm"], "x": r["m"], "y": r["true"]["c"]} for r in res["rows"]
+            if r["call"] == "scr" and r["true"]["c"] is not None and r["m"]]
+    base = f"{figs}/s4b_copy_scratch"
+    pdraw({"kind": "panels", "out": base, "records": recs, "arms": sc, "panels": [{"label": "five drawn targets"}],
+           "panel_loc": "lower right", "xscale": "log",
+           "xlabel": r"$m=\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": CLAB})
+    out.append(os.path.basename(base))
+    return out
 
 
 def selftest():
