@@ -381,6 +381,82 @@ def profile_count():
     return cnt
 
 
+
+# step 11b (2): the copy test on the dsigma distributions, on the two drawn targets with a trained same-final-state
+# neighbour N (neighbour_pools.DS_PAIRS)
+NBDS = os.path.join(HERE, "data", "s4b_copy_dsigma_nb.json")
+NBDS_OUT = os.path.join(HERE, "data", "s4b_copy_dsigma.json")
+NBDS_SRC = r"""
+import json, sys
+sys.path.insert(0, "analysis/extrap_explain")
+from neighbour_pools import dsigma, DS_PAIRS
+print("NBDS " + json.dumps(dsigma(list(DS_PAIRS))))
+"""
+
+
+def ds_fetch():
+    """(local; a CC CPU job, call again) neighbour_pools.dsigma -> data/s4b_copy_dsigma_nb.json"""
+    from analysis.common.readers import site_python
+    os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
+    d = site_python(NBDS_SRC, [], "NBDS", job_timeout=3600)
+    json.dump(d, open(NBDS, "w"))
+    print({t: v.get("error") or {n: x.get("error", "ok") for n, x in v["N"].items()} for t, v in d.items()})
+
+
+def _nlog(h, ok):
+    h = np.asarray(h, float)[ok]
+    return np.log(h / h.sum())
+
+
+def ds_c(t_, q, N, ok):
+    """c_dsigma = <q - t, N - t> / |N - t|^2 on the log of the histograms normalised over the bins ok"""
+    t, q, N = _nlog(t_, ok), _nlog(q, ok), _nlog(N, ok)
+    return float(np.dot(q - t, N - t) / np.dot(N - t, N - t))
+
+
+def ds_read():
+    """per target, neighbour N and observable: the pre-check (resolved when |N@H - t| exceeds the truth's half-to-half
+    distance |t_A - t_B|, both on the log of the normalised histograms over the bins where the truth, each half, N and
+    every arm's prediction are filled, the truth with >= NMIN events), then c_dsigma for the all-QN and PDG-id token
+    arms zero shot and at D = 10, 100, 1000 (step 10's histograms, s4bft_dsigma.tables) -> data/s4b_copy_dsigma.json"""
+    import storyline4b as S
+    import s4bft_dsigma as F
+    from mimic_measure import NMIN
+    nb = json.load(open(NBDS))
+    bad = {t: v["error"] for t, v in nb.items() if "error" in v}
+    assert not bad, f"refused: {bad}"
+    r, _ = F.load()
+    tab = F.tables(r, json.load(open(os.path.join(HERE, "data", "storyline4b.json"))))
+    states = [f"{a}_{D}" for a in ("qn", "pid") for D in ("zs", "d10", "d100", "d1000")]
+    out = {}
+    for t, v in nb.items():
+        for n, h in v["N"].items():
+            if "error" in h:
+                out[f"{t}/{n}"] = {"error": h["error"]}
+                continue
+            for x, g in tab[t]["obs"].items():
+                hx = h[x]
+                assert all(np.array_equal(hx["truth"], g[s]["truth"]) for s in g if "truth" in g[s]), (t, x)
+                ok = np.asarray(hx["truth"]) >= NMIN
+                for k in ("truth_A", "truth_B", "N", "N_A", "N_B"):
+                    ok &= np.asarray(hx[k]) > 0
+                for s in states:
+                    ok &= np.asarray(g[s]["pred"]) > 0
+                tl, Nl = _nlog(hx["truth"], ok), _nlog(hx["N"], ok)
+                dN, dh = float(np.linalg.norm(Nl - tl)), float(np.linalg.norm(_nlog(hx["truth_A"], ok) - _nlog(hx["truth_B"], ok)))
+                rec = {"target": t, "N": n, "obs": x, "n_bins": int(ok.sum()), "d_N_t": dN, "d_halves": dh,
+                       "resolved": dN > dh, "selfcheck_N": h["selfcheck_N"], "selfcheck_H": v["selfcheck_H"]}
+                if rec["resolved"]:
+                    rec["c"] = {s: ds_c(hx["truth"], g[s]["pred"], hx["N"], ok) for s in states}
+                    # replicate: the halves' own c (q fixed): N_A against t_A, N_B against t_B
+                    rec["c_halves"] = {s: [ds_c(hx[f"truth_{a}"], g[s]["pred"], hx[f"N_{a}"], ok) for a in "AB"] for s in states}
+                out[f"{t}/{n}/{x}"] = rec
+    json.dump(out, open(NBDS_OUT, "w"), indent=1)
+    for k, o in out.items():
+        print(k, o.get("error") or f"bins {o['n_bins']} |N-t| {o['d_N_t']:.3f} halves {o['d_halves']:.3f}"
+              + ("  c " + " ".join(f"{s} {c:+.2f}" for s, c in o["c"].items()) if o.get("c") else "  not resolved"))
+    return out
+
 XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
 CLAB = r"$c=\langle q-t,\,P_{\rm true}-t\rangle/\|P_{\rm true}-t\|^2$"   # D2's inner product; c from the three D2s (cfrac)
 
@@ -484,5 +560,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
-    {"fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["ds_fetch", "ds_read", "fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
+    {"ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()

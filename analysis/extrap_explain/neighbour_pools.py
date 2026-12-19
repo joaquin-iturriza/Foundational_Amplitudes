@@ -217,7 +217,90 @@ def width_check(process, variants=tuple(VARIANTS), n=200, role="val"):
     return out
 
 
+# step 11b (2): the trained processes with the drawn target's final state (recipes/catalog_v4_train.yaml); the other
+# three drawn targets have none (e-e+ -> nu_e nubar_e H H; t t~ H at m_t = 172.5 GeV)
+DS_PAIRS = {"dc_ssx_zhh": ["v4_bbx_hhz"], "v4_ddx_hhwpwm": ["v4_uux_hhwpwm", "v4_bbx_hhwpwm", "v4_epem_hhwpwm"]}
+
+
+def dsigma(targets):
+    """per drawn target H and neighbour N: N's |M|^2 at H's dsigma events (step 2's read of them: its pool rows), the
+    events weighted |M_N|^2/|M_H|^2 (both from this labeller, each event at its alpha_s), histogrammed on step 2's edges
+    (data/storyline4b.json) as N@H, with the truth and both on the even/odd halves of the events (the half-to-half
+    spread). Checks, refusing the pair: the labeller reproduces H's pool labels on 200 of its dsigma events and N's own
+    on 200 of N's val events (max relative difference TOL); the truth histograms equal step 2's."""
+    import glob as _g
+    import siteconf
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import storyline4b as S
+    A = S.A
+    o = json.load(open(os.path.join(ROOT, "analysis", "extrap_explain", "data", "storyline4b.json")))
+    rec = {r["probe"]: r for r in o["hists"] if r.get("sqrts") is None}
+    out = {}
+    for t in targets:
+        try:
+            n_ = S.DSIGMA.get(t, t)
+            base = "zz_s4b_dsigma_" if t in S.DSIGMA else "zz_catcase_read_runs_"
+            f = [x for x in _g.glob(os.path.join(siteconf.SCRATCH, base + A.RUNS["qn"], "**", n_ + ".npz"), recursive=True)
+                 if ".prev_" not in x]
+            if len(f) != 1:
+                raise IndexError(f"{len(f)} step 2 reads of {n_}")
+            zd = np.load(f[0])
+            pool, prow = str(zd["pool"]), np.asarray(zd["pool_row"])
+            src = np.load(pool, mmap_mode="r")
+            rows = np.asarray(src[np.sort(prow)])[np.argsort(np.argsort(prow))]
+            mom, pdg, amp = split_pool(rows, (rows.shape[1] - 1) // 5)
+            al_f = pool[:-len(".npy")] + ".alphas.npy"
+            al = np.asarray(np.load(al_f, mmap_mode="r")[prow], np.float64) if os.path.exists(al_f) else \
+                pool_alphas(pool, mom, mg.PROCESSES.get(t, {}))
+            r = {"read": f[0], "pool": pool, "n_events": int(len(mom)), "alphas_sidecar": os.path.exists(al_f)}
+            for nm in [t] + ([n_] if n_ != t else []):   # H's labeller: the target's name, else the pool's
+                x = label(nm, mom[:200], al[:200])
+                r.setdefault("selfcheck_H", {})[nm] = float(np.max(np.abs(x / amp[:200] - 1)))
+                if r["selfcheck_H"][nm] <= TOL:
+                    r["H_labeller"] = nm
+                    break
+            if "H_labeller" not in r:
+                raise ValueError(f"labeller does not reproduce {pool}'s labels: {r['selfcheck_H']}")
+            mh = label(r["H_labeller"], mom, al)
+            s2 = rec[t]
+            fin = pdg[0, 2:]
+            P = mom[:, 0] + mom[:, 1]
+            obs = {"shat": np.sqrt(np.maximum(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1), 0)), **S.observables(mom, fin, S.family(t))}
+            half = np.arange(len(mom)) % 2 == 0
+            r["N"] = {}
+            for nb in DS_PAIRS[t]:
+                _, mn, pdg_n, amp_n, al_n, _ = pool_of(nb, "val")
+                sc = float(np.max(np.abs(label(nb, mn[:200], al_n[:200]) / amp_n[:200] - 1)))
+                if sc > TOL:
+                    r["N"][nb] = {"error": f"labeller does not reproduce {nb}'s val labels: {sc}"}
+                    continue
+                perm = leg_map(pdg[0], pdg_n)
+                w = label(nb, mom[:, perm], al) / mh
+                if not np.all(np.isfinite(w) & (w > 0)):
+                    r["N"][nb] = {"error": "non-finite or non-positive weights"}
+                    continue
+                hn = {"selfcheck_N": sc, "legs": perm, "log_w": [float(np.mean(np.log(w))), float(np.std(np.log(w)))]}
+                for x, v in obs.items():
+                    e = np.asarray(s2[x][0]["edges"])
+                    v = S.edge_snap(v, e)
+                    tr = np.histogram(v, e)[0]
+                    if not np.array_equal(tr, s2[x][0]["truth"]):
+                        raise ValueError(f"{x}: truth histogram is not step 2's")
+                    hn[x] = {"truth": tr.tolist(), "truth_A": np.histogram(v[half], e)[0].tolist(),
+                             "truth_B": np.histogram(v[~half], e)[0].tolist(), "N": np.histogram(v, e, weights=w)[0].tolist(),
+                             "N_A": np.histogram(v[half], e, weights=w[half])[0].tolist(),
+                             "N_B": np.histogram(v[~half], e, weights=w[~half])[0].tolist()}
+                r["N"][nb] = hn
+        except Exception as e:   # listed by name, never dropped
+            r = {"error": f"{type(e).__name__}: {e}"}
+        out[t] = r
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["dsigma"]:   # step 11b (2): dsigma [target ...] -> NEIGHBOUR_DSIGMA {json}
+        print("NEIGHBOUR_DSIGMA " + json.dumps(dsigma(sys.argv[2:] or list(DS_PAIRS))))
+        sys.exit(0)
     if sys.argv[1:2] == ["width_check"]:   # step 6: width_check [--role R] [--variants a,b] process ...
         import argparse
         ap = argparse.ArgumentParser(); ap.add_argument("--role", default="val"); ap.add_argument("--variants", default=",".join(VARIANTS))
