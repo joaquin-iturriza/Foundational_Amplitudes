@@ -373,18 +373,19 @@ def plot(cf, placed=None):
     others' scale); the power-corrected fit at w = 0.2 beside (open, offset right), the closed form C_x dashed"""
     import subprocess
     col = {"holds": "blue", "no verdict": "grey", "fails": "red"}   # fails drawn last, on top
-    arms = {f"v_{v}": {"label": f"pool side, {v}", "color": c, "marker": "o", "key": True} for v, c in col.items()}
+    arms = {f"v_{v}": {"label": f"side, {v}", "color": c, "marker": "o", "key": True} for v, c in col.items()}
     arms["pc"] = {"label": r"power-corrected fit, $w=0.2$", "color": "black", "marker": "s", "open": True, "line": "",
                   "key": True}
     arms["cx"] = {"label": r"closed form $C_x$", "color": "black", "marker": None, "line": "--"}
     if placed:   # step 27 (a): a_inf of c0 - U_dl on placed points at sqrt s = 1 TeV (forward_synth amp_read), massless sides
-        arms["placed"] = {"label": r"placed points, $\sqrt{\hat s}=1\,$TeV", "color": "black", "marker": "D", "line": "",
+        arms["placed"] = {"label": r"$a_\infty$, placed points, $\sqrt{\hat s}=1\,$TeV", "color": "black", "marker": "D", "line": "",
                           "key": True}
     groups = [lambda e: e["C_x"] > 2, lambda e: e["C_x"] < 2 and e["verdict"] != "no verdict",
               lambda e: e["C_x"] < 2 and e["verdict"] == "no verdict"]
     recs = []
     for i, sel in enumerate(groups):
         es = sorted(((k, e) for k, e in cf.items() if sel(e)), key=lambda ke: list(col).index(ke[1]["verdict"]))
+        nd = 0   # placed diamonds of this panel, dodged in x so each shows
         for k, e in es:
             arms[k] = {"label": None, "color": col[e["verdict"]], "marker": "o", "err_light": True}
             recs += [{"panel": i, "arm": k, "x": float(w), "y": a, "yerr": e["sigma"][w]} for w, a in e["a"].items()]
@@ -394,8 +395,9 @@ def plot(cf, placed=None):
             q = (placed or {}).get(k, {}).get("1000", {}).get("c0-Udl")
             if q and k in placed and not placed[k].get("massive"):   # left of w = 0.01, in its side's colour
                 arms[k + ":placed"] = {"label": None, "color": col[e["verdict"]], "marker": "D", "line": ""}
-                recs.append({"panel": i, "arm": k + ":placed", "x": 0.006, "y": q["a_inf"], "yerr": q["d"]})
-        recs += [{"panel": i, "arm": "cx", "x": x, "y": es[0][1]["C_x"]} for x in (0.005, 0.26)]
+                recs.append({"panel": i, "arm": k + ":placed", "x": 0.0045 * 1.06 ** nd, "y": q["a_inf"], "yerr": q["d"]})
+                nd += 1
+        recs += [{"panel": i, "arm": "cx", "x": x, "y": es[0][1]["C_x"]} for x in (0.003, 0.26)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_cx", "records": recs, "arms": arms, "ncols": 2,
             "legend_spare": True, "sharey": False, "xscale": "log",
             "panels": [{"label": r"gluon, $C_A$"}, {"label": r"quark, $C_F$"}, {"label": r"quark, $C_F$, no verdict"}],
