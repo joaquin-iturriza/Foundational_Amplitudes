@@ -258,6 +258,117 @@ def read():
     print(draw(out))
 
 
+def set_rows(v, arm):
+    """step 11b (design @ revision 1), D918's sets on one probe record (every covering candidate,
+    data/s4b_copy_v2_all.json) and arm: S_true, S_pred (mimic_measure.near_set at the truth's and the arm's
+    resolution), overlap, the sets_of outcome (his D918 read); ours: c_S, the pooled projection on S_true's members with
+    c defined, sum <q-t, P-t> / sum |P-t|^2 (<q-t, P-t> = (D_pt + D_tP - D_qP)/2), on R1 and R2; chance alignment, the
+    median cosine <q-t, P-t>/sqrt(D_pt D_tP) over S_true and over the candidates outside it"""
+    from mimic_measure import near_set, sets_of
+    a = v[arm]
+    if [np.isfinite(x) for x in a["cand"]] != [np.isfinite(x) for x in v["true"]]:
+        raise ValueError(f"cand and true cover different candidates ({arm})")   # S_pred taken over true's covering set
+    St = near_set(v["kept"], v["true"], v["resolution"])
+    Sp = near_set(v["kept"], a["cand"], a["resolution"])
+    o = sets_of({arm: a, "P_true_replicate": v["P_true_replicate"]}, {"S_true": St, arm: Sp}, arm)
+    defd = [P for P in (St or []) if copy_rows(v, arm, P)["c"] is not None]
+    def pooled(dpt, tp, cand):
+        num = sum((dpt + tp[v["kept"].index(P)] - cand[v["kept"].index(P)]) / 2 for P in defd)
+        return num / sum(tp[v["kept"].index(P)] for P in defd) if defd else None
+    def cos(P):
+        i = v["kept"].index(P)
+        dpt, tp = a["D_pred_truth"], v["true"][i]
+        return (dpt + tp - a["cand"][i]) / 2 / np.sqrt(dpt * tp) if np.isfinite(a["cand"][i]) and dpt > 0 and tp > 0 else None
+    cin = [x for x in (cos(P) for P in (St or [])) if x is not None]
+    cout = [x for x in (cos(P) for P in v["kept"] if P not in (St or [])) if x is not None]
+    return {"S_true": St, "S_pred": Sp, "overlap": o["overlap"], "outcome": o["outcome"],
+            "c_S": pooled(a["D_pred_truth"], v["true"], a["cand"]),
+            "c_S_R2": pooled(a["D_pred_truth_R2"], v["true_replicate"], a["cand_rep"]), "n_S_defined": len(defd),
+            "cos_in": float(np.median(cin)) if cin else None, "cos_out": float(np.median(cout)) if cout else None}
+
+
+def sets():
+    """step 11b read -> data/s4b_copy_sets.json: per target and arm set_rows; per call, family, arm and D the median
+    c_S and c_far over targets (95% bootstrap over targets), overlap against chance (mimic_measure.chance_overlap)"""
+    import storyline4b as S
+    from mimic_measure import chance_overlap
+    d = json.load(open(DATA_ALL))
+    rows = []
+    for p in PARTS:
+        call = "scr" if p == "scr" else "main"
+        for pr, v in d[p]["probes"].items():
+            if "error" in v:
+                continue
+            for full in d[p]["reads"]:
+                if full in v:
+                    arm, D = full.rsplit("_", 1)
+                    rows.append({"call": call, "target": pr, "family": S.family(pr), "arm": arm, "D": D,
+                                 "null_copy": v.get("null_copy"), **set_rows(v, full)})
+    rng = np.random.default_rng(SEED)
+    summ = {}
+    groups = [("main", fam, arm) for fam in ("tth", "multih") for arm in S.ARMS6] + \
+             [("scr", None, arm) for arm in ("scr_qn", "scr_pid", "qn", "pid")]
+    for call, fam, arm in groups:
+        for D in DS:
+            sel = [x for x in rows if x["call"] == call and fam in (None, x["family"]) and x["arm"] == arm and x["D"] == D]
+            if not sel:
+                continue
+            ex, sd = chance_overlap([(x["S_true"], x["S_pred"]) for x in sel])
+            summ[f"{call}/{fam or 'drawn5'}/{arm}/{D}"] = {
+                "n": len(sel), "c_S": boot_median([x["c_S"] for x in sel if x["c_S"] is not None], rng),
+                "n_c_S": sum(x["c_S"] is not None for x in sel),
+                "c_S_R2_dev": float(np.median([abs(x["c_S"] - x["c_S_R2"]) for x in sel if x["c_S"] is not None and x["c_S_R2"] is not None] or [np.nan])),
+                "outcomes": {k: sum(x["outcome"] == k for x in sel) for k in ("truth", "undecided", "pretraining")},
+                "null_copy": sum(x["null_copy"] is True for x in sel),
+                "cos_in": boot_median([x["cos_in"] for x in sel if x["cos_in"] is not None], rng),
+                "cos_out": boot_median([x["cos_out"] for x in sel if x["cos_out"] is not None], rng),
+                "overlap": sum(x["overlap"] is True for x in sel), "n_sets": sum(x["overlap"] is not None for x in sel),
+                "overlap_chance": ex, "overlap_chance_sd": sd,
+                "n_S_true_median": float(np.median([len(x["S_true"]) for x in sel if x["S_true"]] or [np.nan]))}
+    out = {"src": DATA_ALL, "summary": summ, "rows": rows}
+    json.dump(out, open(os.path.join(HERE, "data", "s4b_copy_sets.json"), "w"), indent=1)
+    for k, o in summ.items():
+        f = lambda m: ("%.2f [%.2f, %.2f]" % tuple(m)) if m else "-"
+        print(f"{k:28s} c_S {f(o['c_S']):22s} ({o['n_c_S']:2d}) {o['outcomes']} null {o['null_copy']} overlap {o['overlap']}/{o['n_sets']} chance {o['overlap_chance']:.1f} cos in/out {f(o['cos_in'])} / {f(o['cos_out'])}")
+    return out
+
+
+def profile_count():
+    """step 11b (3c): part B's visual count computed: per target, on the panel's drawn observable (the one where the
+    truth and P_true differ most), the all-QN zero shot and the D = 1000 / 10 fine-tunes 'follow P_true' when
+    ex_gap(pred, P_true) < ex_gap(pred, truth) -> printed and data/s4b_copy_profile_count.json"""
+    import storyline4b as S
+    from mimic_measure import ex_gap
+    d = json.load(open(PROF))
+    rows = {r["target"]: r for r in json.load(open(OUT))["rows"] if r["call"] == "main" and r["arm"] == "qn" and r["D"] == "zs"}
+    out = {}
+    for t, r in sorted(rows.items()):
+        z = d["qn_zs"].get(f"{t}:{r['P_true']}")
+        if not z or "error" in z:
+            out[t] = {"error": "no profile"}
+            continue
+        if r["true"]["c"] is None:   # the truth and P_true within noise: 'follows' would read noise (design review)
+            out[t] = {"family": S.family(t), "not resolved": True}
+            continue
+        zo = [dict(o, P=o["P_rw"]) for o in z["obs"]]
+        j = int(np.nanargmax([ex_gap(o, "true", "P") for o in zo]))
+        rec = {"family": S.family(t), "obs": j}
+        for st in ("qn_zs", "qn_d10", "qn_d1000"):
+            a = d[st].get(f"{t}:{r['P_true']}")
+            if not a or "error" in a:
+                continue
+            o = dict(a["obs"][j], P=a["obs"][j]["P_rw"])
+            gP, gT = ex_gap(o, "pred", "P"), ex_gap(o, "pred", "true")
+            rec[st] = None if not (np.isfinite(gP) and np.isfinite(gT)) else bool(gP < gT)
+        out[t] = rec
+    cnt = {f"{fam}/{st}": [sum(v.get(st) is True for v in out.values() if v.get("family") == fam),
+                           sum(v.get(st) is not None for v in out.values() if v.get("family") == fam)]
+           for fam in ("tth", "multih") for st in ("qn_zs", "qn_d10", "qn_d1000")}
+    json.dump({"targets": out, "count": cnt}, open(os.path.join(HERE, "data", "s4b_copy_profile_count.json"), "w"), indent=1)
+    print(cnt)
+    return cnt
+
+
 XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
 CLAB = r"$c=\langle q-t,\,P_{\rm true}-t\rangle/\|P_{\rm true}-t\|^2$"   # D2's inner product; c from the three D2s (cfrac)
 
@@ -352,5 +463,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "fetch_all", "read", "profiles", "grid", "selftest"])
-    {"fetch": fetch, "fetch_all": lambda: fetch(True), "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
+    {"fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()

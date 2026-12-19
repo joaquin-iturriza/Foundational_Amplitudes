@@ -162,3 +162,28 @@ S_pred for the prediction, results.tex par. "The set of nearly-closest pretraini
 Cases: a target with S_true undefined (resolution not finite) or one member: c_S = c(P_true); every member undefined:
 c_S undefined, counted; a candidate inf (not covering): never in a set; the fetch job fails or a part is missing:
 listed, nothing read; the scratch call's own split: its sets apart from the main call's.
+Step 11b revision 1 (design-reviewer FIX 2026-12-19, applied):
+- (1) The D918 read is his: per family, arm and D the sets_of outcome counts (truth / undecided / pretraining, the set in
+  place of the single closest, no single-closest gate) beside the null_copy count, and the overlap of S_pred with
+  S_true against chance (chance_overlap), as mimic_measure.sets_read does zero shot. For the fine-tunes, overlap means
+  matching the truth, not copying, so it cannot show a copy alone. Ours beside it: c_S, the pooled projection on the
+  set, sum_P <q-t, P-t> / sum_P |P-t|^2 over S_true's members with c defined (<q-t, P-t> = (D_pt + D_tP - D_qP)/2),
+  with its R2 replicate and the median |c_S - c_S_R2|; c(P_true) kept. c_S does not close "c undefined on 14 of 38"
+  (members sit within the resolution of the minimum); sets_of answers on all 38. Chance alignment, not a floor: the
+  cosine <q-t, P-t>/sqrt(D_pt D_tP) over S_true against the candidates outside it (scale-free); the from-scratch c on
+  its five targets stays the only no-training floor, said so in captions. fetch_all asserts per probe that cand's
+  inf pattern equals true's (listed where not). Expected, yes: zero-shot t tbar H 'pretraining' above null_copy, to
+  0 by D = 100, overlap rising with D; no: what step 11 found. Next either way: the write-up (this step closes a
+  words-check gap).
+- (2) Neighbours with the same final state in training (recipes/catalog_v4_train.yaml): s s~ -> Z H H: b b~ -> Z H H
+  (v4_bbx_hhz, b massless); d d~ -> W+ W- H H: u u~ (v4_uux_hhwpwm), b b~ (v4_bbx_hhwpwm) and e+e- (v4_epem_hhwpwm) ->
+  W+ W- H H; e-e+ -> nu_e nubar_e H H: none; g g / d d~ -> t t~ H: none at m_t = 172.5 GeV. Labeller: neighbour_pools.py
+  (CC CPU; its 1e-6 self-label check, beam/final leg mapping) adapted to the MadEvent momenta of step 10's dsigma read.
+  Pre-check first: |N@H - t| against the truth's half-to-half spread on the ~500-2000 events, bins with >= NMIN; only if
+  it is resolved, the histograms and c_dsigma. Expected: undefined or ~0 on the two H H targets (their dsigma totals
+  already within 2x zero shot); the write-up says it covers 2 of 5 drawn targets and why the others cannot be tested.
+- (3a) Cheaper option for him beside the 8-trial sweep: one trial per (target, D) at the best HPs of the five existing
+  scratch sweeps, on the t t~ H targets with c defined (~13), at the median trial time from the driver timestamps
+  (submitted to finished, queue included: 0.95-2.07 h a trial, median per D; no training wall time is stored in the
+  result json): ~13 x (0.95 + 1.56 + 2.04) ~ 60 GPU-h, an upper estimate; the 8-trial sweep over 21 targets ~ 8x that.
+- (3c) Counted only on targets with c(P_true) defined; the others reported as not resolved.
