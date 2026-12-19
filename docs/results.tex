@@ -648,20 +648,22 @@ $us\to cd$.
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
-  % src: python3 analysis/loop_r/forward_synth.py amp_plot @31b2c045e
+  % src: python3 analysis/loop_r/forward_synth.py amp_plot @249282224
   \caption{The coefficient of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at
     $\mu^2=\hat s$ less two versions of the universal one-loop logarithms: $U$ as trained (its forward term $C_F(L^2-3L)$
     on every $q\bar q\to VV'$ pool), on the $x$ axis, and $U_\text{amp}$, the forward term per side from the amplitude's
     published limits, on the $y$ axis, on every side of a $2\to2$ one-loop pool where the two differ. Upper panels:
     points placed at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV (left)
-    and $100$\,TeV (right; down to $10^{-10}$ with a massive final), labelled by the catalogue's one-loop evaluator;
+    and $100$\,TeV (right; down to $10^{-10}$ with a massive final), evaluated with the catalogue's one-loop code;
     $a_\infty$ is the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change
     from the fit one decade higher and the fit error. Lower left: the pools' own events (training, validation and test rows found) with
     $|t_\text{side}|/\hat s<0.01$, the same fit, bars its bootstrap spread and the change when only
-    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with enough events. Lower right: on the eight massive
-    quark-exchange sides of the lower left panel, the coefficient of $V/B-U_\text{amp}$ against that of the published
+    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with enough events, where $U_\text{amp}$ and $U$ differ; on the top-quark exchange
+    side of $b\bar b\to W^+W^-$ (black triangle) $U_\text{amp}$ keeps the forward term of $U$. Lower right: on the eight massive
+    quark-exchange sides of $b\bar b\to ZZ$, $u\bar d\to W^+Z$, $u\bar u\to W^+W^-$ and $d\bar d\to W^+W^-$ (the six
+    sides that fail the rule of the text) and $u\bar u\to ZZ$ (two), the coefficient of $V/B-U_\text{amp}$ against that of the published
     one-loop remainder evaluated on the same events. Colour and marker: the particle the Born exchanges on the side
-    (gluon, a quark with a massless or a massive final, nothing). Dashed: $a=0$; dotted: equal coefficients.}
+    (gluon, a quark with a massless or a massive final, the top quark, nothing). Dashed: $a=0$; dotted: equal coefficients.}
   \label{fig:loopr_forward_amp}
 \end{figure}
 
