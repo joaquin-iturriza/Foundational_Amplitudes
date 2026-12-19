@@ -168,7 +168,7 @@ def read():
 
 
 XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
-CLAB = r"$c=\frac{D^2(\mathrm{pred},\mathrm{true})+D^2(\mathrm{true},P_{\rm true})-D^2(\mathrm{pred},P_{\rm true})}{2\,D^2(\mathrm{true},P_{\rm true})}$"
+CLAB = r"$c=\langle q-t,\,P_{\rm true}-t\rangle/\|P_{\rm true}-t\|^2$"   # D2's inner product; c from the three D2s (cfrac)
 
 
 def draw(res):
@@ -194,7 +194,7 @@ def draw(res):
                "arms": {a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
-               "panel_loc": "upper right", "xscale": "log", "xlabel": r"$D$, training events of the target",
+               "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
                "ylabel": r"$\mathrm{median}_{\rm targets}\,c$, " + CLAB})
         out.append(os.path.basename(base))
     sc = {"qn": {**st6["qn"], "label": "fine-tuned, all quantum numbers", "marker": "o", "line": ""},
