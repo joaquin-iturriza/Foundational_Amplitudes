@@ -68,9 +68,15 @@ Part C, the write-up's other gaps (same CPU pass over the 714 best trials, on th
 - Per region: m and MSE per third of sqrt(s_hat) (step 2's third_edges in data/storyline4b.json, the zero-shot
   thirds figures' regions) on the test pool; figure: per family, the median over targets of m per third against D, arms
   as in s4bft_thirds; on the dsigma read the thirds already exist (counts only so far): also drawn.
-- Blow-ups: per best trial, its run dir's result.json val and train curves through tools/kit_curves.blowup (the KIT rule:
-  val and train both above 2x their running minimum and not recovered); a blown-up cell listed apart with where, never
-  dropped; non-best trials: all 5712 observed with finite objectives (checked locally).
+- Blow-ups: per best trial, its val mu-MSE and its training NLL (train_steps.npz's per-batch loss, the median per
+  validation interval, turned into exp(2 NLL)) through tools/kit_curves.blowup (the KIT rule: both above 5x their
+  running minimum at one evaluation, and not recovered: the best validation after the jump stays above the pre-jump
+  minimum). 5x <- the step-26 KIT design (plan.yaml l.38886), checked here: the 30 from-scratch cells' largest joint
+  rise is at most 4.0 (median 1.49, 90th percentile 2.40; data/s4b_blowups_summary.json). The counts at 3x and 2x are
+  stated beside it as the threshold's sensitivity. A blown-up cell listed apart with where, never dropped; non-best
+  trials: all 5712 observed with finite objectives (checked locally).
+  Corrected 2026-12-19 (design-reviewer FIX): this line said 2x, unsourced and unlike the tool it names; the rule run
+  was always the tool's 5x.
 - Write-up: the subsection opens with his words dated; the particle-description comparison and the data-saving read are
   said to be ours (storyline 4b, under D632's 'extra legs').
 

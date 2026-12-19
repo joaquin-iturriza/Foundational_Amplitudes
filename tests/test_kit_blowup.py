@@ -47,3 +47,10 @@ def test_signed_curve_refused():
         blowup([1.0, -0.5, -1.0], [1.0, 0.5, 0.2])
     with pytest.raises(ValueError):
         blowup([1.0, 0.5, 0.2], [-9.0, -9.1, -9.2])
+
+
+def test_jump_threshold_param():
+    # a 3x joint unrecovered rise: clean at the rule's 5x, blew up at a 2x sensitivity read
+    v = [1.0, 0.5, 1.5, 1.5, 1.5]
+    assert blowup(v, list(v))["verdict"] == "clean"
+    assert blowup(v, list(v), 2.0)["verdict"] == "blew up"

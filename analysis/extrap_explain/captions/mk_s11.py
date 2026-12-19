@@ -169,8 +169,8 @@ caps["s4b_blowup_curves"] = (
     "through a linear encoder and the PDG id + mass through it; plus training from scratch on the inputs of all quantum "
     "numbers and of the PDG-id token, on 5 targets), one panel per D, fine-tunes and from-scratch runs pooled (no "
     "from-scratch run blew up); lines: the median over cells, bars: their 16-84% range. "
-    "A cell 'blew up' when its validation mu-MSE and its training loss (the per-batch Gaussian negative log-likelihood "
-    "as exp(2 NLL), an estimate of its MSE) both rise more than 5x over their running minima at one evaluation and the "
+    "A cell 'blew up' when its validation mu-MSE and its training loss (the per-batch Gaussian negative log-likelihood, "
+    "its median per validation interval, as exp(2 NLL), an estimate of its MSE) both rise more than 5x over their running minima at one evaluation and the "
     "best validation mu-MSE after it stays above the minimum before it; 'clean' otherwise. Cells per panel, blew up / clean: " + "; ".join(
         f"D = {D[1:]}: {_bc[D + '/blew up']['n']} / {_bc[D + '/clean']['n']}" for D in ("d10", "d100", "d1000"))
     + ". Median over cells of the step of the learning-rate peak over T: " + ", ".join(

@@ -605,7 +605,7 @@ def fairnlo_fig(data, base):
 JUMP = 5.0   # a jump: a curve above 5x its running minimum (the step-26 design, measured seed noise)
 
 
-def blowup(val, train):
+def blowup(val, train, jump=None):
     """The KIT designs' blow-up rule (Joaquin 2026-12-04, on the final-setup protocol-A curves flagged on validation
     jumps alone: "I don't understand why these be flagged without looking at the train loss too, but to me they look
     perfectly fine"). A run blew up only when, at one evaluation, the validation AND the training mu-MSE both sit above
@@ -626,7 +626,8 @@ def blowup(val, train):
         return out
     t = np.asarray(train, float)
     qt = t / np.fmin.accumulate(t)
-    joint = np.flatnonzero((qv > JUMP) & (qt > JUMP))
+    j = JUMP if jump is None else jump   # another threshold only for a stated sensitivity read
+    joint = np.flatnonzero((qv > j) & (qt > j))
     out["joint"] = [int(i) for i in joint]
     out["recovered"] = bool(not joint.size or np.nanmin(v[joint[0]:]) <= np.nanmin(v[:joint[0]]))
     out["verdict"] = "blew up" if joint.size and not out["recovered"] else "clean"

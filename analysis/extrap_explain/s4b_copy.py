@@ -140,9 +140,10 @@ def train_curve(run_dir, r):
     return tr, lr, gn
 
 
-def mse_blowup(val_mse, tr):
+def mse_blowup(val_mse, tr, jump=None):
     """tools/kit_curves.blowup on its own quantity: the validation mu-MSE (val_mse_curve, also the selection quantity
-    under heterosc_select mu_mse) and the per-batch training NLL turned into an MSE-equivalent exp(2 NLL) (NLL = 1/2 +
+    under heterosc_select mu_mse) and the training NLL (train_steps.npz's per-batch loss, its median per validation
+    interval: train_curve) turned into an MSE-equivalent exp(2 NLL) (NLL = 1/2 +
     1/2 ln MSE with sigma tracking the residuals: kit_curves.raw_jumps' estimate, the one curve with no mu-MSE; live
     weights and the L2 term in, so an estimate, stated). Repo review 2026-12-19: exp(2 NLL) on validation fails where
     sigma overfits (validation NLL 6e5), 8 of CC's 23 'blew up' were clean on the mu-MSE"""
@@ -150,7 +151,7 @@ def mse_blowup(val_mse, tr):
     from kit_curves import blowup
     f = lambda c: None if c is None else np.asarray([np.nan if x is None else x for x in c], float)
     with np.errstate(over="ignore", invalid="ignore"):
-        return blowup(f(val_mse), None if tr is None else np.exp(2 * f(tr)))
+        return blowup(f(val_mse), None if tr is None else np.exp(2 * f(tr)), jump)
 
 
 def blowups():
@@ -173,6 +174,27 @@ def blowups():
                       "T": v["val_steps"][-1], "mse_end_over_min": float(vm[-1] / np.nanmin(vm))}
     json.dump(out, open(os.path.join(HERE, "data", "s4b_blowups.json"), "w"), indent=1)
     from collections import Counter
+    # the threshold's sensitivity and its check on this study's own runs (design review 2026-12-19): counts at 2x, 3x,
+    # 5x (the rule run); the from-scratch cells' largest joint rise min(val/run-min, train/run-min), runs never pretrained
+    sens, scr = {}, []
+    for site in ("ccin2p3", "jeanzay"):
+        for k, v in json.load(open(os.path.join(HERE, "data", f"s4b_curves_{site}.json"))).items():
+            if "val" not in v or v.get("train") is None:
+                continue
+            for j in (2.0, 3.0, 5.0):
+                b = mse_blowup(v["val_mse"], v["train"], j)
+                c = sens.setdefault(f"{j:g}x", {"blew up": 0, "jumped, recovered": 0, "by D": Counter()})
+                c["blew up"] += b["verdict"] == "blew up"
+                c["jumped, recovered"] += bool(b["joint"]) and b["recovered"]
+                c["by D"][parse(k)[2]] += b["verdict"] == "blew up"
+            if parse(k)[0].startswith("scr"):
+                f = lambda c_: np.asarray([np.nan if x is None else x for x in c_], float)
+                vm, tm = f(v["val_mse"]), np.exp(2 * f(v["train"]))
+                scr.append(float(np.nanmax(np.fmin(vm / np.fmin.accumulate(vm), tm / np.fmin.accumulate(tm)))))
+    summ = {"sensitivity": sens, "scratch_joint_rise": {"n": len(scr), "median": float(np.median(scr)),
+            "p90": float(np.quantile(scr, 0.9)), "max": float(np.max(scr))}}
+    json.dump(summ, open(os.path.join(HERE, "data", "s4b_blowups_summary.json"), "w"), indent=1)
+    print(summ)
     print(len(out), "cells;", Counter(x.get("verdict") for x in out.values()), "; not read:", bad)
     for k, x in sorted(out.items(), key=lambda kv: -kv[1].get("mse_end_over_min", 0))[:10]:
         print(k, {a: x[a] for a in ("verdict", "joint", "mse_jump", "best_idx", "n_eval", "mse_end_over_min")})
