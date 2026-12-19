@@ -458,6 +458,60 @@ def ds_read():
               + ("  c " + " ".join(f"{s} {c:+.2f}" for s, c in o["c"].items()) if o.get("c") else "  not resolved"))
     return out
 
+
+def ds_fig():
+    """step 11b (2) figures, d dbar -> W+ W- H H (the drawn target whose same-final-state neighbours are resolved):
+    figs/s4b_copy_ds_<obs>, the truth's dsigma histogram against the all-QN zero shot and the two resolved neighbours
+    N@H (each normalised to the truth's events), ratio to the truth; figs/s4b_copy_ds_c, c_dsigma against D toward
+    each resolved neighbour (all quantum numbers), the median over the observables where it is resolved, bars their range"""
+    import storyline4b as S
+    import s4bft_dsigma as F
+    from tools.plot import draw as pdraw
+    t = "v4_ddx_hhwpwm"
+    nb = json.load(open(NBDS))[t]["N"]
+    res = json.load(open(NBDS_OUT))
+    r, _ = F.load()
+    tab = F.tables(r, json.load(open(os.path.join(HERE, "data", "storyline4b.json"))))
+    st6 = F.arm_sets()[0]
+    NL = {"v4_uux_hhwpwm": r"$u\bar u\to W^+W^-HH$", "v4_bbx_hhwpwm": r"$b\bar b\to W^+W^-HH$"}
+    NS = {"v4_uux_hhwpwm": {"color": "k", "line": "--"}, "v4_bbx_hhwpwm": {"color": "vermillion", "line": "-."}}
+    figs = os.path.join(HERE, "figs")
+    tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N/N_{\rm true}$", "log_ratio": True, "pow_ticks": True,
+          "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
+          "ratio_h": 0.5, "h_mult": 1.6}
+    out = []
+    for x, g in tab[t]["obs"].items():
+        recs = {"qn_zs": dict(g["qn_zs"])}
+        for n in NL:
+            h = nb[n][x]
+            N = np.asarray(h["N"], float)
+            recs[n] = {"edges": g["qn_zs"]["edges"], "truth": h["truth"], "pred": (N * sum(h["truth"]) / N.sum()).tolist()}
+        mr = F.merged(recs)
+        arms = {"qn_zs": {**st6["qn"], "label": "zero shot, all quantum numbers", "line": ":"},
+                **{n: {**NS[n], "label": NL[n] + " at these events"} for n in NL}}
+        rk = [dict(mr[a], arm=a) for a in arms]
+        xl = {"shat": r"$\sqrt{\hat s}$ [GeV]", "msys": r"$m_{HH}$ [GeV]"}.get(x) or S.XLAB[x]
+        base = f"{figs}/s4b_copy_ds_{x}"
+        pdraw({**tp, "arms": arms, **S.ratio_axis(rk), **({"xscale": "log"} if x in S.LOGX else {}), "out": base,
+               "records": rk, "xlabel": xl, "legend_title": r"$d\bar d\to W^+W^-HH$"})
+        out.append(os.path.basename(base))
+    recs = []
+    for n, dx in zip(NL, (0.94, 1.06)):
+        for D, xv in XD.items():
+            c = [o["c"][f"qn_{D}"] for o in res.values() if o.get("target") == t and o.get("N") == n and o.get("c")]
+            m = float(np.median(c))
+            recs.append({"panel": 0, "arm": n, "x": xv * dx, "y": m, "yerr": [m - min(c), max(c) - m]})
+    base = f"{figs}/s4b_copy_ds_c"
+    pdraw({"kind": "panels", "out": base, "records": recs,
+           "arms": {n: {**NS[n], "marker": "o" if i == 0 else "s", "label": "toward " + NL[n]} for i, n in enumerate(NL)},
+           "panels": [{"label": r"$d\bar d\to W^+W^-HH$", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
+                       "hline": 0}],
+           "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
+           "ylim": [-1, 1], "fixed_y": True,
+           "ylabel": r"$c_{d\sigma}=\langle q-t,\,N-t\rangle/\|N-t\|^2$"})
+    out.append(os.path.basename(base))
+    return out
+
 XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
 CLAB = r"$c=\langle q-t,\,P_{\rm true}-t\rangle/\|P_{\rm true}-t\|^2$"   # D2's inner product; c from the three D2s (cfrac)
 
@@ -649,5 +703,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["sets_fig", "ds_fetch", "ds_read", "fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
-    {"sets_fig": lambda: print(draw_sets()), "ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["ds_fig", "sets_fig", "ds_fetch", "ds_read", "fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
+    {"ds_fig": lambda: print(ds_fig()), "sets_fig": lambda: print(draw_sets()), "ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()

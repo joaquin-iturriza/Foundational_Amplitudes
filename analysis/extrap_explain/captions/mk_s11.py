@@ -232,6 +232,35 @@ for tag, grp in GRP.items():
         "the truth's noise), a projection of the prediction's error on the set's directions pooled over the set; undefined where no "
         "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, range over its targets\"): the lowest to the highest c_S of "
         + SCR + " where c_S is defined.")
+# step 11b (2): the copy test on the dsigma distributions (s4b_copy_read.py ds_fig)
+dsr = json.load(open(os.path.join(EE, "data", "s4b_copy_dsigma.json")))
+_nev = json.load(open(os.path.join(EE, "data", "s4b_copy_dsigma_nb.json")))["v4_ddx_hhwpwm"]["n_events"]
+DSE = (f"The {_nev} unweighted MadEvent events of d dbar -> W+ W- H H at a 13 TeV proton-proton collider (one event, one unit of dsigma; "
+       "the truth). Each trained process N with the same final state is put on these events with weight |M_N|^2/|M_true|^2 (both "
+       "from the same matrix-element code, the leg of each incoming fermion on the incoming fermion of the same sign), its histogram "
+       "scaled to the truth's number of events: what the distributions would be if the prediction were N's. ")
+OBSN = {"shat": "sqrt(s_hat), the mass of the incoming parton pair", "msys": "m_HH, the mass of the Higgs pair",
+        "pt_hh": "pT_HH, the transverse momentum of the Higgs pair", "y_hh": "y_HH, the rapidity of the Higgs pair in the partonic rest frame"}
+for x, nm in OBSN.items():
+    caps["s4b_copy_ds_" + x] = (
+        f"Events per bin against {nm}, ratio to the truth below. " + DSE + "Lines (legend): truth; \"zero shot, all quantum numbers\", "
+        "the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen, "
+        "events weighted |M|^2_pred/|M|^2_true; \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
+        "the two trained neighbours whose distributions differ from the truth's by more than the truth's two halves differ from each "
+        "other (e+ e- -> W+ W- H H, the third, does not, and is not drawn). Bins as in the zero-shot distributions of this target, "
+        "neighbouring bins merged where the truth has few events.")
+_cs = {n: [o for o in dsr.values() if o.get("N") == n and o.get("c")] for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")}
+caps["s4b_copy_ds_c"] = (
+    "The copy fraction on the dsigma distributions, c_dsigma = <q - t, N - t>/|N - t|^2, against D, the number of training events of "
+    "the target d dbar -> W+ W- H H (zero shot drawn at the left, at the place of D = 1; the two lines set slightly apart along D). "
+    "t, q and N are the logarithms of the normalised histograms of the truth, of the prediction (events weighted |M|^2_pred/|M|^2_true) "
+    "and of the neighbour N at the target's events, over the bins where the truth has at least 10 events; c_dsigma = 0, the "
+    "prediction's error is unrelated to N's difference; c_dsigma = 1, the prediction is N's distribution. " + DSE + "Points: the median "
+    "over the observables (sqrt(s_hat), m_HH, pT_HH, y_HH) where |N - t| exceeds the truth's half-to-half distance (u ubar -> W+ W- H H: "
+    f"{len(_cs['v4_uux_hhwpwm'])} of 4; b bbar -> W+ W- H H: {len(_cs['v4_bbx_hhwpwm'])} of 4), bars their range. The prediction: the "
+    "pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen "
+    "(zero shot) and fine-tuned on it with D of its events (an 8-trial learning-rate search per D, the best trial and checkpoint by "
+    "the validation mu-MSE).")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():
