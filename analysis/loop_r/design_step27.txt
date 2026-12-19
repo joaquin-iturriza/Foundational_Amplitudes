@@ -357,9 +357,12 @@ Rule (per Z-only side: b b~ -> Z Z t/u, u u~ -> Z Z t/u):
 Expected before reading (FIX 5, from the withdrawn rev-8 read and T1): Z sides pass (rev-8 a_amp - a_dks 0.001-0.010);
   W Z sides likely |a(R)| ~ 0.03 (would pass the 0.05 floor but not a 2 sigma bar; listed, not judged); W+W- sides
   ~ 0.005-0.012.
-Outcomes: every Z side passes -> test (ii) on the six massive sides is explained by the remainder (not reversed): the
-  text gives (ii)'s own numbers per side (a_run, a_amp, verdict fail under rev 3's rule) next to (ii')'s (FIX 1);
+Outcomes: every Z side passes -> test (ii)'s fail on the two Z sides (v4_bbx_zz t, u) is explained by the paper's
+  remainder (not reversed); on the four W sides it is consistent with DKS's Z-pair primitive with W masses to
+  |a(R)| <= x, unverified against the full primitive set; the text gives (ii)'s own numbers per side (a_run, a_amp,
+  verdict fail under rev 3's rule) next to (ii')'s (FIX 1; wording from the re-review);
   a Z side fails -> U_amp leaves something beyond the paper there: named, the massive term reconsidered before any
   proposal.
 Code: a4_dks.py pools stores each side's events (L, c0 - U_amp, c_DKS, per-event MC sigma); `a4_dks.py judge` applies
   this rule to data/a4_pools.json without recomputing X.
+design reviewed 2026-12-19: PASS (step 27 rev 10, after FIX on rev 9 and the re-review's one wording change)
