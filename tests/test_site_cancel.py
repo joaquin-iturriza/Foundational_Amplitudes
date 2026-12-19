@@ -225,7 +225,7 @@ def test_k7b_unregistered_cancel_needs_item_then_passes(m, monkeypatch, capsys):
 #      gpu_window; rc != 0 leaves the registry to the supervisor
 #  G4  site run: an array/list form of a registered live run's id is refused; a selector while runs are live is
 #      refused; the command carries CCORCH_CANCEL_OTHER (other items' live base ids) and the gate is required
-#  G5  rebalance drops other items' registered ids before it cancels
+#  G5  rebalance keeps a sweep whole when its jobs include another item's registered run (no cancel, no MOVED_TO)
 #  G6  condor read: queue and history both empty -> UNKNOWN (was COMPLETED); "4 0" COMPLETED, "4 1" FAILED, "3" REMOVED;
 #      a failed query -> unread (RuntimeError)
 #  G7  a run seen running that its scheduler no longer knows is recorded COMPLETED (its log sorts it), never UNKNOWN
@@ -311,7 +311,20 @@ def test_g5_rebalance_keeps_other_items_runs(monkeypatch):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sweep"))
     import rebalance
     monkeypatch.setenv("CCORCH_CANCEL_OTHER", "500 501")
-    assert rebalance._not_others(["499", "500", "501"]) == ["499"]
+    assert rebalance._not_others(["499", "500", "501"]) == ["500", "501"]
+    assert rebalance._held_back("sw", ["499", "500"]) and not rebalance._held_back("sw", ["499"])
+    # release_trials on slurm: a sweep holding another item's registered run is kept whole (no scancel, no MOVED_TO)
+    import types
+    sent = []
+    monkeypatch.setattr(rebalance, "_queue", lambda: {"sw": (0, 2, ["499", "500"]), "ok": (0, 1, ["498"])})
+    monkeypatch.setattr(rebalance.subprocess, "run", lambda cmd, **k: sent.append(cmd))
+    sd = tempfile.mkdtemp()
+    for n in ("sw", "ok"):
+        os.makedirs(os.path.join(sd, n))
+    monkeypatch.setitem(sys.modules, "siteconf", types.SimpleNamespace(CLUSTER={"scheduler": "slurm"}, SWEEP_DIR=sd))
+    rebalance.release_trials("jeanzay", ["sw", "ok"])
+    assert sent == [["scancel", "498"]]
+    assert not os.path.exists(os.path.join(sd, "sw", "MOVED_TO")) and os.path.exists(os.path.join(sd, "ok", "MOVED_TO"))
 
 
 def _condor(m, monkeypatch, q, h, qrc=0):
@@ -378,3 +391,37 @@ def test_g9_strict_sacct_and_no_record_timing(m, monkeypatch):
     assert m._no_record(c, "r-live", "UNKNOWN") == "UNKNOWN"
     c.execute("UPDATE runs SET running_seen=? WHERE id='r-live'", (int(_t.time()) - 3 * 3600,)); c.commit()
     assert m._no_record(c, "r-live", "UNKNOWN") == "COMPLETED" and m._no_record(c, "r-live", "RUNNING") == "RUNNING"
+
+
+@pytest.mark.parametrize("cmd", [["command", "-v", "scancel", "condor_rm", "sbatch"], ["grep", "-n", "scancel", "sweep/x.py"],
+                                 ["ls", "~/.ccorch/bin/scancel"]])
+def test_g10_naming_a_cancel_is_no_cancel(m, monkeypatch, cmd):
+    # 2026-12-19 live misfire: `site run ... -- command -v scancel condor_rm sbatch` was refused as a selector cancel
+    with pytest.raises(RuntimeError, match="reached the site"):
+        _run(m, monkeypatch, cmd, item=["a"])
+
+
+@pytest.mark.parametrize("cmd,refused", [(["timeout", "30", "scancel", "3"], True), (["true", "&&", "condor_rm", "4"], True),
+                                         (["echo", "3", "|", "xargs", "scancel"], False)])
+def test_g10b_command_position_forms(m, monkeypatch, cmd, refused):
+    # after timeout / && the ids are read and refused; xargs takes its ids on stdin: left to the site's gate
+    if "condor_rm" in cmd:
+        monkeypatch.setitem(SITES, "cc", dict(SITES["lx"]))
+        c = m.db(); c.execute("UPDATE runs SET site='cc' WHERE id='r-lx'"); c.commit()
+    with pytest.raises(SystemExit if refused else RuntimeError):
+        _run(m, monkeypatch, cmd, item=["a"])
+
+
+def test_g11_long_sacct_and_poll_timeout(m, monkeypatch):
+    # an array's many lines (no remote head, so no SIGPIPE exit): the first line's state; a poll whose ssh times out
+    # keeps the recorded state and goes on to the next run
+    monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (0, "RUNNING\n" + "PENDING\n" * 500 + "CCORCH_RC=0\n"))
+    assert m._sched_state(SITES["cc"], "3") == "RUNNING"
+
+    def run_ssh(sc, cmd, **k):
+        if "'3'" in cmd or " 3 " in cmd:
+            raise subprocess.TimeoutExpired(["ssh"], 60)
+        return 0, "CANCELLED by 1\nCCORCH_RC=0\n"
+    monkeypatch.setattr(m, "run_ssh", run_ssh)
+    m.cmd_poll(argparse.Namespace(runs=["r-live", "r-gone"]))
+    assert state(m, "r-live")[0] == "PENDING" and state(m, "r-gone")[0] == "CANCELLED"

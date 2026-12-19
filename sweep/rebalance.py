@@ -252,13 +252,20 @@ def inventory(prefixes, scope, window_h):
 
 
 def _not_others(ids):
-    """ids without the live registered runs of other work items (CCORCH_CANCEL_OTHER, set by `site run`): the site's
-    gate refuses a cancel naming any, which would stop the whole release on every pass; those stay queued here."""
+    """the ids that are live registered runs of other work items (CCORCH_CANCEL_OTHER, set by `site run`): the site's
+    gate refuses a cancel naming any, which would stop the whole release on every pass."""
     other = set((os.environ.get("CCORCH_CANCEL_OTHER") or "").split())
-    keep = [i for i in ids if re.match(r"\d*", str(i)).group(0) not in other]
-    if len(keep) < len(ids):
-        print(f"KEEP {len(ids) - len(keep)} job(s): registered runs of another work item (site cancel moves them)")
-    return keep
+    return [i for i in ids if re.match(r"\d*", str(i)).group(0) in other]
+
+
+def _held_back(name, ids):
+    """True (and says so) when the sweep's jobs include registered runs of another work item: the sweep is then not
+    released at all (a partial release marked MOVED_TO would run those trials on both sites)."""
+    reg = _not_others(ids)
+    if reg:
+        print(f"KEEP {name}: job(s) {' '.join(map(str, reg))} are registered runs of another work item "
+              f"(`site cancel <run> --item <item>` on the laptop moves them)")
+    return bool(reg)
 
 
 def release(dest, names):
@@ -270,7 +277,9 @@ def release(dest, names):
                 or q.get(name, (0,))[0]):
             print(f"KEEP {name}: it has started here")
             continue
-        ids = _not_others(q.get(name, (0, 0, []))[2])
+        ids = q.get(name, (0, 0, []))[2]
+        if _held_back(name, ids):
+            continue
         if ids:
             cmd = ["condor_rm"] if siteconf.CLUSTER.get("scheduler") == "htcondor" else ["scancel"]
             subprocess.run(cmd + ids, check=True)
@@ -306,14 +315,17 @@ def release_trials(dest, names):
         sd = os.path.join(siteconf.SWEEP_DIR, name)
         if condor:
             idle, dag = nodes.get(name, ([], []))
+            if _held_back(name, idle + dag):
+                continue
             if dag:
                 subprocess.run(["condor_hold"] + dag, check=True)
-            idle = _not_others(idle)
             if idle:
                 subprocess.run(["condor_rm"] + idle, check=True)
             n = len(idle)
         else:
-            ids = _not_others(q.get(name, (0, 0, []))[2])
+            ids = q.get(name, (0, 0, []))[2]
+            if _held_back(name, ids):
+                continue
             if ids:
                 subprocess.run(["scancel"] + ids, check=True)
             n = len(ids)
