@@ -256,10 +256,13 @@ Step 11c revision 1 (design-reviewer FIX 2026-12-19, applied):
   m_t = 50/300/600 GeV, v4_ddx_hhttx, v4_epem_hhttx).
 - Candidates (i): the members of S_true and of each arm's zero-shot S_pred with the target's multiplicity; the pooled
   c_S over them as 11b (1), c(P_true) second.
-- e+e-: the ee4 pools are at 13000 GeV only, outside every trained window under the map; 2000-event MadEvent
-  unweighted test pools are generated for the e+e- targets at sqrt(s) = 2000 GeV (mapped events of all three top masses
-  inside the trained windows); until then they are listed apart, out of the family median. pp: the share of mapped
-  events outside P's trained window per pool.
+- e+e- (argued, not applied): the ee4 pools are not at 13000 GeV. Their energies are the entries' lhe.energies
+  (recipes/catalog_v4_ee_processes.yaml: 500/1000/3000 GeV for ahttx, ghttx, httx; 1000/3000 for httxz, hhttx; the
+  13000 in catalog_v4_ee_test.yaml's sqrts is the unused pp field; step 2 drew e-e+ -> nu nu HH at 365-3000 GeV from
+  such a pool). No generation: each energy is read apart (step 10), and the share of mapped events outside P's trained
+  sqrt(s) window is reported per energy; a (target, P, energy) with most mapped events outside is listed apart, out of
+  the family median (e.g. v4_epem_ghttx at 3000 GeV against m_t = 600: sqrt(s') = 8.5 TeV, beyond 6000). pp: the same
+  share per pool.
 - P@H is P's matrix element on the target's phase space, not P's dsigma: no phase-space Jacobian. Check: binned along
   the profile's x, f_P(phi x) reproduces P's own validation profile within D2's resolution (else listed). P is labelled
   at alpha_s(sqrt(s')) by P's pool rule (pool_alphas); H's alpha_s as a sensitivity.
