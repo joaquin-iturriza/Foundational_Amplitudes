@@ -74,7 +74,7 @@ def fetch(full=False):
     src = FETCH_SRC.replace('os.environ.get("S4B_ALL")', "True") if full else FETCH_SRC
     d = site_python(src, list(PARTS), "S4BCOPY", job_timeout=600)
     json.dump(d, open(DATA_ALL if full else DATA, "w"))
-    print({p: len(v["probes"]) for p, v in d.items()}, "->", DATA)
+    print({p: len(v["probes"]) for p, v in d.items()}, "->", DATA_ALL if full else DATA)
 
 
 PROF_SRC = r"""
