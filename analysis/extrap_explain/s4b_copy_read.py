@@ -284,16 +284,19 @@ def set_rows(v, arm):
     return {"S_true": St, "S_pred": Sp, "overlap": o["overlap"], "outcome": o["outcome"],
             "c_S": pooled(a["D_pred_truth"], v["true"], a["cand"]),
             "c_S_R2": pooled(a["D_pred_truth_R2"], v["true_replicate"], a["cand_rep"]), "n_S_defined": len(defd),
-            "cos_in": float(np.median(cin)) if cin else None, "cos_out": float(np.median(cout)) if cout else None}
+            "cos_in": float(np.median(cin)) if cin else None, "cos_out": float(np.median(cout)) if cout else None,
+            "n_out": len(cout), "n_covering": int(np.isfinite(v["true"]).sum())}
 
 
 def sets():
-    """step 11b read -> data/s4b_copy_sets.json: per target and arm set_rows; per call, family, arm and D the median
-    c_S and c_far over targets (95% bootstrap over targets), overlap against chance (mimic_measure.chance_overlap)"""
+    """step 11b read -> data/s4b_copy_sets.json: per target and arm set_rows (a probe whose cand and true cover
+    different candidates listed under errors); per call, family, arm and D: the sets_of outcome counts, beside the null
+    over the probes where it is defined; overlap against chance (mimic_measure.chance_overlap); the median pooled c_S
+    (95% bootstrap over targets) and the cosine chance alignment cos_in / cos_out (probes with candidates outside)"""
     import storyline4b as S
     from mimic_measure import chance_overlap
     d = json.load(open(DATA_ALL))
-    rows = []
+    rows, errors = [], {}
     for p in PARTS:
         call = "scr" if p == "scr" else "main"
         for pr, v in d[p]["probes"].items():
@@ -302,8 +305,13 @@ def sets():
             for full in d[p]["reads"]:
                 if full in v:
                     arm, D = full.rsplit("_", 1)
+                    try:
+                        sr = set_rows(v, full)
+                    except ValueError as e:   # listed by name, the read goes on
+                        errors[f"{call}/{pr}/{full}"] = str(e)
+                        continue
                     rows.append({"call": call, "target": pr, "family": S.family(pr), "arm": arm, "D": D,
-                                 "null_copy": v.get("null_copy"), **set_rows(v, full)})
+                                 "null_copy": v.get("null_copy"), **sr})
     rng = np.random.default_rng(SEED)
     summ = {}
     groups = [("main", fam, arm) for fam in ("tth", "multih") for arm in S.ARMS6] + \
@@ -320,12 +328,16 @@ def sets():
                 "c_S_R2_dev": float(np.median([abs(x["c_S"] - x["c_S_R2"]) for x in sel if x["c_S"] is not None and x["c_S_R2"] is not None] or [np.nan])),
                 "outcomes": {k: sum(x["outcome"] == k for x in sel) for k in ("truth", "undecided", "pretraining")},
                 "null_copy": sum(x["null_copy"] is True for x in sel),
+                "null_defined": sum(x["null_copy"] is not None for x in sel),
+                "outcomes_null_defined": {k: sum(x["outcome"] == k for x in sel if x["null_copy"] is not None)
+                                          for k in ("truth", "undecided", "pretraining")},
                 "cos_in": boot_median([x["cos_in"] for x in sel if x["cos_in"] is not None], rng),
-                "cos_out": boot_median([x["cos_out"] for x in sel if x["cos_out"] is not None], rng),
+                "cos_out": boot_median([x["cos_out"] for x in sel if x["cos_out"] is not None and x["n_out"] > 0], rng),
+                "n_out_median": float(np.median([x["n_out"] for x in sel])),
                 "overlap": sum(x["overlap"] is True for x in sel), "n_sets": sum(x["overlap"] is not None for x in sel),
                 "overlap_chance": ex, "overlap_chance_sd": sd,
                 "n_S_true_median": float(np.median([len(x["S_true"]) for x in sel if x["S_true"]] or [np.nan]))}
-    out = {"src": DATA_ALL, "summary": summ, "rows": rows}
+    out = {"src": DATA_ALL, "summary": summ, "rows": rows, "errors": errors}
     json.dump(out, open(os.path.join(HERE, "data", "s4b_copy_sets.json"), "w"), indent=1)
     for k, o in summ.items():
         f = lambda m: ("%.2f [%.2f, %.2f]" % tuple(m)) if m else "-"
@@ -458,6 +470,15 @@ def selftest():
     v = {"kept": ["A", "B"], "true": [1.0, 0.01], "true_replicate": [1.1, 0.02], "noise": 0.02, "resolution": 0.01,
          "x": {"cand": [0.5, 1.0], "cand_rep": [0.6, 1.0], "D_pred_truth": 0.5, "D_pred_truth_R2": 0.6}}
     assert np.isclose(copy_rows(v, "x", "A")["c"], 0.5) and copy_rows(v, "x", "B")["c"] is None
+    # set_rows on a toy probe: S_true = {A, B} (within resolution 0.1 of A's 1.0), C outside
+    v = {"kept": ["A", "B", "C"], "true": [1.0, 1.05, 3.0], "true_replicate": [1.0, 1.05, 3.0], "noise": 0.0,
+         "resolution": 0.1, "P_true_replicate": "A",
+         "x": {"cand": [0.6, 0.9, 3.0], "cand_rep": [0.6, 0.9, 3.0], "D_pred_truth": 0.4, "D_pred_truth_R2": 0.4,
+               "resolution": 0.1, "P_pred_replicate": "A", "D_pred_Ppred_rep_bins": 0.6, "D_pred_truth_rep": 0.4}}
+    r = set_rows(v, "x")
+    # pooled: ((0.4 + 1.0 - 0.6)/2 + (0.4 + 1.05 - 0.9)/2) / (1.0 + 1.05)
+    assert r["S_true"] == ["A", "B"] and np.isclose(r["c_S"], (0.4 + 0.275) / 2.05), r
+    assert r["n_out"] == 1 and np.isclose(r["cos_out"], (0.4 + 3.0 - 3.0) / 2 / np.sqrt(0.4 * 3.0)) and r["outcome"] == "truth"
     print("selftest ok")
 
 
