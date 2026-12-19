@@ -437,7 +437,7 @@ def amp_facts():
                    "n_settled": len(st), "amp_settled_abs_max": max(abs(b["a_inf"]) for b in st),
                    "amp_abs_max": max(abs(b["a_inf"]) for a, b in ch)}
     out["top_100TeV"] = amp["v4_bbx_wpwm_nlo:u"]["100000"]["c0-Uamp"]
-    out["pools"] = {v: len(x) for v, x in amp_test(cat)["by_verdict"].items()}
+    out["pools"] = {v.replace(" ", "_"): len(x) for v, x in amp_test(cat)["by_verdict"].items()}
     out["dks"] = {"n": len(dks), "n_pass": sum(r["verdict"] == "pass" for r in dks.values()),
                   "diff_max": max(abs(r["a_amp"][0] - r["a_dks"][0]) for r in dks.values()),
                   "a_amp_min": min(r["a_amp"][0] for r in dks.values()), "a_amp_max": max(r["a_amp"][0] for r in dks.values()),
