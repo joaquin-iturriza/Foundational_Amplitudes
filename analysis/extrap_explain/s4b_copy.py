@@ -241,7 +241,7 @@ def blowup_fig():
                      + [{"label": f"$D={D[1:]}$", "ylabel": r"$e^{2\,\mathrm{NLL}_\mathrm{train}(s)}\,/\,\min_{s'\leq s}e^{2\,\mathrm{NLL}_\mathrm{train}(s')}$"} for D in ("d10", "d100", "d1000")],
            "ncols": 3, "sharey": False, "panel_loc": "lower right",
            "ylim": [0.8, 300], "fixed_y": True, "yticks": [1, 3, 10, 30, 100, 300],   # the upper bars unclipped, values readable
-           "xlabel": r"$s/T$"})
+           "xlabel": r"$s_\mathrm{step}/T$"})
     json.dump(info, open(os.path.join(HERE, "data", "s4b_blowup_curves.json"), "w"), indent=1)
     return base, info
 
