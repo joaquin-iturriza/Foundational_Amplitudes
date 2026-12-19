@@ -10,6 +10,7 @@ half. c is undefined when D2(true, P) <= noise + resolution (P as near the truth
 
     fetch   (local; a CC CPU job, call again) the five $SCRATCH/mimic_measure_rw_s4b_<p0..p3|scr>_v2.json, each probe's
             candidate lists kept only at the candidates any arm or the truth names -> data/s4b_copy_v2.json
+    profiles (local; a CC CPU job, call again) part B's f profiles -> data/s4b_copy_profiles.json
     read    -> data/s4b_copy_read.json, figs/s4b_copy_c (c against D per family, all six pretrainings, and c against
             m for the five drawn targets with the from-scratch arms)
     selftest
@@ -68,6 +69,34 @@ def fetch():
     d = site_python(FETCH_SRC, list(PARTS), "S4BCOPY", job_timeout=600)
     json.dump(d, open(DATA, "w"))
     print({p: len(v["probes"]) for p, v in d.items()}, "->", DATA)
+
+
+PROF_SRC = r"""
+import json, os, sys
+from analysis.extrap_explain.mimic_measure import examples_compute
+base = os.path.join(os.environ["SCRATCH"], "zz_s4bft_copy")
+out = {}
+for st in ("qn_zs", "qn_d10", "qn_d1000"):
+    for q in sys.argv[1:]:   # one pair per call: examples_compute keys its output by probe
+        try:
+            out.setdefault(st, {})[q] = examples_compute(os.path.join(base, st), [q])[q.split(":")[0]]
+        except (OSError, KeyError, ValueError) as e:   # listed by name, never dropped
+            out.setdefault(st, {})[q] = {"error": f"{type(e).__name__}: {e}"}
+print("S4BPROF " + json.dumps(out))
+"""
+PROF = os.path.join(HERE, "data", "s4b_copy_profiles.json")
+
+
+def profiles():
+    """part B's profiles from CC (a CPU job, call again): per target its truth, P_true's truth, the all-QN zero shot's
+    P_pred's truth when it differs, and the all-QN predictions zero shot and at D = 10, 1000"""
+    from analysis.common.readers import site_python
+    os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
+    rows = [r for r in json.load(open(OUT))["rows"] if r["call"] == "main" and r["arm"] == "qn" and r["D"] == "zs"]
+    pairs = sorted({f"{r['target']}:{P}" for r in rows for P in (r["P_true"], r["P_pred"])})
+    d = site_python(PROF_SRC, pairs, "S4BPROF", job_timeout=5400)
+    json.dump(d, open(PROF, "w"))
+    print({k: len(v) for k, v in d.items()}, "->", PROF)
 
 
 def cfrac(d_pt, d_tp, d_pp):
@@ -240,5 +269,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "read", "selftest"])
-    {"fetch": fetch, "read": read, "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["fetch", "read", "profiles", "selftest"])
+    {"fetch": fetch, "read": read, "profiles": profiles, "selftest": selftest}[ap.parse_args().cmd]()
