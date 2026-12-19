@@ -22531,7 +22531,7 @@ A positive $c$ alone does not prove a copy. Networks trained from scratch never 
 drawn targets they reach a median $c$ of $0.2$ to $0.3$ at $D=10$ and $100$, while the fine-tunes on the same split
 sit at $0.01$ to $0.05$ at $D=10$, Fig.~\ref{fig:s4b_copy_scratch}. An error of a poorly trained network projects onto
 the direction toward a close process at this level by itself, so the zero-shot $t\bar tH{+}X$ values above are read
-against that floor. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the same by eye: on part of the
+against that floor. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the same by eye: on some
 panels the zero shot follows $P_\text{true}$ rather than the truth, mostly by missing the rise at large
 $\sum m_f/\sqrt s$, while the fine-tune with $D=1000$ events follows the truth on every panel.
 % src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
@@ -22582,8 +22582,8 @@ minimum, while the networks trained from scratch rise at most $4.0$ times (media
 The fine-tuning events of $e^-e^+\to\nu_e\bar\nu_eHH$ come from our sampler over collider energies of 250 to
 6000\,GeV, while the MadEvent events of Fig.~\ref{fig:s4b_ds_ee} follow $|\mathcal M|^2$ at a fixed energy and so
 carry very forward neutrinos. In Fig.~\ref{fig:s4b_ee_region} we split both samples by $1-|\cos\theta_\nu|$ of the more
-forward neutrino. The MadEvent offset grows with the neutrino's forwardness, in a region where the own test pool holds
-almost no events: at 3000\,GeV \num{418} of the \num{501} MadEvent events fall in bins with fewer than \num{10} own
+forward neutrino. The MadEvent offset grows with the neutrino's forwardness, in a region where the target's own test events are
+almost absent: at 3000\,GeV \num{418} of the \num{501} MadEvent events fall in bins with fewer than \num{10} own
 events. Where both samples fill a bin at 1000\,GeV, the fine-tune with $D=1000$ events agrees between them (MadEvent
 minus own median $-0.34$ to $0.05$). With $D=100$ and $D=10$ it does not: the gap is $-1.83$ to $-0.45$ and $-1.23$ to
 $-0.54$. The forward neutrino carries the offset at $D=1000$, but not all of it at $D\le100$.
