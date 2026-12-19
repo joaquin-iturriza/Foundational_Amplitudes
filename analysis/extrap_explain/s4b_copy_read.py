@@ -110,7 +110,7 @@ def draw_profiles():
     from tools.plot import draw as pdraw
     d = json.load(open(PROF))
     rows = {r["target"]: r for r in json.load(open(OUT))["rows"] if r["call"] == "main" and r["arm"] == "qn" and r["D"] == "zs"}
-    arms = {"true": {"label": "truth", "color": "grey", "marker": None, "lw": 2.5},
+    arms = {"true": {"label": "truth", "color": "grey", "marker": None, "lw": 5},   # wide, under the fine-tune that covers it (cold read)
             "P": {"label": r"closest trained process $P_{\rm true}$, truth", "color": "vermillion", "marker": None, "line": "--"},
             "Pz": {"label": r"zero shot's closest $P_{\rm pred}$, truth", "color": "purple", "marker": None, "line": "-."},
             "zs": {"label": "all quantum numbers, zero shot", "color": "blue", "marker": None, "line": ":"},
@@ -140,7 +140,11 @@ def draw_profiles():
                     y = np.array(y, float)
                     lev = float(np.nansum(w * np.nan_to_num(y)) / w.sum())
                     recs += [{"panel": i, "arm": k, "x": o["x"][b], "y": float(y[b] - lev)} for b in np.flatnonzero(ok & np.isfinite(y))]
-                panels.append({"label": process_tex(t), "xlabel": OBS[j]})
+                # the close trained processes named in the panel (cold reads: drawn but never named)
+                lab = process_tex(t) + "\nclosest: " + process_tex(r["P_true"])
+                if "Pz" in curves:
+                    lab += "\nzero shot's: " + process_tex(r["P_pred"])
+                panels.append({"label": lab, "xlabel": OBS[j]})
             base = os.path.join(HERE, "figs", f"s4b_copy_profiles_{fam}_{D}")
             pdraw({"kind": "panels", "out": base, "records": recs, "arms": {**arms, "ft": {**arms["ft"], "label": arms["ft"]["label"] + f", $D={D[1:]}$"}},
                    "panels": panels, "ncols": 4, "sharey": False, "legend_spare": True, "panel_loc": "upper left",
