@@ -176,19 +176,29 @@ def _fwd_amplitude(p, pdg, s, col, M):
         remainder of the four-quark amplitudes in its operator form, arXiv:2610.40823 eqs. 10 and 62, at mu^2 = s_hat;
         on q q~ -> q' q~' it gives 7/6 and 1/3, on q g -> gamma q -1/6 as hep-ph/0201274 crossed), per event from the
         colour matrix or the pool's colour-correlated Borns;
-      otherwise 0, also on a W-exchange side (_w_side)."""
+      otherwise 0, also on a W-exchange side (_w_side).
+    Massive finals (design rev 5-7, A4): every side term a L^2 + b L becomes a (L^2 - sum_i l_i^2) + b (L - sum_i l_i),
+    l_i = ln(1 + M_i^2/|s_X|), M_i^2 = p_i^2 of the row's finals (0 for massless ones): Dixon-Kunszt-Signer
+    hep-ph/9803250 (q q~ -> V V', V gamma) and Bern-Dixon-Kosower hep-ph/9708239 App. IV (q g -> q V quark forward);
+    carried by topology to q q~ -> g V and q g -> q V's quark-exchange side. Not on a side whose exchanged quark is a
+    top (b b~ -> W+ W-'s exchange side): no published form, today's massless term kept (a listed gap)."""
     t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     Lf = _Lside(p, s)
+    sX = np.minimum(t_, u_)
+    lm = [np.log1p(np.maximum(_dot(p[:, i], p[:, i]), 0.0) / sX) for i in (2, 3)]
+    L2, L1 = Lf ** 2 - lm[0] ** 2 - lm[1] ** 2, Lf - lm[0] - lm[1]
+    top = abs(int(pdg[0])) == 5 and {abs(int(x)) for x in pdg[2:]} == {24}   # the b's SU(2) partner is exchanged
     out = np.zeros(len(p))
     vec = [_massless_type(x) for x in pdg[:2]] == ["q", "q"] and {abs(int(x)) for x in pdg[2:]} <= _VECTORS
     for X, on in ((2, t_ < u_), (3, ~(t_ < u_))):
         C = exchange_casimir(pdg, X)
+        sq, ln = (Lf ** 2, Lf) if (top and C > 0) else (L2, L1)
         if C > 0:
-            a = C * Lf ** 2 - (3 * CF * Lf if (vec and C == CF) else 0.0)
+            a = C * sq - (3 * CF * ln if (vec and C == CF) else 0.0)
         elif _massless_type(pdg[0]) == "q" and _massless_type(pdg[X]) == "q" and 0 in col and X in col \
                 and not _w_side(pdg, X):
-            a = -M[:, col.index(0), col.index(X)] * Lf ** 2
+            a = -M[:, col.index(0), col.index(X)] * sq
         else:
             continue
         out = out + np.where(on, a, 0.0)

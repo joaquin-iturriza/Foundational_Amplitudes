@@ -246,3 +246,34 @@ Rev 6 T1 / T2 read (8 x 80 replicas, data/a4_dks.json, a4_dks.py at the commit t
   primitive set is coded and T1 redone there before A4 is built for them. Their deviation is still at most 0.48 against
   IQR(V/B) 1.97-3.15 of those pools. T2 passes: dc_DKS/dL over the most forward decade at 100 TeV 0.01-0.14 (< 0.25)
   on all 12 sides: the remainder is bounded below M^2.
+
+==== rev 7 (2026-12-19, after the design-reviewer's FIX on rev 6) ====
+The rule is changed after seeing the data, and why (reviewer FIX 1): T1, R = (c0 - U_dl) - 2 C_F X, does not contain
+A4; it checks the reference (the truth against DKS as coded), so it cannot decide whether A4 is built. Rev 6's
+outcome (W sides held at today's term) is withdrawn: their T1 failures sit at |t|/s 6e-2 to 2e-3, where |t| >= 1e6
+GeV^2 at 10-100 TeV and l_i <= 7e-3 (A4 equals today's term there to O(M^2/|t|)), and R has no slope in L there
+(|slope| <= 0.032 over |t|/s <= 1e-3): a bounded offset of the uncoded s-channel primitive, not a log.
+Criteria for building A4 (all on the built U_amp, `a4_dks.py rev7` -> data/a4_rev7.json):
+  T1' the slope of R in L over |t|/s <= 1e-3, |slope| < 0.25 per side at 100 TeV (the bar of T2);
+  T2  |dc_DKS/dL| < 0.25 over the most forward decade at 100 TeV;
+  T3  a(9) of c0 - U_amp at 100 TeV within max(3 d, 0.05), on the 12 DKS sides and the 10 unsourced ones
+      (q q~ -> g V both sides, q g -> q V both sides: source topology only / BDK App. IV not coded, said so; their
+      b(k) above M^2, the -3 C_F L U lacks there, stays listed with the single logs).
+T1 kept as a listed check of the reference, judged on Z Z and Z gamma only, recalibrated (FIX 2): pulls on the
+  side-energy's median sigma; sigma from 8 replicas follows Student t with 7 dof, P(|t| > 4) = 0.0052 per point (rev 6's
+  "~8% for one point" was wrong: ~5.7 expected over 1100 points); fail when the count beyond 4 exceeds the 99% Poisson
+  bound of 0.0052 n. On the W sides the text says: "the remainder agrees with DKS's Z primitive to <= 0.48 in the bulk;
+  not checked against the full primitive set"; the s-channel primitives are coded only if a text claims DKS's remainder
+  exactly there.
+Why a4_check's c0 - U_dl at k = 9 on V gamma reads ~ -0.03 while the earlier read gave -1.36 (reviewer's open point):
+  the -1.36 was a_inf of c0 - U_amp with today's plain-L term; c0 - U_dl alone carries no L^2 below M^2 with one massive
+  final (rev 4's read, ~0), so today's C_F L^2 over-subtracts by C_F there; with two massive finals c0 - U_dl carries
+  -1.39 and today's term leaves -2.7. A4's L^2 - l^2 is linear in L below M^2, so it removes neither: consistent.
+Read on the built U_amp (loop_factor forward="amplitude" with A4, tests/test_loop_factor.py 26 passed): every criterion
+  passes on every side. T1': |slope| <= 0.007 at 100 TeV on all 12 DKS sides. T2: 0.01-0.14. T3: a(9) -0.047 to -0.024
+  (+- 0.003-0.007) on the DKS sides, -0.024 to -0.020 on q q~ -> g V and q g -> q V's exchange side, -0.003 / +0.003 on
+  its no-exchange side. T1 (Z Z, Z gamma): no side-energy beyond its bound (0 or 1 points beyond 4 against 0.08-0.24
+  expected); W sides listed: 0-11 beyond 4, max|R - K| <= 0.48. Built against the rev-5 emulation: <= 2.5e-6 relative
+  (the momenta's float cancellation at |t| ~ 1 GeV^2 of s = 1e10). The top-exchange side keeps today's term (tested).
+Next as rev 5/6: amp_read again, test (ii) / (iii) (the CC CPU job), par:loopr_forward_cx from the placed-point verdicts,
+  the merged question with the single logs V/B - U_amp keeps.

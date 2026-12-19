@@ -4,11 +4,12 @@
 X the finite remainder of Dixon-Kunszt-Signer hep-ph/9803250 at the point's |t| and masses (dkshp.py, 60 digits; the
 primitive-a V V' form for Z Z, W Z, W+W-; eqs. 4.4-4.7 for Z gamma, W gamma), decay-angle averaged by Monte Carlo
 (REP independent replicas of N events; sigma = their standard error). The test: R is one constant K per side and
-energy (the scheme constant: DKS's pole part depends on s only), max|R - median R| within 4 sigma of the point (about 1200 points);
+energy (the scheme constant: DKS's pole part depends on s only), (rev 6: max|R - median R| within 4 sigma of the point; rev 7: see rev7());
 then U_amp (rev 5) leaves exactly c_DKS = 2 C_F (X - g) + K, g = (L^2 - sum l_i^2)/2 - 3/2 (L - sum l_i), whose range
 over the points is listed against the pool's IQR(V/B) (data/cat_spread_step27.json, test rows). Written so that
 c0 - U_amp is taken from the a4_check emulation of rev 5 (pre-build) or from loop_factor (--built).
     python analysis/loop_r/dks/a4_dks.py [--built]   -> data/a4_dks.json and one line per side and energy
+    python analysis/loop_r/dks/a4_dks.py rev7        -> data/a4_rev7.json (design rev 7's tests on the built U_amp)
 """
 import json
 import os
@@ -48,11 +49,79 @@ def X_point(arg):
 
 
 def u_amp(e, key, rs, built):
-    from analysis.loop_r import a4_check
-    v, ydl, y5, _, _ = a4_check.side(e, key, rs)
-    if built:
-        raise SystemExit("--built: take c0 - U_amp from loop_factor once A4 is in it (step 27 rev 6, after the build)")
-    return v, ydl, y5
+    """(v, c0 - U_dl, c0 - U_amp) on a side's placed points: U_amp from a4_check's rev-5 emulation (pre-build) or, built,
+    from loop_factor(forward="amplitude") itself"""
+    if not built:
+        from analysis.loop_r import a4_check
+        v, ydl, y5, _, _ = a4_check.side(e, key, rs)
+        return v, ydl, y5
+    from analysis.loop_r.forward_synth import SQRTS, V, V_MASSIVE, events
+    from loop_factor import loop_factor
+    m2, m3 = e["masses"]
+    r = e[rs]
+    p, v = events(float(rs), key.split(":")[1], m2, m3, V_MASSIVE if int(rs) == int(SQRTS[-1]) else V)
+    assert np.allclose(v, r["v"])
+    n = len(p)
+    parts = {}
+    cc = np.asarray(r["cc"]) if "cc" in r else None
+    loop_factor(p.reshape(n, -1), np.broadcast_to(np.asarray(e["pdg"]), (n, 4)), soft_x0=0.7, forward="amplitude",
+                cc=cc, cc_legs=r.get("cc_legs"), parts=parts)
+    Ua = sum(np.broadcast_to(np.asarray(x, np.float64), (n,)) for x in parts.values())
+    c0 = np.array(r["c0"], float)
+    return v, c0 - np.array(r["Urun.dl"], float), c0 - Ua
+
+
+# sides without a point-by-point source, the rev-5 form carried by topology (q q~ -> g V; q g -> q V's quark-exchange
+# side) or BDK App. IV not coded (q g -> q V's no-exchange side): judged on T3 only (design rev 7, FIX 5)
+UNSOURCED = ["v4_bbx_gz_nlo:t", "v4_bbx_gz_nlo:u", "v4_udx_gwp_nlo:t", "v4_udx_gwp_nlo:u", "v4_bg_bz_nlo:u",
+             "v4_dg_dz_nlo:u", "v4_dg_uwm_nlo:u", "v4_bg_bz_nlo:t", "v4_dg_dz_nlo:t", "v4_dg_uwm_nlo:t"]
+P4_T7 = 0.0052   # P(|t_7| > 4), Student t with 7 dof (sigma from 8 replicas)
+
+
+def rev7():
+    """design rev 7 on the built U_amp: per side and energy
+      T1 (reference check, judged on Z Z and Z gamma only): pulls |R - K| / median(sigma), count beyond 4 against
+         P4_T7 x n (fail when above the 99% Poisson bound of that expectation);
+      T1' the slope of R in L over |t|/s <= 1e-3 (100 TeV judged, < 0.25);
+      T2 dc_DKS/dL over the most forward decade at 100 TeV (< 0.25);
+      T3 a(9) of c0 - U_amp at 100 TeV (|a| <= max(3 d, 0.05)), on these sides and the UNSOURCED ones;
+      built: max|(c0 - U_amp)_built - (c0 - U_amp)_emulated| / max(1, |.|) on the DKS sides (< 1e-5; the built one
+         takes |t| and p_i^2 from the momenta, whose float cancellation at |t| ~ 1 GeV^2 of s = 1e10 is ~1e-6 relative).
+    -> data/a4_rev7.json, one line per side and energy"""
+    from scipy.stats import poisson
+    from analysis.loop_r.forward_synth import coeffs
+    d = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "forward_synth_all.json")))
+    A = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks.json")))
+    res = {}
+    for key in list(SIDES) + UNSOURCED:
+        for rs in [k for k in d[key] if k.isdigit()]:
+            v, ydl, yb = u_amp(d[key], key, rs, True)
+            row = {}
+            if int(rs) == 100000:
+                a9 = coeffs(v, yb, full=True).get(9)
+                row["T3_a9"] = a9[:2] if a9 else None
+                row["T3"] = None if not a9 else bool(abs(a9[0]) <= max(3 * a9[1], 0.05))
+            k = f"{key}@{rs}"
+            if k in A:
+                r = A[k]
+                R, sg = np.array(r["R"]), np.median(r["sigma"])
+                pull = np.abs(R - r["K"]) / sg
+                n4, exp4 = int((pull > 4).sum()), P4_T7 * len(R)
+                emu = np.array(r["residual_amp_minus_dks"]) + np.array(r["c_dks"])
+                m = np.array(r["v"]) <= 1e-3 * 1.0001
+                row.update(T1_n_beyond4=n4, T1_expected=exp4, T1_max_dev=r["max_dev"],
+                           T1=bool(n4 <= poisson.ppf(0.99, exp4)) if not ("W" in key or "wp" in key or "awp" in key) else None,
+                           T1p_slope=float(np.polyfit(np.log(1 / np.array(r["v"])[m]), R[m], 1)[0]),
+                           T2_slope=r["c_dks_slope_fwd"], built_vs_emulated=float((np.abs(yb - emu) / np.maximum(1, np.abs(emu))).max()))
+                if int(rs) == 100000:
+                    row["T1p"] = bool(abs(row["T1p_slope"]) < 0.25)
+                    row["T2"] = bool(abs(row["T2_slope"]) < 0.25)
+                assert row["built_vs_emulated"] < 1e-5, (k, "the built U_amp differs from the rev-5 emulation")
+            res[k] = row
+    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_rev7.json"), "w"), indent=1)
+    for k, r in res.items():
+        print(f"{k:28s} " + " ".join(f"{a}={b:.3g}" if isinstance(b, float) else f"{a}={b}" for a, b in r.items()
+                                     if a not in ("T3_a9",)) + (f" a9={r['T3_a9'][0]:+.3f}+-{r['T3_a9'][1]:.3f}" if r.get("T3_a9") else ""))
 
 
 def main(built=False):
@@ -98,7 +167,8 @@ def main(built=False):
             # the remainder's local slope dc/dL over the most forward decade: ~0 where it is bounded (|t| << M^2)
             "c_dks_slope_fwd": float(np.polyfit(L[v <= v.min() * 10.0001], cdks[v <= v.min() * 10.0001], 1)[0]),
             "t_over_M2_fwd": float(t.min() / max(masses) ** 2),
-            "iqr_vb": iqr, "verdict": "pass" if pull.max() <= 4 else "fail"}   # ~1200 points: one 4 sigma by chance ~8%
+            # rev 6's per-point rule, kept as read; rev 7 (rev7()) judges on the median sigma and Student t (7 dof)
+            "iqr_vb": iqr, "verdict": "pass" if pull.max() <= 4 else "fail"}
     json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks.json"), "w"), indent=1)
     for k, r in res.items():
         print(f"{k:28s} K {r['K']:6.3f} max|R-K| {r['max_dev']:.3f} max pull {r['max_pull']:.1f} {r['verdict']}"
@@ -107,4 +177,4 @@ def main(built=False):
 
 
 if __name__ == "__main__":
-    main("--built" in sys.argv)
+    rev7() if "rev7" in sys.argv else main("--built" in sys.argv)

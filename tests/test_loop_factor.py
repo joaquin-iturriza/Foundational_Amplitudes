@@ -341,10 +341,24 @@ def test_forward_amplitude():
     zz = {}
     loop_factor(Z, np.tile([2, -2, 21, 23], (2, 1)), forward="amplitude", soft_x0=0.7, parts=zz)
     assert "soft" in zz
+    # A4 (design rev 5-7, Dixon-Kunszt-Signer): massive finals take C_F (L^2 - sum l_i^2) - 3 C_F (L - sum l_i),
+    # l_i = ln(1 + M_i^2/|t|); at |t| >> M^2 it is 'channel''s C_F (L^2 - 3L)
+    for E_ in (250.0, 5e4):
+        ZZ = _two_to_two(E_, c, 91.19, 91.19)
+        q = ZZ.reshape(-1, 4, 4)
+        tX = np.minimum(np.abs(lf._dot(q[:, 0] - q[:, 2], q[:, 0] - q[:, 2])), np.abs(lf._dot(q[:, 0] - q[:, 3], q[:, 0] - q[:, 3])))
+        Lz, l = np.log((2 * E_) ** 2 / tX), np.log1p(91.19 ** 2 / tX)
+        pa, pc = {}, {}
+        loop_factor(ZZ, np.tile([2, -2, 23, 23], (2, 1)), forward="amplitude", parts=pa)
+        loop_factor(ZZ, np.tile([2, -2, 23, 23], (2, 1)), forward="channel", parts=pc)
+        np.testing.assert_allclose(pa["fwd"], 4 / 3 * (Lz ** 2 - 2 * l ** 2) - 4 * (Lz - 2 * l), rtol=1e-10)
+        np.testing.assert_allclose(pc["fwd"], 4 / 3 * Lz ** 2 - 4 * Lz, rtol=1e-10)
+    # b b~ -> W+ W-: the exchange side's quark is a top, no published form: today's massless term kept
+    WW = _two_to_two(5e4, np.array([-0.9999999]), 80.4, 80.4)
     pa, pc = {}, {}
-    loop_factor(_two_to_two(E, c, 91.19, 91.19), np.tile([2, -2, 23, 23], (2, 1)), forward="amplitude", parts=pa)
-    loop_factor(_two_to_two(E, c, 91.19, 91.19), np.tile([2, -2, 23, 23], (2, 1)), forward="channel", parts=pc)
-    np.testing.assert_allclose(pa["fwd"], pc["fwd"])
+    loop_factor(WW, np.array([[5, -5, 24, -24]]), forward="amplitude", parts=pa)
+    loop_factor(WW, np.array([[5, -5, 24, -24]]), forward="channel", parts=pc)
+    np.testing.assert_allclose(pa["fwd"], pc["fwd"], rtol=1e-12)
 
 
 def test_forward_amplitude_w_exchange_side():
