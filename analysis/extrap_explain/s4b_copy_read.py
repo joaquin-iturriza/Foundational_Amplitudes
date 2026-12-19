@@ -168,7 +168,7 @@ def read():
 
 
 XD = {"zs": 1, "d10": 10, "d100": 100, "d1000": 1000}   # zero shot drawn at D = 1, labelled "zero shot"
-CLAB = r"copy fraction $c=\frac{D^2(\mathrm{pred},\mathrm{true})+D^2(\mathrm{true},P_{\rm true})-D^2(\mathrm{pred},P_{\rm true})}{2\,D^2(\mathrm{true},P_{\rm true})}$"
+CLAB = r"$c=\frac{D^2(\mathrm{pred},\mathrm{true})+D^2(\mathrm{true},P_{\rm true})-D^2(\mathrm{pred},P_{\rm true})}{2\,D^2(\mathrm{true},P_{\rm true})}$"
 
 
 def draw(res):
@@ -195,7 +195,7 @@ def draw(res):
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "upper right", "xscale": "log", "xlabel": r"$D$, training events of the target",
-               "ylabel": "median over targets of the\n" + CLAB})
+               "ylabel": r"$\mathrm{median}_{\rm targets}\,c$, " + CLAB})
         out.append(os.path.basename(base))
     sc = {"qn": {**st6["qn"], "label": "fine-tuned, all quantum numbers", "marker": "o", "line": ""},
           "pid": {**st6["pid"], "label": "fine-tuned, PDG id, token", "marker": "s", "line": ""},
