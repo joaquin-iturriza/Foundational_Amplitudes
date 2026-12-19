@@ -342,9 +342,10 @@ runs' override files, the catalogue pretraining's \code{config.yaml}).
 
 \paragraph{The forward double logarithm on every $2\to2$ one-loop pool (2026-12-18).}\label{par:loopr_forward_cx}
 The question asked of $V/B-U$, ``Why exactly wouldn't there be another one?'' (2026-12-05), has an answer on every
-side of a $2\to2$ pool whose Born exchanges a gluon or a massless quark: $V/B-U_\text{dl}$ keeps $aL^2$ with $a=C_x$,
-the Casimir of the exchanged particle ($C_A=3$, $C_F=\tfrac43$), the one-loop Regge trajectory of
-par.~\ref{par:loopr_forward} carried from quark to gluon exchange. The pools' own events do not reach that limit, so
+side of a $2\to2$ pool whose Born exchanges a gluon, or a quark with no massive particle in the final state:
+$V/B-U_\text{dl}$ keeps $aL^2$ with $a=C_x$, the Casimir of the exchanged particle ($C_A=3$, $C_F=\tfrac43$), the
+one-loop Regge trajectory of par.~\ref{par:loopr_forward} carried from quark to gluon exchange; with a massive final
+it does so only while $|t_\text{side}|\gg M_V^2$. The pools' own events do not reach that limit, so
 the verdict comes from points placed further forward. We read $V/B-U_\text{dl}$, truth only, on the $48$ $2\to2$ one-loop virtuals of
 catalog\_v4 (training and held-out) and the two pools of par.~\ref{par:loopr_forward}, each side apart, fitting
 $aL^2+bL+c$ over $|t_\text{side}|/\hat s<w$ for $w=0.2$, $0.05$, $0.01$, with $\sigma$ as in par.~\ref{par:loopr_forward}
@@ -629,8 +630,8 @@ estimate. The distributions of $V/B$ on the ten pools at either end of $x$ (Fig.
 predictions differ: on the pools where $V/B$ changes sign, the $V/B$ pretraining puts events near $V/B=0$ where the truth has
 none, while $V/B-U$ follows the truth. On the four $q\bar q\to VV'$ pools the two predictions look alike, because
 their median errors, $m_{V/B}$ from $1.25\times10^{-4}$ to $3.00\times10^{-3}$, lie far below the width of a bin. Pooled over the $U\neq0$ pools, $V/B-U$ halves
-the tail of large errors: a fraction $0.069$ of its test events has $|\Delta|>1.27$, against $0.139$ for $V/B$
-(Fig.~\ref{fig:loopr_cat_delta}). At one seed and the catalogue's own
+the tail of large errors: a fraction $0.069$ of its test events lies beyond $|\Delta|=1.27$, the first bin edge of
+Fig.~\ref{fig:loopr_cat_delta} above $|\Delta|=1$, against $0.139$ for $V/B$, at one seed with no noise estimate. At one seed and the catalogue's own
 hyperparameters, $V/B-U$ therefore helps the one-loop pools $V/B$ learns worst and costs accuracy on the easiest ones, the
 $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0.027$ on all of them).
 % src: python3 analysis/loop_r/cat_fig.py summary @078104b72
@@ -745,7 +746,7 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
   % claim: primary.n_better=24
   % claim: n_within=34
   % claim: primary.n_worse=5
-  % allow: 40 0.3 30 10 0 because they are the value V/B = 0, the bin count, the ratio axis range shared by the set and the asinh scale's divisor
+  % allow: 40 0.3 30 10 0 1 because they are the value V/B = 0, the reference |Delta| = 1 the tail starts above, the bin count, the ratio axis range shared by the set and the asinh scale's divisor
   \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red), one on $V/B-U$
     (blue, its prediction converted back to $V/B$), on ten one-loop pools: the distribution of the finite part over the
     Born at $\mu^2=\hat s$, $V/B$, over each pool's $200$ test events, truth (black, drawn on top) against each
@@ -764,10 +765,17 @@ $q\bar q\to VV'$ pools, where the $U=0$ pools give no noise scale ($m_{V/B}\geq0
   \centering
   \includegraphics{../analysis/loop_r/figs/m10_delta.pdf}
   % src: python3 analysis/loop_r/cat_fig.py hists @945f2aa3d
+  % src: python3 analysis/loop_r/cat_fig.py summary @945f2aa3d
+  % claim: tail.edge=1.27
+  % claim: tail.a=0.139
+  % claim: tail.b=0.069
+  % claim: n_events=12600
+  % claim: primary.n=63
   \caption{The same two catalog\_v4 pretrainings, one trained on $V/B$ on its one-loop pools (red), one on $V/B-U$
     (blue): the distribution of $|\Delta|$, $\Delta=\ln(|V_\text{pred}|/|V_\text{true}|)$, over the $12600$ test
     events of the $63$ one-loop pools with $U\neq0$ taken together, as the fraction of events per unit
-    $\log_{10}|\Delta|$.}
+    $\log_{10}|\Delta|$, one seed each; the bins from the edge $|\Delta|=1.27$ up hold $0.139$ of the $V/B$
+    pretraining's events and $0.069$ of the $V/B-U$ one.}
   \label{fig:loopr_cat_delta}
 \end{figure}
 
