@@ -22572,7 +22572,9 @@ estimate of its MSE. Of the \num{714} best trials, \num{176} blow up: \num{96} a
 \num{45} at $D=1000$, all of them fine-tunes and none from scratch, Fig.~\ref{fig:s4b_blowup}. The rise comes during the warm-up of
 the learning rate: at a median $0.089$ of the run ($0.04$ to $0.17$ for the central 68\% of cells), before the
 learning-rate peak at $0.11$ in \num{71}\% of the cells. In all \num{176} the kept checkpoint comes before the rise
-(median evaluation \num{2} against a first rise at evaluation \num{9} of about \num{100}). Every error we read is therefore at
+(median evaluation \num{2} against a first rise at evaluation \num{9} of about \num{100}). The training loss of
+these cells comes back to its running minimum later in the run, while their validation $\mu$-MSE stays far above its
+minimum to the end. Every error we read is therefore at
 an early checkpoint, for the blown-up cells one close to the parent's zero shot, and no $m$ or $c$ above changes with
 the list. The list depends on the threshold: \num{259} cells at three times and \num{365} at twice the running
 minimum, while the networks trained from scratch rise at most $4.0$ times (median $1.49$).
@@ -22733,11 +22735,12 @@ Arms: the pretrainings with all quantum numbers, without $B$, $L$ and spin, and 
 \end{figure}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_blowup_curves.pdf}
-\caption{Validation $\mu$-MSE over its own minimum against the training step over the run's length $T$, for the best
-trials of six pretrainings fine-tuned on 38 held-out targets and of two from-scratch arms on five targets, one panel
-per number $D=10$, 100, 1000 of the target's training events. Lines: the median over the cells that blew up (validation
-$\mu$-MSE and training $\exp(2\,\text{NLL})$ both above five times their running minima at one evaluation, the
-validation not back below its earlier minimum) and over the clean cells; bars: their 16--84\% range.}\label{fig:s4b_blowup}
+\caption{Fine-tunes that blow up against clean ones. Top row: the validation $\mu$-MSE over its own minimum;
+bottom row: the training loss, $\exp(2\,\text{NLL})$ of its median per validation interval, over its running minimum
+$\min_{s'\le s}$; both against the training step $s$ over the run's length $T$, for the best trials of six pretrainings
+fine-tuned on 38 held-out targets and of two from-scratch arms on five targets, one column per number $D=10$, 100, 1000
+of the target's training events. Lines: the median over the cells that blew up (both ratios above five at one
+evaluation, the validation not back below its earlier minimum) and over the clean cells; bars: their 16--84\% range.}\label{fig:s4b_blowup}
 % allow: 38 10 100 1000 2 16 84 because they are the target count, the design's D, the factor of exp(2 NLL) and the band's percentiles
 \end{figure}
 \begin{figure}[htbp]\centering
