@@ -22591,7 +22591,7 @@ sit at $0.01$ to $0.05$ at $D=10$, Fig.~\ref{fig:s4b_copy_scratch}. An error of 
 the direction toward a close process at this level by itself. Against that floor, measured on five targets rather
 than the family's \num{15}, only the pretraining without $B$, $L$ and spin lies above it over its whole interval; the
 interval of the pretraining with all quantum numbers reaches into it. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the copy: on \num{10} of
-the \num{15} $t\bar tH{+}X$ targets with $c$ defined the zero shot lies closer to $P_\text{true}$'s profile than to the
+the \num{15} $t\bar tH{+}X$ targets with $c$ defined the zero shot with all quantum numbers lies closer to $P_\text{true}$'s profile than to the
 truth's on the drawn observable, mostly by missing the rise at large $\sum m_f/\sqrt s$, while the fine-tune with
 $D=1000$ events lies closer to the truth on all \num{15}.
 % src: python3 analysis/extrap_explain/s4b_claims.py @1bf157b20
@@ -22614,7 +22614,7 @@ For $t\bar tH{+}X$ zero shot, the prediction is nearer pretraining on \num{7} to
 depending on the pretraining, \num{12} with all quantum numbers, Fig.~\ref{fig:s4b_copy_sets}. Fine-tuning on
 $D=10$ events brings this to \num{0} with all quantum numbers and to at most \num{7} for any pretraining, and from
 $D=100$ on to at most \num{1}. For $HH{+}X$ zero shot only \num{1} to \num{5} targets are nearer pretraining.
-Zero shot with all quantum numbers, $S_\text{pred}$ shares a process with $S_\text{true}$ on \num{13} of the
+For zero shot with all quantum numbers, $S_\text{pred}$ shares a process with $S_\text{true}$ on \num{13} of the
 $t\bar tH{+}X$ targets against \num{2.0} expected by chance, and every fine-tune at $D=1000$ on all \num{19}; for a
 fine-tune the overlap means matching the truth, not copying. Networks trained from scratch on $D=10$ events, which
 never saw a trained process, are nearer pretraining on half to all of their $t\bar tH{+}X$ targets: at small $D$
@@ -22638,8 +22638,8 @@ Pooling the projection over the set,
 \begin{equation}
   c_S=\frac{\sum_{P\in S_\text{true}}\langle q-t,\,P-t\rangle}{\sum_{P\in S_\text{true}}\|P-t\|^2}\,,
 \end{equation}
-with the inner product of $D^2$ and the sums over the members with $c$ defined, gives the picture of the single
-closest process, Fig.~\ref{fig:s4b_copy_cS}: for $t\bar tH{+}X$ zero shot with all quantum numbers the median is
+with the inner product of $D^2$ and the sums over the members with $c$ defined, agrees with the copy fraction toward the
+single closest process, Fig.~\ref{fig:s4b_copy_cS}: for $t\bar tH{+}X$ zero shot with all quantum numbers the median is
 $0.49$ $[0.19, 0.59]$, and at $D=1000$ every pretraining's median lies within $0.01$ of zero on both families.
 % src: python3 analysis/extrap_explain/s4b_claims.py @e0e050515
 % claim: s11.b.cS_tth_zs_qn.0=0.49
@@ -22657,7 +22657,8 @@ $d\bar d\to W^+W^-HH$ at a $13$~TeV proton collider, the trained $u\bar u$ and $
 $\sqrt{\hat s}$ distribution in opposite directions, while the zero-shot prediction stays on the truth,
 Fig.~\ref{fig:s4b_copy_ds}. On the logarithms of the normalised histograms $t$, $q$ and $N$, the copy fraction
 $c_{d\sigma}=\langle q-t,N-t\rangle/\|N-t\|^2$ lies between $-0.06$ and $0.09$ zero shot and fine-tuned,
-Fig.~\ref{fig:s4b_copy_ds_c}; $e^+e^-\to W^+W^-HH$ differs from the truth by less than the truth's two halves differ.
+Fig.~\ref{fig:s4b_copy_ds_c}. The third trained process with this final state, $e^+e^-\to W^+W^-HH$, differs from the
+truth on no observable by more than the truth's two halves differ, so it enters no $c_{d\sigma}$.
 The other drawn targets, $gg$ and $d\bar d\to t\bar tH$ and $e^-e^+\to\nu_e\bar\nu_eHH$, have no trained
 process with their final state and masses.
 % src: python3 analysis/extrap_explain/s4b_claims.py @e0e050515
