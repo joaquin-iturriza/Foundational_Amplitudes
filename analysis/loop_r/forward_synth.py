@@ -427,13 +427,14 @@ def amp_plot():
 
 def amp_facts():
     """the numbers of figs/forward_amp: per sqrt s the sides where U_amp differs from U as trained, their |a_inf| range
-    under each (settled ones: d < SETTLE), the unchanged top side; the pools' test (ii) verdict counts; test (ii'):
-    sides passing, largest |a_amp - a_dks|"""
+    under each (settled ones: d < SETTLE), the unchanged top side; the pools' test (ii) verdict counts and its numbers on
+    the sides it fails; test (ii') under rev 10 (data/a4_pools_judged.json): Z sides passing, largest |a(R)| on Z and W
+    sides, largest |b(R)| on W sides"""
     sys.path.insert(0, ROOT)
     from analysis.loop_r.forward_cat import amp_test
     amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
     cat = json.load(open(os.path.join(HERE, "data", "forward_cat.json")))
-    dks = json.load(open(os.path.join(HERE, "data", "a4_pools.json")))
+    dks = json.load(open(os.path.join(HERE, "data", "a4_pools_judged.json")))
     out = {}
     for rs in ("1000", "100000"):
         ch = [(r["c0-Urun"], r["c0-Uamp"]) for e in amp.values() if "skip" not in e for r in [e.get(rs, {})]
@@ -443,11 +444,23 @@ def amp_facts():
                    "n_settled": len(st), "amp_settled_abs_max": max(abs(b["a_inf"]) for b in st),
                    "amp_abs_max": max(abs(b["a_inf"]) for a, b in ch)}
     out["top_100TeV"] = amp["v4_bbx_wpwm_nlo:u"]["100000"]["c0-Uamp"]
-    out["pools"] = {v.replace(" ", "_"): len(x) for v, x in amp_test(cat)["by_verdict"].items()}
-    out["dks"] = {"n": len(dks), "n_pass": sum(r["verdict"] == "pass" for r in dks.values()),
-                  "diff_max": max(abs(r["a_amp"][0] - r["a_dks"][0]) for r in dks.values()),
-                  "a_amp_min": min(r["a_amp"][0] for r in dks.values()), "a_amp_max": max(r["a_amp"][0] for r in dks.values()),
-                  "t_over_M2_max": max(r["t_over_M2_median"] for r in dks.values())}
+    at = amp_test(cat)
+    out["pools"] = {v.replace(" ", "_"): len(x) for v, x in at["by_verdict"].items()}
+    # test (ii)'s own numbers on the sides it fails (a_run, a_amp, their sigma), beside (ii')'s below
+    out["fails"] = {s: {k: at["pools"][s.split(":")[0]][s.split(":")[1]][k] for k in ("a_r", "sig_r", "a_ramp", "sig_ramp")}
+                    for s in at["by_verdict"].get("fail", [])}
+    f = out["fails"].values()
+    out["fails_range"] = {"a_r_min": min(x["a_r"] for x in f), "a_r_max": max(x["a_r"] for x in f),
+                          "a_ramp_min": min(x["a_ramp"] for x in f), "a_ramp_max": max(x["a_ramp"] for x in f),
+                          "sig_ramp_max": max(x["sig_ramp"] for x in f)}
+    # test (ii') under design rev 10 (a4_dks.py judge): Z sides judged on |a(R)|, W sides listed
+    S = dks["sides"]
+    W = [o for o in S.values() if o["verdict"] == "W side: listed"]
+    out["dks"] = {"n": len(S), "z_n": dks["z_n"], "z_pass": dks["z_pass"], "z_abs_a_R_max": dks["z_abs_a_R_max"],
+                  "w_n": len(W), "w_abs_a_R_max": dks["w_abs_a_R_max"],
+                  "w_abs_b_R_max": max(abs(o["b_R"]) for o in W), "w_sig_b_R_at_max": max(W, key=lambda o: abs(o["b_R"]))["sig_b_R"],
+                  "a_amp_min": min(o["a_amp"] for o in S.values()), "a_amp_max": max(o["a_amp"] for o in S.values()),
+                  "t_over_M2_max": max(o["t_over_M2_median"] for o in S.values())}
     # single logs U_amp leaves (it carries -3 C_F L on q q~ -> V V' only): the L coefficient b of c0 - U_amp in the
     # last decade at 100 TeV on every massless side (no cut), with the a_inf and d of that side; per class (as
     # placed_facts; the four-quark sides with a mixed-order Born apart) the range of b over the sides whose a_inf
