@@ -141,6 +141,13 @@ b["tth_d10_max6"] = max(pre("tth", a, "d10") for a in A_all)
 b["d100_max6"] = max(pre(f, a, d) for f in ("tth", "multih") for a in A_all for d in ("d100", "d1000"))
 b["mh_zs_range6"] = [min(pre("multih", a, "zs") for a in A_all), max(pre("multih", a, "zs") for a in A_all)]
 b["mh_zs_truth_range6"] = [min(sm[f"main/multih/{a}/zs"]["outcomes"]["truth"] for a in A_all), max(sm[f"main/multih/{a}/zs"]["outcomes"]["truth"] for a in A_all)]
+# the verdict's own counts (over the null-defined targets) and the from-scratch verdict per family (repo-reviewer and
+# notes-editor 2026-12-19: the rule is per family; the drawn5 cell pools two)
+b["outcomes_nd"] = {k: [o["outcomes_null_defined"][x] for x in ("truth", "undecided", "pretraining")] for k, o in sm.items()}
+_sc = [x for x in st["rows"] if x["call"] == "scr" and x["D"] == "d10" and x["null_copy"] is not None]
+b["scr_d10_fam"] = {f"{f}/{a}": [sum(x["outcome"] == k for x in _sc if x["family"] == f and x["arm"] == a)
+                                 for k in ("truth", "undecided", "pretraining")] + [sum(1 for x in _sc if x["family"] == f and x["arm"] == a)]
+                    for f in ("tth", "multih") for a in ("scr_qn", "scr_pid", "qn", "pid")}
 b["undecided_max6"] = max(sm[f"main/{f}/{a}/{d}"]["outcomes"]["undecided"] for f in ("tth", "multih") for a in A_all for d in ("zs", "d10", "d100", "d1000"))
 b["ov_tth_d1000_min6"] = min(sm[f"main/tth/{a}/d1000"]["overlap"] for a in A_all)
 b["cS_d1000_max_abs6"] = round(max(abs(sm[f"main/{f}/{a}/d1000"]["c_S"][0]) for f in ("tth", "multih") for a in A_all), 3)
