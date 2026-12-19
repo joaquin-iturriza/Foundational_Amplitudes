@@ -737,4 +737,4 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["ds_fig", "sets_fig", "ds_fetch", "ds_read", "fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
-    {"ds_fig": lambda: print(ds_fig()), "sets_fig": lambda: print(draw_sets()), "ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
+    {"ds_fig": lambda: print(ds_fig()), "sets_fig": lambda: print(draw_sets() + draw_cos()), "ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
