@@ -595,6 +595,76 @@ at all three.
   \label{fig:loopr_forward_synth}
 \end{figure}
 
+\paragraph{A forward term per side from the amplitude's limits (2026-12-19).}\label{par:loopr_forward_amp}
+The reads above give every forward double logarithm of $V/B-U_\text{dl}$ a published source, so the question is whether
+a $U$ built from them leaves none. On a side that exchanges a gluon or a quark it is $C_xL^2$
+(par.~\ref{par:loopr_forward_cx}); on a side whose $t$ channel carries a quark pair it is the flavour-exchange double
+logarithm (arXiv:2610.40823, Kirschner and Lipatov's coefficient); on a side with a massive final it follows the
+one-loop $q\bar q\to VV'$ and $q\bar q\to V\gamma$ remainders (hep-ph/9803250) and the $qg\to qV$ one
+(hep-ph/9708239), which carry $C_F$ only while $|t_\text{side}|\gg M_V^2$. We build $U_\text{amp}$ from these terms,
+off by default: per side $a(L^2-\sum_il_i^2)+b(L-\sum_il_i)$ with $l_i=\ln(1+M_i^2/|t_\text{side}|)$ over the massive
+finals $i$ ($l_i=0$ without one), the soft-gluon term skipped where the gluon cannot be soft, the top-quark exchange
+side of $b\bar b\to W^+W^-$ unchanged. On the placed points of par.~\ref{par:loopr_forward_synth}, $U_\text{amp}$
+differs from $U$ as trained on $64$ sides; on the $42$ of them whose fit settles at $1$\,TeV, $V/B-U_\text{amp}$ keeps
+$|a_\infty|\le0.041$, where $V/B-U$ kept up to $3.00$ (Fig.~\ref{fig:loopr_forward_amp}, upper panels). The largest left
+are two four-quark sides whose Born mixes QCD and electroweak orders, whose colour state the flavour-exchange term does
+not describe; the unchanged top-quark exchange side keeps $-1.361\pm0.025$ at $100$\,TeV. On the pools' own window
+$|t_\text{side}|/\hat s<0.01$ (lower left) the rule of par.~\ref{par:loopr_forward_cx} passes on $35$ sides, gives no
+verdict on $13$, has too few events on $15$ and fails on $6$; $31$ sides are unchanged. The $6$ are the massive
+quark-exchange sides of $b\bar b\to ZZ$, $u\bar d\to W^+Z$ and $q\bar q\to W^+W^-$, with $a$ up to $0.23$. Their window
+lies at $|t_\text{side}|$ of the order of $M_V^2$ (median at most $1.02\,M_V^2$), and the published remainder on the
+same events has the same coefficient on all $8$ massive sides read, these $6$ and $u\bar u\to ZZ$, within $0.029$
+(lower right): what the rule reads there is the remainder's shape where $|t_\text{side}|$ crosses $M_V^2$, not a
+logarithm $U_\text{amp}$ lacks. The $W$ sides are checked against the $Z$-pair remainder with $W$ masses, the
+remainder's extra $s$-channel piece for $W$ pairs not being coded. Finally, $V/B-U_\text{amp}$ still keeps forward
+single logarithms, since $U$ carries $-3C_FL$ on $q\bar q\to VV'$ only: at $100$\,TeV in the last decade the $L$
+coefficient is $-3.99$ to $-4.01$ on the massless quark- and gluon-exchange sides whose fit settles, $-5.86$ on
+$gg\to gg$, $-2.33$ and $-0.67$ on the two sides of $q\bar q\to q'\bar q'$ and $-8.00$ on the $W$-exchange side of
+$us\to cd$.
+% src: python3 analysis/loop_r/forward_synth.py amp_facts @338bebe63
+% claim: 1000.n_changed=64
+% claim: 1000.n_settled=42
+% claim: 1000.amp_settled_abs_max=0.041
+% claim: 1000.run_abs_max=3.00
+% claim: top_100TeV.a_inf=-1.361
+% claim: top_100TeV.d=0.025
+% claim: pools.pass=35
+% claim: pools.no_verdict=13
+% claim: pools.too_few_events=15
+% claim: pools.fail=6
+% claim: pools.unchanged=31
+% claim: dks.a_amp_max=0.23
+% claim: dks.t_over_M2_max=1.02
+% claim: dks.n=8
+% claim: dks.n_pass=8
+% claim: dks.diff_max=0.029
+% claim: single_100TeV.v4_bg_bg_nlo:t.b=-3.99
+% claim: single_100TeV.v4_bg_ab_nlo:t.b=-4.01
+% claim: single_100TeV.v4_gg_gg_nlo:t.b=-5.86
+% claim: single_100TeV.v4_ddx_bbx_qcdborn_nlo:t.b=-2.33
+% claim: single_100TeV.v4_ddx_bbx_qcdborn_nlo:u.b=-0.67
+% claim: single_100TeV.v4_us_cd_nlo:u.b=-8.00
+% allow: 2610.40823 9803250 9708239 0.01 1 100 3 2 10^{-6} 10^{-10} 10^{-1} 0 500 because they are the placed grid's ends, a = 0, the high-energy fit cut in GeV, they are the arXiv numbers, the pool window of par:loopr_forward_cx, the placed energies in TeV, the -3 C_F L term's factor and the exponent of L^2
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
+  % src: python3 analysis/loop_r/forward_synth.py amp_plot @31b2c045e
+  \caption{The coefficient of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at
+    $\mu^2=\hat s$ less two versions of the universal one-loop logarithms: $U$ as trained (its forward term $C_F(L^2-3L)$
+    on every $q\bar q\to VV'$ pool), on the $x$ axis, and $U_\text{amp}$, the forward term per side from the amplitude's
+    published limits, on the $y$ axis, on every side of a $2\to2$ one-loop pool where the two differ. Upper panels:
+    points placed at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV (left)
+    and $100$\,TeV (right; down to $10^{-10}$ with a massive final), labelled by the catalogue's one-loop evaluator;
+    $a_\infty$ is the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change
+    from the fit one decade higher and the fit error. Lower left: the pools' own events (training, validation and test rows found) with
+    $|t_\text{side}|/\hat s<0.01$, the same fit, bars its bootstrap spread and the change when only
+    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with enough events. Lower right: on the eight massive
+    quark-exchange sides of the lower left panel, the coefficient of $V/B-U_\text{amp}$ against that of the published
+    one-loop remainder evaluated on the same events. Colour and marker: the particle the Born exchanges on the side
+    (gluon, a quark with a massless or a massive final, nothing). Dashed: $a=0$; dotted: equal coefficients.}
+  \label{fig:loopr_forward_amp}
+\end{figure}
+
 \paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} Across the
 catalogue $V/B-U$ falls short of a clear gain over plain $V/B$: level on the median error, better on the pools $V/B$
 learns worst, worse on the easiest. The question comes from ``we want something a la R that handles loops''
