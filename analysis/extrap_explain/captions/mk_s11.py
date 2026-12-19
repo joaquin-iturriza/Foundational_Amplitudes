@@ -219,10 +219,10 @@ SETS = ("Sets (D918): S_true is the set of trained processes whose D^2 to the ta
         "half-to-half spread of the closest one's; S_pred the same for the prediction. ")
 for tag, grp in GRP.items():
     caps["s4b_copy_sets" + tag] = (
-        "Two shares of a family's 19 held-out targets against D, the number of the target's training events (zero shot drawn at the "
+        "Three shares of a family's 19 held-out targets against D, the number of the target's training events (zero shot drawn at the "
         "left, at the place of D = 1; the arms set slightly apart along D): top row, the share whose prediction is nearer its own closest "
-        "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); bottom row, the share "
-        "whose S_pred and S_true share a process (\"sets overlap\"); left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
+        "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); middle row, the share "
+        "whose S_pred and S_true share a process (\"sets overlap\"); bottom row, the share whose prediction is at least as near its own truth as its closest trained process (\"nearer own truth\"; the rest of the targets, between the two, are undecided); left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
         + PRE + ZS + ARMS[tag] + '"sets shared by chance": the overlap share expected when each prediction set is compared with the '
         "truth sets of the family's other targets, the median over the three drawn pretrainings, bars to their range. "
         "\"truth's other half, nearer pretraining\" (top row): the share of targets whose truth on one half of the test events, read as "

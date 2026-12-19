@@ -614,6 +614,7 @@ def draw_sets():
                     o = sm[f"main/{fam}/{a}/{D}"]
                     recs.append({"panel": i, "arm": a, "x": x * dx, "y": o["outcomes"]["pretraining"] / o["n"]})
                     recs.append({"panel": 2 + i, "arm": a, "x": x * dx, "y": o["overlap"] / o["n_sets"]})
+                    recs.append({"panel": 4 + i, "arm": a, "x": x * dx, "y": o["outcomes"]["truth"] / o["n"]})
             o0 = sm[f"main/{fam}/qn/zs"]   # the null: the truth's own other half judged a copy (the same for every arm and D)
             for x in XD.values():
                 recs.append({"panel": i, "arm": "null", "x": x, "y": o0["null_copy"] / o0["null_defined"]})
@@ -635,7 +636,8 @@ def draw_sets():
                     recs.append({"panel": 2 + i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(ov)), "lo": min(fo), "hi": max(fo)})
         lab = {"tth": S.FAMILIES["tth"], "multih": S.FAMILIES["multih"]}
         pan = [{"label": f"{lab[f]}: nearer pretraining", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS] + \
-              [{"label": f"{lab[f]}: sets overlap", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS]
+              [{"label": f"{lab[f]}: sets overlap", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS] + \
+              [{"label": f"{lab[f]}: nearer own truth", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS]
         base = f"{figs}/s4b_copy_sets{tag}"
         pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": pan, "ncols": 2,
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
