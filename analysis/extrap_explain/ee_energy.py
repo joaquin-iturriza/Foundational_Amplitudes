@@ -80,8 +80,11 @@ def remote(site, read=None, tag="EE_ENERGY"):
 
 MZ = 91.1876
 # the neutrino pair's mass over m_Z (Z H H with Z -> nu nu~ at 1, W W fusion far above), the more forward neutrino's
-# |cos theta| to the beam (W W fusion's neutrinos go forward), the Higgs pair's mass over sqrt(s) and its rapidity
-REGION = ("m_nn_over_mZ", "cos_nu_max", "m_hh_over_sqrts", "y_hh")
+# 1 - |cos theta| to the beam (W W fusion's neutrinos go forward), the Higgs pair's mass over sqrt(s) and its rapidity
+REGION = ("m_nn_over_mZ", "fwd_nu", "m_hh_over_sqrts", "y_hh")
+# fwd_nu on fixed log bins (the dsigma events' deciles crowd within 1e-3 of the beam at 3000 GeV, first read
+# FA-ccin2p3-397ca91d), so both pools' coverage reads off one axis; open below and above
+FIXED = {"fwd_nu": np.geomspace(1e-7, 1, 15)}
 
 
 def region_obs(mom, fin, sh):
@@ -91,9 +94,11 @@ def region_obs(mom, fin, sh):
         raise ValueError(f"final PDG ids {fin.tolist()}: not two nu_e")
     q = nn.sum(1)
     m = lambda v: np.sqrt(np.maximum(v[..., 0] ** 2 - (v[..., 1:] ** 2).sum(-1), 0))
-    cos = np.abs(nn[..., 3]) / np.maximum(np.linalg.norm(nn[..., 1:], axis=-1), 1e-30)
+    # 1 - |cos theta| = p_T^2 / (|p| (|p| + |p_z|)): no cancellation for a neutrino along the beam
+    p = np.linalg.norm(nn[..., 1:], axis=-1)
+    fwd = (nn[..., 1] ** 2 + nn[..., 2] ** 2) / np.maximum(p * (p + np.abs(nn[..., 3])), 1e-300)
     hh = S.observables(mom, fin, "multih")
-    return {"m_nn_over_mZ": m(q) / MZ, "cos_nu_max": cos.max(1), "m_hh_over_sqrts": hh["msys"] / sh, "y_hh": hh["y_hh"]}
+    return {"m_nn_over_mZ": m(q) / MZ, "fwd_nu": fwd.min(1), "m_hh_over_sqrts": hh["msys"] / sh, "y_hh": hh["y_hh"]}
 
 
 def region_cell(d, e):
@@ -108,7 +113,8 @@ def region_cell(d, e):
         so_, sd_ = (np.digitize(so, e) - 1) == b, np.round(sd) == E
         per = {}
         for k in REGION:
-            ed = np.unique(np.quantile(Od[k][sd_], np.linspace(0, 1, 11)))
+            ed = np.concatenate([[-np.inf], FIXED[k], [np.inf]]) if k in FIXED else \
+                np.unique(np.quantile(Od[k][sd_], np.linspace(0, 1, 11)))
             ed[0], ed[-1] = -np.inf, np.inf
             io, idd = np.digitize(Oo[k][so_], ed) - 1, np.digitize(Od[k][sd_], ed) - 1
             per[k] = {"edges": ed[1:-1].tolist(), "own": [stats(ro[so_][io == i]) for i in range(len(ed) - 1)],
@@ -126,14 +132,14 @@ def selftest():
     assert sum(x["n"] for x in b) == 5 and b[np.digitize(2600, e) - 1]["n"] == 2 and "ln_rate" not in b[0]
     s = stats(np.log([0.5, 0.5]), rate=True)
     assert np.isclose(s["ln_rate"], np.log(0.5)) and np.isclose(s["m"], np.log(2))
-    # one event: e+ e- -> H H nu nu~ with the neutrinos back to back along z (|cos| 1, m_nn = their energy sum)
+    # one event: e+ e- -> H H nu nu~ with the neutrinos back to back along z (1 - |cos| = 0, m_nn = their energy sum)
     E = 500.
     mom = np.zeros((1, 6, 4))
     mom[0, 0] = [E / 2, 0, 0, E / 2]; mom[0, 1] = [E / 2, 0, 0, -E / 2]
     mom[0, 2] = [100, 0, 30, 0]; mom[0, 3] = [100, 0, -30, 0]
     mom[0, 4] = [50, 0, 0, 50]; mom[0, 5] = [50, 0, 0, -50]
     o = region_obs(mom, np.array([25, 25, 12, -12]), np.array([E]))
-    assert np.isclose(o["cos_nu_max"][0], 1) and np.isclose(o["m_nn_over_mZ"][0], 100 / MZ) and np.isclose(o["m_hh_over_sqrts"][0], 0.4)
+    assert o["fwd_nu"][0] == 0 and np.isclose(o["m_nn_over_mZ"][0], 100 / MZ) and np.isclose(o["m_hh_over_sqrts"][0], 0.4)
     print("selftest ok")
 
 
