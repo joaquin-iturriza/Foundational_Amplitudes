@@ -22283,7 +22283,8 @@ not the pools' event histograms (set by each pool's sampler): $f=\ln(|\mathcal M
 bin, along $\sum m_f/\sqrt s$, $\ln y_{\min}$ and $\ln t_{\min}$ in equal-population bins, and $D^2(A,B)$ is the
 event-weighted variance of the profile difference $m^A_b-m^B_b$ with its level removed, averaged over the three
 observables, each pretraining process reweighted inside every bin to the held-out process's distribution of the
-observable. The candidates are the pretraining processes of every multiplicity and order. The spread $\sigma_{D^2}$
+observable. The candidates are the pretraining processes of every multiplicity and order, without the trained
+top-mass variants, which enter only the set read below. The spread $\sigma_{D^2}$
 is the median $|D^2-D^2_{\rm rep}|$ over the truth's ten closest, between two disjoint halves of the events. A single
 closest process does not reproduce between the halves: on three hard probes no nearest-neighbour or profile variant
 (bins, observables, all validation events) resolved it on all three (dead ends of steps 4 to 7), and over the stage-A
@@ -22772,7 +22773,9 @@ $c_{d\sigma}=0.72$ $[0.39, 0.96]$ and, with the mass, $0.75$ $[0.43, 1.17]$, Fig
 numbers $c_{d\sigma}=0.08$ $[-0.06, 0.22]$, and without $B$, $L$, without $B$, $L$ and spin and with the PDG id as a
 token the median lies within $0.05$ of zero, against $0.01$ for the truth's half $B$ read as the prediction of half $A$. On
 the \num{10} of these \num{14} targets where it is defined, the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with
-all quantum numbers, beside $c_{d\sigma}=0.08$ $[-0.06, 0.22]$ on the distributions. Fine-tuned, the median lies within
+all quantum numbers, beside $c_{d\sigma}=0.08$ $[-0.06, 0.22]$ on the distributions. The two reads of this
+pretraining disagree: by the set rule on the profiles it copies on $t\bar tH{+}X$, while its distributions do not move
+toward the set. Fine-tuned, the median lies within
 $0.04$ of zero at $D=10$ and $0.00$ at $D=1000$. Fig.~\ref{fig:s11c_ds} shows the distributions behind these numbers
 on two targets of each kind, the one where the linear PDG-id pretraining's $c_{d\sigma}$ is largest and the one where
 it is the median. For $HHt\bar t$, $c_{d\sigma}$ is read on two targets only, $d\bar d\to HHt\bar t$ and
