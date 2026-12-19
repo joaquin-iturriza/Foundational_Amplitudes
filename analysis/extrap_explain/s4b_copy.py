@@ -213,28 +213,35 @@ def blowup_fig():
     for i, D in enumerate(("d10", "d100", "d1000")):
         for verdict in ("blew up", "clean"):
             ks = [k for k in bl if parse(k)[2] == D and bl[k].get("verdict") == verdict]
-            ys, lr_pk, best = [], [], []
+            ys, ts, lr_pk, best = [], [], [], []
             for k in ks:
                 v = cv[k]
                 x = np.asarray(v["val_steps"], float) / v["val_steps"][-1]
                 m = np.asarray([np.nan if a is None else a for a in v["val_mse"]], float)
                 ys.append(np.interp(grid, x, m / np.nanmin(m)))
+                # the training loss beside it (his 2026-12-04 words: read the train loss too), as the rule reads it
+                tr = np.exp(2 * np.asarray([np.nan if a is None else a for a in v["train"]], float))
+                ts.append(np.interp(grid, x, tr / np.fmin.accumulate(tr)))   # over its running minimum, the rule's ratio
                 if v.get("lr"):
                     lr_pk.append(x[int(np.nanargmax(np.asarray([np.nan if a is None else a for a in v["lr"]], float)))])
                 best.append(x[int(np.nanargmin(m))])
             ys = np.array(ys)
             q = np.nanquantile(ys, (0.16, 0.5, 0.84), axis=0)
-            recs += [{"panel": i, "arm": verdict, "x": float(g), "y": float(q[1, j]), "yerr": [float(q[1, j] - q[0, j]), float(q[2, j] - q[1, j])]}
-                     for j, g in enumerate(grid)]
+            qt = np.nanquantile(np.array(ts), (0.16, 0.5, 0.84), axis=0)
+            for pi, qq in ((i, q), (i + 3, qt)):
+                recs += [{"panel": pi, "arm": verdict, "x": float(g), "y": float(qq[1, j]), "yerr": [float(qq[1, j] - qq[0, j]), float(qq[2, j] - qq[1, j])]}
+                         for j, g in enumerate(grid)]
             info[f"{D}/{verdict}"] = {"n": len(ks), "lr_peak_over_T": float(np.median(lr_pk)) if lr_pk else None,
                                       "best_over_T": float(np.median(best)), "end_over_min": float(np.median(ys[:, -1]))}
     arms = {"blew up": {"label": "cells that blew up", "color": "vermillion", "marker": None, "err_light": True},
             "clean": {"label": "clean cells", "color": "blue", "marker": None, "line": "--", "err_light": True}}
     base = os.path.join(HERE, "figs", "s4b_blowup_curves")
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "yscale": "log",
-           "panels": [{"label": f"$D={D[1:]}$"} for D in ("d10", "d100", "d1000")], "panel_loc": "lower right",
+           "panels": [{"label": f"$D={D[1:]}$", "ylabel": r"validation $\mu$-MSE / its minimum"} for D in ("d10", "d100", "d1000")]
+                     + [{"label": f"$D={D[1:]}$", "ylabel": r"training $e^{2\,\mathrm{NLL}}$ / its running minimum"} for D in ("d10", "d100", "d1000")],
+           "ncols": 3, "sharey": False, "panel_loc": "lower right",
            "ylim": [0.8, 300], "fixed_y": True, "yticks": [1, 3, 10, 30, 100, 300],   # the upper bars unclipped, values readable
-           "xlabel": r"training step $/\,T$", "ylabel": r"validation $\mu$-MSE / its minimum"})
+           "xlabel": r"training step $/\,T$"})
     json.dump(info, open(os.path.join(HERE, "data", "s4b_blowup_curves.json"), "w"), indent=1)
     return base, info
 
