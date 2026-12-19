@@ -146,6 +146,182 @@ def selftest():
     print("s11c selftest ok")
 
 
+NB = 10   # equal-population bins of the truth per observable (each half then holds ~100 events a bin at 2000)
+STATES = ["qn_zs", "no_BL_zs", "no_BL_spin_zs", "pid_zs", "species_zs", "species_mass_zs", "qn_d10", "pid_d10", "qn_d1000"]
+
+
+def _reads(t):
+    """(site, CC) {state: npz dict} of target t on its MadEvent pool, all on the same events (sorted by pool_row)"""
+    import glob, json, re
+    import numpy as np
+    import siteconf
+    import storyline4b as S
+    sc = siteconf.SCRATCH
+    g = lambda pat: [x for x in glob.glob(os.path.join(sc, pat), recursive=True) if ".prev_" not in x]
+    pool = POOLS[t]
+    cells = json.load(open(os.path.join(HERE, "data", "s4bft_cells.json")))
+    sweep = {}
+    for k in cells:
+        m = re.match(r"s4bft_(.+?)_((?:v4|dc)_.+)_d(\d)_t\d+$", k)
+        if m and m.group(2) == t:
+            sweep[f"{m.group(1)}_{ {'2': 'd10', '4': 'd100', '6': 'd1000'}[m.group(3)] }"] = k
+    out = {}
+    for st in STATES:
+        a, D = st.rsplit("_", 1)
+        if t.startswith("dc_"):   # its own test pool is MadEvent: the copy compute's reads
+            f = g(f"zz_s4bft_copy/{st}/**/{t}.npz")
+        elif D == "zs":
+            f = g(f"zz_s4b_dsigma_{S.A.RUNS[a]}/**/{pool}.npz") if t in S.DSIGMA else g(f"zz_s11c_zs/{S.A.RUNS[a]}/{pool}.npz")
+        else:
+            f = g(f"{S.FT_DSIGMA if t in S.DSIGMA else FT_SAVE}/{sweep[st]}/{pool}.npz")
+        if len(f) != 1:
+            raise IndexError(f"{t} {st}: {len(f)} reads")
+        z = dict(np.load(f[0]))
+        o = np.argsort(z["pool_row"])
+        out[st] = {k: (v[o] if k in ("t", "q", "pool_row") else v) for k, v in z.items()}
+    r0 = out[STATES[0]]
+    for st, z in out.items():
+        assert str(z["pool"]) == str(r0["pool"]) and np.array_equal(z["pool_row"], r0["pool_row"]), (t, st, "events differ")
+    return out
+
+
+def label(cands):
+    """(CC, CPU) per target and candidate P (cands {target: [P]}): P's |M|^2 on the target's MadEvent events mapped by
+    dimless_map (every assignment), P at alpha_s(sqrt(s')) by the running rule (H's alpha_s a sensitivity), and per
+    energy and observable the histograms, Kish, window share, cross-fitted c_dsigma with its event bootstrap, the
+    assignment picked on half A read on half B, and the profile-reproduction check"""
+    import numpy as np
+    import yaml
+    import storyline4b as S
+    import mimic_measure as M
+    import mg5_pipeline_final as mg
+    from neighbour_pools import label as lab, pool_of
+    from dimless_map import dimless_map
+    from common.readers import split_pool
+    tr = {p["name"]: p for p in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_train.yaml")))["processes"]}
+    mass = lambda mom: np.median(np.sqrt(np.clip(mom[:, 2:, 0] ** 2 - (mom[:, 2:, 1:] ** 2).sum(-1), 0, None)), 0)
+    out = {}
+    for t, plist in cands.items():
+        try:
+            rd = _reads(t)
+            z0 = rd[STATES[0]]
+            mom, pdg, sh = S.read_momenta(z0)
+            src = np.load(str(z0["pool"]), mmap_mode="r")
+            _, _, amp = split_pool(np.asarray(src[z0["pool_row"]]), mom.shape[1])
+            n = mom.shape[1] - 2
+            mt = np.where(mass(mom) < 1e-3, 0, mass(mom))
+            ft = np.log(amp)   # the truth's |M|^2 (the pool's label); with scale below, w_P = |M_P|^2 s'^(n-2) / (|M_H|^2 s^(n-2))
+            al_h = np.asarray(mg.compute_alphas(sh), float)
+            fin = pdg[0, 2:]
+            obs = {"shat": sh, **S.observables(mom, fin, S.family(t))}
+            kx, _ = M.kin(mom)
+            obs.update({"sum_m_over_sqrt_s": kx[:, 0], "ln_y_min": kx[:, 1], "ln_t_min": kx[:, 2]})
+            ee = POOLS[t].startswith("ee4_")
+            rec = {"n_events": int(len(mom)), "pool": str(z0["pool"]), "P": {}}
+            for P in plist:
+                try:
+                    f, mp, pdg_p, amp_p, al_p, _ = pool_of(P, "val")
+                    if len(pdg_p) != len(pdg[0]):
+                        rec["P"][P] = {"error": "multiplicity differs"}
+                        continue
+                    cfg = mg.PROCESSES[P]
+                    amz = float(cfg.get("alphas_mz", 0.118))
+                    shp = np.sqrt(np.clip((mp[:, 0, 0] + mp[:, 1, 0]) ** 2 - ((mp[:, 0, 1:] + mp[:, 1, 1:]) ** 2).sum(1), 0, None))
+                    run = np.asarray(mg.compute_alphas(shp[:200], alphas_mz=amz), float)
+                    sc_run = float(np.max(np.abs(lab(P, mp[:200], run) / amp_p[:200] - 1)))
+                    MP = np.where(mass(mp) < 1e-3, 0, mass(mp))
+                    lo, hi = tr[P]["sqrts"][0], tr[P]["sqrts"][-1]
+                    asg = assignments(pdg[0], pdg_p)
+                    M2, M2h = [], []
+                    for perm in asg:
+                        mm = dimless_map(mom[:, perm], mt[[k - 2 for k in perm[2:]]], MP)
+                        rs2 = mm[:, 0, 0] + mm[:, 1, 0]
+                        M2.append(lab(P, mm, np.asarray(mg.compute_alphas(rs2, alphas_mz=amz), float)))
+                        if len(M2h) == 0:
+                            M2h.append(lab(P, mm, al_h))
+                    M2 = np.asarray(M2)
+                    scale = (n - 2) * np.log(rs2 / sh) * 2   # ln (s'/s)^(n-2)
+                    wP = np.exp(np.log(M2.mean(0)) + scale - ft)
+                    wA = np.exp(np.log(M2) + scale - ft)
+                    wH = np.exp(np.log(M2h[0]) + scale - ft)
+                    # profile reproduction: f_P(phi x) against P's own val profile along the profile's x (level removed)
+                    kP, sP = M.kin(mp)
+                    kM, sM = M.kin(dimless_map(mom[:, asg[0]], mt[[k - 2 for k in asg[0][2:]]], MP))
+                    fP_val, fP_map = M.dimless(np.log(amp_p), sP, n + 2), M.dimless(np.log(M2[0]), sM, n + 2)
+                    prof = []
+                    for j in range(3):
+                        e = np.quantile(kM[:, j], np.linspace(0, 1, NB + 1))[1:-1]
+                        bm, bv = np.searchsorted(e, kM[:, j]), np.searchsorted(e, kP[:, j])
+                        ok = (np.bincount(bm, minlength=NB) >= M.NMIN) & (np.bincount(bv, minlength=NB) >= M.NMIN)
+                        mu = lambda b, f: np.bincount(b, f, minlength=NB) / np.maximum(np.bincount(b, minlength=NB), 1)
+                        d = (mu(bm, fP_map) - mu(bv, fP_val))[ok]
+                        hv = np.arange(len(kP)) % 2 == 0
+                        dn = (mu(bv[hv], fP_val[hv]) - mu(bv[~hv], fP_val[~hv]))[ok]
+                        prof.append({"rms": float(np.std(d)), "rms_halves": float(np.std(dn)), "bins": int(ok.sum())})
+                    pr = {"selfcheck_running_alphas": sc_run, "n_assign": len(asg), "assign": asg, "masses": MP.tolist(),
+                          "window": [lo, hi], "profile_check": prof, "energies": {}}
+                    for E in (np.unique(np.round(sh)) if ee else [None]):
+                        sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
+                        half = (np.arange(sel.sum()) % 2) == 0
+                        rsE = rs2[sel]
+                        er = {"n": int(sel.sum()), "outside_window": float(np.mean((rsE < lo) | (rsE > hi))),
+                              "kish": kish(wP[sel]), "obs": {}}
+                        for x, v in obs.items():
+                            v = np.asarray(v)[sel]
+                            if np.unique(v).size < NB:   # e.g. sqrt(s_hat) at one e+e- energy
+                                continue
+                            e = np.quantile(v, np.linspace(0, 1, NB + 1))
+                            e[0], e[-1] = -np.inf, np.inf
+                            okA = np.histogram(v[half], e)[0] >= M.NMIN
+                            okB = np.histogram(v[~half], e)[0] >= M.NMIN
+                            ok = okA & okB & (np.histogram(v, e, weights=wP[sel])[0] > 0)
+                            one = np.ones(sel.sum())
+                            ox = {"bins": int(ok.sum()), "truth": np.histogram(v, e)[0].tolist(),
+                                  "P": np.histogram(v, e, weights=wP[sel])[0].tolist(), "c": {}, "c_asgAB": {}, "c_alphasH": {}}
+                            dA = lambda w: hist_log(v[half], w[half], e, ok) - hist_log(v[half], one[half], e, ok)
+                            dB = lambda w: hist_log(v[~half], w[~half], e, ok) - hist_log(v[~half], one[~half], e, ok)
+                            # null: the truth's half B read as the prediction of half A, <t_B - t_A, P_B - t_B> / <P_A - t_A, P_B - t_B>
+                            tAB = hist_log(v[~half], one[~half], e, ok) - hist_log(v[half], one[half], e, ok)
+                            ox["null"] = float(np.dot(tAB, dB(wP[sel])) / max(np.dot(dA(wP[sel]), dB(wP[sel])), 1e-300))
+                            for st, zq in rd.items():
+                                wq = np.exp(np.asarray(zq["q"], float) - np.asarray(zq["t"], float))[sel]
+                                c, den = c_xfit(v, one, wq, wP[sel], e, ok, half)
+                                ci, res = boot(v, one, wq, wP[sel], e, ok, half)
+                                ox["c"][st] = {"c": c, "den": den, "ci": ci, "resolved_share": res}
+                                ox.setdefault("pred", {})[st] = np.histogram(v, e, weights=wq)[0].tolist()
+                                cA = [np.dot(dA(wq), dA(wa[sel])) / max(np.dot(dA(wa[sel]), dA(wa[sel])), 1e-300) for wa in wA]
+                                k = int(np.argmax(cA))
+                                ox["c_asgAB"][st] = [k, float(np.dot(dB(wq), dB(wA[k][sel])) / max(np.dot(dB(wA[k][sel]), dB(wA[k][sel])), 1e-300))]
+                                ox["c_alphasH"][st] = c_xfit(v, one, wq, wH[sel], e, ok, half)[0]
+                            er["obs"][x] = ox
+                        pr["energies"][str(E)] = er
+                    rec["P"][P] = pr
+                except Exception as ex:   # listed by name, never dropped
+                    rec["P"][P] = {"error": f"{type(ex).__name__}: {ex}"}
+        except Exception as ex:
+            rec = {"error": f"{type(ex).__name__}: {ex}"}
+        out[t] = rec
+    return out
+
+
+LABEL_SRC = r"""
+import json, sys
+sys.path.insert(0, "analysis/extrap_explain")
+import s11c
+print("S11C " + json.dumps(s11c.label(json.load(open("analysis/extrap_explain/data/s11c_cands.json")))))
+"""
+
+
+def label_fetch():
+    """(local; a CC CPU job, call again) s11c.label on data/s11c_cands.json -> data/s11c_label.json"""
+    import json
+    from analysis.common.readers import site_python
+    os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
+    d = site_python(LABEL_SRC, [], "S11C", job_timeout=6 * 3600)
+    json.dump(d, open(os.path.join(HERE, "data", "s11c_label.json"), "w"))
+    print({t: v.get("error") or {P: x.get("error", "ok") for P, x in v["P"].items()} for t, v in d.items()})
+
+
 def pools():
     import numpy as np
     from common.readers import find_pool
@@ -156,5 +332,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest"])
-    {"pools": pools, "selftest": selftest, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
