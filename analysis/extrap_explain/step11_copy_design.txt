@@ -187,3 +187,60 @@ Step 11b revision 1 (design-reviewer FIX 2026-12-19, applied):
   (submitted to finished, queue included: 0.95-2.07 h a trial, median per D; no training wall time is stored in the
   result json): ~13 x (0.95 + 1.56 + 2.04) ~ 60 GPU-h, an upper estimate; the 8-trial sweep over 21 targets ~ 8x that.
 - (3c) Counted only on targets with c(P_true) defined; the others reported as not resolved.
+
+Step 11c (2026-12-19): the copy test on the kinematic distributions for t t~ H + X
+Gap (words-check 2026-12-19, item 3 of D632's "is it just mimicking a close example?"): the family the profiles say
+copies (t t~ H + X zero shot, c(P_true) all QN 0.56; rate ratios 4.29 d dbar, 8.98 g g) never gets a dsigma copy test:
+11b (2) used same-final-state, same-mass trained neighbours, and none exists (tops are trained only at m_t = 50, 300,
+600 GeV, as `base` variants). Found while designing this: mimic_measure.candidates drops every recipe entry with
+`base`, so the profile measure never had a top process among its candidates: every t t~ H + X target's P_true is a
+top-less process (v4_gg_httx -> d g -> H u W-, v4_ddx_httx -> d d~ -> H W+ W-, ...). The close example a physicist
+names (the same process at m_t = 300 GeV) was never in the comparison.
+Question (his framing): on the target's own kinematic distributions, does the network's predicted dsigma move toward
+a close trained example's, where a close example is (i) the profile measure's closest (P_true; and each arm's zero-shot
+P_pred) and (ii) the closest trained top process?
+Events: every one of the 19 t t~ H + X targets has a MadEvent unweighted test pool (pp13v4_<x>, pp13_<x>, ee4_<x> in
+recipes/catalog_v4_{pp,ee}_test.yaml; dc_gg_ttxh's own pool is MadEvent): unweighted, so the histogram of its events is
+dsigma_true and the events weighted |M|^2_pred/|M|^2_true the predicted dsigma (step 2 and step 10's construction).
+~2000 events a pool (e+e-: per energy, as step 10).
+Predictions: the six pretrainings zero shot (step 2's parents, storyline4b A.RUNS) and their fine-tunes at D = 10,
+100, 1000 (s4bft_cells best trials' sigma_stage), read on each pool by tools/zero_shot_parent.py
+(scripts/job_zero_shot_parent.sh, ZS_SAVE_PER_PARENT, as storyline4b.ft_dsigma_jobs), each fine-tune also on its own
+test pool (its m must reproduce the cell's: the self-check). The 2 drawn targets' existing reads are reused. The
+from-scratch reads of the 2 drawn t t~ H targets (step 10) are the no-pretraining control.
+Candidates P (copy hypotheses) per target:
+ (i) P_true and each arm's zero-shot P_pred, unchanged (step 11's D2), where its final multiplicity equals the target's
+     (P_true: 15 of 19; the 4 others listed as untestable per event: v4_ddx_httxz, v4_epem_ghttx, v4_gg_ghttx,
+     v4_udx_httxwp).
+ (ii) P_top: among trained processes with a t t~ pair in the final state and the target's multiplicity (all at
+     m_t = 50/300/600 GeV), the argmin of the same D2(true, P), computed by mimic_measure's D2 with those candidates
+     added (CPU). For v4_epem_ghttx the set holds its own process at m_t = 50, 300, 600 GeV: same diagrams, only m_t
+     differs, the cleanest case; all three drawn for it.
+Map of a target event x onto P (P's masses M_f differ): partonic rest frame; sqrt(s') = sqrt(s) sum M_f / sum m_f (the
+profile's sum m_f/sqrt(s) kept); every final 3-momentum direction kept and all scaled by one factor fixed by energy
+conservation (bisection); massless beams along z. Weight w = exp(f_P(phi x) - f_t(x)), f = ln(|M|^2 s^(n-2)) as the
+profile measure's (true |M|^2 of P from neighbour_pools.label at the event's alpha_s). Legs: finals of equal PDG id
+matched (neighbour_pools.leg_map); the others by every assignment; primary w uses the mean of |M_P|^2 over the
+assignments (P as a function of the unlabelled kinematics, which the profile measure compares); each assignment's c
+kept as a sensitivity. Share of mapped events outside P's trained sqrt(s) window reported; c also on those inside.
+Observables: sqrt(s_hat), step 2's t t~ H observables (storyline4b.observables) and the profile's sum m_f/sqrt(s),
+ln y_min, ln t_min; edges step 2's where drawn, else step 2's rule.
+Measure (11b (2)'s, unchanged): per (target, P, observable) resolved when |P@H - t| > |t_A - t_B| on the log of
+normalised histograms (bins: truth >= NMIN, all filled); c_dsigma = <q - t, P - t>/|P - t|^2; the halves' c as
+replicate; null: the truth's odd half read as a prediction. Family: per arm and D, per-target median over its
+resolved observables, then the median over targets with a bootstrap over targets, beside the profile c and the null.
+No new verdict rule (the D918 verdict question is open with Joaquin): the continuous c_dsigma is reported.
+Checks: the map is the identity when M_f = m_f (test, 1e-12); energy and 3-momentum conserved after the map (1e-9);
+the labeller reproduces each P's own val labels (1e-6, dsigma()'s check) and H's pool labels; the truth histograms
+of the 2 drawn targets equal step 2's; regression: d dbar -> W+W-HH's 11b c_dsigma recomputed by this path.
+Cases: a pool missing on a site (listed, the read moved, never dropped); a labeller failing its check (pair refused,
+listed); multiplicity mismatch (untestable, listed); a read failing its self-check (triaged, never dropped); e+e-
+energies per energy; a job dying (reads saved per parent per pool, the collect is idempotent); P unresolved on every
+observable (listed: the distribution cannot tell copying from being right, as s s~ -> Z H H).
+Cost: GPU reads: 6 zero-shot parents x 17 new pools + 6 arms x 3 D x 17 targets = 306 fine-tune cells (on the sites
+holding their checkpoints, 289 of them on Jean Zay by s4bft_cells' split), from step 10 (c)'s ~5 GPU-h for 120 cells:
+~13 GPU-h, an upper estimate; CPU: the P_top D2 call and the labeller job.
+Outcomes: c_dsigma near the profile c (~0.5) zero shot, to ~0 with D: the distributions copy as the profiles do (yes,
+mimicking, and on which example); c_dsigma ~ 0 while q is far from t: wrong but not toward any close example (the
+profile copy does not carry to dsigma); P_top closer than P_true and followed: the copy is of the top process at
+another mass, the example the excluded candidates hid. Each changes the sec:extrap-legs-s4b answer to his question.
