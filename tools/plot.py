@@ -385,6 +385,9 @@ def panels(ps, spec, recs):
                 kw = dict(_style(ps, a), label=a.get("label") if (i == lp or each) and spare is None else None)
                 if a.get("density"):   # many events: a 2D histogram, shade from clear to the arm's colour by log count
                     _density(ps, ax, r, kw)
+                elif a.get("band"):   # a shaded range {x, lo, hi} per record (e.g. a reference level's spread), behind the points
+                    ax.fill_between([d["x"] for d in r], [d["lo"] for d in r], [d["hi"] for d in r], color=kw.get("color", ps.C.grey),
+                                    alpha=0.25, lw=0, zorder=0, label=kw.get("label"))
                 elif any("yerr" in d for d in r):   # as in metric: [below, above] per point, or one symmetric value
                     e = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("yerr", 0) for d in r)], float).T
                     xe = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("xerr", 0) for d in r)], float).T

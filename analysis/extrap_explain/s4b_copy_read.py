@@ -28,6 +28,7 @@ sys.path.insert(0, ROOT)
 DATA = os.path.join(HERE, "data", "s4b_copy_v2.json")
 DATA_ALL = os.path.join(HERE, "data", "s4b_copy_v2_all.json")   # every covering candidate (fetch_all, step 11b)
 OUT = os.path.join(HERE, "data", "s4b_copy_read.json")
+OUT_SETS = os.path.join(HERE, "data", "s4b_copy_sets.json")
 PARTS = ("p0", "p1", "p2", "p3", "scr")
 DS = ("zs", "d10", "d100", "d1000")
 NBOOT, SEED = 2000, 0
@@ -485,9 +486,18 @@ def draw(res):
                     med = res["summary"][f"main/{fam}/{a}/{D}"]["true"]["median"]
                     if med:
                         recs.append({"panel": i, "arm": a, "x": x * dx, "y": med[0], "yerr": [med[0] - med[1], med[2] - med[0]]})
+        # the no-training floor on c's own scale (step 11b (3b)): the range of the from-scratch c over the family's
+        # drawn targets with c defined, both input arms (the scratch call's own split), at D = 10, 100, 1000
+        for i, fam in enumerate(("tth", "multih")):
+            for D in ("d10", "d100", "d1000"):
+                v = [r["true"]["c"] for r in res["rows"] if r["call"] == "scr" and r["arm"] in ("scr_qn", "scr_pid")
+                     and r["D"] == D and r["family"] == fam and r["true"]["c"] is not None]
+                if v:
+                    recs.append({"panel": i, "arm": "scr_band", "x": XD[D], "y": float(np.median(v)), "lo": min(v), "hi": max(v)})
         base = f"{figs}/s4b_copy_c{tag}"
         pdraw({"kind": "panels", "out": base, "records": recs,
-               "arms": {a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
+               "arms": {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
+                        "scr_band": {"label": "from scratch, range over its targets", "color": "0.5", "band": True}},
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
@@ -514,6 +524,85 @@ def draw(res):
     out.append(os.path.basename(base))
     return out
 
+
+
+def draw_sets():
+    """step 11b (3b), D918's read on the fine-tunes from data/s4b_copy_sets.json, three pretrainings per figure
+    (storyline4b.ARM_SPLIT): figs/s4b_copy_sets<tag>, the share of the family's targets whose prediction is nearer a
+    pretraining process than its own truth (sets_of outcome 'pretraining') and the share whose prediction set shares a
+    process with the truth's set, beside its chance share (each prediction set against the family's other targets'
+    truth sets); figs/s4b_copy_cS<tag>, the pooled c_S (median over targets, 95% bootstrap); both with the from-scratch
+    arms of the scratch call (no pretraining) on the family's drawn targets, as a range"""
+    import storyline4b as S
+    from s4bft_dsigma import arm_sets
+    from tools.plot import draw as pdraw
+    d = json.load(open(OUT_SETS))
+    sm, rows = d["summary"], d["rows"]
+    st6 = arm_sets()[0]
+    figs = os.path.join(HERE, "figs")
+    FAMS = ("tth", "multih")
+    DODGE = (0.88, 1.0, 1.14)
+    scr = lambda fam, D: [x for x in rows if x["call"] == "scr" and x["family"] == fam and x["D"] == D
+                          and x["arm"] in ("scr_qn", "scr_pid")]
+    out = []
+    for tag, grp in S.ARM_SPLIT.items():
+        arms = {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
+                "scr_band": {"label": "from scratch, range over its targets", "color": "0.5", "band": True},
+                "chance": {"label": "sets shared by chance", "color": "k", "marker": "x", "line": ":", "key": True}}
+        recs = []
+        for i, fam in enumerate(FAMS):
+            for a, dx in zip(grp, DODGE):
+                for D, x in XD.items():
+                    o = sm[f"main/{fam}/{a}/{D}"]
+                    recs.append({"panel": i, "arm": a, "x": x * dx, "y": o["outcomes"]["pretraining"] / o["n"]})
+                    recs.append({"panel": 2 + i, "arm": a, "x": x * dx, "y": o["overlap"] / o["n_sets"]})
+            for D, x in XD.items():   # the chance share differs by arm (0.06-0.15): its median over the figure's arms, bars to their range
+                ch = [sm[f"main/{fam}/{a}/{D}"]["overlap_chance"] / sm[f"main/{fam}/{a}/{D}"]["n_sets"] for a in grp]
+                m = float(np.median(ch))
+                recs.append({"panel": 2 + i, "arm": "chance", "x": x, "y": m, "yerr": [m - min(ch), max(ch) - m]})
+            for D in ("d10", "d100", "d1000"):
+                v = scr(fam, D)
+                if v:
+                    sh = [float(x["outcome"] == "pretraining") for x in v]
+                    ov = [float(bool(x["overlap"])) for x in v if x["overlap"] is not None]
+                    by = {}
+                    for x in v:
+                        by.setdefault(x["arm"], []).append(x)
+                    f = [sum(y["outcome"] == "pretraining" for y in g) / len(g) for g in by.values()]
+                    recs.append({"panel": i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(sh)), "lo": min(f), "hi": max(f)})
+                    fo = [sum(bool(y["overlap"]) for y in g) / len(g) for g in by.values()]
+                    recs.append({"panel": 2 + i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(ov)), "lo": min(fo), "hi": max(fo)})
+        lab = {"tth": S.FAMILIES["tth"], "multih": S.FAMILIES["multih"]}
+        pan = [{"label": f"{lab[f]}: nearer pretraining", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS] + \
+              [{"label": f"{lab[f]}: sets overlap", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS]
+        base = f"{figs}/s4b_copy_sets{tag}"
+        pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": pan, "ncols": 2,
+               "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
+               "legend_panel": 1, "legend": "upper right", "ylim": [-0.05, 1.3], "fixed_y": True,
+               "ylabel": "share of targets"})
+        out.append(os.path.basename(base))
+        recs = []
+        for i, fam in enumerate(FAMS):
+            for a, dx in zip(grp, DODGE):
+                for D, x in XD.items():
+                    m = sm[f"main/{fam}/{a}/{D}"]["c_S"]
+                    if m:
+                        recs.append({"panel": i, "arm": a, "x": x * dx, "y": m[0], "yerr": [m[0] - m[1], m[2] - m[0]]})
+            for D in ("d10", "d100", "d1000"):
+                v = [x["c_S"] for x in scr(fam, D) if x["c_S"] is not None]
+                if v:
+                    recs.append({"panel": i, "arm": "scr_band", "x": XD[D], "y": float(np.median(v)), "lo": min(v), "hi": max(v)})
+        base = f"{figs}/s4b_copy_cS{tag}"
+        pdraw({"kind": "panels", "out": base, "records": recs, "arms": {k: arms[k] for k in list(grp) + ["scr_band"]},
+               "panels": [{"label": lab[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
+                           "hline": 0} for f in FAMS],
+               "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
+               "legend_panel": 1, "legend": "upper right",
+               "ylim": _span([r["y"] - r["yerr"][0] if "yerr" in r else r["lo"] for r in recs] +
+                             [r["y"] + r["yerr"][1] if "yerr" in r else r["hi"] for r in recs], [0] * (2 * len(recs))),
+               "fixed_y": True, "ylabel": r"$\mathrm{median}_{\rm targets}\,c_S$"})
+        out.append(os.path.basename(base))
+    return out
 
 def _span(y, e, pad=0.1):
     """[lo, hi] holding every point and its bar, a share pad of the span either side (cold read 2026-12-19: the
@@ -560,5 +649,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["ds_fetch", "ds_read", "fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
-    {"ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["sets_fig", "ds_fetch", "ds_read", "fetch", "fetch_all", "sets", "profile_count", "read", "profiles", "grid", "selftest"])
+    {"sets_fig": lambda: print(draw_sets()), "ds_fetch": ds_fetch, "ds_read": ds_read, "fetch": fetch, "fetch_all": lambda: fetch(True), "sets": sets, "profile_count": profile_count, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
