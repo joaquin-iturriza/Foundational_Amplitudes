@@ -1229,6 +1229,9 @@ def sets_of(v, S, arm):
 
 
 def sets_read(a):
+    global MM_V
+    if a.mm_v is not None:
+        MM_V = a.mm_v
     """fetch the sets (CC CPU job: call again once ended) into data/mimic_sets.json, then per tag, group and network
     the counts of the D918 measure (sets_of)"""
     from analysis.common.readers import site_python
@@ -1747,6 +1750,7 @@ if __name__ == "__main__":
     ap.add_argument("--probes-file", default=None, help="scaling: one probe per line, this job's share part::parts")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=1)
+    ap.add_argument("--mm-v", default=None, help="sets: the candidate list's version ('_v3': the mass variants among the candidates)")
     ap.add_argument("--tag", default="", help="fetch/draw: the result set, '' (step 3, plain) or '_rw' (reweighted)")
     ap.add_argument("--refetch", action="store_true", help="scaling_read, stageb: fetch again")
     ap.add_argument("--plain", dest="reweight", action="store_false",

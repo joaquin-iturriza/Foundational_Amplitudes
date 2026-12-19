@@ -32,9 +32,15 @@ EXAMPLES = [("DlessIn", "dc_gg_ttxz", "dc_uux_ttxz", "pair"),           # copies
 
 def tex(p):
     import mg5_pipeline_final as mg
-    ids = mg.PROCESSES[p]["pdg_ids"]
+    base, _, var = p.partition("__")   # a recipe variant (catalog_v4_train.yaml): __mt<m> top mass, __as<x> alpha_s(m_Z)
+    ids = mg.PROCESSES[p if p in mg.PROCESSES else base]["pdg_ids"]
     one = lambda i: _TEX[i] if i in _TEX else r"\bar " + _TEX[-i]    # negative quark / neutrino ids: antiparticles
-    return "$" + " ".join(map(one, ids[:2])) + r" \to " + " ".join(map(one, ids[2:])) + "$"
+    s = "$" + " ".join(map(one, ids[:2])) + r" \to " + " ".join(map(one, ids[2:])) + "$"
+    if var.startswith("mt"):
+        s += f" ($m_t={var[2:]}$ GeV)"
+    elif var.startswith("as"):
+        s += rf" ($\alpha_s(m_Z)=0.{var[2:]}$)"
+    return s
 
 
 def points():

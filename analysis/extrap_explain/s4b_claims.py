@@ -52,7 +52,9 @@ from s4b_copy import parse  # noqa: E402
 import ee_energy as EEN  # noqa: E402
 r2 = lambda x: round(float(x), 2)
 # S4B_V=v3: the copy read on the compute with the mass variants among the candidates (9ff1819ea); v2 the earlier
-SUF = "" if os.environ.get("S4B_V", "v2") == "v2" else "_" + os.environ["S4B_V"]
+# the version: the first argument ('v3'), else S4B_V (verify_claims runs a src line without env)
+_V = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("S4B_V", "v2")
+SUF = "" if _V == "v2" else "_" + _V
 cs = json.load(open(os.path.join(D, f"s4b_copy_read{SUF}.json")))["summary"]
 s11 = {"c": {}, "blow": {}, "ee": {}, "thirds": {}}
 for a in ("qn", "no_BL_spin", "pid"):
