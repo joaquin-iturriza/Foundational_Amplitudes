@@ -452,11 +452,15 @@ def amp_facts():
     f = out["fails"].values()
     out["fails_range"] = {"a_r_min": min(x["a_r"] for x in f), "a_r_max": max(x["a_r"] for x in f),
                           "a_ramp_min": min(x["a_ramp"] for x in f), "a_ramp_max": max(x["a_ramp"] for x in f),
-                          "sig_ramp_max": max(x["sig_ramp"] for x in f)}
+                          "sig_ramp_max": max(x["sig_ramp"] for x in f),
+                          "sig_r_min": min(x["sig_r"] for x in f), "sig_r_max": max(x["sig_r"] for x in f),
+                          "a_r_pull_max": max(abs(x["a_r"]) / x["sig_r"] for x in f)}
     # test (ii') under design rev 10 (a4_dks.py judge): Z sides judged on |a(R)|, W sides listed
     S = dks["sides"]
     W = [o for o in S.values() if o["verdict"] == "W side: listed"]
+    Z = [o for o in S.values() if o["verdict"] in ("pass", "fail")]
     out["dks"] = {"n": len(S), "z_n": dks["z_n"], "z_pass": dks["z_pass"], "z_abs_a_R_max": dks["z_abs_a_R_max"],
+                  "z_b_R_pull_max": max(abs(o["b_R"]) / o["sig_b_R"] for o in Z),
                   "w_n": len(W), "w_abs_a_R_max": dks["w_abs_a_R_max"],
                   "w_abs_b_R_max": max(abs(o["b_R"]) for o in W), "w_sig_b_R_at_max": max(W, key=lambda o: abs(o["b_R"]))["sig_b_R"],
                   "a_amp_min": min(o["a_amp"] for o in S.values()), "a_amp_max": max(o["a_amp"] for o in S.values()),
