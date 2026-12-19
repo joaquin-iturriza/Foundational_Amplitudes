@@ -334,3 +334,32 @@ Also from the same review, applied before this rerun (no new data): amp_test's "
   |t|/s = 0.1); amp_facts' single logs on every massless side with per-class ranges under the settle filter, no cut;
   cat_fig's pooled |Delta| tail as the 50th and 90th percentiles (no cut of ours).
 Cost: local CPU ~20 min (rerun of a4_dks.py pools), nothing on a site.
+
+==== rev 10 (2026-12-19): rev 9 after the design-reviewer's FIX (1-7), written before the rerun's numbers are read ====
+What (ii') tests (FIX 2): on these sides U_amp - U_dl = 2 C_F g exactly by construction (rev 6), so R = (c0 - U_dl) -
+  2 C_F X_DKS plus the other side's term: (ii') checks that the pools' truth equals DKS's remainder plus a constant on
+  the window events, i.e. T1 on the pools' own events. Since U_amp's term is DKS's leading part exactly, that is what
+  "U_amp leaves only the remainder" means. It does not check U_amp's code (T3 and the build tests did).
+Rule (per Z-only side: b b~ -> Z Z t/u, u u~ -> Z Z t/u):
+  (2) |a(R)| <= max(3 sigma_boot(a(R)), 0.05) (FIX 4: T3's bar of rev 7; 0.05 the massless sides' residual floor of
+      rev 5; a factor 4 below the a_amp ~ 0.21 it must separate from), a(R) the L^2 coefficient of R's quadratic fit in L,
+      sigma_boot over events (200 resamples).
+  (1) dropped as a criterion (FIX 3): IQR(R) and IQR(c0 - U_amp) are listed beside it, and so is the IQR that the
+      Monte Carlo noise of X alone gives (1.35 x 2 C_F x median per-event sigma of X), without a verdict.
+  b(R), the L coefficient of the same fit, with its bootstrap std, listed (FIX 7: U carries -3 C_F L there; a single
+      log left beyond the remainder would show in b(R)).
+  W sides (u d~ -> W+ Z t/u, u u~ -> W+ W- t, d d~ -> W+ W- u) are not judged by (ii') (FIX 6, choice (a), rev 7's
+      condition kept: DKS's W-pair s-channel primitive is coded only if a text claims its remainder exactly there):
+      listed whatever the numbers as "agrees with DKS's Z primitive with W masses to |a(R)| <= x on the pools' window
+      events; not checked against the full primitive set"; nothing is coded; the proposal says the W sides are unverified.
+      K(s) drifts on W sides in T1 (2.69 at 1 TeV to 2.53 at 100 TeV on u d~ -> W+ Z u), which leaks into a(R) since L
+      and ln s correlate in the window (0.16-0.26): another reason they cannot be judged.
+Expected before reading (FIX 5, from the withdrawn rev-8 read and T1): Z sides pass (rev-8 a_amp - a_dks 0.001-0.010);
+  W Z sides likely |a(R)| ~ 0.03 (would pass the 0.05 floor but not a 2 sigma bar; listed, not judged); W+W- sides
+  ~ 0.005-0.012.
+Outcomes: every Z side passes -> test (ii) on the six massive sides is explained by the remainder (not reversed): the
+  text gives (ii)'s own numbers per side (a_run, a_amp, verdict fail under rev 3's rule) next to (ii')'s (FIX 1);
+  a Z side fails -> U_amp leaves something beyond the paper there: named, the massive term reconsidered before any
+  proposal.
+Code: a4_dks.py pools stores each side's events (L, c0 - U_amp, c_DKS, per-event MC sigma); `a4_dks.py judge` applies
+  this rule to data/a4_pools.json without recomputing X.

@@ -11,6 +11,7 @@ c0 - U_amp is taken from the a4_check emulation of rev 5 (pre-build) or from loo
     python analysis/loop_r/dks/a4_dks.py [--built]   -> data/a4_dks.json and one line per side and energy
     python analysis/loop_r/dks/a4_dks.py rev7        -> data/a4_rev7.json (design rev 7's tests on the built U_amp)
     python analysis/loop_r/dks/a4_dks.py pools       -> data/a4_pools.json (test (ii'), the pools' window events)
+    python analysis/loop_r/dks/a4_dks.py judge       -> data/a4_pools_judged.json (test (ii') under design rev 10)
 """
 import json
 import os
@@ -182,7 +183,8 @@ def pools(rep=4, n=40):
     job, data/forward_kin_step27.json), the paper's remainder c_DKS = 2 C_F (X - g) at each event's sqrt s, |t| and
     masses; R = (c0 - U_amp) - c_DKS should be one constant (about 2.5, T1's K) per side; then the L^2 coefficient of
     c0 - U_amp (a_amp, as forward_cat amp_test reads it) against that of c_DKS on the same events (a_dks; limits._fit,
-    bootstrap): pass when |a_amp - a_dks| <= 2 x their combined bootstrap std. -> data/a4_pools.json"""
+    bootstrap) and of R; the verdict fields here are rev 9's (superseded): the rule in force is rev 10's, applied by
+    judge() on the events stored per side. -> data/a4_pools.json"""
     global N, REP
     N, REP = n, rep
     from analysis.loop_r.limits import _fit
@@ -224,5 +226,33 @@ def pools(rep=4, n=40):
     json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json"), "w"), indent=1)
 
 
+def judge():
+    """step 27 test (ii') under design rev 10, on data/a4_pools.json's stored events (no X recomputed): per side a(R),
+    b(R) and their bootstrap std (limits._fit), IQR(R), IQR(c0 - U_amp), the IQR Monte Carlo noise alone gives
+    (1.35 x 2 C_F x median per-event sigma of X); verdict on the Z-only sides |a(R)| <= max(3 sigma, 0.05); the W sides
+    listed, not judged (DKS's Z-pair primitive with W masses). -> data/a4_pools_judged.json, one JSON line printed"""
+    from analysis.loop_r.limits import _fit
+    P = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json")))
+    iqr = lambda y: float(np.subtract(*np.percentile(y, [75, 25])))
+    out = {}
+    for key, r in P.items():
+        ev = r["events"]
+        L, ramp, cd = (np.asarray(ev[k], float) for k in ("L", "ramp", "c_dks"))
+        R = ramp - cd
+        f = _fit(L, R)
+        o = out[key] = {"n": len(L), "a_R": f[0][0], "sig_a_R": f[1][0], "b_R": f[0][1], "sig_b_R": f[1][1],
+                        "R_iqr": iqr(R), "ramp_iqr": iqr(ramp),
+                        "mc_iqr": 1.35 * 2 * CF * float(np.median(ev["x_mc_sigma"])), "a_amp": r["a_amp"][0],
+                        "a_dks": r["a_dks"][0], "t_over_M2_median": r["t_over_M2_median"]}
+        z = SIDES[key][1:] == (MZ, MZ)
+        o["verdict"] = (("pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail") if z else "W side: listed")
+    s = {"sides": out, "z_pass": sum(o["verdict"] == "pass" for o in out.values()),
+         "z_n": sum(o["verdict"] in ("pass", "fail") for o in out.values()),
+         "w_abs_a_R_max": max(abs(o["a_R"]) for o in out.values() if o["verdict"] == "W side: listed"),
+         "z_abs_a_R_max": max(abs(o["a_R"]) for o in out.values() if o["verdict"] in ("pass", "fail"))}
+    json.dump(s, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools_judged.json"), "w"), indent=1)
+    print(json.dumps(s))
+
+
 if __name__ == "__main__":
-    {"rev7": rev7, "pools": pools}.get((sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()
+    {"rev7": rev7, "pools": pools, "judge": judge}.get((sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()
