@@ -178,6 +178,44 @@ def blowups():
         print(k, {a: x[a] for a in ("verdict", "joint", "mse_jump", "best_idx", "n_eval", "mse_end_over_min")})
 
 
+def blowup_fig():
+    """figs/s4b_blowup_curves: per D (panels) the median over cells, with its 16-84% range, of the validation mu-MSE over
+    its own minimum against step / T, the cells the rule calls 'blew up' apart from the clean ones (data/s4b_blowups.json
+    verdicts on data/s4b_curves_<site>.json); the median step of the learning-rate peak and of the best checkpoint over
+    T returned for the caption"""
+    from tools.plot import draw as pdraw
+    bl = json.load(open(os.path.join(HERE, "data", "s4b_blowups.json")))
+    cv = {k: v for s in ("ccin2p3", "jeanzay") for k, v in json.load(open(os.path.join(HERE, "data", f"s4b_curves_{s}.json"))).items()}
+    grid = np.linspace(0, 1, 51)
+    recs, info = [], {}
+    for i, D in enumerate(("d10", "d100", "d1000")):
+        for verdict in ("blew up", "clean"):
+            ks = [k for k in bl if parse(k)[2] == D and bl[k].get("verdict") == verdict]
+            ys, lr_pk, best = [], [], []
+            for k in ks:
+                v = cv[k]
+                x = np.asarray(v["val_steps"], float) / v["val_steps"][-1]
+                m = np.asarray([np.nan if a is None else a for a in v["val_mse"]], float)
+                ys.append(np.interp(grid, x, m / np.nanmin(m)))
+                if v.get("lr"):
+                    lr_pk.append(x[int(np.nanargmax(np.asarray([np.nan if a is None else a for a in v["lr"]], float)))])
+                best.append(x[int(np.nanargmin(m))])
+            ys = np.array(ys)
+            q = np.nanquantile(ys, (0.16, 0.5, 0.84), axis=0)
+            recs += [{"panel": i, "arm": verdict, "x": float(g), "y": float(q[1, j]), "yerr": [float(q[1, j] - q[0, j]), float(q[2, j] - q[1, j])]}
+                     for j, g in enumerate(grid)]
+            info[f"{D}/{verdict}"] = {"n": len(ks), "lr_peak_over_T": float(np.median(lr_pk)) if lr_pk else None,
+                                      "best_over_T": float(np.median(best)), "end_over_min": float(np.median(ys[:, -1]))}
+    arms = {"blew up": {"label": "the rule's 'blew up' cells", "color": "vermillion", "marker": None, "err_light": True},
+            "clean": {"label": "clean cells", "color": "blue", "marker": None, "line": "--", "err_light": True}}
+    base = os.path.join(HERE, "figs", "s4b_blowup_curves")
+    pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "yscale": "log",
+           "panels": [{"label": f"$D={D[1:]}$"} for D in ("d10", "d100", "d1000")], "panel_loc": "lower right",
+           "xlabel": r"training step $/\,T$", "ylabel": r"validation $\mu$-MSE / its minimum"})
+    json.dump(info, open(os.path.join(HERE, "data", "s4b_blowup_curves.json"), "w"), indent=1)
+    return base, info
+
+
 def curves(site):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     out = {}
@@ -230,7 +268,7 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "curves", "blowups", "selftest"])
+    ap.add_argument("cmd", choices=["build", "curves", "blowups", "blowup_fig", "selftest"])
     ap.add_argument("--site")
     a = ap.parse_args()
-    {"build": build, "selftest": selftest, "blowups": blowups}.get(a.cmd, lambda: curves(a.site))()
+    {"build": build, "selftest": selftest, "blowups": blowups, "blowup_fig": lambda: print(blowup_fig())}.get(a.cmd, lambda: curves(a.site))()

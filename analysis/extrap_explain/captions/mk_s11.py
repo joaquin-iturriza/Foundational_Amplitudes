@@ -149,6 +149,22 @@ for _tag, _cell in EEN.FIG_CELLS.items():
         "of the more forward of the two neutrinos, in log bins of half a decade. Top: the median of "
         "log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over each sample's events in the bin, drawn where the bin "
         f"holds at least {EEN.NMIN_FIG} of them. Bottom: each sample's share of its events in the bin. Counts: " + "; ".join(_rd) + ".")
+_bc = json.load(open(os.path.join(EE, "data", "s4b_blowup_curves.json")))
+caps["s4b_blowup_curves"] = (
+    "The validation mu-MSE (the mean squared error of the predicted mean on the target's validation events, at each of "
+    "about 100 evaluations) over its own minimum, against the training step over the run's length T, for the 714 fine-tuned "
+    "and from-scratch best trials (6 pretrainings x 38 held-out targets x D = 10, 100, 1000 training events of the target, "
+    "plus two from-scratch arms on 5 targets), one panel per D; lines: the median over cells, bars: their 16-84% range. "
+    "A cell 'blew up' when its validation mu-MSE and its training loss (the per-batch Gaussian negative log-likelihood "
+    "as exp(2 NLL), an estimate of its MSE) both rise more than 5x over their running minima at one evaluation and the "
+    "best validation mu-MSE after it stays above the minimum before it; 'clean' otherwise. Cells per panel, blew up / clean: " + "; ".join(
+        f"D = {D[1:]}: {_bc[D + '/blew up']['n']} / {_bc[D + '/clean']['n']}" for D in ("d10", "d100", "d1000"))
+    + ". Median over cells of the step of the learning-rate peak over T: " + ", ".join(
+        f"{_bc[D + '/clean']['lr_peak_over_T']:.2f}" for D in ("d10", "d100", "d1000"))
+    + "; of the best checkpoint (the lowest validation mu-MSE, the model read) over T, blew up / clean: " + "; ".join(
+        f"{_bc[D + '/blew up']['best_over_T']:.2f} / {_bc[D + '/clean']['best_over_T']:.2f}" for D in ("d10", "d100", "d1000"))
+    + "; final over minimum, blew up / clean: " + "; ".join(
+        f"{_bc[D + '/blew up']['end_over_min']:.0f} / {_bc[D + '/clean']['end_over_min']:.1f}" for D in ("d10", "d100", "d1000")) + ".")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():
