@@ -655,7 +655,9 @@ def raw_jumps(data, runs):
     for run in runs:
         e = dict(d[run]); e["reg"] = 0   # shortcut: the L2 term (lambda 1e-8) is kept in the training NLL, see docstring
         t, src = train_pair(e)
-        v = np.exp(2 * np.asarray(e["val_curve"], float))
+        # the validation mu-MSE where the run kept it (the rule's own quantity), else exp(2 NLL) (repo review 2026-12-19)
+        v = (np.asarray([np.nan if x is None else x for x in e["val_mse_curve"]], float) if e.get("val_mse_curve")
+             else np.exp(2 * np.asarray(e["val_curve"], float)))
         tt = None if t is None else np.exp(2 * np.asarray([np.nan if x is None else x for x in t], float))
         b = blowup(v, tt)
         print(f"{run}: ({src}) largest val jump {b['val_jump']:.2f}x over its running min at eval {b['val_jump_at']}/"

@@ -11,7 +11,7 @@ on the fine-tunes (ours under D632) and the write-up's per-cell reads.
            (step 2's third_edges). Prints one S4B_BUILD line; a cell that fails is listed with its error.
   curves --site S   on S: each of its cells' best trial's sweep result json (sweeps/<sweep>/results/) validation curve and
            its run dir's train_steps.npz training loss (median per validation interval; as trained: live weights, L2
-           in) through tools/kit_curves.blowup as MSE-equivalents exp(2 NLL) (mse_blowup), with best_step, lr and max
+           in) through tools/kit_curves.blowup on the val mu-MSE and the training NLL as exp(2 NLL) (mse_blowup), with best_step, lr and max
            grad norm per interval;
   blowups  (local) both sites' curves -> data/s4b_blowups.json
            prints one S4B_CURVES line.
@@ -140,16 +140,17 @@ def train_curve(run_dir, r):
     return tr, lr, gn
 
 
-def mse_blowup(val, tr):
-    """tools/kit_curves.blowup on HETEROSC curves: the validation NLL (val_curve) and the per-batch training NLL turned
-    into MSE-equivalents exp(2 NLL) (NLL = 1/2 + 1/2 ln MSE with sigma tracking the residuals: kit_curves.raw_jumps'
-    estimate; the training NLL is as trained, live weights and the L2 term in, so it is an estimate, stated); the
-    ratio rule on the signed NLL itself read every cell clean by construction (repo review 2026-12-19)"""
+def mse_blowup(val_mse, tr):
+    """tools/kit_curves.blowup on its own quantity: the validation mu-MSE (val_mse_curve, also the selection quantity
+    under heterosc_select mu_mse) and the per-batch training NLL turned into an MSE-equivalent exp(2 NLL) (NLL = 1/2 +
+    1/2 ln MSE with sigma tracking the residuals: kit_curves.raw_jumps' estimate, the one curve with no mu-MSE; live
+    weights and the L2 term in, so an estimate, stated). Repo review 2026-12-19: exp(2 NLL) on validation fails where
+    sigma overfits (validation NLL 6e5), 8 of CC's 23 'blew up' were clean on the mu-MSE"""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from kit_curves import blowup
-    e = lambda c: None if c is None else np.exp(2 * np.asarray([np.nan if x is None else x for x in c], float))
-    with np.errstate(over="ignore", invalid="ignore"):   # a validation NLL of 1e5 (overfit sigma) is an inf MSE-equivalent: a jump
-        return blowup(e(val), e(tr))
+    f = lambda c: None if c is None else np.asarray([np.nan if x is None else x for x in c], float)
+    with np.errstate(over="ignore", invalid="ignore"):
+        return blowup(f(val_mse), None if tr is None else np.exp(2 * f(tr)))
 
 
 def blowups():
@@ -164,7 +165,7 @@ def blowups():
                 bad.append(k)
                 out[k] = {k_: v.get(k_) for k_ in ("verdict", "error")}
                 continue
-            b = mse_blowup(v["val"], v.get("train"))
+            b = mse_blowup(v["val_mse"], v.get("train"))
             vm = np.asarray([np.nan if x is None else x for x in v["val_mse"]], float)
             q = vm / np.fmin.accumulate(vm)
             out[k] = {"site": site, **b, "mse_jump": float(np.nanmax(q)), "mse_jump_at": int(np.nanargmax(q)),
@@ -196,7 +197,7 @@ def curves(site):
             if not val:
                 out[k] = {"verdict": "no val curve", "list_keys": keys, "run_dir_files": sorted(os.listdir(c["run_dir"]))[:30]}
                 continue
-            out[k] = dict(mse_blowup(val, tr), list_keys=keys, best_step=r.get("best_step"), val=sig(val),
+            out[k] = dict(mse_blowup(r.get("val_mse_curve"), tr), list_keys=keys, best_step=r.get("best_step"), val=sig(val),
                           val_steps=r.get("val_steps"), val_mse=sig(r.get("val_mse_curve")), train=sig(tr),
                           lr=sig(lr), grad_norm=sig(gn), train_src="train_steps.npz loss, median per validation interval"
                           if tr else sorted(os.listdir(c["run_dir"]))[:30])

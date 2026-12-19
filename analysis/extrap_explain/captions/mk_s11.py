@@ -8,13 +8,14 @@ EE = os.path.dirname(HERE)
 FA = os.path.dirname(os.path.dirname(EE))
 sys.path[:0] = [FA, EE]
 import storyline4b as S  # noqa: E402
+from s4b_copy import K2D  # noqa: E402
 
 cr = json.load(open(os.path.join(EE, "data", "s4b_copy_read.json")))
 pc = json.load(open(os.path.join(EE, "data", "s4b_partc.json")))["thirds"]
 OV = json.load(open(os.path.join(EE, "data", "s4b_partc.json")))["overflow"]   # per figure and arm: events beyond -3 / +3
 PRE = ("Six pretrainings on the same training catalogue of tree and one-loop processes (one run each, same model, data and seed) "
        "differ only in how each particle is described to the network; each is fine-tuned on one held-out target process with D "
-       "of its events (an 8-trial learning-rate search per target and D, the best trial by validation loss, its model after the "
+       "of its events (an 8-trial learning-rate search per target and D, the best trial and checkpoint by the validation mu-MSE, the mean squared error of the predicted mean, its model after the "
        "final training stage that fits a per-event uncertainty of the prediction) and scored on that target's 10000 test events")
 ZS = "; zero shot: the pretrained network read on the target unseen. "
 ARMS = {"_key": 'Arms (legend; three of the six pretrainings, the other three in the companion figure): "all quantum numbers" (charge, spin, colour, baryon number B, lepton number L, ...), "without B, L, '
@@ -52,7 +53,7 @@ for tag, grp in GRP.items():
         "targets where c is defined (bars: its 95% bootstrap interval over targets), against D, the number of training events "
         "of the target (zero shot drawn at the left, at the place of D = 1; the three arms set slightly apart along D so their "
         "bars do not cover each other); left panel the family t tbar H + X (19 held-out targets), right the family H H + X "
-        "(19 held-out targets), the counts with c defined given below. " + PRE + ZS + D2 + "c is undefined, and the target left out, where D^2(true, P_true) is below the truth's own half-to-half "
+        "(19 held-out targets), the counts with c defined given below. " + PRE + ZS + D2 + "c is undefined, and the target left out, where D^2(true, P_true) on either half of the test events is below the truth's own half-to-half "
         "distance plus the spread of the ranking (the median change of D^2 to its 10 closest processes between the two halves of "
         "the test events). " + ARMS[tag] + "Medians at zero shot / D = 10 / 100 / 1000: " + "; ".join(rd) + ".")
 rows = [r for r in cr["rows"] if r["call"] == "scr" and r["true"]["c"] is not None and r["m"]]
@@ -66,7 +67,7 @@ caps["s4b_copy_scratch"] = (
     f"60 possible points, the {len(rows)} where c is defined are drawn, the others left out; bars: |c - c_R2|, c_R2 the same "
     "measure on the other half of the test events. " + D2 + "Arms (legend): \"fine-tuned, all quantum numbers\" and \"fine-tuned, PDG id, "
     "token\", pretrained on the training catalogue and fine-tuned on the target (an 8-trial learning-rate search per target and "
-    "D, the best trial by validation loss); \"from scratch, all quantum numbers\" and \"from scratch, PDG id, token\", the same "
+    "D, the best trial by the validation mu-MSE); \"from scratch, all quantum numbers\" and \"from scratch, PDG id, token\", the same "
     "search and events with no pretraining: they never saw P_true, so their c is what the measure gives without any copying; "
     f"\"zero shot, all quantum numbers\" and \"zero shot, PDG id, token\", the two pretrained networks read on the targets "
     f"unseen (10 possible points, {len(zrows)} with c defined, drawn besides the 60). The fine-tuned and from-scratch points "
@@ -109,14 +110,14 @@ for t, p in PROC.items():
             if D == "zs":
                 ms.append(f"zero shot {W[t]['qn'][0]:.3g}")
             else:
-                ms.append(f"{NM[a]} {b[next(k for k in b if k.startswith(f's4bft_{arm}_{t}_d{dict(d10=2, d100=4, d1000=6)[D]}_'))]['m']:.3g}")
+                ms.append(f"{NM[a]} {b[next(k for k in b if k.startswith(f's4bft_{arm}_{t}_d{next(k for k, v in K2D.items() if v == D)}_'))]['m']:.3g}")
         caps[f"s4b_delta_{t}_{tag}"] = (
             f"The distribution of Delta = log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over the 10000 test events of {p}, held out of pretraining, "
             "as a density (1/N) dN/dDelta, each arm drawn over the range its events fill (the zero shot binned on its own "
-            "range, which holds all its events; the fine-tunes in fixed bins of 0.05 over -3 to 3, a bin without events drawn "
+            "range, which holds all its events; the fine-tunes in fixed bins of 0.05 from -2.95 to 2.95, a bin without events drawn "
             "down to the frame). " + PRE + (ZS if tag == "qn" else ". ") + txt
-            + "m = med|Delta| per arm: " + "; ".join(ms) + ". Share of each fine-tuned or from-scratch arm's 10000 events below -3 / "
-            "above +3, outside its bins and not drawn: "
+            + "m = med|Delta| per arm: " + "; ".join(ms) + ". Share of each fine-tuned or from-scratch arm's 10000 events below -2.95 / "
+            "above +2.95, outside its bins and not drawn: "
             + "; ".join(f"{NM[a]} {OV[f'{t}/{tag}/{a}'][0] / 100:.2g}% / {OV[f'{t}/{tag}/{a}'][1] / 100:.2g}%"
                         for a in arms if not a.endswith("_zs")) + ".")
 for tag in GRP:

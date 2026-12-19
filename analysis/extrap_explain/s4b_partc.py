@@ -86,7 +86,9 @@ def deltas(cells, o, pdraw, figs):
                 recs += r
                 OVER[f"{t}/{tag}/{a}"] = ov
             n = 10000   # every arm's test events (s4b_build n; step 2's read of the same events)
-            ymin = 0.5 / (n * float(np.diff(HEDGES)[0]))   # half an event in a fine-tune bin
+            wmax = max([float(np.diff(HEDGES).max())] + [float(np.diff(zs[x.rsplit("_", 1)[0]]["edges"]).max())
+                                                          for x in arms if x.endswith("_zs")])
+            ymin = 0.5 / (n * wmax)   # half an event in the widest drawn bin: a lone zero-shot event stays above the axis (repo review)
             ymax = max(x["y"] for x in recs)
             ytop = ymax * (ymax / ymin) ** 0.75   # the data in the lower ~57% of the log axis, the legend above it (cold read: 0.5 put peaks through it)
             base = f"{figs}/s4b_delta_{t}_{tag}"
