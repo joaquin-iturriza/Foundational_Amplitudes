@@ -22397,7 +22397,8 @@ pretrainings on the same catalogue of tree and one-loop processes that differ on
 all quantum numbers (charge, spin, colour, baryon number $B$, lepton number $L$), the same without $B,L$, without
 $B,L$ and spin, the PDG id as a learned token, and the PDG id (with or without the mass) through a linear property
 encoder. Each pretraining is read zero shot and fine-tuned on each held-out process with $D=10$, $100$ and $1000$ of
-its events (an 8-trial learning-rate search, the best trial by validation loss, its model after the uncertainty fit);
+its events (an 8-trial learning-rate search, the best trial and checkpoint by the validation $\mu$-MSE, its model after the
+uncertainty fit);
 the same search trains each process from scratch. The distributions are read, for five of the targets, on MadEvent
 unweighted events generated apart from every training event: per bin, $N_{\rm true}$ counts the events and $N_{\rm pred}$ sums
 $|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true}$ over them, so $N_{\rm pred}/N_{\rm true}$ is the predicted
@@ -22505,9 +22506,10 @@ the copy fraction
 \end{equation}
 is the projection of the prediction's error onto the direction from the truth to $P_\text{true}$: $c=0$ for an error
 unrelated to $P_\text{true}$, $c=1$ for a prediction that carries $P_\text{true}$'s shape in full. We leave a target out
-where $D^2(t,P_\text{true})$ lies below the truth's own half-to-half distance plus the spread of the ranking.
-For $t\bar tH{+}X$ zero shot, the pretrainings with quantum-number inputs copy a large part of the closest process's
-shape, the pretraining with the PDG id as a token does not, Fig.~\ref{fig:s4b_copy_c}: the median over the
+where $D^2(t,P_\text{true})$ lies below the truth's own half-to-half distance plus the spread of the ranking
+$\sigma_{D^2}$ of Fig.~\ref{fig:extrap_mimic_scaling}.
+For $t\bar tH{+}X$ zero shot, the prediction's error points toward the closest process for the pretrainings with
+quantum-number inputs and not for the pretraining with the PDG id as a token, Fig.~\ref{fig:s4b_copy_c}: the median over the
 \num{15} targets with $c$ defined is $0.56$ $[0.20, 0.65]$ for all quantum numbers, $0.69$ $[0.46, 1.33]$ without
 $B$, $L$ and spin and $-0.18$ $[-0.59, 0.05]$ for the token. Fine-tuning removes the copy: at $D=1000$ every
 pretraining's median sits within $0.015$ of zero on both families. For $HH{+}X$ only \num{9} targets have $c$
@@ -22527,14 +22529,16 @@ defined and the zero shot shows no copy to repair.
 % claim: s11.c.mh_n_defined=9
 % allow: 0 1 1000 2 because they are the measure's reference values, the design's D and the factor of the definition
 
-A positive $c$ alone does not prove a copy. Networks trained from scratch never saw $P_\text{true}$, yet on the five
-drawn targets they reach a median $c$ of $0.2$ to $0.3$ at $D=10$ and $100$, while the fine-tunes on the same split
+A positive $c$ alone does not prove a copy. Networks trained from scratch never saw $P_\text{true}$, yet on five of
+the targets they reach a median $c$ of $0.2$ to $0.3$ at $D=10$ and $100$, while the fine-tunes on the same split
 sit at $0.01$ to $0.05$ at $D=10$, Fig.~\ref{fig:s4b_copy_scratch}. An error of a poorly trained network projects onto
-the direction toward a close process at this level by itself, so the zero-shot $t\bar tH{+}X$ values above are read
-against that floor. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the same by eye: on some
+the direction toward a close process at this level by itself. Against that floor, measured on five targets rather
+than the family's \num{15}, only the pretraining without $B$, $L$ and spin lies above it over its whole interval; the
+interval of the pretraining with all quantum numbers reaches into it. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the same by eye: on some
 panels the zero shot follows $P_\text{true}$ rather than the truth, mostly by missing the rise at large
 $\sum m_f/\sqrt s$, while the fine-tune with $D=1000$ events follows the truth on every panel.
-% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% src: python3 analysis/extrap_explain/s4b_claims.py @1bf157b20
+% claim: s11.c.tth_n_defined=15
 % claim: s11.c.scr_d10_100.0=0.2
 % claim: s11.c.scr_d10_100.1=0.3
 % claim: s11.c.ft_d10_scrsplit.0=0.01
@@ -22542,41 +22546,55 @@ $\sum m_f/\sqrt s$, while the fine-tune with $D=1000$ events follows the truth o
 % allow: 10 100 1000 because they are the design's D
 
 \paragraph{Fine-tuned errors per event and per region.}
-The fine-tuned error distributions narrow with $D$ around zero, Fig.~\ref{fig:s4b_delta_gg}, and
-$\text{MSE}(\log|\mathcal M|^2)$ falls with $D$ as the median measure does, Fig.~\ref{fig:s4b_mse}. Across thirds of
+For $gg\to t\bar tH$ held out of the pretraining with all quantum numbers, the error distribution narrows around zero
+with $D$, Fig.~\ref{fig:s4b_delta_gg}: $m$ falls from $2.08$ zero shot to $0.071$ at $D=100$ and $0.018$ at $D=1000$.
+Again $\text{MSE}(\log|\mathcal M|^2)$ falls with $D$, from $0.215$ at $D=10$ to $0.0023$ at $D=1000$, below the
+same process trained from scratch ($0.0158$ at $D=1000$), Fig.~\ref{fig:s4b_mse}. Across thirds of
 the partonic energy the fine-tuned error grows toward high $\sqrt{\hat s}$, Fig.~\ref{fig:s4b_thirds}: for
 $t\bar tH{+}X$ with all quantum numbers at $D=1000$ the median $m$ rises from $0.032$ in the lowest third to $0.089$ in
 the highest.
-% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% src: python3 analysis/extrap_explain/s4b_claims.py @1bf157b20
+% claim: s11.gg.m_qn.0=2.08
+% claim: s11.gg.m_qn.2=0.071
+% claim: s11.gg.m_qn.3=0.018
+% claim: s11.gg.mse_qn.1=0.215
+% claim: s11.gg.mse_qn.3=0.0023
+% claim: s11.gg.mse_scr_qn.2=0.0158
 % claim: s11.thirds.tth_qn_d1000.0=0.032
 % claim: s11.thirds.tth_qn_d1000.2=0.089
-% allow: 1000 2 because it is the design's D and the square of |M|
+% allow: 10 100 1000 2 because they are the design's D and the square of |M|
 
-\paragraph{The fine-tunes destabilise after the learning-rate peak.}
+\paragraph{The fine-tunes destabilise in the learning-rate warm-up.}
 We list a fine-tune apart when its validation $\mu$-MSE and its training loss both rise above five times their running
 minima at one evaluation and the validation does not come back below the minimum before that rise. The training loss
 is the Gaussian negative log-likelihood, its median per validation interval, turned into $\exp(2\,\text{NLL})$, an
 estimate of its MSE. Of the \num{714} best trials, \num{176} blow up: \num{96} at $D=10$, \num{35} at $D=100$ and
-\num{45} at $D=1000$, all of them fine-tunes and none from scratch, Fig.~\ref{fig:s4b_blowup}. The rise follows the
-learning-rate peak at $0.11$ of the run, and in every blown-up cell the best checkpoint comes before it (median best
-evaluation \num{1} against a first rise at evaluation \num{8} of about \num{100}). Every error we read is therefore at
+\num{45} at $D=1000$, all of them fine-tunes and none from scratch, Fig.~\ref{fig:s4b_blowup}. The rise comes during the warm-up of
+the learning rate: at a median $0.089$ of the run ($0.04$ to $0.17$ for the central 68\% of cells), before the
+learning-rate peak at $0.11$ in \num{71}\% of the cells. In all \num{176} the kept checkpoint comes before the rise
+(median evaluation \num{2} against a first rise at evaluation \num{9} of about \num{100}). Every error we read is therefore at
 an early checkpoint, for the blown-up cells one close to the parent's zero shot, and no $m$ or $c$ above changes with
 the list. The list depends on the threshold: \num{259} cells at three times and \num{365} at twice the running
 minimum, while the networks trained from scratch rise at most $4.0$ times (median $1.49$).
-% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% src: python3 analysis/extrap_explain/s4b_claims.py @1bf157b20
 % claim: s11.blow.n=714
+% claim: s11.blow.rise_over_T.0=0.04
+% claim: s11.blow.rise_over_T.1=0.089
+% claim: s11.blow.rise_over_T.2=0.17
+% claim: s11.blow.rise_before_peak_pct=71
+% claim: s11.blow.kept_before_rise=176
 % claim: s11.blow.blew=176
 % claim: s11.blow.by_D.d10=96
 % claim: s11.blow.by_D.d100=35
 % claim: s11.blow.by_D.d1000=45
 % claim: s11.blow.lr_peak=0.11
-% claim: s11.blow.best_eval_med=1
-% claim: s11.blow.jump_eval_med=8
+% claim: s11.blow.best_eval_med=2
+% claim: s11.blow.jump_eval_med=9
 % claim: s11.blow.at3x=259
 % claim: s11.blow.at2x=365
 % claim: s11.blow.scr_rise_max=4.0
 % claim: s11.blow.scr_rise_med=1.49
-% allow: 2 10 100 1000 because they are the factor of exp(2 NLL), the design's D and the number of evaluations
+% allow: 2 10 100 1000 68 because they are the factor of exp(2 NLL), the design's D, the number of evaluations and the central share
 
 \paragraph{Why $e^-e^+\to\nu_e\bar\nu_eHH$ is not recovered.}
 The fine-tuning events of $e^-e^+\to\nu_e\bar\nu_eHH$ come from our sampler over collider energies of 250 to
