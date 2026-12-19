@@ -22575,15 +22575,22 @@ learning-rate peak at $0.11$ in \num{71}\% of the cells. In all \num{176} the ke
 (median evaluation \num{2} against a first rise at evaluation \num{9} of about \num{100}). Every error we read is therefore at
 an early checkpoint, for the blown-up cells one close to the parent's zero shot, and no $m$ or $c$ above changes with
 the list. The training loss of these cells comes back to its running minimum later in the run, while their
-validation $\mu$-MSE stays far above its minimum to the end. The list depends on the threshold: \num{259} cells at three times and \num{365} at twice the running
+validation $\mu$-MSE ends at a median $34$, $47$ and $13$ times its minimum at $D=10$, 100 and 1000, against
+$2.3$, $3.8$ and $2.5$ for the clean cells. The list depends on the threshold: \num{259} cells at three times and \num{365} at twice the running
 minimum, while the networks trained from scratch rise at most $4.0$ times (median $1.49$).
-% src: python3 analysis/extrap_explain/s4b_claims.py @1bf157b20
+% src: python3 analysis/extrap_explain/s4b_claims.py @d936b8f71
 % claim: s11.blow.n=714
 % claim: s11.blow.rise_over_T.0=0.04
 % claim: s11.blow.rise_over_T.1=0.089
 % claim: s11.blow.rise_over_T.2=0.17
 % claim: s11.blow.rise_before_peak_pct=71
 % claim: s11.blow.kept_before_rise=176
+% claim: s11.blow.end_over_min_blew.0=34
+% claim: s11.blow.end_over_min_blew.1=47
+% claim: s11.blow.end_over_min_blew.2=13
+% claim: s11.blow.end_over_min_clean.0=2.3
+% claim: s11.blow.end_over_min_clean.1=3.8
+% claim: s11.blow.end_over_min_clean.2=2.5
 % claim: s11.blow.blew=176
 % claim: s11.blow.by_D.d10=96
 % claim: s11.blow.by_D.d100=35
