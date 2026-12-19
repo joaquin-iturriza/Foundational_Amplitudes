@@ -562,7 +562,7 @@ def draw(res):
                      and r["D"] == D and r["family"] == fam and r["true"]["c"] is not None]
                 if v:
                     recs.append({"panel": i, "arm": "scr_band", "x": XD[D], "y": float(np.median(v)), "lo": min(v), "hi": max(v)})
-        base = f"{figs}/s4b_copy_c{tag}"
+        base = f"{figs}/s4b_copy_c{tag}{SUF}"
         pdraw({"kind": "panels", "out": base, "records": recs,
                "arms": {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
                         "scr_band": {"label": "from scratch, lowest to highest", "color": "0.5", "band": True}},
@@ -585,7 +585,7 @@ def draw(res):
     recs += [pt(r, r["arm"] + "_zs", zm[r["target"]][r["arm"]][0]) for r in res["rows"]
              if r["call"] == "main" and r["D"] == "zs" and r["arm"] in ("qn", "pid") and r["target"] in drawn
              and r["true"]["c"] is not None]
-    base = f"{figs}/s4b_copy_scratch"
+    base = f"{figs}/s4b_copy_scratch{SUF}"
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": sc, "panels": [{"label": "five targets"}],
            "panel_loc": "lower right", "xscale": "log", "ylim": _span([r["y"] for r in recs], [r["yerr"] for r in recs]),
            "xlabel": r"$m=\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": CLAB})
@@ -662,7 +662,7 @@ def draw_sets():
         lab = {"tth": S.FAMILIES["tth"], "multih": S.FAMILIES["multih"]}
         pan = [{"label": f"{lab[f]}: {row}", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]}
                for row in ("nearer pretraining", "in between", "nearer own truth", "sets overlap") for f in FAMS]
-        base = f"{figs}/s4b_copy_sets{tag}"
+        base = f"{figs}/s4b_copy_sets{tag}{SUF}"
         pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": pan, "ncols": 2,
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
                "legend_panel": 1, "legend": "upper right", "ylim": [-0.05, 1.3], "fixed_y": True,
@@ -679,7 +679,7 @@ def draw_sets():
                 v = [x["c_S"] for x in scr(fam, D) if x["c_S"] is not None]
                 if v:
                     recs.append({"panel": i, "arm": "scr_band", "x": XD[D], "y": float(np.median(v)), "lo": min(v), "hi": max(v)})
-        base = f"{figs}/s4b_copy_cS{tag}"
+        base = f"{figs}/s4b_copy_cS{tag}{SUF}"
         pdraw({"kind": "panels", "out": base, "records": recs, "arms": {k: arms[k] for k in list(grp) + ["scr_band"]},
                "panels": [{"label": lab[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in FAMS],
@@ -706,7 +706,7 @@ def draw_cos():
                 m = sm[f"main/{fam}/qn/{D}"][k]
                 if m:
                     recs.append({"panel": i, "arm": k, "x": x * dx, "y": m[0], "yerr": [m[0] - m[1], m[2] - m[0]]})
-    base = os.path.join(HERE, "figs", "s4b_copy_cos")
+    base = os.path.join(HERE, "figs", f"s4b_copy_cos{SUF}")
     pdraw({"kind": "panels", "out": base, "records": recs,
            "arms": {"cos_in": {"label": r"$P\in S_{\rm true}$", "color": "blue", "marker": "o"},
                     "cos_out": {"label": r"$P\notin S_{\rm true}$", "color": "grey", "marker": "s", "line": "--"}},

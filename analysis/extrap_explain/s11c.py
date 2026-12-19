@@ -60,6 +60,14 @@ def jobs():
     return out + list(ft.values())
 
 
+def _register():
+    """the catalogue's recipe variants (the __mt mass variants) into mg.PROCESSES, as generation registers them"""
+    import yaml
+    import mg5_pipeline_final as mg
+    mg.register_recipe_processes(yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_train.yaml")))["processes"])
+    return mg
+
+
 def assignments(pdg_h, pdg_p):
     """every row order of the target's events in P's slots: beams by PDG sign (as neighbour_pools.leg_map, order on a
     tie), finals of equal PDG id matched, the others in every permutation (leg_map raises on unequal ids)"""
@@ -194,7 +202,7 @@ def label(cands):
     import yaml
     import storyline4b as S
     import mimic_measure as M
-    import mg5_pipeline_final as mg
+    mg = _register()
     from neighbour_pools import label as lab, pool_of
     from dimless_map import dimless_map
     from common.readers import split_pool
@@ -308,7 +316,8 @@ LABEL_SRC = r"""
 import json, sys
 sys.path.insert(0, "analysis/extrap_explain")
 import s11c
-print("S11C " + json.dumps(s11c.label(json.load(open("analysis/extrap_explain/data/s11c_cands.json")))))
+c = json.load(open("analysis/extrap_explain/data/s11c_cands.json"))
+print("S11C " + json.dumps(s11c.label({t: c[t] for t in sys.argv[1:]})))
 """
 
 
@@ -317,9 +326,65 @@ def label_fetch():
     import json
     from analysis.common.readers import site_python
     os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
-    d = site_python(LABEL_SRC, [], "S11C", job_timeout=6 * 3600)
+    c = json.load(open(os.path.join(HERE, "data", "s11c_cands.json")))
+    shards = [sorted(c)[k::6] for k in range(6)]   # six CPU jobs, ~40 candidates each
+    d, pend = {}, 0
+    for sh in shards:
+        try:
+            d.update(site_python(LABEL_SRC, sh, "S11C", job_timeout=10 * 3600))
+        except SystemExit as e:   # submitted or not ended yet: the call again reads it
+            if "runs as a CPU job" not in str(e.code):
+                raise
+            pend += 1
+    if pend:
+        print(f"{pend} of {len(shards)} shards not ended; call again")
+        return
     json.dump(d, open(os.path.join(HERE, "data", "s11c_label.json"), "w"))
     print({t: v.get("error") or {P: x.get("error", "ok") for P, x in v["P"].items()} for t, v in d.items()})
+
+
+def v3diff():
+    """local: the profile measure with the mass variants among the candidates (data/s4b_copy_*_v3*) against v2: P_true
+    and S_true changes per target, and the 11c candidate list per target (S_true and the zero-shot S_pred members of
+    the target's multiplicity, P_top: the closest top process of that multiplicity, its rank and D2 gap to P_true
+    against the resolution) -> data/s11c_v3diff.json, data/s11c_cands.json"""
+    import json
+    import numpy as np
+    mg = _register()
+    D = lambda f: json.load(open(os.path.join(HERE, "data", f)))
+    p2, p3 = D("s4b_copy_read.json")["P_true"], D("s4b_copy_read_v3.json")["P_true"]
+    r2 = {(r["target"], r["arm"], r["D"]): r for r in D("s4b_copy_sets.json")["rows"] if r["call"] == "main"}
+    r3 = {(r["target"], r["arm"], r["D"]): r for r in D("s4b_copy_sets_v3.json")["rows"] if r["call"] == "main"}
+    allv = {pr: v for part in D("s4b_copy_v3_all.json").values() for pr, v in part["probes"].items()}
+    nf = lambda p: int(mg.PROCESSES[p]["nfinal"])
+    top = lambda p: any(x in p.split("_", 2)[-1] for x in ("ttx", "t", "tx")) and "__mt" in p
+    diff, cands = {}, {}
+    for t in POOLS:
+        St2, St3 = r2[(t, "qn", "zs")]["S_true"], r3[(t, "qn", "zs")]["S_true"]
+        v = allv[t]
+        tr = np.asarray(v["true"], float)
+        order = np.argsort(tr)
+        names = [v["kept"][i] for i in order if np.isfinite(tr[i])]
+        tops = [n for n in names if top(n) and nf(n) == nf(t)]
+        Ptop = tops[0] if tops else None
+        diff[t] = {"P_true_v2": p2[f"main/{t}"], "P_true_v3": p3[f"main/{t}"], "S_true_v2": St2, "S_true_v3": St3,
+                   "v2_P_true_in_v3_S_true": p2[f"main/{t}"] in St3, "P_top": Ptop,
+                   "P_top_rank": names.index(Ptop) + 1 if Ptop else None,
+                   "P_top_gap": float(tr[v["kept"].index(Ptop)] - v["D_true_Ptrue"]) if Ptop else None,
+                   "resolution": v["resolution"], "P_top_in_S_true": Ptop in St3 if Ptop else False}
+        c = set(St3) | {x for a in ARMS6 for x in r3[(t, a, "zs")]["S_pred"]} | ({Ptop} if Ptop else set())
+        if f"{t}__mt50" in mg.PROCESSES:   # its own process at the three trained masses (design: all three drawn)
+            c |= {f"{t}__mt{m}" for m in (50, 300, 600)}
+        cands[t] = sorted(x for x in c if nf(x) == nf(t))
+        diff[t]["n_cands"], diff[t]["dropped_multiplicity"] = len(cands[t]), sorted(x for x in c if nf(x) != nf(t))
+    json.dump(diff, open(os.path.join(HERE, "data", "s11c_v3diff.json"), "w"), indent=1)
+    json.dump(cands, open(os.path.join(HERE, "data", "s11c_cands.json"), "w"), indent=1)
+    n = len(diff)
+    print(f"P_true changed {sum(d['P_true_v2'] != d['P_true_v3'] for d in diff.values())}/{n}; v2 P_true still in v3 S_true "
+          f"{sum(d['v2_P_true_in_v3_S_true'] for d in diff.values())}/{n}; P_true a top process "
+          f"{sum('__mt' in d['P_true_v3'] for d in diff.values())}/{n}; P_top in S_true {sum(d['P_top_in_S_true'] for d in diff.values())}/{n}; "
+          f"candidates {sum(len(c) for c in cands.values())}")
+    return diff
 
 
 def pools():
@@ -332,5 +397,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
