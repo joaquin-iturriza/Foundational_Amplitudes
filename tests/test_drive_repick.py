@@ -112,9 +112,23 @@ def test_took_counts_new_submissions():
     assert drive.repick_dest("ccin2p3", [row("ccin2p3", wait_h=10)] + rows, 2.0) is None
 
 
-def test_cancel_cmd():
-    assert drive.cancel_cmd("ccin2p3", "123") == "scancel 123"
-    assert drive.cancel_cmd("lxplus", "456") == "condor_rm 456"
+def test_move_cancels_through_site_cancel(monkeypatch):
+    # agent_redesign step 48: the move cancels with `site cancel` (registry recorded), never a raw scancel/condor_rm
+    calls = []
+    t = dict(idx=0, rid="FA-ccin2p3-x", site="ccin2p3", status="submitted")
+    sw = types.SimpleNamespace(name="t", data_ready=lambda d, a: True, save=lambda: None,
+                               submit=lambda d, a, tr: calls.append(("submit", d)))
+    a = types.SimpleNamespace(item="x", dry_run=False)
+    answers = {"poll": "  FA-ccin2p3-x  PENDING -> PENDING\n",
+               "cancel": "  FA-ccin2p3-x  PENDING -> cancelled on ccin2p3 (1)\n"}
+    monkeypatch.setattr(drive, "site", lambda *ar, **k: calls.append(ar) or answers[ar[0]])
+    assert drive.Sweep.move(sw, t, "lxplus", a) is True
+    assert ("cancel", "FA-ccin2p3-x", "--item", "x", "--trial") in calls and ("submit", "lxplus") in calls
+    assert not any("run" == c[0] for c in calls if isinstance(c, tuple))
+    # ended meanwhile: `site cancel` records it ended, not cancelled; the trial stays
+    calls.clear(); t["status"] = "submitted"
+    answers["cancel"] = "  FA-ccin2p3-x  PENDING -> already ended on ccin2p3: COMPLETED, recorded\n"
+    assert drive.Sweep.move(sw, t, "lxplus", a) is False and ("submit", "lxplus") not in calls
 
 
 def test_stall_inflated_wait_moves():

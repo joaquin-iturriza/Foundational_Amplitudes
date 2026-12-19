@@ -565,9 +565,12 @@ class Sweep:
         m = re.search(r"->\s+(\S+)", out)
         if not m or m.group(1) not in QUEUED:
             return False                               # started (or ended) since the last poll
-        job = sched_id(rid)
         try:
-            site("run", src, PROJECT, "--", cancel_cmd(src, job), timeout=300)
+            # `site cancel` records it in the registry too (a raw scancel left it PENDING there, and Jean Zay's sacct
+            # reads a cancelled pending job COMPLETED); a trial that ended meanwhile is not ours to move
+            out = site("cancel", rid, "--item", a.item, "--trial", timeout=300)
+            if "cancelled on" not in out:
+                raise RuntimeError(out.strip())
         except (RuntimeError, ValueError, TypeError) as e:
             log("%s: could not cancel %s on %s, it stays: %s" % (self.name, rid, src, str(e)[-200:]))
             return False
@@ -790,13 +793,6 @@ def site_exclude(s):
     """Site s's broken nodes to keep jobs off (sites/sites.yaml cluster.exclude), or None."""
     with open(os.path.join(ROOT, "sites", "sites.yaml")) as f:
         return (yaml.safe_load(f).get(s) or {}).get("cluster", {}).get("exclude")
-
-
-def cancel_cmd(s, job):
-    """The command cancelling scheduler job `job` on site s (its scheduler from sites/sites.yaml)."""
-    with open(os.path.join(ROOT, "sites", "sites.yaml")) as f:
-        sched = yaml.safe_load(f)[s]["cluster"]["scheduler"]
-    return "%s %s" % ("condor_rm" if sched == "htcondor" else "scancel", int(job))
 
 
 def took(rows, s):
