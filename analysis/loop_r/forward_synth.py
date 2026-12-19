@@ -340,10 +340,10 @@ def placed_facts(amp, cat, synth):
             if a:
                 c["a_min"], c["a_max"] = round(min(a), 3), round(max(a), 3)
             c["n_amp_left"], c["n_amp_unsettled"] = len(c["amp_left"]), len(c["amp_unsettled"])
-    # massive exchange sides at 100 TeV, per decade k (window |t|/s in [1e-(k+1), 1e-(k-1)]): k = 2..4 lies inside the
-    # pools' |t|/s < 0.01 window with |t| >= 1e5 GeV^2 >= 12 M_V^2 (k = 1 reaches |t|/s = 0.1, power corrections in
-    # |t|/s: repo-review FIX at 338bebe63), k = 9 is |t| <= 100 GeV^2 < M_V^2; the top-exchange side (b b~ -> W+W- u,
-    # the listed gap) apart
+    # massive exchange sides at 100 TeV, per decade k (window |t|/s in [1e-(k+1), 1e-(k-1)]): k = 3..4 lies inside the
+    # pools' |t|/s < 0.01 window with |t| >= 1e5 GeV^2 >= 12 M_V^2 (k = 2 reaches |t|/s = 0.1, power corrections in
+    # |t|/s: repo-review FIX at 338bebe63 and at ab25eb289), k = 9 is |t| <= 100 GeV^2 < M_V^2; the top-exchange side
+    # (b b~ -> W+W- u, the listed gap) apart
     rng = lambda xs: [round(min(xs), 2), round(max(xs), 2)]
     m = {}
     for k, e in amp.items():
@@ -352,7 +352,7 @@ def placed_facts(amp, cat, synth):
             continue
         for tag in ("c0-Udl", "c0-Uamp"):
             dk = e["100000"]["decades_" + tag]
-            m.setdefault(tag + ".above", []).extend(dk[str(j)][0] for j in range(2, 5))
+            m.setdefault(tag + ".above", []).extend(dk[str(j)][0] for j in range(3, 5))
             m.setdefault(tag + ".k9", []).append(dk["9"][0])
     out["massive_100TeV"] = {"n": len(m["c0-Udl.k9"]), **{t: rng(x) for t, x in m.items()}}
     return out
