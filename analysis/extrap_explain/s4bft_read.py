@@ -167,7 +167,7 @@ def comp_rows(res):
     return out
 
 
-def draw(m, res, zs):
+def draw(m, res, zs, mse=None):
     from tools.plot import draw as pdraw
     from interp_read import YL
     figs = os.path.join(HERE, "figs")
@@ -205,13 +205,17 @@ def draw(m, res, zs):
     # hexagons: the PDG id, token arm's open square was confused with an open-square scratch (cold read 3, 2026-12-18); the open one drawn larger, so it shows around a filled one at the same point (cold read 2026-12-18)
     sc["scr_pid"]["ms"] = 9
     tg = sorted(m["scr_qn"], key=lambda t: (S.family(t) or "", t))   # TG(res)'s order
-    for tag, grp in S.ARM_SPLIT.items():
-        arms = {a: {**st[a], "marker": st[a].get("marker", "o")} for a in grp} | sc
-        recs = [{"panel": i, "arm": a, "x": d, "y": m[a][t][d]} for i, t in enumerate(tg) for a in arms for d in DS]
-        pdraw({"kind": "panels", "out": f"{figs}/s4bft_saving{tag}", "records": recs, "arms": arms,
-               "panels": [{"label": TEX[t], "xticks": list(DS), "xticklabels": ["10", "100", "1000"]} for t in tg],
-               "ncols": 3, "legend_spare": True, "panel_loc": "upper right", "xscale": "log", "yscale": "log",
-               "xlabel": r"$D$, training events of the target", "ylabel": YL})
+    # the same against MSE(log|M|^2) = mean Delta^2 (step 11 part C: "they measure different things", 2026-12-14)
+    for q, name, yl in ((m, "s4bft_saving", YL), (mse, "s4bft_mse", r"$\mathrm{MSE}=\langle\Delta^2\rangle$, $\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$")):
+        if q is None:
+            continue
+        for tag, grp in S.ARM_SPLIT.items():
+            arms = {a: {**st[a], "marker": st[a].get("marker", "o")} for a in grp} | sc
+            recs = [{"panel": i, "arm": a, "x": d, "y": q[a][t][d]} for i, t in enumerate(tg) for a in arms for d in DS]
+            pdraw({"kind": "panels", "out": f"{figs}/{name}{tag}", "records": recs, "arms": arms,
+                   "panels": [{"label": TEX[t], "xticks": list(DS), "xticklabels": ["10", "100", "1000"]} for t in tg],
+                   "ncols": 3, "legend_spare": True, "panel_loc": "upper right", "xscale": "log", "yscale": "log",
+                   "xlabel": r"$D$, training events of the target", "ylabel": yl})
 
 
 ARMD = {"qn": '"all quantum numbers" (charge, spin, colour, baryon number B, lepton number L, ...)',
@@ -346,7 +350,7 @@ def main():
                   {d: round(r["per_D"][d][k]["D"], 3) for d in r["per_D"]})
     for t, r in res["b"].items():
         print(t, {a: {d: (round(v["ratio"], 2), v["saving"]) for d, v in x.items()} for a, x in r.items()})
-    draw(m, res, o["families"])
+    draw(m, res, o["families"], mse)
     caps = captions(res)
     json.dump(caps, open(os.path.join(HERE, "captions", "s4bft_caps.json"), "w"), indent=1)
     import subprocess
