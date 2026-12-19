@@ -55,6 +55,15 @@ def main():
                  "vbu": {"label": r"pretrained on $V/B-U$", "color": "blue", "marker": "s"}}})
 
 
+def _tail():
+    """the pooled |Delta| figure's tail (figs/m10_delta): per arm the fraction of the U pools' test events in the bins
+    from the first edge >= 1 up"""
+    P = json.load(open(os.path.join(HERE, "data", "cat_hists_step10.json")))["pooled"]
+    e = np.asarray(P["abs_edges"])
+    i = int(np.argmax(e >= 1))
+    return {"edge": float(e[i]), **{k: float(np.sum(P["abs_" + k][i:]) / np.sum(P["abs_" + k])) for k in "ab"}}
+
+
 def summary():
     """the U pools' x = ln(m_{V/B-U}/m_{V/B}) split at the median m_{V/B} (where V/B - U gains), the pools worse beyond
     the noise band, the region bins; every number the write-up quotes beyond cat_read.py's primary and trees"""
@@ -83,7 +92,8 @@ def summary():
                            n=len(g[k])) for k in ("loop", "const_vb")}, "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"]),
            # the true-against-predicted set (hists): per pool x, m_{V/B}, m_{V/B-U}; the U pools inside the band
            "tp": {p: [D["x"][p], D["a"][p]["m"], D["b"][p]["m"]] for p in TP},
-           "n_within": int(sum(abs(D["x"][p]) <= band for p in U))}
+           "n_within": int(sum(abs(D["x"][p]) <= band for p in U)),
+           "tail": _tail()}
     print(json.dumps(out))   # one line: tools/verify_claims.py reads the last {...} line
 
 
