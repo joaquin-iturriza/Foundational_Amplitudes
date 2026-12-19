@@ -60,6 +60,92 @@ def jobs():
     return out + list(ft.values())
 
 
+def assignments(pdg_h, pdg_p):
+    """every row order of the target's events in P's slots: beams by PDG sign (as neighbour_pools.leg_map, order on a
+    tie), finals of equal PDG id matched, the others in every permutation (leg_map raises on unequal ids)"""
+    import itertools
+    import numpy as np
+    sb = lambda b: [i for i in (0, 1) if np.sign(b[i]) > 0] + [i for i in (0, 1) if np.sign(b[i]) <= 0]
+    beams = [0, 0]
+    for i, j in zip(sb(list(pdg_p[:2])), sb(list(pdg_h[:2]))):
+        beams[i] = j
+    fh, fp = list(range(2, len(pdg_h))), list(pdg_p[2:])
+    assert len(fh) == len(fp), "multiplicities differ"
+    fixed, free_h = {}, list(fh)
+    for k, p in enumerate(fp):
+        j = next((j for j in free_h if pdg_h[j] == p), None)
+        if j is not None:
+            fixed[k] = j
+            free_h.remove(j)
+    free_p = [k for k in range(len(fp)) if k not in fixed]
+    out = []
+    for perm in itertools.permutations(free_h):
+        f = {**fixed, **dict(zip(free_p, perm))}
+        out.append(beams + [f[k] for k in range(len(fp))])
+    return out
+
+
+def hist_log(x, w, e, ok):
+    import numpy as np
+    h = np.histogram(x, e, weights=w)[0][ok]
+    return np.log(h / h.sum())
+
+
+def c_xfit(x, t_w, q_w, p_w, e, ok, half):
+    """cross-fitted c_dsigma: <q_A - t_A, P_B - t_B> / <P_A - t_A, P_B - t_B>, each on the log of the normalised
+    histogram over bins ok; t_w the truth's event weights (1: unweighted), q_w and p_w the reweighted ones"""
+    import numpy as np
+    H = lambda w, s: hist_log(x[s], w[s], e, ok)
+    A, B = half, ~half
+    dq, dpa, dpb = H(q_w, A) - H(t_w, A), H(p_w, A) - H(t_w, A), H(p_w, B) - H(t_w, B)
+    den = float(np.dot(dpa, dpb))
+    return float(np.dot(dq, dpb)) / den if den > 0 else float("nan"), den
+
+
+def boot(x, t_w, q_w, p_w, e, ok, half, n=200, seed=0):
+    """event bootstrap of c_xfit (resampling events, halves kept): c's 2.5/50/97.5% and the share of resamples with
+    the denominator > 0 (P's direction reproduced across the halves: resolved when >= 0.975)"""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    cs, pos = [], 0
+    for _ in range(n):
+        i = rng.integers(0, len(x), len(x))
+        c, den = c_xfit(x[i], t_w[i], q_w[i], p_w[i], e, ok, half[i])
+        pos += den > 0
+        cs.append(c)
+    cs = np.asarray(cs)
+    return [float(v) for v in np.nanquantile(cs, [0.025, 0.5, 0.975])] if np.isfinite(cs).any() else None, pos / n
+
+
+def kish(w):
+    import numpy as np
+    w = np.asarray(w, float)
+    return float(w.sum() ** 2 / (w * w).sum())
+
+
+def selftest():
+    import numpy as np
+    a = assignments([21, 21, 25, 6, -6], [1, 21, 25, 2, -24])
+    assert a == [[0, 1, 2, 3, 4], [0, 1, 2, 4, 3]], a   # g g: order kept on the beams; H to H, t, t~ to u, W- both ways
+    assert len(assignments([1, -1, 25, 6, -6, 22], [2, -2, 25, 25, 24, -24])) == 6
+    rng = np.random.default_rng(1)
+    n = 40000
+    x = rng.uniform(0, 1, n)
+    e = np.linspace(0, 1, 11)
+    ok = np.ones(10, bool)
+    half = np.arange(n) % 2 == 0
+    t_w, p_w = np.ones(n), np.exp(2 * x)
+    for c0 in (0.0, 0.5, 1.0):   # q = t + c0 (P - t) in log weight: c recovered
+        c, _ = c_xfit(x, t_w, np.exp(c0 * 2 * x), p_w, e, ok, half)
+        assert abs(c - c0) < 0.02, (c0, c)
+    ci, res = boot(x, t_w, np.exp(x), p_w, e, ok, half, n=50)
+    assert res == 1 and abs(ci[1] - 0.5) < 0.03 and ci[0] <= ci[1] <= ci[2], (ci, res)   # binning bends exp-weights slightly
+    _, res0 = boot(x, t_w, t_w, np.ones(n), e, ok, half, n=50)   # P = t: never resolved
+    assert res0 < 0.975, res0
+    assert abs(kish(np.ones(10)) - 10) < 1e-12
+    print("s11c selftest ok")
+
+
 def pools():
     import numpy as np
     from common.readers import find_pool
@@ -70,5 +156,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs"])
-    {"pools": pools, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest"])
+    {"pools": pools, "selftest": selftest, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
