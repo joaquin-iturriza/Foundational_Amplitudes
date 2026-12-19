@@ -22590,9 +22590,10 @@ the targets they reach a median $c$ of $0.2$ to $0.3$ at $D=10$ and $100$, while
 sit at $0.01$ to $0.05$ at $D=10$, Fig.~\ref{fig:s4b_copy_scratch}. An error of a poorly trained network projects onto
 the direction toward a close process at this level by itself. Against that floor, measured on five targets rather
 than the family's \num{15}, only the pretraining without $B$, $L$ and spin lies above it over its whole interval; the
-interval of the pretraining with all quantum numbers reaches into it. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the copy by eye: on some
-panels the zero shot follows $P_\text{true}$ rather than the truth, mostly by missing the rise at large
-$\sum m_f/\sqrt s$, while the fine-tune with $D=1000$ events follows the truth on every panel.
+interval of the pretraining with all quantum numbers reaches into it. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the copy: on \num{10} of
+the \num{15} $t\bar tH{+}X$ targets with $c$ defined the zero shot lies closer to $P_\text{true}$'s profile than to the
+truth's on the drawn observable, mostly by missing the rise at large $\sum m_f/\sqrt s$, while the fine-tune with
+$D=1000$ events lies closer to the truth on all \num{15}.
 % src: python3 analysis/extrap_explain/s4b_claims.py @1bf157b20
 % claim: s11.c.tth_n_defined=15
 % claim: s11.c.scr_d10_100.0=0.2
@@ -22600,6 +22601,70 @@ $\sum m_f/\sqrt s$, while the fine-tune with $D=1000$ events follows the truth o
 % claim: s11.c.ft_d10_scrsplit.0=0.01
 % claim: s11.c.ft_d10_scrsplit.1=0.05
 % allow: 10 100 1000 because they are the design's D
+% src: python3 analysis/extrap_explain/s4b_claims.py @e0e050515
+% claim: s11.b.prof_tth_zs.0=10
+% claim: s11.b.prof_tth_zs.1=15
+
+\paragraph{Sets of nearly-closest trained processes.}
+Several trained processes often lie within the truth's own noise of the closest one, so we replace the single
+closest process by a set. $S_\text{true}$ holds the trained processes whose $D^2$ to the truth lies within the
+truth's half-to-half spread of the closest one's, $S_\text{pred}$ the same for the prediction. A prediction is nearer
+pretraining when it lies closer to its own closest trained process than to its truth by more than that spread.
+For $t\bar tH{+}X$ zero shot, the prediction is nearer pretraining on \num{7} to \num{17} of the \num{19} targets
+depending on the pretraining, \num{12} with all quantum numbers, Fig.~\ref{fig:s4b_copy_sets}. Fine-tuning on
+$D=10$ events brings this to \num{0} with all quantum numbers and to at most \num{7} for any pretraining, and from
+$D=100$ on to at most \num{1}. For $HH{+}X$ zero shot only \num{1} to \num{5} targets are nearer pretraining.
+Zero shot with all quantum numbers, $S_\text{pred}$ shares a process with $S_\text{true}$ on \num{13} of the
+$t\bar tH{+}X$ targets against \num{2.0} expected by chance, and every fine-tune at $D=1000$ on all \num{19}; for a
+fine-tune the overlap means matching the truth, not copying. Networks trained from scratch on $D=10$ events, which
+never saw a trained process, are nearer pretraining on half to all of their $t\bar tH{+}X$ targets: at small $D$
+this outcome needs no pretraining.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e0e050515
+% claim: s11.b.tth_zs_range.0=7
+% claim: s11.b.tth_zs_range.1=17
+% claim: s11.b.n=19
+% claim: s11.b.tth_zs.qn=12
+% claim: s11.b.tth_d10_qn=0
+% claim: s11.b.tth_d10_max=7
+% claim: s11.b.d100_max=1
+% claim: s11.b.mh_zs_range.0=1
+% claim: s11.b.mh_zs_range.1=5
+% claim: s11.b.ov_tth_zs_qn=13
+% claim: s11.b.ov_chance_tth_zs_qn=2.0
+% claim: s11.b.ov_tth_d1000_min=19
+% allow: 10 100 1000 because they are the design's D
+
+Pooling the projection over the set,
+\begin{equation}
+  c_S=\frac{\sum_{P\in S_\text{true}}\langle q-t,\,P-t\rangle}{\sum_{P\in S_\text{true}}\|P-t\|^2}\,,
+\end{equation}
+with the inner product of $D^2$ and the sums over the members with $c$ defined, gives the picture of the single
+closest process, Fig.~\ref{fig:s4b_copy_cS}: for $t\bar tH{+}X$ zero shot with all quantum numbers the median is
+$0.49$ $[0.19, 0.59]$, and at $D=1000$ every pretraining's median lies within $0.01$ of zero on both families.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e0e050515
+% claim: s11.b.cS_tth_zs_qn.0=0.49
+% claim: s11.b.cS_tth_zs_qn.1=0.19
+% claim: s11.b.cS_tth_zs_qn.2=0.59
+% claim: s11.b.cS_d1000_max_abs=0.01
+% allow: 1000 2 because they are the design's D and the square of the norm
+
+\paragraph{Copying on the differential cross section.}
+The measures above compare $|\mathcal M|^2$ profiles. On the distributions themselves we test a copy where a trained
+process has the target's final state: we weight the target's unweighted events by $|\mathcal M_N|^2/|\mathcal
+M_\text{true}|^2$ and obtain the distributions the trained process $N$ would give on them. For $s\bar s\to ZHH$ the
+trained $b\bar b\to ZHH$ has the same matrix element at every event, so a copy cannot be told from the truth. For
+$d\bar d\to W^+W^-HH$ at a $13$~TeV proton collider, the trained $u\bar u$ and $b\bar b\to W^+W^-HH$ shift the
+$\sqrt{\hat s}$ distribution in opposite directions, while the zero-shot prediction stays on the truth,
+Fig.~\ref{fig:s4b_copy_ds}. On the logarithms of the normalised histograms $t$, $q$ and $N$, the copy fraction
+$c_{d\sigma}=\langle q-t,N-t\rangle/\|N-t\|^2$ lies between $-0.06$ and $0.09$ zero shot and fine-tuned,
+Fig.~\ref{fig:s4b_copy_ds_c}; $e^+e^-\to W^+W^-HH$ differs from the truth by less than the truth's two halves differ.
+The other drawn targets, $gg$ and $d\bar d\to t\bar tH$ and $e^-e^+\to\nu_e\bar\nu_eHH$, have no trained
+process with their final state and masses.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e0e050515
+% claim: s11.b.ds.c_min=-0.06
+% claim: s11.b.ds.c_max=0.09
+% claim: s11.b.ds.resolved.v4_epem_hhwpwm=0
+% allow: 13 2 because they are the collider energy and the square of the norm
 
 \paragraph{Fine-tuned errors per event and per region.}
 For $gg\to t\bar tH$ held out of the pretraining with all quantum numbers, the error distribution narrows around zero
@@ -22745,7 +22810,10 @@ its events (an eight-trial learning-rate search, best trial and checkpoint by th
 the target's test events; zero shot is the pretrained network on the target unseen. $c=0$: the error is unrelated to
 $P_\text{true}$; $c=1$: the prediction carries $P_\text{true}$'s shape difference in full. Arms: pretraining with all
 quantum numbers (charge, spin, colour, baryon number $B$, lepton number $L$), without $B$, $L$ and spin, and with the
-PDG id as a learned token.}\label{fig:s4b_copy_c}
+PDG id as a learned token. Grey band: the lowest to the highest $c$ of networks trained from scratch on the same
+target events (all quantum numbers or the PDG id as a token as inputs, no pretraining, so nothing to copy) at
+$D=10$, $100$ and $1000$, over the family's targets they were trained on with $c$ defined ($d\bar d\to t\bar tH$;
+$s\bar s\to ZHH$ and $e^-e^+\to\nu_e\bar\nu_eHH$).}\label{fig:s4b_copy_c}
 % allow: 19 95 0 1 because they are the family size, the interval's coverage and the measure's reference values
 \end{figure}
 \begin{figure}[htbp]\centering
@@ -22770,6 +22838,66 @@ distribution of the observable; the trained process closest to the zero-shot pre
 pretraining with all quantum numbers zero shot and fine-tuned with $D=1000$ events. A prediction that copies follows
 $P_\text{true}$, not the truth.}\label{fig:s4b_copy_profiles}
 % allow: 19 1000 2 because they are the family size, the design's D and the invariant's factor
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_copy_sets_key.pdf}
+\caption{Shares of a family's 19 held-out targets against the number $D$ of the target's training events (zero shot
+at the left). Top: the share whose prediction lies closer to its own closest trained process than to its truth by
+more than the truth's half-to-half spread; bottom: the share whose $S_\text{pred}$ and $S_\text{true}$ share a
+process; left $t\bar tH{+}X$, right $HH{+}X$. $S_\text{true}$: the trained processes whose $D^2$ to the target's truth lies within the truth's half-to-half spread
+of the closest one's; $S_\text{pred}$ the same for the prediction; $D^2$ the weighted variance of the difference of
+two mean-removed profiles of $f=\ln(|\mathcal M|^2 s^{n-2})$ in equal-population bins of $\sum m_f/\sqrt s$,
+$\ln y_\text{min}$ and $\ln t_\text{min}$, averaged over the three. Each pretraining is fine-tuned on one target with $D$ of its events (an eight-trial learning-rate search, best trial
+and checkpoint by the validation $\mu$-MSE) and scored on the target's test events; zero shot is the pretrained
+network on the target unseen. Arms: pretraining with all quantum numbers (charge, spin, colour, baryon number $B$,
+lepton number $L$), without $B$, $L$ and spin, and with the PDG id as a learned token. Crosses: the overlap share expected when each
+prediction set is compared with the truth sets of the family's other targets, the median over the three
+pretrainings, bars their range. Grey band: the lowest to the highest value for networks trained from scratch on the same target events (all quantum
+numbers or the PDG id as a token as inputs, no pretraining) at $D=10$, $100$ and $1000$, over the family's targets
+they were trained on ($gg$ and $d\bar d\to t\bar tH$; $s\bar s\to ZHH$, $d\bar d\to W^+W^-HH$ and
+$e^-e^+\to\nu_e\bar\nu_eHH$).}\label{fig:s4b_copy_sets}
+% allow: 19 10 100 1000 because they are the family size and the design's D
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_copy_cS_key.pdf}
+\caption{Pooled copy fraction $c_S=\sum_P\langle q-t,P-t\rangle/\sum_P\|P-t\|^2$ toward the truth's set
+$S_\text{true}$ against the number $D$ of the target's training events (zero shot at the left), $t$, $q$ and $P$ the
+profiles of the truth, the prediction and the member $P$ of $S_\text{true}$, the inner product that of $D^2$, the sums
+over the members whose $\|P-t\|^2$ exceeds the truth's noise; left $t\bar tH{+}X$, right $HH{+}X$, 19 held-out targets
+each. Points: the median over the targets with $c_S$ defined, bars its 95\% bootstrap interval over targets.
+$S_\text{true}$: the trained processes whose $D^2$ to the target's truth lies within the truth's half-to-half spread
+of the closest one's; $S_\text{pred}$ the same for the prediction; $D^2$ the weighted variance of the difference of
+two mean-removed profiles of $f=\ln(|\mathcal M|^2 s^{n-2})$ in equal-population bins of $\sum m_f/\sqrt s$,
+$\ln y_\text{min}$ and $\ln t_\text{min}$, averaged over the three. Each pretraining is fine-tuned on one target with $D$ of its events (an eight-trial learning-rate search, best trial
+and checkpoint by the validation $\mu$-MSE) and scored on the target's test events; zero shot is the pretrained
+network on the target unseen. Arms: pretraining with all quantum numbers (charge, spin, colour, baryon number $B$,
+lepton number $L$), without $B$, $L$ and spin, and with the PDG id as a learned token. Grey band: the lowest to the highest value for networks trained from scratch on the same target events (all quantum
+numbers or the PDG id as a token as inputs, no pretraining) at $D=10$, $100$ and $1000$, over the family's targets
+they were trained on ($gg$ and $d\bar d\to t\bar tH$; $s\bar s\to ZHH$, $d\bar d\to W^+W^-HH$ and
+$e^-e^+\to\nu_e\bar\nu_eHH$).}\label{fig:s4b_copy_cS}
+% allow: 19 95 10 100 1000 2 because they are the family size, the interval's coverage, the design's D and the square of the norm
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_shat.pdf}
+\caption{Unweighted events of $d\bar d\to W^+W^-HH$ at a $13$~TeV proton collider per bin of $\sqrt{\hat s}$, the
+mass of the incoming parton pair, ratio to the truth below. Lines: the truth; the pretraining with all quantum
+numbers read on the target unseen, each event weighted $|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true}$; the
+trained processes $u\bar u\to W^+W^-HH$ and $b\bar b\to W^+W^-HH$ on the same events, each weighted
+$|\mathcal M_N|^2/|\mathcal M_\text{true}|^2$ and scaled to the truth's number of events.}\label{fig:s4b_copy_ds}
+% allow: 13 2 because they are the collider energy and the square of |M|
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_c.pdf}
+\caption{Copy fraction on the distributions of $d\bar d\to W^+W^-HH$ at a $13$~TeV proton collider,
+$c_{d\sigma}=\langle q-t,N-t\rangle/\|N-t\|^2$ toward the trained processes $N=u\bar u\to W^+W^-HH$ and
+$b\bar b\to W^+W^-HH$, against the number $D$ of the target's training events (zero shot at the left). $t$, $q$ and $N$
+are the logarithms of the normalised histograms of the truth's unweighted events, of the same events weighted
+$|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true}$ and weighted $|\mathcal M_N|^2/|\mathcal M_\text{true}|^2$, over
+the bins with at least 10 truth events. Points: the median over the observables $\sqrt{\hat s}$, $m_{HH}$,
+$p_{T,HH}$ and $y_{HH}$ where $\|N-t\|$ exceeds the distance between the truth's two halves (four for $u\bar u$, three
+for $b\bar b$), bars their range. The prediction: the pretraining with all quantum numbers zero shot and fine-tuned
+with $D$ events (an eight-trial learning-rate search, best trial and checkpoint by the validation $\mu$-MSE).}\label{fig:s4b_copy_ds_c}
+% allow: 13 2 10 because they are the collider energy, the square of the norm and the bin threshold
 \end{figure}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_delta_v4_gg_httx_qn.pdf}
