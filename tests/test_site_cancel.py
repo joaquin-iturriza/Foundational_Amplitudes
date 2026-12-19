@@ -402,6 +402,7 @@ def test_g10_naming_a_cancel_is_no_cancel(m, monkeypatch, cmd):
 
 
 @pytest.mark.parametrize("cmd,refused", [(["timeout", "30", "scancel", "3"], True), (["true", "&&", "condor_rm", "4"], True),
+                                         (["bash", "-c", "'scancel 3'"], True), (["sh", "-c", '"scancel 3"'], True),
                                          (["echo", "3", "|", "xargs", "scancel"], False)])
 def test_g10b_command_position_forms(m, monkeypatch, cmd, refused):
     # after timeout / && the ids are read and refused; xargs takes its ids on stdin: left to the site's gate
