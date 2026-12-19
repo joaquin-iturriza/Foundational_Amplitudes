@@ -23142,7 +23142,9 @@ that block's medians and intervals come from two targets.}\label{fig:s11c_c}
 \caption{The kinematic distributions of held-out processes against those of a trained process close to them, one
 target per panel, columns by kind ($e^+e^-\to t\bar tH{+}X$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and
 $HHt\bar t$ from any initial state). $S_\text{true}$ is the truth's set of trained processes whose distance $D^2$ to
-the truth (summed squared differences of the binned $|\mathcal M|^2$ profiles) lies within its half-to-half spread of
+the truth (the weighted variance of the difference of two mean-removed profiles of $f=\ln(|\mathcal M|^2 s^{n-2})$
+in equal-population bins of $\sum m_f/\sqrt s$, $\ln y_\text{min}$ and $\ln t_\text{min}$, averaged over the three)
+lies within its half-to-half spread of
 the closest one's. Top row: the target of that kind with the largest $c_{d\sigma}$ (written in the panel) of the
 network pretrained with the PDG id in a linear embedding, $c_{d\sigma}$ the projection, fitted on one half of the
 events and read on the other, of its predicted
