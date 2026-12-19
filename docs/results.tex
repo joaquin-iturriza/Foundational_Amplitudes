@@ -22566,8 +22566,8 @@ is the projection of the prediction's error onto the direction from the truth to
 unrelated to $P_\text{true}$, $c=1$ for a prediction that carries $P_\text{true}$'s shape in full. We leave a target out
 where $D^2(t,P_\text{true})$ lies below the truth's own half-to-half distance plus the spread of the ranking
 $\sigma_{D^2}$ of Fig.~\ref{fig:extrap_mimic_scaling}.
-For $t\bar tH{+}X$ zero shot, the prediction's error points toward the closest process for the pretrainings with
-quantum-number inputs and not for the pretraining with the PDG id as a token, Fig.~\ref{fig:s4b_copy_c}: the median over the
+For $t\bar tH{+}X$ zero shot, $c$ is positive for the pretrainings with quantum-number inputs and negative for the
+pretraining with the PDG id as a token, Fig.~\ref{fig:s4b_copy_c}: the median over the
 \num{14} targets with $c$ defined is $0.50$ $[0.03, 0.66]$ for all quantum numbers, $0.46$ $[0.11, 1.31]$ without
 $B$, $L$ and spin and $-0.49$ $[-1.26, -0.07]$ for the token. Fine-tuning removes the copy: at $D=1000$ every
 pretraining's median sits within $0.009$ of zero on both families. For $HH{+}X$ only \num{9} targets have $c$
@@ -22592,7 +22592,7 @@ the targets they reach a median $c$ of $0.17$ to $0.57$ at $D=10$ and $100$, whi
 sit at $0.08$ at $D=10$, Fig.~\ref{fig:s4b_copy_scratch}. An error of a poorly trained network projects onto
 the direction toward a close process at this level by itself. Against that floor, measured on five targets rather
 than the family's \num{14}, $c$ alone does not establish a copy: the zero-shot medians with all quantum numbers and
-without $B$, $L$ and spin both lie inside it. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the copy: on \num{8} of
+without $B$, $L$ and spin both lie inside it. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show a copy on a slim majority: on \num{8} of
 the \num{14} $t\bar tH{+}X$ targets with $c$ defined the zero shot with all quantum numbers lies closer to $P_\text{true}$'s profile than to the
 truth's on the drawn observable, mostly by missing the rise at large $\sum m_f/\sqrt s$, while the fine-tune with
 $D=1000$ events lies closer to the truth on all \num{14}.
@@ -22624,6 +22624,9 @@ other half is defined, all six copy (counts nearer pretraining, in between, near
 numbers (\num{11}, \num{0}, \num{5}), without $B$, $L$ and spin (\num{13}, \num{1}, \num{2}), the PDG id with a
 linear embedding (\num{14}, \num{1}, \num{1}), the PDG id and mass with a linear embedding (\num{12}, \num{1},
 \num{3}), without $B$ and $L$ (\num{7}, \num{3}, \num{6}) and the PDG id as a token (\num{9}, \num{0}, \num{7}).
+The last two copy by a margin of one and two targets. The rule counts targets nearer a trained process than their
+own truth, while $c$ projects the error on the direction toward $P_\text{true}$: for the token, more targets lie
+nearer a trained process, while the median error points away from the closest one.
 Fine-tuning removes the copy: at $D=10$ at most \num{6} targets are nearer
 pretraining, from $D=100$ on at most \num{1}, at most \num{4} lie in between for any family, pretraining and $D$, and
 no fine-tune copies. For $HH{+}X$ no pretraining copies, zero shot or fine-tuned: zero shot, \num{2} to \num{6}
@@ -22754,7 +22757,7 @@ $t\bar tH{+}X$ zero shot, only the two pretrainings with a linear PDG-id embeddi
 $c_{d\sigma}=0.72$ $[0.39, 0.96]$ and, with the mass, $0.75$ $[0.43, 1.17]$, Fig.~\ref{fig:s11c_c}. With all quantum
 numbers $c_{d\sigma}=0.08$ $[-0.06, 0.22]$, and without $B$, $L$, without $B$, $L$ and spin and with the PDG id as a
 token it lies within $0.05$ of zero, against $0.01$ for the truth's half $B$ read as the prediction of half $A$. On
-the same targets the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with all quantum numbers: that lean
+the \num{10} of these targets where it is defined, the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with all quantum numbers: that lean
 toward the set does not reach the distributions. Fine-tuning removes the rest: $c_{d\sigma}$ is at most $0.04$ at
 $D=10$ and within $0.01$ of zero at $D=1000$. Fig.~\ref{fig:s11c_ds} shows the distributions behind these numbers on
 one target of each kind, the one where the linear PDG-id pretraining's $c_{d\sigma}$ is largest. For $HHt\bar t$, read
@@ -22775,6 +22778,7 @@ $D=10$.
 % claim: tth/qn_zs/S_true.of=19
 % claim: tth/no_BL_zs/S_true.c.0=0.05
 % claim: tth/qn_zs/S_true.null=0.01
+% claim: tth/qn_zs/S_true.n_c_S=10
 % claim: tth/qn_zs/S_true.c_S.0=0.31
 % claim: tth/qn_zs/S_true.c_S.1=-0.01
 % claim: tth/qn_zs/S_true.c_S.2=0.6
