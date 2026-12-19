@@ -7,8 +7,8 @@ true_pretraining match".
 Network: our catalogue's pretraining (recipes/catalog_v4_train.yaml), quantum numbers and PDG ids, seed 42, zero-shot on
 the six held-out groups of analysis/catalog_case/interp_read.py (data/interp_read.json per_probe: the same probes as the
 PID-vs-QN figures), each probe's test pool as tools/zero_shot_parent.py read it (<probe>.npz: t, q, logF, pool, pool_row).
-Candidates: every pretraining process (recipe entries with `base`, alpha_s and heavy-quark variants of a process, are
-left out), its validation pool, of any number of final particles and any order (Joaquin 2026-12-08; before: the
+Candidates: every pretraining process (a recipe entry with `base` is left out only when its base is trained: the
+alpha_s variants; the heavy-quark mass variants are kept, step 11c), its validation pool, of any number of final particles and any order (Joaquin 2026-12-08; before: the
 probe's own multiplicity and order only).
 
 Measure (design review 2026-12-07: a distance between event samples is decided by each pool's sampler, which the
@@ -130,7 +130,12 @@ def load_rows(path, rows=None):
 
 def candidates(recipe):
     import yaml
-    return [(p["name"], tuple(p["sqrts"])) for p in yaml.safe_load(open(recipe))["processes"] if "base" not in p]
+    # a variant (`base`) is the same process as a trained base (the alpha_s ones) only when its base is trained; the
+    # heavy-quark mass variants (every top process: m_t = 50/300/600 GeV) have no trained base and are candidates
+    # (step 11c design review 2026-12-19: 109 trained processes had been left out)
+    ps = yaml.safe_load(open(recipe))["processes"]
+    names = {p["name"] for p in ps}
+    return [(p["name"], tuple(p["sqrts"])) for p in ps if p.get("base") not in names]
 
 
 def is_loop(name):

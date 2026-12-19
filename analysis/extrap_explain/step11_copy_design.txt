@@ -244,3 +244,35 @@ Outcomes: c_dsigma near the profile c (~0.5) zero shot, to ~0 with D: the distri
 mimicking, and on which example); c_dsigma ~ 0 while q is far from t: wrong but not toward any close example (the
 profile copy does not carry to dsigma); P_top closer than P_true and followed: the copy is of the top process at
 another mass, the example the excluded candidates hid. Each changes the sec:extrap-legs-s4b answer to his question.
+Step 11c revision 1 (design-reviewer FIX 2026-12-19, applied):
+- Candidates: mimic_measure.candidates now keeps a `base` entry unless its base is trained (only the alpha_s variants
+  stay out): 1141 candidates, 105 top processes added (+4 others). The profile compute is rerun (CPU, CC) for the s4b
+  group (the five commands of data/s4b_compute_cmds.txt, outputs *_v3.json) and then the step-8 groups; which P_true
+  and S_true change is reported, and one factual line goes into the open D918 question (its sets were computed
+  without the variants; here are the corrected sets), not re-arguing it. P_top comes out of the same compute: the
+  closest top process of the target's multiplicity, its rank and D2 gap to the overall closest against the
+  resolution (is it in S_true?).
+- Targets: 22 (the 19 t t~ H + X and the three H H t t~ ones: v4_gg_hhttx, whose own process is trained at
+  m_t = 50/300/600 GeV, v4_ddx_hhttx, v4_epem_hhttx).
+- Candidates (i): the members of S_true and of each arm's zero-shot S_pred with the target's multiplicity; the pooled
+  c_S over them as 11b (1), c(P_true) second.
+- e+e-: the ee4 pools are at 13000 GeV only, outside every trained window under the map; 2000-event MadEvent
+  unweighted test pools are generated for the e+e- targets at sqrt(s) = 2000 GeV (mapped events of all three top masses
+  inside the trained windows); until then they are listed apart, out of the family median. pp: the share of mapped
+  events outside P's trained window per pool.
+- P@H is P's matrix element on the target's phase space, not P's dsigma: no phase-space Jacobian. Check: binned along
+  the profile's x, f_P(phi x) reproduces P's own validation profile within D2's resolution (else listed). P is labelled
+  at alpha_s(sqrt(s')) by P's pool rule (pool_alphas); H's alpha_s as a sensitivity.
+- Legs: a new assignment (equal PDG ids matched, the rest every permutation) replaces leg_map (which raises on unequal
+  ids), tested on a pair of different particles; primary the mean over assignments, beside it the assignment chosen on
+  half A read on half B.
+- Noise: P@H and q reweight the truth's own events, so the resolution is an event bootstrap of (P@H - t), with the
+  Kish effective sample size of P's weights per pair; c cross-fitted, <q_A - t_A, P_B - t_B> / <P_A - t_A, P_B - t_B>,
+  with its event-bootstrap interval.
+- Reads: zero shot of the six parents on every target's pool; fine-tunes (ours under D632, as step 11) at D = 10 for
+  all QN and PDG id, token, and all QN at D = 1000 as the near-zero reference (~66 cells); more arms only if the two
+  disagree. The own-pool self-check on one cell per (site, arm). Cost: 6 x 22 zero-shot + 66 fine-tune reads of
+  ~2000 events each, ~3 GPU-h (step 10 (c): ~5 GPU-h for 120 cells of 12000 events, an upper estimate); the labeller CPU
+  time from 11b (2)'s job (FA-ccin2p3-2da3c236) times the assignments.
+- Outcomes are stated only as values: c_dsigma near the profile's c_S (zero shot ~0.5, falling with D) or near the
+  null, beside both; no copy label while the D918 verdict question is open.
