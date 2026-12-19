@@ -23138,14 +23138,17 @@ that block's medians and intervals come from two targets.}\label{fig:s11c_c}
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s11c_ds.pdf}
 \caption{The kinematic distributions of held-out processes against those of a trained process close to them, one
 target per panel, columns by kind ($e^+e^-\to t\bar tH{+}X$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and
-$HHt\bar t$). $S_\text{true}$ is the truth's set of trained processes within the measure's spread of the one closest
-to it in $D^2$ over $|\mathcal M|^2$ profiles. Top row: the target of that kind with the largest $c_{d\sigma}$ of the
-pretraining with the PDG id in a linear embedding, $c_{d\sigma}$ the cross-fitted projection of its predicted
+$HHt\bar t$ from any initial state). $S_\text{true}$ is the truth's set of trained processes whose distance $D^2$ to
+the truth (summed squared differences of the binned $|\mathcal M|^2$ profiles) lies within its half-to-half spread of
+the closest one's. Top row: the target of that kind with the largest $c_{d\sigma}$ (written in the panel) of the
+network pretrained with the PDG id in a linear embedding, $c_{d\sigma}$ the projection, fitted on one half of the
+events and read on the other, of its predicted
 distributions' deviation from the truth onto the deviation of $S_\text{true}$'s members (0: no movement toward the set,
 1: the set's distribution); bottom row: the target with the median $c_{d\sigma}$ of its kind (for an even count the
 lower of the two middle ones). Per target the member $P$ of $S_\text{true}$ (named under the target), the observable
-and, for $e^+e^-$, the energy at which $P$'s distribution differs most from the truth's, so each panel shows its
-target's largest difference. Every histogram is of the target's own observable on the target's MadEvent test events,
+and, for an $e^+e^-$ target, its collision energy at which $P$'s distribution differs most from the truth's ($P$
+evaluated on the target's events whatever its own initial state), so each panel shows its target's largest
+difference; $y_\text{min}$ is the smallest $2p_i\cdot p_j/s$ over pairs of final-state particles and $t_\text{min}$ the smallest $2p_a\cdot p_i/s$ over a beam and a final-state particle. Every histogram is of the target's own observable on the target's MadEvent test events,
 over the truth's ten equal-population bins, drawn as its share of events over the truth's share,
 $(N/N_\text{tot})/(N_t/N_{t,\text{tot}})$, against the truth's cumulative fraction $F_t$ of the observable, so the
 truth is 1. Truth: the events unweighted; $P\in S_\text{true}$: each event weighted by $P$'s $|\mathcal M|^2$ over
