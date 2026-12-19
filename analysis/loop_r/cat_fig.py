@@ -80,7 +80,10 @@ def summary():
                                                           for p in g[k] if p not in D["not_finite"]])))
                      for k in ("U", "U0")},
            "R_x": {k: dict(zip(("mean", "se"), mean_se([D["x"][p] for p in g[k] if p not in D["not_finite"]])),
-                           n=len(g[k])) for k in ("loop", "const_vb")}, "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"])}
+                           n=len(g[k])) for k in ("loop", "const_vb")}, "min_m_vb_U0": min(D["a"][p]["m"] for p in g["U0"]),
+           # the true-against-predicted set (hists): per pool x, m_{V/B}, m_{V/B-U}; the U pools inside the band
+           "tp": {p: [D["x"][p], D["a"][p]["m"], D["b"][p]["m"]] for p in TP},
+           "n_within": int(sum(abs(D["x"][p]) <= band for p in U))}
     print(json.dumps(out))   # one line: tools/verify_claims.py reads the last {...} line
 
 
