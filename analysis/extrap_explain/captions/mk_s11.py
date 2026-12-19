@@ -29,7 +29,8 @@ D2 = ("D^2(A, B): the weighted variance, over 20 equal-population bins of each o
       "averaged over the observables; P_true is the trained process (any of the 1153 catalogue processes, its validation events) "
       "closest to the target's truth by D^2. With t the truth's profiles, q the prediction's and P_true those of P_true's truth, c = <q - t, P_true - t>/|P_true - t|^2 in that quadratic form = (D^2(pred, true) + "
       "D^2(true, P_true) - D^2(pred, P_true))/(2 D^2(true, P_true)), all on one half of the target's test events: c = 0, the "
-      "prediction's error is unrelated to P_true's shape; c = 1, the prediction carries P_true's shape difference in full. ")
+      "prediction's error is unrelated to P_true's shape; c = 1, the prediction carries P_true's shape difference in full; c > 1, "
+      "it overshoots P_true; c < 0, its error points away from P_true. ")
 FAM = {"tth": "t tbar H + X", "multih": "H H + X"}
 caps = {}
 
@@ -49,8 +50,9 @@ for tag, grp in GRP.items():
     caps["s4b_copy_c" + tag] = (
         "The copy fraction c of the prediction toward the target's closest trained process P_true, the median over the family's "
         "targets where c is defined (bars: its 95% bootstrap interval over targets), against D, the number of training events "
-        "of the target (zero shot at the left); left panel the family t tbar H + X (19 held-out targets), right the family H H + X "
-        "(19 held-out targets). " + PRE + ZS + D2 + "c is undefined, and the target left out, where D^2(true, P_true) is below the truth's own half-to-half "
+        "of the target (zero shot drawn at the left, at the place of D = 1; the three arms set slightly apart along D so their "
+        "bars do not cover each other); left panel the family t tbar H + X (19 held-out targets), right the family H H + X "
+        "(19 held-out targets), the counts with c defined given below. " + PRE + ZS + D2 + "c is undefined, and the target left out, where D^2(true, P_true) is below the truth's own half-to-half "
         "distance plus the spread of the ranking (the median change of D^2 to its 10 closest processes between the two halves of "
         "the test events). " + ARMS[tag] + "Medians at zero shot / D = 10 / 100 / 1000: " + "; ".join(rd) + ".")
 rows = [r for r in cr["rows"] if r["call"] == "scr" and r["true"]["c"] is not None and r["m"]]
@@ -67,8 +69,9 @@ caps["s4b_copy_scratch"] = (
     "D, the best trial by validation loss); \"from scratch, all quantum numbers\" and \"from scratch, PDG id, token\", the same "
     "search and events with no pretraining: they never saw P_true, so their c is what the measure gives without any copying; "
     f"\"zero shot, all quantum numbers\" and \"zero shot, PDG id, token\", the two pretrained networks read on the targets "
-    f"unseen ({len(zrows)} points with c defined), on the test events' halves of the family figures, while every other point "
-    "uses this figure's own draw of the halves, so its c of the fine-tunes differs from the family figures'.")
+    f"unseen (10 possible points, {len(zrows)} with c defined, drawn besides the 60). The fine-tuned and from-scratch points "
+    "split each target's test events into halves on their own random draw, the zero-shot points on the draw of the family "
+    "figures, so a fine-tune's c here differs slightly from its value there. Points are not marked by target or D.")
 TH = ("lowest", "middle", "highest")
 for tag, grp in GRP.items():
     rd = "; ".join(f"{FAM[fam]} {TH[j]} third: " + ", ".join(
@@ -76,9 +79,10 @@ for tag, grp in GRP.items():
         for fam in ("tth", "multih") for j in range(3))
     caps["s4b_thirds" + tag] = (
         "The median over the family's 19 held-out targets of m = med|Delta|, Delta = log(|M|^2_pred/|M|^2_true) (log the "
-        "natural logarithm), on the target's test events in each third of the partonic energy sqrt(s_hat) (the thirds of the "
-        "zero-shot read, each holding a third of the target's events), against D, the number of training events of the "
-        "target (zero shot at the left); top row t tbar H + X, bottom row H H + X, the lowest third left. " + PRE + ZS + ARMS[tag]
+        "natural logarithm), on the target's test events in each third of the partonic energy sqrt(s_hat) (per target, the edges at the "
+        "33rd and 67th percentiles of its test events' sqrt(s_hat), the same for every arm and D), against D, the number of training events of the "
+        "target (zero shot at the left); top row the family t tbar H + X, bottom row the family H H + X (19 held-out targets "
+        "each), the lowest third left. " + PRE + ZS + ARMS[tag]
         + "Values at zero shot / D = 10 / 100 / 1000: " + rd + ".")
 PROC = {"v4_gg_httx": "g g -> t tbar H", "v4_ddx_httx": "d dbar -> t tbar H", "dc_ssx_zhh": "s sbar -> Z H H",
         "v4_ddx_hhwpwm": "d dbar -> W+ W- H H", "v4_epem_hhvevex": "e-e+ -> nu_e nubar_e H H"}
@@ -107,18 +111,20 @@ for t, p in PROC.items():
             else:
                 ms.append(f"{NM[a]} {b[next(k for k in b if k.startswith(f's4bft_{arm}_{t}_d{dict(d10=2, d100=4, d1000=6)[D]}_'))]['m']:.3g}")
         caps[f"s4b_delta_{t}_{tag}"] = (
-            f"The distribution of Delta = ln(|M|^2_pred/|M|^2_true) over the 10000 test events of {p}, held out of pretraining, "
-            "as a density (1/N) dN/dDelta (the zero shot binned on its own range, the fine-tunes in bins of 0.05 over -3 to 3; "
-            "a bin without events drawn down to the frame). " + PRE + (ZS if tag == "qn" else ". ") + txt
-            + "m = med|Delta| per arm: " + "; ".join(ms) + ". Share of the 10000 events beyond -3 / +3, outside the frame: "
-            + "; ".join(f"{NM.get(a, 'zero shot')} {OV[f'{t}/{tag}/{a}'][0] / 100:.2g}% / {OV[f'{t}/{tag}/{a}'][1] / 100:.2g}%"
-                        for a in arms) + ".")
+            f"The distribution of Delta = log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over the 10000 test events of {p}, held out of pretraining, "
+            "as a density (1/N) dN/dDelta, each arm drawn over the range its events fill (the zero shot binned on its own "
+            "range, which holds all its events; the fine-tunes in fixed bins of 0.05 over -3 to 3, a bin without events drawn "
+            "down to the frame). " + PRE + (ZS if tag == "qn" else ". ") + txt
+            + "m = med|Delta| per arm: " + "; ".join(ms) + ". Share of each fine-tuned or from-scratch arm's 10000 events below -3 / "
+            "above +3, outside its bins and not drawn: "
+            + "; ".join(f"{NM[a]} {OV[f'{t}/{tag}/{a}'][0] / 100:.2g}% / {OV[f'{t}/{tag}/{a}'][1] / 100:.2g}%"
+                        for a in arms if not a.endswith("_zs")) + ".")
 for tag in GRP:
     caps["s4bft_mse" + tag] = (
         "MSE = <Delta^2>, Delta = log(|M|^2_pred/|M|^2_true) (log the natural logarithm), the mean over the target's 10000 test "
-        "events, against D, the number of training events of the target, one panel per target (the panel's label), the five "
-        "of the 38 held-out targets whose distributions are drawn. " + PRE + ". Beside them the same target trained from scratch "
-        "with the same search and events, on the inputs of the quantum-number pretrainings (black filled hexagons, dashed) and "
+        "events, against D, the number of training events of the target, one panel per target (the panel's label), five of "
+        "the 38 held-out targets. " + PRE + ". Beside them the same target trained from scratch "
+        "with the same search and events, on the inputs of the all-quantum-numbers pretraining (black filled hexagons, dashed) and "
         "of the PDG-id token pretraining (black open hexagons, dotted, drawn larger). " + ARMS[tag])
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0

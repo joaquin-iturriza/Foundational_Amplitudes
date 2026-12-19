@@ -283,7 +283,8 @@ def draw(res):
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
-               "ylim": ylim, "fixed_y": True, "ylabel": r"$\mathrm{median}_{\rm targets}\," + CLAB[3:]})
+               "legend_panel": 1, "legend": "upper right",   # the H H panel is empty above c = 0.3 (cold read: it hid t t~ H's bars)
+               "ylim": ylim, "fixed_y": True, "ylabel": r"$\mathrm{median}_{\rm targets}\,c$"})
         out.append(os.path.basename(base))
     sc = {"qn": {**st6["qn"], "label": "fine-tuned, all quantum numbers", "marker": "o", "line": ""},
           "pid": {**st6["pid"], "label": "fine-tuned, PDG id, token", "marker": "s", "line": ""},
@@ -300,10 +301,17 @@ def draw(res):
              and r["true"]["c"] is not None]
     base = f"{figs}/s4b_copy_scratch"
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": sc, "panels": [{"label": "five targets"}],
-           "panel_loc": "lower right", "xscale": "log",
+           "panel_loc": "lower right", "xscale": "log", "ylim": _span([r["y"] for r in recs], [r["yerr"] for r in recs]),
            "xlabel": r"$m=\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": CLAB})
     out.append(os.path.basename(base))
     return out
+
+
+def _span(y, e, pad=0.1):
+    """[lo, hi] holding every point and its bar, a share pad of the span either side (cold read 2026-12-19: the
+    default range ran -3.5 to 6 over data in -1.6 to 1.0)"""
+    lo, hi = min(a - b for a, b in zip(y, e)), max(a + b for a, b in zip(y, e))
+    return [lo - pad * (hi - lo), hi + pad * (hi - lo)]
 
 
 def selftest():

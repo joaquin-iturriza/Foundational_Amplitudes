@@ -88,7 +88,7 @@ def deltas(cells, o, pdraw, figs):
             n = 10000   # every arm's test events (s4b_build n; step 2's read of the same events)
             ymin = 0.5 / (n * float(np.diff(HEDGES)[0]))   # half an event in a fine-tune bin
             ymax = max(x["y"] for x in recs)
-            ytop = ymax * (ymax / ymin) ** 0.5   # the data in the lower two thirds of the log axis, the legend above it
+            ytop = ymax * (ymax / ymin) ** 0.75   # the data in the lower ~57% of the log axis, the legend above it (cold read: 0.5 put peaks through it)
             base = f"{figs}/s4b_delta_{t}_{tag}"
             pdraw({"kind": "panels", "out": base, "records": recs,
                    "arms": {a: {**s, "step": True, "marker": None} for a, s in arms.items()},

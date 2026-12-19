@@ -138,6 +138,7 @@ def arm_sets():
     """(styles per pretraining, styles per state, the figure sets of at most three arms), shared by step 10 (c)'s
     distributions and step 11's figures"""
     st6 = {a: dict(A.ARMS[a]) for a in S.ARMS6}
+    st6["no_BL"]["line"] = "--"; st6["species_mass"]["color"] = "grey"   # as storyline4b's and s4bft_read's figures (cold read 2026-12-19)
     # the state by line style, the pretraining by its colour in every figure (cold read 2026-12-18: blue meant D = 100
     # here and all quantum numbers at D = 10)
     seq = {"zs": {"label": "zero shot", "line": ":"}, "d100": {"label": "fine-tuned, $D=100$", "line": "--"},
