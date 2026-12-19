@@ -95,6 +95,7 @@ s11["gg"] = {"m_qn": [r2(W["v4_gg_httx"]["qn"][0])] + [round(cell("qn", "v4_gg_h
              "mse_scr_qn": [round(cell("scr_qn", "v4_gg_httx", d)["mse"], 4) for d in ("d2", "d4", "d6")]}
 bc = json.load(open(os.path.join(D, "s4b_blowup_curves.json")))
 s11["blow"]["end_over_min_blew"] = [round(bc[f"{d}/blew up"]["end_over_min"]) for d in ("d10", "d100", "d1000")]
+s11["blow"]["end_over_min_clean"] = [round(bc[f"{d}/clean"]["end_over_min"], 1) for d in ("d10", "d100", "d1000")]
 cells = EEN.region_cells()
 for c, v in cells.items():
     a, _, d = parse(c)
