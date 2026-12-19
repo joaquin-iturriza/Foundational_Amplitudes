@@ -126,6 +126,44 @@ def region_cell(d, e):
     return out
 
 
+NMIN_FIG = 5   # a bin's median drawn only from at least this many events of that pool
+FIG_CELL = "s4bft_qn_v4_epem_hhvevex_d6_t8500"   # the all-quantum-numbers fine-tune at D = 1000 (Jean Zay's read)
+
+
+def region_fig(site="jeanzay", cell=FIG_CELL, energies=("1000", "3000")):
+    """figs/ee_region_fwd_nu: per dsigma energy (columns), the median r = ln(|M|^2_pred/|M|^2_true) per bin of
+    1 - |cos theta| of the more forward neutrino (top) and each pool's share of its events per bin (bottom), for the
+    fixed-energy MadEvent dsigma events and the own test pool's events in the sqrt(s) bin holding that energy"""
+    from tools.plot import draw as pdraw
+    v = json.load(open(os.path.join(HERE, "data", f"ee_region_{site}.json")))["cells"][cell]
+    arms = {"own": {"label": "own test pool, $\\sqrt{s}$ bin of this energy",
+                    "color": "blue", "marker": "o"},
+            "dsigma": {"label": "MadEvent events at this energy", "color": "vermillion", "marker": "s", "line": "--"}}
+    recs, panels = [], []
+    for row in ("med", "share"):
+        for E in energies:
+            o = v[E]["obs"]["fwd_nu"]
+            ed = np.concatenate([[FIXED["fwd_nu"][0] / np.sqrt(10)], o["edges"], [FIXED["fwd_nu"][-1] * np.sqrt(10)]])
+            xc = np.sqrt(ed[:-1] * ed[1:])
+            i = len(panels)
+            for pool in ("own", "dsigma"):
+                st = o[pool]
+                N = sum(x["n"] for x in st)
+                for b, x in enumerate(st):
+                    if row == "med" and x["n"] >= NMIN_FIG:
+                        recs.append({"panel": i, "arm": pool, "x": float(xc[b]), "y": x["med"]})
+                    elif row == "share" and x["n"] > 0:
+                        recs.append({"panel": i, "arm": pool, "x": float(xc[b]), "y": x["n"] / N})
+            panels.append({"label": f"$\\sqrt{{s}}={E}$ GeV", "xlabel": r"$1-|\cos\theta_\nu|$ of the more forward neutrino",
+                           "ylabel": {"med": r"$\mathrm{med}\,\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$ in the bin",
+                                      "share": "share of the pool's events in the bin"}[row],
+                           **({"yscale": "log"} if row == "share" else {}), **({"hline": 0} if row == "med" else {})})
+    base = os.path.join(HERE, "figs", "ee_region_fwd_nu")
+    pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": len(energies),
+           "sharey": False, "xscale": "log", "xlim": [2e-5, 1], "panel_loc": "lower right", "legend_panel": 2, "legend": "upper left"})
+    return base
+
+
 def selftest():
     e = edges()
     assert np.isclose(e[0], 250) and np.isclose(e[-1], 6000) and len(e) == NBINS + 1
@@ -147,7 +185,8 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["remote", "region", "selftest"])
+    ap.add_argument("cmd", choices=["remote", "region", "region_fig", "selftest"])
     ap.add_argument("--site")
     a = ap.parse_args()
-    {"selftest": selftest, "remote": lambda: remote(a.site), "region": lambda: remote(a.site, region_cell, "EE_REGION")}[a.cmd]()
+    {"selftest": selftest, "remote": lambda: remote(a.site), "region": lambda: remote(a.site, region_cell, "EE_REGION"),
+     "region_fig": lambda: print(region_fig(a.site or "jeanzay"))}[a.cmd]()
