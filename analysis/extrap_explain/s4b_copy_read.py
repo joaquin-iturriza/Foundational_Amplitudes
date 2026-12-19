@@ -447,6 +447,8 @@ def ds_read():
                 dN, dh = float(np.linalg.norm(Nl - tl)), float(np.linalg.norm(_nlog(hx["truth_A"], ok) - _nlog(hx["truth_B"], ok)))
                 rec = {"target": t, "N": n, "obs": x, "n_bins": int(ok.sum()), "d_N_t": dN, "d_halves": dh,
                        "resolved": dN > dh, "selfcheck_N": h["selfcheck_N"], "selfcheck_H": v["selfcheck_H"]}
+                # the prediction's own distance from the truth, beside the halves' (a cold read: is q - t at noise level?)
+                rec["d_q_t"] = {s: float(np.linalg.norm(_nlog(g[s]["pred"], ok) - tl)) for s in states}
                 if rec["resolved"]:
                     rec["c"] = {s: ds_c(hx["truth"], g[s]["pred"], hx["N"], ok) for s in states}
                     # replicate: the halves' own c (q fixed): N_A against t_A, N_B against t_B
@@ -476,7 +478,7 @@ def ds_fig():
     NL = {"v4_uux_hhwpwm": r"$u\bar u\to W^+W^-HH$", "v4_bbx_hhwpwm": r"$b\bar b\to W^+W^-HH$"}
     NS = {"v4_uux_hhwpwm": {"color": "k", "line": "--"}, "v4_bbx_hhwpwm": {"color": "vermillion", "line": "-."}}
     figs = os.path.join(HERE, "figs")
-    tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N/N_{\rm true}$", "log_ratio": True, "pow_ticks": True,
+    tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N_{\rm ev}/N_{\rm ev,true}$", "log_ratio": True, "pow_ticks": True,
           "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
           "ratio_h": 0.5, "h_mult": 1.6}
     out = []
@@ -551,7 +553,7 @@ def draw(res):
         base = f"{figs}/s4b_copy_c{tag}"
         pdraw({"kind": "panels", "out": base, "records": recs,
                "arms": {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
-                        "scr_band": {"label": "from scratch, range over its targets", "color": "0.5", "band": True}},
+                        "scr_band": {"label": "from scratch, range over inputs and targets", "color": "0.5", "band": True}},
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
@@ -601,7 +603,7 @@ def draw_sets():
     out = []
     for tag, grp in S.ARM_SPLIT.items():
         arms = {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
-                "scr_band": {"label": "from scratch, range over its targets", "color": "0.5", "band": True},
+                "scr_band": {"label": "from scratch, range over inputs and targets", "color": "0.5", "band": True},
                 "chance": {"label": "sets shared by chance", "color": "k", "marker": "x", "line": ":", "key": True}}
         recs = []
         for i, fam in enumerate(FAMS):
