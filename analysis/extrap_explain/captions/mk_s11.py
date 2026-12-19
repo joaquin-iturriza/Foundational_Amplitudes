@@ -247,7 +247,7 @@ for x, nm in OBSN.items():
         "the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen, "
         "events weighted |M|^2_pred/|M|^2_true; \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
         "the two trained neighbours whose distributions differ from the truth's by more than the truth's two halves differ from each "
-        "other (e+ e- -> W+ W- H H, the third, does not, and is not drawn). Bins as in the zero-shot distributions of this target, "
+        "other, on 4 (u ubar) and 3 (b bbar, not y_HH) of the four observables (e+ e- -> W+ W- H H, the third, on none, and is not drawn). Bins as in the zero-shot distributions of this target, "
         "neighbouring bins merged where the truth has few events.")
 _cs = {n: [o for o in dsr.values() if o.get("N") == n and o.get("c")] for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")}
 caps["s4b_copy_ds_c"] = (
