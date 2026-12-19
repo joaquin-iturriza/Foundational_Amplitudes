@@ -22614,7 +22614,8 @@ pretraining when it lies closer to its own closest trained process than to its t
 For $t\bar tH{+}X$ zero shot, the prediction is nearer pretraining on \num{8} to \num{14} of the \num{19} targets
 for the three pretrainings drawn, \num{12} with all quantum numbers, Fig.~\ref{fig:s4b_copy_sets}. Fine-tuning on
 $D=10$ events brings this to \num{0} with all quantum numbers and to at most \num{4} for the others, and from
-$D=100$ on to \num{0}. For $HH{+}X$ zero shot only \num{1} to \num{5} targets are nearer pretraining. The truth's own other half, read as a
+$D=100$ on to \num{0}. The rest are at least as close to their own truth, apart from at most \num{3} in between for any family, pretraining
+and $D$. For $HH{+}X$ zero shot only \num{1} to \num{5} targets are nearer pretraining. The truth's own other half, read as a
 prediction, is nearer pretraining on \num{0} of the \num{18} $t\bar tH{+}X$ targets where this is defined, so the
 zero-shot count is not noise of the measure.
 For zero shot with all quantum numbers, $S_\text{pred}$ shares a process with $S_\text{true}$ on \num{13} of the
@@ -22622,7 +22623,7 @@ $t\bar tH{+}X$ targets against \num{2.0} expected by chance, and every fine-tune
 fine-tune the overlap means matching the truth, not copying. Networks trained from scratch on $D=10$ events, which
 never saw a trained process, are nearer pretraining on \num{1} (all quantum numbers as inputs) and \num{2} (the PDG id as a token) of
 their \num{2} $t\bar tH{+}X$ targets: at small $D$ this outcome needs no pretraining.
-% src: python3 analysis/extrap_explain/s4b_claims.py @09248b46a
+% src: python3 analysis/extrap_explain/s4b_claims.py @fe9c1cd28
 % claim: s11.b.tth_zs_range.0=8
 % claim: s11.b.tth_zs_range.1=14
 % claim: s11.b.n=19
@@ -22633,6 +22634,7 @@ their \num{2} $t\bar tH{+}X$ targets: at small $D$ this outcome needs no pretrai
 % claim: s11.b.mh_zs_range.0=1
 % claim: s11.b.mh_zs_range.1=5
 % claim: s11.b.null_copy.tth.0=0
+% claim: s11.b.undecided_max=3
 % claim: s11.b.null_copy.tth.1=18
 % claim: s11.b.ov_tth_zs_qn=13
 % claim: s11.b.ov_chance_tth_zs_qn=2.0
@@ -22865,8 +22867,9 @@ $P_\text{true}$, not the truth.}\label{fig:s4b_copy_profiles}
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_copy_sets_key.pdf}
 \caption{Shares of a family's 19 held-out targets against the number $D$ of the target's training events (zero shot
 at the left). Top: the share whose prediction lies closer to its own closest trained process than to its truth by
-more than the truth's half-to-half spread; bottom: the share whose $S_\text{pred}$ and $S_\text{true}$ share a
-process; left $t\bar tH{+}X$, right $HH{+}X$. $S_\text{true}$: the trained processes whose $D^2$ to the target's truth lies within the truth's half-to-half spread
+more than the truth's half-to-half spread; middle: the share whose $S_\text{pred}$ and $S_\text{true}$ share a
+process; bottom: the share whose prediction is at least as close to its truth as to its closest trained process, the
+remaining targets lying in between; left $t\bar tH{+}X$, right $HH{+}X$. $S_\text{true}$: the trained processes whose $D^2$ to the target's truth lies within the truth's half-to-half spread
 of the closest one's; $S_\text{pred}$ the same for the prediction; $D^2$ the weighted variance of the difference of
 two mean-removed profiles of $f=\ln(|\mathcal M|^2 s^{n-2})$ in equal-population bins of $\sum m_f/\sqrt s$,
 $\ln y_\text{min}$ and $\ln t_\text{min}$, averaged over the three. Each pretraining is fine-tuned on one target with $D$ of its events (an eight-trial learning-rate search, best trial
@@ -22924,9 +22927,13 @@ learning-rate search, best trial and checkpoint by the validation $\mu$-MSE).}\l
 % allow: 19 95 2 because they are the family size, the interval's coverage and the square in f's normalisation
 \end{figure}
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_shat.pdf}
-\caption{Unweighted events of $d\bar d\to W^+W^-HH$ at a $13$~TeV proton collider per bin of $\sqrt{\hat s}$, the
-mass of the incoming parton pair, ratio to the truth below. Lines: the truth; the pretraining with all quantum
+\includegraphics[width=0.24\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_shat.pdf}
+\includegraphics[width=0.24\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_msys.pdf}
+\includegraphics[width=0.24\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_pt_hh.pdf}
+\includegraphics[width=0.24\textwidth]{../analysis/extrap_explain/figs/s4b_copy_ds_y_hh.pdf}
+\caption{Unweighted events of $d\bar d\to W^+W^-HH$ at a $13$~TeV proton collider per bin of, left to right,
+$\sqrt{\hat s}$, the mass of the incoming parton pair, the mass $m_{HH}$, the transverse momentum $p_{T,HH}$ and the
+rapidity $y_{HH}$ of the Higgs pair in the partonic rest frame, ratio to the truth below. Lines: the truth; the pretraining with all quantum
 numbers read on the target unseen, each event weighted $|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true}$; the
 trained processes $u\bar u\to W^+W^-HH$ and $b\bar b\to W^+W^-HH$ on the same events, each weighted
 $|\mathcal M_N|^2/|\mathcal M_\text{true}|^2$ and scaled to the truth's number of events.}\label{fig:s4b_copy_ds}
