@@ -463,7 +463,8 @@ def amp_facts():
         q = e["100000"]["c0-Uamp"]
         p, side = k.split(":")
         C = cat[p]["C_x"][side]
-        c = ("mixed_order" if p in MIXED and C <= 0 else "none" if C <= 0 else "gluon" if C > 2 else "quark")
+        c = ("mixed_order" if p in MIXED and C <= 0 else "none" if C <= 0 else "gluon" if C > 2 else
+             "quark_vv" if p.endswith("_aa_nlo") else "quark")   # quark_vv: q q~ -> gamma gamma, where U has -3 C_F L
         out["single_100TeV"][k] = {"cls": c, "b": round(b, 2), "db": round(db, 2), "a_inf": round(q["a_inf"], 3),
                                    "d": round(q["d"], 3)}
         o = by.setdefault(c, {"settled": [], "unsettled": []})
