@@ -43,4 +43,48 @@ out["band"] = round(10 ** rd["a"]["tth"]["band"], 2)
 out["n_targets"] = rd["a"]["tth"]["n"]
 sv = rd["b"]
 out["save10"] = {t: (sv[t]["qn"]["10"]["saving"][1] if sv[t]["qn"]["10"]["saving"] else None) for t in sv}
+
+# step 11: the copy fraction, the fine-tunes' blow-ups, the e-e+ forward-neutrino region, the per-third errors
+import sys  # noqa: E402
+import numpy as np  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from s4b_copy import parse  # noqa: E402
+import ee_energy as EEN  # noqa: E402
+r2 = lambda x: round(float(x), 2)
+cs = json.load(open(os.path.join(D, "s4b_copy_read.json")))["summary"]
+s11 = {"c": {}, "blow": {}, "ee": {}, "thirds": {}}
+for a in ("qn", "no_BL_spin", "pid"):
+    s11["c"][f"tth_zs_{a}"] = [r2(x) for x in cs[f"main/tth/{a}/zs"]["true"]["median"]]
+s11["c"]["tth_n_defined"] = cs["main/tth/qn/zs"]["true"]["n_defined"]
+s11["c"]["mh_n_defined"] = cs["main/multih/qn/zs"]["true"]["n_defined"]
+s11["c"]["d1000_max_abs"] = round(max(abs(cs[f"main/{f}/{a}/d1000"]["true"]["median"][0]) for f in ("tth", "multih")
+                                      for a in ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")), 3)
+s11["c"]["scr_d10_100"] = [r2(min(cs[f"scr/drawn5/{a}/{d}"]["true"]["median"][0] for a in ("scr_qn", "scr_pid") for d in ("d10", "d100"))),
+                           r2(max(cs[f"scr/drawn5/{a}/{d}"]["true"]["median"][0] for a in ("scr_qn", "scr_pid") for d in ("d10", "d100")))]
+s11["c"]["ft_d10_scrsplit"] = [r2(cs[f"scr/drawn5/{a}/d10"]["true"]["median"][0]) for a in ("qn", "pid")]
+bl = json.load(open(os.path.join(D, "s4b_blowups.json")))
+bs = json.load(open(os.path.join(D, "s4b_blowups_summary.json")))
+blown = [v for v in bl.values() if v.get("verdict") == "blew up"]
+s11["blow"] = {"n": len(bl), "blew": len(blown), "scr_blew": sum(1 for k, v in bl.items() if parse(k)[0].startswith("scr") and v.get("verdict") == "blew up"),
+               "by_D": {d: bs["sensitivity"]["5x"]["by D"][d] for d in ("d10", "d100", "d1000")},
+               "at3x": bs["sensitivity"]["3x"]["blew up"], "at2x": bs["sensitivity"]["2x"]["blew up"],
+               "best_eval_med": float(np.median([v["best_idx"] for v in blown])), "jump_eval_med": float(np.median([v["joint"][0] for v in blown])),
+               "scr_rise_max": r2(bs["scratch_joint_rise"]["max"]), "scr_rise_med": r2(bs["scratch_joint_rise"]["median"])}
+bc = json.load(open(os.path.join(D, "s4b_blowup_curves.json")))
+s11["blow"]["lr_peak"] = r2(bc["d10/clean"]["lr_peak_over_T"])
+s11["blow"]["end_over_min_blew"] = [round(bc[f"{d}/blew up"]["end_over_min"]) for d in ("d10", "d100", "d1000")]
+cells = EEN.region_cells()
+for c, v in cells.items():
+    a, _, d = parse(c)
+    if a != "qn":
+        continue
+    o = v["1000"]["obs"]["fwd_nu"]
+    g = [x["med"] - y["med"] for x, y in zip(o["dsigma"], o["own"]) if min(x["n"], y["n"]) >= EEN.NMIN_FIG]
+    s11["ee"][f"gap1000_{d}"] = [r2(min(g)), r2(max(g))]
+    o3 = v["3000"]["obs"]["fwd_nu"]
+    s11["ee"]["me3000_n"] = sum(x["n"] for x in o3["dsigma"])
+    s11["ee"]["me3000_thin"] = sum(x["n"] for x, y in zip(o3["dsigma"], o3["own"]) if y["n"] < EEN.NMIN_FIG)
+th = json.load(open(os.path.join(D, "s4b_partc.json")))["thirds"]
+s11["thirds"]["tth_qn_d1000"] = [round(x, 3) for x in th["tth/qn/d1000"]["median_m"]]
+out["s11"] = s11
 print(json.dumps(out))
