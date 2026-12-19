@@ -11,6 +11,7 @@ half. c is undefined when D2(true, P) <= noise + resolution (P as near the truth
     fetch   (local; a CC CPU job, call again) the five $SCRATCH/mimic_measure_rw_s4b_<p0..p3|scr>_v2.json, each probe's
             candidate lists kept only at the candidates any arm or the truth names -> data/s4b_copy_v2.json
     profiles (local; a CC CPU job, call again) part B's f profiles -> data/s4b_copy_profiles.json
+    grid    part B's figures figs/s4b_copy_profiles_<family>_<d1000|d10> from them
     read    -> data/s4b_copy_read.json, figs/s4b_copy_c (c against D per family, all six pretrainings, and c against
             m for the five drawn targets with the from-scratch arms)
     selftest
@@ -97,6 +98,55 @@ def profiles():
     d = site_python(PROF_SRC, pairs, "S4BPROF", job_timeout=5400)
     json.dump(d, open(PROF, "w"))
     print({k: len(v) for k, v in d.items()}, "->", PROF)
+
+
+def draw_profiles():
+    """part B: per family one grid of its 19 targets (D = 1000, and D = 10), each panel the observable where the truth and
+    P_true differ most (mimic_measure.ex_gap): the level-removed profiles of f of the truth, P_true's truth (reweighted to
+    the target's x inside each bin), the all-QN zero shot's P_pred's truth when it is another process, and the all-QN
+    predictions zero shot and fine-tuned"""
+    import storyline4b as S
+    from mimic_measure import ex_gap, OBS, NMIN, process_tex
+    from tools.plot import draw as pdraw
+    d = json.load(open(PROF))
+    rows = {r["target"]: r for r in json.load(open(OUT))["rows"] if r["call"] == "main" and r["arm"] == "qn" and r["D"] == "zs"}
+    arms = {"true": {"label": "truth", "color": "grey", "marker": None, "lw": 2.5},
+            "P": {"label": r"closest trained process $P_{\rm true}$, truth", "color": "vermillion", "marker": None, "line": "--"},
+            "Pz": {"label": r"zero shot's closest $P_{\rm pred}$, truth", "color": "purple", "marker": None, "line": "-."},
+            "zs": {"label": "all quantum numbers, zero shot", "color": "blue", "marker": None, "line": ":"},
+            "ft": {"label": "all quantum numbers, fine-tuned", "color": "blue", "marker": None}}
+    out, picked = [], {}
+    for D in ("d1000", "d10"):
+        for fam in ("tth", "multih"):
+            tg = sorted(t for t in rows if S.family(t) == fam)
+            recs, panels = [], []
+            for i, t in enumerate(tg):
+                r = rows[t]
+                a, z = d["qn_" + D].get(f"{t}:{r['P_true']}"), d["qn_zs"].get(f"{t}:{r['P_true']}")
+                bz = d["qn_zs"].get(f"{t}:{r['P_pred']}") if r["P_pred"] != r["P_true"] else None
+                if not a or "error" in a or "error" in z:
+                    panels.append({"label": f"{t}: no profile"})
+                    continue
+                obs = [dict(o, P=o["P_rw"]) for o in a["obs"]]
+                j = picked.setdefault(t, int(np.nanargmax([ex_gap(o, "true", "P") for o in obs])))
+                o, oz = obs[j], z["obs"][j]
+                n = np.array(o["n"])
+                ok = np.isfinite(np.array(o["true"], float)) & np.isfinite(np.array(o["P"], float)) & (n >= NMIN)
+                w = n * ok
+                curves = {"true": o["true"], "P": o["P"], "zs": oz["pred"], "ft": o["pred"]}
+                if bz and "error" not in bz:
+                    curves["Pz"] = bz["obs"][j]["P_rw"]
+                for k, y in curves.items():
+                    y = np.array(y, float)
+                    lev = float(np.nansum(w * np.nan_to_num(y)) / w.sum())
+                    recs += [{"panel": i, "arm": k, "x": o["x"][b], "y": float(y[b] - lev)} for b in np.flatnonzero(ok & np.isfinite(y))]
+                panels.append({"label": process_tex(t), "xlabel": OBS[j]})
+            base = os.path.join(HERE, "figs", f"s4b_copy_profiles_{fam}_{D}")
+            pdraw({"kind": "panels", "out": base, "records": recs, "arms": {**arms, "ft": {**arms["ft"], "label": arms["ft"]["label"] + f", $D={D[1:]}$"}},
+                   "panels": panels, "ncols": 4, "sharey": False, "legend_spare": True, "panel_loc": "upper left",
+                   "ylabel": r"$f-\langle f\rangle$, $f=\ln(|\mathcal{M}|^2 s^{n-2})$ bin mean"})
+            out.append(os.path.basename(base))
+    return out, picked
 
 
 def cfrac(d_pt, d_tp, d_pp):
@@ -269,5 +319,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "read", "profiles", "selftest"])
-    {"fetch": fetch, "read": read, "profiles": profiles, "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["fetch", "read", "profiles", "grid", "selftest"])
+    {"fetch": fetch, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
