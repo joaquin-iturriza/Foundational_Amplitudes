@@ -22317,68 +22317,81 @@ $\propto N_{\rm half}^{-\beta}$: the median per-probe fit through the last point
 the truth's closest and second-closest pretraining process.}\label{fig:extrap_mimic_scaling}
 \end{figure}
 
-\paragraph{The set of nearly-closest pretraining processes (D918, 2026-12-09 to 2026-12-13).} With a single closest
+\paragraph{The set of nearly-closest pretraining processes (D918, 2026-12-09 to 2026-12-19).} With a single closest
 out of reach at these event counts, Joaquin's ``4. Yes'' (2026-12-09) takes as the answer per held-out process the set
 of pretraining processes within $\sigma_{D^2}$ of the closest, $S_{\rm true}$ for the truth and $S_{\rm pred}$ for the
-prediction, read from the stored $D^2$ of every candidate (one CPU job, no recompute). The sets are small, a median of
-2 processes for the truth and 3 for the prediction. Match: $S_{\rm pred}$ shares a process with $S_{\rm true}$ on 301
-of 368 held-out processes with quantum numbers and 303 with PDG ids, against $14.8\pm3.5$ for each expected by chance
-(each prediction set paired with the truth sets of its group's other processes): the prediction lands near the same
-pretraining processes as its own truth (fig.~\ref{fig:extrap_mimic_overlap}). Every group is above chance, one loop
-the least, 4 of 22 (quantum numbers) and 6 (PDG ids) against $0.3$ and $0.6$. Copy: the prediction is closer to its
-closest pretraining process than to its own truth by more than $\sigma_{D^2}$ on 100 (quantum numbers) and 118 (PDG
-ids) of 368, at least as close to its own truth on 184 and 172, and in between on 84 and 78
-(fig.~\ref{fig:extrap_mimic_share}); the truth's second half put in place of the prediction ``copies'' on 12 of the
-342 processes where this null is defined. By the design's rule (more processes closer to a pretraining process than
-to their own truth, and than the null, over the null-defined ones) only one loop copies: 9 against 2 closer to their
-own truth and 1 null of 12 with quantum numbers, 10 against 2 and 1 with PDG ids; every other group is no copier. Read
-as generated instead of reweighted the counts barely move: overlap 303 and 291, closer to own truth 181 and 177, in
-between 86 and 72, closer to a pretraining process 101 and 119. So the design's yes branch for the match, in every
+prediction, read from the stored $D^2$ of every candidate. The candidates are every pretraining process, the trained
+top-mass variants ($m_t=50$, $300$, $600$ GeV) included. The sets are small, a median of 3 processes for the truth and
+3 (quantum numbers) or 2 (PDG ids) for the prediction. Match: $S_{\rm pred}$ shares a process with $S_{\rm true}$ on
+299 of 368 held-out processes with quantum numbers and 299 with PDG ids, against $14.9\pm3.6$ and $14.8\pm3.5$
+expected by chance (each prediction set paired with the truth sets of its group's other processes): the prediction
+lands near the same pretraining processes as its own truth (Fig.~\ref{fig:extrap_mimic_overlap}). Every group is above
+chance, one loop the least, 6 of 22 (quantum numbers) and 7 (PDG ids) against $0.3$ and $0.7$. Copy: the prediction
+is closer to its closest pretraining process than to its own truth by more than $\sigma_{D^2}$ on 107 (quantum
+numbers) and 123 (PDG ids) of 368, at least as close to its own truth on 179 and 167, and in between on 82 and 78
+(Fig.~\ref{fig:extrap_mimic_share}); the truth's second half put in place of the prediction ``copies'' on 16 of the
+329 processes where this null is defined. By the design's rule (more processes closer to a pretraining process than
+to their own truth, and than the null, over the null-defined ones) only one loop copies: 7 against 3 closer to their
+own truth and 1 null of 10 with quantum numbers, 9 against 1 and 1 with PDG ids; every other group is no copier. Read
+as generated instead of reweighted the counts barely move: overlap 292 and 289, closer to own truth 184 and 171, in
+between 81 and 71, closer to a pretraining process 103 and 126. So the design's yes branch for the match, in every
 group, and its no branch for copying outside one loop: tree-level predictions of unseen processes take the shape of
 the pretraining processes their truth resembles without collapsing onto them, while one-loop predictions sit near
 pretraining processes their own truth is not near. The two conditionings give the same picture.
-% src: python3 analysis/extrap_explain/mimic_measure.py sets @194d4eaf2
-% claim: _rw:v4_qn.all.median_n_true=2
+% src: python3 analysis/extrap_explain/mimic_measure.py sets --mm-v _v3 @647c8746b
+% claim: _rw:v4_qn.all.median_n_true=3
 % claim: _rw:v4_qn.all.median_n_pred=3
-% claim: _rw:v4_qn.all.overlap=301
+% claim: _rw:v4_pid.all.median_n_pred=2
+% claim: _rw:v4_qn.all.overlap=299
 % claim: _rw:v4_qn.all.n=368
-% claim: _rw:v4_pid.all.overlap=303
-% claim: _rw:v4_qn.all.overlap_chance=14.8
-% claim: _rw:v4_qn.all.overlap_chance_spread=3.5
+% claim: _rw:v4_pid.all.overlap=299
+% claim: _rw:v4_qn.all.overlap_chance=14.9
+% claim: _rw:v4_qn.all.overlap_chance_spread=3.6
 % claim: _rw:v4_pid.all.overlap_chance=14.8
 % claim: _rw:v4_pid.all.overlap_chance_spread=3.5
-% claim: _rw:v4_qn.loop.overlap=4
+% claim: _rw:v4_qn.loop.overlap=6
 % claim: _rw:v4_qn.loop.n=22
-% claim: _rw:v4_pid.loop.overlap=6
+% claim: _rw:v4_pid.loop.overlap=7
 % claim: _rw:v4_qn.loop.overlap_chance=0.3
-% claim: _rw:v4_pid.loop.overlap_chance=0.6
-% claim: _rw:v4_qn.all.pretraining=100
-% claim: _rw:v4_pid.all.pretraining=118
-% claim: _rw:v4_qn.all.truth=184
-% claim: _rw:v4_pid.all.truth=172
-% claim: _rw:v4_qn.all.undecided=84
+% claim: _rw:v4_pid.loop.overlap_chance=0.7
+% claim: _rw:v4_qn.all.pretraining=107
+% claim: _rw:v4_pid.all.pretraining=123
+% claim: _rw:v4_qn.all.truth=179
+% claim: _rw:v4_pid.all.truth=167
+% claim: _rw:v4_qn.all.undecided=82
 % claim: _rw:v4_pid.all.undecided=78
-% claim: _rw:v4_qn.all.null_copy=12
-% claim: _rw:v4_qn.all.null_defined=342
-% claim: _rw:v4_qn.loop.pretraining_null_defined=9
-% claim: _rw:v4_qn.loop.truth_null_defined=2
+% claim: _rw:v4_qn.all.null_copy=16
+% claim: _rw:v4_qn.all.null_defined=329
+% claim: _rw:v4_qn.loop.pretraining_null_defined=7
+% claim: _rw:v4_qn.loop.truth_null_defined=3
 % claim: _rw:v4_qn.loop.null_copy=1
-% claim: _rw:v4_qn.loop.null_defined=12
-% claim: _rw:v4_pid.loop.pretraining_null_defined=10
-% claim: _rw:v4_pid.loop.truth_null_defined=2
+% claim: _rw:v4_qn.loop.null_defined=10
+% claim: _rw:v4_pid.loop.pretraining_null_defined=9
+% claim: _rw:v4_pid.loop.truth_null_defined=1
 % claim: _rw:v4_pid.loop.null_copy=1
-% claim: plain:v4_qn.all.overlap=303
-% claim: plain:v4_pid.all.overlap=291
-% claim: plain:v4_qn.all.truth=181
-% claim: plain:v4_pid.all.truth=177
-% claim: plain:v4_qn.all.undecided=86
-% claim: plain:v4_pid.all.undecided=72
-% claim: plain:v4_qn.all.pretraining=101
-% claim: plain:v4_pid.all.pretraining=119
+% claim: plain:v4_qn.all.overlap=292
+% claim: plain:v4_pid.all.overlap=289
+% claim: plain:v4_qn.all.truth=184
+% claim: plain:v4_pid.all.truth=171
+% claim: plain:v4_qn.all.undecided=81
+% claim: plain:v4_pid.all.undecided=71
+% claim: plain:v4_qn.all.pretraining=103
+% claim: plain:v4_pid.all.pretraining=126
 % allow: 4 because it is the user's numbered option
 % allow: 42 because it is the training seed
+% allow: 50 300 600 because they are the catalogue's trained top masses
+Adding the top-mass variants changes the truth's closest pretraining process on 121 of the 368 held-out processes,
+to a top-mass variant on 18. On 94 of the other 103 the new closest and its runner-up lie within $\sigma_{D^2}$: the
+equal-population bins of $D^2$ are built over every candidate's events, so the added candidates move the bins and
+reorder near-ties. The more-events read below keeps the candidate list without the top-mass variants.
+% src: python3 analysis/extrap_explain/s11c.py step8_counts @647c8746b
+% claim: changed=121
+% claim: n=368
+% claim: to_variant=18
+% claim: not_variant=103
+% claim: not_variant_tie=94
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/mimic_overlap_sets.pdf}
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/mimic_overlap_sets_v3.pdf}
 \caption{Our catalogue's pretraining, left quantum numbers, right PDG ids, seed 42, zero-shot on the test split of the
 held-out processes, reweighted measure: per group, the share $N_{S_{\rm pred}\cap S_{\rm true}\neq\emptyset}/N_{\rm
 group}$ of processes whose prediction set and truth set share a pretraining process (sets share a process) or not
@@ -22386,7 +22399,7 @@ group}$ of processes whose prediction set and truth set share a pretraining proc
 sets of the group's other processes, the share expected by chance.}\label{fig:extrap_mimic_overlap}
 \end{figure}
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/mimic_share_sets.pdf}
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/mimic_share_sets_v3.pdf}
 \caption{As fig.~\ref{fig:extrap_mimic_overlap}: per group, the share $N_{\rm outcome}/N_{\rm group}$ of processes
 whose prediction is closer to own truth (at least as close in $D^2$ as to its closest pretraining process), closer to
 a pretraining process (closer to it than to its own truth by more than $\sigma_{D^2}$) or not resolved (in between);
@@ -22756,15 +22769,18 @@ in 97.5\% of event resamples; this reads 14 of the 19 $t\bar tH{+}X$ targets and
 $t\bar tH{+}X$ zero shot, only the two pretrainings with a linear PDG-id embedding move toward $S_\text{true}$,
 $c_{d\sigma}=0.72$ $[0.39, 0.96]$ and, with the mass, $0.75$ $[0.43, 1.17]$, Fig.~\ref{fig:s11c_c}. With all quantum
 numbers $c_{d\sigma}=0.08$ $[-0.06, 0.22]$, and without $B$, $L$, without $B$, $L$ and spin and with the PDG id as a
-token it lies within $0.05$ of zero, against $0.01$ for the truth's half $B$ read as the prediction of half $A$. On
-the \num{10} of these targets where it is defined, the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with all quantum numbers: that lean
-toward the set does not reach the distributions. Fine-tuning removes the rest: $c_{d\sigma}$ is at most $0.04$ at
-$D=10$ and within $0.01$ of zero at $D=1000$. Fig.~\ref{fig:s11c_ds} shows the distributions behind these numbers on
-one target of each kind, the one where the linear PDG-id pretraining's $c_{d\sigma}$ is largest. For $HHt\bar t$, read
-on two targets, every zero-shot pretraining but the PDG-id token moves toward or past the set, $c_{d\sigma}$ from
-$0.61$ to $1.53$ against $-0.16$ for the truth's half, and the fine-tune with all quantum numbers keeps $0.29$ at
-$D=10$.
-% src: python3 analysis/extrap_explain/s11c.py claims @a8606bd4a
+token $|c_{d\sigma}|$ is at most $0.05$, against $0.01$ for the truth's half $B$ read as the prediction of half $A$. On
+the \num{10} of these targets where it is defined, the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with
+all quantum numbers, beside $c_{d\sigma}=0.08$ $[-0.06, 0.22]$ on the distributions. Fine-tuned, $|c_{d\sigma}|$ is
+at most $0.04$ at $D=10$ and $0.00$ at $D=1000$. Fig.~\ref{fig:s11c_ds} shows the distributions behind these numbers
+on two targets of each kind, the one where the linear PDG-id pretraining's $c_{d\sigma}$ is largest and the one where
+it is the median. For $HHt\bar t$, $c_{d\sigma}$ is read on two targets only, $d\bar d\to HHt\bar t$ and
+$e^+e^-\to HHt\bar t$, and differs between them. Zero shot it is $0.87$ and $0.54$ with all quantum numbers, $0.40$
+and $0.82$ without $B$, $L$, $1.89$ and $-0.19$ without $B$, $L$ and spin, $-0.44$ and $-0.01$ with the PDG id as a
+token, $1.54$ and $1.49$ with the PDG id linear and $2.72$ and $0.34$ with the mass. Fine-tuned with all quantum
+numbers it is $0.08$ and $0.50$ at $D=10$ and $0.01$ and $0.04$ at $D=1000$, with the PDG id as a token $0.14$ and
+$0.44$ at $D=10$.
+% src: python3 analysis/extrap_explain/s11c.py claims @647c8746b
 % claim: tth/species_zs/S_true.c.0=0.72
 % claim: tth/species_zs/S_true.c.1=0.39
 % claim: tth/species_zs/S_true.c.2=0.96
@@ -22776,22 +22792,35 @@ $D=10$.
 % claim: tth/qn_zs/S_true.c.2=0.22
 % claim: tth/qn_zs/S_true.n=14
 % claim: tth/qn_zs/S_true.of=19
-% claim: tth/no_BL_zs/S_true.c.0=0.05
+% claim: tth_max_abs_c.zs_noBL_spin_token=0.05
 % claim: tth/qn_zs/S_true.null=0.01
 % claim: tth/qn_zs/S_true.n_c_S=10
 % claim: tth/qn_zs/S_true.c_S.0=0.31
 % claim: tth/qn_zs/S_true.c_S.1=-0.01
 % claim: tth/qn_zs/S_true.c_S.2=0.6
-% claim: tth/pid_d10/S_true.c.0=0.04
+% claim: tth_max_abs_c.d10=0.04
+% claim: tth_max_abs_c.d1000=0.0
 % claim: multih/qn_zs/S_true.n=2
-% claim: multih/qn_zs/S_true.of=3
-% claim: multih/no_BL_zs/S_true.c.0=0.61
-% claim: multih/species_mass_zs/S_true.c.0=1.53
-% claim: multih/qn_zs/S_true.null=-0.16
-% claim: multih/qn_d10/S_true.c.0=0.29
+% claim: multih_per_target.v4_ddx_hhttx.qn_zs=0.87
+% claim: multih_per_target.v4_ddx_hhttx.no_BL_zs=0.4
+% claim: multih_per_target.v4_ddx_hhttx.no_BL_spin_zs=1.89
+% claim: multih_per_target.v4_ddx_hhttx.pid_zs=-0.44
+% claim: multih_per_target.v4_ddx_hhttx.species_zs=1.54
+% claim: multih_per_target.v4_ddx_hhttx.species_mass_zs=2.72
+% claim: multih_per_target.v4_ddx_hhttx.qn_d10=0.08
+% claim: multih_per_target.v4_ddx_hhttx.pid_d10=0.14
+% claim: multih_per_target.v4_ddx_hhttx.qn_d1000=0.01
+% claim: multih_per_target.v4_epem_hhttx.qn_zs=0.54
+% claim: multih_per_target.v4_epem_hhttx.no_BL_zs=0.82
+% claim: multih_per_target.v4_epem_hhttx.no_BL_spin_zs=-0.19
+% claim: multih_per_target.v4_epem_hhttx.pid_zs=-0.01
+% claim: multih_per_target.v4_epem_hhttx.species_zs=1.49
+% claim: multih_per_target.v4_epem_hhttx.species_mass_zs=0.34
+% claim: multih_per_target.v4_epem_hhttx.qn_d10=0.5
+% claim: multih_per_target.v4_epem_hhttx.pid_d10=0.44
+% claim: multih_per_target.v4_epem_hhttx.qn_d1000=0.04
 % allow: 100 97.5 because they are the gates' effective events (NB x NMIN) and the 95% interval's one-sided level
-% allow: 0.01 10 1000 because it is the bound read off the D = 1000 rows (within 0.01 of zero) and the design's D
-% allow: 0.05 because it is the largest of the three medians, 0.05, -0.00, -0.00
+% allow: 0.00 10 1000 because 0.00 is tth_max_abs_c.d1000 to two decimals and 10, 1000 the design's D
 
 \paragraph{Fine-tuned errors per event and per region.}
 For $gg\to t\bar tH$ held out of the pretraining with all quantum numbers, the error distribution narrows around zero
@@ -23107,11 +23136,12 @@ that block's medians and intervals come from two targets.}\label{fig:s11c_c}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s11c_ds.pdf}
 \caption{The kinematic distributions of held-out processes against those of a trained process close to them, one
-target per panel: of each kind ($e^+e^-$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and $HHt\bar t$) the one
-where the pretraining with the PDG id in a linear embedding moves furthest toward the truth's set $S_\text{true}$ of
-nearly-closest trained processes; per target the member $P$ of $S_\text{true}$ (named under the target), the
-observable and, for $e^+e^-$, the energy at which $P$'s distribution differs most from the truth's, so the panels show
-the largest differences, not typical ones. Each histogram is over the truth's ten equal-population bins, drawn as its
+target per panel, columns by kind ($e^+e^-$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and $HHt\bar t$):
+the top row the target of that kind where the pretraining with the PDG id in a linear embedding moves furthest toward
+the truth's set $S_\text{true}$ of nearly-closest trained processes, the bottom row the target where that movement is
+the median of its kind; per target the member $P$ of $S_\text{true}$ (named under the target), the observable and,
+for $e^+e^-$, the energy at which $P$'s distribution differs most from the truth's, so each panel shows its target's largest
+difference. Each histogram is over the truth's ten equal-population bins, drawn as its
 share of events over the truth's share, $(N/N_\text{tot})/(N_t/N_{t,\text{tot}})$, against the truth's cumulative
 fraction $F_t$ of the observable, so the truth is 1. Truth: the target's MadEvent test events; $P\in S_\text{true}$:
 $P$'s own $|\mathcal M|^2$ on those events after rescaling their momenta to $P$'s masses; all quantum numbers, zero
