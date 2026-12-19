@@ -148,7 +148,7 @@ for _tag, _cell in EEN.FIG_CELLS.items():
         "log-spaced sqrt(s) bin (about +-12% wide) holding that energy. x: 1 - |cos theta_nu|, theta_nu the angle to the beam "
         "of the more forward of the two neutrinos, in log bins of half a decade. Top: the median of "
         "log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over each sample's events in the bin, drawn where the bin "
-        f"holds at least {EEN.NMIN_FIG} of them. Bottom: each sample's share of its events in the bin. " + "; ".join(_rd) + ".")
+        f"holds at least {EEN.NMIN_FIG} of them. Bottom: each sample's share of its events in the bin. Counts: " + "; ".join(_rd) + ".")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():
