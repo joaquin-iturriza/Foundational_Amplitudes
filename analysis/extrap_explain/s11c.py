@@ -652,6 +652,59 @@ def draw():
     return [os.path.basename(base)]
 
 
+DS_TARGETS = ("v4_epem_httx", "v4_uux_ahttx", "v4_gg_ahttx", "v4_ddx_hhttx")   # largest PDG id, linear c_dsigma per kind
+DS_ARMS = {"truth": ("truth", "k", None), "P": (r"$P\in S_{\rm true}$", "orange", "s"),
+           "qn_zs": ("all QN, zero shot", "blue", "o"), "species_zs": ("PDG id, linear, zero shot", "vermillion", "^"),
+           "qn_d1000": ("all QN, $D=1000$", "green", "D")}
+
+
+def draw_ds():
+    """figs/s11c_ds: the kinematic distributions themselves on four targets: per target the (energy, observable, read
+    S_true member) where the member's distribution differs most from the truth's, each histogram over the truth's ten
+    equal-population bins as (N/N_tot)/(N_t/N_t,tot) against the truth's cumulative fraction F_t: the truth is 1"""
+    import json
+    import numpy as np
+    import storyline4b as S
+    from tools.plot import draw as pdraw
+    lab = json.load(open(os.path.join(HERE, "data", "s11c_label.json")))
+    vd = json.load(open(os.path.join(HERE, "data", "s11c_v3diff.json")))
+    sh = lambda h: np.asarray(h, float) / np.sum(h)
+    recs, panels = [], []
+    for i, t in enumerate(DS_TARGETS):
+        best = None
+        for P in vd[t]["S_true_v3"]:
+            x = lab[t]["P"].get(P)
+            if not x or "error" in x:
+                continue
+            for E, er in x["energies"].items():
+                for o, ox in er["obs"].items():
+                    if gate(ox, "species_zs", er) is not None:
+                        continue
+                    tr = sh(ox["truth"])
+                    g = float(np.linalg.norm(np.log(sh(ox["P"]) / tr)))
+                    if best is None or g > best[0]:
+                        best = (g, P, E, o, ox)
+        _, P, E, o, ox = best
+        tr = sh(ox["truth"])
+        F = list(np.arange(NB + 1) / NB)   # step histogram: the left edges and the last right edge, y repeated there
+        for arm in DS_ARMS:
+            h = tr if arm == "truth" else ox["P"] if arm == "P" else ox["pred"][arm]
+            y = list(sh(h) / tr)
+            recs += [{"panel": i, "arm": arm, "x": float(f), "y": float(v)} for f, v in zip(F, y + y[-1:])]
+        from mimic_figs import tex
+        en = "" if E == "None" else f", $\\sqrt{{s}}={float(E):g}$ GeV"
+        nm = {**{k: v.replace(" [GeV]", "") for k, v in S.XLAB.items()}, "shat": r"$\sqrt{\hat s}$",
+              "msys": r"$m_{t\bar t}$" if S.family(t) == "tth" else r"$m_{HH}$", "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$",
+              "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$"}
+        panels.append({"label": f"{tex(t)}{en}\n$P$: {tex(P)}", "xlabel": f"$F_t$ of {nm[o]}"})
+    base = os.path.join(HERE, "figs", "s11c_ds")
+    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
+           "panel_loc": "upper left",
+           "ylabel": r"$(N/N_{\rm tot})/(N_t/N_{t,\rm tot})$", 
+           "arms": {k: {"label": v[0], "color": v[1], "step": True} for k, v in DS_ARMS.items()}})
+    return [os.path.basename(base)]
+
+
 def where():
     import siteconf
     print("S11C_SCRATCH", siteconf.SCRATCH)
@@ -668,4 +721,4 @@ def pools():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where", "read", "draw"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "draw": lambda: print(draw()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "read": read, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
