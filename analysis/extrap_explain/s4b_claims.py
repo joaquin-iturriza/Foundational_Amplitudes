@@ -128,6 +128,21 @@ b = {"n": sm["main/tth/qn/zs"]["n"],
      "ov_tth_d1000_min": min(sm[f"main/tth/{a}/d1000"]["overlap"] for a in A6),
      "cS_tth_zs_qn": [r2(x) for x in sm["main/tth/qn/zs"]["c_S"]],
      "cS_d1000_max_abs": round(max(abs(sm[f"main/{f}/{a}/d1000"]["c_S"][0]) for f in ("tth", "multih") for a in A6), 3)}
+# D918's read in full (words-check 2026-12-19): the three outcome counts over all 19 and the copy verdict (the zero-shot
+# read's rule, s4b_copy_read.copier) per family, arm and D, over all six pretrainings and the scratch call
+from s4b_copy_read import copier
+b["outcomes"] = {k: [o["outcomes"][x] for x in ("truth", "undecided", "pretraining")] for k, o in sm.items()}
+b["copies"] = sorted(k for k, o in sm.items() if copier(o))
+b["copies_n"] = len(b["copies"])
+b["ft_copies"] = sum(1 for k in b["copies"] if k.startswith("main/") and not k.endswith("/zs"))
+A_all = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
+b["tth_zs_range6"] = [min(pre("tth", a, "zs") for a in A_all), max(pre("tth", a, "zs") for a in A_all)]
+b["tth_d10_max6"] = max(pre("tth", a, "d10") for a in A_all)
+b["d100_max6"] = max(pre(f, a, d) for f in ("tth", "multih") for a in A_all for d in ("d100", "d1000"))
+b["mh_zs_range6"] = [min(pre("multih", a, "zs") for a in A_all), max(pre("multih", a, "zs") for a in A_all)]
+b["undecided_max6"] = max(sm[f"main/{f}/{a}/{d}"]["outcomes"]["undecided"] for f in ("tth", "multih") for a in A_all for d in ("zs", "d10", "d100", "d1000"))
+b["ov_tth_d1000_min6"] = min(sm[f"main/tth/{a}/d1000"]["overlap"] for a in A_all)
+b["cS_d1000_max_abs6"] = round(max(abs(sm[f"main/{f}/{a}/d1000"]["c_S"][0]) for f in ("tth", "multih") for a in A_all), 3)
 # the from-scratch band of fig s4b_copy_sets: share 'nearer pretraining' per input arm and family at D = 10
 sr = [x for x in st["rows"] if x["call"] == "scr" and x["arm"] in ("scr_qn", "scr_pid") and x["D"] == "d10"]
 b["scr_d10_share"] = {f: sorted({round(sum(x["outcome"] == "pretraining" for x in sr if x["family"] == f and x["arm"] == a) /

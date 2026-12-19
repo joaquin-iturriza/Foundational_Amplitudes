@@ -463,8 +463,8 @@ def ds_read():
 
 def ds_fig():
     """step 11b (2) figures, d dbar -> W+ W- H H (the drawn target whose same-final-state neighbours are resolved):
-    figs/s4b_copy_ds_<obs>, the truth's dsigma histogram against the all-QN zero shot and the two resolved neighbours
-    N@H (each normalised to the truth's events), ratio to the truth; figs/s4b_copy_ds_c, c_dsigma against D toward
+    figs/s4b_copy_ds_<obs>[_<d10|d100|d1000>], the truth's dsigma histogram against the all-QN zero shot (or its
+    fine-tune with D events) and the two resolved neighbours N@H (each normalised to the truth's events), ratio to the truth; figs/s4b_copy_ds_c, c_dsigma against D toward
     each resolved neighbour (all quantum numbers), the median over the observables where it is resolved, bars their range"""
     import storyline4b as S
     import s4bft_dsigma as F
@@ -483,21 +483,28 @@ def ds_fig():
           "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
           "ratio_h": 0.5, "h_mult": 1.6}
     out = []
+    # one figure per observable and state of the all-QN pretraining: zero shot (s4b_copy_ds_<obs>) and fine-tuned at
+    # D = 10, 100, 1000 (s4b_copy_ds_<obs>_<D>), each against the two resolved neighbours (three arms a figure)
+    SL = {"zs": ("zero shot, all quantum numbers", ":"), "d10": ("fine-tuned, $D=10$", "-"),
+          "d100": ("fine-tuned, $D=100$", "-"), "d1000": ("fine-tuned, $D=1000$", "-")}
     for x, g in tab[t]["obs"].items():
-        recs = {"qn_zs": dict(g["qn_zs"])}
-        for n in NL:
-            h = nb[n][x]
-            N = np.asarray(h["N"], float)
-            recs[n] = {"edges": g["qn_zs"]["edges"], "truth": h["truth"], "pred": (N * sum(h["truth"]) / N.sum()).tolist()}
-        mr = F.merged(recs)
-        arms = {"qn_zs": {**st6["qn"], "label": "zero shot, all quantum numbers", "line": ":"},
-                **{n: {**NS[n], "label": NL[n] + " at these events"} for n in NL}}
-        rk = [dict(mr[a], arm=a) for a in arms]
-        xl = {"shat": r"$\sqrt{\hat s}$ [GeV]", "msys": r"$m_{HH}$ [GeV]"}.get(x) or S.XLAB[x]
-        base = f"{figs}/s4b_copy_ds_{x}"
-        pdraw({**tp, "arms": arms, **S.ratio_axis(rk), **({"xscale": "log"} if x in S.LOGX else {}), "out": base,
-               "records": rk, "xlabel": xl, "legend_title": r"$d\bar d\to W^+W^-HH$"})
-        out.append(os.path.basename(base))
+        for st, (lb, ls) in SL.items():
+            a0 = f"qn_{st}"
+            recs = {a0: dict(g[a0])}
+            for n in NL:
+                h = nb[n][x]
+                N = np.asarray(h["N"], float)
+                recs[n] = {"edges": g[a0]["edges"], "truth": h["truth"], "pred": (N * sum(h["truth"]) / N.sum()).tolist()}
+            mr = F.merged(recs)
+            arms = {a0: {**st6["qn"], "label": lb, "line": ls},
+                    **{n: {**NS[n], "label": NL[n] + " at these events"} for n in NL}}
+            rk = [dict(mr[a], arm=a) for a in arms]
+            xl = {"shat": r"$\sqrt{\hat s}$ [GeV]", "msys": r"$m_{HH}$ [GeV]"}.get(x) or S.XLAB[x]
+            base = f"{figs}/s4b_copy_ds_{x}" + ("" if st == "zs" else f"_{st}")
+            pdraw({**tp, "arms": arms, **S.ratio_axis(rk), **({"xscale": "log"} if x in S.LOGX else {}), "out": base,
+                   "records": rk, "xlabel": xl,
+                   "legend_title": r"$d\bar d\to W^+W^-HH$" + ("" if st == "zs" else ", all quantum numbers")})
+            out.append(os.path.basename(base))
     recs = []
     for n, dx in zip(NL, (0.94, 1.06)):
         for D, xv in XD.items():
@@ -583,6 +590,14 @@ def draw(res):
 
 
 
+def copier(o):
+    """D918's copy verdict on one summary cell, the zero-shot read's rule (results.tex par. 'The set of nearly-closest
+    pretraining processes'): over the targets with the null defined, more nearer pretraining than nearer own truth and
+    than the null"""
+    od = o["outcomes_null_defined"]
+    return od["pretraining"] > od["truth"] and od["pretraining"] > o["null_copy"]
+
+
 def draw_sets():
     """step 11b (3b), D918's read on the fine-tunes from data/s4b_copy_sets.json, three pretrainings per figure
     (storyline4b.ARM_SPLIT): figs/s4b_copy_sets<tag>, the share of the family's targets whose prediction is nearer a
@@ -606,38 +621,43 @@ def draw_sets():
         arms = {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
                 "scr_band": {"label": "from scratch, lowest to highest", "color": "0.5", "band": True},
                 "chance": {"label": "sets shared by chance", "color": "k", "marker": "x", "line": ":", "key": True},
-                "null": {"label": "truth's other half, nearer pretraining", "color": "k", "marker": "+", "line": ":"}}
+                "null": {"label": "truth's other half, nearer pretraining", "color": "k", "marker": "+", "line": ":"},
+                "copier": {"label": "verdict: copies", "color": "k", "marker": "o", "open": True, "ms": 11,
+                           "line": "", "key": True}}
+        # rows: D918's three outcomes (nearer pretraining, in between, nearer own truth), then the overlap of the sets
+        OUT_ROW = {"pretraining": 0, "undecided": 2, "truth": 4}
         recs = []
         for i, fam in enumerate(FAMS):
             for a, dx in zip(grp, DODGE):
                 for D, x in XD.items():
                     o = sm[f"main/{fam}/{a}/{D}"]
-                    recs.append({"panel": i, "arm": a, "x": x * dx, "y": o["outcomes"]["pretraining"] / o["n"]})
-                    recs.append({"panel": 2 + i, "arm": a, "x": x * dx, "y": o["overlap"] / o["n_sets"]})
-                    recs.append({"panel": 4 + i, "arm": a, "x": x * dx, "y": o["outcomes"]["truth"] / o["n"]})
+                    for k, r in OUT_ROW.items():
+                        recs.append({"panel": r + i, "arm": a, "x": x * dx, "y": o["outcomes"][k] / o["n"]})
+                    recs.append({"panel": 6 + i, "arm": a, "x": x * dx, "y": o["overlap"] / o["n_sets"]})
+                    if copier(o):
+                        recs.append({"panel": i, "arm": "copier", "x": x * dx, "y": o["outcomes"]["pretraining"] / o["n"]})
             o0 = sm[f"main/{fam}/qn/zs"]   # the null: the truth's own other half judged a copy (the same for every arm and D)
             for x in XD.values():
                 recs.append({"panel": i, "arm": "null", "x": x, "y": o0["null_copy"] / o0["null_defined"]})
             for D, x in XD.items():   # the chance share differs by arm (0.06-0.15): its median over the figure's arms, bars to their range
                 ch = [sm[f"main/{fam}/{a}/{D}"]["overlap_chance"] / sm[f"main/{fam}/{a}/{D}"]["n_sets"] for a in grp]
                 m = float(np.median(ch))
-                recs.append({"panel": 2 + i, "arm": "chance", "x": x, "y": m, "yerr": [m - min(ch), max(ch) - m]})
+                recs.append({"panel": 6 + i, "arm": "chance", "x": x, "y": m, "yerr": [m - min(ch), max(ch) - m]})
             for D in ("d10", "d100", "d1000"):
                 v = scr(fam, D)
                 if v:
-                    sh = [float(x["outcome"] == "pretraining") for x in v]
                     ov = [float(bool(x["overlap"])) for x in v if x["overlap"] is not None]
                     by = {}
                     for x in v:
                         by.setdefault(x["arm"], []).append(x)
-                    f = [sum(y["outcome"] == "pretraining" for y in g) / len(g) for g in by.values()]
-                    recs.append({"panel": i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(sh)), "lo": min(f), "hi": max(f)})
+                    for k, r in OUT_ROW.items():
+                        f = [sum(y["outcome"] == k for y in g) / len(g) for g in by.values()]
+                        recs.append({"panel": r + i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(f)), "lo": min(f), "hi": max(f)})
                     fo = [sum(bool(y["overlap"]) for y in g) / len(g) for g in by.values()]
-                    recs.append({"panel": 2 + i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(ov)), "lo": min(fo), "hi": max(fo)})
+                    recs.append({"panel": 6 + i, "arm": "scr_band", "x": XD[D], "y": float(np.mean(ov)), "lo": min(fo), "hi": max(fo)})
         lab = {"tth": S.FAMILIES["tth"], "multih": S.FAMILIES["multih"]}
-        pan = [{"label": f"{lab[f]}: nearer pretraining", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS] + \
-              [{"label": f"{lab[f]}: sets overlap", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS] + \
-              [{"label": f"{lab[f]}: nearer own truth", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]} for f in FAMS]
+        pan = [{"label": f"{lab[f]}: {row}", "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"]}
+               for row in ("nearer pretraining", "in between", "nearer own truth", "sets overlap") for f in FAMS]
         base = f"{figs}/s4b_copy_sets{tag}"
         pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": pan, "ncols": 2,
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
@@ -733,6 +753,8 @@ def selftest():
     # pooled: ((0.4 + 1.0 - 0.6)/2 + (0.4 + 1.05 - 0.9)/2) / (1.0 + 1.05)
     assert r["S_true"] == ["A", "B"] and np.isclose(r["c_S"], (0.4 + 0.275) / 2.05), r
     assert r["n_out"] == 1 and np.isclose(r["cos_out"], (0.4 + 3.0 - 3.0) / 2 / np.sqrt(0.4 * 3.0)) and r["outcome"] == "truth"
+    cell = lambda t, p, n: {"outcomes_null_defined": {"truth": t, "undecided": 0, "pretraining": p}, "null_copy": n}
+    assert copier(cell(6, 12, 0)) and not copier(cell(8, 6, 0)) and not copier(cell(3, 3, 0)) and not copier(cell(1, 2, 2))
     print("selftest ok")
 
 
