@@ -121,6 +121,8 @@ b = {"n": sm["main/tth/qn/zs"]["n"],
      "d100_max": max(pre(f, a, d) for f in ("tth", "multih") for a in A6 for d in ("d100", "d1000")),
      "mh_zs_range": [min(pre("multih", a, "zs") for a in A6), max(pre("multih", a, "zs") for a in A6)],
      "n_cS": {f: sm[f"main/{f}/qn/zs"]["n_c_S"] for f in ("tth", "multih")},
+     "cos_in_tth_zs_qn": [r2(x) for x in sm["main/tth/qn/zs"]["cos_in"]], "cos_out_tth_zs_qn": [r2(x) for x in sm["main/tth/qn/zs"]["cos_out"]],
+     "null_copy": {f: [sm[f"main/{f}/qn/zs"]["null_copy"], sm[f"main/{f}/qn/zs"]["null_defined"]] for f in ("tth", "multih")},
      "ov_tth_zs_qn": sm["main/tth/qn/zs"]["overlap"], "ov_chance_tth_zs_qn": round(sm["main/tth/qn/zs"]["overlap_chance"], 1),
      "ov_tth_d1000_min": min(sm[f"main/tth/{a}/d1000"]["overlap"] for a in A6),
      "cS_tth_zs_qn": [r2(x) for x in sm["main/tth/qn/zs"]["c_S"]],
@@ -145,7 +147,9 @@ b["ds"] = {"zhh_logw_sd": nbd["dc_ssx_zhh"]["N"]["v4_bbx_hhz"]["log_w"][1],
            # the prediction's own distance from the truth against the truth's halves and the resolved neighbours' (cold read)
            "q_t_max": r2(max(v for o in dsr.values() if o.get("N") == "v4_uux_hhwpwm" for v in o["d_q_t"].values())),
            "halves_min": r2(min(o["d_halves"] for o in dsr.values() if o.get("N") == "v4_uux_hhwpwm")),
-           "N_t_min": r2(min(o["d_N_t"] for o in dsr.values() if o.get("resolved")))}
+           "N_t_min": r2(min(o["d_N_t"] for o in dsr.values() if o.get("resolved"))),
+           # |c_dsigma| <= |q - t| / |N - t| (Cauchy-Schwarz), per resolved pair and observable; the largest
+           "bound": r2(max(max(o["d_q_t"].values()) / o["d_N_t"] for o in dsr.values() if o.get("resolved")))}
 s11["b"] = b
 out["s11"] = s11
 print(json.dumps(out))

@@ -207,12 +207,14 @@ _all = {f: sorted({PN[r["target"]] for r in _scr if r["family"] == f}) for f in 
 SCR = ('the two from-scratch arms (all quantum numbers and PDG id, token: the same learning-rate search and the same target events, '
        'no pretraining, so no trained process to copy), at D = 10, 100, 1000, on the drawn targets of the family, each target\'s test '
        'events split into halves on their own random draw')
-BAND_C = (' Grey band ("from scratch, range over inputs and targets"): the lowest to the highest c of ' + SCR + ' where c is defined ('
+BAND_C = (' Grey band ("from scratch, lowest to highest"): the lowest to the highest c of ' + SCR + ' where c is defined ('
           + "; ".join(f"{FAM[f]}: {', '.join(_def[f])}" for f in FAM) + '): the value c takes with nothing to copy. The band spans single-target values, the points medians over targets; '
           'networks trained from scratch have no zero shot.')
 for tag in GRP:
     caps["s4b_copy_c" + tag] += BAND_C
 sd = json.load(open(os.path.join(EE, "data", "s4b_copy_sets.json")))
+_defS = {f: sorted({PN[r["target"]] for r in sd["rows"] if r["call"] == "scr" and r["arm"] in ("scr_qn", "scr_pid")
+                    and r["family"] == f and r["c_S"] is not None}) for f in FAM}
 SETS = ("Sets (D918): S_true is the set of trained processes whose D^2 to the target's truth lies within the truth's own "
         "half-to-half spread of the closest one's; S_pred the same for the prediction. ")
 for tag, grp in GRP.items():
@@ -222,7 +224,10 @@ for tag, grp in GRP.items():
         "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); bottom row, the share "
         "whose S_pred and S_true share a process (\"sets overlap\"); left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
         + PRE + ZS + ARMS[tag] + '"sets shared by chance": the overlap share expected when each prediction set is compared with the '
-        "truth sets of the family's other targets, the median over the three drawn pretrainings, bars to their range. Grey band (\"from "
+        "truth sets of the family's other targets, the median over the three drawn pretrainings, bars to their range. "
+        "\"truth's other half, nearer pretraining\" (top row): the share of targets whose truth on one half of the test events, read as "
+        "a prediction of the other half, is nearer pretraining, the same at every D (targets where it is defined: "
+        + "; ".join(f"{FAM[f]} {sd['summary'][f'main/{f}/qn/zs']['null_defined']} of 19" for f in FAM) + "). Grey band (\"from "
         "scratch, range over inputs and targets\"): the lowest to the highest share of " + SCR + " ("
         + "; ".join(f"{FAM[f]}: {', '.join(_all[f])}" for f in FAM) + "); a share over two or three targets takes only the values 0, 1/3, 1/2, 2/3 or 1. "
         "The band spans single-target values, the points shares over 19 targets; networks trained from scratch have no zero shot.")
@@ -232,8 +237,8 @@ for tag, grp in GRP.items():
         "19 targets where c_S is defined, bars its 95% bootstrap interval over targets; left the family t tbar H + X, right H H + X. "
         + SETS + D2 + "c_S = sum_P <q - t, P - t> / sum_P |P - t|^2 over the members P of S_true where c(P) is defined (not within "
         "the truth's noise), a projection of the prediction's error on the set's directions pooled over the set; undefined where no "
-        "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, range over inputs and targets\"): the lowest to the highest c_S of "
-        + SCR + " where c_S is defined. The band spans single-target values, the points medians over targets; networks trained from "
+        "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, lowest to highest\"): the lowest to the highest c_S of "
+        + SCR + " where c_S is defined (" + "; ".join(f"{FAM[f]}: {', '.join(_defS[f])}" for f in FAM) + "). The band spans single-target values, the points medians over targets; networks trained from "
         "scratch have no zero shot. Targets with c_S defined: " + "; ".join(f"{FAM[f]} {sd['summary'][f'main/{f}/qn/zs']['n_c_S']} of 19" for f in FAM) + ".")
 # step 11b (2): the copy test on the dsigma distributions (s4b_copy_read.py ds_fig)
 dsr = json.load(open(os.path.join(EE, "data", "s4b_copy_dsigma.json")))
@@ -242,6 +247,8 @@ DSE = (f"The {_nev} unweighted MadEvent events of d dbar -> W+ W- H H at a 13 Te
        "the truth). Each trained process N with the same final state is put on these events with weight |M_N|^2/|M_true|^2 (both "
        "from the same matrix-element code, the leg of each incoming fermion on the incoming fermion of the same sign), its histogram "
        "scaled to the truth's number of events: what the distributions would be if the prediction were N's. ")
+_res = {n: sum(1 for o in dsr.values() if o.get("N") == n and o.get("resolved")) for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm", "v4_epem_hhwpwm")}
+NN = {"v4_uux_hhwpwm": "u ubar", "v4_bbx_hhwpwm": "b bbar"}
 OBSN = {"shat": "sqrt(s_hat), the mass of the incoming parton pair", "msys": "m_HH, the mass of the Higgs pair",
         "pt_hh": "pT_HH, the transverse momentum of the Higgs pair", "y_hh": "y_HH, the rapidity of the Higgs pair in the partonic rest frame"}
 for x, nm in OBSN.items():
@@ -250,7 +257,8 @@ for x, nm in OBSN.items():
         "the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen, "
         "events weighted |M|^2_pred/|M|^2_true; \"u ubar -> W+ W- H H at these events\" and \"b bbar -> W+ W- H H at these events\", "
         "the two trained neighbours whose distributions differ from the truth's by more than the truth's two halves differ from each "
-        "other, on 4 (u ubar) and 3 (b bbar, not y_HH) of the four observables (e+ e- -> W+ W- H H, the third, on none, and is not drawn). Bins as in the zero-shot distributions of this target, "
+        "other, on " + " and ".join(f"{_res[n]} ({NN[n]})" for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")) + " of the four observables "
+        f"(e+ e- -> W+ W- H H, the third, on {_res['v4_epem_hhwpwm']}, and is not drawn). Bins as in the zero-shot distributions of this target, "
         "neighbouring bins merged where the truth has few events.")
 _cs = {n: [o for o in dsr.values() if o.get("N") == n and o.get("c")] for n in ("v4_uux_hhwpwm", "v4_bbx_hhwpwm")}
 caps["s4b_copy_ds_c"] = (
@@ -266,6 +274,13 @@ caps["s4b_copy_ds_c"] = (
     "pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) read on the target unseen "
     "(zero shot) and fine-tuned on it with D of its events (an 8-trial learning-rate search per D, the best trial and checkpoint by "
     "the validation mu-MSE).")
+caps["s4b_copy_cos"] = (
+    "Whether the prediction's error points toward the truth's set S_true more than toward other trained processes: the cosine "
+    "<q - t, P - t>/(|q - t| |P - t|) in the inner product of D^2, per target the median over P in S_true (\"P in S_true\") and over "
+    "the trained processes outside it whose events cover the target's bins (\"P not in S_true\"), then the median over the family's "
+    "19 targets, bars its 95% bootstrap interval over targets, against D (zero shot drawn at the left, at the place of D = 1; the two "
+    "set slightly apart along D); left t tbar H + X, right H H + X. " + SETS + D2 + PRE + ZS.strip() + " The pretraining with all "
+    "quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...) only.")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():

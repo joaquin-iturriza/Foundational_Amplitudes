@@ -476,6 +476,7 @@ def ds_fig():
     tab = F.tables(r, json.load(open(os.path.join(HERE, "data", "storyline4b.json"))))
     st6 = F.arm_sets()[0]
     NL = {"v4_uux_hhwpwm": r"$u\bar u\to W^+W^-HH$", "v4_bbx_hhwpwm": r"$b\bar b\to W^+W^-HH$"}
+    assert set(NL) == {o["N"] for o in res.values() if o.get("target") == t and o.get("resolved")}, "resolved neighbours changed"
     NS = {"v4_uux_hhwpwm": {"color": "k", "line": "--"}, "v4_bbx_hhwpwm": {"color": "vermillion", "line": "-."}}
     figs = os.path.join(HERE, "figs")
     tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N_{\rm ev}/N_{\rm ev,true}$", "log_ratio": True, "pow_ticks": True,
@@ -553,7 +554,7 @@ def draw(res):
         base = f"{figs}/s4b_copy_c{tag}"
         pdraw({"kind": "panels", "out": base, "records": recs,
                "arms": {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
-                        "scr_band": {"label": "from scratch, range over inputs and targets", "color": "0.5", "band": True}},
+                        "scr_band": {"label": "from scratch, lowest to highest", "color": "0.5", "band": True}},
                "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
                            "hline": 0} for f in ("tth", "multih")],
                "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
@@ -603,8 +604,9 @@ def draw_sets():
     out = []
     for tag, grp in S.ARM_SPLIT.items():
         arms = {**{a: {**st6[a], "marker": st6[a].get("marker", "o")} for a in grp},
-                "scr_band": {"label": "from scratch, range over inputs and targets", "color": "0.5", "band": True},
-                "chance": {"label": "sets shared by chance", "color": "k", "marker": "x", "line": ":", "key": True}}
+                "scr_band": {"label": "from scratch, lowest to highest", "color": "0.5", "band": True},
+                "chance": {"label": "sets shared by chance", "color": "k", "marker": "x", "line": ":", "key": True},
+                "null": {"label": "truth's other half, nearer pretraining", "color": "k", "marker": "+", "line": ":"}}
         recs = []
         for i, fam in enumerate(FAMS):
             for a, dx in zip(grp, DODGE):
@@ -612,6 +614,9 @@ def draw_sets():
                     o = sm[f"main/{fam}/{a}/{D}"]
                     recs.append({"panel": i, "arm": a, "x": x * dx, "y": o["outcomes"]["pretraining"] / o["n"]})
                     recs.append({"panel": 2 + i, "arm": a, "x": x * dx, "y": o["overlap"] / o["n_sets"]})
+            o0 = sm[f"main/{fam}/qn/zs"]   # the null: the truth's own other half judged a copy (the same for every arm and D)
+            for x in XD.values():
+                recs.append({"panel": i, "arm": "null", "x": x, "y": o0["null_copy"] / o0["null_defined"]})
             for D, x in XD.items():   # the chance share differs by arm (0.06-0.15): its median over the figure's arms, bars to their range
                 ch = [sm[f"main/{fam}/{a}/{D}"]["overlap_chance"] / sm[f"main/{fam}/{a}/{D}"]["n_sets"] for a in grp]
                 m = float(np.median(ch))
@@ -659,6 +664,32 @@ def draw_sets():
                "fixed_y": True, "ylabel": r"$\mathrm{median}_{\rm targets}\,c_S$"})
         out.append(os.path.basename(base))
     return out
+
+
+def draw_cos():
+    """step 11b: the chance alignment beside c_S (design revision 1): the median over targets of the cosine of the
+    prediction's error q - t with P - t, over S_true's members against over the trained processes outside S_true,
+    all quantum numbers, against D -> figs/s4b_copy_cos"""
+    import storyline4b as S
+    from tools.plot import draw as pdraw
+    sm = json.load(open(OUT_SETS))["summary"]
+    recs = []
+    for i, fam in enumerate(("tth", "multih")):
+        for k, dx in (("cos_in", 0.94), ("cos_out", 1.06)):
+            for D, x in XD.items():
+                m = sm[f"main/{fam}/qn/{D}"][k]
+                if m:
+                    recs.append({"panel": i, "arm": k, "x": x * dx, "y": m[0], "yerr": [m[0] - m[1], m[2] - m[0]]})
+    base = os.path.join(HERE, "figs", "s4b_copy_cos")
+    pdraw({"kind": "panels", "out": base, "records": recs,
+           "arms": {"cos_in": {"label": r"$P\in S_{\rm true}$", "color": "blue", "marker": "o"},
+                    "cos_out": {"label": r"$P\notin S_{\rm true}$", "color": "grey", "marker": "s", "line": "--"}},
+           "panels": [{"label": S.FAMILIES[f], "xticks": list(XD.values()), "xticklabels": ["zero\nshot", "10", "100", "1000"],
+                       "hline": 0} for f in ("tth", "multih")],
+           "panel_loc": "lower right", "xscale": "log", "xlabel": r"$D$, training events of the target",
+           "legend_panel": 1, "legend": "upper right", "ylim": [-1, 1], "fixed_y": True,
+           "ylabel": r"$\mathrm{median}\,\langle q-t,P-t\rangle/(\|q-t\|\,\|P-t\|)$"})
+    return [os.path.basename(base)]
 
 def _span(y, e, pad=0.1):
     """[lo, hi] holding every point and its bar, a share pad of the span either side (cold read 2026-12-19: the
