@@ -140,6 +140,7 @@ b["tth_zs_range6"] = [min(pre("tth", a, "zs") for a in A_all), max(pre("tth", a,
 b["tth_d10_max6"] = max(pre("tth", a, "d10") for a in A_all)
 b["d100_max6"] = max(pre(f, a, d) for f in ("tth", "multih") for a in A_all for d in ("d100", "d1000"))
 b["mh_zs_range6"] = [min(pre("multih", a, "zs") for a in A_all), max(pre("multih", a, "zs") for a in A_all)]
+b["mh_zs_truth_range6"] = [min(sm[f"main/multih/{a}/zs"]["outcomes"]["truth"] for a in A_all), max(sm[f"main/multih/{a}/zs"]["outcomes"]["truth"] for a in A_all)]
 b["undecided_max6"] = max(sm[f"main/{f}/{a}/{d}"]["outcomes"]["undecided"] for f in ("tth", "multih") for a in A_all for d in ("zs", "d10", "d100", "d1000"))
 b["ov_tth_d1000_min6"] = min(sm[f"main/tth/{a}/d1000"]["overlap"] for a in A_all)
 b["cS_d1000_max_abs6"] = round(max(abs(sm[f"main/{f}/{a}/d1000"]["c_S"][0]) for f in ("tth", "multih") for a in A_all), 3)
