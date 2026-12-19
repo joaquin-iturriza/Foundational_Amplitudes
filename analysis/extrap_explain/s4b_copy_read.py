@@ -485,8 +485,8 @@ def ds_fig():
     out = []
     # one figure per observable and state of the all-QN pretraining: zero shot (s4b_copy_ds_<obs>) and fine-tuned at
     # D = 10, 100, 1000 (s4b_copy_ds_<obs>_<D>), each against the two resolved neighbours (three arms a figure)
-    SL = {"zs": ("zero shot, all quantum numbers", ":"), "d10": ("fine-tuned, $D=10$", "-"),
-          "d100": ("fine-tuned, $D=100$", "-"), "d1000": ("fine-tuned, $D=1000$", "-")}
+    SL = {"zs": ("zero shot, all quantum numbers", ":"), "d10": ("all quantum numbers, $D=10$", "-"),
+          "d100": ("all quantum numbers, $D=100$", "-"), "d1000": ("all quantum numbers, $D=1000$", "-")}
     for x, g in tab[t]["obs"].items():
         for st, (lb, ls) in SL.items():
             a0 = f"qn_{st}"
@@ -503,7 +503,7 @@ def ds_fig():
             base = f"{figs}/s4b_copy_ds_{x}" + ("" if st == "zs" else f"_{st}")
             pdraw({**tp, "arms": arms, **S.ratio_axis(rk), **({"xscale": "log"} if x in S.LOGX else {}), "out": base,
                    "records": rk, "xlabel": xl,
-                   "legend_title": r"$d\bar d\to W^+W^-HH$" + ("" if st == "zs" else ", all quantum numbers")})
+                   "legend_title": r"$d\bar d\to W^+W^-HH$"})
             out.append(os.path.basename(base))
     recs = []
     for n, dx in zip(NL, (0.94, 1.06)):
