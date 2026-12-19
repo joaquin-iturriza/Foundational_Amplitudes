@@ -12,7 +12,7 @@ from s4b_copy import K2D  # noqa: E402
 
 cr = json.load(open(os.path.join(EE, "data", "s4b_copy_read.json")))
 pc = json.load(open(os.path.join(EE, "data", "s4b_partc.json")))["thirds"]
-OV = json.load(open(os.path.join(EE, "data", "s4b_partc.json")))["overflow"]   # per figure and arm: events beyond -3 / +3
+OV = json.load(open(os.path.join(EE, "data", "s4b_partc.json")))["overflow"]   # per figure and arm: events beyond -2.95 / +2.95
 PRE = ("Six pretrainings on the same training catalogue of tree and one-loop processes (one run each, same model, data and seed) "
        "differ only in how each particle is described to the network; each is fine-tuned on one held-out target process with D "
        "of its events (an 8-trial learning-rate search per target and D, the best trial and checkpoint by the validation mu-MSE, the mean squared error of the predicted mean, its model after the "
