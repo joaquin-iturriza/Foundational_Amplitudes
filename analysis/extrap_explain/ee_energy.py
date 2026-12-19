@@ -10,6 +10,11 @@ over the recipe's window (each about +-12% wide), each dsigma energy compared wi
 
   remote --site S   on S: reads the step 10 (c) npz files ($SCRATCH/zz_s4bft_dsigma/<sweep>/) of every e-e+ cell
                     there (storyline4b.load_cell_reads' checks), prints one EE_ENERGY line
+  region --site S   the same cells: which region carries the dsigma events' offset. Per dsigma energy E, the dsigma
+                    events and the own-pool events in the sqrt(s) bin holding E, binned in each of REGION's observables
+                    on the dsigma events' deciles at E: per bin n and median r of each pool. An observable along which
+                    the two pools agree bin by bin while the dsigma events sit where the own pool has few explains the
+                    offset by coverage. Prints one EE_REGION line.
   selftest
 """
 import argparse, json, os, sys
@@ -60,17 +65,57 @@ def read_cell(d, e):
             "dsigma": {str(int(x)): stats(r_d[np.round(sh_d) == x], rate=True) for x in E}}
 
 
-def remote(site):
+def remote(site, read=None, tag="EE_ENERGY"):
     import siteconf
     e = edges()
     cells = {k: v for k, v in json.load(open(S.FT_CELLS)).items() if v["site"] == site and f"_{T}_" in k}
     out = {}
     for k in sorted(cells):
         try:
-            out[k] = read_cell(os.path.join(siteconf.SCRATCH, S.FT_DSIGMA, k), e)
+            out[k] = (read or read_cell)(os.path.join(siteconf.SCRATCH, S.FT_DSIGMA, k), e)
         except (OSError, KeyError, ValueError) as x:   # listed by name, never dropped
             out[k] = {"error": f"{type(x).__name__}: {x}"}
-    print("EE_ENERGY " + json.dumps({"site": site, "edges": e.tolist(), "cells": out}))
+    print(tag + " " + json.dumps({"site": site, "edges": e.tolist(), "cells": out}))
+
+
+MZ = 91.1876
+# the neutrino pair's mass over m_Z (Z H H with Z -> nu nu~ at 1, W W fusion far above), the more forward neutrino's
+# |cos theta| to the beam (W W fusion's neutrinos go forward), the Higgs pair's mass over sqrt(s) and its rapidity
+REGION = ("m_nn_over_mZ", "cos_nu_max", "m_hh_over_sqrts", "y_hh")
+
+
+def region_obs(mom, fin, sh):
+    fs = mom[:, 2:]
+    nn = fs[:, np.isin(fin, (12, -12))]
+    if nn.shape[1] != 2:
+        raise ValueError(f"final PDG ids {fin.tolist()}: not two nu_e")
+    q = nn.sum(1)
+    m = lambda v: np.sqrt(np.maximum(v[..., 0] ** 2 - (v[..., 1:] ** 2).sum(-1), 0))
+    cos = np.abs(nn[..., 3]) / np.maximum(np.linalg.norm(nn[..., 1:], axis=-1), 1e-30)
+    hh = S.observables(mom, fin, "multih")
+    return {"m_nn_over_mZ": m(q) / MZ, "cos_nu_max": cos.max(1), "m_hh_over_sqrts": hh["msys"] / sh, "y_hh": hh["y_hh"]}
+
+
+def region_cell(d, e):
+    z = S.load_cell_reads(d, T)
+    own, ds = z[T], z[S.DSIGMA[T]]
+    (mo, po, so), (md, pd, sd) = S.read_momenta(own), S.read_momenta(ds)
+    ro, rd = np.asarray(own["q"], float) - np.asarray(own["t"], float), np.asarray(ds["q"], float) - np.asarray(ds["t"], float)
+    Oo, Od = region_obs(mo, po[0, 2:], so), region_obs(md, pd[0, 2:], sd)
+    out = {}
+    for E in np.unique(np.round(sd)):
+        b = np.digitize(E, e) - 1
+        so_, sd_ = (np.digitize(so, e) - 1) == b, np.round(sd) == E
+        per = {}
+        for k in REGION:
+            ed = np.unique(np.quantile(Od[k][sd_], np.linspace(0, 1, 11)))
+            ed[0], ed[-1] = -np.inf, np.inf
+            io, idd = np.digitize(Oo[k][so_], ed) - 1, np.digitize(Od[k][sd_], ed) - 1
+            per[k] = {"edges": ed[1:-1].tolist(), "own": [stats(ro[so_][io == i]) for i in range(len(ed) - 1)],
+                      "dsigma": [stats(rd[sd_][idd == i]) for i in range(len(ed) - 1)],
+                      "own_q": np.quantile(Oo[k][so_], (0.1, 0.5, 0.9)).tolist() if so_.any() else None}
+        out[str(int(E))] = {"own_n": int(so_.sum()), "obs": per}
+    return out
 
 
 def selftest():
@@ -81,12 +126,20 @@ def selftest():
     assert sum(x["n"] for x in b) == 5 and b[np.digitize(2600, e) - 1]["n"] == 2 and "ln_rate" not in b[0]
     s = stats(np.log([0.5, 0.5]), rate=True)
     assert np.isclose(s["ln_rate"], np.log(0.5)) and np.isclose(s["m"], np.log(2))
+    # one event: e+ e- -> H H nu nu~ with the neutrinos back to back along z (|cos| 1, m_nn = their energy sum)
+    E = 500.
+    mom = np.zeros((1, 6, 4))
+    mom[0, 0] = [E / 2, 0, 0, E / 2]; mom[0, 1] = [E / 2, 0, 0, -E / 2]
+    mom[0, 2] = [100, 0, 30, 0]; mom[0, 3] = [100, 0, -30, 0]
+    mom[0, 4] = [50, 0, 0, 50]; mom[0, 5] = [50, 0, 0, -50]
+    o = region_obs(mom, np.array([25, 25, 12, -12]), np.array([E]))
+    assert np.isclose(o["cos_nu_max"][0], 1) and np.isclose(o["m_nn_over_mZ"][0], 100 / MZ) and np.isclose(o["m_hh_over_sqrts"][0], 0.4)
     print("selftest ok")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["remote", "selftest"])
+    ap.add_argument("cmd", choices=["remote", "region", "selftest"])
     ap.add_argument("--site")
     a = ap.parse_args()
-    selftest() if a.cmd == "selftest" else remote(a.site)
+    {"selftest": selftest, "remote": lambda: remote(a.site), "region": lambda: remote(a.site, region_cell, "EE_REGION")}[a.cmd]()
