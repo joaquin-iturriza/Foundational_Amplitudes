@@ -237,11 +237,11 @@ def blowup_fig():
             "clean": {"label": "clean cells", "color": "blue", "marker": None, "line": "--", "err_light": True}}
     base = os.path.join(HERE, "figs", "s4b_blowup_curves")
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "yscale": "log",
-           "panels": [{"label": f"$D={D[1:]}$", "ylabel": r"$\mathrm{MSE}_{\mu,\mathrm{val}}(s)\,/\,\min_{s'}\mathrm{MSE}_{\mu,\mathrm{val}}(s')$"} for D in ("d10", "d100", "d1000")]
-                     + [{"label": f"$D={D[1:]}$", "ylabel": r"$e^{2\,\mathrm{NLL}_\mathrm{train}(s)}\,/\,\min_{s'\leq s}e^{2\,\mathrm{NLL}_\mathrm{train}(s')}$"} for D in ("d10", "d100", "d1000")],
+           "panels": [{"label": f"$D={D[1:]}$", "ylabel": r"$V(s)\,/\,\min_{\mathrm{all}\ s'} V(s')$"} for D in ("d10", "d100", "d1000")]
+                     + [{"label": f"$D={D[1:]}$", "ylabel": r"$L(s)\,/\,\min_{s'\leq s} L(s')$"} for D in ("d10", "d100", "d1000")],
            "ncols": 3, "sharey": False, "panel_loc": "lower right",
            "ylim": [0.8, 300], "fixed_y": True, "yticks": [1, 3, 10, 30, 100, 300],   # the upper bars unclipped, values readable
-           "xlabel": r"$s_\mathrm{step}/T$"})
+           "xlabel": r"$s/T$, $s$ = training step"})
     json.dump(info, open(os.path.join(HERE, "data", "s4b_blowup_curves.json"), "w"), indent=1)
     return base, info
 
