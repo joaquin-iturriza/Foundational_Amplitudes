@@ -371,7 +371,7 @@ def amp_plot():
     dks = json.load(open(os.path.join(HERE, "data", "a4_pools.json")))
     # drawn in this order (the few massless-final quark sides last, above the rest)
     CL = {"none": ("no exchange", "grey", "^"), "massive": ("quark exchange, massive final", "red", "D"),
-          "top": (r"top-quark exchange, $U_{\rm amp}=U$ there", "black", "v"),
+          "top": (r"top-quark exchange, forward term as in $U$", "black", "v"),
           "gluon": ("gluon exchange", "blue", "o"), "quark": ("quark exchange, massless final", "green", "s")}
 
     def cls(k):

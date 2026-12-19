@@ -1587,7 +1587,7 @@
    "key": true
   },
   "top": {
-   "label": "top-quark exchange, $U_{\\rm amp}=U$ there",
+   "label": "top-quark exchange, forward term as in $U$",
    "color": "black",
    "marker": "v",
    "line": "",
