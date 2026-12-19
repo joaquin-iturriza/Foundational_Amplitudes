@@ -418,6 +418,11 @@ def step8_fetch():
     json.dump(out, open(os.path.join(HERE, "data", "s11c_step8_v3diff.json"), "w"), indent=1)
 
 
+def where():
+    import siteconf
+    print("S11C_SCRATCH", siteconf.SCRATCH)
+
+
 def pools():
     import numpy as np
     from common.readers import find_pool
@@ -428,5 +433,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch", "where"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "where": where, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
