@@ -133,6 +133,58 @@ def read_one(name, win):
     return out
 
 
+# step 27 test (ii') (design rev 8): the massive q q~ -> V V' quark-exchange sides, whose window |t|/s < 0.01 at the
+# pools' energies lies at |t| ~ M^2 (the transition): their rows there (sqrt s, |t_side|, c0 - U_amp) for a comparison
+# with the paper's remainder at the same kinematics (dks/a4_dks.py pools)
+KIN_SIDES = ["uubar_ZZ_nlo:t", "uubar_ZZ_nlo:u", "v4_bbx_zz_nlo:t", "v4_bbx_zz_nlo:u", "v4_udx_wpz_nlo:t",
+             "v4_udx_wpz_nlo:u", "v4_uux_wpwm_nlo:t", "v4_ddx_wpwm_nlo:u"]
+
+
+def kin_one(name, win, sides, w=0.01):
+    sys.path.insert(0, ROOT)
+    import datagen
+    from analysis.common.readers import find_pool
+    from analysis.loop_r.limits import _dot
+    from experiment import AmplitudeExperiment as E
+    from loop_factor import loop_factor
+    out = {s: {"sqrts": [], "t": [], "ramp": []} for s in sides}
+    for role, d in (("train", datagen.train_cache_dir()), ("val", datagen.frozen_dir()), ("test", datagen.frozen_dir())):
+        f = find_pool(name, win, role=role, data_dir=d, any_window=True)
+        if f is None:
+            continue
+        a = np.asarray(np.load(f, mmap_mode="r"), dtype=np.float64)
+        b = E._born_of_pool(f, len(a)).reshape(-1)
+        legs, cc = E._cc_born_of_pool(f, len(a))
+        p = a[:, :16].reshape(-1, 4, 4)
+        pdg = [int(v) for v in a[0, 16:20]]
+        parts = {}
+        loop_factor(p, np.broadcast_to(np.asarray(pdg), (len(a), 4)), soft_x0=0.7, forward="amplitude", cc=cc,
+                    cc_legs=legs, parts=parts)
+        U = sum(np.broadcast_to(np.asarray(v, np.float64), (len(a),)) for v in parts.values())
+        ss = _dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1])
+        t = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
+        u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
+        for sd, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
+            if sd in out:
+                m = m0 & (v / ss < w)
+                out[sd]["sqrts"] += np.sqrt(ss[m]).tolist()
+                out[sd]["t"] += v[m].tolist()
+                out[sd]["ramp"] += (a[m, -1] / b[m] - U[m]).tolist()
+    return out
+
+
+KIN_SITE = r'''
+import json
+from analysis.loop_r.forward_cat import KIN_SIDES, kin_one, pools
+win = dict(pools())
+out = {}
+for n in sorted({k.split(":")[0] for k in KIN_SIDES}):
+    for sd, v in kin_one(n, win[n], [k.split(":")[1] for k in KIN_SIDES if k.startswith(n + ":")]).items():
+        out[f"{n}:{sd}"] = v
+print("FWDKIN " + json.dumps(out))
+'''
+
+
 SITE = r'''
 import json, sys, traceback
 from analysis.loop_r.forward_cat import pools, read_one
@@ -183,6 +235,43 @@ def summary(d):
             "n_none": len(none), "n_no_verdict": len(nov),
             "channel": channel, "n_channel": {v: len(x) for v, x in channel.items()}, "aa_single_log_confirmed": single,
             "skipped": {k: v.get("skip") or "error" for k, v in d.items() if "t" not in v}}
+
+
+def amp_test(d, w=0.01):
+    """step 27 test (ii) (design rev 3/5/7) on the pools' own events: per side, a = L^2 coefficient at |t_side|/s < w of
+    r (U_run, forward=True) and ramp (U_amp, forward="amplitude", A4 built), sigma = hypot(boot, all - hi) of that
+    window. Judged only where U_amp != U_run on the side's events and the side has a verdict (3 sigma < 7/12): pass when
+    |a_amp| is below |a_run| by more than 2 combined sigma, or within 2 sigma of 0. Plus test (iii)'s per pool
+    |U_amp - U_run| (median, largest) and IQR(V/B), IQR(V/B - U_run), IQR(V/B - U_amp) on the read rows."""
+    out = {}
+    for k, v in d.items():
+        if "t" not in v or "dU_amp_run" not in v:
+            continue
+        e = out[k] = {"dU_amp_run": v["dU_amp_run"], "iqr": v["iqr"]}
+        for side in "tu":
+            o = v[side]
+            if f"ramp_w{w}" not in o or f"ramp_w{w}_hi" not in o:
+                e[side] = {"verdict": "too few events", "n": o.get(f"n_w{w}", 0)}
+                continue
+            f = {"n": o[f"n_w{w}"]}
+            for y in ("r", "ramp"):
+                f["a_" + y] = o[f"{y}_w{w}"][0]
+                f["sig_" + y] = float(np.hypot(o[f"{y}_w{w}_err"][0], o[f"{y}_w{w}"][0] - o[f"{y}_w{w}_hi"][0]))
+            changed = abs(f["a_ramp"] - f["a_r"]) > 1e-9 or v["dU_amp_run"][1] > 1e-9
+            comb = float(np.hypot(f["sig_r"], f["sig_ramp"]))
+            if not changed:
+                f["verdict"] = "unchanged"
+            elif 3 * f["sig_ramp"] >= BAR:
+                f["verdict"] = "no verdict"
+            else:
+                f["verdict"] = ("pass" if (abs(f["a_r"]) - abs(f["a_ramp"]) > 2 * comb or abs(f["a_ramp"]) <= 2 * f["sig_ramp"])
+                                else "fail")
+            e[side] = f
+    cnt = {}
+    for k, e in out.items():
+        for side in "tu":
+            cnt.setdefault(e[side]["verdict"], []).append(f"{k}:{side}")
+    return {"pools": out, "by_verdict": {x: sorted(y) for x, y in cnt.items()}}
 
 
 def closed_form(d):
@@ -322,6 +411,14 @@ if __name__ == "__main__":
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         json.dump(d, open(OUT, "w"), indent=1)
         print(json.dumps(summary(d)))
+    elif cmd == "kin":   # step 27 test (ii'): a CPU job on CC -> data/forward_kin_step27.json
+        sys.path.insert(0, ROOT)
+        from analysis.common.readers import site_python
+        d = site_python(KIN_SITE, [], "FWDKIN", job=True, timeout=600, job_timeout=3600)
+        json.dump(d, open(os.path.join(HERE, "data", "forward_kin_step27.json"), "w"))
+        print({k: len(v["t"]) for k, v in d.items()})
+    elif cmd == "amp_test":   # step 27 tests (ii) / (iii) on data/forward_cat.json (v4)
+        print(json.dumps(amp_test(json.load(open(OUT)))))
     elif cmd == "summary":
         print(json.dumps(summary(json.load(open(OUT)))))
     elif cmd == "closed_form":
