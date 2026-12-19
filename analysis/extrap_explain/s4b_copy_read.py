@@ -94,7 +94,7 @@ for st in ("qn_zs", "qn_d10", "qn_d1000"):
             out.setdefault(st, {})[q] = {"error": f"{type(e).__name__}: {e}"}
 print("S4BPROF " + json.dumps(out))
 """
-PROF = os.path.join(HERE, "data", "s4b_copy_profiles.json")
+PROF = os.path.join(HERE, "data", f"s4b_copy_profiles{SUF}.json")
 
 
 def profiles():
@@ -154,7 +154,7 @@ def draw_profiles():
                 if "Pz" in curves:
                     lab += "\nzero shot's: " + process_tex(r["P_pred"])
                 panels.append({"label": lab, "xlabel": OBS[j]})
-            base = os.path.join(HERE, "figs", f"s4b_copy_profiles_{fam}_{D}")
+            base = os.path.join(HERE, "figs", f"s4b_copy_profiles_{fam}_{D}{SUF}")
             pdraw({"kind": "panels", "out": base, "records": recs, "arms": {**arms, "ft": {**arms["ft"], "label": arms["ft"]["label"] + f", $D={D[1:]}$"}},
                    "panels": panels, "ncols": 4, "sharey": False, "legend_spare": True, "panel_loc": "upper left",
                    "ylabel": r"$f-\langle f\rangle$, $f=\ln(|\mathcal{M}|^2 s^{n-2})$ bin mean"})
@@ -381,7 +381,7 @@ def profile_count():
     cnt = {f"{fam}/{st}": [sum(v.get(st) is True for v in out.values() if v.get("family") == fam),
                            sum(v.get(st) is not None for v in out.values() if v.get("family") == fam)]
            for fam in ("tth", "multih") for st in ("qn_zs", "qn_d10", "qn_d1000")}
-    json.dump({"targets": out, "count": cnt}, open(os.path.join(HERE, "data", "s4b_copy_profile_count.json"), "w"), indent=1)
+    json.dump({"targets": out, "count": cnt}, open(os.path.join(HERE, "data", f"s4b_copy_profile_count{SUF}.json"), "w"), indent=1)
     print(cnt)
     return cnt
 
