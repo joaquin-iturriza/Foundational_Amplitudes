@@ -128,8 +128,15 @@ for tag in GRP:
         "with the same search and events, on the inputs of the all-quantum-numbers pretraining (black filled hexagons, dashed) and "
         "of the PDG-id token pretraining (black open hexagons, dotted, drawn larger). " + ARMS[tag])
 import ee_energy as EEN  # noqa: E402
-for _tag, _cell in EEN.FIG_CELLS.items():
-    _v = json.load(open(os.path.join(EE, "data", "ee_region_jeanzay.json")))["cells"][_cell]
+_cells = EEN.region_cells()
+_DESC = {"qn": "the pretraining with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...)",
+         "no_BL": "the pretraining with all quantum numbers but B and L", "no_BL_spin": "the pretraining with all quantum numbers but B, L and spin",
+         "pid": "the pretraining with the PDG id as a learned token", "species": "the pretraining with the PDG id through a linear encoder",
+         "species_mass": "the pretraining with the PDG id and the mass through a linear encoder"}
+for _cell in sorted(_cells):
+    _arm, _t, _D = __import__("s4b_copy").parse(_cell)
+    _tag = _cell[len("s4bft_"):]
+    _v = _cells[_cell]
     _rd = []
     for _E in ("1000", "3000"):
         _o = _v[_E]["obs"]["fwd_nu"]
@@ -139,16 +146,19 @@ for _tag, _cell in EEN.FIG_CELLS.items():
                    f"fall in bins where the own pool has fewer than {EEN.NMIN_FIG} events"
                    + (f"; in the {len(_g)} bins where both samples hold at least {EEN.NMIN_FIG} events, the MadEvent median minus the own "
                       f"pool's: {', '.join(f'{g:.2f}' for g in _g)}" if _g else f"; no bin holds {EEN.NMIN_FIG} events of both samples"))
+    _how = (f"trained from scratch, with no pretraining, on D = {_D[1:]} of its events, on the inputs of "
+            + ("all quantum numbers" if _arm == "scr_qn" else "the PDG id as a token") if _arm.startswith("scr")
+            else f"fine-tuned from {_DESC[_arm]} on D = {_D[1:]} of its events")
     caps["ee_region_fwd_nu_" + _tag] = (
-        f"e-e+ -> nu_e nubar_e H H, held out of pretraining, fine-tuned from the pretraining with all quantum numbers on "
-        f"D = {_tag[1:]} of its events (the pretraining described by all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...; an 8-trial learning-rate "
+        f"e-e+ -> nu_e nubar_e H H, held out of pretraining, {_how} (an 8-trial learning-rate "
         "search, the best trial and checkpoint by the validation mu-MSE). Two event samples are read: MadEvent unweighted "
         "events (distributed as |M|^2, hence forward neutrinos) generated at the fixed collider energy sqrt(s) of the column (1000 or 3000 GeV), and the events of the "
         "target's own test pool, drawn by the same sampler as its training events over 250 to 6000 GeV, that fall in the "
         "log-spaced sqrt(s) bin (about +-12% wide) holding that energy. x: 1 - |cos theta_nu|, theta_nu the angle to the beam "
         "of the more forward of the two neutrinos, in log bins of half a decade. Top: the median of "
         "log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over each sample's events in the bin, drawn where the bin "
-        f"holds at least {EEN.NMIN_FIG} of them; the same y range at D = 100 and 1000. Bottom: each sample's share of its "
+        f"holds at least {EEN.NMIN_FIG} of them; one y range over the {len(_cells)} figures of this read (6 pretrainings and "
+        "2 from-scratch arms x D = 10, 100, 1000). Bottom: each sample's share of its "
         "events in the bin (data only, the same at every D). Counts: " + "; ".join(_rd) + ".")
 _bc = json.load(open(os.path.join(EE, "data", "s4b_blowup_curves.json")))
 caps["s4b_blowup_curves"] = (
