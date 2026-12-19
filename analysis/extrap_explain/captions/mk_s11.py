@@ -198,6 +198,40 @@ for _fam in ("tth", "multih"):
             f"{_D[1:]} of its events (an 8-trial learning-rate search, the best trial and checkpoint by the validation "
             "mu-MSE). Panels in alphabetical order of the initial state. A prediction that copies its closest trained process "
             "follows the P_true curve, not the truth.")
+# step 11b: the from-scratch band on the c figures, and D918's read on the fine-tunes (s4b_copy_read.py sets_fig)
+PN = {"v4_gg_httx": "g g -> t tbar H", "v4_ddx_httx": "d dbar -> t tbar H", "dc_ssx_zhh": "s sbar -> Z H H",
+      "v4_ddx_hhwpwm": "d dbar -> W+ W- H H", "v4_epem_hhvevex": "e-e+ -> nu_e nubar_e H H"}
+_scr = [r for r in cr["rows"] if r["call"] == "scr" and r["arm"] in ("scr_qn", "scr_pid")]
+_def = {f: sorted({PN[r["target"]] for r in _scr if r["family"] == f and r["true"]["c"] is not None}) for f in FAM}
+_all = {f: sorted({PN[r["target"]] for r in _scr if r["family"] == f}) for f in FAM}
+SCR = ('the two from-scratch arms (all quantum numbers and PDG id, token: the same learning-rate search and the same target events, '
+       'no pretraining, so no trained process to copy), at D = 10, 100, 1000, on the drawn targets of the family, each target\'s test '
+       'events split into halves on their own random draw')
+BAND_C = (' Grey band ("from scratch, range over its targets"): the lowest to the highest c of ' + SCR + ' where c is defined ('
+          + "; ".join(f"{FAM[f]}: {', '.join(_def[f])}" for f in FAM) + '): the value c takes with nothing to copy.')
+for tag in GRP:
+    caps["s4b_copy_c" + tag] += BAND_C
+sd = json.load(open(os.path.join(EE, "data", "s4b_copy_sets.json")))
+SETS = ("Sets (D918): S_true is the set of trained processes whose D^2 to the target's truth lies within the truth's own "
+        "half-to-half spread of the closest one's; S_pred the same for the prediction. ")
+for tag, grp in GRP.items():
+    caps["s4b_copy_sets" + tag] = (
+        "Two shares of a family's 19 held-out targets against D, the number of the target's training events (zero shot drawn at the "
+        "left, at the place of D = 1; the arms set slightly apart along D): top row, the share whose prediction is nearer its own closest "
+        "trained process than its own truth by more than the truth's half-to-half spread (\"nearer pretraining\"); bottom row, the share "
+        "whose S_pred and S_true share a process (\"sets overlap\"); left the family t tbar H + X, right H H + X. " + SETS + D2.split(" With t the")[0] + " "
+        + PRE + ZS + ARMS[tag] + '"sets shared by chance": the overlap share expected when each prediction set is compared with the '
+        "truth sets of the family's other targets, the median over the three drawn pretrainings, bars to their range. Grey band (\"from "
+        "scratch, range over its targets\"): the lowest to the highest share of " + SCR + " ("
+        + "; ".join(f"{FAM[f]}: {', '.join(_all[f])}" for f in FAM) + ").")
+    caps["s4b_copy_cS" + tag] = (
+        "The pooled copy fraction c_S of the prediction toward the truth's set S_true against D, the number of the target's training "
+        "events (zero shot drawn at the left, at the place of D = 1; the arms set slightly apart along D): the median over the family's "
+        "19 targets where c_S is defined, bars its 95% bootstrap interval over targets; left the family t tbar H + X, right H H + X. "
+        + SETS + D2 + "c_S = sum_P <q - t, P - t> / sum_P |P - t|^2 over the members P of S_true where c(P) is defined (not within "
+        "the truth's noise), a projection of the prediction's error on the set's directions pooled over the set; undefined where no "
+        "member is. " + PRE + ZS + ARMS[tag] + "Grey band (\"from scratch, range over its targets\"): the lowest to the highest c_S of "
+        + SCR + " where c_S is defined.")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():
