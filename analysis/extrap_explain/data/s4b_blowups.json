@@ -1,8 +1,8 @@
 {
  "s4bft_no_BL_dc_dux_wmhh_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 76,
+  "val_jump": 102.1103896103896,
+  "val_jump_at": 56,
   "joint": [
    14,
    22,
@@ -20,8 +20,8 @@
  },
  "s4bft_no_BL_dc_gg_ttxh_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 69,
+  "val_jump": 1.4162210338680927,
+  "val_jump_at": 17,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -35,8 +35,8 @@
  },
  "s4bft_no_BL_spin_dc_ddx_zhh_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 78,
+  "val_jump": 21.273637374860957,
+  "val_jump_at": 60,
   "joint": [
    2,
    4,
@@ -54,8 +54,8 @@
  },
  "s4bft_no_BL_spin_v4_ddx_ahttx_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 22,
+  "val_jump": 5.08839190628328,
+  "val_jump_at": 99,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -69,8 +69,8 @@
  },
  "s4bft_no_BL_spin_v4_ddx_ahttx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 55,
+  "val_jump": 2.912558139534884,
+  "val_jump_at": 68,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -84,8 +84,8 @@
  },
  "s4bft_no_BL_spin_v4_ddx_ccxhh_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 26,
+  "val_jump": 44.04295210499403,
+  "val_jump_at": 49,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -99,8 +99,8 @@
  },
  "s4bft_no_BL_spin_v4_dg_dhhz_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 74,
+  "val_jump": 4.261552067212027,
+  "val_jump_at": 56,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -114,8 +114,8 @@
  },
  "s4bft_no_BL_spin_v4_dg_dhttx_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 22,
+  "val_jump": 3.911699779249448,
+  "val_jump_at": 74,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -129,16 +129,11 @@
  },
  "s4bft_no_BL_spin_v4_epem_hhvevex_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 30,
-  "joint": [
-   9,
-   10,
-   14,
-   18
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 2.8983094262295084,
+  "val_jump_at": 56,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 2.8983094262295084,
   "mse_jump_at": 56,
   "best_idx": 5,
@@ -149,8 +144,8 @@
  },
  "s4bft_no_BL_spin_v4_epem_httx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 82,
+  "val_jump": 5.294985250737463,
+  "val_jump_at": 5,
   "joint": [
    5
   ],
@@ -166,13 +161,11 @@
  },
  "s4bft_no_BL_spin_v4_gg_hhttx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 61,
-  "joint": [
-   4
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 2.8960365853658536,
+  "val_jump_at": 72,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 2.8960365853658536,
   "mse_jump_at": 72,
   "best_idx": 3,
@@ -183,8 +176,8 @@
  },
  "s4bft_no_BL_spin_v4_gg_httx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 85,
+  "val_jump": 1.4027522935779817,
+  "val_jump_at": 7,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -198,8 +191,8 @@
  },
  "s4bft_no_BL_v4_ddx_ccxhh_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 20,
+  "val_jump": 120.8528227999565,
+  "val_jump_at": 84,
   "joint": [
    9,
    20,
@@ -219,8 +212,8 @@
  },
  "s4bft_no_BL_v4_dg_dhhz_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 76,
+  "val_jump": 6.482468443197757,
+  "val_jump_at": 70,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -234,8 +227,8 @@
  },
  "s4bft_no_BL_v4_epem_hhttx_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 47,
+  "val_jump": 1.784911717495987,
+  "val_jump_at": 56,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -249,8 +242,8 @@
  },
  "s4bft_no_BL_v4_gg_hhttx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 60,
+  "val_jump": 2.6839419978517722,
+  "val_jump_at": 57,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -264,8 +257,8 @@
  },
  "s4bft_no_BL_v4_ucx_cxhhu_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 38,
+  "val_jump": 38.350515463917525,
+  "val_jump_at": 70,
   "joint": [
    9,
    17
@@ -282,8 +275,8 @@
  },
  "s4bft_no_BL_v4_ucx_cxhhu_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 24,
+  "val_jump": 18.001722652885444,
+  "val_jump_at": 94,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -297,15 +290,11 @@
  },
  "s4bft_no_BL_v4_ug_httxu_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 31,
-  "joint": [
-   6,
-   7,
-   33
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 1.6970968870234346,
+  "val_jump_at": 75,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 1.6970968870234346,
   "mse_jump_at": 75,
   "best_idx": 4,
@@ -316,8 +305,8 @@
  },
  "s4bft_no_BL_v4_uux_hhvevex_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 35,
+  "val_jump": 3.718468468468468,
+  "val_jump_at": 98,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -331,13 +320,11 @@
  },
  "s4bft_pid_dc_gg_ttxh_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 90,
-  "joint": [
-   4
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 2.90351506456241,
+  "val_jump_at": 4,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 2.90351506456241,
   "mse_jump_at": 4,
   "best_idx": 29,
@@ -348,14 +335,10 @@
  },
  "s4bft_pid_dc_scx_wmhh_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 73,
+  "val_jump": 14.743401759530792,
+  "val_jump_at": 72,
   "joint": [
-   9,
-   11,
-   12,
-   13,
-   15
+   12
   ],
   "recovered": false,
   "verdict": "blew up",
@@ -369,8 +352,8 @@
  },
  "s4bft_pid_v4_ddx_ccxhh_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 29,
+  "val_jump": 51.13890129522108,
+  "val_jump_at": 45,
   "joint": [
    5,
    25,
@@ -392,8 +375,8 @@
  },
  "s4bft_pid_v4_ddx_ccxhh_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 67,
+  "val_jump": 13.222026947861744,
+  "val_jump_at": 76,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -407,8 +390,8 @@
  },
  "s4bft_pid_v4_dg_dhhz_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 25,
+  "val_jump": 104.69151670951156,
+  "val_jump_at": 97,
   "joint": [
    26,
    30,
@@ -427,7 +410,7 @@
  },
  "s4bft_pid_v4_epem_ghttx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
+  "val_jump": 3.504919184820801,
   "val_jump_at": 62,
   "joint": [],
   "recovered": true,
@@ -442,18 +425,11 @@
  },
  "s4bft_pid_v4_epem_hhmupmum_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 74,
-  "joint": [
-   6,
-   7,
-   8,
-   9,
-   10,
-   11
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 8.900235663786331,
+  "val_jump_at": 71,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 8.900235663786331,
   "mse_jump_at": 71,
   "best_idx": 1,
@@ -464,8 +440,8 @@
  },
  "s4bft_pid_v4_gg_httxz_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 62,
+  "val_jump": 1.9401451027811365,
+  "val_jump_at": 55,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -479,8 +455,8 @@
  },
  "s4bft_pid_v4_ucx_cxhhu_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 56,
+  "val_jump": 6.244298023314749,
+  "val_jump_at": 69,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -494,11 +470,9 @@
  },
  "s4bft_pid_v4_uux_ahttx_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 32,
+  "val_jump": 7.0983487381867265,
+  "val_jump_at": 83,
   "joint": [
-   7,
-   8,
    46
   ],
   "recovered": false,
@@ -513,8 +487,8 @@
  },
  "s4bft_pid_v4_uux_httxz_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 26,
+  "val_jump": 6.146220570012392,
+  "val_jump_at": 100,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -528,8 +502,8 @@
  },
  "s4bft_qn_dc_ccx_zhh_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 96,
+  "val_jump": 16.61621960129423,
+  "val_jump_at": 69,
   "joint": [
    7,
    8,
@@ -553,8 +527,8 @@
  },
  "s4bft_qn_dc_ddx_zhh_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": 1.2926211729368207e+139,
-  "val_jump_at": 99,
+  "val_jump": 88.29683698296837,
+  "val_jump_at": 9,
   "joint": [
    3,
    5,
@@ -596,8 +570,8 @@
  },
  "s4bft_qn_v4_ddx_ahttx_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 27,
+  "val_jump": 3.382471187349236,
+  "val_jump_at": 70,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -611,8 +585,8 @@
  },
  "s4bft_qn_v4_ddx_ghttx_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 48,
+  "val_jump": 3.307453416149068,
+  "val_jump_at": 99,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -626,8 +600,8 @@
  },
  "s4bft_qn_v4_ddx_hhwpwm_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 51,
+  "val_jump": 46.843235504652824,
+  "val_jump_at": 16,
   "joint": [
    8,
    21,
@@ -652,8 +626,8 @@
  },
  "s4bft_qn_v4_ddx_hhwpwm_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 65,
+  "val_jump": 4.016453650653738,
+  "val_jump_at": 55,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -667,8 +641,8 @@
  },
  "s4bft_qn_v4_ds_dghhs_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 24,
+  "val_jump": 4.68221015649952,
+  "val_jump_at": 94,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -682,8 +656,8 @@
  },
  "s4bft_qn_v4_gg_httxz_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 59,
+  "val_jump": 2.190775681341719,
+  "val_jump_at": 63,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -697,10 +671,9 @@
  },
  "s4bft_qn_v4_ucx_cxhhu_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 48,
+  "val_jump": 30.196220930232556,
+  "val_jump_at": 96,
   "joint": [
-   5,
    10,
    12,
    14,
@@ -719,8 +692,8 @@
  },
  "s4bft_qn_v4_uux_hhvevex_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 55,
+  "val_jump": 2.2966157929661577,
+  "val_jump_at": 72,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -734,8 +707,8 @@
  },
  "s4bft_scr_pid_v4_gg_httx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 77,
+  "val_jump": 2.1204383445047346,
+  "val_jump_at": 7,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -749,9 +722,10 @@
  },
  "s4bft_species_dc_ddx_zhh_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 72,
+  "val_jump": 92.37549581313355,
+  "val_jump_at": 67,
   "joint": [
+   6,
    7,
    8,
    9,
@@ -770,8 +744,8 @@
  },
  "s4bft_species_dc_uux_zhh_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 74,
+  "val_jump": 84.18727915194347,
+  "val_jump_at": 73,
   "joint": [
    6,
    7,
@@ -802,14 +776,11 @@
  },
  "s4bft_species_mass_v4_ddx_ccxhh_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 67,
-  "joint": [
-   7,
-   9
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 11.766319253976961,
+  "val_jump_at": 71,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 11.766319253976961,
   "mse_jump_at": 71,
   "best_idx": 2,
@@ -820,8 +791,8 @@
  },
  "s4bft_species_mass_v4_ddx_hhwpwm_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 47,
+  "val_jump": 13.326653306613226,
+  "val_jump_at": 98,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -835,8 +806,8 @@
  },
  "s4bft_species_mass_v4_ds_dghhs_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 27,
+  "val_jump": 3.052617662612374,
+  "val_jump_at": 94,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -850,8 +821,8 @@
  },
  "s4bft_species_mass_v4_epem_hhvevex_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 15,
+  "val_jump": 5.182448036951501,
+  "val_jump_at": 99,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -865,7 +836,7 @@
  },
  "s4bft_species_v4_ddx_ghttx_d6_t8500": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
+  "val_jump": 1.3562119895742835,
   "val_jump_at": 68,
   "joint": [],
   "recovered": true,
@@ -880,13 +851,11 @@
  },
  "s4bft_species_v4_ddx_httx_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 45,
-  "joint": [
-   54
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 1.524137931034483,
+  "val_jump_at": 43,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 1.524137931034483,
   "mse_jump_at": 43,
   "best_idx": 10,
@@ -897,8 +866,8 @@
  },
  "s4bft_species_v4_ddx_httxz_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 25,
+  "val_jump": 1.8099173553719008,
+  "val_jump_at": 100,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -912,17 +881,11 @@
  },
  "s4bft_species_v4_epem_ghttx_d2_t800": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 31,
-  "joint": [
-   6,
-   53,
-   54,
-   76,
-   77
-  ],
-  "recovered": false,
-  "verdict": "blew up",
+  "val_jump": 2.769566944775526,
+  "val_jump_at": 53,
+  "joint": [],
+  "recovered": true,
+  "verdict": "clean",
   "mse_jump": 2.769566944775526,
   "mse_jump_at": 53,
   "best_idx": 4,
@@ -933,8 +896,8 @@
  },
  "s4bft_species_v4_epem_httx_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 40,
+  "val_jump": 1.679558011049724,
+  "val_jump_at": 95,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -948,8 +911,8 @@
  },
  "s4bft_species_v4_epem_httxz_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 31,
+  "val_jump": 1.3825321597833446,
+  "val_jump_at": 48,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
@@ -963,8 +926,8 @@
  },
  "s4bft_species_v4_us_hhsu_d4_t7680": {
   "site": "ccin2p3",
-  "val_jump": Infinity,
-  "val_jump_at": 22,
+  "val_jump": 18.127340823970037,
+  "val_jump_at": 99,
   "joint": [],
   "recovered": true,
   "verdict": "clean",
