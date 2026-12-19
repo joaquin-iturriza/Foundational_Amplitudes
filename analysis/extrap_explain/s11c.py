@@ -387,6 +387,36 @@ def v3diff():
     return diff
 
 
+STEP8 = ("interp", "dan_new", "legs", "loop", "hard", "newcomb")
+
+
+def step8_fetch():
+    """(local; a CC CPU job, call again) the step-8 reweighted computes with the mass variants among the candidates,
+    $SCRATCH/mimic_measure_rw_<G>_v3.json, in mimic_measure.fetch's form -> data/mimic_measure_rw_<G>_v3.json; then the
+    change against the v2 files: P_true, and per arm P_pred and 'P_pred = P_true', per group -> data/s11c_step8_v3diff.json"""
+    import json
+    import mimic_measure as M
+    from analysis.common.readers import site_python
+    os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
+    src = M.FETCH_SRC.replace('f"mimic_measure{tag}_{g}.json"', 'f"mimic_measure{tag}_{g}_v3.json"')
+    assert src != M.FETCH_SRC
+    out = {}
+    for g, d in site_python(src, ["=_rw"] + list(STEP8), "MIMIC").items():
+        json.dump(d, open(os.path.join(HERE, "data", f"mimic_measure_rw_{g}_v3.json"), "w"))
+        o = json.load(open(os.path.join(HERE, "data", f"mimic_measure_rw_{g}.json")))
+        ps = [p for p in d["probes"] if "error" not in d["probes"][p] and "error" not in o["probes"].get(p, {"error": 1})]
+        r = {"n": len(ps), "missing_candidate_pools": d.get("missing_candidate_pools"),
+             "P_true_changed": sorted(p for p in ps if d["probes"][p]["P_true"] != o["probes"][p]["P_true"]),
+             "P_true_top_v3": sorted(p for p in ps if "__mt" in d["probes"][p]["P_true"])}
+        for a in d["reads"]:
+            same = lambda x: sum(1 for p in ps if a in x["probes"][p] and x["probes"][p][a]["P_pred"] == x["probes"][p]["P_true"])
+            r[f"{a}_Ppred_eq_Ptrue"] = [same(o), same(d)]
+        out[g] = r
+        print(g, r["n"], "P_true changed", len(r["P_true_changed"]), "top", len(r["P_true_top_v3"]),
+              {k: v for k, v in r.items() if k.endswith("Ptrue")}, "missing", r["missing_candidate_pools"])
+    json.dump(out, open(os.path.join(HERE, "data", "s11c_step8_v3diff.json"), "w"), indent=1)
+
+
 def pools():
     import numpy as np
     from common.readers import find_pool
@@ -397,5 +427,5 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["pools", "jobs", "selftest", "label_fetch", "v3diff", "step8_fetch"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "jobs": lambda: print(__import__("json").dumps(jobs()))}[ap.parse_args().cmd]()
