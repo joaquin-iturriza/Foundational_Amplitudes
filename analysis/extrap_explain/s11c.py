@@ -721,7 +721,8 @@ def draw_ds():
         nm = {**{k: v.replace(" [GeV]", "") for k, v in S.XLAB.items()}, "shat": r"$\sqrt{\hat s}$",
               "msys": r"$m_{t\bar t}$" if S.family(t) == "tth" else r"$m_{HH}$", "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$",
               "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$"}
-        panels.append({"label": f"{tex(t)}{en}\n$P$: {tex(P)}", "xlabel": f"$F_t$ of {nm[o]}"})
+        cpl = json.load(open(os.path.join(HERE, "data", "s11c_read.json")))["per_target"][t]["species_zs"]["S_true"]["c"]
+        panels.append({"label": f"{tex(t)}{en}\n$P$: {tex(P)}\n$c_{{d\\sigma}}={cpl:.2f}$", "xlabel": f"$F_t$ of {nm[o]}"})
     base = os.path.join(HERE, "figs", "s11c_ds")
     pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True, "ncols": 4,
            "panel_loc": "upper left",
