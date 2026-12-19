@@ -134,9 +134,9 @@ def analyse(tab, rng=None):
     return res
 
 
-def draw(tab):
-    from tools.plot import draw as pdraw
-    figs = os.path.join(HERE, "figs")
+def arm_sets():
+    """(styles per pretraining, styles per state, the figure sets of at most three arms), shared by step 10 (c)'s
+    distributions and step 11's figures"""
     st6 = {a: dict(A.ARMS[a]) for a in S.ARMS6}
     # the state by line style, the pretraining by its colour in every figure (cold read 2026-12-18: blue meant D = 100
     # here and all quantum numbers at D = 10)
@@ -153,6 +153,13 @@ def draw(tab):
                     "scr_qn_d10": {"label": "from scratch, quantum numbers", "color": "grey", "line": "--"},
                     "scr_pid_d10": {"label": "from scratch, PDG id", "color": "vermillion", "line": ":"}}}   # not two greys (cold read)
     assert all(len(v) <= 3 for v in sets.values())
+    return st6, seq, sets
+
+
+def draw(tab):
+    from tools.plot import draw as pdraw
+    figs = os.path.join(HERE, "figs")
+    st6, seq, sets = arm_sets()
     tp = {"kind": "truepred", "ylabel": S.NEV, "ratio_label": r"$N_{\rm pred}/N_{\rm true}$", "log_ratio": True, "pow_ticks": True,
           "fit_top": True, "fit_pad": 0.03, "legend": "upper right", "legend_locs": ["upper right", "upper left", "lower left", "lower right"],
           "ratio_h": 0.5, "h_mult": 1.6}   # step 2's box
