@@ -394,7 +394,7 @@ def test_g9_strict_sacct_and_no_record_timing(m, monkeypatch):
 
 
 @pytest.mark.parametrize("cmd", [["command", "-v", "scancel", "condor_rm", "sbatch"], ["grep", "-n", "scancel", "sweep/x.py"],
-                                 ["ls", "~/.ccorch/bin/scancel"]])
+                                 ["ls", "~/.ccorch/bin/scancel"], ["grep", "-n", "'scancel'", "sweep/x.py"]])
 def test_g10_naming_a_cancel_is_no_cancel(m, monkeypatch, cmd):
     # 2026-12-19 live misfire: `site run ... -- command -v scancel condor_rm sbatch` was refused as a selector cancel
     with pytest.raises(RuntimeError, match="reached the site"):
