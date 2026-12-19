@@ -56,12 +56,18 @@ def main():
 
 
 def _tail():
-    """the pooled |Delta| figure's tail (figs/m10_delta): per arm the fraction of the U pools' test events in the bins
-    from the first edge >= 1 up"""
+    """the pooled |Delta| figure (figs/m10_delta), per arm: the 50th and 90th percentiles of |Delta| over the U pools'
+    test events (no cut of ours: the median is the headline measure, the 90th the q10-q90 band's upper end used in
+    this study), interpolated in log|Delta| within the bin from the histogram's counts (an estimate: events assumed
+    even in log|Delta| inside a bin)"""
     P = json.load(open(os.path.join(HERE, "data", "cat_hists_step10.json")))["pooled"]
-    e = np.asarray(P["abs_edges"])
-    i = int(np.argmax(e >= 1))
-    return {"edge": float(e[i]), **{k: float(np.sum(P["abs_" + k][i:]) / np.sum(P["abs_" + k])) for k in "ab"}}
+    e = np.log(np.asarray(P["abs_edges"]))
+    out = {}
+    for k in "ab":
+        c = np.cumsum(np.asarray(P["abs_" + k], float))
+        c = np.concatenate([[0.0], c / c[-1]])
+        out[k] = {f"q{q}": float(np.exp(np.interp(q / 100, c, e))) for q in (50, 90)}
+    return out
 
 
 def summary():

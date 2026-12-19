@@ -204,14 +204,23 @@ def pools(rep=4, n=40):
         g = (L ** 2 - sum(q ** 2 for q in l)) / 2 - 1.5 * (L - sum(l))
         cd = 2 * CF * (x - g)
         R = ramp - cd
-        fa, fd = _fit(L, ramp), _fit(L, cd)
-        comb = float(np.hypot(fa[1][0], fd[1][0]))
+        fa, fd, fr = _fit(L, ramp), _fit(L, cd), _fit(L, R)
+        # rev 9 (repo-review FIX at 338bebe63): a_amp - a_dks = a(R) exactly (same events, linear fit), judged with
+        # a(R)'s own bootstrap std, not the two correlated errors in quadrature; (1) R one constant: IQR(R) at most
+        # half of IQR(c0 - U_amp) on the same events
+        iqr = lambda y: float(np.subtract(*np.percentile(y, [75, 25])))
+        c1 = iqr(R) <= 0.5 * iqr(ramp)
+        c2 = abs(fr[0][0]) <= 2 * fr[1][0]
         res[key] = {"n": len(t), "t_over_M2_median": float(np.median(t / max(masses) ** 2)), "K_median": float(np.median(R)),
-                    "R_iqr": float(np.subtract(*np.percentile(R, [75, 25]))), "a_amp": [fa[0][0], fa[1][0]],
-                    "a_dks": [fd[0][0], fd[1][0]], "verdict": "pass" if abs(fa[0][0] - fd[0][0]) <= 2 * comb else "fail"}
+                    "R_iqr": iqr(R), "ramp_iqr": iqr(ramp), "a_amp": [fa[0][0], fa[1][0]], "a_dks": [fd[0][0], fd[1][0]],
+                    "a_R": [fr[0][0], fr[1][0]], "c1": bool(c1), "c2": bool(c2),
+                    "verdict": "pass" if c1 and c2 else "fail",
+                    "events": {"L": L.tolist(), "ramp": ramp.tolist(), "c_dks": cd.tolist(),
+                               "x_mc_sigma": [float(X[j][1]) for j in idx]}}
         r = res[key]
         print(f"{key:24s} n {r['n']} |t|/M^2 {r['t_over_M2_median']:.1f} K {r['K_median']:.2f} IQR(R) {r['R_iqr']:.2f} "
-              f"a_amp {fa[0][0]:+.3f}+-{fa[1][0]:.3f} a_dks {fd[0][0]:+.3f}+-{fd[1][0]:.3f} {r['verdict']}")
+              f"IQR(ramp) {r['ramp_iqr']:.2f} a_amp {fa[0][0]:+.3f} a_dks {fd[0][0]:+.3f} a_R {fr[0][0]:+.4f}+-{fr[1][0]:.4f} "
+              f"{r['verdict']}")
     json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json"), "w"), indent=1)
 
 

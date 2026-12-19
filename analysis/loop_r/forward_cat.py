@@ -257,7 +257,9 @@ def amp_test(d, w=0.01):
             for y in ("r", "ramp"):
                 f["a_" + y] = o[f"{y}_w{w}"][0]
                 f["sig_" + y] = float(np.hypot(o[f"{y}_w{w}_err"][0], o[f"{y}_w{w}"][0] - o[f"{y}_w{w}_hi"][0]))
-            changed = abs(f["a_ramp"] - f["a_r"]) > 1e-9 or v["dU_amp_run"][1] > 1e-9
+            # per side (repo-review FIX at 338bebe63: the pool's |U_amp - U_run| counted a side whose own U is unchanged,
+            # the top-quark exchange side of b b~ -> W+W-, as changed)
+            changed = abs(f["a_ramp"] - f["a_r"]) > 1e-9
             comb = float(np.hypot(f["sig_r"], f["sig_ramp"]))
             if not changed:
                 f["verdict"] = "unchanged"

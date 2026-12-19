@@ -340,8 +340,10 @@ def placed_facts(amp, cat, synth):
             if a:
                 c["a_min"], c["a_max"] = round(min(a), 3), round(max(a), 3)
             c["n_amp_left"], c["n_amp_unsettled"] = len(c["amp_left"]), len(c["amp_unsettled"])
-    # massive exchange sides at 100 TeV, per decade k (window |t|/s in [1e-(k+1), 1e-(k-1)]): k <= 4 is |t| >= 1e5 GeV^2
-    # >= 12 M_V^2, k = 9 is |t| <= 100 GeV^2 < M_V^2; the top-exchange side (b b~ -> W+W- u, the listed gap) apart
+    # massive exchange sides at 100 TeV, per decade k (window |t|/s in [1e-(k+1), 1e-(k-1)]): k = 2..4 lies inside the
+    # pools' |t|/s < 0.01 window with |t| >= 1e5 GeV^2 >= 12 M_V^2 (k = 1 reaches |t|/s = 0.1, power corrections in
+    # |t|/s: repo-review FIX at 338bebe63), k = 9 is |t| <= 100 GeV^2 < M_V^2; the top-exchange side (b b~ -> W+W- u,
+    # the listed gap) apart
     rng = lambda xs: [round(min(xs), 2), round(max(xs), 2)]
     m = {}
     for k, e in amp.items():
@@ -350,7 +352,7 @@ def placed_facts(amp, cat, synth):
             continue
         for tag in ("c0-Udl", "c0-Uamp"):
             dk = e["100000"]["decades_" + tag]
-            m.setdefault(tag + ".above", []).extend(dk[str(j)][0] for j in range(1, 5))
+            m.setdefault(tag + ".above", []).extend(dk[str(j)][0] for j in range(2, 5))
             m.setdefault(tag + ".k9", []).append(dk["9"][0])
     out["massive_100TeV"] = {"n": len(m["c0-Udl.k9"]), **{t: rng(x) for t, x in m.items()}}
     return out
@@ -447,17 +449,31 @@ def amp_facts():
                   "a_amp_min": min(r["a_amp"][0] for r in dks.values()), "a_amp_max": max(r["a_amp"][0] for r in dks.values()),
                   "t_over_M2_max": max(r["t_over_M2_median"] for r in dks.values())}
     # single logs U_amp leaves (it carries -3 C_F L on q q~ -> V V' only): the L coefficient b of c0 - U_amp in the
-    # last decade at 100 TeV, per massless side where |b| > 0.05, with a and d of that fit
+    # last decade at 100 TeV on every massless side (no cut), with the a_inf and d of that side; per class (as
+    # placed_facts; the four-quark sides with a mixed-order Born apart) the range of b over the sides whose a_inf
+    # settles (d < SETTLE) and the sides that do not
     syn = json.load(open(OUT_ALL))
-    out["single_100TeV"] = {}
+    MIXED = {"v4_db_bd_nlo", "v4_ds_ds_nlo", "v4_bbx_bbx_nlo", "v4_ddx_ddx_nlo", "v4_bb_bb_nlo", "v4_dd_dd_nlo"}
+    out["single_100TeV"], by = {}, {}
     for k, e in amp.items():
         if "skip" in e or max(syn[k]["masses"]) > 0:
             continue
         dk = e["100000"]["decades_c0-Uamp"]
         a, da, b, db = dk[max(dk, key=int)]
-        if abs(b) > 0.05:
-            out["single_100TeV"][k] = {"b": round(b, 2), "db": round(db, 2), "a_inf": round(e["100000"]["c0-Uamp"]["a_inf"], 3),
-                                       "d": round(e["100000"]["c0-Uamp"]["d"], 3)}
+        q = e["100000"]["c0-Uamp"]
+        p, side = k.split(":")
+        C = cat[p]["C_x"][side]
+        c = ("mixed_order" if p in MIXED and C <= 0 else "none" if C <= 0 else "gluon" if C > 2 else "quark")
+        out["single_100TeV"][k] = {"cls": c, "b": round(b, 2), "db": round(db, 2), "a_inf": round(q["a_inf"], 3),
+                                   "d": round(q["d"], 3)}
+        o = by.setdefault(c, {"settled": [], "unsettled": []})
+        o["settled" if q["d"] < SETTLE else "unsettled"].append(b)
+    out["single_by_class"] = {c: {"n": len(o["settled"]) + len(o["unsettled"]), "n_settled": len(o["settled"]),
+                                  **({"b_min": round(min(o["settled"]), 2), "b_max": round(max(o["settled"]), 2)}
+                                     if o["settled"] else {}),
+                                  **({"unsettled_b_min": round(min(o["unsettled"]), 2),
+                                      "unsettled_b_max": round(max(o["unsettled"]), 2)} if o["unsettled"] else {})}
+                              for c, o in by.items()}
     print(json.dumps(out))
 
 

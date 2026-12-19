@@ -303,3 +303,34 @@ Test (iii) (FA-ccin2p3-fb09eea3, data/cat_spread_step27_amp.json, 55 U pools wit
   u d~ -> W+ Z (0.61 -> 0.19), W+ gamma (0.58 -> 0.27), the incoming-gluon 2 -> 3 pools (0.50-0.73 -> 0.32-0.70);
   wider on b b~ -> gamma Z (0.35 -> 0.60), q q~ -> g V and q g -> q V (0.54-0.65 -> 0.85-0.90), d d~ -> W+W- (0.74 ->
   0.88), g g -> g g (0.96 -> 1.06).
+
+==== rev 9 (2026-12-19): test (ii') rule corrected after the repo-review FIX at 338bebe63, written before its rerun ====
+What happened: rev 8 replaced test (ii) on its 6 failing massive sides by (ii') after (ii) had failed there; rev 8 was
+  not design-reviewed before its read (FA-ccin2p3-553f1dc6, a4_dks.py pools). Its pass rule |a_amp - a_dks| <= 2 x
+  hypot(boot_amp, boot_dks) added in quadrature two errors fitted on the same events with the same resamples, which are
+  almost fully correlated: lenient by about 10x (combined 0.10 against sigma(a_R) ~ 0.01, the reviewer's estimate).
+  Its criterion (1) had no bar and was not coded. The first read (8 of 8 "pass", largest |a_amp - a_dks| 0.029) is
+  withdrawn; par:loopr_forward_amp's sentence on it waits for this rev.
+Why (ii') replaces (ii) on these sides at all: (ii) asks of a pool window whether a L^2 coefficient is zero; on a side
+  with a massive final the window |t|/s < 0.01 at the pools' energies lies at |t| ~ M_V^2 (median |t|/M^2 0.2-1.0 on
+  the 8 sides), where the published remainder itself has a nonzero L^2 coefficient (a4_check: a(2) = 0.41-0.48 at
+  1 TeV), so a zero is not what the amplitude gives there; the question there is whether c0 - U_amp equals the
+  amplitude's own remainder, which (ii') asks event by event. The rule below is stated before the rerun's numbers.
+Rule (per side, on its window events; R = (c0 - U_amp) - c_DKS, c_DKS = 2 C_F (X_DKS - g), L = ln(s/|t_side|)):
+  (1) R is one constant: IQR(R) <= IQR(c0 - U_amp)/2 on the same events (the remainder carries at least half of
+      the spread U_amp leaves; bar ours, stated here);
+  (2) no L^2 left beyond the remainder's: |a(R)| <= 2 sigma_boot(a(R)), a(R) the L^2 coefficient of the quadratic fit
+      of R in L (= a_amp - a_dks exactly), sigma_boot its bootstrap std over events (200 resamples; the Monte Carlo
+      noise of X_DKS per event, stored, is inside it as event-to-event scatter).
+  Both on every side: test (ii) on these sides is replaced by (ii') and par:loopr_forward_amp says so with the rule.
+  Fails on a Z-only side (b b~ -> Z Z, u u~ -> Z Z): U_amp leaves something beyond the paper there; the side is named
+      and the massive term is reconsidered (its a, b against DKS's per-decade coefficients) before any proposal.
+  Fails on a W side (u d~ -> W+ Z, u u~ / d d~ -> W+ W-): not attributable to U_amp: the reference there is the Z-pair
+      primitive with W masses (DKS's extra s-channel primitive for W pairs not coded); the fail is reported as such,
+      and coding that primitive is the next step for those sides; the proposal to Joaquin says the W sides are
+      unverified.
+Also from the same review, applied before this rerun (no new data): amp_test's "changed" per side (the top-quark
+  exchange side unchanged: 12 no verdict, 32 unchanged); placed_facts' massive "above M^2" decades k = 2..4 (k = 1 reaches
+  |t|/s = 0.1); amp_facts' single logs on every massless side with per-class ranges under the settle filter, no cut;
+  cat_fig's pooled |Delta| tail as the 50th and 90th percentiles (no cut of ours).
+Cost: local CPU ~20 min (rerun of a4_dks.py pools), nothing on a site.
