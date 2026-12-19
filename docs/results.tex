@@ -22493,8 +22493,110 @@ within it.
 % claim: cmp_mse_ci.species_mass_tth.1=6.79
 % allow: 172.5 10 95 1000 1.44 2 because it is the top quark's mass, the design's D, the interval's coverage, the design's tolerance and the square of |M|
 
-These figures do not answer whether the fine-tuned network copies a close trained process: the closest-process
-measure of Fig.~\ref{fig:extrap_mimic_stageb_copy} is read zero shot only.
+\paragraph{Does the fine-tuned network copy a close trained process?}\label{par:s4b-copy-ft}
+To ask whether a prediction copies a close trained process, we measure how far its shape error points toward that
+process. For two event samples $A$, $B$ we take the profiles of $f=\ln(|\mathcal M|^2 s^{n-2})$, $n$ the number of
+final-state particles, in equal-population bins of $\sum m_f/\sqrt s$, $\ln y_\text{min}$ and $\ln t_\text{min}$, remove
+each profile's mean, and define $D^2(A,B)$ as the weighted variance of their difference averaged over the three
+observables. $P_\text{true}$ is the trained process closest to the target's truth $t$ by $D^2$. With $q$ the prediction,
+the copy fraction
+\begin{equation}
+  c=\frac{D^2(q,t)+D^2(t,P_\text{true})-D^2(q,P_\text{true})}{2\,D^2(t,P_\text{true})}
+\end{equation}
+is the projection of the prediction's error onto the direction from the truth to $P_\text{true}$: $c=0$ for an error
+unrelated to $P_\text{true}$, $c=1$ for a prediction that carries $P_\text{true}$'s shape in full. We leave a target out
+where $D^2(t,P_\text{true})$ lies below the truth's own half-to-half distance plus the spread of the ranking.
+For $t\bar tH{+}X$ zero shot, the pretrainings with quantum-number inputs copy a large part of the closest process's
+shape, the pretraining with the PDG id as a token does not, Fig.~\ref{fig:s4b_copy_c}: the median over the
+\num{15} targets with $c$ defined is $0.56$ $[0.20, 0.65]$ for all quantum numbers, $0.69$ $[0.46, 1.33]$ without
+$B$, $L$ and spin and $-0.18$ $[-0.59, 0.05]$ for the token. Fine-tuning removes the copy: at $D=1000$ every
+pretraining's median sits within $0.015$ of zero on both families. For $HH{+}X$ only \num{9} targets have $c$
+defined and the zero shot shows no copy to repair.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% claim: s11.c.tth_n_defined=15
+% claim: s11.c.tth_zs_qn.0=0.56
+% claim: s11.c.tth_zs_qn.1=0.2
+% claim: s11.c.tth_zs_qn.2=0.65
+% claim: s11.c.tth_zs_no_BL_spin.0=0.69
+% claim: s11.c.tth_zs_no_BL_spin.1=0.46
+% claim: s11.c.tth_zs_no_BL_spin.2=1.33
+% claim: s11.c.tth_zs_pid.0=-0.18
+% claim: s11.c.tth_zs_pid.1=-0.59
+% claim: s11.c.tth_zs_pid.2=0.05
+% claim: s11.c.d1000_max_abs=0.015
+% claim: s11.c.mh_n_defined=9
+% allow: 0 1 1000 2 because they are the measure's reference values, the design's D and the factor of the definition
+
+A positive $c$ alone does not prove a copy. Networks trained from scratch never saw $P_\text{true}$, yet on the five
+drawn targets they reach a median $c$ of $0.2$ to $0.3$ at $D=10$ and $100$, while the fine-tunes on the same split
+sit at $0.01$ to $0.05$ at $D=10$, Fig.~\ref{fig:s4b_copy_scratch}. An error of a poorly trained network projects onto
+the direction toward a close process at this level by itself, so the zero-shot $t\bar tH{+}X$ values above are read
+against that floor. The profiles themselves, Fig.~\ref{fig:s4b_copy_profiles}, show the same by eye: on part of the
+panels the zero shot follows $P_\text{true}$ rather than the truth, mostly by missing the rise at large
+$\sum m_f/\sqrt s$, while the fine-tune with $D=1000$ events follows the truth on every panel.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% claim: s11.c.scr_d10_100.0=0.2
+% claim: s11.c.scr_d10_100.1=0.3
+% claim: s11.c.ft_d10_scrsplit.0=0.01
+% claim: s11.c.ft_d10_scrsplit.1=0.05
+% allow: 10 100 1000 because they are the design's D
+
+\paragraph{Fine-tuned errors per event and per region.}
+The fine-tuned error distributions narrow with $D$ around zero, Fig.~\ref{fig:s4b_delta_gg}, and
+$\text{MSE}(\log|\mathcal M|^2)$ falls with $D$ as the median measure does, Fig.~\ref{fig:s4b_mse}. Across thirds of
+the partonic energy the fine-tuned error grows toward high $\sqrt{\hat s}$, Fig.~\ref{fig:s4b_thirds}: for
+$t\bar tH{+}X$ with all quantum numbers at $D=1000$ the median $m$ rises from $0.032$ in the lowest third to $0.089$ in
+the highest.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% claim: s11.thirds.tth_qn_d1000.0=0.032
+% claim: s11.thirds.tth_qn_d1000.2=0.089
+% allow: 1000 2 because it is the design's D and the square of |M|
+
+\paragraph{The fine-tunes destabilise after the learning-rate peak.}
+We list a fine-tune apart when its validation $\mu$-MSE and its training loss both rise above five times their running
+minima at one evaluation and the validation does not come back below the minimum before that rise. The training loss
+is the Gaussian negative log-likelihood, its median per validation interval, turned into $\exp(2\,\text{NLL})$, an
+estimate of its MSE. Of the \num{714} best trials, \num{176} blow up: \num{96} at $D=10$, \num{35} at $D=100$ and
+\num{45} at $D=1000$, all of them fine-tunes and none from scratch, Fig.~\ref{fig:s4b_blowup}. The rise follows the
+learning-rate peak at $0.11$ of the run, and in every blown-up cell the best checkpoint comes before it (median best
+evaluation \num{1} against a first rise at evaluation \num{8} of about \num{100}). Every error we read is therefore at
+an early checkpoint, for the blown-up cells one close to the parent's zero shot, and no $m$ or $c$ above changes with
+the list. The list depends on the threshold: \num{259} cells at three times and \num{365} at twice the running
+minimum, while the networks trained from scratch rise at most $4.0$ times (median $1.49$).
+% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% claim: s11.blow.n=714
+% claim: s11.blow.blew=176
+% claim: s11.blow.by_D.d10=96
+% claim: s11.blow.by_D.d100=35
+% claim: s11.blow.by_D.d1000=45
+% claim: s11.blow.lr_peak=0.11
+% claim: s11.blow.best_eval_med=1
+% claim: s11.blow.jump_eval_med=8
+% claim: s11.blow.at3x=259
+% claim: s11.blow.at2x=365
+% claim: s11.blow.scr_rise_max=4.0
+% claim: s11.blow.scr_rise_med=1.49
+% allow: 2 10 100 1000 because they are the factor of exp(2 NLL), the design's D and the number of evaluations
+
+\paragraph{Why $e^-e^+\to\nu_e\bar\nu_eHH$ is not recovered.}
+The fine-tuning events of $e^-e^+\to\nu_e\bar\nu_eHH$ come from our sampler over collider energies of 250 to
+6000\,GeV, while the MadEvent events of Fig.~\ref{fig:s4b_ds_ee} follow $|\mathcal M|^2$ at a fixed energy and so
+carry very forward neutrinos. In Fig.~\ref{fig:s4b_ee_region} we split both samples by $1-|\cos\theta_\nu|$ of the more
+forward neutrino. The MadEvent offset grows with the neutrino's forwardness, in a region where the own test pool holds
+almost no events: at 3000\,GeV \num{418} of the \num{501} MadEvent events fall in bins with fewer than \num{10} own
+events. Where both samples fill a bin at 1000\,GeV, the fine-tune with $D=1000$ events agrees between them (MadEvent
+minus own median $-0.34$ to $0.05$). With $D=100$ and $D=10$ it does not: the gap is $-1.83$ to $-0.45$ and $-1.23$ to
+$-0.54$. The forward neutrino carries the offset at $D=1000$, but not all of it at $D\le100$.
+% src: python3 analysis/extrap_explain/s4b_claims.py @e36bd93d2
+% claim: s11.ee.me3000_thin=418
+% claim: s11.ee.me3000_n=501
+% claim: s11.ee.gap1000_d1000.0=-0.34
+% claim: s11.ee.gap1000_d1000.1=0.05
+% claim: s11.ee.gap1000_d100.0=-1.83
+% claim: s11.ee.gap1000_d100.1=-0.45
+% claim: s11.ee.gap1000_d10.0=-1.23
+% claim: s11.ee.gap1000_d10.1=-0.54
+% allow: 250 6000 3000 1000 10 100 1 2 because they are collider energies, the bin threshold NMIN, the design's D, the 1 of 1-|cos theta| and the square of |M|
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.45\textwidth]{../analysis/extrap_explain/figs/s4bft_ds_shat_v4_ddx_httx_qn.pdf}
@@ -22549,6 +22651,87 @@ target's training events, one panel per held-out target, for three pretrainings 
 without $B,L$, spin, PDG id as a token) and the target trained from scratch on the quantum-number inputs (filled
 hexagons) and on the PDG-id token inputs (open hexagons).}\label{fig:s4b_saving}
 % allow: 2 100 1000 3000 250 6000 2000 19 95 172.5 10 because they are the square of |M|, the design's D, collider energies, event counts, the family size, the interval's coverage and the top mass
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_copy_c_key.pdf}
+\caption{Copy fraction $c$ of the prediction toward the trained process $P_\text{true}$ closest to the held-out
+target's truth, against the number $D$ of the target's training events (zero shot at the left), left panel the
+$t\bar tH{+}X$ family, right the $HH{+}X$ family, 19 held-out targets each. Points: the median over the targets with
+$c$ defined, bars its 95\% bootstrap interval over targets. Each pretraining is fine-tuned on one target with $D$ of
+its events (an eight-trial learning-rate search, best trial and checkpoint by the validation $\mu$-MSE) and scored on
+the target's test events; zero shot is the pretrained network on the target unseen. $c=0$: the error is unrelated to
+$P_\text{true}$; $c=1$: the prediction carries $P_\text{true}$'s shape difference in full. Arms: pretraining with all
+quantum numbers (charge, spin, colour, baryon number $B$, lepton number $L$), without $B$, $L$ and spin, and with the
+PDG id as a learned token.}\label{fig:s4b_copy_c}
+% allow: 19 95 0 1 because they are the family size, the interval's coverage and the measure's reference values
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.6\textwidth]{../analysis/extrap_explain/figs/s4b_copy_scratch.pdf}
+\caption{Copy fraction $c$ toward the trained process $P_\text{true}$ closest to the target's truth against the error
+$m=\text{med}\,|\log(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$, one point per arm, target and $D$ ($D=10$,
+100, 1000 training events) on five held-out targets ($gg\to t\bar tH$, $d\bar d\to t\bar tH$, $s\bar s\to ZHH$,
+$d\bar d\to W^+W^-HH$, $e^-e^+\to\nu_e\bar\nu_eHH$), where $c$ is defined; bars: the change of $c$ between the two
+halves of the test events. Arms: fine-tuned from the pretraining with all quantum numbers and with the PDG id as a
+token; trained from scratch on the same events and inputs, which never saw $P_\text{true}$; and the two pretrained
+networks zero shot.}\label{fig:s4b_copy_scratch}
+% allow: 10 100 1000 because they are the design's D
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_copy_profiles_tth_d1000.pdf}
+\caption{The 19 held-out $t\bar tH{+}X$ targets, one panel each. Mean of $f=\ln(|\mathcal M|^2 s^{n-2})$, $n$ the
+number of final-state particles, in bins of the observable along which the truth and its closest trained process
+differ most ($\sum m_f/\sqrt s$, $\ln y_\text{min}$ with $y_\text{min}$ the smallest $2p_i\cdot p_j/s$ of a final pair,
+or $\ln t_\text{min}$ with $t_\text{min}$ the smallest $2p_a\cdot p_i/s$ of a beam and a final particle), each curve's
+mean removed. Curves: the truth; the closest trained process $P_\text{true}$, its events reweighted to the target's
+distribution of the observable; the trained process closest to the zero-shot prediction, where it differs; the
+pretraining with all quantum numbers zero shot and fine-tuned with $D=1000$ events. A prediction that copies follows
+$P_\text{true}$, not the truth.}\label{fig:s4b_copy_profiles}
+% allow: 19 1000 2 because they are the family size, the design's D and the invariant's factor
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_delta_v4_gg_httx_qn.pdf}
+\caption{Density of $\Delta=\log(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$ over the test events of
+$gg\to t\bar tH$, held out of the pretraining with all quantum numbers: zero shot (dotted), fine-tuned with $D=100$
+(dashed) and $D=1000$ (solid) events of the process.}\label{fig:s4b_delta_gg}
+% allow: 100 1000 because they are the design's D
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4bft_mse_key.pdf}
+\caption{$\text{MSE}=\langle\Delta^2\rangle$, $\Delta=\log(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, over
+the target's test events, against the number $D$ of its training events, one panel per held-out target. Lines: the
+pretrainings with all quantum numbers, without $B$, $L$ and spin, and with the PDG id as a token, fine-tuned on the
+target; hexagons: the target trained from scratch on the quantum-number inputs (filled) and on the PDG-id token
+inputs (open).}\label{fig:s4b_mse}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_thirds_key.pdf}
+\caption{Median over the family's 19 held-out targets of
+$m=\text{med}\,|\log(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$ in each third of the partonic energy
+$\sqrt{\hat s}$ (per target, edges at the 33rd and 67th percentiles of its test events), against the number $D$ of
+the target's training events (zero shot at the left); top row $t\bar tH{+}X$, bottom row $HH{+}X$, lowest third left.
+Arms: the pretrainings with all quantum numbers, without $B$, $L$ and spin, and with the PDG id as a token.}\label{fig:s4b_thirds}
+% allow: 19 33 67 because they are the family size and the percentiles of the edges
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_blowup_curves.pdf}
+\caption{Validation $\mu$-MSE over its own minimum against the training step over the run's length $T$, for the best
+trials of six pretrainings fine-tuned on 38 held-out targets and of two from-scratch arms on five targets, one panel
+per number $D=10$, 100, 1000 of the target's training events. Lines: the median over the cells that blew up (validation
+$\mu$-MSE and training $\exp(2\,\text{NLL})$ both above five times their running minima at one evaluation, the
+validation not back below its earlier minimum) and over the clean cells; bars: their 16--84\% range.}\label{fig:s4b_blowup}
+% allow: 38 10 100 1000 2 16 84 because they are the target count, the design's D, the factor of exp(2 NLL) and the band's percentiles
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.48\textwidth]{../analysis/extrap_explain/figs/ee_region_fwd_nu_qn_v4_epem_hhvevex_d6_t8500.pdf}
+\includegraphics[width=0.48\textwidth]{../analysis/extrap_explain/figs/ee_region_fwd_nu_qn_v4_epem_hhvevex_d4_t7680.pdf}
+\caption{$e^-e^+\to\nu_e\bar\nu_eHH$, held out of the pretraining with all quantum numbers and fine-tuned on $D=1000$
+(left) and $D=100$ (right) of its events, against $1-|\cos\theta_\nu|$ of the more forward neutrino, at
+$\sqrt s=1000$ and 3000\,GeV. Two samples: MadEvent unweighted events at the fixed energy, and the target's own test
+events, drawn like its training events over 250 to 6000\,GeV, in the $\sqrt s$ bin holding that energy. Top: median of
+$\log(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$ per bin where it holds at least ten events of the sample;
+bottom: each sample's share of its events per bin.}\label{fig:s4b_ee_region}
+% allow: 1000 100 3000 250 6000 because they are the design's D and collider energies
 \end{figure}
 
 \section{CC-IN2P3 upkeep as CPU jobs, off the login node}\label{sec:cc_login_jobs}
