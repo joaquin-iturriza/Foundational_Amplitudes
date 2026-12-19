@@ -162,12 +162,13 @@ for _cell in sorted(_cells):
         "events in the bin (data only, the same at every D). Counts: " + "; ".join(_rd) + ".")
 _bc = json.load(open(os.path.join(EE, "data", "s4b_blowup_curves.json")))
 caps["s4b_blowup_curves"] = (
-    "The validation mu-MSE (the mean squared error of the predicted mean on the target's validation events, at each of "
-    "about 100 evaluations) over its own minimum, against the training step over the run's length T, for the 714 fine-tuned "
+    "Top row: MSE_mu,val(s)/min MSE_mu,val, the validation mu-MSE (the mean squared error of the predicted mean on the target's validation events, at each of "
+    "about 100 evaluations, s the training step) over its own minimum; bottom row: exp(2 NLL_train(s)) over its minimum at steps up to s (its running minimum, the ratio the rule reads), NLL_train the training loss defined below; "
+    "both against s_step/T, s_step the training step and T the run's length, for the 714 fine-tuned "
     "and from-scratch best trials (6 pretrainings x 38 held-out targets x D = 10, 100, 1000 training events of the target, "
     "pretrainings described by all quantum numbers, without B, L, without B, L, spin, the PDG id as a token, the PDG id "
     "through a linear encoder and the PDG id + mass through it; plus training from scratch on the inputs of all quantum "
-    "numbers and of the PDG-id token, on 5 targets), one panel per D, fine-tunes and from-scratch runs pooled (no "
+    "numbers and of the PDG-id token, on 5 targets), one column per D, fine-tunes and from-scratch runs pooled (no "
     "from-scratch run blew up); lines: the median over cells, bars: their 16-84% range. "
     "A cell 'blew up' when its validation mu-MSE and its training loss (the per-batch Gaussian negative log-likelihood, "
     "its median per validation interval, as exp(2 NLL), an estimate of its MSE) both rise more than 5x over their running minima at one evaluation and the "
