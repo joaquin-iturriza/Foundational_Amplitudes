@@ -68,7 +68,8 @@ blown = [v for v in bl.values() if v.get("verdict") == "blew up"]
 s11["blow"] = {"n": len(bl), "blew": len(blown), "scr_blew": sum(1 for k, v in bl.items() if parse(k)[0].startswith("scr") and v.get("verdict") == "blew up"),
                "by_D": {d: bs["sensitivity"]["5x"]["by D"][d] for d in ("d10", "d100", "d1000")},
                "at3x": bs["sensitivity"]["3x"]["blew up"], "at2x": bs["sensitivity"]["2x"]["blew up"],
-               "best_eval_med": float(np.median([v["best_idx"] for v in blown])), "jump_eval_med": float(np.median([v["joint"][0] for v in blown])),
+               # evaluations counted from 1 as the text reads them (best_idx, joint are 0-based curve positions)
+               "best_eval_med": float(np.median([v["best_idx"] + 1 for v in blown])), "jump_eval_med": float(np.median([v["joint"][0] + 1 for v in blown])),
                "scr_rise_max": r2(bs["scratch_joint_rise"]["max"]), "scr_rise_med": r2(bs["scratch_joint_rise"]["median"])}
 bc = json.load(open(os.path.join(D, "s4b_blowup_curves.json")))
 s11["blow"]["lr_peak"] = r2(bc["d10/clean"]["lr_peak_over_T"])
