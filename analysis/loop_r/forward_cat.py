@@ -366,7 +366,7 @@ def facts(d):
     return out
 
 
-def plot(cf):
+def plot(cf, placed=None):
     """step 21's figure through tools/plot.py: a(w), the L^2 coefficient of c0 - U_dl fitted where |t_side|/s < w,
     against w, one line per pool side coloured by its verdict; panels: the gluon-exchange sides (C_x = C_A = 3), the
     quark-exchange sides with a verdict, those without one (C_x = C_F = 4/3, apart so their noise does not hide the
@@ -377,6 +377,9 @@ def plot(cf):
     arms["pc"] = {"label": r"power-corrected fit, $w=0.2$", "color": "black", "marker": "s", "open": True, "line": "",
                   "key": True}
     arms["cx"] = {"label": r"closed form $C_x$", "color": "black", "marker": None, "line": "--"}
+    if placed:   # step 27 (a): a_inf of c0 - U_dl on placed points at sqrt s = 1 TeV (forward_synth amp_read), massless sides
+        arms["placed"] = {"label": r"placed points, $\sqrt{\hat s}=1\,$TeV", "color": "black", "marker": "D", "line": "",
+                          "key": True}
     groups = [lambda e: e["C_x"] > 2, lambda e: e["C_x"] < 2 and e["verdict"] != "no verdict",
               lambda e: e["C_x"] < 2 and e["verdict"] == "no verdict"]
     recs = []
@@ -388,7 +391,11 @@ def plot(cf):
             if "a_pc" in e:   # its side's colour, open
                 arms[k + ":pc"] = {"label": None, "color": col[e["verdict"]], "marker": "s", "open": True, "line": ""}
                 recs.append({"panel": i, "arm": k + ":pc", "x": 0.2 * 1.25, "y": e["a_pc"], "yerr": e["sig_pc"]})
-        recs += [{"panel": i, "arm": "cx", "x": x, "y": es[0][1]["C_x"]} for x in (0.008, 0.26)]
+            q = (placed or {}).get(k, {}).get("1000", {}).get("c0-Udl")
+            if q and k in placed and not placed[k].get("massive"):   # left of w = 0.01, in its side's colour
+                arms[k + ":placed"] = {"label": None, "color": col[e["verdict"]], "marker": "D", "line": ""}
+                recs.append({"panel": i, "arm": k + ":placed", "x": 0.006, "y": q["a_inf"], "yerr": q["d"]})
+        recs += [{"panel": i, "arm": "cx", "x": x, "y": es[0][1]["C_x"]} for x in (0.005, 0.26)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_cx", "records": recs, "arms": arms, "ncols": 2,
             "legend_spare": True, "sharey": False, "xscale": "log",
             "panels": [{"label": r"gluon, $C_A$"}, {"label": r"quark, $C_F$"}, {"label": r"quark, $C_F$, no verdict"}],
@@ -426,6 +433,10 @@ if __name__ == "__main__":
     elif cmd == "facts":
         print(json.dumps(facts(json.load(open(OUT)))))
     elif cmd == "plot":
-        plot(closed_form(json.load(open(OUT))))
+        amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
+        syn = json.load(open(os.path.join(HERE, "data", "forward_synth_all.json")))
+        for k in amp:   # a side with a massive final: C_x holds only at |t| >> M^2 (A4), not on the last two decades
+            amp[k]["massive"] = max(syn[k].get("masses", [0, 0])) > 0
+        plot(closed_form(json.load(open(OUT))), amp)
     else:
         sys.exit(__doc__)

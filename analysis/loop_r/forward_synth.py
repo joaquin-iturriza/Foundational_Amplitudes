@@ -305,8 +305,64 @@ def amp_read(d):
     return out
 
 
+SETTLE = 0.01   # par:loopr_forward_synth's settling bar on d
+
+
+def placed_facts(amp, cat, synth):
+    """step 27 (a): the forward verdict per side on placed points, the rule of step 27 (a) / par:loopr_forward_synth:
+    a side settles when d < SETTLE; on a massless side with an exchange (C_x > 0) a_inf(c0 - U_dl) = C_x holds when
+    settled and |a_inf - C_x| <= 3 d; under U_amp a side keeps no double log when |a_inf(c0 - U_amp)| <= 3 d (settled
+    or not, the unsettled listed). Per sqrt s and class (gluon C_x = 3, quark C_x = 4/3 massless, massive exchange,
+    none): counts, a ranges, and the sides U_amp leaves."""
+    out = {}
+    for rs in ("1000", "10000", "100000"):
+        o = out[rs] = {}
+        for k, e in amp.items():
+            if "skip" in e or rs not in e or "c0-Uamp" not in e[rs]:
+                continue
+            p, side = k.split(":")
+            C = cat[p]["C_x"][side]
+            massive = max(synth[k]["masses"]) > 0
+            cls = "none" if C <= 0 else "massive" if massive else "gluon" if C > 2 else "quark"
+            c = o.setdefault(cls, {"n": 0, "settled": 0, "holds": 0, "a": [], "amp_left": [], "amp_unsettled": []})
+            c["n"] += 1
+            r, ra = e[rs].get("c0-Udl"), e[rs]["c0-Uamp"]
+            if r and cls in ("gluon", "quark") and r["d"] < SETTLE:
+                c["settled"] += 1
+                c["a"].append(r["a_inf"])
+                c["holds"] += abs(r["a_inf"] - C) <= 3 * r["d"]
+            if abs(ra["a_inf"]) > 3 * ra["d"]:
+                c["amp_left"].append([k, round(ra["a_inf"], 3), round(ra["d"], 3)])
+            elif ra["d"] >= SETTLE:
+                c["amp_unsettled"].append([k, round(ra["a_inf"], 3), round(ra["d"], 3)])
+        for c in o.values():
+            a = c.pop("a")
+            if a:
+                c["a_min"], c["a_max"] = round(min(a), 3), round(max(a), 3)
+            c["n_amp_left"], c["n_amp_unsettled"] = len(c["amp_left"]), len(c["amp_unsettled"])
+    # massive exchange sides at 100 TeV, per decade k (window |t|/s in [1e-(k+1), 1e-(k-1)]): k <= 4 is |t| >= 1e5 GeV^2
+    # >= 12 M_V^2, k = 9 is |t| <= 100 GeV^2 < M_V^2; the top-exchange side (b b~ -> W+W- u, the listed gap) apart
+    rng = lambda xs: [round(min(xs), 2), round(max(xs), 2)]
+    m = {}
+    for k, e in amp.items():
+        p, side = k.split(":")
+        if "skip" in e or cat[p]["C_x"][side] <= 0 or max(synth[k]["masses"]) == 0 or k == "v4_bbx_wpwm_nlo:u":
+            continue
+        for tag in ("c0-Udl", "c0-Uamp"):
+            dk = e["100000"]["decades_" + tag]
+            m.setdefault(tag + ".above", []).extend(dk[str(j)][0] for j in range(1, 5))
+            m.setdefault(tag + ".k9", []).append(dk["9"][0])
+    out["massive_100TeV"] = {t: rng(x) for t, x in m.items()}
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "placed_facts":   # step 27 (a): the forward verdicts on placed points (par:loopr_forward_cx)
+        print(json.dumps(placed_facts(json.load(open(os.path.join(HERE, "data", "forward_amp_read.json"))),
+                                      json.load(open(os.path.join(HERE, "data", "forward_cat.json"))),
+                                      json.load(open(OUT_ALL))), indent=1))
+        sys.exit(0)
     if cmd == "collect":
         sys.path.insert(0, ROOT)
         from analysis.common.readers import site_python
