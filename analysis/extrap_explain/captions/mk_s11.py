@@ -144,7 +144,7 @@ for _cell in sorted(_cells):
         _rd.append(f"at {_E} GeV the own pool holds {_v[_E]['own_n']} events, the MadEvent sample "
                    f"{sum(x['n'] for x in _o['dsigma'])}, of which {sum(x['n'] for x, y in zip(_o['dsigma'], _o['own']) if y['n'] < EEN.NMIN_FIG)} "
                    f"fall in bins where the own pool has fewer than {EEN.NMIN_FIG} events"
-                   + (f"; in the {len(_g)} bins where both samples hold at least {EEN.NMIN_FIG} events, the MadEvent median minus the own "
+                   + (f"; in the {len(_g)} bin{'s' * (len(_g) != 1)} where both samples hold at least {EEN.NMIN_FIG} events, the MadEvent median minus the own "
                       f"pool's: {', '.join(f'{g:.2f}' for g in _g)}" if _g else f"; no bin holds {EEN.NMIN_FIG} events of both samples"))
     _how = (f"trained from scratch, with no pretraining, on D = {_D[1:]} of its events, on the inputs of "
             + ("all quantum numbers" if _arm == "scr_qn" else "the PDG id as a token") if _arm.startswith("scr")
@@ -157,8 +157,8 @@ for _cell in sorted(_cells):
         "log-spaced sqrt(s) bin (about +-12% wide) holding that energy. x: 1 - |cos theta_nu|, theta_nu the angle to the beam "
         "of the more forward of the two neutrinos, in log bins of half a decade. Top: the median of "
         "log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over each sample's events in the bin, drawn where the bin "
-        f"holds at least {EEN.NMIN_FIG} of them; one y range over the {len(_cells)} figures of this read (6 pretrainings and "
-        "2 from-scratch arms x D = 10, 100, 1000). Bottom: each sample's share of its "
+        f"holds at least {EEN.NMIN_FIG} of them; one y range over the 18 fine-tuned figures of this read (6 pretrainings x "
+        "D = 10, 100, 1000), another over the 6 from-scratch ones. Bottom: each sample's share of its "
         "events in the bin (data only, the same at every D). Counts: " + "; ".join(_rd) + ".")
 _bc = json.load(open(os.path.join(EE, "data", "s4b_blowup_curves.json")))
 caps["s4b_blowup_curves"] = (

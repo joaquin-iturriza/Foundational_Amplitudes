@@ -182,8 +182,9 @@ def region_fig(cell, cells, ylim, energies=("1000", "3000")):
 
 def region_figs():
     c = region_cells()
-    yl = region_ylim(c)
-    return [os.path.basename(region_fig(k, c, yl)) for k in sorted(c)]
+    # one y range over the 18 fine-tunes, one over the 6 from-scratch reads (theirs reach -18: shared, they flatten the fine-tunes)
+    yl = {g: region_ylim({k: v for k, v in c.items() if k.startswith("s4bft_scr_") == g}) for g in (True, False)}
+    return [os.path.basename(region_fig(k, c, yl[k.startswith("s4bft_scr_")])) for k in sorted(c)]
 
 
 def selftest():
