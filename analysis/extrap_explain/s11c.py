@@ -652,10 +652,23 @@ def draw():
     return [os.path.basename(base)]
 
 
-DS_TARGETS = ("v4_epem_httx", "v4_uux_ahttx", "v4_gg_ahttx", "v4_ddx_hhttx")   # largest PDG id, linear c_dsigma per kind
-DS_ARMS = {"truth": ("truth", "k", None), "P": (r"$P\in S_{\rm true}$", "orange", "s"),
-           "qn_zs": ("all QN, zero shot", "blue", "o"), "species_zs": ("PDG id, linear, zero shot", "vermillion", "^"),
-           "qn_d1000": ("all QN, $D=1000$", "green", "D")}
+def ds_targets():
+    """per kind (e+e-, quark-initiated, g g t t~ H + X; H H t t~) the target with the largest PDG id, linear zero-shot
+    c_dsigma toward S_true (data/s11c_read.json): where the copy, if any, is largest"""
+    import json
+    import storyline4b as S
+    per = json.load(open(os.path.join(HERE, "data", "s11c_read.json")))["per_target"]
+    kind = lambda t: "hhttx" if S.family(t) == "multih" else "ee" if "_epem_" in t else "gg" if "_gg_" in t else "q"
+    c = lambda t: per[t]["species_zs"]["S_true"]["c"]
+    out = []
+    for k in ("ee", "q", "gg", "hhttx"):
+        ts = [t for t in per if kind(t) == k and c(t) is not None]
+        out.append(max(ts, key=c))
+    return out
+DS_ARMS = {"truth": ("truth", "k", "--"), "P": (r"$P\in S_{\rm true}$", "orange", None),
+           "qn_zs": ("all quantum numbers, zero shot", "blue", None),
+           "species_zs": ("PDG id, linear, zero shot", "vermillion", None),
+           "qn_d1000": ("all quantum numbers, $D=1000$", "green", None)}
 
 
 def draw_ds():
@@ -670,7 +683,7 @@ def draw_ds():
     vd = json.load(open(os.path.join(HERE, "data", "s11c_v3diff.json")))
     sh = lambda h: np.asarray(h, float) / np.sum(h)
     recs, panels = [], []
-    for i, t in enumerate(DS_TARGETS):
+    for i, t in enumerate(ds_targets()):
         best = None
         for P in vd[t]["S_true_v3"]:
             x = lab[t]["P"].get(P)
@@ -701,7 +714,7 @@ def draw_ds():
     pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
            "panel_loc": "upper left",
            "ylabel": r"$(N/N_{\rm tot})/(N_t/N_{t,\rm tot})$", 
-           "arms": {k: {"label": v[0], "color": v[1], "step": True} for k, v in DS_ARMS.items()}})
+           "arms": {k: {"label": v[0], "color": v[1], "step": True, **({"linestyle": v[2], "zorder": 5} if v[2] else {})} for k, v in DS_ARMS.items()}})
     return [os.path.basename(base)]
 
 
