@@ -290,7 +290,8 @@ def label(cands):
                             dB = lambda w: hist_log(v[~half], w[~half], e, ok) - hist_log(v[~half], one[~half], e, ok)
                             # null: the truth's half B read as the prediction of half A, <t_B - t_A, P_B - t_B> / <P_A - t_A, P_B - t_B>
                             tAB = hist_log(v[~half], one[~half], e, ok) - hist_log(v[half], one[half], e, ok)
-                            ox["null"] = float(np.dot(tAB, dB(wP[sel])) / max(np.dot(dA(wP[sel]), dB(wP[sel])), 1e-300))
+                            den0 = float(np.dot(dA(wP[sel]), dB(wP[sel])))
+                            ox["null"] = float(np.dot(tAB, dB(wP[sel])) / den0) if den0 > 0 else float("nan")
                             for st, zq in rd.items():
                                 wq = np.exp(np.asarray(zq["q"], float) - np.asarray(zq["t"], float))[sel]
                                 c, den = c_xfit(v, one, wq, wP[sel], e, ok, half)
