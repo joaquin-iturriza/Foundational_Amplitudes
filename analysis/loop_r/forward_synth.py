@@ -361,7 +361,7 @@ if __name__ == "__main__":
     if cmd == "placed_facts":   # step 27 (a): the forward verdicts on placed points (par:loopr_forward_cx)
         print(json.dumps(placed_facts(json.load(open(os.path.join(HERE, "data", "forward_amp_read.json"))),
                                       json.load(open(os.path.join(HERE, "data", "forward_cat.json"))),
-                                      json.load(open(OUT_ALL))), indent=1))
+                                      json.load(open(OUT_ALL)))))
         sys.exit(0)
     if cmd == "collect":
         sys.path.insert(0, ROOT)
