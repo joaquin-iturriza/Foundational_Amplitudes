@@ -9,7 +9,9 @@ on the fine-tunes (ours under D632) and the write-up's per-cell reads.
            reads linked as <arm>_zs/s4b/<target>.npz, the reads mimic_measure.compute --group s4b takes. Per cell also
            the part C numbers: m, MSE of ln ratio, its quantiles and histogram, m and MSE per third of sqrt(s_hat)
            (step 2's third_edges). Prints one S4B_BUILD line; a cell that fails is listed with its error.
-  curves --site S   on S: each of its cells' best trial's sweep result json (sweeps/<sweep>/results/) val/train curves through tools/kit_curves.blowup;
+  curves --site S   on S: each of its cells' best trial's sweep result json (sweeps/<sweep>/results/) validation curve and
+           its run dir's train_steps.npz training loss (median per validation interval; as trained: live weights, L2
+           in) through tools/kit_curves.blowup, with best_step, lr and max grad norm per interval;
            prints one S4B_CURVES line.
 """
 import argparse, glob, json, os, re, sys
@@ -101,6 +103,41 @@ def build():
     print("S4B_BUILD " + json.dumps(out))
 
 
+def sig(x):
+    return None if x is None else [None if v is None or not np.isfinite(v) else float(f"{v:.4g}") for v in x]
+
+
+def interval_median(step, y, ends):
+    """per validation step s, the median of y over the steps (previous s, s] (kit_curves.train_pair's reading)"""
+    out, prev = [], 0
+    for s in ends:
+        sel = y[(step > prev) & (step <= s) & np.isfinite(y)]
+        out.append(float(np.median(sel)) if len(sel) else None)
+        prev = s
+    return out
+
+
+def train_curve(run_dir, r):
+    """the run dir's train_steps.npz (base_experiment._write_step_log: per-step loss as trained: live weights, the L2
+    term in, not EMA) reduced to one value per validation of r's val_curve; with the interval's median lr and max grad
+    norm; (None, None, None) when the run dir has none"""
+    f = os.path.join(run_dir, "train_steps.npz")
+    if not os.path.exists(f) or not r.get("val_steps"):
+        return None, None, None
+    z = np.load(f)
+    st, ends = np.asarray(z["step"]), r["val_steps"]
+    tr = interval_median(st, np.asarray(z["loss"], float), ends)
+    lr = interval_median(st, np.asarray(z["lr"], float), ends) if "lr" in z.files else None
+    gn = None
+    if "grad_norm" in z.files:
+        g, gn, prev = np.asarray(z["grad_norm"], float), [], 0
+        for s in ends:
+            sel = g[(st > prev) & (st <= s) & np.isfinite(g)]
+            gn.append(float(sel.max()) if len(sel) else None)
+            prev = s
+    return tr, lr, gn
+
+
 def curves(site):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from kit_curves import blowup
@@ -117,9 +154,14 @@ def curves(site):
             r = json.load(open(fs[-1]))
             keys = {x: len(v) for x, v in r.items() if isinstance(v, list)}
             val = next((r[x] for x in ("val", "val_losses", "val_curve") if isinstance(r.get(x), list)), None)
-            tr = next((r[x] for x in ("train", "train_losses", "train_curve") if isinstance(r.get(x), list)), None)
-            out[k] = dict(blowup(val, tr), list_keys=keys) if val else {"verdict": "no val curve", "list_keys": keys,
-                                                                         "run_dir_files": sorted(os.listdir(c["run_dir"]))[:30]}
+            tr, lr, gn = train_curve(c["run_dir"], r)
+            if not val:
+                out[k] = {"verdict": "no val curve", "list_keys": keys, "run_dir_files": sorted(os.listdir(c["run_dir"]))[:30]}
+                continue
+            out[k] = dict(blowup(val, tr), list_keys=keys, best_step=r.get("best_step"), val=sig(val),
+                          val_steps=r.get("val_steps"), val_mse=sig(r.get("val_mse_curve")), train=sig(tr),
+                          lr=sig(lr), grad_norm=sig(gn), train_src="train_steps.npz loss, median per validation interval"
+                          if tr else sorted(os.listdir(c["run_dir"]))[:30])
         except (OSError, ValueError) as e:
             out[k] = {"error": f"{type(e).__name__}: {e}"}
     print("S4B_CURVES " + json.dumps(out))
@@ -142,6 +184,8 @@ def selftest():
         pass
     s = cell_stats(np.array([-0.1, 0.1, 0.2, -0.4]), np.array([1., 2, 3, 4]), np.array([1.5, 3.5]))
     assert [x["n"] for x in s["thirds"]] == [1, 2, 1] and np.isclose(s["m"], 0.15)
+    t = interval_median(np.arange(1, 11), np.arange(1., 11), [4, 8, 10])
+    assert t == [2.5, 6.5, 9.5], t
     print("selftest ok")
 
 
