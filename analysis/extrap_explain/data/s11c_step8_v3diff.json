@@ -1,0 +1,236 @@
+{
+ "interp": {
+  "n": 49,
+  "missing_candidate_pools": [],
+  "P_true_changed": [
+   "dc_cux_cuxh",
+   "dc_cux_cuxz",
+   "dc_ds_ds",
+   "dc_ds_dsh",
+   "dc_ds_dsz",
+   "dc_gs_gsz",
+   "dc_gs_saz",
+   "dc_gs_sttx",
+   "dc_gs_svtvtx",
+   "dc_gs_swpwm",
+   "dc_gs_sz",
+   "dc_gs_szz",
+   "dc_ssx_ddx",
+   "dc_ssx_ddxh",
+   "dc_ssx_hemep",
+   "dc_ssx_hvevex",
+   "dc_ssx_wmepve",
+   "dc_ssx_wpemvex",
+   "dc_sxsx_sxsxh",
+   "dc_sxsx_sxsxz"
+  ],
+  "P_true_top_v3": [
+   "dc_cux_cuxh",
+   "dc_cux_cuxz",
+   "dc_ds_dsh",
+   "dc_ds_dsz",
+   "dc_gs_sttx",
+   "dc_gs_swpwm",
+   "dc_gs_sz",
+   "dc_gs_szz",
+   "dc_ssx_wmepve",
+   "dc_ssx_wpemvex",
+   "dc_sxsx_sxsxh",
+   "dc_sxsx_sxsxz"
+  ],
+  "v4_qn_Ppred_eq_Ptrue": [
+   28,
+   30
+  ],
+  "v4_pid_Ppred_eq_Ptrue": [
+   18,
+   23
+  ]
+ },
+ "dan_new": {
+  "n": 25,
+  "missing_candidate_pools": [],
+  "P_true_changed": [
+   "dc_csx_htapvt",
+   "dc_csx_wphh",
+   "dc_ddx_htamtap",
+   "dc_ddx_zhh",
+   "dc_gg_gttx",
+   "dc_gg_ttxa",
+   "dc_scx_htamvtx",
+   "dc_scx_wmhh",
+   "dc_ssx_htamtap",
+   "dc_uux_zhh"
+  ],
+  "P_true_top_v3": [
+   "dc_gg_ttxa"
+  ],
+  "v4_qn_Ppred_eq_Ptrue": [
+   12,
+   11
+  ],
+  "v4_pid_Ppred_eq_Ptrue": [
+   8,
+   11
+  ]
+ },
+ "legs": {
+  "n": 168,
+  "missing_candidate_pools": [],
+  "P_true_changed": [
+   "v4_ddx_auuxz",
+   "v4_ddx_epemuux",
+   "v4_ddx_epemwpwm",
+   "v4_ddx_uuxvevex",
+   "v4_dg_adgzz",
+   "v4_dg_adtaptam",
+   "v4_dg_depemh",
+   "v4_dg_dghz",
+   "v4_dg_dgtaptam",
+   "v4_dg_dhhz",
+   "v4_dg_dhzz",
+   "v4_ds_cdhwm",
+   "v4_ds_dghhs",
+   "v4_dsx_cxdgwp",
+   "v4_dsx_cxguuux",
+   "v4_epem_ahmupmum",
+   "v4_epem_ahwpwm",
+   "v4_epem_ccxgvevex",
+   "v4_epem_hhmupmum",
+   "v4_epem_mupmumvevex",
+   "v4_gg_ccxuux",
+   "v4_gg_cgsxwm",
+   "v4_gg_dddxdxg",
+   "v4_uc_cdhwp",
+   "v4_ucx_cxhhu",
+   "v4_ucx_cxhuz",
+   "v4_ud_aduz",
+   "v4_udx_acggsx",
+   "v4_udx_adxggu",
+   "v4_udx_agtapvt",
+   "v4_udx_awpzz",
+   "v4_udx_ddxwpz",
+   "v4_udx_epemwpz",
+   "v4_udx_gwpzz",
+   "v4_udx_tapvtzz",
+   "v4_udx_vevexwpz",
+   "v4_ug_adtapvt",
+   "v4_ug_huvevex",
+   "v4_us_ahsu",
+   "v4_us_chuwm",
+   "v4_uux_addxgz",
+   "v4_uux_aepgvewm",
+   "v4_uux_ddxepem",
+   "v4_uux_ddxvevex",
+   "v4_uux_ghvevex",
+   "v4_uux_ghzzz",
+   "v4_uux_wpwpwmwm"
+  ],
+  "P_true_top_v3": [
+   "v4_dg_dghz"
+  ],
+  "v4_qn_Ppred_eq_Ptrue": [
+   78,
+   77
+  ],
+  "v4_pid_Ppred_eq_Ptrue": [
+   82,
+   80
+  ]
+ },
+ "loop": {
+  "n": 22,
+  "missing_candidate_pools": [],
+  "P_true_changed": [
+   "hd_ddx_epvewm_nlo",
+   "hd_epem_ddxz_nlo",
+   "hd_uux_ccxz_qcdborn_nlo",
+   "v4_dd_add_nlo",
+   "v4_udx_agwp_nlo",
+   "v4_uux_wpwm_nlo"
+  ],
+  "P_true_top_v3": [
+   "hd_ddx_epvewm_nlo"
+  ],
+  "v4_qn_Ppred_eq_Ptrue": [
+   2,
+   4
+  ],
+  "v4_pid_Ppred_eq_Ptrue": [
+   1,
+   3
+  ]
+ },
+ "hard": {
+  "n": 60,
+  "missing_candidate_pools": [],
+  "P_true_changed": [
+   "v4_dd_dguwm__E20",
+   "v4_ddx_awpwm__E20",
+   "v4_ddx_dhuxwp__E20",
+   "v4_ddx_hssxz__c30",
+   "v4_dg_dvevexz__E20",
+   "v4_ds_depems__E20",
+   "v4_ds_depems__c30",
+   "v4_dsx_adsxz__E20",
+   "v4_dsx_adsxz__c30",
+   "v4_dsx_cxuzz__E20",
+   "v4_epem_aaccx__c30",
+   "v4_epem_ccxh__E20",
+   "v4_epem_ddxg__E20",
+   "v4_epem_epemz__E20",
+   "v4_epem_mupmum__E20",
+   "v4_epem_mupmum__c30",
+   "v4_gg_ccxg__E20",
+   "v4_ucx_adsxz__E20",
+   "v4_uu_ahuu__E20",
+   "v4_uu_epemuu__c30",
+   "v4_uux_aepemz__E20",
+   "v4_uux_aepemz__c30",
+   "v4_uux_csxwmz__E20",
+   "v4_uux_epemvevex__E20"
+  ],
+  "P_true_top_v3": [
+   "v4_dd_dguwm__E20",
+   "v4_ddx_dhuxwp__E20",
+   "v4_dsx_cxuzz__E20"
+  ],
+  "v4_qn_Ppred_eq_Ptrue": [
+   29,
+   34
+  ],
+  "v4_pid_Ppred_eq_Ptrue": [
+   33,
+   32
+  ]
+ },
+ "newcomb": {
+  "n": 44,
+  "missing_candidate_pools": [],
+  "P_true_changed": [
+   "v4_ddx_accxg",
+   "v4_ddx_csxwm",
+   "v4_ddx_epvewm",
+   "v4_ddx_epvewmz",
+   "v4_dg_acxsu",
+   "v4_dg_dgwpwm",
+   "v4_ds_dggs",
+   "v4_ds_dghs",
+   "v4_ud_dggu",
+   "v4_uu_huu",
+   "v4_uux_aataptam",
+   "v4_uux_accxh",
+   "v4_uux_ccxgz",
+   "v4_uux_ccxzz"
+  ],
+  "P_true_top_v3": [],
+  "v4_qn_Ppred_eq_Ptrue": [
+   24,
+   26
+  ],
+  "v4_pid_Ppred_eq_Ptrue": [
+   25,
+   24
+  ]
+ }
+}
