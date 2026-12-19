@@ -109,5 +109,33 @@ for c, v in cells.items():
     s11["ee"]["me3000_thin"] = sum(x["n"] for x, y in zip(o3["dsigma"], o3["own"]) if y["n"] < EEN.NMIN_FIG)
 th = json.load(open(os.path.join(D, "s4b_partc.json")))["thirds"]
 s11["thirds"]["tth_qn_d1000"] = [round(x, 3) for x in th["tth/qn/d1000"]["median_m"]]
+# step 11b: D918's sets on the fine-tunes (data/s4b_copy_sets.json), part B's count, the dsigma copy test
+st = json.load(open(os.path.join(D, "s4b_copy_sets.json")))
+sm, A6 = st["summary"], ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
+pre = lambda f, a, d: sm[f"main/{f}/{a}/{d}"]["outcomes"]["pretraining"]
+b = {"n": sm["main/tth/qn/zs"]["n"],
+     "tth_zs": {a: pre("tth", a, "zs") for a in A6}, "tth_zs_range": [min(pre("tth", a, "zs") for a in A6), max(pre("tth", a, "zs") for a in A6)],
+     "tth_d10_qn": pre("tth", "qn", "d10"), "tth_d10_max": max(pre("tth", a, "d10") for a in A6),
+     "d100_max": max(pre(f, a, d) for f in ("tth", "multih") for a in A6 for d in ("d100", "d1000")),
+     "mh_zs_range": [min(pre("multih", a, "zs") for a in A6), max(pre("multih", a, "zs") for a in A6)],
+     "ov_tth_zs_qn": sm["main/tth/qn/zs"]["overlap"], "ov_chance_tth_zs_qn": round(sm["main/tth/qn/zs"]["overlap_chance"], 1),
+     "ov_tth_d1000_min": min(sm[f"main/tth/{a}/d1000"]["overlap"] for a in A6),
+     "cS_tth_zs_qn": [r2(x) for x in sm["main/tth/qn/zs"]["c_S"]],
+     "cS_d1000_max_abs": r2(max(abs(sm[f"main/{f}/{a}/d1000"]["c_S"][0]) for f in ("tth", "multih") for a in A6))}
+# the from-scratch band of fig s4b_copy_sets: share 'nearer pretraining' per input arm and family at D = 10
+sr = [x for x in st["rows"] if x["call"] == "scr" and x["arm"] in ("scr_qn", "scr_pid") and x["D"] == "d10"]
+b["scr_d10_share"] = {f: sorted({round(sum(x["outcome"] == "pretraining" for x in sr if x["family"] == f and x["arm"] == a) /
+                                       sum(1 for x in sr if x["family"] == f and x["arm"] == a), 2) for a in ("scr_qn", "scr_pid")})
+                      for f in ("tth", "multih")}
+pcnt = json.load(open(os.path.join(D, "s4b_copy_profile_count.json")))["count"]
+b["prof_tth_zs"], b["prof_tth_d1000"] = pcnt["tth/qn_zs"], pcnt["tth/qn_d1000"]
+nbd = json.load(open(os.path.join(D, "s4b_copy_dsigma_nb.json")))
+dsr = json.load(open(os.path.join(D, "s4b_copy_dsigma.json")))
+cs_ = [c for o in dsr.values() if o.get("c") for c in o["c"].values()]
+b["ds"] = {"zhh_logw_sd": nbd["dc_ssx_zhh"]["N"]["v4_bbx_hhz"]["log_w"][1],
+           "resolved": {n: sum(1 for o in dsr.values() if o.get("N") == n and o.get("resolved")) for n in
+                        ("v4_uux_hhwpwm", "v4_bbx_hhwpwm", "v4_epem_hhwpwm", "v4_bbx_hhz")},
+           "c_min": r2(min(cs_)), "c_max": r2(max(cs_))}
+s11["b"] = b
 out["s11"] = s11
 print(json.dumps(out))
