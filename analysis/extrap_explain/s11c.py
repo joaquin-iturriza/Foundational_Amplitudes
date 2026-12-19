@@ -457,6 +457,11 @@ def step8_fetch():
     src = M.FETCH_SRC.replace('f"mimic_measure{tag}_{g}.json"', 'f"mimic_measure{tag}_{g}_v3.json"')
     assert src != M.FETCH_SRC
     out = {}
+    # the as-generated (plain) v3 computes too, for the sets read's two tags (local data/mimic_measure_<G>_v3.json)
+    plain = {g: os.path.join(HERE, "data", f"mimic_measure_{g}_v3.json") for g in STEP8}
+    if not all(map(os.path.exists, plain.values())):
+        for g, d in site_python(src, ["="] + list(STEP8), "MIMIC").items():
+            json.dump(d, open(plain[g], "w"))
     loc = {g: os.path.join(HERE, "data", f"mimic_measure_rw_{g}_v3.json") for g in STEP8}
     got = ({g: json.load(open(f)) for g, f in loc.items()} if all(map(os.path.exists, loc.values()))
            else site_python(src, ["=_rw"] + list(STEP8), "MIMIC"))   # fetched once; the local copies after

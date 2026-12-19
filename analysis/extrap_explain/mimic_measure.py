@@ -1161,7 +1161,7 @@ out = {}
 tags = sys.argv[1].lstrip("=").split(",")   # the result sets, e.g. "=,_rw" (stage A) or "=_stageb,_stagebctl"
 for tag in tags:
     for g in sys.argv[2:]:
-        d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure{tag}_{g}.json")))
+        d = json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure{tag}_{g}@V@.json")))
         names = d["candidate_names"]["all"]
         pr = {}
         for k, v in d["probes"].items():
@@ -1177,6 +1177,12 @@ for tag in tags:
         out[f"{tag}:{g}"] = pr
 print("MIMICSETS " + json.dumps(out))
 """
+
+
+# the candidate list's version: '' (v2, before 9ff1819ea) or '_v3' (the mass variants among the candidates): every
+# file the sets read takes it (mimic_measure<tag>_<G><V>.json, data/mimic_sets<V>.json, figs/mimic_*_sets<V>)
+MM_V = os.environ.get("MM_V", "")
+SETS_GROUPS = [g for g in GROUP_LABEL if g != "s4b"]   # step 8's six groups (s4b's sets are s4b_copy_read's)
 
 
 def near_set(names, D, res):
@@ -1226,27 +1232,28 @@ def sets_read(a):
     """fetch the sets (CC CPU job: call again once ended) into data/mimic_sets.json, then per tag, group and network
     the counts of the D918 measure (sets_of)"""
     from analysis.common.readers import site_python
-    dst = os.path.join(HERE, "data", "mimic_sets.json")
+    dst = os.path.join(HERE, "data", f"mimic_sets{MM_V}.json")
     if not os.path.exists(dst) or a.refetch:
-        json.dump(site_python(SETS_SRC, ["=,_rw"] + list(GROUP_LABEL), "MIMICSETS", job=True), open(dst, "w"))
+        json.dump(site_python(SETS_SRC.replace("@V@", MM_V), ["=,_rw"] + list(SETS_GROUPS), "MIMICSETS", job=True),
+                  open(dst, "w"))
     S = json.load(open(dst))
     out = {}
     for tag in ("", "_rw"):
-        ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}.json"))) for g in GROUP_LABEL}
+        ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}{MM_V}.json"))) for g in SETS_GROUPS}
         for arm in ARMS:
             rows = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm) for k, v in d["probes"].items()
                         if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
-            rows["all"] = [r for g in GROUP_LABEL for r in rows[g]]
+            rows["all"] = [r for g in SETS_GROUPS for r in rows[g]]
             nulls = {g: [S[f"{tag}:{g}"][k]["null_copy"] for k, v in d["probes"].items()
                          if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
-            nulls["all"] = [x for g in GROUP_LABEL for x in nulls[g]]
+            nulls["all"] = [x for g in SETS_GROUPS for x in nulls[g]]
             pairs = {g: [(S[f"{tag}:{g}"][k]["S_true"], S[f"{tag}:{g}"][k][arm]) for k, v in d["probes"].items()
                          if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
-            ch = {g: chance_overlap(pairs[g]) for g in GROUP_LABEL}
+            ch = {g: chance_overlap(pairs[g]) for g in SETS_GROUPS}
             ch["all"] = (sum(c[0] for c in ch.values()), float(np.sqrt(sum(c[1] ** 2 for c in ch.values()))))
             ocs = {g: [sets_of(v, S[f"{tag}:{g}"][k], arm)["outcome"] for k, v in d["probes"].items()
                        if "error" not in v and k in S[f"{tag}:{g}"]] for g, d in ds.items()}
-            ocs["all"] = [x for g in GROUP_LABEL for x in ocs[g]]
+            ocs["all"] = [x for g in SETS_GROUPS for x in ocs[g]]
             out[f"{tag or 'plain'}:{arm}"] = {g: {
                 # null and pretraining-like counted over the same probes, those with a defined null
                 "null_defined": sum(x is not None for x in nulls[g]), "null_copy": sum(x is True for x in nulls[g]),
@@ -1259,7 +1266,7 @@ def sets_read(a):
                 "rep_true_in": sum(r["rep_true_in"] is True for r in R),
                 "rep_pred_in": sum(r["rep_pred_in"] is True for r in R)} for g, R in rows.items()}
     for name, sp in (("mimic_share_sets", sets_spec(S)), ("mimic_overlap_sets", overlap_spec(S))):
-        spp = os.path.join(HERE, "figs", f"{name}.spec.json")
+        spp = os.path.join(HERE, "figs", f"{name}{MM_V}.spec.json")
         json.dump(sp, open(spp, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), spp], check=True)
     print(json.dumps(out))  # one line, after plot.py's output: tools/verify_claims.py reads the last {...} line
@@ -1271,11 +1278,11 @@ def overlap_spec(S, tag="_rw"):
     pretraining process with its truth set (solid) against the share expected by chance, each prediction set paired
     with the truth sets of the group's other processes (hatched); the reweighted measure"""
     sp = share_both_spec()
-    ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}.json"))) for g in GROUP_LABEL}
+    ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}{MM_V}.json"))) for g in SETS_GROUPS}
     recs = []
     for i, arm in enumerate(ARMS):
         pairs = [[(S[f"{tag}:{g}"][n]["S_true"], S[f"{tag}:{g}"][n][arm]) for n, v in ds[g]["probes"].items()
-                  if "error" not in v and n in S[f"{tag}:{g}"]] for g in GROUP_LABEL]
+                  if "error" not in v and n in S[f"{tag}:{g}"]] for g in SETS_GROUPS]
         pairs.append([p for r in pairs for p in r])
         for j, P in enumerate(pairs):
             P = [p for p in P if p[0] is not None and p[1] is not None]
@@ -1285,7 +1292,7 @@ def overlap_spec(S, tag="_rw"):
             for k, y in enumerate((obs, ch)):
                 recs += [{"arm": "overlap", "group": j, "y": y, "set": k, "panel": i},
                          {"arm": "disjoint", "group": j, "y": 1 - y, "set": k, "panel": i}]
-    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_overlap_sets",
+    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_overlap_sets" + MM_V,
                 xlabel=r"$N_{S_{\rm pred}\cap S_{\rm true}\neq\emptyset}/N_{\rm group}$",
                 arms={"overlap": {"label": "sets share a process", "color": "blue"},
                       "disjoint": {"label": "disjoint sets", "color": "grey"}},
@@ -1299,13 +1306,13 @@ def sets_spec(S):
     recs = []
     for i, arm in enumerate(ARMS):
         for k, tag in enumerate(("", "_rw")):
-            ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}.json"))) for g in GROUP_LABEL}
+            ds = {g: json.load(open(os.path.join(HERE, "data", f"mimic_measure{tag}_{g}{MM_V}.json"))) for g in SETS_GROUPS}
             rows = [[sets_of(v, S[f"{tag}:{g}"][n], arm)["outcome"] for n, v in ds[g]["probes"].items()
-                     if "error" not in v and n in S[f"{tag}:{g}"]] for g in GROUP_LABEL]
+                     if "error" not in v and n in S[f"{tag}:{g}"]] for g in SETS_GROUPS]
             rows.append([o for r in rows for o in r])
             recs += [{"arm": o, "group": j, "y": r.count(o) / len(r), "set": k, "panel": i}
                      for j, r in enumerate(rows) for o in ("truth", "undecided", "pretraining")]
-    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_sets")
+    return dict(sp, records=recs, out="analysis/extrap_explain/figs/mimic_share_sets" + MM_V)
 
 
 # step 8 stage B (D890, Joaquin "go ahead" 2026-12-08: more events for a subset of held-out processes): which pools
