@@ -413,7 +413,7 @@ def amp_plot():
             "legend_spare": True, "sharey": False,
             "panels": [{"label": r"placed, $\sqrt{\hat s}=1\,$TeV"}, {"label": r"placed, $\sqrt{\hat s}=100\,$TeV"},
                        {"label": r"pools, $|t_{\rm side}|/\hat s<0.01$"},
-                       {"label": r"pools, massive final", "xlabel": r"$L^2$ coefficient of the published remainder",
+                       {"label": r"pools, massive final", "xlabel": r"$L^2$ coefficient, published remainder",
                         "ylabel": r"$L^2$ coefficient of $V/B-U_{\rm amp}$"}],
             "xlabel": r"$L^2$ coefficient of $V/B-U$, $U$ as trained",
             "ylabel": r"$L^2$ coefficient of $V/B-U_{\rm amp}$", "panel_loc": "upper left"}

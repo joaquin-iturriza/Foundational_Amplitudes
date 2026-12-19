@@ -1635,7 +1635,7 @@
   },
   {
    "label": "pools, massive final",
-   "xlabel": "$L^2$ coefficient of the published remainder",
+   "xlabel": "$L^2$ coefficient, published remainder",
    "ylabel": "$L^2$ coefficient of $V/B-U_{\\rm amp}$"
   }
  ],
