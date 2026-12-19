@@ -210,7 +210,7 @@ test pool (its m must reproduce the cell's: the self-check). The 2 drawn targets
 from-scratch reads of the 2 drawn t t~ H targets (step 10) are the no-pretraining control.
 Candidates P (copy hypotheses) per target:
  (i) P_true and each arm's zero-shot P_pred, unchanged (step 11's D2), where its final multiplicity equals the target's
-     (P_true: 15 of 19; the 4 others listed as untestable per event: v4_ddx_httxz, v4_epem_ghttx, v4_gg_ghttx,
+     (P_true: 16 of 19; the 3 others listed as untestable per event: v4_ddx_httxz, v4_epem_ghttx,
      v4_udx_httxwp).
  (ii) P_top: among trained processes with a t t~ pair in the final state and the target's multiplicity (all at
      m_t = 50/300/600 GeV), the argmin of the same D2(true, P), computed by mimic_measure's D2 with those candidates
@@ -238,7 +238,7 @@ listed); multiplicity mismatch (untestable, listed); a read failing its self-che
 energies per energy; a job dying (reads saved per parent per pool, the collect is idempotent); P unresolved on every
 observable (listed: the distribution cannot tell copying from being right, as s s~ -> Z H H).
 Cost: GPU reads: 6 zero-shot parents x 17 new pools + 6 arms x 3 D x 17 targets = 306 fine-tune cells (on the sites
-holding their checkpoints, 289 of them on Jean Zay by s4bft_cells' split), from step 10 (c)'s ~5 GPU-h for 120 cells:
+holding their checkpoints, 287 of them on Jean Zay, 19 on CC-IN2P3 by s4bft_cells' split), from step 10 (c)'s ~5 GPU-h for 120 cells:
 ~13 GPU-h, an upper estimate; CPU: the P_top D2 call and the labeller job.
 Outcomes: c_dsigma near the profile c (~0.5) zero shot, to ~0 with D: the distributions copy as the profiles do (yes,
 mimicking, and on which example); c_dsigma ~ 0 while q is far from t: wrong but not toward any close example (the
