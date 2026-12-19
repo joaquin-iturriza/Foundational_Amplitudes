@@ -87,12 +87,13 @@ def deltas(cells, o, pdraw, figs):
                 OVER[f"{t}/{tag}/{a}"] = ov
             n = 10000   # every arm's test events (s4b_build n; step 2's read of the same events)
             ymin = 0.5 / (n * float(np.diff(HEDGES)[0]))   # half an event in a fine-tune bin
-            ytop = 3 * max(x["y"] for x in recs)
+            ymax = max(x["y"] for x in recs)
+            ytop = ymax * (ymax / ymin) ** 0.5   # the data in the lower two thirds of the log axis, the legend above it
             base = f"{figs}/s4b_delta_{t}_{tag}"
             pdraw({"kind": "panels", "out": base, "records": recs,
                    "arms": {a: {**s, "step": True, "marker": None} for a, s in arms.items()},
-                   "panels": [{"label": proc + ("" if tag == "qn" else r", $D=10$"), "ylim": [ymin, ytop]}],
-                   "panel_loc": "upper left", "legend": "upper right", "fixed_y": True,
+                   "panels": [{"label": ""}], "ylim": [ymin, ytop], "legend_title": proc + ("" if tag == "qn" else r", $D=10$"),
+                   "legend": "upper right", "fixed_y": True,
                    "yscale": "log", "xlabel": r"$\Delta=\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
                    "ylabel": DELTA_LAB})
             out.append(os.path.basename(base))
