@@ -22383,7 +22383,7 @@ pretraining processes their own truth is not near. The two conditionings give th
 Adding the top-mass variants changes the truth's closest pretraining process on 121 of the 368 held-out processes,
 to a top-mass variant on 18. On 94 of the other 103 the new closest and its runner-up lie within $\sigma_{D^2}$: the
 equal-population bins of $D^2$ are built over every candidate's events, so the added candidates move the bins and
-reorder near-ties. The more-events read below keeps the candidate list without the top-mass variants.
+reorder near-ties.
 % src: python3 analysis/extrap_explain/s11c.py step8_counts @647c8746b
 % claim: changed=121
 % claim: n=368
@@ -22412,7 +22412,8 @@ to generating more events for a subset of the held-out processes: the 158 whose 
 times their stored events, 104 of them given new events (each held-out process and every pretraining process on its
 candidate list grown to the probe's factor, 1 to 10 times the stored events), the other 54 already at their need. The
 networks of this stage are our catalogue's large-width pretraining (L-GATr slim large, quantum numbers and PDG ids, seed
-42), not the trial-1333 networks above; the matched control is the same networks at the stored events. The truth's
+42), not the trial-1333 networks above; the matched control is the same networks at the stored events. The candidate lists of this stage leave out the trained
+top-mass variants, which have no grown events. The truth's
 closest pretraining process is resolved on 59 of the 158 with the new events, against 44 at the stored events, above
 the design's 55 (44 plus two binomial standard deviations), its yes branch; all 15 new ones are among the 104 grown, and on 64 of the
 104 the two halves still name different closest processes (fig.~\ref{fig:extrap_mimic_stageb_resolved}). On the 59
@@ -22770,7 +22771,7 @@ $t\bar tH{+}X$ zero shot, only the two pretrainings with a linear PDG-id embeddi
 $c_{d\sigma}=0.72$ $[0.39, 0.96]$ and, with the mass, $0.75$ $[0.43, 1.17]$, Fig.~\ref{fig:s11c_c}. With all quantum
 numbers $c_{d\sigma}=0.08$ $[-0.06, 0.22]$, and without $B$, $L$, without $B$, $L$ and spin and with the PDG id as a
 token the median lies within $0.05$ of zero, against $0.01$ for the truth's half $B$ read as the prediction of half $A$. On
-the \num{10} of these targets where it is defined, the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with
+the \num{10} of these \num{14} targets where it is defined, the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with
 all quantum numbers, beside $c_{d\sigma}=0.08$ $[-0.06, 0.22]$ on the distributions. Fine-tuned, the median lies within
 $0.04$ of zero at $D=10$ and $0.00$ at $D=1000$. Fig.~\ref{fig:s11c_ds} shows the distributions behind these numbers
 on two targets of each kind, the one where the linear PDG-id pretraining's $c_{d\sigma}$ is largest and the one where
@@ -23136,18 +23137,25 @@ that block's medians and intervals come from two targets.}\label{fig:s11c_c}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s11c_ds.pdf}
 \caption{The kinematic distributions of held-out processes against those of a trained process close to them, one
-target per panel, columns by kind ($e^+e^-$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and $HHt\bar t$):
-the top row the target of that kind where the pretraining with the PDG id in a linear embedding moves furthest toward
-the truth's set $S_\text{true}$ of nearly-closest trained processes, the bottom row the target where that movement is
-the median of its kind; per target the member $P$ of $S_\text{true}$ (named under the target), the observable and,
-for $e^+e^-$, the energy at which $P$'s distribution differs most from the truth's, so each panel shows its target's largest
-difference. Each histogram is over the truth's ten equal-population bins, drawn as its
-share of events over the truth's share, $(N/N_\text{tot})/(N_t/N_{t,\text{tot}})$, against the truth's cumulative
-fraction $F_t$ of the observable, so the truth is 1. Truth: the target's MadEvent test events; $P\in S_\text{true}$:
-$P$'s own $|\mathcal M|^2$ on those events after rescaling their momenta to $P$'s masses; all quantum numbers, zero
-shot: the pretraining told every quantum number of each particle, never trained on the target; PDG id, linear, zero
-shot: the pretraining told each particle's PDG id through a linear embedding; all quantum numbers, $D=1000$: the
-first of these fine-tuned on 1000 events of the target.}\label{fig:s11c_ds}
+target per panel, columns by kind ($e^+e^-\to t\bar tH{+}X$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and
+$HHt\bar t$). $S_\text{true}$ is the truth's set of trained processes within the measure's spread of the one closest
+to it in $D^2$ over $|\mathcal M|^2$ profiles. Top row: the target of that kind with the largest $c_{d\sigma}$ of the
+pretraining with the PDG id in a linear embedding, $c_{d\sigma}$ the cross-fitted projection of its predicted
+distributions' deviation from the truth onto the deviation of $S_\text{true}$'s members (0: no movement toward the set,
+1: the set's distribution); bottom row: the target with the median $c_{d\sigma}$ of its kind (for an even count the
+lower of the two middle ones). Per target the member $P$ of $S_\text{true}$ (named under the target), the observable
+and, for $e^+e^-$, the energy at which $P$'s distribution differs most from the truth's, so each panel shows its
+target's largest difference. Every histogram is of the target's own observable on the target's MadEvent test events,
+over the truth's ten equal-population bins, drawn as its share of events over the truth's share,
+$(N/N_\text{tot})/(N_t/N_{t,\text{tot}})$, against the truth's cumulative fraction $F_t$ of the observable, so the
+truth is 1. Truth: the events unweighted; $P\in S_\text{true}$: each event weighted by $P$'s $|\mathcal M|^2$ over
+the truth's, $P$'s $|\mathcal M|^2$ taken at the event's momenta rescaled at fixed $\sum m_f/\sqrt s$ to $P$'s masses,
+$P$'s final-state particles assigned to the target's by equal PDG id where they share one and the rest in the
+permutation chosen on the other half of the events; network curves: each event weighted by the predicted
+$|\mathcal M|^2$ over the true one. All quantum numbers, zero shot: the pretraining told every quantum number of each
+particle, never trained on the target; PDG id, linear, zero shot: the pretraining told each particle's PDG id through
+a linear embedding; all quantum numbers, $D=1000$: the first of these fine-tuned on 1000 events of the target, which
+lies on the truth line in most bins.}\label{fig:s11c_ds}
 % allow: 1000 1 because they are the design's D and the truth's ratio to itself
 \end{figure}
 \begin{figure}[htbp]\centering
