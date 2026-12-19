@@ -127,15 +127,17 @@ def region_cell(d, e):
 
 
 NMIN_FIG = 5   # a bin's median drawn only from at least this many events of that pool
-FIG_CELL = "s4bft_qn_v4_epem_hhvevex_d6_t8500"   # the all-quantum-numbers fine-tune at D = 1000 (Jean Zay's read)
+# the all-quantum-numbers fine-tune at D = 1000 and at D = 100 (Jean Zay's read): the D = 1000 cell alone read more
+# strongly than the cells at D <= 100, where the MadEvent events stay below the own pool inside shared bins
+FIG_CELLS = {"d1000": "s4bft_qn_v4_epem_hhvevex_d6_t8500", "d100": "s4bft_qn_v4_epem_hhvevex_d4_t7680"}
 
 
-def region_fig(site="jeanzay", cell=FIG_CELL, energies=("1000", "3000")):
+def region_fig(site="jeanzay", tag="d1000", energies=("1000", "3000")):
     """figs/ee_region_fwd_nu: per dsigma energy (columns), the median r = ln(|M|^2_pred/|M|^2_true) per bin of
     1 - |cos theta| of the more forward neutrino (top) and each pool's share of its events per bin (bottom), for the
     fixed-energy MadEvent dsigma events and the own test pool's events in the sqrt(s) bin holding that energy"""
     from tools.plot import draw as pdraw
-    v = json.load(open(os.path.join(HERE, "data", f"ee_region_{site}.json")))["cells"][cell]
+    v = json.load(open(os.path.join(HERE, "data", f"ee_region_{site}.json")))["cells"][FIG_CELLS[tag]]
     arms = {"own": {"label": "own test pool, $\\sqrt{s}$ bin of this energy",
                     "color": "blue", "marker": "o"},
             "dsigma": {"label": "MadEvent events at this energy", "color": "vermillion", "marker": "s", "line": "--"}}
@@ -158,7 +160,7 @@ def region_fig(site="jeanzay", cell=FIG_CELL, energies=("1000", "3000")):
                            "ylabel": {"med": r"$\mathrm{med}\,\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$ in the bin",
                                       "share": "share of the pool's events in the bin"}[row],
                            **({"yscale": "log"} if row == "share" else {}), **({"hline": 0} if row == "med" else {})})
-    base = os.path.join(HERE, "figs", "ee_region_fwd_nu")
+    base = os.path.join(HERE, "figs", f"ee_region_fwd_nu_{tag}")
     pdraw({"kind": "panels", "out": base, "records": recs, "arms": arms, "panels": panels, "ncols": len(energies),
            "sharey": False, "xscale": "log", "xlim": [2e-5, 1], "panel_loc": "lower right", "legend_panel": 2, "legend": "upper left"})
     return base
@@ -189,4 +191,4 @@ if __name__ == "__main__":
     ap.add_argument("--site")
     a = ap.parse_args()
     {"selftest": selftest, "remote": lambda: remote(a.site), "region": lambda: remote(a.site, region_cell, "EE_REGION"),
-     "region_fig": lambda: print(region_fig(a.site or "jeanzay"))}[a.cmd]()
+     "region_fig": lambda: print([region_fig(a.site or "jeanzay", t) for t in FIG_CELLS])}[a.cmd]()

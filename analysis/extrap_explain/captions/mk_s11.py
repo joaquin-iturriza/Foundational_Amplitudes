@@ -128,23 +128,27 @@ for tag in GRP:
         "with the same search and events, on the inputs of the all-quantum-numbers pretraining (black filled hexagons, dashed) and "
         "of the PDG-id token pretraining (black open hexagons, dotted, drawn larger). " + ARMS[tag])
 import ee_energy as EEN  # noqa: E402
-_v = json.load(open(os.path.join(EE, "data", "ee_region_jeanzay.json")))["cells"][EEN.FIG_CELL]
-_rd = []
-for _E in ("1000", "3000"):
-    _o = _v[_E]["obs"]["fwd_nu"]
-    _rd.append(f"at {_E} GeV the own pool holds {_v[_E]['own_n']} events, the MadEvent sample "
-               f"{sum(x['n'] for x in _o['dsigma'])}, of which {sum(x['n'] for x, y in zip(_o['dsigma'], _o['own']) if y['n'] < EEN.NMIN_FIG)} "
-               f"fall in bins where the own pool has fewer than {EEN.NMIN_FIG} events")
-caps["ee_region_fwd_nu"] = (
-    "e-e+ -> nu_e nubar_e H H, held out of pretraining, fine-tuned with D = 1000 of its events from the pretraining with all "
-    "quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...; an 8-trial learning-rate search, the best "
-    "trial and checkpoint by the validation mu-MSE). Two event samples are read: MadEvent unweighted events generated at "
-    "the fixed collider energy sqrt(s) of the column (1000 or 3000 GeV), and the events of the target's own test pool, "
-    "drawn by the same sampler as its training events over 250 to 6000 GeV, that fall in the log-spaced sqrt(s) bin "
-    "(about +-12% wide) holding that energy. x: 1 - |cos theta_nu|, theta_nu the angle to the beam of the more forward of "
-    "the two neutrinos, in log bins of half a decade. Top: the median of log(|M|^2_pred/|M|^2_true) (log the natural "
-    f"logarithm) over each sample's events in the bin, drawn where the bin holds at least {EEN.NMIN_FIG} of them. Bottom: "
-    "each sample's share of its events in the bin. " + "; ".join(_rd) + ".")
+for _tag, _cell in EEN.FIG_CELLS.items():
+    _v = json.load(open(os.path.join(EE, "data", "ee_region_jeanzay.json")))["cells"][_cell]
+    _rd = []
+    for _E in ("1000", "3000"):
+        _o = _v[_E]["obs"]["fwd_nu"]
+        _g = [x["med"] - y["med"] for x, y in zip(_o["dsigma"], _o["own"]) if min(x["n"], y["n"]) >= 20]
+        _rd.append(f"at {_E} GeV the own pool holds {_v[_E]['own_n']} events, the MadEvent sample "
+                   f"{sum(x['n'] for x in _o['dsigma'])}, of which {sum(x['n'] for x, y in zip(_o['dsigma'], _o['own']) if y['n'] < EEN.NMIN_FIG)} "
+                   f"fall in bins where the own pool has fewer than {EEN.NMIN_FIG} events"
+                   + (f"; in the {len(_g)} bins where both samples hold at least 20 events, the MadEvent median minus the own "
+                      f"pool's: {', '.join(f'{g:.2f}' for g in _g)}" if _g else "; no bin holds 20 events of both samples"))
+    caps["ee_region_fwd_nu_" + _tag] = (
+        f"e-e+ -> nu_e nubar_e H H, held out of pretraining, fine-tuned with D = {_tag[1:]} of its events from the pretraining "
+        "with all quantum numbers (charge, spin, colour, baryon number B, lepton number L, ...; an 8-trial learning-rate "
+        "search, the best trial and checkpoint by the validation mu-MSE). Two event samples are read: MadEvent unweighted "
+        "events generated at the fixed collider energy sqrt(s) of the column (1000 or 3000 GeV), and the events of the "
+        "target's own test pool, drawn by the same sampler as its training events over 250 to 6000 GeV, that fall in the "
+        "log-spaced sqrt(s) bin (about +-12% wide) holding that energy. x: 1 - |cos theta_nu|, theta_nu the angle to the beam "
+        "of the more forward of the two neutrinos, in log bins of half a decade. Top: the median of "
+        "log(|M|^2_pred/|M|^2_true) (log the natural logarithm) over each sample's events in the bin, drawn where the bin "
+        f"holds at least {EEN.NMIN_FIG} of them. Bottom: each sample's share of its events in the bin. " + "; ".join(_rd) + ".")
 open(os.path.join(HERE, "s11_caps.json"), "w").write(json.dumps(caps, indent=1))
 bad = 0
 for k, c in caps.items():
