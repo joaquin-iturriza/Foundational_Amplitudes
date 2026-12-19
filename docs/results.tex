@@ -648,7 +648,7 @@ $us\to cd$.
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
-  % src: python3 analysis/loop_r/forward_synth.py amp_plot @249282224
+  % src: python3 analysis/loop_r/forward_synth.py amp_plot @a4e6adb1f
   \caption{The coefficient of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at
     $\mu^2=\hat s$ less two versions of the universal one-loop logarithms: $U$ as trained (its forward term $C_F(L^2-3L)$
     on every $q\bar q\to VV'$ pool), on the $x$ axis, and $U_\text{amp}$, the forward term per side from the amplitude's
@@ -658,12 +658,13 @@ $us\to cd$.
     $a_\infty$ is the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change
     from the fit one decade higher and the fit error. Lower left: the pools' own events (training, validation and test rows found) with
     $|t_\text{side}|/\hat s<0.01$, the same fit, bars its bootstrap spread and the change when only
-    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with enough events, where $U_\text{amp}$ and $U$ differ; on the top-quark exchange
-    side of $b\bar b\to W^+W^-$ (black triangle) $U_\text{amp}$ keeps the forward term of $U$. Lower right: on the eight massive
+    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with enough events, where $U_\text{amp}$ and $U$ differ, including the top-quark exchange
+    side of $b\bar b\to W^+W^-$ (black triangle), where they differ elsewhere but share the forward term. Lower right: on the eight massive
     quark-exchange sides of $b\bar b\to ZZ$, $u\bar d\to W^+Z$, $u\bar u\to W^+W^-$ and $d\bar d\to W^+W^-$ (the six
-    sides that fail the rule of the text) and $u\bar u\to ZZ$ (two), the coefficient of $V/B-U_\text{amp}$ against that of the published
+    sides that fail the rule of the text) and $u\bar u\to ZZ$ (two; the six overlap near $0.23$, the two of $u\bar u\to ZZ$ lie below $0$), the coefficient of $V/B-U_\text{amp}$ against that of the published
     one-loop remainder evaluated on the same events. Colour and marker: the particle the Born exchanges on the side
-    (gluon, a quark with a massless or a massive final, the top quark, nothing). Dashed: $a=0$; dotted: equal coefficients.}
+    (gluon, a quark with a massless or a massive final, the top quark, nothing). Dashed: $a=0$; dotted: equal coefficients. On the pools the massive sides sit near $|t_\text{side}|\sim M_V^2$,
+    where the remainder's own $L^2$ coefficient is not zero; on the placed points, further forward, it is.}
   \label{fig:loopr_forward_amp}
 \end{figure}
 
