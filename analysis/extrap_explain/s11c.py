@@ -207,7 +207,7 @@ def label(cands):
     import mimic_measure as M
     mg = _register()
     from neighbour_pools import label as lab, pool_of
-    from dimless_map import dimless_map
+    from dimless_map import dimless_map, rest
     from common.readers import split_pool
     tr = {p["name"]: p for p in yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_train.yaml")))["processes"]}
     ee_proc = yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_ee_processes.yaml")))["processes"]
@@ -224,12 +224,21 @@ def label(cands):
             mt = np.where(mass(mom) < 1e-3, 0, mass(mom))
             ft = np.log(amp)   # the truth's |M|^2 (the pool's label); with scale below, w_P = |M_P|^2 s'^(n-2) / (|M_H|^2 s^(n-2))
             al_h = np.asarray(mg.compute_alphas(sh), float)
+            # design rev 2 (3): the pool rows, amp and mom line up with what the network read: H's own labeller on its
+            # rows (1e-6) where its standalone builds, else ln amp against the read's t (correlation 1 to 1e-6)
+            if t in mg.PROCESSES:
+                hchk = float(np.max(np.abs(lab(t, mom[:200], al_h[:200]) / amp[:200] - 1)))
+                assert hchk < 1e-6, (t, "H's labeller against its pool labels", hchk)
+            else:
+                hchk = float(1 - np.corrcoef(np.log(amp), np.asarray(z0["t"], float))[0, 1])
+                assert hchk < 1e-6, (t, "ln amp against the read's t", hchk)
             fin = pdg[0, 2:]
             obs = {"shat": sh, **S.observables(mom, fin, S.family(t))}
             kx, _ = M.kin(mom)
             obs.update({"sum_m_over_sqrt_s": kx[:, 0], "ln_y_min": kx[:, 1], "ln_t_min": kx[:, 2]})
             ee = POOLS[t].startswith("ee4_")
-            rec = {"n_events": int(len(mom)), "pool": str(z0["pool"]), "P": {}}
+            rec = {"n_events": int(len(mom)), "pool": str(z0["pool"]), "H_check": hchk, "H_check_kind":
+                   "labeller" if t in mg.PROCESSES else "corr(ln amp, t)", "P": {}}
             for P in plist:
                 try:
                     f, mp, pdg_p, amp_p, al_p, _ = pool_of(P, "val")
@@ -247,12 +256,32 @@ def label(cands):
                     if sc_run > 1e-6:   # design: a labeller failing its check refuses the pair, listed
                         rec["P"][P] = {"error": f"labeller self-check {sc_run:.1e} > 1e-6"}
                         continue
-                    M2, M2h = [], []
+                    # design rev 2 (1): the map onto P's own masses is the identity on P's own events (rest frame) and
+                    # the labeller returns P's labels there (Lorentz invariance on rest-frame input)
+                    r0 = rest(mp[:200])
+                    mi = dimless_map(mp[:200], MP, MP)
+                    id_mom = float(np.max(np.abs(mi - r0)) / np.max(r0[:, 0, 0] + r0[:, 1, 0]))
+                    id_lab = float(np.max(np.abs(lab(P, mi, run) / amp_p[:200] - 1)))
+                    if id_mom > 1e-9 or id_lab > 1e-6:
+                        rec["P"][P] = {"error": f"map identity on P's events: momenta {id_mom:.1e}, labels {id_lab:.1e}"}
+                        continue
+                    M2, M2h, bad = [], [], None
                     for perm in asg:
                         mm = dimless_map(mom[:, perm], mt[[k - 2 for k in perm[2:]]], MP)
                         rs2 = mm[:, 0, 0] + mm[:, 1, 0]
+                        # design rev 2 (2): conservation, P's masses and finite positive labels on the mapped events
+                        cons = float(np.max(np.abs(mm[:, :2].sum(1) - mm[:, 2:].sum(1)) / rs2[:, None]))
+                        mm2 = mm[:, 2:, 0] ** 2 - (mm[:, 2:, 1:] ** 2).sum(-1)
+                        mres = float(np.max(np.abs(np.sqrt(np.clip(mm2, 0, None)) - MP) / np.maximum(MP, rs2[:, None])))
                         M2.append(lab(P, mm, np.asarray(mg.compute_alphas(rs2, alphas_mz=amz), float)))
                         M2h.append(lab(P, mm, al_h))   # every assignment: the sensitivity changes alpha_s only
+                        if cons > 1e-9 or mres > 1e-9 or not (np.all(np.isfinite(M2[-1])) and np.all(M2[-1] > 0)):
+                            bad = f"mapped events: conservation {cons:.1e}, masses {mres:.1e}, labels finite > 0 " \
+                                  f"{bool(np.all(np.isfinite(M2[-1])) and np.all(M2[-1] > 0))} (assignment {perm})"
+                            break
+                    if bad:
+                        rec["P"][P] = {"error": bad}
+                        continue
                     M2, M2h = np.asarray(M2), np.asarray(M2h)
                     scale = (n - 2) * np.log(rs2 / sh) * 2   # ln (s'/s)^(n-2)
                     wP = np.exp(np.log(M2.mean(0)) + scale - ft)
@@ -272,7 +301,7 @@ def label(cands):
                         hv = np.arange(len(kP)) % 2 == 0
                         dn = (mu(bv[hv], fP_val[hv]) - mu(bv[~hv], fP_val[~hv]))[ok]
                         prof.append({"rms": float(np.std(d)), "rms_halves": float(np.std(dn)), "bins": int(ok.sum())})
-                    pr = {"selfcheck_running_alphas": sc_run, "n_assign": len(asg), "assign": asg, "masses": MP.tolist(),
+                    pr = {"selfcheck_running_alphas": sc_run, "map_identity": [id_mom, id_lab], "n_assign": len(asg), "assign": asg, "masses": MP.tolist(),
                           "window": [lo, hi], "profile_check": prof, "energies": {}}
                     Es = np.unique(np.round(sh)) if ee else [None]
                     if ee:   # no ISR or beamstrahlung in the ee4 pools: sqrt(s_hat) is one of the entry's energies
@@ -313,6 +342,10 @@ def label(cands):
                                 k = int(np.argmax(cA))
                                 ox["c_asgAB"][st] = [k, float(np.dot(dB(wq), dB(wA[k][sel])) / max(np.dot(dB(wA[k][sel]), dB(wA[k][sel])), 1e-300))]
                                 ox["c_alphasH"][st] = c_xfit(v, one, wq, wH[sel], e, ok, half)[0]
+                                # design 11c: c also on the events whose mapped sqrt(s') is inside P's trained window
+                                ins = (rsE >= lo) & (rsE <= hi)
+                                ox.setdefault("c_inside", {})[st] = (c_xfit(v[ins], one[ins], wq[ins], wP[sel][ins], e, ok, half[ins])[0]
+                                                                     if ins.sum() >= M.NMIN * NB else None)
                             er["obs"][x] = ox
                         pr["energies"][str(E)] = er
                     rec["P"][P] = pr
@@ -457,20 +490,15 @@ def d2_map(prof):
     return sum(p["rms"] ** 2 for p in prof) / len(prof)
 
 
-def profile_ok(prof, res):
-    """design 11c: f_P(phi x) reproduces P's own profile within D2's resolution, above P's own half-to-half D2"""
-    return d2_map(prof) <= sum(p["rms_halves"] ** 2 for p in prof) / len(prof) + res
-
-
-def gate(o, st, er, prof_ok):
+def gate(o, st, er):
     """why a (target, P, energy, observable) member is not read for state st, None when it is"""
     r = o["c"][st]
-    return ("profile not reproduced" if not prof_ok else "kish" if er["kish"] < KISH_MIN else
+    return ("kish" if er["kish"] < KISH_MIN else
             "window" if er["outside_window"] > WIN_MAX else "unresolved" if r["resolved_share"] < 0.975 else
             "den <= 0" if not r["den"] > 0 else None)
 
 
-def cell_c(ox, st, Ps, er_of, prof_ok):
+def cell_c(ox, st, Ps, er_of):
     """pooled cross-fitted c over candidates Ps on one observable, sum c den / sum den over the members read (gate),
     and the null pooled over the same members the same way (its own den0 = <P_A - t_A, P_B - t_B> on the truth's
     halves); (None, None) when no member is read"""
@@ -478,7 +506,7 @@ def cell_c(ox, st, Ps, er_of, prof_ok):
     num = den = nn = nd = 0.0
     for P in Ps:
         o = ox.get(P)
-        if o is None or gate(o, st, er_of[P], prof_ok[P]) is not None:
+        if o is None or gate(o, st, er_of[P]) is not None:
             continue
         r = o["c"][st]
         num, den = num + r["c"] * r["den"], den + r["den"]
@@ -496,6 +524,8 @@ def read(path=None):
     import storyline4b as S
     lab = json.load(open(path or os.path.join(HERE, "data", "s11c_label.json")))
     vd = json.load(open(os.path.join(HERE, "data", "s11c_v3diff.json")))
+    allv = {pr: v for part in json.load(open(os.path.join(HERE, "data", "s4b_copy_v3_all.json"))).values()
+            for pr, v in part["probes"].items()}
     r3 = {(r["target"], r["arm"], r["D"]): r for r in json.load(open(os.path.join(HERE, "data", "s4b_copy_sets_v3.json")))["rows"]
           if r["call"] == "main"}
     roles = {t: {"S_true": vd[t]["S_true_v3"], "P_true": [vd[t]["P_true_v3"]], "P_top": [vd[t]["P_top"]] if vd[t]["P_top"] else []}
@@ -510,10 +540,11 @@ def read(path=None):
             if "error" in x:
                 why[f"{t}/{P}"] = x["error"]
         energies = sorted({E for x in Pok.values() for E in x["energies"]})
-        prof_ok = {P: profile_ok(x["profile_check"], vd[t]["resolution"]) for P, x in Pok.items()}
-        for P, x in Pok.items():
-            if not prof_ok[P]:
-                why[f"{t}/{P}"] = f"profile not reproduced: D2(f_P(phi x), P) {d2_map(x['profile_check']):.3f}"
+        # design rev 2 (4): D2 of the mapped P against P's own profile, reported beside D2(true, P) of the v3 compute
+        # for scale; it mixes the map with the two samplers' populations, so it is no gate
+        tv = allv[t]
+        per.setdefault(t, {})["d2_map"] = {P: [d2_map(x["profile_check"]), float(tv["true"][tv["kept"].index(P)])
+                                               if P in tv["kept"] else None] for P, x in Pok.items()}
         for st in STATES:
             # the state's own arm's zero-shot S_pred (design (i)); P_true, P_top as v3diff
             Sp = r3[(t, st.rsplit("_", 1)[0], "zs")]["S_pred"]
@@ -526,9 +557,9 @@ def read(path=None):
                         ox = {P: er["obs"][o] for P, er in er_of.items() if o in er["obs"]}
                         for P in Ps:
                             if P in ox:
-                                g = gate(ox[P], st, er_of[P], prof_ok[P]) or "read"
+                                g = gate(ox[P], st, er_of[P]) or "read"
                                 gated[g] = gated.get(g, 0) + 1
-                        c, nu = cell_c(ox, st, Ps, er_of, prof_ok)
+                        c, nu = cell_c(ox, st, Ps, er_of)
                         if c is not None:
                             vals.append(c)
                         if nu is not None:

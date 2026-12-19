@@ -279,3 +279,23 @@ Step 11c revision 1 (design-reviewer FIX 2026-12-19, applied):
   time from 11b (2)'s job (FA-ccin2p3-2da3c236) times the assignments.
 - Outcomes are stated only as values: c_dsigma near the profile's c_S (zero shot ~0.5, falling with D) or near the
   null, beside both; no copy label while the D918 verdict question is open.
+
+Step 11c revision 2 (2026-12-19; repo-reviewer FIX at b957d6001, design-reviewer FIX on the profile check, both applied)
+- The revision-1 check "binned along the profile's x, f_P(phi x) reproduces P's own validation profile within D2's
+  resolution (else listed)" is replaced. Reason: the profile is the bin mean of f along one x, marginalised over every
+  other variable; the mapped profile averages over the target's sampler population, P's own over P's, so the check
+  cannot separate the map from the population difference (on dc_gg_ttxh every one of 14 candidates failed it). c itself
+  does not depend on populations: q and P@H reweight the same target events. Kept as a reported quantity: D2_map per
+  (target, P), beside D2(true, P) of the v3 compute for scale, no gate.
+- Refusing gates per pair, listed by name: (1) P's labeller reproduces P's val labels (1e-6); the map onto P's own
+  masses is the identity on P's val events in the rest frame (1e-9 of sqrt(s)) and the labels there are P's (1e-6);
+  (2) on every assignment of the mapped target events: energy and 3-momentum conserved (1e-9 of sqrt(s')), on-shell
+  masses equal P's (1e-9), every label finite and > 0. Per target, refusing: (3) H's labeller on its pool rows
+  against the pool labels (1e-6), or where H's standalone is not registered, corr(ln amp, the read's t) = 1 to 1e-6.
+- c on the events inside P's trained sqrt(s) window (rev 0's "c also on those inside"), a sensitivity, when they fill
+  NB x NMIN events.
+- Roles read: S_true, each arm's zero-shot S_pred, P_true, P_top (P_top: a mass variant with t and t~ in its final
+  state, by PDG ids; was any name containing 't'). The null pooled over the same members as c, weighted by its own
+  denominator. alpha_s sensitivity on every assignment.
+- The v2 -> v3 changes of P_true are split: the new P_true a mass variant, or not (the equal-population bin edges are
+  built over all candidate events, so the new pools move every probe's bins; a tie within the resolution).
