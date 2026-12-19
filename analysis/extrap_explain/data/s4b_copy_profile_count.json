@@ -1,0 +1,254 @@
+{
+ "targets": {
+  "dc_ccx_zhh": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "dc_csx_wphh": {
+   "family": "multih",
+   "obs": 0,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "dc_ddx_zhh": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "dc_dux_wmhh": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "dc_gg_ttxh": {
+   "family": "tth",
+   "not resolved": true
+  },
+  "dc_scx_wmhh": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "dc_ssx_zhh": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "dc_uux_zhh": {
+   "family": "multih",
+   "obs": 0,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_ddx_ahttx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_ddx_ccxhh": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "v4_ddx_ghttx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_ddx_hhttx": {
+   "family": "multih",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_ddx_hhwpwm": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "v4_ddx_httx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_ddx_httxz": {
+   "family": "tth",
+   "obs": 1,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_dg_dhhz": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "v4_dg_dhttx": {
+   "family": "tth",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_ds_dghhs": {
+   "family": "multih",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_epem_ahttx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_epem_ghttx": {
+   "family": "tth",
+   "obs": 2,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_epem_hhmupmum": {
+   "family": "multih",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_epem_hhttx": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "v4_epem_hhvevex": {
+   "family": "multih",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_epem_httx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_epem_httxz": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": true,
+   "qn_d1000": false
+  },
+  "v4_gg_ahttx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_gg_ghttx": {
+   "family": "tth",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_gg_hhttx": {
+   "family": "multih",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_gg_httx": {
+   "family": "tth",
+   "obs": 1,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_gg_httxz": {
+   "family": "tth",
+   "not resolved": true
+  },
+  "v4_ucx_cxhhu": {
+   "family": "multih",
+   "not resolved": true
+  },
+  "v4_udx_httxwp": {
+   "family": "tth",
+   "not resolved": true
+  },
+  "v4_ug_httxu": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_us_hhsu": {
+   "family": "multih",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_uux_ahttx": {
+   "family": "tth",
+   "not resolved": true
+  },
+  "v4_uux_ghttx": {
+   "family": "tth",
+   "obs": 0,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_uux_hhvevex": {
+   "family": "multih",
+   "obs": 1,
+   "qn_zs": false,
+   "qn_d10": false,
+   "qn_d1000": false
+  },
+  "v4_uux_httxz": {
+   "family": "tth",
+   "obs": 2,
+   "qn_zs": true,
+   "qn_d10": false,
+   "qn_d1000": false
+  }
+ },
+ "count": {
+  "tth/qn_zs": [
+   10,
+   15
+  ],
+  "tth/qn_d10": [
+   1,
+   15
+  ],
+  "tth/qn_d1000": [
+   0,
+   15
+  ],
+  "multih/qn_zs": [
+   1,
+   9
+  ],
+  "multih/qn_d10": [
+   0,
+   9
+  ],
+  "multih/qn_d1000": [
+   0,
+   9
+  ]
+ }
+}
