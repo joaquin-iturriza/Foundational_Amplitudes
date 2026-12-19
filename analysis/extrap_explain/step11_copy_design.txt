@@ -123,3 +123,42 @@ Cost: CPU only. GPU 0.
    as near P as to itself, c a ratio of noise terms. Those targets are counted per family and arm and shown apart; the
    family median and its bootstrap over the defined targets only; the caption gives the count. Case added: 'c
    undefined (P within the truth's noise)'.
+
+Step 11b (2026-12-19): closing words-check 2026-12-19's gaps (main session's brief, from his words)
+His words: "We want to see what the model does when extrapolating, in particular look at what it does with the
+kinematic distributions, is it just mimicking a close example?" (2026-11-28, D632); "4. Yes" (2026-12-09, D918: the
+answer per held-out process is the set of trained processes within sigma_D2 of the closest, S_true for the truth and
+S_pred for the prediction, results.tex par. "The set of nearly-closest pretraining processes").
+(1) Copy toward D918's sets, on the fine-tunes. Data: the v2 compute's full candidate D2 lists (the local
+  data/s4b_copy_v2.json kept only the named candidates): `s4b_copy_read.py fetch_all`, one CC CPU job reading the five
+  $SCRATCH/mimic_measure_rw_s4b_*_v2.json, every candidate with a finite truth D2 kept -> data/s4b_copy_v2_all.json.
+  Per target and arm (6 pretrainings x zs/d10/d100/d1000; the scratch call's 4 arms on its split):
+  - S_true = mimic_measure.near_set(kept, true, resolution), S_pred = near_set(kept, cand, the arm's resolution),
+    as D918's read; overlap = they share a process; chance overlap per family, arm and D by mimic_measure.chance_overlap
+    (each prediction set against the family's other targets' truth sets).
+  - c toward the set: c_S = the mean of c(P) over P in S_true with c defined (each P by copy_rows, undefined within the
+    truth's noise); c(P_true) kept as the second read. The mean, not the max (a max over the set picks noise).
+  - Chance floor on every target, no training: c_far = the median of c(P) over the candidates outside S_true with c
+    defined: what the measure gives toward trained processes that are not close. A copy is c_S above c_far.
+  Read: per family, arm and D the median c_S and c_far over targets with their 95% bootstrap over targets; overlap
+  against chance; figure s4b_copy_c_sets (c_S against D, c_far as a band per family) beside s4b_copy_c_key.
+(2) The copy test on the dsigma distributions of the fine-tunes (reading (a) of "kinematic distributions").
+  par:extrap_copy's pairwise index needs a trained neighbour with the same external particles and masses. On the five
+  drawn targets with MadEvent events (step 10's s4bft_dsigma read): g g / d dbar -> t tbar H have none at m_t =
+  172.5 GeV (step 11's design, above); s s~ -> Z H H, d d~ -> W+ W- H H, e-e+ -> nu_e nubar_e H H: a trained process
+  with the same final state and another initial state, if the catalogue holds one (to list: which, with its masses).
+  Where one exists: its exact |M|^2 at the target's MadEvent momenta (copy_test.py's standalone path, CC CPU), the dsigma
+  histograms of truth t, neighbour N@H (events weighted |M_N|^2/|M_H|^2) and the fine-tune (pred/true) on step 10's
+  observables, c_dsigma = <q - t, N - t>/|N - t|^2 on the log of the normalised histograms (bins with >= NMIN events),
+  undefined where |N - t| is within the truth's half-to-half spread; zero shot and D = 10/100/1000, all-QN and PDG-id
+  token arms. Where none exists, said so per target.
+(3) Coverage. (a) The from-scratch floor on more targets needs new training: 8 trials x (D = 10, 100, 1000) per target
+  and input arm, ~16 GPU-h per target and arm by step 10's trial times (driver timestamps, p10 0.5-0.9 h a trial, an
+  upper bound), ~340 GPU-h for the 21 targets with c defined and one arm: above the budget rule, so his call; the chance
+  floor (1) is the no-training floor on every target meanwhile. (b) The floor drawn as a band on the c figures (the
+  chance floor per family; the from-scratch range on its five targets named in the caption). (c) Part B's visual count
+  computed: per panel, on its drawn observable, the zero shot (and the D = 1000 fine-tune) 'follows P_true' when
+  mimic_measure.ex_gap(pred, P_true) < ex_gap(pred, truth); counted per family.
+Cases: a target with S_true undefined (resolution not finite) or one member: c_S = c(P_true); every member undefined:
+c_S undefined, counted; a candidate inf (not covering): never in a set; the fetch job fails or a part is missing:
+listed, nothing read; the scratch call's own split: its sets apart from the main call's.

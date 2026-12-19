@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
 
 DATA = os.path.join(HERE, "data", "s4b_copy_v2.json")
+DATA_ALL = os.path.join(HERE, "data", "s4b_copy_v2_all.json")   # every covering candidate (fetch_all, step 11b)
 OUT = os.path.join(HERE, "data", "s4b_copy_read.json")
 PARTS = ("p0", "p1", "p2", "p3", "scr")
 DS = ("zs", "d10", "d100", "d1000")
@@ -33,6 +34,7 @@ NBOOT, SEED = 2000, 0
 
 FETCH_SRC = r"""
 import json, os, sys
+import numpy as np
 from analysis.extrap_explain.mimic_measure import null_copy
 parts = sys.argv[1:]
 ds = {p: json.load(open(os.path.join(os.environ["SCRATCH"], f"mimic_measure_rw_s4b_{p}_v2.json"))) for p in parts}
@@ -47,7 +49,9 @@ for p, d in ds.items():
     for pr, v in d["probes"].items():
         if "error" in v:
             continue
-        idx = sorted(names.index(n) for n in keep[pr])
+        # fetch_all (step 11b) sets this True: every candidate with a finite truth D2, for D918's sets and the chance floor
+        idx = (sorted(i for i, x in enumerate(v["true"]) if np.isfinite(x)) if os.environ.get("S4B_ALL")
+               else sorted(names.index(n) for n in keep[pr]))
         v["kept"] = [names[i] for i in idx]
         v["null_copy"] = null_copy(v["noise"], v["true_replicate"], v["resolution"])   # needs every candidate
         for k in ("true", "true_replicate"):
@@ -64,11 +68,12 @@ print("S4BCOPY " + json.dumps(out))
 """
 
 
-def fetch():
+def fetch(full=False):
     from analysis.common.readers import site_python
     os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
-    d = site_python(FETCH_SRC, list(PARTS), "S4BCOPY", job_timeout=600)
-    json.dump(d, open(DATA, "w"))
+    src = FETCH_SRC.replace('os.environ.get("S4B_ALL")', "True") if full else FETCH_SRC
+    d = site_python(src, list(PARTS), "S4BCOPY", job_timeout=600)
+    json.dump(d, open(DATA_ALL if full else DATA, "w"))
     print({p: len(v["probes"]) for p, v in d.items()}, "->", DATA)
 
 
@@ -347,5 +352,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "read", "profiles", "grid", "selftest"])
-    {"fetch": fetch, "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["fetch", "fetch_all", "read", "profiles", "grid", "selftest"])
+    {"fetch": fetch, "fetch_all": lambda: fetch(True), "read": read, "profiles": profiles, "grid": lambda: print(draw_profiles()), "selftest": selftest}[ap.parse_args().cmd]()
