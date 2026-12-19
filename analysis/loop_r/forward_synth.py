@@ -298,7 +298,7 @@ def amp_read(d):
                 q = a_inf(v, y)
                 if q:
                     row[tag] = {"a_inf": q[0], "d": q[1]}
-            if max(m2, m3) > 0:   # A4: per decade, [a, da, b, db] (the L^2 and L coefficients, their fit errors)
+            if True:   # per decade, [a, da, b, db] (the L^2 and L coefficients, their fit errors); every side (single logs)
                 for tag, y in (("c0-Udl", c0 - dl), ("c0-Uamp", c0 - Ua)):
                     row["decades_" + tag] = {str(k): list(x) for k, x in coeffs(v, y, full=True).items()}
             o[rs] = row
@@ -356,8 +356,115 @@ def placed_facts(amp, cat, synth):
     return out
 
 
+def amp_plot():
+    """step 27: the forward L^2 coefficient left by U as trained (forward=True) against U_amp (forward="amplitude"), per
+    side where the two differ. Panels: placed points at sqrt s = 1 TeV and 100 TeV (a_inf, d; data/forward_amp_read.json),
+    and the pools' own |t_side|/s < 0.01 window (forward_cat amp_test, sides with a verdict; sigma as there), where on
+    the massive quark-exchange sides the published remainder's own coefficient on the same events (a4_pools.json,
+    test (ii')) is drawn beside. Classes as placed_facts."""
+    import subprocess
+    sys.path.insert(0, ROOT)
+    from analysis.loop_r.forward_cat import amp_test
+    amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
+    cat = json.load(open(os.path.join(HERE, "data", "forward_cat.json")))
+    syn = json.load(open(OUT_ALL))
+    dks = json.load(open(os.path.join(HERE, "data", "a4_pools.json")))
+    CL = {"gluon": ("gluon exchange", "blue", "o"), "quark": ("quark exchange, massless final", "green", "s"),
+          "massive": ("quark exchange, massive final", "red", "D"), "none": ("no exchange", "grey", "^")}
+
+    def cls(k):
+        p, side = k.split(":")
+        C = cat[p]["C_x"][side]
+        return "none" if C <= 0 else "massive" if max(syn[k]["masses"]) > 0 else "gluon" if C > 2 else "quark"
+    arms = {c: {"label": lab, "color": col, "marker": m, "line": "", "key": True} for c, (lab, col, m) in CL.items()}
+    arms["diag"] = {"label": None, "color": "black", "marker": None, "line": ":"}
+    arms["zero"] = {"label": None, "color": "black", "marker": None, "line": "--"}
+    recs = []
+    for i, rs in enumerate(("1000", "100000")):
+        for k, e in amp.items():
+            r = e.get(rs, {})
+            if "skip" in e or "c0-Uamp" not in r or "c0-Urun" not in r:
+                continue
+            a, b = r["c0-Urun"], r["c0-Uamp"]
+            if abs(a["a_inf"] - b["a_inf"]) < 1e-3:   # U_amp = U_run there
+                continue
+            recs.append({"panel": i, "arm": cls(k), "x": a["a_inf"], "xerr": a["d"], "y": b["a_inf"], "yerr": b["d"]})
+    T = amp_test(cat)["pools"]
+    later = []
+    for p, e in T.items():
+        for side in "tu":
+            f = e[side]
+            if f["verdict"] in ("pass", "fail", "no verdict"):
+                k = f"{p}:{side}"
+                recs.append({"panel": 2, "arm": cls(k), "x": f["a_r"], "xerr": f["sig_r"], "y": f["a_ramp"],
+                             "yerr": f["sig_ramp"]})
+                if k in dks:   # test (ii'): U_amp's coefficient against the published remainder's, same events
+                    later.append({"panel": 3, "arm": "massive", "x": dks[k]["a_dks"][0], "xerr": dks[k]["a_dks"][1],
+                                  "y": dks[k]["a_amp"][0], "yerr": dks[k]["a_amp"][1]})
+    recs += later
+    for i in range(3):
+        recs += [{"panel": i, "arm": "zero", "x": x, "y": 0.0} for x in (-3.2, 3.2)]
+    recs += [{"panel": 3, "arm": "diag", "x": x, "y": x} for x in (-0.2, 0.35)]
+    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_amp", "records": recs, "arms": arms, "ncols": 2,
+            "legend_spare": True, "sharey": False,
+            "panels": [{"label": r"placed, $\sqrt{\hat s}=1\,$TeV"}, {"label": r"placed, $\sqrt{\hat s}=100\,$TeV"},
+                       {"label": r"pools, $|t_{\rm side}|/\hat s<0.01$"},
+                       {"label": r"pools, massive final", "xlabel": r"$L^2$ coefficient of the published remainder",
+                        "ylabel": r"$L^2$ coefficient of $V/B-U_{\rm amp}$"}],
+            "xlabel": r"$L^2$ coefficient of $V/B-U$, $U$ as trained",
+            "ylabel": r"$L^2$ coefficient of $V/B-U_{\rm amp}$", "panel_loc": "upper left"}
+    f = os.path.join(HERE, "data", "curve_specs", "forward_amp.json")
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
+def amp_facts():
+    """the numbers of figs/forward_amp: per sqrt s the sides where U_amp differs from U as trained, their |a_inf| range
+    under each (settled ones: d < SETTLE), the unchanged top side; the pools' test (ii) verdict counts; test (ii'):
+    sides passing, largest |a_amp - a_dks|"""
+    sys.path.insert(0, ROOT)
+    from analysis.loop_r.forward_cat import amp_test
+    amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
+    cat = json.load(open(os.path.join(HERE, "data", "forward_cat.json")))
+    dks = json.load(open(os.path.join(HERE, "data", "a4_pools.json")))
+    out = {}
+    for rs in ("1000", "100000"):
+        ch = [(r["c0-Urun"], r["c0-Uamp"]) for e in amp.values() if "skip" not in e for r in [e.get(rs, {})]
+              if "c0-Uamp" in r and "c0-Urun" in r and abs(r["c0-Urun"]["a_inf"] - r["c0-Uamp"]["a_inf"]) >= 1e-3]
+        st = [b for a, b in ch if b["d"] < SETTLE]
+        out[rs] = {"n_changed": len(ch), "run_abs_max": max(abs(a["a_inf"]) for a, b in ch),
+                   "n_settled": len(st), "amp_settled_abs_max": max(abs(b["a_inf"]) for b in st),
+                   "amp_abs_max": max(abs(b["a_inf"]) for a, b in ch)}
+    out["top_100TeV"] = amp["v4_bbx_wpwm_nlo:u"]["100000"]["c0-Uamp"]
+    out["pools"] = {v: len(x) for v, x in amp_test(cat)["by_verdict"].items()}
+    out["dks"] = {"n": len(dks), "n_pass": sum(r["verdict"] == "pass" for r in dks.values()),
+                  "diff_max": max(abs(r["a_amp"][0] - r["a_dks"][0]) for r in dks.values()),
+                  "a_amp_min": min(r["a_amp"][0] for r in dks.values()), "a_amp_max": max(r["a_amp"][0] for r in dks.values()),
+                  "t_over_M2_max": max(r["t_over_M2_median"] for r in dks.values())}
+    # single logs U_amp leaves (it carries -3 C_F L on q q~ -> V V' only): the L coefficient b of c0 - U_amp in the
+    # last decade at 100 TeV, per massless side where |b| > 0.05, with a and d of that fit
+    syn = json.load(open(OUT_ALL))
+    out["single_100TeV"] = {}
+    for k, e in amp.items():
+        if "skip" in e or max(syn[k]["masses"]) > 0:
+            continue
+        dk = e["100000"]["decades_c0-Uamp"]
+        a, da, b, db = dk[max(dk, key=int)]
+        if abs(b) > 0.05:
+            out["single_100TeV"][k] = {"b": round(b, 2), "db": round(db, 2), "a_inf": round(e["100000"]["c0-Uamp"]["a_inf"], 3),
+                                       "d": round(e["100000"]["c0-Uamp"]["d"], 3)}
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "amp_facts":
+        amp_facts()
+        sys.exit(0)
+    if cmd == "amp_plot":   # step 27: figs/forward_amp (U as trained against U_amp, placed points and pools)
+        amp_plot()
+        sys.exit(0)
     if cmd == "placed_facts":   # step 27 (a): the forward verdicts on placed points (par:loopr_forward_cx)
         print(json.dumps(placed_facts(json.load(open(os.path.join(HERE, "data", "forward_amp_read.json"))),
                                       json.load(open(os.path.join(HERE, "data", "forward_cat.json"))),
