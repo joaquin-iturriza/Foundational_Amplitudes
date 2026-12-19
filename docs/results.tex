@@ -22635,8 +22635,8 @@ $t\bar tH{+}X$ targets against \num{1.8} expected by chance, and every fine-tune
 fine-tune the overlap means matching the truth, not copying. Networks trained from scratch on $D=10$ events, which
 never saw a trained process, copy by the same rule with the PDG id as a token on $t\bar tH{+}X$ (\num{2} nearer
 pretraining against \num{0} nearer own truth) and not on $HH{+}X$ (\num{1} against \num{2}). With all quantum
-numbers as inputs they copy on neither family: \num{1} against \num{1} on $HH{+}X$, of \num{3} targets, and on
-$t\bar tH{+}X$, of \num{2}. The fine-tunes on the same targets and $D$ are nearer
+numbers as inputs they copy on neither family, \num{1} against \num{1} on both, of \num{3} $HH{+}X$ and \num{2}
+$t\bar tH{+}X$ targets. The fine-tunes on the same targets and $D$ are nearer
 pretraining on none. At small $D$ this outcome needs no pretraining.
 % src: python3 analysis/extrap_explain/s4b_claims.py v3 @3391b894d
 % claim: s11.b.outcomes.main/tth/qn/zs.2=12
@@ -22742,7 +22742,7 @@ process with their final state and masses.
 
 \paragraph{Copying on the distributions of $t\bar tH{+}X$.}
 No trained process shares a $t\bar tH{+}X$ final state, so we bring each member $P$ of the truth's set $S_\text{true}$
-of the target's multiplicity onto the target's events: we rescale their momenta at fixed $\sum m_f/\sqrt s$ to $P$'s
+with the target's final-state multiplicity onto the target's events: we rescale their momenta at fixed $\sum m_f/\sqrt s$ to $P$'s
 masses and weight each event by $P$'s $|\mathcal M|^2$ there over the truth's. On the logarithms $q$, $t$, $P$ of the
 normalised histograms of $\sqrt{\hat s}$, $m_{t\bar t}$, the transverse momenta and rapidities of $H$ and the top,
 $\sum m_f/\sqrt s$, $\ln y_\text{min}$ and $\ln t_\text{min}$, each $e^+e^-$ energy apart, we cross-fit
