@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "data", "forward_cat.json")
 BAR = 7.0 / 12.0
-READ_VERSION = 3   # 1: the training share only (ad88a495a); 2: every 2 -> 2 one-loop virtual, roles recorded;
+READ_VERSION = 4   # 4 (step 27 test (ii), design rev 7): r under forward="amplitude" (ramp) beside them; 1: the training share only (ad88a495a); 2: every 2 -> 2 one-loop virtual, roles recorded;
 # 3 (plan loop_r steps 21-23): nested windows, the power-corrected fit, r under forward="channel" beside today's
 WINDOWS = (0.2, 0.05, 0.01)   # |t_side|/s below which a side is fitted (step 21's design)
 LOOPS = "recipes/catalog_v4_loops.yaml"
@@ -59,7 +59,7 @@ def read_one(name, win):
     from analysis.loop_r.limits import _dot, _fit, FWD_Y
     from experiment import AmplitudeExperiment as E
     from loop_factor import loop_factor
-    c0s, Us, Uchs, Udls, ps, roles = [], [], [], [], [], []
+    c0s, Us, Uchs, Udls, Uamps, ps, roles = [], [], [], [], [], [], []
     for role, d in (("train", datagen.train_cache_dir()), ("val", datagen.frozen_dir()), ("test", datagen.frozen_dir())):
         f = find_pool(name, win, role=role, data_dir=d, any_window=True)
         if f is None:
@@ -83,26 +83,31 @@ def read_one(name, win):
                            if parts else np.zeros(len(a)))
         parts, U = U_of(True)
         _, Uch = U_of("channel")
+        _, Uamp = U_of("amplitude")
         Udl = np.broadcast_to(np.asarray(parts.get("dl", 0.0), np.float64), (len(a),))
-        c0s.append(a[:, -1] / b); Us.append(U); Uchs.append(Uch); Udls.append(Udl); ps.append(p)
+        c0s.append(a[:, -1] / b); Us.append(U); Uchs.append(Uch); Udls.append(Udl); Uamps.append(Uamp); ps.append(p)
         mshift = r.get("mass_shift")
     if not c0s:
         return {"skip": "no pool"}
     c0, U, Uch, p = np.concatenate(c0s), np.concatenate(Us), np.concatenate(Uchs), np.concatenate(ps)
-    Udl = np.concatenate(Udls)
+    Udl, Uamp = np.concatenate(Udls), np.concatenate(Uamps)
     P = p[:, 0] + p[:, 1]
     s = _dot(P, P)
     rs = np.sqrt(s)
     t = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     out = {"pdg": pdg, "n": int(len(c0)), "roles": roles, "mass_shift": mshift, "U_terms": sorted(parts),
-           "U_const": bool(np.ptp(U) < 1e-9 * max(1.0, np.abs(U).max())), "sqrts": [float(rs.min()), float(rs.max())]}
+           "U_const": bool(np.ptp(U) < 1e-9 * max(1.0, np.abs(U).max())), "sqrts": [float(rs.min()), float(rs.max())],
+           # test (iii) on the pool's rows: |U_amp - U_run| and the spread of V/B under each U
+           "dU_amp_run": [float(np.median(np.abs(Uamp - U))), float(np.abs(Uamp - U).max())],
+           "iqr": {k: float(np.subtract(*np.percentile(y, [75, 25]))) for k, y in
+                   (("c0", c0), ("r", c0 - U), ("ramp", c0 - Uamp))}}
     from loop_factor import exchange_casimir
     out["C_x"] = {"t": float(exchange_casimir(pdg, 2)), "u": float(exchange_casimir(pdg, 3))}
     for side, v, m0 in (("t", t, t < u), ("u", u, u <= t)):
         L = np.log(s / v)
         o = out[side] = {}
-        ys = (("c0", c0), ("r", c0 - U), ("rch", c0 - Uch), ("rdl", c0 - Udl))
+        ys = (("c0", c0), ("r", c0 - U), ("rch", c0 - Uch), ("rdl", c0 - Udl), ("ramp", c0 - Uamp))
         for tag, m in (("all", m0 & (L > np.log(1 / FWD_Y))), ("hi", m0 & (L > np.log(1 / FWD_Y)) & (rs > 500))):
             o["n_" + tag] = int(m.sum())
             if m.sum() > 50:

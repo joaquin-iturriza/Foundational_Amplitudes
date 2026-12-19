@@ -82,7 +82,11 @@ def entry_status(entry, rows):
                                      "vb_iqr": iqr(vb), "absU_median": float(np.median(np.abs(U))),
                                      **{f"vbu{t}_iqr": iqr(vb - u) for t, u in (("", U),
                                         ("ch", U_of(x, n, cc, legs, soft_x0=0.7, forward="channel")),
-                                        ("chns", U_of(x, n, cc, legs, forward="channel")))}}
+                                        ("chns", U_of(x, n, cc, legs, forward="channel")),
+                                        ("amp", U_of(x, n, cc, legs, soft_x0=0.7, forward="amplitude")))},
+                                     # step 27 test (iii): |U_amp - U_run| per pool (median, largest)
+                                     "dU_amp_run": (lambda d: [float(np.median(d)), float(d.max())])(
+                                         np.abs(U_of(x, n, cc, legs, soft_x0=0.7, forward="amplitude") - U))}
         if np.any(U != 0):
             st = "U"
     return st, info

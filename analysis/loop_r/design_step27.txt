@@ -253,6 +253,8 @@ A4; it checks the reference (the truth against DKS as coded), so it cannot decid
 outcome (W sides held at today's term) is withdrawn: their T1 failures sit at |t|/s 6e-2 to 2e-3, where |t| >= 1e6
 GeV^2 at 10-100 TeV and l_i <= 7e-3 (A4 equals today's term there to O(M^2/|t|)), and R has no slope in L there
 (|slope| <= 0.032 over |t|/s <= 1e-3): a bounded offset of the uncoded s-channel primitive, not a log.
+At 1 TeV W gamma's bulk failures (|t| 2e3-3e4 GeV^2, about M_W^2) do overlap A4's region: bounded transition values,
+not judged.
 Criteria for building A4 (all on the built U_amp, `a4_dks.py rev7` -> data/a4_rev7.json):
   T1' the slope of R in L over |t|/s <= 1e-3, |slope| < 0.25 per side at 100 TeV (the bar of T2);
   T2  |dc_DKS/dL| < 0.25 over the most forward decade at 100 TeV;
@@ -268,7 +270,8 @@ T1 kept as a listed check of the reference, judged on Z Z and Z gamma only, reca
 Why a4_check's c0 - U_dl at k = 9 on V gamma reads ~ -0.03 while the earlier read gave -1.36 (reviewer's open point):
   the -1.36 was a_inf of c0 - U_amp with today's plain-L term; c0 - U_dl alone carries no L^2 below M^2 with one massive
   final (rev 4's read, ~0), so today's C_F L^2 over-subtracts by C_F there; with two massive finals c0 - U_dl carries
-  -1.39 and today's term leaves -2.7. A4's L^2 - l^2 is linear in L below M^2, so it removes neither: consistent.
+  -1.39 and today's term leaves -2.7. Below M^2 A4's term is linear in L with one massive final (no L^2, as the truth)
+  and about -C_F L^2 with two (as the truth's -1.39); today's plain C_F L^2 over-subtracts by C_F in both cases.
 Read on the built U_amp (loop_factor forward="amplitude" with A4, tests/test_loop_factor.py 26 passed): every criterion
   passes on every side. T1': |slope| <= 0.007 at 100 TeV on all 12 DKS sides. T2: 0.01-0.14. T3: a(9) -0.047 to -0.024
   (+- 0.003-0.007) on the DKS sides, -0.024 to -0.020 on q q~ -> g V and q g -> q V's exchange side, -0.003 / +0.003 on
@@ -277,3 +280,4 @@ Read on the built U_amp (loop_factor forward="amplitude" with A4, tests/test_loo
   (the momenta's float cancellation at |t| ~ 1 GeV^2 of s = 1e10). The top-exchange side keeps today's term (tested).
 Next as rev 5/6: amp_read again, test (ii) / (iii) (the CC CPU job), par:loopr_forward_cx from the placed-point verdicts,
   the merged question with the single logs V/B - U_amp keeps.
+design reviewed 2026-12-19: PASS (rev 7; the reviewer's two wording corrections applied).
