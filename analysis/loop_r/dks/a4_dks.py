@@ -80,7 +80,7 @@ P4_T7 = 0.0052   # P(|t_7| > 4), Student t with 7 dof (sigma from 8 replicas)
 
 def rev7():
     """design rev 7 on the built U_amp: per side and energy
-      T1 (reference check, judged on Z Z and Z gamma only): pulls |R - K| / median(sigma), count beyond 4 against
+      T1 (reference check, judged on Z Z and Z gamma only): pulls |R - K| / sigma (the point's own), count beyond 4 against
          P4_T7 x n (fail when above the 99% Poisson bound of that expectation);
       T1' the slope of R in L over |t|/s <= 1e-3 (100 TeV judged, < 0.25);
       T2 dc_DKS/dL over the most forward decade at 100 TeV (< 0.25);
@@ -104,8 +104,8 @@ def rev7():
             k = f"{key}@{rs}"
             if k in A:
                 r = A[k]
-                R, sg = np.array(r["R"]), np.median(r["sigma"])
-                pull = np.abs(R - r["K"]) / sg
+                R = np.array(r["R"])
+                pull = np.abs(R - r["K"]) / np.array(r["sigma"])   # each point's own 8-replica sigma: t with 7 dof
                 n4, exp4 = int((pull > 4).sum()), P4_T7 * len(R)
                 emu = np.array(r["residual_amp_minus_dks"]) + np.array(r["c_dks"])
                 m = np.array(r["v"]) <= 1e-3 * 1.0001
@@ -167,7 +167,7 @@ def main(built=False):
             # the remainder's local slope dc/dL over the most forward decade: ~0 where it is bounded (|t| << M^2)
             "c_dks_slope_fwd": float(np.polyfit(L[v <= v.min() * 10.0001], cdks[v <= v.min() * 10.0001], 1)[0]),
             "t_over_M2_fwd": float(t.min() / max(masses) ** 2),
-            # rev 6's per-point rule, kept as read; rev 7 (rev7()) judges on the median sigma and Student t (7 dof)
+            # rev 6's per-point rule, kept as read; rev 7 (rev7()) counts points beyond 4 on Student t (7 dof)
             "iqr_vb": iqr, "verdict": "pass" if pull.max() <= 4 else "fail"}
     json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks.json"), "w"), indent=1)
     for k, r in res.items():

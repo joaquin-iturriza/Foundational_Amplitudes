@@ -261,8 +261,8 @@ Criteria for building A4 (all on the built U_amp, `a4_dks.py rev7` -> data/a4_re
   T3  a(9) of c0 - U_amp at 100 TeV within max(3 d, 0.05), on the 12 DKS sides and the 10 unsourced ones
       (q q~ -> g V both sides, q g -> q V both sides: source topology only / BDK App. IV not coded, said so; their
       b(k) above M^2, the -3 C_F L U lacks there, stays listed with the single logs).
-T1 kept as a listed check of the reference, judged on Z Z and Z gamma only, recalibrated (FIX 2): pulls on the
-  side-energy's median sigma; sigma from 8 replicas follows Student t with 7 dof, P(|t| > 4) = 0.0052 per point (rev 6's
+T1 kept as a listed check of the reference, judged on Z Z and Z gamma only, recalibrated (FIX 2; the repo-reviewer 2026-12-19: on
+  each point's own sigma, which the t_7 tail describes, not the side's median); sigma from 8 replicas follows Student t with 7 dof, P(|t| > 4) = 0.0052 per point (rev 6's
   "~8% for one point" was wrong: ~5.7 expected over 1100 points); fail when the count beyond 4 exceeds the 99% Poisson
   bound of 0.0052 n. On the W sides the text says: "the remainder agrees with DKS's Z primitive to <= 0.48 in the bulk;
   not checked against the full primitive set"; the s-channel primitives are coded only if a text claims DKS's remainder
@@ -276,7 +276,7 @@ Read on the built U_amp (loop_factor forward="amplitude" with A4, tests/test_loo
   passes on every side. T1': |slope| <= 0.007 at 100 TeV on all 12 DKS sides. T2: 0.01-0.14. T3: a(9) -0.047 to -0.024
   (+- 0.003-0.007) on the DKS sides, -0.024 to -0.020 on q q~ -> g V and q g -> q V's exchange side, -0.003 / +0.003 on
   its no-exchange side. T1 (Z Z, Z gamma): no side-energy beyond its bound (0 or 1 points beyond 4 against 0.08-0.24
-  expected); W sides listed: 0-11 beyond 4, max|R - K| <= 0.48. Built against the rev-5 emulation: <= 2.5e-6 relative
+  expected); W sides listed (per-point sigma, after the repo-reviewer's FIX): W gamma 6-14 beyond 4, W Z 0-5, W+W- 0-2, max|R - K| <= 0.48. Built against the rev-5 emulation: <= 2.5e-6 relative
   (the momenta's float cancellation at |t| ~ 1 GeV^2 of s = 1e10). The top-exchange side keeps today's term (tested).
 Next as rev 5/6: amp_read again, test (ii) / (iii) (the CC CPU job), par:loopr_forward_cx from the placed-point verdicts,
   the merged question with the single logs V/B - U_amp keeps.

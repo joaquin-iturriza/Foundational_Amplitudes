@@ -385,6 +385,9 @@ def test_amp_version_follows_the_values(monkeypatch):
         assert lf.amp_version() != v
     # a sign flip of the forward term (K = sqrt(1 + U^2) would not see it on a row where it is all of U)
     f = lf._fwd_amplitude
+    with monkeypatch.context() as m:   # a change on the top-exchange gate's side alone (b b~ -> W+ W-)
+        m.setattr(lf, "_fwd_amplitude", lambda p, pdg, *a: f(p, pdg, *a) * (2.0 if abs(int(pdg[0])) == 5 else 1.0))
+        assert lf.amp_version() != v
     monkeypatch.setattr(lf, "_fwd_amplitude", lambda *a: -f(*a))
     assert lf.amp_version() != v
 

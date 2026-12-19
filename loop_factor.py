@@ -209,13 +209,14 @@ def amp_version():
     """The identity of forward='amplitude''s U (stored in the frozen stats as 'amplitude@<id>', refused on mismatch by
     experiment.check_frozen_target_over_born): U_amp itself on fixed synthetic 2 -> 2 probe rows (as u2_version does for
     U2), so every function, constant and gate it reads counts and a comment edit does not. Processes: each branch of
-    _fwd_amplitude (quark pair, Regge C_F / C_A, W side, massive V V), the soft skip and the soft term kept."""
+    _fwd_amplitude (quark pair, Regge C_F / C_A, W side, massive V V, the top-exchange gate), the soft skip and the soft term kept."""
     import hashlib
     E = 250.0
     c = np.array([0.999, 0.9, 0.3, -0.5, -0.95])
     vals = []
     for pdg, m in (([2, -2, 1, -1], 0.0), ([2, 21, 22, 2], 0.0), ([2, 3, 4, 1], 0.0), ([2, -2, 23, 23], 91.19),
-                   ([2, -2, 21, 23], 91.19), ([2, -2, 21, 22], 0.0), ([21, 2, 21, 2], 0.0), ([2, 21, 2, 23], 91.19)):
+                   ([2, -2, 21, 23], 91.19), ([2, -2, 21, 22], 0.0), ([21, 2, 21, 2], 0.0), ([2, 21, 2, 23], 91.19),
+                   ([5, -5, 24, -24], 80.4)):   # the top-exchange gate (A4 kept off there)
         m3, m4 = (0.0, m) if 21 in pdg[2:] or 2 in pdg[2:] else (m, m)
         k3 = (4 * E * E + m3 ** 2 - m4 ** 2) / (4 * E)
         P = np.sqrt(k3 ** 2 - m3 ** 2)
