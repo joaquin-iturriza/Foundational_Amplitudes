@@ -22740,6 +22740,55 @@ process with their final state and masses.
 % claim: s11.b.ds.bound=0.2
 % allow: 13 2 10 100 1000 because they are the collider energy, the square of the norm and the design's D
 
+\paragraph{Copying on the distributions of $t\bar tH{+}X$.}
+No trained process shares a $t\bar tH{+}X$ final state, so we bring each member $P$ of the truth's set $S_\text{true}$
+of the target's multiplicity onto the target's events: we rescale their momenta at fixed $\sum m_f/\sqrt s$ to $P$'s
+masses and weight each event by $P$'s $|\mathcal M|^2$ there over the truth's. On the logarithms $q$, $t$, $P$ of the
+normalised histograms of $\sqrt{\hat s}$, $m_{t\bar t}$, the transverse momenta and rapidities of $H$ and the top,
+$\sum m_f/\sqrt s$, $\ln y_\text{min}$ and $\ln t_\text{min}$, each $e^+e^-$ energy apart, we cross-fit
+$c_{d\sigma}=\langle q_A-t_A,P_B-t_B\rangle/\langle P_A-t_A,P_B-t_B\rangle$ over two halves $A$, $B$ of the events,
+numerator and denominator summed over $S_\text{true}$. A member enters when its weights hold at least 100 effective
+events, at most half of its rescaled events fall outside its trained $\sqrt s$ range, and its denominator is positive
+in 97.5\% of event resamples; this reads 14 of the 19 $t\bar tH{+}X$ targets and 2 of the 3 $HHt\bar t$ ones. For
+$t\bar tH{+}X$ zero shot, only the two pretrainings with a linear PDG-id embedding move toward $S_\text{true}$,
+$c_{d\sigma}=0.72$ $[0.39, 0.96]$ and, with the mass, $0.75$ $[0.43, 1.17]$, Fig.~\ref{fig:s11c_c}. With all quantum
+numbers $c_{d\sigma}=0.08$ $[-0.06, 0.22]$, and without $B$, $L$, without $B$, $L$ and spin and with the PDG id as a
+token it lies within $0.05$ of zero, against $0.01$ for the truth's half $B$ read as the prediction of half $A$. On
+the same targets the $|\mathcal M|^2$ profiles give $c_S=0.31$ $[-0.01, 0.60]$ with all quantum numbers: that lean
+toward the set does not reach the distributions. Fine-tuning removes the rest: $c_{d\sigma}$ is at most $0.04$ at
+$D=10$ and within $0.01$ of zero at $D=1000$. Fig.~\ref{fig:s11c_ds} shows the distributions behind these numbers on
+one target of each kind, the one where the linear PDG-id pretraining's $c_{d\sigma}$ is largest. For $HHt\bar t$, read
+on two targets, every zero-shot pretraining but the PDG-id token moves toward or past the set, $c_{d\sigma}$ from
+$0.61$ to $1.53$ against $-0.16$ for the truth's half, and the fine-tune with all quantum numbers keeps $0.29$ at
+$D=10$.
+% src: python3 analysis/extrap_explain/s11c.py claims @a8606bd4a
+% claim: tth/species_zs/S_true.c.0=0.72
+% claim: tth/species_zs/S_true.c.1=0.39
+% claim: tth/species_zs/S_true.c.2=0.96
+% claim: tth/species_mass_zs/S_true.c.0=0.75
+% claim: tth/species_mass_zs/S_true.c.1=0.43
+% claim: tth/species_mass_zs/S_true.c.2=1.17
+% claim: tth/qn_zs/S_true.c.0=0.08
+% claim: tth/qn_zs/S_true.c.1=-0.06
+% claim: tth/qn_zs/S_true.c.2=0.22
+% claim: tth/qn_zs/S_true.n=14
+% claim: tth/qn_zs/S_true.of=19
+% claim: tth/no_BL_zs/S_true.c.0=0.05
+% claim: tth/qn_zs/S_true.null=0.01
+% claim: tth/qn_zs/S_true.c_S.0=0.31
+% claim: tth/qn_zs/S_true.c_S.1=-0.01
+% claim: tth/qn_zs/S_true.c_S.2=0.6
+% claim: tth/pid_d10/S_true.c.0=0.04
+% claim: multih/qn_zs/S_true.n=2
+% claim: multih/qn_zs/S_true.of=3
+% claim: multih/no_BL_zs/S_true.c.0=0.61
+% claim: multih/species_mass_zs/S_true.c.0=1.53
+% claim: multih/qn_zs/S_true.null=-0.16
+% claim: multih/qn_d10/S_true.c.0=0.29
+% allow: 100 97.5 because they are the gates' effective events (NB x NMIN) and the 95% interval's one-sided level
+% allow: 0.01 10 1000 because it is the bound read off the D = 1000 rows (within 0.01 of zero) and the design's D
+% allow: 0.05 because it is the largest of the three medians, 0.05, -0.00, -0.00
+
 \paragraph{Fine-tuned errors per event and per region.}
 For $gg\to t\bar tH$ held out of the pretraining with all quantum numbers, the error distribution narrows around zero
 with $D$, Fig.~\ref{fig:s4b_delta_gg}: $m$ falls from $2.08$ zero shot to $0.071$ at $D=100$ and $0.018$ at $D=1000$.
@@ -23023,6 +23072,49 @@ with $D$ events (an eight-trial learning-rate search, best trial and checkpoint 
 % src: python3 analysis/extrap_explain/s4b_claims.py v3 @3391b894d
 % claim: s11.b.ds.resolved.v4_uux_hhwpwm=4
 % claim: s11.b.ds.resolved.v4_bbx_hhwpwm=3
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s11c_c.pdf}
+\caption{Whether the prediction for a held-out process moves its kinematic distributions toward those of the trained
+processes nearly closest to it. Rows: six pretrainings that differ in what they are told about each particle (all
+quantum numbers; without baryon and lepton number $B$, $L$; without $B$, $L$ and spin; the PDG id as a learned token;
+the PDG id with a linear embedding; the PDG id and mass with a linear embedding), read zero shot, then the pretrainings
+with all quantum numbers and with the PDG id as a token fine-tuned on $D=10$ events of the target, and the first one
+on $D=1000$; upper block 19 held-out $t\bar tH{+}X$ processes, lower block 3 $HHt\bar t$ processes, each on its
+MadEvent test events. $S_\text{true}$: the trained processes whose $|\mathcal M|^2$ profile is, in the profile
+distance, within the truth's half-to-half spread of the truth's closest trained process. For one observable
+($\sqrt{\hat s}$, $m_{t\bar t}$, the transverse momenta and rapidities of $H$ and the top, $\sum m_f/\sqrt s$,
+$\ln y_\text{min}$, $\ln t_\text{min}$) and, for $e^+e^-$ targets, one collision energy (500, 1000 or 3000\,GeV),
+$q$, $t$ and $P$ are the logarithms of the normalised histograms of the prediction, of the truth and of a member of
+$S_\text{true}$ (its own $|\mathcal M|^2$ on the target's events after rescaling their momenta to its masses); $A$,
+$B$ are two disjoint halves of the events, numerator and denominator summed over $S_\text{true}$. $c=0$: the
+prediction's error does not point toward $S_\text{true}$, or there is no error; $c=1$: the prediction reproduces
+$S_\text{true}$'s distribution; $c>1$: it goes past it; $c<0$: it errs away from it. $c_{d\sigma}$ (filled): $c$ on
+the distributions, per target the median over its observables and energies, then the median over targets, bars the
+95\% bootstrap over targets (none drawn where the resampled medians coincide). $c_S$ (open): the same on the
+$|\mathcal M|^2$ profiles along $\sum m_f/\sqrt s$, $\ln y_\text{min}$, $\ln t_\text{min}$, on the targets where it
+is defined among those, bars likewise. Null (crosses): $c_{d\sigma}$ with the truth's half $B$ read as the prediction
+for half $A$, the value event noise alone gives. A member is left out when its weights hold fewer than 100 effective
+events, when more than half of its rescaled events fall outside its trained $\sqrt s$ range, or when its denominator
+is not positive in 97.5\% of event resamples: $t\bar tH{+}X$ is read on 14 of 19 targets, $HHt\bar t$ on 2 of 3, so
+that block's medians and intervals come from two targets.}\label{fig:s11c_c}
+% allow: 19 3 10 1000 500 3000 95 100 97.5 14 2 because they are the target counts, the design's D, the e+e- energies, the interval's level, the gates and the read counts of s11c.py claims
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s11c_ds.pdf}
+\caption{The kinematic distributions of held-out processes against those of a trained process close to them, one
+target per panel: of each kind ($e^+e^-$, quark-initiated and gluon-initiated $t\bar tH{+}X$, and $HHt\bar t$) the one
+where the pretraining with the PDG id in a linear embedding moves furthest toward the truth's set $S_\text{true}$ of
+nearly-closest trained processes; per target the member $P$ of $S_\text{true}$ (named under the target), the
+observable and, for $e^+e^-$, the energy at which $P$'s distribution differs most from the truth's, so the panels show
+the largest differences, not typical ones. Each histogram is over the truth's ten equal-population bins, drawn as its
+share of events over the truth's share, $(N/N_\text{tot})/(N_t/N_{t,\text{tot}})$, against the truth's cumulative
+fraction $F_t$ of the observable, so the truth is 1. Truth: the target's MadEvent test events; $P\in S_\text{true}$:
+$P$'s own $|\mathcal M|^2$ on those events after rescaling their momenta to $P$'s masses; all quantum numbers, zero
+shot: the pretraining told every quantum number of each particle, never trained on the target; PDG id, linear, zero
+shot: the pretraining told each particle's PDG id through a linear embedding; all quantum numbers, $D=1000$: the
+first of these fine-tuned on 1000 events of the target.}\label{fig:s11c_ds}
+% allow: 1000 1 because they are the design's D and the truth's ratio to itself
 \end{figure}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_delta_v4_gg_httx_qn.pdf}
