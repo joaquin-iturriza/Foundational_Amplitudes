@@ -324,7 +324,11 @@ def check_push(repo=None):
     msgs = [("commit message of %s:%d (a decimal naming the two loops)" % (c[:9], i))
             for c, b in (x.split("\n", 1) for x in _git(repo, "log", "--format=%x00%H%n%B", "%s..HEAD" % up).split("\0")[1:])
             for i, l in enumerate(b.splitlines(), 1) if unsourced("", l) or size_hit("", l)]
-    return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up)) + msgs   # no text_of: STUDIES.md stays whole-scope
+    # per commit, with that commit's file text, so a STUDIES.md line is judged by its own section (kit_* or not) as at commit
+    hits = [h for c in _git(repo, "rev-list", "--reverse", "--no-merges", "%s..HEAD" % up).split()
+            for h in hits_in_diff(_git(repo, "show", "-U0", "--format=", c),
+                                  text_of=lambda fn, c=c: _git(repo, "show", "%s:%s" % (c, fn)).splitlines())]
+    return hits + msgs
 
 
 # History scan (step 29, after 140e31a0e): every added line and commit-message line of the whole history of every ref.

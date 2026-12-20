@@ -250,6 +250,22 @@ def test_studies_phrase_outside_kit_section_not_scope():
         assert not kf.unsourced("STUDIES.md", L[306], kit_section=kf._kit_section(L, 307))
 
 
+def test_push_judges_studies_line_by_its_section():
+    """check_push refused one-loop STUDIES.md prose naming a quoted "two loop" request (2026-12-20): it ran the whole
+    range as one diff with no file text, so the section rule never applied. Replays it in a throwaway repo."""
+    with tempfile.TemporaryDirectory() as r:
+        g = lambda *a: subprocess.run(["git", "-C", r, "-c", "user.name=t", "-c", "user.email=t@t"] + list(a), check=True, capture_output=True)
+        g("init", "-q", "-b", "trunk")
+        g("commit", "-q", "--allow-empty", "-m", "base")
+        g("update-ref", "refs/remotes/origin/trunk", "HEAD")
+        open(os.path.join(r, "STUDIES.md"), "w").write("## loop_r: x\n  - 'also try two loop too' 7%s658\n" % DOT)
+        g("add", "STUDIES.md"); g("commit", "-q", "-m", "one-loop prose")
+        assert kf.check_push(r) == []
+        open(os.path.join(r, "STUDIES.md"), "a").write("## kit_twoloop_data: y\n  - two-loop ratio %s\n" % V)
+        g("commit", "-q", "-am", "kit section")
+        assert kf.check_push(r) == ["STUDIES.md:4 (a decimal in two-loop scope)"]
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
