@@ -47,7 +47,7 @@ FIGS = {
         "scrvbpropsrch": (r"scratch, NLL$(\mu,\sigma)$, propagator input", "blue", "o"),
         "ftLvbpropsrch": (r"pretrained, NLL$(\mu,\sigma)$, propagator input", "vermillion", "D")}),
 }
-DX = {n: 10 ** np.linspace(-0.11, 0.11, n) if n > 1 else [1.0] for n in range(1, 7)}   # cold reads 2 and 4: rings told apart (+-0.11 dex, the D_train step is 0.5)
+DX = {n: 10 ** (0.05 * (np.arange(n) - (n - 1) / 2)) for n in range(1, 7)}   # cold reads 2, 4, 6: 0.05 dex between arms (6 arms +-0.125, 2 arms +-0.025; the D_train step is 0.5)
 
 
 def drawn():
@@ -174,10 +174,10 @@ def main():
                           "Bstar_key": {"label": "each arm at $B^*$ (dashed)", "color": "grey", "marker": None,
                                         "line": "--", "lw": 0.8, "key": True}} | {
                           v: {"label": lab, "color": col, "marker": mk, "open": True, "line": "", "ms": ms, "key": True,
-                              **({"alpha": 0.5, "zorder": 1} if v in ("kept", "short") else {})}
-                          for v, lab, col, mk, ms in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o", 10),
-                                                      ("LOWER", "$B_2$ better, beyond seed range", "black", "o", 10),
-                                                      ("kept", "$B^*=B_2$: same three runs", "grey", "x", 5),
+                              **({"zorder": 5} if v == "kept" else {"alpha": 0.5, "zorder": 1} if v == "short" else {"zorder": 4})}
+                          for v, lab, col, mk, ms in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o", 8),
+                                                      ("LOWER", "$B_2$ better, beyond seed range", "black", "o", 8),
+                                                      ("kept", "$B^*=B_2$: same three runs", "black", "x", 7),
                                                       ("short", "shown before from a shortened rerun", "grey", "s", 5))
                           if any(r["arm"] == v for r in recs)},
                       "panels": [{"label": f"{PLAB[p]}, batch $B^*$", **pan}, {"label": f"{PLAB[p]}, batch $B_2$", **pan}]},
