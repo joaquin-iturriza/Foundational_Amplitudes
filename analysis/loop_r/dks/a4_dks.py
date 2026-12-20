@@ -26,12 +26,13 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
 CF, MW, MZ = 4 / 3, 80.419, 91.188
 N, REP = 80, 8   # 640 decay configurations per point; sigma from 8 replicas (4 understated it: pulls to 49 on the first read)
-# side -> (evaluator, masses near the t of DKS, then the other); W Z / W gamma use the Z Z / Z gamma primitive with W
-# masses (DKS's extra s-channel primitive not coded): said in the design, checked by R itself
+# side -> (evaluator, masses near the t of DKS, then the other); the W Z and W+W- sides their own amplitude (dkshp.X_W:
+# DKS (3.3)-(3.8), (3.13)-(3.14), (3.19), the s-channel primitive with F^b = 0); W gamma the Z gamma primitive with W
+# masses (DKS's W gamma s-channel piece not coded)
 SIDES = {"uubar_ZZ_nlo:t": ("VV", MZ, MZ), "uubar_ZZ_nlo:u": ("VV", MZ, MZ),
          "v4_bbx_zz_nlo:t": ("VV", MZ, MZ), "v4_bbx_zz_nlo:u": ("VV", MZ, MZ),
-         "v4_udx_wpz_nlo:t": ("VV", MW, MZ), "v4_udx_wpz_nlo:u": ("VV", MZ, MW),
-         "v4_uux_wpwm_nlo:t": ("VV", MW, MW), "v4_ddx_wpwm_nlo:u": ("VV", MW, MW),
+         "v4_udx_wpz_nlo:t": ("WZ_t", MW, MZ), "v4_udx_wpz_nlo:u": ("WZ_u", MZ, MW),
+         "v4_uux_wpwm_nlo:t": ("WW_u", MW, MW), "v4_ddx_wpwm_nlo:u": ("WW_d", MW, MW),
          "v4_bbx_az_nlo:t": ("Vg", MZ), "v4_bbx_az_nlo:u": ("Vg", MZ),
          "v4_udx_awp_nlo:t": ("Vg", MW), "v4_udx_awp_nlo:u": ("Vg", MW)}
 IQR_POOL = {"v4_bbx_az_nlo", "v4_udx_wpz_nlo", "v4_udx_awp_nlo", "v4_ddx_wpwm_nlo", "v4_bbx_wpwm_nlo"}
@@ -45,7 +46,8 @@ def X_point(arg):
     dkshp.rng = np.random.default_rng(seed)   # each replica its own decay angles
     xs = []
     for _ in range(REP):
-        r = zzhp.X_s(rs, -t, *masses, N=N) if ev == "VV" else vgam.X_Vg(rs, -t, masses[0], N=N)
+        r = (zzhp.X_s(rs, -t, *masses, N=N) if ev == "VV" else vgam.X_Vg(rs, -t, masses[0], N=N) if ev == "Vg"
+             else dkshp.X_W(rs, -t, *masses, ev, N=N))
         xs.append(sum(r.values()))
     return float(np.mean(xs)), float(np.std(xs, ddof=1) / np.sqrt(REP))
 
@@ -178,24 +180,28 @@ def main(built=False):
               f" max|c0-U_amp-c_DKS| {np.abs(r['residual_amp_minus_dks']).max():.3f} IQR(V/B) {r['iqr_vb']}")
 
 
-def pools(rep=4, n=40):
+def pools(rep=4, n=40, only=None):
     """step 27 test (ii') (design rev 8): on the pools' own window events (|t_side|/s < 0.01; forward_cat.py kin, CC CPU
     job, data/forward_kin_step27.json), the paper's remainder c_DKS = 2 C_F (X - g) at each event's sqrt s, |t| and
     masses; R = (c0 - U_amp) - c_DKS should be one constant (about 2.5, T1's K) per side; then the L^2 coefficient of
     c0 - U_amp (a_amp, as forward_cat amp_test reads it) against that of c_DKS on the same events (a_dks; limits._fit,
     bootstrap) and of R; the verdict fields here are rev 9's (superseded): the rule in force is rev 10's, applied by
-    judge() on the events stored per side. -> data/a4_pools.json"""
+    judge() on the events stored per side. only: recompute these sides and keep the others' stored rows (`pools W`:
+    the four W sides, after their own amplitude replaced the Z-pair one, 2026-12-20). -> data/a4_pools.json"""
     global N, REP
     N, REP = n, rep
     from analysis.loop_r.limits import _fit
     K = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "forward_kin_step27.json")))
+    fout = os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json")
+    old = json.load(open(fout)) if only else {}
+    K = {k: e for k, e in K.items() if not only or k in only}
     jobs = []
     for key, e in K.items():
         ev, *masses = SIDES[key]
         jobs += [(key, i, (ev, rs, t, masses, 7 * len(jobs) + i)) for i, (rs, t) in enumerate(zip(e["sqrts"], e["t"]))]
     with Pool() as P:
         X = P.map(X_point, [j[2] for j in jobs])
-    res = {}
+    res = {k: r for k, r in old.items() if k not in K}
     for key, e in K.items():
         idx = [j for j, job in enumerate(jobs) if job[0] == key]
         x = np.array([X[j][0] for j in idx])
@@ -223,14 +229,14 @@ def pools(rep=4, n=40):
         print(f"{key:24s} n {r['n']} |t|/M^2 {r['t_over_M2_median']:.1f} K {r['K_median']:.2f} IQR(R) {r['R_iqr']:.2f} "
               f"IQR(ramp) {r['ramp_iqr']:.2f} a_amp {fa[0][0]:+.3f} a_dks {fd[0][0]:+.3f} a_R {fr[0][0]:+.4f}+-{fr[1][0]:.4f} "
               f"{r['verdict']}")
-    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json"), "w"), indent=1)
+    json.dump(res, open(fout, "w"), indent=1)
 
 
 def judge():
     """step 27 test (ii') under design rev 10, on data/a4_pools.json's stored events (no X recomputed): per side a(R),
     b(R) and their bootstrap std (limits._fit), IQR(R), IQR(c0 - U_amp), the IQR Monte Carlo noise alone gives
-    (1.35 x 2 C_F x median per-event sigma of X); verdict on the Z-only sides |a(R)| <= max(3 sigma, 0.05); the W sides
-    listed, not judged (DKS's Z-pair primitive with W masses). -> data/a4_pools_judged.json, one JSON line printed"""
+    (1.35 x 2 C_F x median per-event sigma of X); verdict |a(R)| <= max(3 sigma, 0.05) on every side: the Z-only sides
+    and (2026-12-20) the W sides against their own amplitude (dkshp.X_W). -> data/a4_pools_judged.json, one JSON line"""
     from analysis.loop_r.limits import _fit
     P = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json")))
     iqr = lambda y: float(np.subtract(*np.percentile(y, [75, 25])))
@@ -244,15 +250,18 @@ def judge():
                         "R_iqr": iqr(R), "ramp_iqr": iqr(ramp),
                         "mc_iqr": 1.35 * 2 * CF * float(np.median(ev["x_mc_sigma"])), "a_amp": r["a_amp"][0],
                         "a_dks": r["a_dks"][0], "t_over_M2_median": r["t_over_M2_median"]}
-        z = SIDES[key][1:] == (MZ, MZ)
-        o["verdict"] = (("pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail") if z else "W side: listed")
-    s = {"sides": out, "z_pass": sum(o["verdict"] == "pass" for o in out.values()),
-         "z_n": sum(o["verdict"] in ("pass", "fail") for o in out.values()),
-         "w_abs_a_R_max": max(abs(o["a_R"]) for o in out.values() if o["verdict"] == "W side: listed"),
-         "z_abs_a_R_max": max(abs(o["a_R"]) for o in out.values() if o["verdict"] in ("pass", "fail"))}
+        o["reference"] = SIDES[key][0]
+        o["verdict"] = "pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail"
+    s = {"sides": out}
+    for g, sel in (("z", lambda k: SIDES[k][0] == "VV"), ("w", lambda k: SIDES[k][0] != "VV")):
+        o = [out[k] for k in out if sel(k)]
+        s.update({f"{g}_pass": sum(r["verdict"] == "pass" for r in o), f"{g}_n": len(o),
+                  f"{g}_abs_a_R_max": max(abs(r["a_R"]) for r in o)})
     json.dump(s, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools_judged.json"), "w"), indent=1)
     print(json.dumps(s))
 
 
 if __name__ == "__main__":
-    {"rev7": rev7, "pools": pools, "judge": judge}.get((sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()
+    W = [k for k, v in SIDES.items() if v[0] in ("WW_u", "WW_d", "WZ_t", "WZ_u")]
+    {"rev7": rev7, "pools": lambda: pools(only=W if sys.argv[2:3] == ["W"] else None), "judge": judge}.get(
+        (sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()

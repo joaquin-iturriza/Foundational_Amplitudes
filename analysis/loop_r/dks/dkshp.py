@@ -189,3 +189,69 @@ def lam(k):
     if E < 0: k = -k; f = 1j
     kp = k[0] + k[3]; r = mp.sqrt(mp.mpc(kp))
     return [f*r, f*(k[1]+1j*k[2])/r], [f*r, f*(k[1]-1j*k[2])/r]
+
+# W+W- and W Z (DKS sec. 3): the triangle-parent (s-channel, triple-gauge) primitive, tree (2.9), has no finite part,
+# F^b = 0 (2.13), so A^loop = c_G [A^tree_full V + i C_a F^a] (2.10, 3.20) and it enters the remainder only through the
+# Born it is divided by. Couplings: W+W- (3.3)-(3.8), (3.13)-(3.14); W Z (3.18)-(3.19). sin^2 theta_W on shell from the
+# masses a4_dks uses (MG5 sm: 80.419, 91.188).
+MW_, MZ_ = mp.mpf('80.419'), mp.mpf('91.188')
+SW2 = 1 - MW_**2/MZ_**2
+S2W = 2*mp.sqrt(SW2*(1 - SW2))
+def treeb(q):  # (2.9)
+    a, b, ab = q.a, q.b, q.ab
+    return 1j/(q.S(1,2)*q.S(3,4)*q.S(5,6))*(a(1,3)*b(2,5)*ab(6,[2,5],4) + b(2,4)*a(1,6)*ab(3,[1,6],5))
+def CL(s, up):  # (3.4), Q = 2/3 upper sign (u), -1/3 lower sign (d)
+    g, Q = (1, mp.mpf(2)/3) if up else (-1, -mp.mpf(1)/3)
+    return g*2*Q*SW2 + s*(1 - g*2*Q*SW2)/(s - MZ_**2)
+def CR(s, up):  # (3.6)
+    g, Q = (1, mp.mpf(2)/3) if up else (-1, -mp.mpf(1)/3)
+    return g*2*Q*SW2*(1 - s/(s - MZ_**2))
+def vL(up):  # (3.18)
+    return ((1 if up else -1) - 2*(mp.mpf(2)/3 if up else -mp.mpf(1)/3)*SW2)/S2W
+SWAP12 = {1:2, 2:1, 3:3, 4:4, 5:5, 6:6}
+def _pair(K, pm):
+    pm = pm or {i: i for i in range(1, 7)}
+    return Sp(K, perm=pm), Sp(K, swap=True, perm={k: pm[FLIP1[k]] for k in pm})
+def amp_W(K, proc):
+    """(Born, finite loop parts {k: C_a F^a_k}, Born^2 of helicities with no finite part) at one event K whose boson
+    nearest the side's t (t134 = (k1 + k3 + k4)^2) sits at 3, 4. proc: 'WW_u' (u u~ -> W+W-, t side), 'WW_d' (d d~ ->
+    W+W-, u side; its A(1,2,6,5,4,3) of (3.7) is A(1,2,3,4,5,6) on these labels), 'WZ_t' (W at 3, 4), 'WZ_u' (Z at
+    3, 4). W+ Z is the CP image of DKS's u~ d -> W- Z (3.19); the Z lepton's v_R,e term is the v_L,e one with 5 <-> 6, the
+    same under the isotropic decay average, so only v_L,e is taken."""
+    s = mp.re(dot(K[1] + K[2], K[1] + K[2]))
+    if proc in ('WW_u', 'WW_d'):
+        up = proc == 'WW_u'
+        q, qf = _pair(K, None)
+        A0 = treea(q) + CL(s, up)*treeb(q)
+        return A0, Fa(q, qf), abs(CR(s, up)*treeb(Sp(K, perm=SWAP12)))**2
+    pW, pZ = (None, P2_) if proc == 'WZ_t' else (P2_, None)   # A(1,2,3,4,5,6) has the W at 3, 4; A(1,2,6,5,4,3) the Z
+    qa, qaf = _pair(K, pW); qb, qbf = _pair(K, pZ)
+    cot = mp.sqrt((1 - SW2)/SW2)
+    A0 = vL(False)*treea(qa) + vL(True)*treea(qb) - cot*s/(s - MW_**2)*treeb(qa)
+    Fd, Fu = Fa(qa, qaf), Fa(qb, qbf)
+    return A0, {k: vL(False)*Fd[k] + vL(True)*Fu[k] for k in Fd}, 0
+P2_ = {1:1, 2:2, 3:6, 4:5, 5:4, 6:3}
+def X_W(rs, t, M1, M2, proc, N=250):
+    """the W sides' remainder: sum Re[conj(Born) i F] / sum |Born|^2 over N decay configurations (as zzhp.X_s)"""
+    num, den = {}, 0
+    for _ in range(N):
+        A0, F, extra = amp_W(event_VV_hp(rs, t, M1, M2), proc)
+        w = abs(A0)**2; den += w + extra
+        for k, v in F.items(): num[k] = num.get(k, 0) + w*mp.re(1j*v/A0)
+    return {k: float(v/den) for k, v in num.items()}
+def check_W():
+    """DKS below (3.4): C_L -> 1 and A^{tree,a} ~ -A^{tree,b} as s12 -> oo, so |A^a + C_L A^b| / |A^a| falls as M^2/s
+    (a factor 100 per decade of sqrt s); the same for the three W Z graphs of (3.19) (checks the sign of cot theta_W);
+    A^b(1,2,6,5,4,3) = -A^b(1,2,3,4,5,6). python -c 'import dkshp; dkshp.check_W()'"""
+    global rng
+    r = {}
+    for rs in (1e4, 1e5):
+        rng = np.random.default_rng(3); s = mp.mpf(rs)**2
+        q = Sp(event_VV_hp(rs, -0.3*rs**2, MW_, MW_)); a, b = treea(q), treeb(q)
+        assert abs(treeb(Sp(q.K, perm=P2_))/b + 1) < 1e-40
+        qa = Sp(event_VV_hp(rs, -0.3*rs**2, MW_, MZ_)); qb = Sp(qa.K, perm=P2_)
+        wz = vL(False)*treea(qa) + vL(True)*treea(qb) - mp.sqrt((1 - SW2)/SW2)*s/(s - MW_**2)*treeb(qa)
+        r[rs] = [float(abs(a + CL(s, u)*b)/abs(a)) for u in (True, False)] + [float(abs(wz)/abs(vL(False)*treea(qa)))]
+    for x, y in zip(r[1e4], r[1e5]):
+        assert x < 1e-2 and 70 < x/y < 130, r
+    return r
