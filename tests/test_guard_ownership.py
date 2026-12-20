@@ -64,3 +64,10 @@ def test_history_rewrite_by_agent_refused(two):
     assert "rewrites" in why("git commit-tree HEAD^{tree} -p HEAD~1 -m x", r, "b1", tmp)
     assert "rewrites" in why("git commit --amend -m 'kit_benchmark: y'", r, "b1", tmp)
     assert "FA_HISTORY_REWRITE" in why("FA_HISTORY_REWRITE=x git reset --hard HEAD~1", r, "b1", tmp)
+
+
+def test_history_variable_named_as_data_passes(two):
+    r, g, tmp = two          # the 2026-12-20 misfire: a grep for the variable's text was refused
+    assert why("grep -n 'FA_HISTORY_REWRITE=<reason>' notes.txt", r, "b1", tmp) is None
+    assert "FA_HISTORY_REWRITE" in why("env FA_HISTORY_REWRITE=x git branch -f trunk HEAD~1", r, "b1", tmp)
+    assert "FA_HISTORY_REWRITE" in why("export FA_HISTORY_REWRITE=x", r, "b1", tmp)

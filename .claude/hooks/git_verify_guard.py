@@ -478,7 +478,13 @@ def ownership(segs, cwd, inp):
     aid = inp.get("agent_id")
     for seg in segs:
         words = [t for t in seg if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]
-        if aid and any(t.startswith("FA_HISTORY_REWRITE=") for t in seg):
+        lead = []                    # the assignments bash makes for the command (before it, or after `env`)
+        for t in seg:
+            if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t):
+                lead.append(t)
+            elif os.path.basename(t) not in ("env", "export", "command", "nohup", "nice", "time"):
+                break
+        if aid and any(t.startswith("FA_HISTORY_REWRITE=") for t in lead):
             return ("FA_HISTORY_REWRITE in an agent's command: no agent rewrites trunk's history (a guard that "
                     "refuses wrongly is fixed with a replay test, never routed around)")
         g = git_call(seg)
