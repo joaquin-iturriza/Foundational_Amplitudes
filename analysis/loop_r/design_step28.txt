@@ -391,3 +391,182 @@ Cost:
  Check asked for: rev 2's "design_step27.txt:173 and rev 5" was wrong. Line 173 is rev 5's 0.05, a pass floor on |a|,
     not a settle bar. The bars now used are step 27's 3 sigma < 7/12 (design_step27.txt:73) for P != 0 and step 26's
     d < 0.01 (par:loopr_forward_synth) for P = 0.
+
+==== rev 4 (2026-12-20) ====
+The design-reviewer's FIX of 2026-12-20 on the build's gaps (ruling: the main session's scratchpad
+step28_design_fix.txt), the repo-reviewer's FIX at 31757e1f2 (items 1-8), and what implementing them found. P is
+re-frozen at the commit that carries this rev (synth5.freeze_commit(): the last commit that changed
+data/step28_pred.json). 31757e1f2's freeze is superseded; nothing had been read on it.
+
+== Changes from rev 3, per ruling item ==
+ Gap 1, mass-only directions.
+  (a) Massive pools at 100 TeV run lambda on to 10^-9: LAM_DEEP = LAM plus 5 per decade from 10^-6.2 to 10^-9 (33
+      points; synth5.lam_for). The 2 -> 2 precedent is forward_synth's V_MASSIVE down to 1e-10. M_W^2/s = 6.4e-7 at
+      100 TeV is below rev 3's 10^-6, so rev 3's last decade straddled M^2. The fit window is still the last two
+      decades, now [10^-9, 10^-7], below M^2 for every SM mass (M_t^2/s = 3.0e-6). Rev 3's "region below M^2 is
+      kept" is reached there.
+  (b) A direction is kept only if both its c sets have stability <= 0.05 (STAB_MAX). Stability is the largest
+      change of a BK exponent's slope from the decade before. A series that does not settle has no verdict and is
+      listed: case 4 is extended to it (the directions file's "unsettled" and "massive_unsettled").
+  (c) Mass-only directions are deduplicated on the 9 invariants' exponent key (gap 2's key), not on the BK vector.
+      A mass-only candidate is new when its key is neither a massless direction's key nor the key that massless
+      direction realizes when placed with these masses: an invariant between massive legs stops vanishing, so the
+      same limit has another key with masses.
+  (d) count() enumerates the mass-only directions for every massive pool (62, loop-induced ones out of scope),
+      ordering and energy, ahead of the freeze: - Massless: 40 directions, unchanged; none above the stability bar.
+      - 204 mass keys (pool masses over sqrt s per ordering and energy). 864 mass-only directions over all pool,
+        ordering and energy cells; at most 26 per ordering, so 66 per ordering in all, against the 80 that would
+        trigger the 2x rule.
+      - 186 mass-only candidates are dropped as unsettled: 122 on the 100 TeV grid even down to 10^-9, and 64 at 1 and
+        10 TeV. They are listed in massive_unsettled.
+      - Rev 3's four 1 TeV mass-only directions on the W-central ordering of u d~ -> g g W+ ("MRK", BK (0,0,1,1),
+        (0,0,1,2), (0,0,2,1), (0,0,2,2)) are not new under (c). Each has the 9-invariant key that a massless QMRK or
+        MRK direction realizes when placed with the W mass, so the read already places them.
+      - That finding exposed a naming gap: those placements are MRK limits but carried their massless name QMRK. Each
+        massless direction is now named again from its series with the masses, per mass key (massive_renamed,
+        synth5.renamed_with_masses), and directions_for returns those names and tags. Over the 204 keys, 74 QMRK
+        placements become MRK, 4 MRK become MRK+soft, 4 ff collinear become unnamed (a massive leg cannot be
+        collinear: L7), 3 soft become soft-collinear, and the rest keep their name with their tags as realized.. The directions file is committed with pred.json;
+      directions_for refuses masses that are not in it.
+ Gap 2, dedup on the 9 invariants: accepted (rev 3 item 1 of the build); used in (c).
+ Gap 3, names. Rev 3's "soft (0,0,0,1), (0,0,1,0)" (C3's local count) are initial-final collinear, not soft. A
+  soft p3 or p5, and an s_35 collinear limit, are reached through the 6 orderings: every pair of finals is
+  adjacent in some ordering, and every beam-final t is t1 or t2 in some ordering.
+ Gap 4, L6 split by beam (synth5.l6_kind, recorded per L6 direction in the directions file and in pred.json):
+  - "two beams", one final collinear to each beam: two independent space-like single splittings. P = 0 from L4's
+    source (CdFR, one beam each); G is the sum of the two pred_collinear terms, with P_b as L4's. Our inference.
+  - "one beam", two finals collinear to the same beam, or a final-final pair collinear to a beam (triple collinear,
+    space-like): P not set, outcome "listed". Czakon-Sapeta arXiv:2204.11801 is the next attempt if a term shows.
+  - "other" (a soft final among them, or no beam in the clusters): listed. Double soft is unreachable at fixed
+    sqrt s >> M_V with three finals.
+  No kept direction is double unresolved, mass-only or massless as realized with the masses (count's l6_kinds and
+  massive_renamed are empty of it). The double initial-collinear g W g limit that rev 3 put under L6 is reached as
+  MRK with the W central (gap 1's count). So L6 reads nothing in this enumeration; the split stands for the
+  directions rule Q adds.
+ Gap 5, step-0 items moved into the controls job.
+  - Sidecars: synth5.loop_sidecar resolves data/diagrams/<pool>.diagrams.json by exact name, the entry's
+    diagrams_of first (as experiment._resolve_diagram_path). It requires an in_loop edge. A missing one is the
+    pool's listed error ("no sidecar"). Rev 3's glob of <virt_base>* also matched the tree sidecar (v4_bbx_aag for
+    v4_bbx_aag_nlo) and other processes (v4_bbx_aa*). An empty K1 pool list is a K1 failure (K1_error).
+  - MadLoop split orders: the split-order job, beside the controls job (one CC CPU job, 0 GPU):
+      site submit of scripts/job_mixed_order_virt.sh --item loop_r with
+      MOV_ARGS="--catalog <the 26 entries> --out zz_mixed_order_virt_step28 --no-amcnlo".
+    tools/mixed_order_virt_check.py gains --catalog: any catalog_v4 virt entry, v4 variant only, MadLoop's answer
+    per squared split order. It also gains --out, so the 2026-10-26 results under zz_mixed_order_virt are not
+    overwritten. The 26 entries are the virt bases of the 22 flagged 2 -> 3 pools plus v4_ds_ds, v4_dd_dd,
+    v4_bb_bb and v4_db_bd (step0.json split_order_job). Until it reads, L1 on these pools is "listed".
+  - The 11 reduced 2 -> 2 entries that do not exist need no build (step0.json missing_reduced_rule):
+    - 3 soft gluons with a reduced Born of 2 coloured legs (ddx_gvevex:2, udx_epgve:3, uux_epemg:4): <T1.T2> = -C_F
+      by colour conservation;
+    - 6 soft photons (bbx_addx:2, epem_addx:2, gg_accx:2, ud_adu:2, udx_adxu:2, uux_abbx:2): P = 0, with no
+      one-loop QCD correction to the abelian current, and c0_red constant at fixed reduced kinematics. On a forward
+      overlap P comes from step 26's read of the reduced side in forward_synth_all.json; none of the six has one
+      there, so those overlaps are listed;
+    - 2 on v4_gg_aag_loop: loop-induced, out of scope.
+ Gap 6, P set on quark-exchange MRK. H0 per gap, whatever the exchange: G = U_dl + sum_g C_x(g) ln^2(s_g/|t_g|),
+  with s_g = s_34 or s_45, and C_x from the point's colour-correlated Born. It applies only where each growing gap
+  is a single gluon (C_A) or a single quark (C_F) exchange; elsewhere it is listed. So P = sum_g C_x(g) (gap
+  rate)^2 against U_dl. The reggeized quark is Bogdan-Fadin's. Our inference. P_b is listed. Not included: the
+  2610.40823 flavour-exchange term (a gap carrying a quark pair, not a single exchange), so such gaps are listed.
+  QMRK where the cluster changes shape, and L9's Sudakov b, stay "listed" (outcome() gives "listed" for P None).
+ Gap 7, single logs per c set. b gets a verdict per c set, on c0 - G (synth5.b_verdicts: outcome with P_b = 0 on
+  each set's own (b, d_b)). The stratum's b verdict holds only if both sets agree; otherwise it is "sets
+  disagree". Where P_b differs between the sets (their b of G - U apart by more than 3 of their fit errors,
+  b_sets_differ), d_b drops the |b1 - b2|/2 term: combine(..., b_spread=False), as predict() now does.
+
+== The top quark loop in gluon propagators (C1, C2, G, L8; his 00:04 "Why exactly wouldn't there be another one?") ==
+ C1 adds it as a published, universal one-loop term that U lacks: the top loop in an internal gluon propagator in
+  the decoupling scheme, subtracted at zero momentum, which is how MadLoop renormalizes the top. The form is
+  P(x) = int_0^1 z(1-z) ln(1 + z(1-z) x) dz at space-like |q^2| = x m_t^2, and Re P_T(x) = int z(1-z)
+  ln|1 - z(1-z) x| dz time-like (analysis/loop_r/top_vp.py), with m_t = 172.5 (mg5_pipeline_final.V4_MT; top_vp.py's
+  173 was a shortcut, now read). Collins-Wilczek-Zee 1978 is the reviewer's citation; it is not on arXiv and was
+  not read here.
+ C2 lists it as a growing term along the mass ratio m_t^2/q^2.
+ The s-channel check the reviewer asked for (top_vp.py s_channel_check, data/top_vp.json):
+  - On q q~ -> q' q~' with a pure-QCD Born (v4_bbx_ccx, ddx_bbx, ddx_ccx _qcdborn), the s-channel gluon's VP is the
+    only top loop at one loop.
+  - The constant D = c0(100 TeV) - c0(1 TeV) = +6.273886 equals +4 dRe P_T(s/m_t^2) = +6.273886 at m_t = 172.5, to
+    4e-9 on all six sides.
+  - The 0.24 gap: the reviewer's -6.03 is 4 dP with the space-like P at |q^2| = s (6.035). The s-channel gluon is
+    time-like, and Re P_T at 1 TeV (x = s/m_t^2 = 33.6) is 0.275 against P's 0.334.
+  - The sign: +4 on the s channel, against -3.994 on gg -> gg:t (space-like, every v). The two signs are opposite.
+    Why is not established: gg -> gg has top loops beyond the t-channel gluon's VP (top-loop triangles and boxes
+    with gluons), so it does not isolate the VP.
+ G (synth5.top_vp), on every stratum where one internal gluon's virtuality runs, at all 3 energies:
+  - time-like (L4 final-final with a gluon parent, g -> q q~ / g g): +4 Re P_T(s_ij/m_t^2), the sign measured on the
+    s channel;
+  - space-like between gluons (an L1/L5 gluon-exchange gap whose beam and final are gluons; L4/L6 initial g -> g g):
+    -4 P(|q^2|/m_t^2), the sign measured on gg -> gg:t;
+  - space-like with a quark leg (q -> q gluon exchange, initial q -> q with a gluon into the hard process): no
+    measurement fixes its sign, so P is "listed" above 1.5 TeV. At 1 TeV it is left out: |q^2| <= 1e-4 s = 100 GeV^2
+    << m_t^2 in the window read.
+  This departs from the ruling's "-4P(q^2/m_t^2) ... real part above 4 m_t^2 for time-like q^2": the time-like sign is
+  +4 by the s-channel measurement, and the quark-leg space-like case is listed. Both are for the reviewer.
+ L8: the VP's slope in ln(s/m_t^2) is 2/3 in size per dominant internal gluon propagator (P(x) -> ln x/6 - 5/18,
+  times 4). It is +2/3 time-like (the s-channel measurement) and -2/3 space-like between gluons. b is listed where
+  no single channel dominates.
+ The two-loop record (his 00:14 sentence) gains the two-loop decoupling relation, read in Chetyrkin-Kniehl-
+  Steinhauser hep-ph/9706430 eqs. (9)-(10), pole mass M_h, a = alpha_s/pi, L_h = ln(mu^2/M_h^2):
+  a^(n_l)/a^(n_f) = 1 - a L_h/6 + a^2 (L_h^2/36 - (19/24) L_h + C_2), C_2 = -7/24 (MS-bar mass: c_2 = 11/72, eqs.
+  (6)-(7)). They state that their two-loop constant agrees with Larin-van Ritbergen-Vermaseren (Nucl. Phys. B438
+  (1995) 278) and disagrees with Bernreuther-Wetzel (Nucl. Phys. B197 (1982) 228), the reviewer's citation, which is
+  not on arXiv and was not read here.
+ Not folded in: the q q' gluon-exchange residual (c0(100) - c0(1 TeV) on ds_ds, dd_dd, bb_bb:t) stays open under the
+  split-order job (ruling (e)).
+
+== Outcome rule (rev 4) ==
+ (P) is split from U's own over-subtraction. outcome() takes a(G) and the a of each U part, with P = a(G) - a(U).
+ Where |Delta - P| <= 3 d with |P| > 3 d:
+  - (P) only when |a(G)| > 3 d and no U part is beyond 3 d;
+  - (iv) when a(G) is within 3 d of 0 while U parts are beyond it, naming those parts;
+  - "P+iv" with the parts named when both hold.
+ The rest of rev 3's order is unchanged. pred.json records a(G) and each U part's a per direction (local pools), so
+ the frozen e+e- -> c c~ g collinear P (+0.58 at rate 1, from U's q q~ g soft term still on at x_g = 1) reads (iv)
+ on the soft part, not (P).
+
+== Controls job (rev 4: the ruling's 6 items and the repo-reviewer's 8) ==
+ 1. Nothing is lost on a timeout or a crash. controls() prints SYNTH5P <item> after each item, so a killed job's log
+    keeps them, and SYNTH5C in a finally. No item starts after 5 h of the 6 h limit (JOB_LIMIT - WALL_MARGIN); an
+    item past it is recorded "skipped": "time budget", and its pool is named in "skipped". Results are keyed by pool,
+    so a second call naming the skipped keys (synth5.py controls <pool|K4> ...) covers the rest and is merged into
+    data/step28_controls.json (case 9).
+ 2. Backends are built only on the CLASS_TIMING pools; the timing block runs first, so K4's v4_bbx_aag_nlo has its
+    backend. Elsewhere only pools whose backend is present are labelled; the rest are listed ("no backend").
+ 3. born_minimum draws 3 BK variables and solves the 4th mid-band, as the rest of the code does. Its draws are capped
+    (20000; an error is recorded below 5 physical points), and the Born is evaluated once per Nelder-Mead step.
+ 4. K4's soft photon scales with each point: E_k = 1e-3 v sqrt(s)/2 (|t| = v s), so s_ik <= 1e-3 |t| on every point
+    (the beams exactly 5e-4). This is asserted, with momentum conservation, before labelling. Rev 3's x_gamma = 1e-5
+    gave s_1k = 5 GeV^2 above |t| = 1 GeV^2 at v = 1e-6.
+ 5. Reach depth reads every row of the train and test pools in chunks (rev 3: the first 20000), on the massless and
+    the mass-only directions of each ordering at the pool's energies, keyed by BK vector and ordering.
+ 6. Provenance: HEAD and git status --porcelain at start and end (commit_changed when they differ; an empty HEAD
+    stops the job), the freeze commit, and whether git diff --quiet <freeze> HEAD over synth5.py and the three frozen
+    data files holds. Those files are named rather than globbed, so data/step28_controls.json, committed later, does
+    not enter.
+ 7. Frozen P: pred.json stores the sha256 of inspect.getsource of guess, pred_soft, pred_regge, pred_forward22,
+    pred_collinear, pred_constant, predict, stratum, name_of, combine and outcome, and of the directions file.
+    check_frozen() asserts them in the controls job, in the local predictions and on reading the job's output.
+    write_pred refuses once a committed pred.json carries its hashes.
+ 8. K2's tolerance: rev 3's |slope - 1| < 0.3 had no source. It is now |slope - 1| <= 3 sigma_slope, from the slope
+    fit's own residual error (synth5.slope_fit), with |c0 - c0_red| < 1e-3 at lambda = 10^-6 as before.
+ 9. Selftest (the D928 local check; no test job): K4's placement, the sidecar resolver on a fake data/diagrams tree
+    (exact name, the tree sidecar never read, no prefix match, no in_loop edge refused), the chunked reach, the
+    output merge, L6's kinds, the top VP's signs, (P) against (iv), b's spread rule, slope_fit.
+
+== Cost (rev 4) ==
+- Points (an estimate): rev 3's 6.2e5, plus 4.9e4 for the mass-only directions (every massive pool counted as full
+  grid, an overcount on the named-strata pools), plus 1.2e5 for the 15 deeper points per 100 TeV massive series
+  (40 directions on the full-grid pools, 10 on the others): about 7.9e5, 1.28x. At rev 3's assumed 0.9 s per point
+  that is about 200 CPU-h, 0 GPU, under the 2x rule (the reviewer's estimate: 6.2e5 -> 8.1e5, 155 -> 200 CPU-h).
+- The split-order job: one CC CPU job of 8 CPUs, 26 standalones built and evaluated (the 2026-10-26 run of the same
+  tool built 8 entries with every variant inside its 6 h); 0 GPU.
+- The controls job: unchanged (6 h limit, 1 CPU), now with no item started after 5 h.
+
+== What the freeze holds (rev 4) ==
+ One commit holds analysis/loop_r/synth5.py, data/step28_pred.json (P with frozen_sha256),
+ data/step28_directions.json (massless, mass-only, unsettled and renamed per mass key) and data/step28_step0.json.
+ The 1 TeV local numbers differ from 31757e1f2's only on the nine quark-exchange MRK records of b b~ -> gamma gamma g,
+ which were unset and are now set (gap 6): P = 2.667 (C_F + C_F at gap rates 1) on the gluon-forward orderings and
+ 5.667 on the central-gluon one, where U's soft term adds -3.0 (it reads "P+iv: soft" if matched). Of the other 351
+ records, 339 agree under all three U (P within 2e-4, P_b within 1e-3, its rounding) and 12 stay unset.
+

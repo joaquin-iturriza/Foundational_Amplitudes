@@ -1,4 +1,4 @@
-"""loop_r step 28 (design analysis/loop_r/design_step28.txt rev 3, design reviewed 2026-12-20: PASS): is the list of
+"""loop_r step 28 (design analysis/loop_r/design_step28.txt rev 4, the design-reviewer's FIX of 2026-12-20): is the list of
 universal one-loop terms complete? Every limit of the 2 -> 3 one-loop pools, read on placed points.
 
 Placement (design C3): Byckling-Kajantie variables at fixed sqrt s (s = 1 here, momenta scaled by sqrt s):
@@ -11,8 +11,10 @@ boundary of the physical region (E_k >= m_k, |cos theta_3|, |cos theta_5| <= 1, 
 All 4 choices of the solved variable are run; directions are deduplicated by the realized exponent vector
 (s1, s2, |t1|, |t2|), the solved one read off the series, rounded to 0.5. Coefficients c log-uniform in [0.05, 0.9],
 redrawn until the whole series is physical, 2 sets per direction. lambda = 10^-1, 10^-2, then 5 per decade
-10^-3 ... 10^-6 (18 points). Massive pools: the same directions and c, the band re-solved with the masses, the series
-cut at the first unphysical lambda, at sqrt s = 1, 10, 100 TeV.
+10^-3 ... 10^-6 (18 points), on to 10^-9 on massive pools at 100 TeV (LAM_DEEP, rev 4). Massive pools: the same
+directions and c, the band re-solved with the masses, the series cut at the first unphysical lambda, at sqrt s = 1,
+10, 100 TeV, plus the mass-only directions (count() enumerates them for every massive pool before the freeze);
+a direction is kept only if both c sets settle (stability <= 0.05).
 
 Names (from what vanishes, on the massless series): soft (a final's energy fraction), final-final / initial-final
 collinear, MRK / QMRK (every hard final collinear to a beam: Regge-type; two or one gaps |t_g|/s_g -> 0), their
@@ -30,6 +32,9 @@ per-stratum quadratic-form check; size_depth() the record sent with every (P), (
     python3 analysis/loop_r/synth5.py step0      # step 0 tables -> data/step28_step0.json
     python3 analysis/loop_r/synth5.py selftest
     SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/synth5.py controls   # step 3, CC CPU job -> data/step28_controls.json
+    SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/synth5.py controls <pool|K4> ...   # the keys a first call skipped,
+                                                                                    # merged into the same file
+    python3 analysis/loop_r/synth5.py pred       # P -> data/step28_pred.json with its hashes (refused once frozen)
 """
 import itertools
 import json
@@ -50,6 +55,10 @@ DATA = os.path.join(HERE, "data")
 PRED = os.path.join(DATA, "step28_pred.json")
 DIRS = os.path.join(DATA, "step28_directions.json")
 LAM = np.concatenate([[1e-1, 1e-2], 10.0 ** -np.arange(3, 6.0001, 0.2)])   # 18 points
+# massive pools at 100 TeV (rev 4, gap 1a): M_W^2/s = 6.4e-7 is below 1e-6, so the series goes on to 1e-9 (33 points),
+# the 2 -> 2 precedent being forward_synth's V_MASSIVE down to 1e-10
+LAM_DEEP = np.concatenate([LAM, 10.0 ** -np.arange(6.2, 9.0001, 0.2)])
+STAB_MAX = 0.05       # a direction is kept only if every c set's stability is <= this (rev 4, gap 1b)
 SQRTS_MASSIVE = (1e3, 1e4, 1e5)
 SQRTS_MASSLESS = (1e3,)
 C_RANGE = (0.05, 0.9)
@@ -63,6 +72,13 @@ K2_POOLS = ["v4_bbx_azz_nlo", "v4_ddx_aaa_nlo", "v4_bg_abz_nlo", "v4_db_abd_nlo"
 U_READ = (("Urun", dict(soft_x0=0.7, forward=True)), ("Uamp", dict(soft_x0=0.7, forward="amplitude")),
           ("Uamp_sl", dict(soft_x0=0.7, forward="amplitude", single_logs=True)))
 VARS = ("s1", "s2", "t1", "t2")
+# the freeze of P (design step 2): the functions P is evaluated by, hashed into step28_pred.json at its commit
+FROZEN_FUNCS = ("guess", "pred_soft", "pred_regge", "pred_forward22", "pred_collinear", "pred_constant", "predict",
+                "stratum", "name_of", "combine", "outcome")
+FROZEN_FILES = ("analysis/loop_r/synth5.py", "analysis/loop_r/data/step28_pred.json",
+                "analysis/loop_r/data/step28_directions.json", "analysis/loop_r/data/step28_step0.json")
+JOB_LIMIT = 21600     # the controls job's wall limit (s); no item starts within WALL_MARGIN of it
+WALL_MARGIN = 3600    # no new item after 5 h (the design-reviewer's rev 4 ruling)
 
 
 # ------------------------------------------------------------------------------------------------ kinematics (s = 1)
@@ -189,6 +205,14 @@ def slope(lam, y, k=6):
     return float(np.polyfit(lam, y, 1)[0])
 
 
+def slope_fit(lam, y, k=6):
+    """(slope, its error) of slope()'s fit: the error from the fit's residuals, as forward_synth.coeffs"""
+    L, Y = np.log(np.asarray(lam[-k:], float)), np.log(np.abs(np.asarray([float(v) for v in y[-k:]])))
+    c, cov = np.polyfit(L, Y, 1, cov="unscaled")
+    res = Y - np.polyval(c, L)
+    return float(c[0]), float(np.sqrt(max(cov[0, 0] * float(res @ res) / max(len(L) - 2, 1), 0.0)))
+
+
 def realized(ser):
     """the exponent vector (s1, s2, |t1|, |t2|) of a series, each read off the last decade; and its stability (the
     largest change of a component's slope from the decade before)"""
@@ -270,9 +294,16 @@ def name_of(ser, sign=1, m=(0, 0, 0)):
 
 
 # ------------------------------------------------------------------------------------------------ the enumerator
-def enumerate_directions(seed=28, m=(0, 0, 0), n_sets=2):
-    """the kept directions: one per realized exponent vector, each with n_sets c sets (solved variable, e3, c, sign),
-    deduplicated over the 4 choices of the solved variable; plus the candidates that never gave a physical series"""
+def lam_for(massive, sqrts):
+    """the lambda grid of a series: LAM_DEEP on a massive pool at 100 TeV, LAM elsewhere"""
+    return LAM_DEEP if massive and sqrts >= 1e5 else LAM
+
+
+def enumerate_directions(seed=28, m=(0, 0, 0), n_sets=2, lam=LAM):
+    """(kept, dead, unsettled): one direction per realized exponent vector of the 9 invariants, each with n_sets c sets
+    (solved variable, e3, c, sign), deduplicated over the 4 choices of the solved variable; the candidates that never
+    gave a physical series; and the directions dropped because a c set's stability exceeds STAB_MAX (no verdict,
+    listed: case 4)"""
     rng = np.random.default_rng(seed)
     kept, dead = {}, []
     for free in range(4):
@@ -282,8 +313,8 @@ def enumerate_directions(seed=28, m=(0, 0, 0), n_sets=2):
             got = 0
             for _ in range(N_TRY):
                 c = np.exp(rng.uniform(np.log(C_RANGE[0]), np.log(C_RANGE[1]), 3))
-                ser = series(free, e3, c, m)
-                if len(ser) < len(LAM):
+                ser = series(free, e3, c, m, lam)
+                if len(ser) < len(lam):
                     continue
                 e, stab = realized(ser)
                 k = key_of(inv_exponents(ser, m=m))
@@ -299,10 +330,14 @@ def enumerate_directions(seed=28, m=(0, 0, 0), n_sets=2):
                     break
             if not got:
                 dead.append({"free": VARS[free], "e3": list(e3)})
+    unsettled = [d for d in kept.values() if max(x["stability"] for x in d["sets"]) > STAB_MAX]
+    kept = {k: d for k, d in kept.items() if max(x["stability"] for x in d["sets"]) <= STAB_MAX}
     for k, d in kept.items():
         s0 = d["sets"][0]
-        d["name"], d["tags"] = name_of(series(s0["free"], s0["e3"], s0["c"], m), s0["sign"], m)
-    return sorted(kept.values(), key=lambda d: d["key"]), dead
+        d["name"], d["tags"] = name_of(series(s0["free"], s0["e3"], s0["c"], m, lam), s0["sign"], m)
+        if d["name"] == "double unresolved":
+            d["l6"] = l6_kind(d)
+    return sorted(kept.values(), key=lambda d: d["key"]), dead, sorted(unsettled, key=lambda d: d["key"])
 
 
 
@@ -311,47 +346,144 @@ def load_directions():
     return json.load(open(DIRS))
 
 
-def directions_for(m_slot, dd=None):
-    """the directions read on a pool ordering whose BK slots carry masses m_slot (units of sqrt s): the massless ones
-    (cut by the masses when placed) and the ones that exist only with the masses (the massless enumeration finds
-    them dead: e.g. g W g with both gluons collinear to the beams, the W central, L6's reduction to u d~ -> W+), by
-    their BK vector; cached in the directions file under the rounded masses"""
+def directions_for(m_slot, dd=None, sqrts=1e3, enumerate_missing=False):
+    """the directions read on a pool ordering whose BK slots carry masses m_slot (units of sqrt s) at sqrt s: the
+    massless ones (cut by the masses when placed) and the ones that exist only with the masses (the massless
+    enumeration finds them dead: e.g. g W g with both gluons collinear to the beams, the W central, L6's reduction to
+    u d~ -> W+). A mass-only direction is new when its key (the 9 invariants' exponents, gap 2) is neither a massless
+    direction's key nor the key that direction realizes when placed with these masses. Read from the directions file
+    (count() enumerates every massive pool, ordering and energy before the freeze); enumerate_missing only in count()"""
     dd = dd or load_directions()
     if not any(m_slot):
         return dd["directions"]
-    mk = ",".join(f"{v:.4g}" for v in m_slot)
-    extra = dd.setdefault("massive", {}).get(mk)
-    if extra is None:
-        bk = {tuple(d["bk"]) for d in dd["directions"]}
-        found, _ = enumerate_directions(m=tuple(m_slot))
-        extra = dd["massive"][mk] = [dict(d, mass_only=True) for d in found if tuple(d["bk"]) not in bk]
-    return dd["directions"] + extra
+    mk = mass_key(m_slot, sqrts)
+    if mk not in dd.setdefault("massive", {}):
+        assert enumerate_missing, f"directions_for: masses {mk} not enumerated in {DIRS} (run count before the freeze)"
+        dd["massive"][mk], dd.setdefault("massive_unsettled", {})[mk] = mass_only(m_slot, sqrts, dd["directions"])
+    if mk not in dd.setdefault("massive_renamed", {}):
+        assert enumerate_missing, f"directions_for: masses {mk} not renamed in {DIRS} (run count before the freeze)"
+        dd["massive_renamed"][mk] = renamed_with_masses(m_slot, sqrts, dd["directions"])
+    ren = dd["massive_renamed"][mk]
+    base = [dict(d, name=ren[str(i)]["name"], tags=ren[str(i)]["tags"], massless_name=d["name"]) if str(i) in ren else d
+            for i, d in enumerate(dd["directions"])]
+    return base + dd["massive"][mk]
 
 
-def count():
-    """the massless enumeration (written to data/step28_directions.json) and, per full-grid pool with a massive final,
-    ordering and sqrt s, the mass-only directions"""
-    dirs, dead = enumerate_directions()
-    os.makedirs(DATA, exist_ok=True)
-    dd = {"design": "design_step28.txt rev 3", "lam": LAM.tolist(), "directions": dirs, "dead_candidates": dead}
-    by = {}
-    for d in dirs:
-        by[d["name"]] = by.get(d["name"], 0) + 1
-    extra = {}
-    P = pools()
-    for name in FULL_GRID:
-        e = P[name]
-        if not any(e["m_finals"]):
+def renamed_with_masses(m_slot, sqrts, massless):
+    """{index: name and tags} of the massless directions whose name changes when placed with masses m_slot (rev 4:
+    e.g. a QMRK with the W central is an MRK of g W g with the W mass), from their full series with the masses"""
+    lam = lam_for(True, sqrts)
+    out = {}
+    for i, d in enumerate(massless):
+        s0 = d["sets"][0]
+        ser = series(s0["free"], s0["e3"], s0["c"], m_slot, lam)
+        if len(ser) == len(lam):
+            nm, tags = name_of(ser, s0["sign"], m_slot)
+            if nm != d["name"] or tags["coll"] != d["tags"]["coll"] or tags["soft"] != d["tags"]["soft"] \
+                    or tags["gaps"] != d["tags"]["gaps"]:
+                out[str(i)] = {"name": nm, "tags": tags, **({"l6": l6_kind({"tags": tags})}
+                                                             if nm == "double unresolved" else {})}
+    return out
+
+
+def _renamed_job(a):
+    m_slot, rs, massless = a
+    return mass_key(m_slot, rs), renamed_with_masses(m_slot, rs, massless)
+
+
+def mass_key(m_slot, sqrts):
+    return ",".join(f"{v:.4g}" for v in m_slot) + ("|deep" if len(lam_for(True, sqrts)) > len(LAM) else "")
+
+
+def mass_only(m_slot, sqrts, massless):
+    """(mass-only directions, unsettled ones) at masses m_slot: directions_for's enumeration of one mass key"""
+    lam = lam_for(True, sqrts)
+    known = set()
+    for d in massless:
+        known.add(tuple(d["key"]))
+        s0 = d["sets"][0]
+        ser = series(s0["free"], s0["e3"], s0["c"], m_slot, lam)
+        if len(ser) == len(lam):
+            known.add(key_of(inv_exponents(ser, m=m_slot)))
+    found, _, unsettled = enumerate_directions(m=tuple(m_slot), lam=lam)
+    return ([dict(d, mass_only=True) for d in found if tuple(d["key"]) not in known],
+            [{"key": d["key"], "bk": d["bk"], "stability": [x["stability"] for x in d["sets"]]}
+             for d in unsettled if tuple(d["key"]) not in known])
+
+
+def _mass_only_job(a):
+    m_slot, rs, massless = a
+    return mass_key(m_slot, rs), mass_only(m_slot, rs, massless)
+
+
+def rename():
+    """the massless directions' names with the masses, per mass key, into the directions file (count() does it too)"""
+    import multiprocessing as mpr
+    dd = load_directions()
+    todo = {}
+    for name, e in sorted(pools().items()):
+        if e.get("loopind") or not any(e["m_finals"]):
             continue
         for perm in orderings(e["pdg_ids"]):
             for rs in SQRTS_MASSIVE:
                 m_slot = [e["m_finals"][k - 2] / rs for k in perm]
-                n = len(directions_for(m_slot, dd)) - len(dirs)
-                extra[f"{name} {perm} {int(rs)}"] = n
+                todo.setdefault(mass_key(m_slot, rs), (m_slot, rs, dd["directions"]))
+    with mpr.Pool(int(os.environ.get("SYNTH5_PROCS", os.cpu_count() or 1))) as pool:
+        dd["massive_renamed"] = dict(pool.imap_unordered(_renamed_job, list(todo.values())))
+    json.dump(dd, open(DIRS, "w"), indent=1)
+    from collections import Counter
+    print(json.dumps({"keys": len(dd["massive_renamed"]),
+                      "renamed": dict(Counter(f"{dd['directions'][int(i)]['name']} -> {r['name']}"
+                                              for v in dd["massive_renamed"].values() for i, r in v.items()))}))
+
+
+def count():
+    """the massless enumeration (written to data/step28_directions.json) and, per massive pool (loop-induced ones
+    out of scope), ordering and sqrt s, the mass-only directions (rev 4, gap 1d: all of them before the freeze)"""
+    import time
+    t0 = time.time()
+    dirs, dead, unsettled = enumerate_directions()
+    os.makedirs(DATA, exist_ok=True)
+    dd = {"design": "design_step28.txt rev 4", "lam": LAM.tolist(), "lam_deep": LAM_DEEP.tolist(),
+          "directions": dirs, "dead_candidates": dead, "unsettled": unsettled}
+    by = {}
+    for d in dirs:
+        by[d["name"]] = by.get(d["name"], 0) + 1
+    todo = {}
+    for name, e in sorted(pools().items()):
+        if e.get("loopind") or not any(e["m_finals"]):
+            continue
+        for perm in orderings(e["pdg_ids"]):
+            for rs in SQRTS_MASSIVE:
+                m_slot = [e["m_finals"][k - 2] / rs for k in perm]
+                todo.setdefault(mass_key(m_slot, rs), (m_slot, rs, dirs))
+    import multiprocessing as mpr
+    with mpr.Pool(int(os.environ.get("SYNTH5_PROCS", os.cpu_count() or 1))) as pool:
+        for mk, (ex, un) in pool.imap_unordered(_mass_only_job, list(todo.values())):
+            dd.setdefault("massive", {})[mk], dd.setdefault("massive_unsettled", {})[mk] = ex, un
+            print(f"COUNT {mk}: {len(ex)} mass-only, {len(un)} unsettled ({round(time.time() - t0)} s)", flush=True)
+        dd["massive_renamed"] = dict(pool.imap_unordered(_renamed_job, list(todo.values())))
+    extra, l6 = {}, {}
+    for name, e in sorted(pools().items()):
+        if e.get("loopind") or not any(e["m_finals"]):
+            continue
+        for perm in orderings(e["pdg_ids"]):
+            for rs in SQRTS_MASSIVE:
+                m_slot = [e["m_finals"][k - 2] / rs for k in perm]
+                ds = directions_for(m_slot, dd, rs, enumerate_missing=True)
+                extra[f"{name} {perm} {int(rs)}"] = len(ds) - len(dirs)
+                for d in ds[len(dirs):]:
+                    if d["name"] == "double unresolved":
+                        l6[f"{name} {perm} {int(rs)} {d['bk']}"] = d["l6"]
     json.dump(dd, open(DIRS, "w"), indent=1)
     print(json.dumps({"n_directions": len(dirs), "n_bk_vectors": len({tuple(d["bk"]) for d in dirs}),
                       "with_2_sets": sum(len(d["sets"]) >= 2 for d in dirs), "by_name": by,
-                      "n_dead_candidates": len(dead), "mass_only_per_ordering": extra}))
+                      "n_dead_candidates": len(dead), "n_unsettled_massless": len(unsettled),
+                      "n_mass_keys": len(dd.get("massive", {})),
+                      "mass_only_max_per_ordering": max(extra.values(), default=0),
+                      "mass_only_total": sum(extra.values()),
+                      "unsettled_mass_only": sum(len(v) for v in dd.get("massive_unsettled", {}).values()),
+                      "l6_kinds": l6, "wall_s": round(time.time() - t0)}))
 
 
 # ------------------------------------------------------------------------------------------------ pools and placement
@@ -391,9 +523,11 @@ def orderings(pdg):
     return out
 
 
-def place(sd, perm, m_finals, sqrts, lam=LAM):
+def place(sd, perm, m_finals, sqrts, lam=None):
     """(lambda kept, momenta (n, 5, 4) in GeV in the pool's row order, BK x (n, 4)) of one c set of a direction on one
-    ordering at sqrt s; the masses re-solve the band and cut the series at its first unphysical lambda (case 4)"""
+    ordering at sqrt s; the masses re-solve the band and cut the series at its first unphysical lambda (case 4);
+    lam default lam_for (LAM_DEEP on a massive pool at 100 TeV)"""
+    lam = lam_for(any(m_finals), sqrts) if lam is None else lam
     m_slot = [m_finals[k - 2] / sqrts for k in perm]
     ser = series(sd["free"], sd["e3"], sd["c"], m_slot, lam)
     lk, P, X = [], [], []
@@ -440,6 +574,20 @@ def stratum(d, perm, pdg):
     if nm == "double unresolved":
         return "L6"
     return "L7"
+
+
+def l6_kind(d):
+    """which L6 a double-unresolved direction is (rev 4, gap 4): "two beams" (one final collinear to each beam: two
+    independent space-like single splittings), "one beam" (two finals collinear to the same beam, or a final-final
+    pair collinear to a beam: triple collinear, space-like), "other" (a soft final, or no beam in the clusters)"""
+    t = d["tags"]
+    coll = [tuple(p) for p in t["coll"]]
+    if t["soft"] or not any(a < 2 for a, _ in coll):
+        return "other"
+    if len(coll) == 2 and all(a < 2 for a, _ in coll) and len({a for a, _ in coll}) == 2 \
+            and len({b for _, b in coll}) == 2:
+        return "two beams"
+    return "one beam"
 
 
 def reduced_entry(name, drop):
@@ -604,15 +752,34 @@ def predict(G, U, lam_sets):
     outcome(combine(c0 - U) for b, P_b) with P_b = b(c0 - U) - b(c0 - G), i.e. Delta_b - P_b = combine(c0 - G)'s b"""
     if isinstance(G[0], str):   # "zero": L7
         return (0.0, 0.0), (0.0, 0.0)
-    return combine([(l, g - u) for l, g, u in zip(lam_sets, G, U)])
+    sets = [(l, g - u) for l, g, u in zip(lam_sets, G, U)]
+    return combine(sets, b_spread=not b_sets_differ(sets))
+
+
+def b_sets_differ(sets):
+    """P_b differs between the c sets (rev 4, gap 7): the sets' b of G - U apart by more than 3 of their fit errors"""
+    B = [settle(dec, 1) for lam, y in sets if len(dec := coeffs(np.asarray(lam, float), np.asarray(y, float),
+                                                                  full=True)) >= 2]
+    return len(B) >= 2 and abs(B[0][0] - B[1][0]) > 3 * max(B[0][1], B[1][1])
+
+
+def b_verdicts(sets, controls_ok=True):
+    """rev 4, gap 7: b judged per c set on c0 - G (outcome with P_b = 0 on each set's own (b, d_b)); the stratum's
+    b verdict is the sets' common one, else 'sets disagree'. Returns (per-set verdicts, the stratum's)"""
+    v = []
+    for lam, y in sets:
+        dec = coeffs(np.asarray(lam, float), np.asarray(y, float), full=True)
+        v.append(outcome(settle(dec, 1), 0.0, controls_ok=controls_ok) if len(dec) >= 2 else "not read")
+    return v, (v[0] if len(set(v)) == 1 else "sets disagree")
 
 
 # ------------------------------------------------------------------------------------------------ the read
-def combine(sets):
+def combine(sets, b_spread=True):
     """sets: [(lambda, y)] per c set. ((a, d), (b, d_b)): the L^2 and L coefficients of the last window (the last
     two decades), averaged over the sets, d = max(the shift from the window one decade wider, the fit error,
-    |a(set 1) - a(set 2)|/2), the same for b; None when fewer than 2 c sets settle two windows (case 8) or a set lost
-    more than 1/3 of its points (cases 2, 3)"""
+    |a(set 1) - a(set 2)|/2), the same for b (without the |b1 - b2|/2 term when not b_spread: P_b differs between
+    the sets, rev 4 gap 7); None when fewer than 2 c sets settle two windows (case 8) or a set lost more than 1/3 of
+    its points (cases 2, 3)"""
     A, B = [], []
     for lam, y in sets:
         lam, y = np.asarray(lam, float), np.asarray(y, float)
@@ -626,18 +793,22 @@ def combine(sets):
     if len(A) < 2:
         return None
 
-    def comb(X):
+    def comb(X, spread=True):
         v = [x[0] for x in X]
-        return float(np.mean(v)), float(max(max(x[1] for x in X), (max(v) - min(v)) / 2))
-    return comb(A), comb(B)
+        return float(np.mean(v)), float(max(max(x[1] for x in X), (max(v) - min(v)) / 2 if spread else 0.0))
+    return comb(A), comb(B, b_spread)
 
 
-def outcome(D, P, Uo=None, controls_ok=True):
-    """design rev 3, in its order, on Delta = (a, d) of c0 - U (or (b, d_b) with P = P_b); Uo = (a, d) of U itself:
+def outcome(D, P, Uo=None, controls_ok=True, aG=None, aU=None):
+    """design rev 4, in its order, on Delta = (a, d) of c0 - U (or (b, d_b) with P = P_b); Uo = (a, d) of U itself:
     'iii' a control or the cc check failed; 'not settled' 3 d >= |P|/2 where P != 0 (step 27's bar) or d >= 0.01 where
-    P = 0 (step 26's); 'ii' |Delta| <= 3 d with P = 0; 'iii contradicts P' |Delta| <= 3 d with |P| > 3 d; 'P' |Delta -
-    P| <= 3 d with |P| > 3 d (the published term, which U lacks); 'iv' Delta beyond 3 d of the sign opposite to U's own
-    present a_inf (U over-subtracts); 'i' otherwise (a term with no source). P None: 'listed' (no prediction)"""
+    P = 0 (step 26's); 'ii' |Delta| <= 3 d with P = 0; 'iii contradicts P' |Delta| <= 3 d with |P| > 3 d; where
+    |Delta - P| <= 3 d with |P| > 3 d, and P = a(G - U_dl) - a(U - U_dl) (aG = (a, d) of G - U_dl, the published
+    term beyond U_dl's double poles; aU = {U part other than dl: (a, d)}): 'P' when |aG| > 3 d and no such U part is
+    beyond 3 d (the published term, which U lacks); 'iv: <parts>' when aG is within 3 d of 0 and U parts are beyond
+    it (U over-subtracts, those parts named); 'P+iv: <parts>' when both; without aG,
+    'P' as rev 3; 'iv' Delta beyond 3 d of the sign opposite to U's own present a_inf (U over-subtracts); 'i'
+    otherwise (a term with no source). P None: 'listed' (no prediction)"""
     if not controls_ok:
         return "iii"
     if P is None:
@@ -648,7 +819,12 @@ def outcome(D, P, Uo=None, controls_ok=True):
     if abs(a) <= 3 * d:
         return "ii" if P == 0 else "iii contradicts P"
     if abs(a - P) <= 3 * d and abs(P) > 3 * d:
-        return "P"
+        if aG is None:
+            return "P"
+        big = sorted(n for n, (x, dx) in (aU or {}).items() if abs(x) > 3 * max(d, dx))
+        g = abs(aG[0]) > 3 * max(d, aG[1])
+        return "P" if g and not big else f"iv: {', '.join(big)}" if big and not g else \
+            f"P+iv: {', '.join(big)}" if big else "P"
     if Uo is not None and abs(Uo[0]) > 3 * Uo[1] and np.sign(a) != np.sign(Uo[0]):
         return "iv"
     return "i"
@@ -759,11 +935,36 @@ def step0():
                           ">= 0.05 and lambda <= 0.1; L = ln(1/lambda); a term is sized at L_deep (the deepest stored "
                           "event inside) and against its fit's 3 d (synth5.depth, size_depth)",
            "not_local": ["the massive-internal-line pool list (K1, L10): the loop sidecars are on the sites (controls job)",
-                         "MadLoop's squared split orders per pool (tools/mixed_order_virt_check.py builds its own "
-                         "standalones on a site; not run here)"]}
+                         "MadLoop's squared split orders per pool: the split-order job (split_order_job), beside the "
+                         "controls job; until it reads, L1 on these pools is listed"]}
+    tab["missing_reduced_rule"] = {k: missing_reduced_rule(k, out) for k in tab["missing_reduced"]}
+    four_q = ["v4_ds_ds", "v4_dd_dd", "v4_bb_bb", "v4_db_bd"]   # the q q' 2 -> 2 sides whose c0(100) - c0(1 TeV) runs
+    tab["split_order_job"] = {
+        "entries": sorted({pools()[n]["virt_base"] for n in tab["mixed_order"]}) + four_q,
+        "how": "site submit of scripts/job_mixed_order_virt.sh --item loop_r with MOV_ARGS='--catalog <entries> --out "
+               "zz_mixed_order_virt_step28 --no-amcnlo' (tools/mixed_order_virt_check.py, v4 variant: MadLoop's "
+               "answer per squared split order)"}
     json.dump(tab, open(os.path.join(DATA, "step28_step0.json"), "w"), indent=1)
     print(json.dumps({"classes": {c: len(v) for c, v in tab["classes"].items()}, "mixed_order": tab["mixed_order"],
                       "missing_reduced": tab["missing_reduced"], "k2": tab["k2_pools"]}))
+
+
+def missing_reduced_rule(key, out):
+    """rev 4 (design-reviewer, gap 5): why a soft leg with no reduced 2 -> 2 entry needs none"""
+    name, k = key.split(":")
+    o, k = out[name], int(k)
+    red = [x for i, x in enumerate(o["pdg"]) if i != k]
+    if o["class"] == "loop-induced":
+        return "loop-induced pool: out of scope"
+    if o["pdg"][k] == 22:
+        fwd = json.load(open(os.path.join(DATA, "forward_synth_all.json")))
+        side = sorted(n for n, v in fwd.items() if [int(x) for x in v.get("pdg") or []] == red)
+        return ("soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed "
+                "reduced kinematics; on a forward overlap P from step 26's read of the reduced side: "
+                + (", ".join(side) if side else "not in forward_synth_all.json, so listed"))
+    ncol = sum(_ty(x) in ("q", "g") for x in red)
+    assert ncol == 2, f"{key}: a soft gluon on a reduced Born of {ncol} coloured legs needs its entry"
+    return "soft gluon, reduced Born of 2 coloured legs: <T_1.T_2> = -C_F by colour conservation, no entry needed"
 
 
 def _cmat(pdg, cc=None, legs=None):
@@ -782,14 +983,56 @@ def tt(col, M, i, j):
     return M[:, col.index(i), col.index(j)]
 
 
+VP_LISTED_ABOVE = 1.5e3   # sqrt s (GeV) above which a top VP of unmeasured sign makes P "listed"
+
+
+def top_vp(P, props):
+    """the top-quark vacuum polarisation of the internal gluon propagators whose virtuality runs along the direction
+    (rev 4, the decoupling scheme MadLoop renormalizes the top in: subtracted at zero momentum), per point; props
+    [(|q^2| per point, time-like, both legs at the space-like propagator's end gluons)]:
+      time-like: +4 Re P_T(q^2/m_t^2) (the sign and size measured on q q~ -> q' q~': D = c0(100 TeV) - c0(1 TeV) =
+        +4 dRe P_T(s/m_t^2) to 4e-9, top_vp.py s_channel_check, where the s-channel gluon's is the only top loop);
+      space-like between gluons: -4 P(|q^2|/m_t^2) (gg -> gg:t, coef -3.994, top_vp.py);
+      space-like with a quark leg: no measurement of its sign (the two above are opposite), so None (P listed) when
+        sqrt s > VP_LISTED_ABOVE; at 1 TeV the term is left out (|q^2| <= 1e-4 s = 100 GeV^2 << m_t^2 in the
+        window read).
+    Our inference: P and P_T are the published one-loop heavy-quark VP; the signs are the measurements above."""
+    from analysis.loop_r.top_vp import P as Psp, P_T, MT
+    rs = np.sqrt(_s(P, 0, 1).max())
+    tot = np.zeros(len(P))
+    for q2, timelike, gg in props:
+        if timelike:
+            tot = tot + 4 * np.array([P_T(x / MT ** 2) for x in q2])
+        elif gg:
+            tot = tot - 4 * np.array([Psp(x / MT ** 2) for x in q2])
+        elif rs > VP_LISTED_ABOVE:
+            return None
+    return tot
+
+
+def _u_dl(P, pdg, cc=None, legs=None):
+    """U_dl on the points (loop_factor's dl part: the I operator's pole-induced double logs)"""
+    import loop_factor as LF
+    parts = {}
+    LF.loop_factor(P, np.broadcast_to(np.asarray(pdg), (len(P), len(pdg))), cc=cc, cc_legs=legs, parts=parts)
+    return np.broadcast_to(np.asarray(parts.get("dl", 0.0), float), (len(P),))
+
+
 def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
     """(G, has_b, rule) of one placed series: c0's predicted growing part for its stratum (pred_*), None where step 1
-    found no form evaluable here (L6, an MRK with a non-gluon central emission). cc: the points' own colour-correlated
-    Borns (or loop_factor's closed form); cc_red: the reduced entry's, for a soft gluon on a multi-dipole Born"""
+    found no form evaluable here (L6 on one beam, a QMRK whose cluster changes shape, a gap that is neither a single
+    gluon nor a single quark exchange, a top VP of unmeasured sign above 1.5 TeV). cc: the points' own
+    colour-correlated Borns (or loop_factor's closed form); cc_red: the reduced entry's, for a soft gluon on a
+    multi-dipole Born. Every internal gluon whose virtuality runs carries its top VP (top_vp, rev 4)"""
     st = stratum(d, perm, pdg)
     t = d["tags"]
     row = lambda slot: slot if slot < 2 else perm[slot - 2]
     fwd_red = d["name"].split("+")[0] in ("forward", "MRK", "QMRK")   # the reduced 2 -> 2 is in its own forward limit
+    ty = lambda k: _ty(pdg[k])
+
+    def with_vp(G, props, b):
+        vp = top_vp(P, props)
+        return (None, False, st) if vp is None or G is None else (G + vp, b, st)
     if st == "L7":
         return "zero", True, st   # no theorem: P = P_b = 0 for c0 - U itself, whatever U holds
     if st == "L3" and not fwd_red:
@@ -804,52 +1047,92 @@ def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
                 return None, False, st
             cc_red, red_legs = np.broadcast_to(rM, (len(P),) + rM.shape[1:]), rc
         G = pred_soft(P, q, cc_red, red_legs) if st != "L3" else pred_constant(P)
+        props = []
         if fwd_red:   # plus the reduced process's own forward growth, H0 on 2 -> 2 (single logs not predicted)
-            G = G + pred_forward22(reduce_soft(P, q), red, cc_red, red_legs)
-        return G, not fwd_red, st
+            import loop_factor as LF
+            Pr = reduce_soft(P, q)
+            G = G + pred_forward22(Pr, red, cc_red, red_legs)
+            tr, ur = _s(Pr, 0, 2), _s(Pr, 0, 3)
+            X = 2 if tr[-1] < ur[-1] else 3   # the forward side at the deepest point
+            if LF.exchange_casimir(red, X) == CA_:   # a gluon exchanged on the reduced forward side
+                props.append((np.minimum(tr, ur), False, _ty(red[0]) == _ty(red[X]) == "g"))
+        return with_vp(G, props, not fwd_red)
     if st == "L1":
+        g0 = t["gaps"]
+        tg = {1: _s(P, 0, perm[0]), 2: _s(P, 1, perm[2])}
         if d["name"] == "QMRK":   # H0 holds for a cluster of fixed shape: its invariants at the gap's |t| rate
-            g = t["gaps"][0]
-            tg = _s(P, 0, perm[0]) if g == 1 else _s(P, 1, perm[2])
+            g = g0[0]
             cl = _s(P, perm[1], perm[2]) if g == 1 else _s(P, perm[0], perm[1])
-            r = np.log(cl / tg)
+            r = np.log(cl / tg[g])
             if abs(r[-1] - r[0]) > 2:
                 return None, False, st
         col, M = _cmat(pdg, cc, legs)
         kinds = [_ty(pdg[k]) for k in (0, 1, *perm)]
         C = lambda i: CAS_[_ty(pdg[i])]
         Cx = {1: C(0) + C(perm[0]) + 2 * tt(col, M, 0, perm[0]), 2: C(1) + C(perm[2]) + 2 * tt(col, M, 1, perm[2])}
-        G, b = pred_regge(P, perm, kinds, Cx, t["gaps"])
-        return G, b, st
+        G, b = pred_regge(P, perm, kinds, Cx, g0)
+        if G is None and len(g0) == 2:   # rev 4 gap 6: H0 per gap whatever the exchange, c0 - U_dl -> sum C_x L_g^2
+            single = lambda x: np.allclose(x, CA_, atol=1e-6) or np.allclose(x, CF_, atol=1e-6)
+            if not all(single(Cx[g]) for g in g0):
+                return None, False, st
+            sg = {1: _s(P, perm[0], perm[1]), 2: _s(P, perm[1], perm[2])}
+            G = _u_dl(P, pdg, cc, legs) + sum(Cx[g] * np.log(sg[g] / tg[g]) ** 2 for g in g0)
+            b = False
+        gl = {1: (0, perm[0]), 2: (1, perm[2])}
+        props = [(tg[g], False, ty(gl[g][0]) == ty(gl[g][1]) == "g") for g in g0 if np.allclose(Cx[g], CA_, atol=1e-6)]
+        return with_vp(G, props, b)
     if st == "L4":
         a, b = t["coll"][0]
         i, j = row(a), row(b)
-        return pred_collinear(P, i, j, _ty(pdg[i]), _ty(pdg[j]), a < 2), True, st
+        G = pred_collinear(P, i, j, ty(i), ty(j), a < 2)
+        return with_vp(G, _coll_props(P, i, j, ty(i), ty(j), a < 2), True)
+    if st == "L6":   # rev 4 gap 4: one final collinear to each beam is two independent space-like splittings
+        if l6_kind(d) != "two beams":
+            return None, False, st
+        G, props = 0.0, []
+        for a, b in t["coll"]:
+            i, j = row(a), row(b)
+            if not _splits(ty(i), ty(j), True):
+                return None, False, st
+            G = G + pred_collinear(P, i, j, ty(i), ty(j), True)
+            props += _coll_props(P, i, j, ty(i), ty(j), True)
+        return with_vp(G, props, True)
     return None, False, st
 
 
-def u_parts(pdg, P, cc=None, legs=None):
-    """each U of U_READ on the points, with its parts (local: loop_factor needs no evaluator)"""
+def _coll_props(P, i, j, ki, kj, initial):
+    """the gluon propagator of a collinear splitting whose virtuality is s_ij: time-like when final-final with a gluon
+    parent; space-like when initial and a gluon enters the hard process (both legs gluons: g -> g g)"""
+    if _parent(ki, kj, initial) != "g":
+        return []
+    return [(_s(P, i, j), not initial, ki == kj == "g")]
+
+
+def u_parts(pdg, P, cc=None, legs=None, split=False):
+    """each U of U_READ on the points (local: loop_factor needs no evaluator); split: also {U: {part: values}}"""
     from loop_factor import loop_factor
-    out = {}
+    out, by = {}, {}
     for tag, kw in U_READ:
         parts = {}
         loop_factor(P, np.broadcast_to(np.asarray(pdg), (len(P), len(pdg))), cc=cc, cc_legs=legs, parts=parts, **kw)
-        out[tag] = sum(np.broadcast_to(np.asarray(x, float), (len(P),)) for x in parts.values()) if parts \
-            else np.zeros(len(P))
-    return out
+        by[tag] = {k: np.broadcast_to(np.asarray(x, float), (len(P),)) for k, x in parts.items()}
+        out[tag] = sum(by[tag].values()) if parts else np.zeros(len(P))
+    return (out, by) if split else out
 
 
-def local_predictions(name, sqrts=1e3):
+def local_predictions(name, sqrts=1e3, check=True):
     """P and P_b per direction, ordering and U on a pool whose Born has one colour structure (loop_factor's closed
-    form: no cc needed), from the placed momenta alone: the frozen numbers of step28_pred.json for those pools"""
+    form: no cc needed), from the placed momenta alone: the frozen numbers of step28_pred.json for those pools.
+    check: the functions and directions file are the frozen ones (check_frozen); off only while write_pred makes them"""
+    if check:
+        check_frozen()
     e = pools()[name]
     pdg = [int(x) for x in e["pdg_ids"]]
     dd = load_directions()
     out = []
     for perm in orderings(pdg):
         m_slot = [e["m_finals"][k - 2] / sqrts for k in perm]
-        for di, d in enumerate(directions_for(m_slot, dd)):
+        for di, d in enumerate(directions_for(m_slot, dd, sqrts)):
             pl = [place(sd, perm, e["m_finals"], sqrts) for sd in d["sets"]]
             if any(len(x[0]) < 12 for x in pl):
                 continue
@@ -857,13 +1140,22 @@ def local_predictions(name, sqrts=1e3):
             if Gs[0][0] is None:
                 out.append({"dir": d["bk"], "perm": list(perm), "stratum": Gs[0][2], "P": None})
                 continue
-            Us = [u_parts(pdg, x[1]) for x in pl]
+            Us = [u_parts(pdg, x[1], split=True) for x in pl]
             rec = {"dir": d["bk"], "name": d["name"], "perm": list(perm), "stratum": Gs[0][2]}
+            lams = [x[0] for x in pl]
+            if d["name"] == "double unresolved":
+                rec["l6"] = l6_kind(d)
             for tag, _ in U_READ:
-                r = predict([g[0] for g in Gs], [u[tag] for u in Us], [x[0] for x in pl])
-                if r:
+                r = predict([g[0] for g in Gs], [u[0][tag] for u in Us], lams)
+                if r:   # a(G - U_dl) and each other U part's a, for outcome()'s (P) / (iv) split (rev 4)
+                    dl = lambda u: u[1][tag].get("dl", 0.0)
+                    aG = None if isinstance(Gs[0][0], str) else \
+                        combine([(l, g[0] - dl(u)) for l, g, u in zip(lams, Gs, Us)])
+                    aU = {k: combine([(l, u[1][tag][k]) for l, u in zip(lams, Us)]) for k in Us[0][1][tag] if k != "dl"}
                     rec[tag] = {"P": round(r[0][0], 4), "dP": round(r[0][1], 4),
-                                **({"P_b": round(r[1][0], 3), "dP_b": round(r[1][1], 3)} if Gs[0][1] else {})}
+                                **({"P_b": round(r[1][0], 3), "dP_b": round(r[1][1], 3)} if Gs[0][1] else {}),
+                                "aG": [round(v, 4) for v in aG[0]] if aG else None,
+                                "aU": {k: [round(v, 4) for v in x[0]] for k, x in aU.items() if x}}
             out.append(rec)
     return out
 
@@ -879,8 +1171,13 @@ def _pool_file(name, role):
     return find_pool(name, None, role=role, data_dir=d, any_window=True)
 
 
-def _label(name, P, prep=None, legs=None):
+def _label(name, P, prep=None, legs=None, build=False):
+    """label_points on P; refuses (LookupError) a pool whose MadLoop backend is absent unless build (rev 4: the
+    controls job builds backends only on the timing pools)"""
+    import datagen
     from analysis.loop_r.forward_synth import label_points
+    if not build and not os.path.isdir(datagen._virt_standalone_dir(name)):
+        raise LookupError(f"no backend: {name} (built only on the timing pools)")
     pdg = [int(x) for x in pools()[name]["pdg_ids"]] if name in pools() else None
     if pdg is None:
         import mg5_pipeline_final as mg
@@ -891,151 +1188,296 @@ def _label(name, P, prep=None, legs=None):
     return r
 
 
-def controls():
+def _git_state():
+    """(HEAD, git status --porcelain) of the checkout"""
+    import subprocess
+    g = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    return g("rev-parse", "HEAD"), g("status", "--porcelain")
+
+
+def _provenance(t0, head0, st0):
+    import subprocess
+    import time
+    head1, st1 = _git_state()
+    fc = freeze_commit()
+    same = subprocess.run(["git", "diff", "--quiet", fc, "HEAD", "--", *FROZEN_FILES], cwd=ROOT).returncode if fc else 1
+    return {"commit": head0, "commit_end": head1, "status": st0, "status_end": st1,
+            "commit_changed": (head0, st0) != (head1, st1), "freeze_commit": fc,
+            "frozen_files_unchanged_since_freeze": same == 0, "wall_s": time.time() - t0}
+
+
+def loop_sidecar(name, ddir=None):
+    """the one-loop diagram sidecar of a pool: data/diagrams/<name>.diagrams.json, its diagrams_of entry first (as
+    experiment._resolve_diagram_path); (path, payload) or (path tried, None); a found file must hold in_loop edges"""
+    import mg5_pipeline_final as mg
+    cand = (mg.PROCESSES.get(name) or {}).get("diagrams_of") or name
+    path = os.path.join(ddir or os.path.join(ROOT, "data", "diagrams"), f"{cand}.diagrams.json")
+    if not os.path.exists(path):
+        return path, None
+    js = json.load(open(path))
+    assert any(ed.get("in_loop") for sub in js["subprocesses"] for dg in sub["diagrams"] for ed in dg["edges"]), \
+        f"{path} has no in_loop edge: not a loop sidecar"
+    return path, js
+
+
+def reach_depth(f, perm_dirs, chunk=200000):
+    """{bk:ordering: [events inside, deepest L]} over every row of a stored pool file, in chunks"""
+    a = np.load(f, mmap_mode="r")
+    reach = {}
+    for i in range(0, len(a), chunk):
+        p = np.asarray(a[i:i + chunk, :20], np.float64).reshape(-1, 5, 4)
+        for pi, (perm, dirs) in enumerate(perm_dirs):
+            x = bk_of_events(p, perm)
+            for dr in dirs:
+                L, ins = depth(x, dr["bk"])
+                if ins.any():
+                    r = reach.setdefault(f"{','.join(f'{v:g}' for v in dr['bk'])}:{pi}", [0, 0.0])
+                    r[0] += int(ins.sum())
+                    r[1] = max(r[1], float(L[ins].max()))
+    return reach
+
+
+def controls(only=()):
     """step 3 (one CC CPU job): K1-K4, the reach depths, the Born minima, time per point on one pool per class, the
-    backends' disk; every item in try/except, keyed by pool (case 9). Prints SYNTH5C <json>."""
+    backends' disk; every item in try/except, keyed by pool (case 9). only: pool names (and "K4") to restrict every
+    item to, for a second call on what a first one skipped. Each item checks the wall budget (JOB_LIMIT - WALL_MARGIN
+    from the start) and is recorded "skipped": "time budget" past it, named in "skipped". Prints SYNTH5P <json> after
+    each item (kept in the job's log if it dies) and SYNTH5C <json> at the end, whatever happened."""
     import subprocess
     import time
     import traceback
+    t0 = time.time()
+    deadline = t0 + JOB_LIMIT - WALL_MARGIN
+    head0, st0 = _git_state()
+    assert head0, "controls: no git HEAD in the checkout"
     for d in (ROOT, os.path.join(ROOT, "tools")):
         if d not in sys.path:
             sys.path.insert(0, d)
-    import datagen
-    import colour_born as CB
-    from experiment import AmplitudeExperiment as E
-    out = {"commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(),
-           "pools": {}, "K1": {}, "K2": {}, "K3": {}, "K4": {}, "timing": {}}
-    dd = load_directions()
-    P0 = pools()
-    for name, e in P0.items():
-        o = out["pools"][name] = {}
-        try:   # backend disk and presence (case 6)
-            sa = datagen._virt_standalone_dir(name)
-            o["backend"] = sa
-            o["backend_present"] = os.path.isdir(sa)
-            if o["backend_present"]:
-                o["backend_du_kb"] = int(subprocess.run(["du", "-sk", sa], capture_output=True, text=True).stdout.split()[0])
-        except Exception:
-            o["backend_error"] = traceback.format_exc()[-400:]
-        if e.get("loopind"):
-            o["skip"] = "loop-induced: no Born"
-            continue
-        try:   # the loop sidecar: massive lines (K1's pools have none; L10's list)
-            import glob
-            g = glob.glob(os.path.join(ROOT, "data", "diagrams", f"{e['virt_base']}*.diagrams.json"))
-            if g:
-                from diagram_graphs import _phys_mass
-                sub = json.load(open(g[0]))["subprocesses"][0]
-                mass = {abs(int(ed["pdg"])) for dg in sub["diagrams"] for ed in dg["edges"]
-                        if not ed.get("external") and abs(int(ed["pdg"])) != 5 and _phys_mass(abs(int(ed["pdg"]))) > 0}
-                loopm = {abs(int(ed["pdg"])) for dg in sub["diagrams"] for ed in dg["edges"]
-                         if ed.get("in_loop") and abs(int(ed["pdg"])) != 5 and _phys_mass(abs(int(ed["pdg"]))) > 0}
-                o["sidecar"], o["massive_internal"], o["massive_in_loop"] = g[0], sorted(mass), sorted(loopm)
-            else:
-                o["sidecar"] = None
-        except Exception:
-            o["sidecar_error"] = traceback.format_exc()[-400:]
-        pdg = [int(x) for x in e["pdg_ids"]]
-        try:   # stored events: Born minimum over median, reach depth per direction and ordering
-            reach, bmin = {}, []
-            for role in ("train", "test"):
-                f = _pool_file(name, role)
-                if not f:
-                    continue
-                a = np.asarray(np.load(f, mmap_mode="r")[:20000], np.float64)
-                p = a[:, :20].reshape(-1, 5, 4)
-                bf = f[:-4] + ".born.npy"
-                if os.path.exists(bf):
-                    b = np.asarray(np.load(bf, mmap_mode="r")[:len(a)], np.float64)
-                    bmin.append(float(np.min(np.abs(b)) / np.median(np.abs(b))))
-                    o.setdefault("iqr_vb", {})[role] = float(np.subtract(*np.percentile(a[:, -1] / b, [75, 25])))
-                for pi, perm in enumerate(orderings(pdg)):
-                    x = bk_of_events(p, perm)
-                    for di, dr in enumerate(dd["directions"]):
-                        L, ins = depth(x, dr["bk"])
-                        if ins.any():
-                            k = f"{di}:{pi}"
-                            r = reach.setdefault(k, [0, 0.0])
-                            r[0] += int(ins.sum())
-                            r[1] = max(r[1], float(L[ins].max()))
-            o["reach"], o["born_min_over_median"] = reach, (min(bmin) if bmin else None)
-        except Exception:
-            o["reach_error"] = traceback.format_exc()[-400:]
-        try:   # K3 (5 pool events against the sidecar) and the Born minimizer (Nelder-Mead over the BK logs, 1 TeV)
-            f = _pool_file(name, "test") or _pool_file(name, "train")
-            legs, ccp = E._cc_born_of_pool(f, 5)
-            prep = CB.setup(name)
-            if ccp is not None:
-                pp = np.asarray(np.load(f, mmap_mode="r")[:5, :20], np.float64).reshape(-1, 5, 4)
-                out["K3"][name] = max(float(np.abs(CB.colour_correlations(*prep[:3], pp[i])[0] - ccp[i]).max())
-                                      for i in range(5))
-            o["born_minimizer"] = born_minimum(prep, e["m_finals"])
-        except Exception:
-            o["k3_error"] = traceback.format_exc()[-400:]
-    # K1: pools with no massive line at all (sidecar) and massless finals: one configuration, sqrt s 1 -> 100 TeV
-    k1 = [n for n, o in out["pools"].items() if o.get("sidecar") and not o.get("massive_internal")
-          and not any(P0[n]["m_finals"])]
-    out["K1_pools"] = k1
-    x = [mp.mpf(v) for v in (0.3, 0.25, 0.2, 0.0)]
-    x[3] = mid(band(x, 3, (0, 0, 0)))
-    q = np.array([[float(v) for v in r] for r in momenta(x, (0, 0, 0))])
-    for n in k1:
-        try:
-            rs = np.array([1e3, 3e3, 1e4, 3e4, 1e5])
-            r = _label(n, q[None] * rs[:, None, None])
-            c0 = np.array(r["c0"], float)
-            out["K1"][n] = {"c0": c0.tolist(), "spread_rel": float(np.ptp(c0) / abs(np.mean(c0))),
-                            "pass": bool(np.ptp(c0) / abs(np.mean(c0)) <= 1e-6)}
-        except Exception:
-            out["K1"][n] = {"error": traceback.format_exc()[-600:]}
-    # K2: a soft photon (L3): c0 -> the reduced entry's c0 on the reduced points
-    soft = [d for d in dd["directions"] if d["name"] == "soft"][:2]
-    for n in K2_POOLS:
-        e = P0[n]
-        pdg = [int(v) for v in e["pdg_ids"]]
-        for perm in orderings(pdg):
-            for d in soft:
-                k = perm[d["tags"]["soft"][0] - 2]
-                if pdg[k] != 22:
-                    continue
-                red = reduced_entry(n, k)
-                try:
-                    rec = []
-                    for sd in d["sets"]:
-                        lam, P, _ = place(sd, perm, e["m_finals"], 1e3)
-                        r, rr = _label(n, P), _label(red, reduce_soft(P, k))
-                        D = np.abs(np.array(r["c0"], float) - np.array(rr["c0"], float))
-                        rec.append({"lam": lam.tolist(), "c0": r["c0"], "c0_red": rr["c0"], "d_last": float(D[-1]),
-                                    "slope": slope(lam, D)})
-                    ok = all(x["d_last"] < 1e-3 and abs(x["slope"] - 1) < 0.3 for x in rec)
-                    out["K2"][f"{n}:{d['bk']}:{list(perm)}"] = {"reduced": red, "sets": rec, "pass": bool(ok)}
-                except Exception:
-                    out["K2"][f"{n}:{d['bk']}:{list(perm)}"] = {"error": traceback.format_exc()[-600:]}
-    # K4: b b~ -> gamma g on step 26's forward points, a soft photon added (x = 1e-5): a_inf(c0 - U_dl) as step 26
+    out = {"commit": head0, "only": list(only), "pools": {}, "K1": {}, "K2": {}, "K3": {}, "K4": {}, "timing": {},
+           "skipped": []}
+    want = lambda n: not only or n in only
+    late = lambda: time.time() > deadline
+
+    def done(key, rec):
+        print("SYNTH5P " + json.dumps({key: rec}), flush=True)
+
+    def skip(rec, pool):
+        rec["skipped"] = "time budget"
+        if pool not in out["skipped"]:
+            out["skipped"].append(pool)
+
     try:
-        out["K4"] = k4()
-    except Exception:
-        out["K4"] = {"error": traceback.format_exc()[-600:]}
-    # time per point, one pool per class (backend build timed apart)
-    d0 = next(d for d in dd["directions"] if d["name"] == "soft")
-    for n in CLASS_TIMING:
         try:
-            e = P0[n]
-            t0 = time.time()
-            datagen.ensure_virt_backend(n)
-            t1 = time.time()
-            lam, P, _ = place(d0["sets"][0], orderings(e["pdg_ids"])[0], e["m_finals"], 1e3)
-            r = _label(n, P)
-            out["timing"][n] = {"build_s": t1 - t0, "label_s": time.time() - t1, "n": len(P),
-                                "s_per_point": (time.time() - t1) / len(P), "n_bad": r["n_bad"]}
+            out["frozen_check"] = check_frozen()
         except Exception:
-            out["timing"][n] = {"error": traceback.format_exc()[-600:]}
+            out["frozen_error"] = traceback.format_exc()[-400:]
+        import datagen
+        import colour_born as CB
+        from experiment import AmplitudeExperiment as E
+        dd = load_directions()
+        P0 = pools()
+        for name, e in P0.items():
+            if not want(name):
+                continue
+            o = out["pools"][name] = {}
+            if late():
+                skip(o, name)
+                continue
+            try:   # backend disk and presence (case 6)
+                sa = datagen._virt_standalone_dir(name)
+                o["backend"] = sa
+                o["backend_present"] = os.path.isdir(sa)
+                if o["backend_present"]:
+                    o["backend_du_kb"] = int(subprocess.run(["du", "-sk", sa], capture_output=True,
+                                                            text=True).stdout.split()[0])
+            except Exception:
+                o["backend_error"] = traceback.format_exc()[-400:]
+            if e.get("loopind"):
+                o["skip"] = "loop-induced: no Born"
+                done(name, o)
+                continue
+            try:   # the loop sidecar: massive lines (K1's pools have none; L10's list)
+                path, js = loop_sidecar(name)
+                o["sidecar"] = path if js else None
+                if js is None:
+                    o["sidecar_error"] = f"no sidecar: {path}"
+                else:
+                    from diagram_graphs import _phys_mass
+                    edges = [ed for sub in js["subprocesses"] for dg in sub["diagrams"] for ed in dg["edges"]
+                             if not ed.get("external") and abs(int(ed["pdg"])) != 5 and _phys_mass(abs(int(ed["pdg"]))) > 0]
+                    o["massive_internal"] = sorted({abs(int(ed["pdg"])) for ed in edges})
+                    o["massive_in_loop"] = sorted({abs(int(ed["pdg"])) for ed in edges if ed.get("in_loop")})
+            except Exception:
+                o["sidecar_error"] = traceback.format_exc()[-400:]
+            pdg = [int(x) for x in e["pdg_ids"]]
+            try:   # stored events, every row: Born minimum over median, reach depth per direction and ordering
+                if late():
+                    raise TimeoutError
+                perm_dirs = []
+                for perm in orderings(pdg):   # massless directions plus the mass-only ones at each sqrt s, by BK vector
+                    rss = SQRTS_MASSIVE if any(e["m_finals"]) else SQRTS_MASSLESS
+                    ds = {}
+                    for rs in rss:
+                        for dr in directions_for([e["m_finals"][k - 2] / rs for k in perm], dd, rs):
+                            ds.setdefault(tuple(dr["bk"]), dr)
+                    perm_dirs.append((perm, list(ds.values())))
+                reach, bmin = {}, []
+                for role in ("train", "test"):
+                    f = _pool_file(name, role)
+                    if not f:
+                        continue
+                    bf = f[:-4] + ".born.npy"
+                    if os.path.exists(bf):
+                        b = np.asarray(np.load(bf, mmap_mode="r"), np.float64)
+                        vcol = np.asarray(np.load(f, mmap_mode="r")[:len(b), -1], np.float64)
+                        bmin.append(float(np.min(np.abs(b)) / np.median(np.abs(b))))
+                        o.setdefault("iqr_vb", {})[role] = float(np.subtract(*np.percentile(vcol / b, [75, 25])))
+                    for k, (n_in, L) in reach_depth(f, perm_dirs).items():
+                        r = reach.setdefault(k, [0, 0.0])
+                        r[0], r[1] = r[0] + n_in, max(r[1], L)
+                o["reach"], o["born_min_over_median"] = reach, (min(bmin) if bmin else None)
+            except TimeoutError:
+                skip(o, name)
+            except Exception:
+                o["reach_error"] = traceback.format_exc()[-400:]
+            try:   # K3 (5 pool events against the sidecar) and the Born minimizer (Nelder-Mead over the BK logs, 1 TeV)
+                if late():
+                    raise TimeoutError
+                f = _pool_file(name, "test") or _pool_file(name, "train")
+                legs, ccp = E._cc_born_of_pool(f, 5)
+                prep = CB.setup(name)
+                if ccp is not None:
+                    pp = np.asarray(np.load(f, mmap_mode="r")[:5, :20], np.float64).reshape(-1, 5, 4)
+                    out["K3"][name] = max(float(np.abs(CB.colour_correlations(*prep[:3], pp[i])[0] - ccp[i]).max())
+                                          for i in range(5))
+                o["born_minimizer"] = born_minimum(prep, e["m_finals"])
+            except TimeoutError:
+                skip(o, name)
+            except Exception:
+                o["k3_error"] = traceback.format_exc()[-400:]
+            done(name, o)
+        # time per point, one pool per class (backend build timed apart); first: the only backends the job builds, which
+        # K4 (v4_bbx_aag_nlo) then labels on
+        d0 = next(d for d in dd["directions"] if d["name"] == "soft")
+        for n in CLASS_TIMING:
+            if not want(n):
+                continue
+            if late():
+                skip(out["timing"].setdefault(n, {}), n)
+                continue
+            try:
+                e = P0[n]
+                t_0 = time.time()
+                datagen.ensure_virt_backend(n)
+                t1 = time.time()
+                lam, P, _ = place(d0["sets"][0], orderings(e["pdg_ids"])[0], e["m_finals"], 1e3)
+                r = _label(n, P, build=True)
+                out["timing"][n] = {"build_s": t1 - t_0, "label_s": time.time() - t1, "n": len(P),
+                                    "s_per_point": (time.time() - t1) / len(P), "n_bad": r["n_bad"]}
+            except Exception:
+                out["timing"][n] = {"error": traceback.format_exc()[-600:]}
+            done(f"timing:{n}", out["timing"][n])
+        # K1: pools with no massive line at all (sidecar) and massless finals: one configuration, sqrt s 1 -> 100 TeV
+        k1 = [n for n, o in out["pools"].items() if o.get("sidecar") and "massive_internal" in o
+              and not o["massive_internal"] and not any(P0[n]["m_finals"])]
+        out["K1_pools"] = k1
+        if not k1:
+            out["K1_error"] = "empty K1 pool list: no pool of this call has a loop sidecar with no massive line"
+        x = [mp.mpf(v) for v in (0.3, 0.25, 0.2, 0.0)]
+        x[3] = mid(band(x, 3, (0, 0, 0)))
+        q = np.array([[float(v) for v in r] for r in momenta(x, (0, 0, 0))])
+        for n in k1:
+            if late():
+                skip(out["K1"].setdefault(n, {}), n)
+                continue
+            try:
+                rs = np.array([1e3, 3e3, 1e4, 3e4, 1e5])
+                r = _label(n, q[None] * rs[:, None, None])
+                c0 = np.array(r["c0"], float)
+                out["K1"][n] = {"c0": c0.tolist(), "spread_rel": float(np.ptp(c0) / abs(np.mean(c0))),
+                                "pass": bool(np.ptp(c0) / abs(np.mean(c0)) <= 1e-6)}
+            except LookupError as x:
+                out["K1"][n] = {"skipped": str(x)}
+            except Exception:
+                out["K1"][n] = {"error": traceback.format_exc()[-600:]}
+            done(f"K1:{n}", out["K1"][n])
+        # K2: a soft photon (L3): c0 -> the reduced entry's c0 on the reduced points
+        soft = [d for d in dd["directions"] if d["name"] == "soft"][:2]
+        for n in K2_POOLS:
+            if not want(n):
+                continue
+            e = P0[n]
+            pdg = [int(v) for v in e["pdg_ids"]]
+            for perm in orderings(pdg):
+                for d in soft:
+                    k = perm[d["tags"]["soft"][0] - 2]
+                    if pdg[k] != 22:
+                        continue
+                    key = f"{n}:{d['bk']}:{list(perm)}"
+                    if late():
+                        skip(out["K2"].setdefault(key, {}), n)
+                        continue
+                    red = reduced_entry(n, k)
+                    try:
+                        rec = []
+                        for sd in d["sets"]:
+                            lam, P, _ = place(sd, perm, e["m_finals"], 1e3)
+                            r, rr = _label(n, P), _label(red, reduce_soft(P, k))
+                            D = np.abs(np.array(r["c0"], float) - np.array(rr["c0"], float))
+                            sl, dsl = slope_fit(lam, D)
+                            rec.append({"lam": lam.tolist(), "c0": r["c0"], "c0_red": rr["c0"], "d_last": float(D[-1]),
+                                        "slope": sl, "slope_err": dsl})
+                        # slope 1 within 3 of its own fit errors (no tolerance of ours; design rev 4 to state it)
+                        ok = all(x["d_last"] < 1e-3 and abs(x["slope"] - 1) <= 3 * x["slope_err"] for x in rec)
+                        out["K2"][key] = {"reduced": red, "sets": rec, "pass": bool(ok)}
+                    except LookupError as x:
+                        out["K2"][key] = {"reduced": red, "skipped": str(x)}
+                    except Exception:
+                        out["K2"][key] = {"error": traceback.format_exc()[-600:]}
+                    done(f"K2:{key}", out["K2"][key])
+        # K4: b b~ -> gamma g on step 26's forward points, a soft photon added: a_inf(c0 - U_dl) as step 26
+        if want("K4"):
+            if late():
+                skip(out["K4"], "K4")
+            else:
+                try:
+                    out["K4"] = k4()
+                except LookupError as x:
+                    out["K4"] = {"skipped": str(x)}
+                except Exception:
+                    out["K4"] = {"error": traceback.format_exc()[-600:]}
+                done("K4", out["K4"])
+    except Exception:
+        out["error"] = traceback.format_exc()[-1000:]
+    finally:
+        try:
+            out["provenance"] = [_provenance(t0, head0, st0)]
+        except Exception:
+            out["provenance_error"] = traceback.format_exc()[-400:]
+        print("SYNTH5C " + json.dumps(out), flush=True)
     return out
 
 
-def born_minimum(prep, m_finals, sqrts=1e3, n_start=5, seed=3):
-    """L11: min of B/median(B) over the BK variables at fixed sqrt s (Nelder-Mead on log x and the azimuth sign, from
-    n_start physical starts; median over 300 random physical points): (min ratio, its x)"""
+def merge_controls(old, new):
+    """a second controls call's output (on the keys the first skipped) into the first's"""
+    for k, v in new.items():
+        if isinstance(v, dict) and isinstance(old.get(k), dict):
+            old[k].update(v)
+        elif k == "K1_pools":
+            old[k] = sorted(set(old.get(k, [])) | set(v))
+        elif k == "provenance":
+            old[k] = old.get(k, []) + v
+        else:
+            old[k] = v
+    if old.get("K1_pools"):
+        old.pop("K1_error", None)
+    return old
+
+
+def born_minimum(prep, m_finals, sqrts=1e3, n_start=5, seed=3, n_try=20000):
+    """L11: min of B/median(B) over the BK variables at fixed sqrt s (Nelder-Mead on log x, from n_start physical
+    starts; median over up to 300 physical points, three BK variables drawn and the fourth mid-band, n_try draws at
+    most): (min ratio, its x, the number of points)"""
     import colour_born as CB
     from scipy.optimize import minimize
     rng = np.random.default_rng(seed)
@@ -1049,60 +1491,75 @@ def born_minimum(prep, m_finals, sqrts=1e3, n_start=5, seed=3):
         P = np.array([[float(v) * sqrts for v in r] for r in q])
         return float(CB.colour_correlations(*prep[:3], P)[2])
     pts = []
-    while len(pts) < 300:
-        lx = np.log(np.exp(rng.uniform(np.log(1e-3), 0, 4)))
+    for _ in range(n_try):   # 3 BK variables drawn, the 4th mid-band as everywhere else; capped (rev 4)
+        x = [mp.mpf(float(v)) for v in np.exp(rng.uniform(np.log(1e-3), 0, 3))] + [mp.mpf(0)]
+        bd = band(x, 3, m)
+        if bd is None:
+            continue
+        x[3] = mid(bd)
+        lx = np.log([float(v) for v in x])
         b = born(lx)
         if b is not None and b > 0:
             pts.append((lx, b))
+        if len(pts) >= 300:
+            break
+    if len(pts) < n_start:
+        return {"error": f"{len(pts)} physical points in {n_try} draws"}
     med = float(np.median([b for _, b in pts]))
     best = (np.inf, None)
     for lx, _ in pts[:n_start]:
-        f = lambda v: (np.log(born(v) / med) if (born(v) or 0) > 0 else 50.0)
+        f = lambda v: np.log(b / med) if ((b := born(v)) or 0) > 0 else 50.0
         r = minimize(f, lx, method="Nelder-Mead", options={"maxiter": 400, "xatol": 1e-3, "fatol": 1e-4})
         if r.fun < best[0]:
             best = (float(r.fun), np.exp(r.x).tolist())
-    return {"min_over_median": float(np.exp(best[0])), "x": best[1]}
+    return {"min_over_median": float(np.exp(best[0])), "x": best[1], "n_points": len(pts)}
 
 
-def k4():
-    """K4: b b~ -> gamma g -> (gamma g) + a soft photon (x_gamma = 1e-5, along y): the 2 -> 3 c0 - U_dl's a_inf on
-    step 26's forward grid against step 26's own read of v4_bbx_ag_nlo (data/forward_synth_all.json), within 3 d"""
+def k4(soft=1e-3):
+    """K4: b b~ -> gamma g -> (gamma g) + a soft photon along y: the 2 -> 3 c0 - U_dl's a_inf on step 26's forward
+    grid against step 26's own read of v4_bbx_ag_nlo (data/forward_synth_all.json), within 3 d. The photon scales with
+    each point, E_k = soft v sqrt(s)/2 (|t| = v s): s_ik = 2 p_i.k <= 2 sqrt(s) E_k, so s_ik/|t| <= soft (1e-3) on
+    every point of the grid (the beams' exactly soft/2), the photon always softer than the forward exchange"""
     from analysis.loop_r.forward_synth import events, V, a_inf
     ref = json.load(open(os.path.join(DATA, "forward_synth_all.json")))
     out = {}
     rs = 1e3
     for side in "tu":
         p22, v = events(rs, side, 0.0, 0.0, V)
-        k = 1e-5 * rs / 2 * np.array([1.0, 0.0, 1.0, 0.0])
-        Q = p22[0, 0] + p22[0, 1] - k
-        M = np.sqrt(Q[0] ** 2 - Q[1:] @ Q[1:])
-        pr, _ = events(M, side, 0.0, 0.0, V)          # the hard pair in Q's rest frame, then boosted along Q
-        bvec = Q[1:] / Q[0]
-        g = 1 / np.sqrt(1 - bvec @ bvec)
-
-        def boost(p):
-            bp = p[..., 1:] @ bvec
-            E = g * (p[..., 0] + bp)
-            sp = p[..., 1:] + ((g - 1) * bp / (bvec @ bvec) + g * p[..., 0])[..., None] * bvec
-            return np.concatenate([E[..., None], sp], -1)
         P = np.zeros((len(v), 5, 4))
         P[:, :2] = p22[:, :2]
-        P[:, 2], P[:, 4] = boost(pr[:, 2]), boost(pr[:, 3])   # hard photon leg 2, gluon leg 4, soft photon leg 3
-        P[:, 3] = k
+        for i, vi in enumerate(v):
+            k = soft * vi * rs / 2 * np.array([1.0, 0.0, 1.0, 0.0])
+            Q = p22[i, 0] + p22[i, 1] - k
+            M = np.sqrt(Q[0] ** 2 - Q[1:] @ Q[1:])
+            pr, vk = events(M, side, 0.0, 0.0, np.array([vi]))   # the hard pair in Q's rest frame, boosted along Q
+            assert len(vk) == 1
+            bvec = Q[1:] / Q[0]
+            g = 1 / np.sqrt(1 - bvec @ bvec)
+
+            def boost(p):
+                bp = p[1:] @ bvec
+                return np.concatenate([[g * (p[0] + bp)], p[1:] + ((g - 1) * bp / (bvec @ bvec) + g * p[0]) * bvec])
+            P[i, 2], P[i, 4], P[i, 3] = boost(pr[0, 2]), boost(pr[0, 3]), k   # hard photon 2, gluon 4, soft photon 3
+        assert np.allclose(P[:, 0] + P[:, 1], P[:, 2:].sum(1), atol=1e-8 * rs)
+        sik = np.array([[2 * (P[n, j, 0] * P[n, 3, 0] - P[n, j, 1:] @ P[n, 3, 1:]) for j in (0, 1, 2, 4)]
+                        for n in range(len(v))])
+        assert np.all(np.abs(sik) <= soft * v[:, None] * rs ** 2 * (1 + 1e-9)), "K4: soft photon not below |t|"
         r = _label("v4_bbx_aag_nlo", P)
         y = np.array(r["c0"], float) - np.array(r["Urun.dl"], float)
         q = a_inf(v, y)
         R = ref[f"v4_bbx_ag_nlo:{side}"]["1000"]
         q0 = a_inf(np.array(R["v"]), np.array(R["c0"], float) - np.array(R["Urun.dl"], float))
-        out[side] = {"a_inf": q[0], "d": q[1], "ref_a_inf": q0[0], "ref_d": q0[1],
+        out[side] = {"a_inf": q[0], "d": q[1], "ref_a_inf": q0[0], "ref_d": q0[1], "soft": soft,
+                     "max_sik_over_t": float(np.max(np.abs(sik) / (v[:, None] * rs ** 2))),
                      "pass": bool(abs(q[0] - q0[0]) <= 3 * max(q[1], q0[1]))}
     return out
 
 
 SITE = r'''
-import json
+import sys
 from analysis.loop_r.synth5 import controls
-print("SYNTH5C " + json.dumps(controls()))
+controls(sys.argv[1:])   # prints SYNTH5C itself, whatever happens
 '''
 
 
@@ -1146,6 +1603,61 @@ def selftest():
     assert outcome((1.33, 0.005), 4 / 3) == "P"
     assert outcome((0.5, 0.005), 0.0, (-0.7, 0.01)) == "iv" and outcome((0.5, 0.005), 0.0, (0.7, 0.01)) == "i"
     assert outcome((0.5, 0.005), None) == "listed"
+    # rev 4: (P) only when G carries a term beyond U_dl; U's own part (beyond dl) alone is (iv), named
+    assert outcome((0.58, 0.005), 0.58, aG=(0.0, 0.001), aU={"soft": (-0.58, 0.002), "fwd": (0.0, 0.001)}) == "iv: soft"
+    assert outcome((1.33, 0.005), 4 / 3, aG=(1.33, 0.001), aU={"fwd": (0.0, 0.001)}) == "P"
+    assert outcome((1.0, 0.005), 1.0, aG=(0.5, 0.001), aU={"soft": (-0.5, 0.001)}) == "P+iv: soft"
+    # rev 4 gap 7: d_b without the sets' spread when P_b differs between sets
+    two = [(LAM, 0.5 * Lr ** 2 + 1 * Lr), (LAM, 0.5 * Lr ** 2 + 3 * Lr)]
+    assert abs(combine(two)[1][1] - 1.0) < 1e-6 and combine(two, b_spread=False)[1][1] < 1e-6 and b_sets_differ(two)
+    assert b_verdicts([(LAM, 0 * Lr + 1), (LAM, 0 * Lr + 2)])[1] == "ii"
+    sl, dsl = slope_fit(LAM, LAM)
+    assert abs(sl - 1) < 1e-9 and dsl < 1e-9
+    # rev 4 gap 4: L6 by beam
+    tg = lambda coll, soft=(): {"tags": {"coll": coll, "soft": list(soft)}}
+    assert l6_kind(tg([[0, 2], [1, 4]])) == "two beams" and l6_kind(tg([[0, 2], [0, 3]])) == "one beam"
+    assert l6_kind(tg([[0, 2], [2, 3]])) == "one beam" and l6_kind(tg([[2, 3]], [4])) == "other"
+    # the top VP: time-like +4 Re P_T, space-like gg -4 P, a space-like quark gluon listed above 1.5 TeV
+    from analysis.loop_r.top_vp import P as Psp, P_T, MT
+    Ph = np.zeros((1, 5, 4))
+    Ph[0, 0], Ph[0, 1] = [5e4, 0, 0, 5e4], [5e4, 0, 0, -5e4]
+    q2 = np.array([1e6])
+    assert abs(top_vp(Ph, [(q2, True, False)])[0] - 4 * P_T(1e6 / MT ** 2)) < 1e-12
+    assert abs(top_vp(Ph, [(q2, False, True)])[0] + 4 * Psp(1e6 / MT ** 2)) < 1e-12
+    assert top_vp(Ph, [(q2, False, False)]) is None and top_vp(Ph / 100, [(q2, False, False)])[0] == 0
+    # the controls job's pieces: the sidecar resolver on a fake tree, the chunked reach, the merge, K4's placement
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        e = lambda loop: {"subprocesses": [{"diagrams": [{"edges": [{"pdg": 6, "external": False, "in_loop": loop}]}]}]}
+        json.dump(e(True), open(os.path.join(tmp, "v4_bbx_aag_nlo.diagrams.json"), "w"))
+        json.dump(e(False), open(os.path.join(tmp, "v4_bbx_aag.diagrams.json"), "w"))   # the tree sidecar: never read
+        pth, js = loop_sidecar("v4_bbx_aag_nlo", tmp)
+        assert pth.endswith("v4_bbx_aag_nlo.diagrams.json") and js is not None
+        assert loop_sidecar("v4_bbx_aa_nlo", tmp)[1] is None   # no prefix match
+        json.dump(e(False), open(os.path.join(tmp, "v4_bbx_aa_nlo.diagrams.json"), "w"))
+        try:
+            loop_sidecar("v4_bbx_aa_nlo", tmp)
+            raise RuntimeError("a sidecar with no in_loop edge was accepted")
+        except AssertionError:
+            pass
+        ev = np.random.default_rng(1).uniform(0.1, 1, (7, 21))
+        np.save(os.path.join(tmp, "ev.npy"), ev)
+        pd = [((2, 3, 4), load_directions()["directions"][:5])]
+        assert reach_depth(os.path.join(tmp, "ev.npy"), pd, chunk=2) == reach_depth(os.path.join(tmp, "ev.npy"), pd)
+    m = merge_controls({"pools": {"a": {"x": 1}}, "K1_pools": ["a"], "provenance": [1], "skipped": ["b"]},
+                       {"pools": {"b": {"x": 2}}, "K1_pools": ["b"], "provenance": [2], "skipped": []})
+    assert set(m["pools"]) == {"a", "b"} and m["K1_pools"] == ["a", "b"] and m["provenance"] == [1, 2] and not m["skipped"]
+    lab = globals()["_label"]
+
+    def fake(n, P, **k):   # K4's placement asserts momentum conservation and s_ik <= 1e-3 |t| before labelling
+        raise StopIteration(P.shape)
+    globals()["_label"] = fake
+    try:
+        k4()
+    except StopIteration as x:
+        assert x.args[0][1:] == (5, 4)
+    finally:
+        globals()["_label"] = lab
     # rule Q: an exact quadratic form passes with freedom left, a broken one asks for in-between vectors
     Q = np.diag([1.0, 2.0, 0.5, 0.25])
     rows = [(e, float(np.array(e) @ Q @ np.array(e)), 0.01) for e in
@@ -1190,7 +1702,19 @@ LIT = {
                             "Czakon-Sapeta arXiv:2204.11801 lists only which soft and collinear limits are known). Each "
                             "factorization theorem covers its own limit at leading power. The completeness argument is "
                             "ours (design C2): poles exact, remainder of weight <= 2, so at most L^2 along power-like "
-                            "directions, and a growing term needs a degenerating ratio, a Born zero or a Landau singularity."},
+                            "directions, and a growing term needs a degenerating ratio, a Born zero or a Landau singularity "
+                            "(rev 4: or the ratio m_t^2/q^2 of an internal gluon's virtuality, the top VP below).",
+        "top_vp": "rev 4: the top-quark loop in an internal gluon propagator, renormalized in the decoupling scheme "
+                  "(subtracted at zero momentum, MadLoop's treatment of the top): a published universal one-loop term "
+                  "that U lacks. Form: P(x) = int_0^1 z(1-z) ln(1 + z(1-z) x) dz space-like, Re P_T(x) = int z(1-z) "
+                  "ln|1 - z(1-z) x| dz time-like (analysis/loop_r/top_vp.py; Collins-Wilczek-Zee 1978 is the "
+                  "reviewer's citation, not on arXiv, not read here). Measured coefficients (top_vp.py, m_t = 172.5 "
+                  "= mg5_pipeline_final.V4_MT): q q~ -> q' q~' (pure-QCD Born, the s-channel gluon's VP the only top "
+                  "loop) D = c0(100 TeV) - c0(1 TeV) = +4 dRe P_T(s/m_t^2) = +6.273886, to 4e-9 (the reviewer's -6.03 "
+                  "was the space-like P at s: 4 dP = 6.035); gg -> gg:t D = -3.994 dP(|t|/m_t^2) at every v. The two "
+                  "signs are opposite; why is not established (gg -> gg has top loops beyond the t-channel VP). G "
+                  "carries each where it is measured; a space-like gluon with a quark leg has no measured sign and is "
+                  "listed above 1.5 TeV (synth5.top_vp)."},
     "per_limit": {
         "L1": {"one_loop": "Del Duca-Schmidt hep-ph/9810215 eq. (oneloop) (2 -> 3 MRK, gluon exchange, dispersive part; "
                            "impact factors eq. (vert), quark hep-ph/9711309 eq. (lqver), Lipatov vertex eq. (looplip)); "
@@ -1200,7 +1724,12 @@ LIT = {
                "P": "pred_regge: MRK from eq. (oneloop) with C_x per gap from the point's cc (gluon exchange in both gaps "
                     "and a central gluon only; else not set); QMRK by H0 (c0 - U_dl -> C_x L_g^2) where the forward "
                     "cluster keeps its shape (its invariants at the gap's |t| rate), else not set",
-               "P_b": "eq. (oneloop)'s single logs where both gaps exchange gluons between gluon or quark legs; else listed",
+               "P_rev4": "quark-exchange MRK (rev 4, gap 6): H0 per gap whatever the exchange, G = U_dl + sum_g C_x(g) "
+                         "ln^2(s_g/|t_g|), s_g = s_34 / s_45, C_x from the cc and only where each gap is a single gluon "
+                         "(C_A) or quark (C_F) exchange (else listed); the reggeized quark is Bogdan-Fadin's; our "
+                         "inference. Every gluon-exchange gap adds its top VP (top_vp)",
+               "P_b": "eq. (oneloop)'s single logs where both gaps exchange gluons between gluon or quark legs; else listed "
+                      "(quark-exchange MRK: listed)",
                "two_loop": "two-loop trajectories: gluon Fadin-Fiore-Kotsky hep-ph/9605357 (also arXiv:2412.20578 eq. (alg)), "
                            "quark hep-ph/0201240; Regge factorization breaks at NNLL from two loops: Del Duca-Glover "
                            "hep-ph/0109028 eq. (2loopviol) (3 pi^2/eps^2 (N^2+1)/N^2, 'the exchange of three or more "
@@ -1228,7 +1757,9 @@ LIT = {
                            "dressed: Catani-de Florian-Rodrigo arXiv:1112.4405 (I_C, eqs. sp112gen / ictl), all orders "
                            "Kosower hep-ph/9901201; space-like, one collinear pair: strictly factorized at one loop "
                            "(arXiv:1112.4405: the violating terms are antihermitian and cancel)",
-               "P": "pred_collinear: (C_P - C_i - C_j)/2 = <T_i.T_j>, U_dl's own coefficient, so 0",
+               "P": "pred_collinear: (C_P - C_i - C_j)/2 = <T_i.T_j>, U_dl's own coefficient, so 0; plus the top VP of "
+                    "the splitting's gluon (time-like g -> q q~ / g g: +4 Re P_T(s_ij/m_t^2); space-like g -> g g: -4 "
+                    "P(s_ij/m_t^2); space-like with a quark: listed above 1.5 TeV)",
                "P_b": "pred_collinear's l [(C_P + C_i - C_j) ln z_i + (C_P + C_j - C_i) ln z_j] + (gamma_P - gamma_i - "
                       "gamma_j) l against U's; space-like by our crossing z -> 1/x, -(1-x)/x",
                "two_loop": "two-loop splitting: Bern-Dixon-Kosower hep-ph/0404293 (g -> gg), Badger-Glover "
@@ -1242,15 +1773,21 @@ LIT = {
         "L6": {"one_loop": "double soft gg and q q~ at one loop: Zhu arXiv:2009.08919, Catani-Cieri arXiv:2108.13309, "
                            "Czakon-Eschment-Schellenberger arXiv:2211.06465; triple collinear: Czakon-Sapeta arXiv:2204.11801 (all "
                            "five), Catani-de Florian-Rodrigo hep-ph/0312067, Badger-Buciuni-Peraro arXiv:1507.05070",
-               "P": "not set: the forms exist but are not coded here; only (ii) or not, said so. Double soft is not "
-                    "reachable at fixed sqrt s >> M_V with three finals; the double initial-collinear limit of "
-                    "u d~ -> g g W+ exists only with the W mass (mass-only directions)",
-               "P_b": "not set",
+               "P": "rev 4 (gap 4), split by beam (synth5.l6_kind): one final collinear to each beam is two "
+                    "independent space-like single splittings, P = 0 from L4's source (CdFR, one beam each), G = the sum "
+                    "of the two pred_collinear (our inference); two finals collinear to one beam (triple collinear, "
+                    "space-like): not set, listed (Czakon-Sapeta arXiv:2204.11801 the next attempt if a term shows). "
+                    "Double soft is not reachable at fixed sqrt s >> M_V with three finals; the double initial-collinear "
+                    "limit of u d~ -> g g W+ exists only with the W mass (mass-only directions)",
+               "P_b": "two beams: L4's; one beam: not set",
                "two_loop": "two-loop triple collinear: partial (Czakon-Sapeta arXiv:2204.11801 lists what is known)"},
         "L7": {"one_loop": "no theorem", "P": "0 (a nonzero read is (i) by construction)", "P_b": "0",
                "two_loop": "none"},
         "L8": {"one_loop": "massless: scale invariance (K1); colourless massive finals: no collinear singularity",
-               "P": "0", "P_b": "listed (a closed top loop gives at most ln(s/m_t^2))", "two_loop": "-"},
+               "P": "0", "P_b": "rev 4: the top VP's slope in ln(s/m_t^2) per dominant internal gluon propagator, "
+                                "4 x (1/6) = 2/3 in size (P(x) -> ln x/6 - 5/18): +2/3 time-like (the s-channel "
+                                "measurement), -2/3 space-like between gluons (gg -> gg:t); listed where no single "
+                                "channel dominates", "two_loop": "-"},
         "L9": {"one_loop": "threshold: Catani-Dittmaier-Trocsanyi hep-ph/0011222 eq. (iee) (the Coulomb pi^2/(2 v) "
                            "T_j.T_k inside I_m, 'the imaginary part ... is the corresponding Coulomb phase'); Beneke-"
                            "Falgari-Schwinn arXiv:0907.1443 speak of cross sections only: no paper read states that the "
@@ -1274,6 +1811,12 @@ LIT = {
                       "expression for H^(2) that is valid for any QCD amplitude'; Aybat-Dixon-Sterman hep-ph/0607309: "
                       "the two-loop soft anomalous dimension is proportional to the one-loop one; the dipole formula is "
                       "exact at two loops for massless partons (first correction three loops)",
+    "two_loop_decoupling": "rev 4: Chetyrkin-Kniehl-Steinhauser hep-ph/9706430 eqs. (9)-(10), pole mass M_h, a = "
+                           "alpha_s/pi, L_h = ln(mu^2/M_h^2): a^(n_l)/a^(n_f) = 1 - a L_h/6 + a^2 (L_h^2/36 - (19/24) L_h "
+                           "+ C_2), C_2 = -7/24 (MS-bar mass: eqs. (6)-(7), c_2 = 11/72). They state their c_2 agrees "
+                           "with Larin-van Ritbergen-Vermaseren (Nucl. Phys. B438 (1995) 278) and disagrees with "
+                           "Bernreuther-Wetzel (Nucl. Phys. B197 (1982) 228), the reviewer's citation, not on arXiv, not "
+                           "read here.",
     "notes": "texts read from arXiv TeX sources (scratchpad p/src_*); equation names are the TeX \\label names; "
              "readings marked 'ours' are inferences, not quotes"}
 
@@ -1283,22 +1826,60 @@ def write_pred():
     function of this file that evaluates it on the stored points against each U), the two-loop record; and the numbers
     on the pools whose Born has one colour structure (loop_factor's closed form), placed at sqrt s = 1 TeV"""
     import subprocess
-    pred = {"design": "analysis/loop_r/design_step28.txt rev 3 (design reviewed 2026-12-20: PASS)",
-            "frozen_with": "analysis/loop_r/synth5.py at the same commit (guess, pred_soft, pred_regge, pred_collinear, "
-                           "pred_forward22, predict, outcome); P is never edited after step 3",
+    head = subprocess.run(["git", "show", f"HEAD:{os.path.relpath(PRED, ROOT)}"], capture_output=True, text=True, cwd=ROOT)
+    if head.returncode == 0 and "frozen_sha256" in json.loads(head.stdout):
+        sys.exit(f"write_pred: {os.path.relpath(PRED, ROOT)} is committed with its hashes at {freeze_commit()}: P is "
+                 "frozen and never rewritten")
+    pred = {"design": "analysis/loop_r/design_step28.txt rev 4 (design-reviewer FIX of 2026-12-20 applied; rev 4 to review)",
+            "frozen_with": "analysis/loop_r/synth5.py at the same commit, the functions of frozen_sha256 (sha256 of "
+                           "inspect.getsource; check_frozen asserts them); P is never edited after step 3",
             "U": [t for t, _ in U_READ], **LIT,
-            "local": {n: local_predictions(n) for n in ("v4_bbx_aag_nlo", "v4_epem_ccxg_nlo")},
+            "local": {n: local_predictions(n, check=False) for n in ("v4_bbx_aag_nlo", "v4_epem_ccxg_nlo")},
             "directions_file": os.path.relpath(DIRS, ROOT),
             "parent_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                                             cwd=ROOT).stdout.strip()}
+    pred["frozen_sha256"] = frozen_hashes(globals())   # its commit: freeze_commit()
     json.dump(pred, open(PRED, "w"), indent=1)
     print(json.dumps({n: len(v) for n, v in pred["local"].items()}))
+
+
+def _sha(b):
+    import hashlib
+    return hashlib.sha256(b.encode() if isinstance(b, str) else b).hexdigest()
+
+
+def frozen_hashes(ns, directions=None):
+    """sha256 of inspect.getsource of each FROZEN_FUNCS in namespace ns (a module's globals), and of the directions
+    file's bytes (directions: those bytes; default the file on disk)"""
+    import inspect
+    return {"functions": {f: _sha(inspect.getsource(ns[f])) for f in FROZEN_FUNCS},
+            "directions_file": _sha(directions if directions is not None else open(DIRS, "rb").read())}
+
+
+def freeze_commit():
+    """the commit P is frozen at: the last one that changed step28_pred.json (it never changes after the freeze)"""
+    import subprocess
+    return subprocess.run(["git", "log", "-1", "--format=%h", "--", os.path.relpath(PRED, ROOT)], capture_output=True,
+                          text=True, cwd=ROOT).stdout.strip()
+
+
+def check_frozen():
+    """assert that P's functions here and the directions file are the frozen ones (step28_pred.json's hashes)"""
+    want = json.load(open(PRED)).get("frozen_sha256")
+    assert want, "step28_pred.json carries no frozen_sha256: P is not frozen (python3 analysis/loop_r/synth5.py pred)"
+    have = frozen_hashes(globals())
+    bad = [f for f in FROZEN_FUNCS if have["functions"][f] != want["functions"][f]]
+    bad += ["directions file"] * (have["directions_file"] != want["directions_file"])
+    assert not bad, f"P's frozen pieces changed since {freeze_commit()}: {bad}"
+    return freeze_commit()
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "count":
         count()
+    elif cmd == "rename":
+        rename()
     elif cmd == "step0":
         step0()
     elif cmd == "selftest":
@@ -1307,8 +1888,14 @@ if __name__ == "__main__":
         write_pred()
     elif cmd == "controls":   # step 3: SITE_PYTHON_ITEM=loop_r ... controls (submits, then reads on the next call)
         from analysis.common.readers import site_python
-        d = site_python(SITE, [], "SYNTH5C", job=True, timeout=600, job_timeout=21600)
-        json.dump(d, open(os.path.join(DATA, "step28_controls.json"), "w"), indent=1)
-        print(json.dumps({k: d[k] for k in ("commit", "K1", "K3", "K4", "timing")}))
+        only = sys.argv[2:]   # the keys a first call skipped: merged into its file
+        d = site_python(SITE, only, "SYNTH5C", job=True, timeout=600, job_timeout=JOB_LIMIT)
+        f = os.path.join(DATA, "step28_controls.json")
+        if only and os.path.exists(f):
+            d = merge_controls(json.load(open(f)), d)
+        json.dump(d, open(f, "w"), indent=1)
+        check_frozen()
+        print(json.dumps({k: d.get(k) for k in ("commit", "K1", "K3", "K4", "timing", "skipped", "provenance")}))
+
     else:
         sys.exit(__doc__)

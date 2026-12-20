@@ -2561,6 +2561,50 @@
  "region_rule": "along a direction of BK vector e, an event's lambda = max over e_k > 0 of x_k^(1/e_k) (x = BK variables over s, per ordering); inside the region when the components with e_k = 0 are >= 0.05 and lambda <= 0.1; L = ln(1/lambda); a term is sized at L_deep (the deepest stored event inside) and against its fit's 3 d (synth5.depth, size_depth)",
  "not_local": [
   "the massive-internal-line pool list (K1, L10): the loop sidecars are on the sites (controls job)",
-  "MadLoop's squared split orders per pool (tools/mixed_order_virt_check.py builds its own standalones on a site; not run here)"
- ]
+  "MadLoop's squared split orders per pool: the split-order job (split_order_job), beside the controls job; until it reads, L1 on these pools is listed"
+ ],
+ "missing_reduced_rule": {
+  "v4_bbx_addx_nlo:2": "soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed reduced kinematics; on a forward overlap P from step 26's read of the reduced side: not in forward_synth_all.json, so listed",
+  "v4_ddx_gvevex_nlo:2": "soft gluon, reduced Born of 2 coloured legs: <T_1.T_2> = -C_F by colour conservation, no entry needed",
+  "v4_epem_addx_nlo:2": "soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed reduced kinematics; on a forward overlap P from step 26's read of the reduced side: not in forward_synth_all.json, so listed",
+  "v4_gg_aag_loop:2": "loop-induced pool: out of scope",
+  "v4_gg_aag_loop:3": "loop-induced pool: out of scope",
+  "v4_gg_accx_nlo:2": "soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed reduced kinematics; on a forward overlap P from step 26's read of the reduced side: not in forward_synth_all.json, so listed",
+  "v4_ud_adu_nlo:2": "soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed reduced kinematics; on a forward overlap P from step 26's read of the reduced side: not in forward_synth_all.json, so listed",
+  "v4_udx_adxu_nlo:2": "soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed reduced kinematics; on a forward overlap P from step 26's read of the reduced side: not in forward_synth_all.json, so listed",
+  "v4_udx_epgve_nlo:3": "soft gluon, reduced Born of 2 coloured legs: <T_1.T_2> = -C_F by colour conservation, no entry needed",
+  "v4_uux_abbx_nlo:2": "soft photon: P = 0 (no one-loop QCD correction to the abelian current), c0_red constant at fixed reduced kinematics; on a forward overlap P from step 26's read of the reduced side: not in forward_synth_all.json, so listed",
+  "v4_uux_epemg_nlo:4": "soft gluon, reduced Born of 2 coloured legs: <T_1.T_2> = -C_F by colour conservation, no entry needed"
+ },
+ "split_order_job": {
+  "entries": [
+   "v4_bb_bbz",
+   "v4_bbx_addx",
+   "v4_bbx_ccxh",
+   "v4_bg_bbbx",
+   "v4_bg_bccx",
+   "v4_db_abd",
+   "v4_db_bdz",
+   "v4_dd_add",
+   "v4_dd_ddz",
+   "v4_ddx_bbxh",
+   "v4_ds_ads",
+   "v4_ds_cdwm",
+   "v4_dsx_dsxz",
+   "v4_ub_buz",
+   "v4_uc_cuz",
+   "v4_ucx_cxuz",
+   "v4_ud_adu",
+   "v4_ud_ddwp",
+   "v4_udx_adxu",
+   "v4_udx_ccxwp",
+   "v4_udx_ddxwp",
+   "v4_uux_abbx",
+   "v4_ds_ds",
+   "v4_dd_dd",
+   "v4_bb_bb",
+   "v4_db_bd"
+  ],
+  "how": "site submit of scripts/job_mixed_order_virt.sh --item loop_r with MOV_ARGS='--catalog <entries> --out zz_mixed_order_virt_step28 --no-amcnlo' (tools/mixed_order_virt_check.py, v4 variant: MadLoop's answer per squared split order)"
+ }
 }
