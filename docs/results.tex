@@ -10957,7 +10957,28 @@ fine-tuned ($59$); the fine-tune law is for $\eta\,s$, the base lr times the lr 
 with the other fixed. In the current setup the five cells of $10$ or more searches put the best lr at
 $4.2\times10^{-3}$ to $8.9\times10^{-3}$ from scratch ($19$ cells, $279$ searches) and the best $\eta\,s$ at
 $4.1\times10^{-3}$ to $7.2\times10^{-3}$ fine-tuned ($18$ cells, $274$ searches); the best lr scale has median $0.58$
-($62$ searches) (Fig.~\ref{fig:hpd_lrcells}).
+($62$ searches) (Fig.~\ref{fig:hpd_lrcells}). The AdamW laws are the fits of the random-search era
+(\code{sweep/lr\_law.py}), with $u=\log_{10}t$,
+\begin{align*}
+  \log_{10}\eta_{\rm scratch} &= -2.6704 -0.3312\,u -0.2348\,(u-3.5)^2 + 0.3895\,\log_{10}B_{\rm eff}\,,\\
+  \log_{10}(\eta\,s)_{\rm fine\text{-}tune} &= -2.0131 -0.2298\,u -0.1257\,(u-3.5)^2 + 0.1199\,\log_{10}D_{\rm train}\,,
+\end{align*}
+$B_{\rm eff}=\min(B,\,n_{\rm proc}D_{\rm train}/2)$ the batch the loader runs. At $1000$ steps on $1000$ events of one
+process the centre $c$ for Muon is $1.30\times10^{-2}$ from scratch and $6.97\times10^{-3}$ fine-tuned.
+% src: python3 analysis/hp_defaults/defaults_summary.py @324963813
+% claim: law.scratch.const=-2.6704
+% claim: law.scratch.t=-0.3312
+% claim: law.scratch.t2=-0.2348
+% claim: law.scratch.B=0.3895
+% claim: law.fine-tune.const=-2.0131
+% claim: law.fine-tune.t=-0.2298
+% claim: law.fine-tune.t2=-0.1257
+% claim: law.fine-tune.D=0.1199
+% claim: law.scratch.c_1e3=1.30e-2
+% claim: law.fine-tune.c_1e3=6.97e-3
+% allow: 3.5 because it is the centring of log10 t in the law, a definition
+% allow: 2 because it is the square of the law and the halving in B_eff, definitions
+% allow: 1000 because it is the steps and events the centre is read at, settings
 % src: python3 analysis/hp_defaults/defaults_summary.py @4572863da
 % claim: muon_factor.scratch=6.12
 % claim: muon_factor_n.scratch=47
