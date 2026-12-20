@@ -10965,7 +10965,8 @@ $4.1\times10^{-3}$ to $7.2\times10^{-3}$ fine-tuned ($18$ cells, $274$ searches)
   \log_{10}\eta_{\rm scratch} &= -2.6704 -0.3312\,u -0.2348\,(u-3.5)^2 + 0.3895\,\log_{10}B_{\rm eff}\,,\\
   \log_{10}(\eta\,s)_{\rm fine\text{-}tune} &= -2.0131 -0.2298\,u -0.1257\,(u-3.5)^2 + 0.1199\,\log_{10}D_{\rm train}\,,
 \end{align*}
-$B_{\rm eff}=\min(B,\,n_{\rm proc}D_{\rm train}/2)$ the batch the loader runs. At $1000$ steps on $1000$ events of one
+$t$ the steps, $D_{\rm train}$ the training events per process, $n_{\rm proc}$ the processes trained on, $B$ the
+configured batch and $B_{\rm eff}=\min(B,\,n_{\rm proc}D_{\rm train}/2)$ the batch the loader runs. At $1000$ steps on $1000$ events of one
 process the centre $c$ for Muon is $1.30\times10^{-2}$ from scratch and $6.97\times10^{-3}$ fine-tuned.
 % src: python3 analysis/hp_defaults/defaults_summary.py @324963813
 % claim: law.scratch.const=-2.6704
