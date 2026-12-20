@@ -440,6 +440,8 @@ def amp_plot():
             return "top"
         return "none" if C <= 0 else "massive" if max(syn[k]["masses"]) > 0 else "gluon" if C > 2 else "quark"
     arms = {c: {"label": lab, "color": col, "marker": m, "line": "", "key": True} for c, (lab, col, m) in CL.items()}
+    for c, (lab, col, m) in CL.items():
+        arms[c + "_open"] = {"label": None, "color": col, "marker": m, "line": "", "open": True}
     arms["diag"] = {"label": None, "color": "black", "marker": None, "line": ":"}
     arms["zero"] = {"label": None, "color": "black", "marker": None, "line": "--"}
     recs = []
@@ -451,7 +453,8 @@ def amp_plot():
             a, b = r["c0-Urun"], r["c0-Uamp"]
             if abs(a["a_inf"] - b["a_inf"]) < 1e-3 and cls(k) != "top":   # U_amp = U_run there; the top side drawn anyway (its legend entry)
                 continue
-            recs.append({"panel": i, "arm": cls(k), "x": a["a_inf"], "xerr": a["d"], "y": b["a_inf"], "yerr": b["d"]})
+            c = cls(k) + ("_open" if b["d"] >= SETTLE and cls(k) != "top" else "")   # open: fit not settled
+            recs.append({"panel": i, "arm": c, "x": a["a_inf"], "xerr": a["d"], "y": b["a_inf"], "yerr": b["d"]})
     T = amp_test(cat)["pools"]
     later = []
     for p, e in T.items():
@@ -468,6 +471,7 @@ def amp_plot():
     for i in range(3):
         recs += [{"panel": i, "arm": "zero", "x": x, "y": 0.0} for x in (-5.0, 3.5)]
     recs += [{"panel": 3, "arm": "diag", "x": x, "y": x} for x in (-0.2, 0.35)]
+    recs += [{"panel": i, "arm": "diag", "x": x, "y": x} for i in range(3) for x in (-2.5, 1.0)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_amp", "records": recs, "arms": arms, "ncols": 2,
             "legend_spare": True, "sharey": False,
             "panels": [{"label": r"placed, $\sqrt{\hat s}=1\,$TeV"}, {"label": r"placed, $\sqrt{\hat s}=100\,$TeV", "ylim": [-1.5, None]},
