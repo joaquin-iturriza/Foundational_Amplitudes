@@ -365,6 +365,17 @@ def facts(d):
     out["none_sides"] = nx
     out["none_at_01"] = {v.replace(" ", "_"): sum(r["w001"]["verdict"] == v for r in nx.values())
                          for v in ("double log left", "none left", "no verdict")}
+    # the 9 kept at w = 0.01 split: a power correction (|a(0.01)| <= 0.05), a four-quark side (process of quarks only:
+    # its t channel carries a quark pair, par:loopr_forward_amp's flavour-exchange term; pure-QCD Born iff _qcdborn),
+    # or a side with a gluon in the process (where U's soft-gluon term acts, par:loopr_forward_synth)
+    kept = {k: r for k, r in nx.items() if r["w001"]["verdict"] == "double log left"}
+    proc = lambda k: k.split(":")[0].removeprefix("v4_").removesuffix("_nlo").removesuffix("_qcdborn").replace("_", "")
+    quarks = lambda k: set(proc(k)) <= set("udscbtx")
+    pcs = [k for k, r in kept.items() if abs(r["w001"]["a"]) <= 0.05]
+    fq = [k for k in kept if k not in pcs and quarks(k)]
+    out["kept_01_split"] = {"power_correction": len(pcs), "four_quark": len(fq),
+                            "four_quark_qcdborn": sum("_qcdborn" in k for k in fq),
+                            "gluon_in_process": len(kept) - len(pcs) - len(fq)}
     return out
 
 
