@@ -14,7 +14,7 @@
   N4  --new exits 3 for a key not told, 0 once told; the loop replay: told, a worker goes live (the line leaves the
       listing), take, the worker ends leaving the step unchanged: no new key; a changed step text is new again
   N5  a garbage sched_id makes a runs wait unreadable; a step with no wait form is unreadable; DONE/READ text is done;
-      several waits: one holding holds the step; a held section with no hold words of his is listed
+      several waits: one holding holds the step; every held section is listed with the sentence taken as its hold
   N6  today's STUDIES.md (tests/fixtures/studies_2026-12-20.md) with no live worker: finetune_mechanism and
       kit_benchmark listed; loop_r [16] and finetune_mechanism [1] done; extrap_explain [10] unreadable;
       kit_benchmark [30], hp_defaults [2] (on agent_redesign [38]) and draft_rewrite [3] [4] hold
@@ -219,7 +219,8 @@ def test_n5_forms():
     held = sec("hh", "held", []) + "- his words:\n  - \"do it\" (2026-12-01)\n" + \
         sec("hk", "held", []).replace("- status: held", "- status: held\n- his words:\n  - \"leave it for now\"")
     r = nw.needs(held)
-    assert [k.split("|")[0] for k, _ in r["held"]] == ["hh"], r["held"]
+    got = dict((k.split("|")[0], l) for k, l in r["held"])
+    assert "no sentence of his holds it" in got["hh"] and "leave it for now" in got["hk"], got
 
 
 def test_n6_todays_studies():

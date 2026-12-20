@@ -22,7 +22,8 @@ Work
   specification's text when the work is on someone else's); apply its FIX or argue it once; write
   `design reviewed <date>: PASS` into the section. A rerun of a passed design or a CPU check
   needs no review.
-- Write progress into the section as you go (status, in flight, next), editing it only with Edit.
+- Write progress into the section as you go (status, in flight, next), editing it only with Edit; a step
+  `tools/needs_worker.py` listed that you leave open gets the wait that holds it.
 
 Runs and waiting
 - Submit (CLAUDE.md, Clusters and jobs), write your agent id and the run ids under `in flight` (in place of an

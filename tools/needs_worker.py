@@ -2,7 +2,7 @@
 
 A study whose status is running (or "waiting on Joaquin"), with no live study-worker, and a next step that is ready,
 whose waits no longer hold, or whose wait this cannot read, is listed; so is every open step of such a section that
-waits on the main session's own call, and every held or not-started section whose words of his hold nothing.
+waits on the main session's own call, and every held or not-started section with the sentence of his taken as its hold.
 Printed by the session-start index (tools/studies_index.py) and by `tools/outbox.py take` (which records the keys it
 showed); the batch holder (tools/batch_timer.py) runs `--new` every 10 minutes and exits for a key not yet shown, so
 the main session wakes for it with or without reports.
@@ -107,10 +107,14 @@ def step_done(sec, sid):
     return None
 
 
-def his_words_hold(sec):
-    """True when a sentence in the section's `- his words:` field says to hold (park, not now, leave ...)."""
+def hold_sentence(sec):
+    """the first entry of the section's `- his words:` field with a hold word in it (park, not now, leave ...), or None.
+    A word match is no judgment that it holds the study: the main session reads each one (design review 2026-12-20)."""
     m = re.search(r"^- his words:.*\n?((?:[ \t]+.*\n?)*)", sec, re.M)
-    return bool(m and HOLD_WORDS.search(m.group(0)))
+    for e in re.split(r"\n\s*- ", m.group(0)) if m else []:
+        if HOLD_WORDS.search(e):
+            return " ".join(e.split())[:160]
+    return None
 
 
 # ------------------------------------------------------------------ facts
@@ -320,10 +324,12 @@ def needs(text):
     for study, sec in sections(text):
         st = status(sec).lower()
         if st.startswith("held") or st.startswith("not started"):
-            if not his_words_hold(sec):
-                k = "%s|held|%s" % (study, h(status(sec)))
-                res["all"].add(k)
-                res["held"].append((k, "%s: %s" % (study, status(sec)[:120])))
+            q = hold_sentence(sec)
+            k = "%s|held|%s" % (study, h(status(sec) + (q or "")))
+            res["all"].add(k)
+            res["held"].append((k, "%s: %s; %s" % (study, status(sec)[:100], ('the sentence of his taken as its hold: '
+                                                                             '%s' % q) if q else
+                                                     "no sentence of his holds it")))
             continue
         if not (st.startswith("running") or st.startswith("waiting on joaquin")):
             continue
@@ -356,7 +362,7 @@ def needs(text):
         if live:
             continue
         mine = [a for a in ws if ms[a][2] == cur]
-        how = "resume %s (SendMessage) or start a fresh study-worker" % mine[0] if mine else "start a study-worker"
+        how = "resume %s (SendMessage; a fresh worker only past 300k tokens or after it died)" % mine[0] if mine else "start a study-worker"
         if acts:
             res["start"].append(("+".join(k for k, _ in acts), "%s: no live worker; %s; %s" % (
                 study, "; ".join(l for _, l in acts), how)))
@@ -372,8 +378,8 @@ def lines(res):
     for key, title in (("start", "Running studies with no live worker and work it can do (start or resume one now; "
                                  "for the main session, never sent to Joaquin on its own):"),
                        ("main", "Open steps of running studies that wait on the main session's own call:"),
-                       ("held", "Held or not-started sections whose `his words` field holds nothing (a hold of his "
-                                "needs his words: ask him, or put his words that hold it there):")):
+                       ("held", "Held or not-started sections, each with the sentence of his taken as its hold (read "
+                                "it: one that does not hold the study, or none, is asked of him or given his words):")):
         if res[key]:
             out += [title] + ["  " + l for _, l in res[key]]
     if res["two"]:

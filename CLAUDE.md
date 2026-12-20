@@ -29,7 +29,10 @@ whole, and really make sure that it won't have a problem in the future."
 - Whoever acts on Joaquin's words or checks work against them gets them verbatim and dated from
   `plan/joaquin_log.txt`, with the files he pointed at; never a restatement.
 - `STUDIES.md`, one section per study: his words, the question in his framing, the status (running, held, done), what
-  is in flight (the worker's agent id and the run ids it waits on), the next steps (`ready` / `waits on runs` / `waits on Joaquin: <question>`), the questions to him,
+  is in flight (the worker's agent id and the run ids it waits on), the next steps, each closing with `(ready)`,
+  `(done <commit>)` or `(waits on ...)` in a form `tools/needs_worker.py` reads (runs or run ids, `[n]` or
+  `<study> step [n]`, `<site> reachable`, `until <date>`, `Joaquin: <question>`, `D<n> hold`, `detach <label>`,
+  `the main session: <what>`), the questions to him,
   the checks done, pointers to findings. Changed only with Edit. Findings live only in `docs/results.tex`; code, data
   and figures in `analysis/<study>/` (its scripts, `data/`, `figs/`, and `given/` for his files, gitignored), named by
   the section's `- folder:` line. A held study keeps his words that hold it; a release covers only what its
@@ -53,8 +56,10 @@ whole, and really make sure that it won't have a problem in the future."
   (TaskStop) in that turn so its pending wait cannot wake it into the same work; a stopped one puts its study on
   held, except one stopped for a fresh worker.
 - The main session wakes only on his messages, workers' reports, the harness's notice that an agent ended, and the
-  batch timer. Reports reach him in 10-minute batches, at once when he is iterating on it or asked for it quickly (the main session
-  alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
+  batch timer, which also wakes it for what `tools/needs_worker.py` lists; in that turn it resumes or starts the
+  worker of each running study listed, does each step that waits on `the main session:`, and for a held section
+  without his words asks him or puts his words there. Reports reach him in 10-minute batches, at once when he is
+  iterating on it or asked for it quickly (the main session alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
   not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
   nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
 - A question to him lives in its study's section with its plain-words text, the date, and why it is his (the log and
