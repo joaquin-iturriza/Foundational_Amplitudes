@@ -650,7 +650,7 @@ def scaling_read(a):
                          ["per_probe"], {}, 10)[0]
         v3 = stageb_need(summ["per_probe"], {}, 10)[0]
         summ["stageb_within10"] = {"v2": len(v2), "here": len(v3), "both": len(set(v2) & set(v3))}
-    sp =os.path.join(HERE, "figs", f"mimic_scaling_spread{MM_V}.spec.json")
+    sp = os.path.join(HERE, "figs", f"mimic_scaling_spread{MM_V}.spec.json")
     json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summ))  # one line, after plot.py's output: tools/verify_claims.py reads the last {...} line
