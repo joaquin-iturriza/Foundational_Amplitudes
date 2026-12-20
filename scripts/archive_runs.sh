@@ -19,6 +19,13 @@
 # --keep <list>: archive a finished search's trial dirs but not the ones still read: each family directory stays, and
 # of its subdirectories every one is archived except a rerun (*_rerun*), a trial with a rerun beside it, a symlink, and
 # a path listed in <list> (one per line, as $TOP/<dir>/<trial>); the tar is <family>_unkept.tar.
+#     site submit jeanzay FA scripts/archive_runs.sh --hdr=--partition=archive -- --scratch <dest_dir> <dir> [<dir> ...]
+# --scratch (alone, no --top/--keep/--auto): for each sweep directory runs/<dir> (an exact name, not a prefix), the
+# run dirs FA_RUNS_ON_SCRATCH left on $SCRATCH (runs/<dir>/<trial> a symlink to $SCRATCH/runs/<dir>/<trial>) and
+# their eval_delta outputs ($SCRATCH/zz_delta/<dir>__<trial>, never in the run dir) go, tarred from $SCRATCH, into
+# <dir>_scratch.tar, verified; nothing is removed (SCRATCH purges itself; the links stay, one WORK file each).
+# Restore: tar -xf <tar> -C "$SCRATCH". A dangling link is reported; any miss makes the job exit 1, and the last
+# line is ARCHIVE_SCRATCH_DONE ok=<n> failed=<m> dangling=<k>. Jean Zay: STORE is seen from the archive partition.
 set -uo pipefail
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
@@ -30,11 +37,19 @@ TOP=runs
 if [ "${1:-}" = "--top" ]; then TOP=$2; shift 2; fi
 KEEP=""
 if [ "${1:-}" = "--keep" ]; then KEEP=$(realpath "$2"); shift 2; fi
+SCR=0
+if [ "${1:-}" = "--scratch" ]; then SCR=1; shift; fi
 AUTO=0
 if [ "${1:-}" = "--auto" ]; then AUTO=1; shift; fi
+if [ $SCR = 1 ] && { [ $AUTO = 1 ] || [ -n "$KEEP" ] || [ "$TOP" != runs ]; }; then
+    echo "--scratch takes no --top, --keep or --auto"; exit 2
+fi
 DEST=$(realpath -m "${1//@STORE@/$STORE}"); shift
-mkdir -p "$DEST"
+mkdir -p "$DEST" || exit 1
+LINKS="$PROJECT_DIR/$TOP"
 cd "$PROJECT_DIR/$TOP" || exit 1
+if [ $SCR = 1 ]; then cd "$SCRATCH" || exit 1; fi
+ok=0; failed=0; dangling=0
 if [ $AUTO = 1 ]; then
     keep=("$@")
     fams=()
@@ -65,20 +80,38 @@ for fam in "$@"; do
             echo "$c"; done; done)
         out="$DEST/${fam}_unkept.tar"
     fi
-    if [ -z "$dirs" ]; then echo "$fam: no directories"; continue; fi
+    if [ $SCR = 1 ]; then   # only the dirs a link in runs/<family>/ points to; a dangling link is reported
+        [ -d "$LINKS/$fam" ] || { echo "$fam: no runs/$fam"; failed=$((failed + 1)); continue; }
+        dirs=""
+        for l in "$LINKS/$fam"/*; do
+            [ -L "$l" ] || continue
+            t=$(readlink "$l"); [[ "$t" == "$SCRATCH/runs/$fam/"* ]] || continue
+            if [ ! -d "$t" ]; then echo "$fam: dangling link $l -> $t" >&2; dangling=$((dangling + 1)); continue; fi
+            dirs+="runs/$fam/${t##*/}"$'\n'
+            [ -d "zz_delta/${fam}__${t##*/}" ] && dirs+="zz_delta/${fam}__${t##*/}"$'\n'
+        done
+        dirs=${dirs%$'\n'}
+        out="$DEST/${fam}_scratch.tar"
+    fi
+    if [ -z "$dirs" ]; then echo "$fam: no directories"; failed=$((failed + 1)); continue; fi
     if [ -e "$out" ]; then echo "$fam: $out exists, skipped"; continue; fi
     n_dirs=$(echo "$dirs" | wc -l)
     n_files=$(find $dirs | wc -l)
-    if ! tar -cf "$out.part" $dirs; then echo "$fam: tar failed"; rm -f "$out.part"; continue; fi
+    if ! tar -cf "$out.part" $dirs; then echo "$fam: tar failed"; rm -f "$out.part"; failed=$((failed + 1)); continue; fi
     n_tar=$(tar -tf "$out.part" | wc -l)
     if [ "$n_tar" != "$n_files" ]; then
-        echo "$fam: archive lists $n_tar entries, the directories hold $n_files: kept both"; continue
+        echo "$fam: archive lists $n_tar entries, the directories hold $n_files: kept both"; failed=$((failed + 1)); continue
     fi
     if ! tar -df "$out.part" > "$DEST/$fam.compare.log" 2>&1; then
-        echo "$fam: archive differs from the disk ($DEST/$fam.compare.log): kept both"; continue
+        echo "$fam: archive differs from the disk ($DEST/$fam.compare.log): kept both"; failed=$((failed + 1)); continue
     fi
     rm -f "$DEST/$fam.compare.log"
     mv "$out.part" "$out"
+    if [ $SCR = 1 ]; then ok=$((ok + 1)); echo "$fam: $n_dirs SCRATCH dirs, $n_files files -> $out ($(du -h "$out" | cut -f1)), originals kept"; continue; fi
     rm -rf $dirs
     echo "$fam: $n_dirs directories, $n_files files -> $out ($(du -h "$out" | cut -f1)), originals removed"
 done
+if [ $SCR = 1 ]; then
+    echo "ARCHIVE_SCRATCH_DONE ok=$ok failed=$failed dangling=$dangling"
+    [ $failed = 0 ] && [ $dangling = 0 ] || exit 1
+fi

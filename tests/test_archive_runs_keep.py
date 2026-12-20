@@ -59,3 +59,44 @@ def test_exact_name_family(tmp_path):
     with tarfile.open(dest / "pretrain25_lgatr.tar") as t:
         assert {n.split("/")[0] for n in t.getnames()} == {"pretrain25_lgatr"}
     assert (dest / "diagms.tar").exists()
+
+
+def test_scratch(tmp_path):
+    """--scratch: the SCRATCH targets of runs/<dir>/<trial> links and their zz_delta outputs go to <dir>_scratch.tar;
+    nothing is removed; a link elsewhere, an unlinked SCRATCH dir and a WORK trial stay out; a dangling link or a
+    missing dir makes the job exit 1 after ARCHIVE_SCRATCH_DONE; --scratch with --auto is refused."""
+    pd, scr = tmp_path / "co", tmp_path / "scratch"
+    (pd / "scripts").mkdir(parents=True)
+    (pd / "sites").mkdir()
+    shutil.copy(os.path.join(ROOT, "scripts", "archive_runs.sh"), pd / "scripts")
+    (pd / "sites" / "activate.sh").write_text('export PROJECT_DIR="%s" SCRATCH="%s" STORE="%s"\n' % (pd, scr, tmp_path))
+    fam = "ho2_scr_uugg_n100"
+    (pd / "runs" / fam / "trial_0001" / "models").mkdir(parents=True)              # a WORK trial
+    for t in ("trial_0001_rerunkbs42", "trial_0001_rerunkbs43"):
+        (scr / "runs" / fam / t / "models").mkdir(parents=True)
+        (scr / "runs" / fam / t / "result.json").write_text(t)
+        (pd / "runs" / fam / t).symlink_to(scr / "runs" / fam / t)
+    (scr / "zz_delta" / (fam + "__trial_0001_rerunkbs42")).mkdir(parents=True)
+    (scr / "zz_delta" / (fam + "__trial_0001_rerunkbs42") / "delta.npz").write_text("d")
+    (scr / "runs" / fam / "not_linked").mkdir()
+    (pd / "runs" / fam / "elsewhere").symlink_to(tmp_path)
+    store = tmp_path / "store"
+
+    def run(*args):
+        return subprocess.run(["bash", str(pd / "scripts" / "archive_runs.sh"), *args], capture_output=True,
+                              text=True, env={**os.environ, "CCORCH_PROJECT_DIR": str(pd)})
+    r = run("--scratch", str(store), fam)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.splitlines()[-1] == "ARCHIVE_SCRATCH_DONE ok=1 failed=0 dangling=0"
+    with tarfile.open(store / (fam + "_scratch.tar")) as tf:
+        names = set(tf.getnames())
+    want = {"runs/%s/trial_0001_rerunkbs4%d%s" % (fam, s, x) for s in (2, 3) for x in ("", "/models", "/result.json")}
+    want |= {"zz_delta/%s__trial_0001_rerunkbs42%s" % (fam, x) for x in ("", "/delta.npz")}
+    assert names == want
+    assert (scr / "runs" / fam / "trial_0001_rerunkbs42" / "result.json").exists()
+    assert (pd / "runs" / fam / "trial_0001_rerunkbs42").is_symlink() and (pd / "runs" / fam / "trial_0001").is_dir()
+    (pd / "runs" / fam / "trial_0001_rerunkbs44").symlink_to(scr / "runs" / fam / "gone")  # purged
+    r = run("--scratch", str(store), fam, "no_such_dir")
+    assert r.returncode == 1 and "dangling link" in r.stderr and "exists, skipped" in r.stdout
+    assert r.stdout.splitlines()[-1] == "ARCHIVE_SCRATCH_DONE ok=0 failed=1 dangling=1"
+    assert run("--scratch", "--auto", str(store), fam).returncode == 2
