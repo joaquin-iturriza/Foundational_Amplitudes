@@ -30,3 +30,91 @@ Measure and outcome: per cell the 3-seed median and band (edge_read.py's rule: m
 Cases: P_T diverges or its five one-loop validation losses leave the spread of two L22 trainings (par:uuddg-split's gate) -> retrain at seed 43 before any fine-tune; the tree pool missing on the site -> site copy from where it is (setup gap); a fine-tune run fails -> labllm triage, fix where every run picks it up, resubmit; the B2 comparison: if [36] Part B changes the controls' setup, the read is redone on those.
 
 Cost (estimate): P_T 6.85 h wall on one GPU (ltu_pre_vb_L22ddg's --time 06:51:00 and its measured run) ~7 GPU-h; fine-tunes: d4-d6 runs ~0.3-0.5 h each (step 35's d6 at 8000 steps: 14.3 min training on a JZ V100 plus the read), d7-d8 at 16000 steps ~1 h: 9 x 0.5 + 6 x 1.0 = ~10.5 GPU-h; total ~18 GPU-h, below the 30 GPU-h line. Disk: one parent run dir (~0.5 GB) + 15 fine-tune run dirs (~0.1 GB each), checked against free disk at submission; site by site pick.
+
+
+==========================================================================================================
+loop_transfer_uudd step [37] design rev 2 (2026-12-20), after the design-reviewer's FIX on rev 1
+
+His words: as rev 1 (D628, D844, D904, D906). D904/D906 are recorded with covers kit_twoloop_data; they reach this study
+through step [36]: D906 "all of them" is his answer to whether D904 also covers the one-loop transfer studies (this
+section, [36]; the question's own text predates plan/joaquin_log.txt, not checked).
+
+Target and question. The target stays one-loop u u~ -> d d~ g at its pure-QCD Born (the step-35 target), not D628's
+u u~ -> d d~; par:uuddg-edge says so. Question: does a parent that also holds the target's own tree-level amplitude,
+tree u u~ -> d d~ g at its pure-QCD Born (cheap: tree only), give the one-loop fine-tune what the one-loop 2->2
+pools lack, against from scratch and against the one-loop 2->2 parent, at D_train 10^2 to 10^4, 3 seeds?
+
+Prior work (corrected). The study's tree parent T (recipes/ltu_mk_T.yaml) already holds tree u u~ -> d d~,
+u u~ -> Z Z, g g -> t t~ and the hadronic 2->3 u d~ -> W g g; its V/B fine-tunes at B2 (transfer_read_batch.json,
+F rows, 3-seed medians at D_train 10^2): u u~ -> d d~ 0.149 against scratch 0.136 (no gain), u u~ -> Z Z 0.0059
+against 0.0132 (a gain), g g -> t t~ 0.0373 against 0.0098 (worse). A tree pool of the target's own 2->2 process gave
+its one loop nothing, so a gain from the target's own 2->3 tree is not expected by analogy; the test is still the
+direct one branch (4) asks for, and it is cheap. Also searched: par:uuddg-split, par:uuddg-none (L22 + one-loop
+e+e- -> d d~ g: a gain only at 10^2.5), par:uuddg-pool, sec:uuddg-mse.
+
+Data (new, CPU). The catalog_v2 uubar_ddbarg pool of rev 1 is out: it is the mixed QCD+EW u u~ > d d~ g QED<=2
+(17 diagrams) and fails data.target_physics_orders. New pool: tree v3_uux_ddxg (pure QCD, 5 diagrams, the target's
+born_tree), sqrt(s) [25, 1000], 50k train / 5k val / 5k test, recipe recipes/ltu_uuddg_tree_pool.yaml with
+sampling {mode: mixture}: the catalog mixture shaped on the entry's own |M|^2, which for this entry is the Born the
+target's virt_mixture is steered on (born_tree v3_uux_ddxg), so the parent pool and the target pool follow one law;
+mg.FIDUCIAL_CUTS as every pool; built by prebuild_recipes.py with --seed 43: datagen's per-chunk seeds derive from
+(base seed, role, chunk), not the process, so the default seed 42 would replay the target pool's own draw stream and
+put target val/test kinematics into the parent. CPU job (site run --job, scripts/job_ltu_qcd_pools.sh with
+LTU_SPEC=recipes/ltu_uuddg_tree_pool.yaml, which builds by prebuild_recipes.py; its --seed passed through), tree C++
+standalone only, minutes to about an hour on 8 cores; disk about 60k x 19 floats ~ 10 MB. Checks before use: the
+pool's rows equal 60k, every |M|^2 finite and > 0, and its kinematics disjoint from the target pool's (no shared row).
+
+Arms (new runs).
+- Parent P_T: L22's five one-loop pools unchanged + the tree pool above, recipe recipes/ltu_mk_L22uuddgtree.yaml
+  modeled on recipes/ltu_mk_L22ddg.yaml; trained as ltu_pre_vb_L22ddg (sweep/sweep_config_ltu_pre_vb_L22ddg.yaml:
+  same HPs, 64000 steps), V/B target on the one-loop pools and |M|^2 on the tree pool as the tree+loop parent
+  ltu_pre_vb_TL1. TF32 off, the config default (D829); L22 ran with it on (A100): named in the read, and the gap it
+  can make is the parent-retraining spread of par:uuddg-pool (0.895, band 1.25 at 10^3). One run, seed 42.
+  Fine-tunes start from P_T's models/model_run0_best.pt (lowest aggregate val_loss_no_reg), as the L22 fine-tunes
+  start from L22's; its step is reported.
+- Gate on CPU after P_T (before any fine-tune): (i) P_T's five one-loop validation losses inside the spread of the
+  two L22 trainings (par:uuddg-split's gate), else retrain at seed 43; (ii) P_T's pooled parent_shared mu,sigma (D737)
+  against L22's: the tree pool shifts them; if sigma moves beyond the range step 35's "parent's mu,sigma" arm tested
+  (P = N@S/S 1.26 at 10^2, 1.14 at 10^3, within), add 6 runs of an SP-type arm (from scratch on P_T's mu,sigma) at
+  D_train 10^2 and 10^3, seeds 42-44.
+- Fine-tunes F_T: from P_T at the L22 fine-tune search's kept trial per D_train (ftLvbpropsrch d4-d6, ftLvbpropsrch16k
+  d7-d8), at the fixed batch B2 and that search's lr (D904/D906), seeds 42-44, D_train 10^2, 10^2.5, 10^3, 10^3.5,
+  10^4: 15 runs, the three seeds of a D_train packed in one job (5 jobs), launched as the F reruns of
+  sweep/submit_fixed_batch.py (scripts/job_rerun_trial.sh on the kept trial; overrides seed, training.batchsize=B2,
+  fine_tune.pretrained_path=P_T's best, data.train_draw as the F control's); Hydra --cfg job checked locally.
+  analysis/ft_edge/trajectory.py in all six D_train 10^2 and 10^3 jobs (seeds 42-44), as step 35.
+
+Controls (existing, no runs): from scratch at B2 and the L22 fine-tune at B2 (the F reruns in
+analysis/loop_transfer_uudd/data/transfer_read_batch.json), same 5000 test events. If [36] Part B changes these
+controls' setup, the read is redone on those.
+
+Measure: test med|ln(|V_pred|/|V_true|)| and MSE(ln|V|), per cell the 3-seed median, band = max of the two cells' seed
+max/min and 1.12 (edge_read.py's rule). Only gains of about 1.3-1.5x resolve (fine-tune bands 1.35-1.48 at 10^2,
+1.17-1.42 at 10^2.5, 1.25-1.33 at 10^3, 2.16 at 10^4). Per D_train F_T/scratch and F_T/L22; at 10^2 and 10^3 the step-0
+ridge refit of P_T's frozen trunk (3 seeds).
+
+Outcomes, each with what it does next:
+- (A) F_T below scratch beyond the band at two or more adjacent sizes: the target's own tree is what the 2->2 pools
+  lacked. Next: whether it is the process or 2->3 hadronic kinematics, by T fine-tuned on u u~ -> d d~ g (T holds
+  u d~ -> W g g; no new parent; its data keys checked by --cfg job), and the cost comparison D628 asks for. An (A) that
+  rests on 10^3 alone needs P_T at seed 43 first (the parent-retraining spread matches the gap there).
+- (B) F_T within scratch everywhere, and P_T's 3-seed refit range wholly below both L22's (0.683-0.747 at 10^2,
+  0.635-0.645 at 10^3) and the fresh trunks' (0.699-0.809, 0.645-0.671): the features are in the parent and the
+  fine-tune does not use them. Next: the frozen-trunk / low-trunk-lr fine-tune (branch (4)'s 'lost in training').
+- (C) within everywhere, refit at fresh level: neither tree 2->3 nor one-loop 2->2 is in reach of this target at these
+  sizes. Next: one-loop 2->3 q q~ pools (loop_r's one-loop u u~ -> Z g exists) and the question to Joaquin whether
+  this target stays the study's target.
+- (D) a gain at one size only: read as par:uuddg-none's dip; next as (C).
+- (E) F_T below L22 beyond the band but within scratch: the tree pool repairs the parent's harm but gives nothing
+  beyond scratch; next as (C).
+
+Cases: P_T diverges or fails gate (i) -> seed 43 before any fine-tune; the pool job fails -> labllm triage, fix, rerun;
+a fine-tune fails -> triage, fix where every run picks it up, resubmit; site down -> another site with the pools (the
+tree pool is built where the L22 pools are, then site copy to every site the batch may use).
+
+Cost: P_T ~7 GPU-h (ltu_pre_vb_L22ddg's measured 6.85 h on one GPU); fine-tunes from the measured F reruns
+(sweep/submit_fixed_batch.py --list: one-loop F reruns 240 runs 61.7 GPU-h on CC, 0.26 h a run, longest 0.68 h; 363
+runs 120.6 GPU-h on Jean Zay, 0.33 h, longest 0.84 h): 15 x ~0.33 h ~ 5 GPU-h, wall per packed job 3 x 0.84 x 1.5 +
+15 min ~ 4 h at the longest; possible SP-type arm +2 GPU-h; total ~12-14 GPU-h, under the 30 GPU-h line. CPU: the tree
+pool, one 8-core job of about an hour. Disk: P_T's run dir ~0.5 GB, 15 fine-tune run dirs ~0.1 GB each, pool ~10 MB,
+checked against free disk at submission; sites by site pick.
