@@ -45,6 +45,16 @@
 "xlabel": "$\\ln|V|$",
 "ylabel": "events per bin",
 "legend_cell": true,
+"ratio_lim": [
+0,
+1.6
+],
+"ratio_ticks": [
+0,
+0.5,
+1,
+1.5
+],
 "records": [
 {
 "arm": "S",
