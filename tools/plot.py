@@ -51,7 +51,7 @@ share it, dodged in y), arms best (smallest x) at the top, each named by its
   first), a record's "label" names its row in place of its arm's, "legend" (a corner) then keys the arms (e.g. groups
   of rows), "xspan" {lo, hi, label} shades a range (e.g. a noise band), "vlines" marks x values, "rule_before" (row indices) a
   grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller.
-kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare, panel_loc,
+kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -455,6 +455,7 @@ def panels(ps, spec, recs):
         if not spec.get("fixed_y"):   # fixed_y: the spec ylim kept, no growth for the legend (as kind metric)
             ps.make_room(ax)
     if spare is not None:
+        spare._ps_h_mult = spec.get("spare_h_mult", 1.0)   # the legend's box no taller than its legend (a box alone in its row)
         for arm, a in spec["arms"].items():
             if a.get("label") and (a.get("key") or any(d["arm"] == arm for d in recs)):
                 spare.plot([], [], **_style(ps, a))
