@@ -115,8 +115,9 @@ def rev7():
                 emu = np.array(r["residual_amp_minus_dks"]) + np.array(r["c_dks"])
                 m = np.array(r["v"]) <= 1e-3 * 1.0001
                 row.update(T1_n_beyond4=n4, T1_expected=exp4, T1_max_dev=r["max_dev"],
-                           # the W sides (own amplitude since 2026-12-20) listed, not judged, until design rev 11 passes
-                           T1=bool(n4 <= poisson.ppf(0.99, exp4)) if SIDES[key][0] not in W_EV else None,
+                           # the W sides judged too since design rev 11 passed (2026-12-20); W gamma's 8-replica verdict
+                           # stands as read, rev 12's 32-replica one is wg32()'s
+                           T1=bool(n4 <= poisson.ppf(0.99, exp4)),
                            T1p_slope=float(np.polyfit(np.log(1 / np.array(r["v"])[m]), R[m], 1)[0]),
                            T2_slope=r["c_dks_slope_fwd"], built_vs_emulated=float((np.abs(yb - emu) / np.maximum(1, np.abs(emu))).max()))
                 if int(rs) == 100000:
@@ -259,8 +260,7 @@ def judge():
                         "mc_iqr": 1.35 * 2 * CF * float(np.median(ev["x_mc_sigma"])), "a_amp": r["a_amp"][0],
                         "a_dks": r["a_dks"][0], "t_over_M2_median": r["t_over_M2_median"]}
         o["reference"] = SIDES[key][0]
-        w = SIDES[key][0] in W_EV
-        o["verdict"] = "listed" if w else "pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail"
+        o["verdict"] = "pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail"   # W sides too: rev 11 passed
     s = {"sides": out}
     for g, sel in (("z", lambda k: SIDES[k][0] not in W_EV), ("w", lambda k: SIDES[k][0] in W_EV)):
         o = [out[k] for k in out if sel(k)]
