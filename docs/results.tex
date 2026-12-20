@@ -635,9 +635,9 @@ the $L^2$ coefficient of the difference is at most $0.010$ in size on the four s
 ZZ$, within three bootstrap errors (lower right), and its $L$ coefficient within $1.6$ errors of zero. What the rule reads on these sides is therefore the remainder's shape
 where $|t_\text{side}|$ crosses $M_V^2$, not a logarithm $U_\text{amp}$ lacks. The four $W$ sides are compared with
 hep-ph/9803250's own $W^+W^-$ and $WZ$ remainders, whose $s$-channel triple-gauge piece enters through the Born only: the
-$L^2$ coefficient of the difference is at most $0.0073$ in size on all $4$, and its $L$ coefficient $-0.07\pm0.10$ and
-$0.04\pm0.07$ on the $t$ and $u$ sides of $u\bar d\to W^+Z$. On the placed points the truth less the remainder is one constant per
-side and energy, $K=2.47$ to $2.54$ on every $W$ side as on the $Z$ sides, and on the $196$ placed points of
+$L^2$ coefficient of the difference is at most $0.0073$ in size, within three bootstrap errors on all $4$ sides, and its $L$ coefficient $-0.07\pm0.10$ and
+$0.04\pm0.07$ on the $t$ and $u$ sides of $u\bar d\to W^+Z$. On the placed points $V/B-U_\text{amp}$ also differs from the
+remainder by one constant per side and energy, $K=2.47$ to $2.54$ on every $W$ side, and on the $196$ placed points of
 $u\bar d\to W^+\gamma$ it stays within $0.063$ of its constant, with no point beyond four errors. Finally, $V/B-U_\text{amp}$ still keeps
 a forward single logarithm $bL$, since $U$ carries $-3C_FL$ on $q\bar q\to VV'$ only; par.~\ref{par:loopr_forward_single}
 gives it per side in closed form.
@@ -694,6 +694,7 @@ gives it per side in closed form.
 % src: python3 analysis/loop_r/dks/a4_dks.py facts @460ec9cc4
 % claim: w_abs_a_R_max=0.0073
 % claim: w_n=4
+% claim: w_pass=4
 % claim: wz_t_b_R=-0.07
 % claim: wz_t_sig_b_R=0.10
 % claim: wz_u_b_R=0.04
@@ -706,18 +707,18 @@ gives it per side in closed form.
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
-  % src: python3 analysis/loop_r/forward_synth.py amp_plot @a4e6adb1f
+  % src: python3 analysis/loop_r/forward_synth.py amp_plot @98c7f6d0b
   \caption{The coefficient of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at
     $\mu^2=\hat s$ less two versions of the universal one-loop logarithms: $U$ as trained (its forward term $C_F(L^2-3L)$
     on every $q\bar q\to VV'$ pool), on the $x$ axis, and $U_\text{amp}$, the forward term per side from the amplitude's
-    published limits, on the $y$ axis, on every side of a $2\to2$ one-loop pool where the two differ. Upper panels:
+    published limits, on the $y$ axis, on every side of a $2\to2$ one-loop pool where the two differ, and on the top-quark exchange side of
+    $b\bar b\to W^+W^-$ (black triangle, on $y=x$ in every panel), where they differ elsewhere but share the forward term. Upper panels:
     points placed at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV (left)
     and $100$\,TeV (right; down to $10^{-10}$ with a massive final), evaluated with the catalogue's one-loop code;
     $a_\infty$ is the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change
     from the fit one decade higher and the fit error. Lower left: the pools' own events (all rows of the training, validation and test splits) with
     $|t_\text{side}|/\hat s<0.01$, the same fit, bars its bootstrap spread and the change when only
-    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with more than $50$ events in the window, also above $500$\,GeV, where $U_\text{amp}$ and $U$ differ, including the top-quark exchange
-    side of $b\bar b\to W^+W^-$ (black triangle), where they differ elsewhere but share the forward term. Lower right: on the eight massive
+    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with more than $50$ events in the window, also above $500$\,GeV, where $U_\text{amp}$ and $U$ differ. Lower right: on the eight massive
     quark-exchange sides of $b\bar b\to ZZ$, $u\bar d\to W^+Z$, $u\bar u\to W^+W^-$ and $d\bar d\to W^+W^-$ (the six
     sides that fail the rule of the text) and $u\bar u\to ZZ$ (two; the six overlap near $0.23$, the two of $u\bar u\to ZZ$ lie below $0$), the coefficient of $V/B-U_\text{amp}$ against that of the published
     one-loop remainder evaluated on the same events. Colour and marker: the particle the Born exchanges on the side
