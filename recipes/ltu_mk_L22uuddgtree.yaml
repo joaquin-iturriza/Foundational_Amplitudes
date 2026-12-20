@@ -1,0 +1,11 @@
+# plan loop_transfer_uudd step 37 (D844 'We need to understand why nothing is transfering here in this example'): the
+# one-loop 2 -> 2 parent's pools (recipes/ltu_mk_L22.yaml, unchanged) plus tree u u~ -> d d~ g at its pure-QCD Born
+# (v3_uux_ddxg, recipes/ltu_uuddg_tree_pool.yaml), the target's own tree. Entries as recipes/ltu_mk_L22ddg.yaml.
+sampling: {mode: mixture}
+processes:
+  - {name: ee_uu_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ddbar_qcdborn_nlo, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ZZ_nlo, sqrts: [192, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: uubar_ttbar_qcdborn_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: gg_ttbar_nlo, sqrts: [345.00000001725, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
+  - {name: v3_uux_ddxg, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}

@@ -1,0 +1,9 @@
+# plan loop_transfer_uudd step 37 (D844 'We need to understand why nothing is transfering here in this example'):
+# tree u u~ -> d d~ g at its pure-QCD Born (v3_uux_ddxg, the born_tree that steers the one-loop target pool
+# uubar_ddbarg_qcdborn_nlo), for a parent that holds the target's own tree. The catalog mixture on the entry's own
+# |M|^2 is the law the target's virt_mixture follows (shaped on this same Born); built at the default seed 42 (the
+# recipe id holds the seed and a run reads every pool at one data.seed; role offsets keep these train rows off the
+# target's val/test streams).
+sampling: {mode: mixture}
+processes:
+  - {name: v3_uux_ddxg, sqrts: [25, 1000], n_train: 50000, n_val: 5000, n_test: 5000}
