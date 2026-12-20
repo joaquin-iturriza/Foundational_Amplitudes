@@ -635,13 +635,8 @@ where $|t_\text{side}|$ crosses $M_V^2$, not a logarithm $U_\text{amp}$ lacks. T
 $Z$-pair remainder evaluated with $W$ masses, the remainder's extra $s$-channel piece for $W$ pairs not being coded: the
 $L^2$ coefficient of the difference is at most $0.029$ in size, its $L$ coefficient up to $0.47\pm0.11$ in size on
 $u\bar d\to W^+Z$, so these sides are not verified against their own remainder. Finally, $V/B-U_\text{amp}$ still keeps
-forward single logarithms, since $U$ carries $-3C_FL$ on $q\bar q\to VV'$ only. At $100$\,TeV in the last decade the $L$
-coefficient is $-4.01$ to $-3.99$ on the $14$ massless quark-exchange sides and the $2$ gluon-exchange sides whose fit
-settles, and $-6.16$ on the eight four-quark gluon-exchange sides and $-5.86$ on $gg\to gg$, whose fits do not settle;
-it is $-0.03$ on $q\bar q\to\gamma\gamma$, which carries $U$'s term, and $-2.39$ to $-0.68$ on the four mixed-order
-four-quark sides. On the other sides without a massive final that exchange no gluon or quark it is $-8.00$ on the $W$-exchange sides of $us\to cd$ and
-$d\bar s\to\bar cu$, $-2.33$ and $-0.67$ on the two sides of $q\bar q\to q'\bar q'$, $+0.33$ on the $u$ side of
-$qg\to\gamma q$ and zero on the rest.
+a forward single logarithm $bL$, since $U$ carries $-3C_FL$ on $q\bar q\to VV'$ only; par.~\ref{par:loopr_forward_single}
+gives it per side in closed form.
 % src: python3 analysis/loop_r/forward_synth.py amp_facts @a318ba68b
 % claim: 1000.n_changed=64
 % claim: 1000.n_settled=42
@@ -695,21 +690,6 @@ $qg\to\gamma q$ and zero on the rest.
 % claim: dks.w_abs_a_R_max=0.029
 % claim: dks.w_abs_b_R_max=0.47
 % claim: dks.w_sig_b_R_at_max=0.11
-% claim: single_by_class.quark.n_settled=14
-% claim: single_by_class.quark.b_min=-4.01
-% claim: single_by_class.quark.b_max=-3.99
-% claim: single_by_class.gluon.n_settled=2
-% claim: single_by_class.gluon.unsettled_b_min=-6.16
-% claim: single_by_class.gluon.unsettled_b_max=-5.86
-% claim: single_by_class.quark_vv.b_min=-0.03
-% claim: single_by_class.mixed_order.n=4
-% claim: single_by_class.mixed_order.b_min=-2.39
-% claim: single_by_class.mixed_order.b_max=-0.68
-% claim: single_100TeV.v4_us_cd_nlo:u.b=-8.00
-% claim: single_100TeV.v4_dsx_cxu_nlo:u.b=-8.00
-% claim: single_100TeV.v4_ddx_bbx_qcdborn_nlo:t.b=-2.33
-% claim: single_100TeV.v4_ddx_bbx_qcdborn_nlo:u.b=-0.67
-% claim: single_100TeV.v4_dg_ad_nlo:u.b=0.33
 % allow: 2610.40823 9803250 9708239 0.01 1 100 3 2 10^{-6} 10^{-10} 10^{-1} 0 500 50 7 because they are the placed grid's ends, a = 0, the high-energy fit cut in GeV, they are the arXiv numbers, the pool window of par:loopr_forward_cx, the placed energies in TeV, the -3 C_F L term's factor and the exponent of L^2, the fit's event floor, the no-verdict bar 7/12 of par:loopr_forward_cx
 \begin{figure}[t]
   \centering
@@ -732,6 +712,67 @@ $qg\to\gamma q$ and zero on the rest.
     (gluon, a quark with a massless or a massive final, the top quark, nothing). Dashed: $a=0$; dotted: equal coefficients. On the pools the massive sides sit near $|t_\text{side}|\sim M_V^2$,
     where the remainder's own $L^2$ coefficient is not zero; on the placed points, further forward, it is.}
   \label{fig:loopr_forward_amp}
+\end{figure}
+
+\paragraph{The forward single logarithm left in $V/B-U_\text{amp}$ (2026-12-20).}\label{par:loopr_forward_single}
+$U_\text{amp}$ carries a single logarithm only on $q\bar q\to VV'$, so the question from ``do they claim to be every
+possible universal structure at one loop? Why exactly wouldn't there be another one?'' (2026-12-05) is whether the
+single logarithm $bL$ that $V/B-U_\text{amp}$ keeps is fixed by published one-loop amplitudes as well. We read $b$ on the
+$62$ massless sides of the placed points of par.~\ref{par:loopr_forward_synth} at $\sqrt{\hat s}=1$\,TeV and compare it
+with a closed form per class of side, less $U_\text{amp}$'s own $-3C_FL$ where it has one. On a side that exchanges a
+gluon or a quark, the one-loop amplitude is the Regge trajectory times two impact factors (hep-ph/0109028 for gluon,
+hep-ph/0201240 for quark exchange), whose single poles Catani's operator fixes: at $\mu^2=\hat s$,
+$b=-\sum_I\gamma_I+n_g\beta_0$ over the four legs $I$, with $\gamma_q=\tfrac32C_F$, $\gamma_g=\beta_0=(11C_A-2n_f)/6$ and
+$n_g$ the power of $g_s$ in the Born amplitude. On a side that exchanges a $W$ between two quark lines, each line is the
+quark form factor at $q^2=t_\text{side}$ and $b=-6C_F$. On a side that exchanges flavour but no particle, the forward
+expansion of the full one-loop amplitudes (hep-ph/0010212 for four quarks, hep-ph/0201274 for $qg\to\gamma q$) gives
+$b=2\langle T_1\cdot T_X\rangle/B$, with $1$ and $X$ the side's beam and final legs, and $b=0$ where they share no
+colour; this law is our expansion of those amplitudes, stated in neither paper. We find that the $58$ sides with a
+source follow their closed form, from $b=-8.00$ to $+0.33$, within $0.035$ and at most $0.5$ of their errors
+(Fig.~\ref{fig:loopr_forward_single}). The four four-quark sides whose Born mixes QCD and electroweak orders have no
+published closed form. On the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$ the truth less the pure-QCD
+amplitude of hep-ph/0010212 varies by $5.5$ over the points, and the flavour law with the pool's own colour correlation
+misses $b$ by $0.081$, $37$ errors; on the $u$ sides of $b\bar b\to b\bar b$ and $d\bar d\to d\bar d$ it holds within
+$0.004$. At $100$\,TeV the eight four-quark gluon-exchange sides read $b=-6.16$ and $gg\to gg$ $-5.86$, against $-0.33$
+to $-0.31$ and $-7.66$ at $1$\,TeV, because there the truth is not a function of $|t_\text{side}|/\hat s$ alone: at equal
+$|t_\text{side}|/\hat s$ over the last two decades the finite part over the Born at $100$\,TeV less that at $1$\,TeV varies by $2.2$ and
+$1.3$ on these sides, against at most $0.0073$ on every other side. These values therefore do not test the law, and we
+read $b$ at $1$\,TeV. Finally, on every massless side with a published one-loop amplitude, the single logarithm
+$V/B-U_\text{amp}$ keeps is the closed form of its class.
+% src: python3 analysis/loop_r/single_closed.py facts @0db1171d4
+% claim: n_sides=62
+% claim: sourced.n=58
+% claim: sourced.closed_min=-8.00
+% claim: sourced.closed_max=0.33
+% claim: sourced.absdev_max=0.035
+% claim: sourced.pull_abs_max=0.5
+% claim: mixed.v4_ds_ds_nlo:u.truth_minus_pure_qcd_spread=5.5
+% claim: mixed.v4_ds_ds_nlo:u.absdev=0.081
+% claim: mixed.v4_ds_ds_nlo:u.pull=37
+% claim: mixed.v4_bbx_bbx_nlo:u.absdev=0.004
+% claim: four_quark_gluon.b_100TeV.0=-6.16
+% claim: gg.b_100TeV=-5.86
+% claim: four_quark_gluon.b_1TeV.0=-0.33
+% claim: four_quark_gluon.b_1TeV.1=-0.31
+% claim: gg.b_1TeV=-7.66
+% claim: four_quark_gluon.c0_spread=2.2
+% claim: gg.c0_spread=1.3
+% claim: c0_spread_rest_max=0.0073
+% allow: 0109028 0201240 0010212 0201274 1 100 3 2 6 11 10^{-1} 10^{-6} 0 because they are the arXiv numbers, the placed energies in TeV, the factors and exponents of the closed forms (-3 C_F L, gamma_q = 3/2 C_F, beta_0 = (11 C_A - 2 n_f)/6, -6 C_F, the power 2 of L), b = 0 and the placed grid's ends
+\begin{figure}[t]
+  \centering
+  \includegraphics{../analysis/loop_r/figs/forward_single.pdf}
+  % src: python3 analysis/loop_r/single_closed.py plot @0db1171d4
+  \caption{The coefficient $b$ of $L=\ln(\hat s/|t_\text{side}|)$ in the one-loop finite part over the Born at
+    $\mu^2=\hat s$ less $U_\text{amp}$, the forward term per side from the amplitude's published limits, on the $62$
+    massless sides of the $2\to2$ one-loop pools, at points placed at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five
+    per decade, at $\sqrt{\hat s}=1$\,TeV. $b_\text{fit}$ is the coefficient of a quadratic fit in $L$ over the last two
+    decades, its bars the larger of the change from the fit one decade higher and the fit error; $b_\text{closed}$ is
+    the closed form of the side's class, from the side's Born: a gluon or a quark exchanged, a $W$ exchanged between two
+    quark lines, flavour exchanged without a particle, or no colour shared between the side's beam and final. Open
+    circles: four-quark sides whose Born mixes QCD and electroweak orders, which have no published closed form, placed
+    at the flavour-exchange law with the pool's own colour correlation. Dashed: $b_\text{fit}=b_\text{closed}$.}
+  \label{fig:loopr_forward_single}
 \end{figure}
 
 \paragraph{$V/B-U$ against $V/B$ across the catalogue pretraining (2026-12-18).}\label{par:loopr_catalog} Across the
@@ -12624,6 +12665,13 @@ from scratch $1.34$ and $1.08$ (bands $1.48$, $1.30$). On MSE$(\ln|V|)$ the same
 while the fine-tune lies above from scratch at $10^2$ ($1.56$, band $1.39$; $1.47$ against $0.940$). The weights carry
 nothing for this target, and the path is not what loses it. The from-scratch and fine-tuned arms reproduce the
 earlier cells of the same searches (ratios $0.937$ to $1.19$, within their bands).
+Region by region (soft gluon $x_g<0.05$, collinear $y<0.05$, the rest hard) the weights and the parent's inputs
+and $\mu,\sigma$ stay within their bands at both sizes. At $10^2$ the fine-tune lies above from scratch on the
+collinear events ($1.97$, band $1.76$) and its soft-event seeds spread too widely to resolve ($6.93$, band $11.4$); at
+$10^3$ the fine-tune's learning rate, batch and layer decay read below the from-scratch ones on the hard events
+($0.756$, band $1.25$). The setup is not the one first asked about, a one-loop $u\bar u\to d\bar d$ target from
+$e^+e^-\to d\bar d$ and $e^+e^-\to ZZ$ parents: here the parent holds $u\bar u\to d\bar d$ itself, and the target is a
+$2\to3$ process.
 The trajectories say why (Fig.~\ref{fig:uuddg_edge_val}). A ridge regression refit on the parent's frozen
 trunk at step 0 reaches a validation median of $0.683$ to $0.747$ at $10^2$ and $0.635$ to $0.645$ at $10^3$, at the
 level of the same refit on the fresh trunks of the from-scratch arm and of fresh weights with the parent's inputs
@@ -12636,7 +12684,13 @@ median over the $5000$ test events of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$, an
 each run's final model (the mean at its best $\mathrm{val\_loss\_no\_reg}$ checkpoint, then the $\sigma$ fit), the
 median of the three seeds; a ratio is of two such medians and its band the larger of the two cells' seed max over min,
 at least $1.12$.
-% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @cea06412a
+% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @d3a4ab89e
+% claim: d4.F/S_coll=1.97
+% claim: d4.F/S_coll_band=1.76
+% claim: d4.F/S_soft=6.93
+% claim: d4.F/S_soft_band=11.4
+% claim: d6.H_hard=0.756
+% claim: d6.H_hard_band=1.25
 % claim: d4.W=0.883
 % claim: d6.W=1.17
 % claim: d4.W_band=1.35
@@ -12681,7 +12735,7 @@ at least $1.12$.
 % claim: d4.S_val_meet=0.63
 % claim: d6.F_val_meet=0.601
 % claim: d6.S_val_meet=0.607
-% allow: 10^2 10^3 42 44 0 6 5000 1.12 because they are the training sizes, seeds, the step, the arm count, the test events and the design's band floor
+% allow: 10^2 10^3 42 44 0 6 5000 1.12 0.05 2 3 because they are the training sizes, seeds, the step, the arm count, the test events, the design's band floor, the region cut and the process multiplicity
 
 \begin{figure}[t]
 \centering
