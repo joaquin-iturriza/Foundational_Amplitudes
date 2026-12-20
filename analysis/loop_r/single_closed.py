@@ -5,7 +5,7 @@ coefficient b of the placed points (forward_synth.py amp_read, data/forward_amp_
 c0 as our pools store it (qqv_closed.py): the eps^0 coefficient of 2 Re<M0|M1>/<M0|M0> (CDR Born), alpha_s/2pi,
 (4pi)^eps/Gamma(1-eps) taken out, mu^2 = s_hat. On a massless 2 -> 2, U_dl = sum <T_I.T_J>/B ln^2(s/|s_IJ|)/2 has
 |s_IJ| = |t| or ~s, so it carries no single L; U_amp's only single L is loop_factor's -3 C_F L on q q~ -> colourless
-vectors (b_U below is read off loop_factor itself). So b(V/B - U_amp) = b(c0) - b_U, with b(c0) per class:
+vectors (b_U below: b(c0 - U_dl) - b(c0 - U_amp) of the placed points' last-decade fits). So b(V/B - U_amp) = b(c0) - b_U, with b(c0) per class:
 
   regge   one particle exchanged (loop_factor.exchange_casimir C_x > 0, a gluon or a quark): the bare one-loop amplitude
           is (mu^2/|t|)^eps [alpha^(1) L + C_a(t) + C_b(t)] with alpha^(1) = 2 C_x/eps exactly (Del Duca-Glover
@@ -22,7 +22,7 @@ vectors (b_U below is read off loop_factor itself). So b(V/B - U_amp) = b(c0) - 
           same law at n_g = 0; the form factor C_F(-2/eps^2 - 3/eps - 8) is the C_F part of DDG's B10^qg).
   flavour no particle exchanged (C_x = 0, not a W side): from the full one-loop amplitudes, Anastasiou-Glover-Oleari-
           Tejeda-Yeomans hep-ph/0010212 (q q~ -> q' q~' and crossings: <M0|M1> = F_1 + <M0|I^(1)|M0>, F_1 and f(s,t,u)
-          as printed below their eq. (I1M1), about eqs. 37-39 by count; coded in agot_m01) and AGT hep-ph/0201274 (q g -> gamma q crossed, qqv_closed.py),
+          as printed just after their eq. (I1M1), Results section, IR-poles subsection; coded in agot_m01) and AGT hep-ph/0201274 (q g -> gamma q crossed, qqv_closed.py),
           expanded forward here:
               b(c0) = 2 <T_1.T_X>/B,   a(c0) = <T_1.T_X>/B  (legs 1 and X the beam and final of the side),
           zero where the side's legs share no colour (leptons, a W's other side, an s-channel W). No paper states it
@@ -57,7 +57,7 @@ GAM = {"q": 1.5 * CF, "g": B0}
 
 # ---- AGOT hep-ph/0010212: massless distinct quarks, all incoming q(p1) q~(p2) q'(p3) q~'(p4), s = s12, t = s23, u = s13
 def _f(s, t, u, mu2):
-    """AGOT's f(s,t,u) (Results section, below eq. 3.9): masters as printed (selftest: the poles then match I^(1))"""
+    """AGOT's f(s,t,u) (as printed just after eq. (I1M1), Results section, IR-poles subsection): masters as printed (selftest: the poles then match I^(1))"""
     A = M(S(4 * (u ** 2 + t ** 2), -2 * (3 * u * t + 6 * t ** 2 + 5 * u ** 2), -s * (7 * t + 5 * u)), S(1 / s ** 2),
           bub(s, mu2) - bub(t, mu2), S(1.0, lo=-1))
     B = M(S(1.0, -2.0), S(6 * t ** 2 + 2 * u ** 2, -3 * s ** 2), S(u / s ** 2), box6(s, t, mu2))
@@ -121,25 +121,6 @@ def closed_c0(p, pdg, name="", pure_qcd=False):
 
 
 # ---- the closed forms per side
-def _t1x(pdg, X, cc=None, legs=None):
-    """<T_1.T_X>/B (legs 0 and X; 0 when either is colourless): the pool's colour-correlated Borns (median over the
-    points, constant for a pure-QCD Born) or loop_factor's colour matrix"""
-    if not (LF._massless_type(pdg[0]) and LF._massless_type(pdg[X])):
-        return 0.0
-    if cc is not None:
-        legs = list(legs)
-        return float(np.median(np.asarray(cc)[:, legs.index(0), legs.index(X)]))
-    col, Mx = LF.colour_matrix(pdg)
-    return float(Mx[col.index(0), col.index(X)])
-
-
-def mixed(name, pdg, X):
-    """a four-quark side with no exchange whose pool's Born mixes QCD and EW orders (forward_synth.amp_facts' MIXED)"""
-    return [LF._massless_type(x) for x in pdg] == ["q"] * 4 and "qcdborn" not in name \
-        and LF.exchange_casimir(pdg, X) == 0 and not LF._w_side(pdg, X) \
-        and LF.exchange_casimir(pdg, 5 - X) > 0
-
-
 def b_U(amp_side, rs="1000"):
     """U_amp's own L coefficient on a side, read off the placed points: b(c0 - U_dl) - b(c0 - U_amp) in the last decade
     (U_dl carries no single L on a massless 2 -> 2, so this is the forward term's)"""
@@ -150,19 +131,17 @@ def b_U(amp_side, rs="1000"):
 def closed_b(name, pdg, side, cc=None, legs=None):
     """(class, b(c0) closed, source) for a massless side"""
     X = 2 if side == "t" else 3
-    C = LF.exchange_casimir(pdg, X)
-    if C > 0:
-        ty = [LF._massless_type(x) for x in pdg]
+    cl = FS.side_class(name, pdg, side, cc=cc, legs=legs)
+    ty = [LF._massless_type(x) for x in pdg]
+    if cl in ("gluon", "quark"):
         ng = 2 - sum(t is None for t in ty)   # g_s power of the Born amplitude (colourless finals carry none)
         b = -sum(GAM[t] for t in ty if t) + ng * B0
-        return ("gluon" if C == CA else "quark"), b, "DDG hep-ph/0109028 App. A B10 / BDFG hep-ph/0201240 eq. 14 / AGT hep-ph/0201274"
-    if LF._w_side(pdg, X):
-        return "w", -sum(GAM[t] for t in map(LF._massless_type, pdg) if t), "quark form factor (C_F part of DDG B10^qg)"
-    b = 2 * _t1x(pdg, X, cc, legs)
-    if mixed(name, pdg, X):
-        return "mixed", b, "none (pure-QCD flavour law shown for reference)"
-    return ("flavour" if b else "none"), b, ("AGOT hep-ph/0010212 / AGT hep-ph/0201274 expanded" if b else
-                                             "no colour shared at |t|")
+        return cl, b, "DDG hep-ph/0109028 App. A B10 / BDFG hep-ph/0201240 eq. 14 / AGT hep-ph/0201274"
+    if cl == "w":
+        return cl, -sum(GAM[t] for t in ty if t), "quark form factor (C_F part of DDG B10^qg)"
+    b = 2 * FS.t1x(pdg, X, cc, legs)
+    return cl, b, {"mixed": "none (the flavour law with the pool's colour, for reference)",
+                   "flavour": "AGOT hep-ph/0010212 / AGT hep-ph/0201274 expanded", "none": "no colour shared at |t|"}[cl]
 
 
 # ---- selftest
@@ -217,11 +196,8 @@ def selftest():
 
 # ---- compare against the placed points
 def _meas(dec):
-    """(b, err) of the last decade: err = max(fit error, shift from the decade before), as a_inf's d"""
-    k = max(dec, key=int)
-    a, da, b, db = dec[k]
-    prev = dec.get(str(int(k) - 1))
-    return b, max(db, abs(b - prev[2]) if prev else np.inf), a
+    """(b, err, a) of the last decade, err as a_inf's d (forward_synth.settle)"""
+    return FS.settle(dec, 1) + (dec[max(dec, key=int)][0],)
 
 
 def rows():

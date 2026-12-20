@@ -82,13 +82,54 @@ def coeffs(v, y, full=False):
     return out
 
 
+def settle(dec, i=0):
+    """(coefficient i of the most forward window, d = max(its shift from the window one decade wider, its fit error),
+    inf without one) of coeffs' {k: (a, da[, b, db])}, keys int or str; i = 0 the L^2 coefficient a, 1 the L one b"""
+    k = max(dec, key=int)
+    prev = next((dec[j] for j in dec if int(j) == int(k) - 1), None)
+    c = dec[k][2 * i]
+    return c, max(abs(c - prev[2 * i]) if prev is not None else np.inf, dec[k][2 * i + 1])
+
+
 def a_inf(v, y):
     """(a_inf, d): a of the most forward window, d = max(its shift from the window one decade wider, its fit error)"""
     a = coeffs(v, y)
     if len(a) < 2:
         return None
-    k = max(a)
-    return a[k][0], max(abs(a[k][0] - a[k - 1][0]), a[k][1]), {str(j): x[0] for j, x in a.items()}
+    return settle(a, 0) + ({str(j): x[0] for j, x in a.items()},)
+
+
+def t1x(pdg, X, cc=None, legs=None):
+    """<T_1.T_X>/B (legs 0 and X; 0 when either is colourless): the pool's colour-correlated Borns (median over the
+    points, constant for a pure-QCD Born) or loop_factor's colour matrix"""
+    import loop_factor as LF
+    if not (LF._massless_type(pdg[0]) and LF._massless_type(pdg[X])):
+        return 0.0
+    if cc is not None:
+        legs = list(legs)
+        return float(np.median(np.asarray(cc)[:, legs.index(0), legs.index(X)]))
+    col, Mx = LF.colour_matrix(pdg)
+    return float(Mx[col.index(0), col.index(X)])
+
+
+def side_class(name, pdg, side, sub=False, cc=None, legs=None):
+    """the class of a massless 2 -> 2 side (legs 0, 1 in; X = 2 on the t side, 3 on the u side) by what its Born
+    exchanges, from loop_factor: 'gluon' or 'quark' (exchange_casimir C_x > 0: C_A or C_F; sub: 'quark_vv' where the
+    finals are colourless, q q~ -> gamma gamma, on which U carries -3 C_F L), 'w' (a W between two quark lines),
+    'mixed' (four quarks, nothing exchanged here and a gluon on the other side, the pool's Born mixing QCD and
+    electroweak orders: no 'qcdborn' in its name), 'flavour' (nothing exchanged, legs 0 and X share colour:
+    t1x not 0, from the pool's colour-correlated Borns cc (legs: their leg order) where given), 'none'"""
+    import loop_factor as LF
+    X = 2 if side == "t" else 3
+    ty = [LF._massless_type(x) for x in pdg]
+    C = LF.exchange_casimir(pdg, X)
+    if C > 0:
+        return "gluon" if C > 2 else "quark_vv" if sub and not any(ty[2:]) else "quark"
+    if LF._w_side(pdg, X):
+        return "w"
+    if ty == ["q"] * 4 and "qcdborn" not in name and LF.exchange_casimir(pdg, 5 - X) > 0:
+        return "mixed"
+    return "flavour" if abs(t1x(pdg, X, cc, legs)) > 1e-12 else "none"
 
 
 def read_side(key):
@@ -470,7 +511,6 @@ def amp_facts():
     # placed_facts; the four-quark sides with a mixed-order Born apart) the range of b over the sides whose a_inf
     # settles (d < SETTLE) and the sides that do not
     syn = json.load(open(OUT_ALL))
-    MIXED = {"v4_db_bd_nlo", "v4_ds_ds_nlo", "v4_bbx_bbx_nlo", "v4_ddx_ddx_nlo", "v4_bb_bb_nlo", "v4_dd_dd_nlo"}
     out["single_100TeV"], by = {}, {}
     for k, e in amp.items():
         if "skip" in e or max(syn[k]["masses"]) > 0:
@@ -479,9 +519,8 @@ def amp_facts():
         a, da, b, db = dk[max(dk, key=int)]
         q = e["100000"]["c0-Uamp"]
         p, side = k.split(":")
-        C = cat[p]["C_x"][side]
-        c = ("mixed_order" if p in MIXED and C <= 0 else "none" if C <= 0 else "gluon" if C > 2 else
-             "quark_vv" if p.endswith("_aa_nlo") else "quark")   # quark_vv: q q~ -> gamma gamma, where U has -3 C_F L
+        c = side_class(p, syn[k]["pdg"], side, sub=True, cc=syn[k]["1000"].get("cc"), legs=syn[k]["1000"].get("cc_legs"))
+        c = {"mixed": "mixed_order", "w": "none", "flavour": "none"}.get(c, c)   # this paragraph's classes
         out["single_100TeV"][k] = {"cls": c, "b": round(b, 2), "db": round(db, 2), "a_inf": round(q["a_inf"], 3),
                                    "d": round(q["d"], 3)}
         o = by.setdefault(c, {"settled": [], "unsettled": []})
