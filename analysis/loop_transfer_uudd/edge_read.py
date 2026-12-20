@@ -153,6 +153,33 @@ def read():
                   {n: (round(p["ratio"], 3), round(p["band"], 3), p["verdict"]) for n, p in out["pairs"][f"d{D}_{g}"].items()})
 
 
+def trajsum():
+    """The design's branch-(4) read of the trajectories (data/edge_traj.json -> data/edge_trajsum.json), per D_train:
+    step-0 ridge-refit val median (per seed) of F (parent trunk), N@S (fresh trunk, parent's inputs) and S (fresh trunk);
+    the first checkpoint >= 1 where F's 3-seed val median is <= S's; F's CKA per block against the parent and
+    ||w-w0||/||w0|| per block there (per seed), and N@S's CKA against the parent at step 0."""
+    T = json.load(open(TRAJ))
+    out = {}
+    for D in (4, 6):
+        st = lambda a, s: {x["step"]: x for x in T[f"d{D}_{a}_s{s}"]["steps"]}
+        med = lambda a: {k: float(np.median([st(a, s)[k]["val"]["med_r"] for s in SEEDS]))
+                         for k in st(a, 42) if k >= 1 and all((st(a, s).get(k) or {}).get("val") for s in SEEDS)}
+        mf, ms = med("F"), med("S")
+        meet = next((k for k in sorted(mf) if k in ms and mf[k] <= ms[k]), None)
+        o = {"refit0": {a: [st(a, s)[0]["refit_val"]["med_r"] for s in SEEDS] for a in ("F", "NatS", "S")},
+             "F_zero_shot": [st("F", s)[0]["val"]["med_r"] for s in SEEDS], "meet_step": meet,
+             "NatS_cka0": [st("NatS", s)[0]["cka"] for s in SEEDS]}
+        if meet is not None:
+            o.update(F_val_meet=mf[meet], S_val_meet=ms[meet], F_cka_meet=[st("F", s)[meet]["cka"] for s in SEEDS],
+                     F_dist_meet=[st("F", s)[meet]["dist_rel"] for s in SEEDS])
+        out[f"d{D}"] = o
+        print(f"D_train 10^{D / 2:g}: refit0", {a: [round(x, 3) for x in v] for a, v in o["refit0"].items()},
+              "F zero-shot", [round(x, 3) for x in o["F_zero_shot"]], "meet", meet,
+              {k: round(o[k], 3) for k in ("F_val_meet", "S_val_meet") if k in o})
+    json.dump(out, open(os.path.join(DATA, "edge_trajsum.json"), "w"), indent=1)
+
+
+SEEDS = (42, 43, 44)
 FIG = os.path.join(HERE, "figs_uuddg")
 SPECS = os.path.join(DATA, "uuddg_specs")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
@@ -195,8 +222,8 @@ def figs():
             if len(v) == 3:
                 recs2.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
     s2 = {"kind": "rows", "out": os.path.join(FIG, "edge_path_test"), "records": recs2, "arms": rarms, "panels": PAN,
-          "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "upper left", "legend": "lower right",
-          "legend_panel": 1, "band": 1.6, "xticks": [0.05, 0.1, 0.2, 0.5, 1.0], "xticklabels": ["0.05", "0.1", "0.2", "0.5", "1"]}
+          "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "upper right", "legend": "upper left",
+          "legend_panel": 0, "band": 2.6, "xticks": [0.05, 0.1, 0.2, 0.5, 1.0], "xticklabels": ["0.05", "0.1", "0.2", "0.5", "1"]}
     os.makedirs(SPECS, exist_ok=True)
     for s in (s1, s2):
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
@@ -213,4 +240,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "figs": figs}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "figs": figs}[sys.argv[1]](*sys.argv[2:])
