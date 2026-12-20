@@ -257,12 +257,19 @@ def sizes():
     return _SZ
 
 
-def size_hit(fn, line):
-    """True when `line` (of file `fn`) is in two-loop scope and holds an integer equal to a two-loop file's size."""
-    if not (TWOLOOP_PATH.match(fn) or SIZE_WORD.search(line)):
+MIN_SIZE = 1000   # in prose (a commit message, STUDIES.md) a smaller integer is a count, not a file size (the smallest sizes are 3 digits)
+
+
+def size_hit(fn, line, kit_section=True):
+    """True when `line` (of file `fn`) is in two-loop scope and holds an integer equal to a two-loop file's size.
+    kit_section=False (a STUDIES.md line under a non-kit_* heading) is out of scope; integers under MIN_SIZE
+    count only in files, never in prose."""
+    path = bool(TWOLOOP_PATH.match(fn))
+    prose = fn in ("", "STUDIES.md")
+    if not kit_section or not (path or SIZE_WORD.search(line)):
         return False
     s = sizes()
-    return any(m.group(0) in s for m in INT.finditer(line))
+    return any(m.group(0) in s and (not prose or int(m.group(0)) >= MIN_SIZE) for m in INT.finditer(line))
 
 
 def hits_in_lines(lines, name="text", rx=None):
@@ -299,7 +306,8 @@ def hits_in_diff(diff, rx=None, text_of=None):
             elif unsourced(fn, l[1:], _kit_section(texts.setdefault(fn, text_of(fn) or []), n)
                            if fn == "STUDIES.md" and text_of else True):
                 out.append("%s:%d (a decimal in two-loop scope)" % (fn, n))
-            elif size_hit(fn, l[1:]):
+            elif size_hit(fn, l[1:], _kit_section(texts.setdefault(fn, text_of(fn) or []), n)
+                          if fn == "STUDIES.md" and text_of else True):
                 out.append("%s:%d (a two-loop file size)" % (fn, n))
         elif not l.startswith("-") and not l.startswith("\\"):
             n += 1

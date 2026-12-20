@@ -197,6 +197,12 @@ def test_size_rule_replays_removed_lines():
         assert not kf.size_hit("sweep/gen_ho2.py", "    seeds = [42, 43, 44]")
         assert not kf.size_hit("recipes/catalog.yaml", "  - {name: ee_uug, n_train: 7357}")   # not two-loop scope
         assert kf.size_hit("", "kit_ho_gg_tt pool has 7357 points")                        # a commit message
+        # 2026-12-20 misfire: a one-loop STUDIES.md section's counts next to the words "two-loop"
+        assert not kf.size_hit("", "two-loop pool is not used; 735 events", True)           # a count under MIN_SIZE
+        assert kf.size_hit("sweep/gen_ho2.py", "n_val: 735")                                 # a file: any size
+        d = "+++ b/STUDIES.md\n@@ -0,0 +1 @@\n+two-loop is out of scope here, 7357 events\n"
+        assert kf.hits_in_diff(d, rx={}, text_of=lambda fn: ["## loop_r: x", "two-loop"]) == []
+        assert kf.hits_in_diff(d, rx={}, text_of=lambda fn: ["## kit_x: x"]) == ["STUDIES.md:1 (a two-loop file size)"]
     finally:
         kf.SIZES, kf._SZ = old, None
 
