@@ -212,6 +212,10 @@ def claims():
             o[n + "_mse"], o[n + "_mse_band"] = f(pr["ratio"]), f(pr["band"])
         for a in ("S", "F"):
             o[a + "_mse"] = f(R["cells"][f"d{D}_{a}"]["mse"]["median"])
+        for g in ("soft", "coll", "hard"):   # per region: every pair's ratio and band
+            for n, pr in R["pairs"][f"d{D}_{g}"].items():
+                o[f"{n}_{g}"], o[f"{n}_{g}_band"] = f(pr["ratio"]), f(pr["band"])
+            o[f"branch_{g}"] = R["branch"][f"d{D}_{g}"]
         for a in ("S", "F"):
             c = R["control"][f"d{D}_{a}"]
             o[f"control_{a}"], o[f"control_{a}_band"] = f(c["ratio"]), f(c["band"])
