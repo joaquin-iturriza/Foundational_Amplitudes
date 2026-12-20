@@ -58,6 +58,7 @@ def drawn():
             for a in arms:
                 for k in range(4, 9):
                     s16, s8 = f"{fam}{a}16k_{p}_d{k}", f"{fam}{a}_{p}_d{k}"
+                    assert not (fam == "ltumk_shstd_" and k >= 7 and s8 in BC and s16 not in BC), s16   # no silent 8000-step fallback
                     s = s16 if s16 in BC else s8
                     if s in BC:
                         out[s] = (fig, p, a, k)
@@ -97,6 +98,10 @@ def main():
                 byfig[D[c][0] if c in D else g][v] += 1
             print("SUMMARY " + json.dumps({"key": key, "set": g, **f.summary(rr, "F"), "by_figure": byfig}))
         print("SHORT " + json.dumps({"key": key, "cells": [x[0] for x in short if x[0] in D]}))
+        # repo-reviewer FIX: cells the standing figures draw from D774's short reruns; here both panels use the searched trial at full steps
+        shorts = {c["sweep"] for c in json.load(open(os.path.join(HERE, "data", "short_rerun_cells.json")))}
+        print("D774_SHORT " + json.dumps({"key": key, "drawn": sorted(shorts & set(D)),
+                                          "counted": sorted(shorts & {r[0] for r in sets["drawn"]})}))
         kept = sorted(s for s in D if BC[s]["best_batch"] == BC[s]["choices"][1])
         print("KEPT_B2 " + json.dumps({"key": key, "n": len(kept), "cells": kept}))
         recs = []
@@ -121,8 +126,7 @@ def main():
             for a, k, s in cells:
                 for i, side in enumerate(("K", "F")):
                     v = C[side].get(s) or (C["K"].get(s) if side == "F" and BC[s]["best_batch"] == BC[s]["choices"][1] else None)
-                    if not v or len(v) < 3:
-                        continue
+                    assert v and len(v) == 3, (s, side)   # a short cell is never dropped silently
                     y = list(v.values())
                     m = float(np.median(y))
                     recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2), "y": m, "yerr": [m - min(y), max(y) - m]})
