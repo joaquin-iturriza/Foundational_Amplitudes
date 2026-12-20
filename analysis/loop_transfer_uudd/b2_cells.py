@@ -134,7 +134,9 @@ def main():
                     assert v and len(v) == 3, (s, side)   # a short cell is never dropped silently
                     y = list(v.values())
                     m = float(np.median(y))
-                    recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2), "y": m, "yerr": [m - min(y), max(y) - m]})
+                    # cold read 5: the panels kind takes no arm dx, so the dodge is in x itself, the same for every marker of a cell
+                    recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2) * float(DX[len(order)][order.index(a)]), "y": m,
+                                 "yerr": [m - min(y), max(y) - m]})
             if not recs:
                 continue
             # cold read 1: the cells where B2 reads beyond the seed range, ringed on the B2 panel
@@ -143,18 +145,19 @@ def main():
                 xx = 10 ** (k / 2) * float(DX[len(order)][order.index(a)])
                 if BC[s]["best_batch"] == BC[s]["choices"][1]:
                     y = list(C["K"][s].values())
-                    recs.append({"panel": 1, "arm": "kept", "x": xx, "y": float(np.median(y)), "yerr": [0.0, 0.0]})
+                    recs.append({"panel": 1, "arm": "kept", "x": xx, "y": float(np.median(y))})
                 if s in shorts:
                     y = list(C["K"][s].values())
-                    recs.append({"panel": 0, "arm": "short", "x": xx, "y": float(np.median(y)), "yerr": [0.0, 0.0]})
+                    recs.append({"panel": 0, "arm": "short", "x": xx, "y": float(np.median(y))})
             for a, k, s in cells:   # cold read 4: each arm at B* again in the B2 panel, faint dashed, the change read in one panel
                 y = list(C["K"][s].values())
-                recs.append({"panel": 1, "arm": a + "@Bstar", "x": 10 ** (k / 2), "y": float(np.median(y))})
+                recs.append({"panel": 1, "arm": a + "@Bstar", "x": 10 ** (k / 2) * float(DX[len(order)][order.index(a)]),
+                             "y": float(np.median(y))})
             for a, k, s in cells:
                 if V.get(s, "SAME") != "SAME":
                     y = list(C["F"][s].values())
                     recs.append({"panel": 1, "arm": V[s], "x": 10 ** (k / 2) * float(DX[len(order)][order.index(a)]),
-                                 "y": float(np.median(y)), "yerr": [0.0, 0.0]})
+                                 "y": float(np.median(y))})
             lo = min(r["y"] - r.get("yerr", [0, 0])[0] for r in recs) / 1.5
             hi = max(r["y"] + r.get("yerr", [0, 0])[1] for r in recs) * 1.5
             dec = [10.0 ** e for e in range(int(np.ceil(np.log10(lo))), int(np.floor(np.log10(hi))) + 1)]
@@ -164,9 +167,9 @@ def main():
                       "yscale": "log", "ylim": [lo, hi], "fixed_y": True, "ncols": 3, "legend_spare": True,
                       "legend": "upper right", "xlim": [10 ** 1.75, 10 ** 4.3],   # cold read 4: no ring cut at 10^4
                       "arms": {a: {"label": arms[a][0], "color": arms[a][1], "marker": arms[a][2],
-                                   "dx": float(DX[len(order)][i])} for i, a in enumerate(order)} | {
+                                   } for i, a in enumerate(order)} | {
                           a + "@Bstar": {"label": None, "color": arms[a][1], "marker": None, "line": "--", "lw": 0.8,
-                                         "alpha": 0.45, "dx": float(DX[len(order)][i]), "zorder": 1}
+                                         "alpha": 0.45, "zorder": 1}
                           for i, a in enumerate(order)} | {
                           "Bstar_key": {"label": "each arm at $B^*$ (dashed)", "color": "grey", "marker": None,
                                         "line": "--", "lw": 0.8, "key": True}} | {
