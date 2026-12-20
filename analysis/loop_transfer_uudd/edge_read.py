@@ -281,6 +281,70 @@ def figs():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def figs2():
+    """The rest of the result's figure set (CLAUDE.md, Results and reporting), from data/transfer_read_edge.npz and
+    data/edge_read.json: edge_mse (MSE(ln|V|) per run, as edge_path_test); edge_regions (each arm's 3-seed median
+    med|ln| in the soft, collinear and hard regions, one panel per D_train); per D_train, edge_delta_d<D> (histogram of
+    |Delta| = |ln(|V_pred|/|V_true|)|, the three seeds' test events pooled per arm) and edge_truepred_d<D> (sum |V| per
+    bin of E_g/sqrt(s), true against predicted, the three seeds pooled; ratio panel)."""
+    import subprocess
+    import pool_coverage as PC
+    from uuddg_read import REG
+    R, z = json.load(open(OUT)), np.load(NPZ)
+    specs = []
+    rarms = {"one": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
+             "med": {"color": "vermillion", "marker": "|", "label": "median of 3 seeds", "zorder": 6, "ms": 14}}
+    recs = []
+    for i, D in enumerate((4, 6)):
+        for a in ARMS:
+            v = [R["runs"][f"d{D}_{a}_s{s}"]["mse"] for s in SEEDS]
+            row = NAMES[a].replace("\n", " ")
+            recs += [{"panel": i, "row": row, "arm": "one", "x": x} for x in v]
+            recs.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
+    specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_mse"), "records": recs, "arms": rarms, "panels": PAN,
+                  "xlabel": r"$\mathrm{MSE}(\ln|V|)$", "xscale": "log", "row_in": 0.3, "row_pt": 8,
+                  "panel_loc": "upper right", "legend": "upper left", "legend_panel": 0, "band": 2.6,
+                  "xticks": [0.1, 0.2, 0.5, 1, 2], "xticklabels": ["0.1", "0.2", "0.5", "1", "2"]})
+    gname = {"soft": ("soft, $E_g/\\sqrt{\\hat s}<0.05$", "green", "v"), "coll": ("collinear, $y<0.05$", "purple", "D"),
+             "hard": ("hard, the rest", "grey", "s")}
+    garms = {g: {"label": l, "color": c, "marker": m} for g, (l, c, m) in gname.items()}
+    recs = [{"panel": i, "row": NAMES[a].replace("\n", " "), "arm": g, "x": R["cells"][f"d{D}_{a}"][g]["median"]}
+            for i, D in enumerate((4, 6)) for a in ARMS for g in gname]
+    specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
+                  "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "lower right",
+                  "legend": "upper left", "legend_panel": 1, "band": 3.6})   # the 10^3 rows sit left: the legend above them
+    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1]} for a in ARMS}
+    live_ = {key(r): r for r in live().values()}
+    for D in (4, 6):
+        ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in ARMS}
+        assert all(f"{k}/vt" in z.files for v in ks.values() for k in v)
+        dl = {a: np.abs(np.concatenate([np.log(np.abs(z[f"{k}/vp"]) / np.abs(z[f"{k}/vt"])) for k in v])) for a, v in ks.items()}
+        allv = np.concatenate(list(dl.values()))
+        nb = int(np.ceil(2 * len(next(iter(dl.values()))) ** (1 / 3)))   # Rice rule, as uuddg_read's delta plots
+        e = np.logspace(np.log10(np.quantile(allv, 0.001)), np.log10(allv.max()), nb + 1)   # the 0.1% under it in the first bin
+        e[[0, -1]] *= [0.999, 1.001]
+        specs.append({"kind": "delta", "abs": True, "out": os.path.join(FIG, f"edge_delta_d{D}"), "arms": arms,
+                      "process": LAB.split(",")[0] + f", $D_{{\\rm train}}=10^{D // 2}$",
+                      "delta": r"\Delta=\ln(|V_{\rm pred}|/|V_{\rm true}|)", "legend_cell": True,
+                      "records": [{"arm": a, "edges": e.tolist(), "counts": np.histogram(np.maximum(x, e[0]), e)[0].tolist()}
+                                  for a, x in dl.items()]})
+        xg = {a: np.concatenate([PC.measures(z[f"{k}/mom"].reshape(len(z[f"{k}/vt"]), -1))["x_g"] for k in v]) for a, v in ks.items()}
+        e = np.quantile(xg["S"], np.linspace(0, 1, 31))
+        e[[0, -1]] *= [0.999, 1.001]
+        specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_truepred_d{D}"), "arms": arms,
+                      "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": REG["x_g"], "ylabel": r"$\sum|V|$ per bin",
+                      "ratio_label": "pred/true", "legend_cell": True,
+                      "records": [{"arm": a, "edges": e.tolist(),
+                                   "pred": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vp"]) for k in v]))[0].tolist(),
+                                   "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
+                                  for a, v in ks.items()]})
+    os.makedirs(SPECS, exist_ok=True)
+    for s in specs:
+        f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
+        json.dump(s, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def _self_check():
     assert verdict([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])["verdict"] == "below"
     assert verdict([1.0, 1.3, 1.1], [1.0, 1.0, 1.0])["verdict"] == "within"   # 1.1 < band 1.3
@@ -290,4 +354,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2}[sys.argv[1]](*sys.argv[2:])
