@@ -1,0 +1,11251 @@
+{
+ "design": "analysis/loop_r/design_step28.txt rev 3 (design reviewed 2026-12-20: PASS)",
+ "frozen_with": "analysis/loop_r/synth5.py at the same commit (guess, pred_soft, pred_regge, pred_collinear, pred_forward22, predict, outcome); P is never edited after step 3",
+ "U": [
+  "Urun",
+  "Uamp",
+  "Uamp_sl"
+ ],
+ "completeness": {
+  "poles": "Catani hep-ph/9802439 eq. (ff1loop)/(iee): the one-loop poles of any amplitude are I^(1)'s ('The coefficients of these poles are universal', stated with KST hep-ph/9305239, Giele-Glover, Catani-Seymour; KST computed every 2 -> 2 and assumed process independence). Becher-Neubert arXiv:0901.0722 and Gardi-Magnea arXiv:0901.1091: the dipole formula for the poles at any order, a conjecture; corrections allowed from three loops as functions of conformal cross ratios; Almelid-Duhr-Gardi arXiv:1507.00047 found them at three loops (a constant for three partons, weight-5 functions of cross ratios for four or more).",
+  "finite_remainder": "no paper claims a complete list of the kinematic limits of the one-loop finite remainder (searched: Agarwal et al. arXiv:2112.07099 for 'complete list', 'all kinematic limits', 'classification', 'finite remainder'; every abstract and introduction fetched; Czakon-Sapeta arXiv:2204.11801 lists only which soft and collinear limits are known). Each factorization theorem covers its own limit at leading power. The completeness argument is ours (design C2): poles exact, remainder of weight <= 2, so at most L^2 along power-like directions, and a growing term needs a degenerating ratio, a Born zero or a Landau singularity."
+ },
+ "per_limit": {
+  "L1": {
+   "one_loop": "Del Duca-Schmidt hep-ph/9810215 eq. (oneloop) (2 -> 3 MRK, gluon exchange, dispersive part; impact factors eq. (vert), quark hep-ph/9711309 eq. (lqver), Lipatov vertex eq. (looplip)); only the [8a,8a] part interferes with the tree at one loop (arXiv:2412.20578; our reading); reggeized quark: Fadin-Sherman 1976-77, Bogdan-Fadin hep-ph/0601117, one-loop quark trajectory hep-ph/0201240 eq. (delt) = the gluon's with C_A -> C_F",
+   "P": "pred_regge: MRK from eq. (oneloop) with C_x per gap from the point's cc (gluon exchange in both gaps and a central gluon only; else not set); QMRK by H0 (c0 - U_dl -> C_x L_g^2) where the forward cluster keeps its shape (its invariants at the gap's |t| rate), else not set",
+   "P_b": "eq. (oneloop)'s single logs where both gaps exchange gluons between gluon or quark legs; else listed",
+   "two_loop": "two-loop trajectories: gluon Fadin-Fiore-Kotsky hep-ph/9605357 (also arXiv:2412.20578 eq. (alg)), quark hep-ph/0201240; Regge factorization breaks at NNLL from two loops: Del Duca-Glover hep-ph/0109028 eq. (2loopviol) (3 pi^2/eps^2 (N^2+1)/N^2, 'the exchange of three or more reggeized gluons'), Del Duca-Falcioni-Magnea-Vernazza arXiv:1311.0304 eq. (rest): pi^2/(4 eps^2) (1 - 3/N^2) qq, -3 pi^2/(2 eps^2) gg, -pi^2/(4 eps^2) qg, no single poles; Caron-Huot-Gardi-Vernazza arXiv:1701.05241 (three-loop Regge cut); two-loop Lipatov vertex arXiv:2412.20578, the one-loop vertex to O(eps^2) Fadin-Fucilla-Papa arXiv:2302.09868"
+  },
+  "L2": {
+   "one_loop": "Catani-Grazzini hep-ph/0007142 eq. (1loopcolcor), any number of massless hard partons; the f_abc three-parton term vanishes in the helicity-summed interference with pure-QCD trees (Catani-Cieri arXiv:2108.13309 eq. (ft3ex)); it survives with colourless legs (an EW Born): a pi x single log, not an L^2; massive emitters Bierenbaum-Czakon-Mitov arXiv:1107.4384",
+   "P": "pred_soft (U_dl's own pairs subtracted through U): expected 0 on the 3-coloured pools under the U that carries the soft term, the multi-dipole C-G form on the 9 others",
+   "P_b": "the same form's single logs (the soft current has no single pole of its own); the three-parton term not included (pure-QCD trees: 0; EW Borns: listed)",
+   "two_loop": "two-loop soft current: Badger-Glover hep-ph/0405236, Li-Zhu arXiv:1309.4391, Duhr-Gehrmann arXiv:1309.4393 (two hard partons); Dixon-Herrmann-Yan-Zhu arXiv:1912.09370 for n partons with tripole terms; soft and collinear to an incoming parton: the factorization-violating terms 'cancel after summing over colors'"
+  },
+  "L3": {
+   "one_loop": "the abelian soft current has no one-loop QCD correction for massless emitters (control K2)",
+   "P": "0; on a soft photon whose reduced 2 -> 2 is itself forward, H0 of the reduced process (pred_forward22)",
+   "P_b": "0 (not set on the forward overlaps)",
+   "two_loop": "the same (abelian, massless emitters)"
+  },
+  "L4": {
+   "one_loop": "time-like: Kosower-Uwer hep-ph/9903515, Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516; colour dressed: Catani-de Florian-Rodrigo arXiv:1112.4405 (I_C, eqs. sp112gen / ictl), all orders Kosower hep-ph/9901201; space-like, one collinear pair: strictly factorized at one loop (arXiv:1112.4405: the violating terms are antihermitian and cancel)",
+   "P": "pred_collinear: (C_P - C_i - C_j)/2 = <T_i.T_j>, U_dl's own coefficient, so 0",
+   "P_b": "pred_collinear's l [(C_P + C_i - C_j) ln z_i + (C_P + C_j - C_i) ln z_j] + (gamma_P - gamma_i - gamma_j) l against U's; space-like by our crossing z -> 1/x, -(1-x)/x",
+   "two_loop": "two-loop splitting: Bern-Dixon-Kosower hep-ph/0404293 (g -> gg), Badger-Glover hep-ph/0405236 (all); space-like: strict factorization fails in the amplitude at two loops and in the squared amplitude from two loops with >= 5 partons (arXiv:1112.4405, Delta_P^(2) ~ f_abc T_i T_j T_k); Forshaw-Seymour-Siodmok arXiv:1206.6363 (pure QCD three loops, beyond QCD two)"
+  },
+  "L5": {
+   "one_loop": "C-G holds at every angle; the soft-collinear and soft-central-in-MRK overlaps",
+   "P": "pred_soft, plus H0 of the reduced 2 -> 2 where it is forward; the Regge form checked against it on MRK+soft",
+   "P_b": "pred_soft's where the reduced is not forward; else listed",
+   "two_loop": "as L2 and L1"
+  },
+  "L6": {
+   "one_loop": "double soft gg and q q~ at one loop: Zhu arXiv:2009.08919, Catani-Cieri arXiv:2108.13309, Czakon-Eschment-Schellenberger arXiv:2211.06465; triple collinear: Czakon-Sapeta arXiv:2204.11801 (all five), Catani-de Florian-Rodrigo hep-ph/0312067, Badger-Buciuni-Peraro arXiv:1507.05070",
+   "P": "not set: the forms exist but are not coded here; only (ii) or not, said so. Double soft is not reachable at fixed sqrt s >> M_V with three finals; the double initial-collinear limit of u d~ -> g g W+ exists only with the W mass (mass-only directions)",
+   "P_b": "not set",
+   "two_loop": "two-loop triple collinear: partial (Czakon-Sapeta arXiv:2204.11801 lists what is known)"
+  },
+  "L7": {
+   "one_loop": "no theorem",
+   "P": "0 (a nonzero read is (i) by construction)",
+   "P_b": "0",
+   "two_loop": "none"
+  },
+  "L8": {
+   "one_loop": "massless: scale invariance (K1); colourless massive finals: no collinear singularity",
+   "P": "0",
+   "P_b": "listed (a closed top loop gives at most ln(s/m_t^2))",
+   "two_loop": "-"
+  },
+  "L9": {
+   "one_loop": "threshold: Catani-Dittmaier-Trocsanyi hep-ph/0011222 eq. (iee) (the Coulomb pi^2/(2 v) T_j.T_k inside I_m, 'the imaginary part ... is the corresponding Coulomb phase'); Beneke-Falgari-Schwinn arXiv:0907.1443 speak of cross sections only: no paper read states that the Coulomb term is the only beta -> 0 singularity of 2 Re <M0|M1> (our reading: the soft term is regular, the i pi/(eps v) phase drops out of 2 Re). Sudakov: Mitov-Moch hep-ph/0612149 eq. (Mm-M0), M_m = prod_legs (Z^(m|0))^(1/2) M_0, Z^(1)_[q] = C_F {2/eps^2 + (2 L + 1)/eps + L^2 + L + 4 + zeta_2} in alpha_s/4pi: 2 Re <M0|M1> gains C_F (L^2 + L) (alpha_s/2pi) for a heavy pair, L = ln(mu^2/m^2)",
+   "P": "Coulomb: A' = 0 (U's 1/beta complete); Sudakov: 0 against U_S = C_F ln^2(s/m_t^2)",
+   "P_b": "Sudakov: C_F from Z^(1), plus closed top loops (Z_[g]^(1) = n_h(-2/(3 eps) - (2/3) L) on a gluon leg, and the s-channel gluon's top loop, outside massification): not set, b listed",
+   "two_loop": "threshold: Beneke-Czakon-Falgari-Mitov-Schwinn arXiv:0911.5166 (NNLO cross section, 1/beta^2 Coulomb); massification at two loops: Mitov-Moch eq. (Zfactor-2loop) without closed heavy loops, Becher-Melnikov arXiv:0704.3582 the heavy-loop soft function; massive IR poles: Becher-Neubert arXiv:0904.1021, Ferroglia-Neubert-Pecjak-Yang arXiv:0907.4791 (three-parton terms from two loops)"
+  },
+  "L10": {
+   "one_loop": "Landau equations of the loop's triangles and boxes (desk step)",
+   "P": "listed per crossing",
+   "P_b": "-",
+   "two_loop": "-"
+  },
+  "L11": {
+   "one_loop": "none: V vanishing with B is the expectation",
+   "P": "p = 0",
+   "P_b": "-",
+   "two_loop": "-"
+  }
+ },
+ "two_loop_poles": "Catani hep-ph/9802439 eq. (iop2loop): I^(2) with H^(2) = O(1/eps), 'we cannot give an explicit expression for H^(2) that is valid for any QCD amplitude'; Aybat-Dixon-Sterman hep-ph/0607309: the two-loop soft anomalous dimension is proportional to the one-loop one; the dipole formula is exact at two loops for massless partons (first correction three loops)",
+ "notes": "texts read from arXiv TeX sources (scratchpad p/src_*); equation names are the TeX \\label names; readings marked 'ours' are inferences, not quotes",
+ "local": {
+  "v4_bbx_aag_nlo": [
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0004,
+     "dP": 0.0033,
+     "P_b": -1.306,
+     "dP_b": 1.166
+    },
+    "Uamp": {
+     "P": 0.0004,
+     "dP": 0.0033,
+     "P_b": -1.306,
+     "dP_b": 1.166
+    },
+    "Uamp_sl": {
+     "P": 0.0004,
+     "dP": 0.0033,
+     "P_b": 2.862,
+     "dP_b": 1.165
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.14,
+     "dP_b": 3.768
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.14,
+     "dP_b": 3.768
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.474,
+     "dP_b": 3.768
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0002,
+     "dP": 0.0029,
+     "P_b": 8.329,
+     "dP_b": 0.059
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0001,
+     "P_b": 8.334,
+     "dP_b": 0.002
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": 12.501,
+     "dP_b": 0.009
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.001
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.001
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0002,
+     "P_b": -0.0,
+     "dP_b": 0.003
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.001
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.001
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0002,
+     "P_b": -0.0,
+     "dP_b": 0.003
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0002,
+     "P_b": 2.122,
+     "dP_b": 1.072
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0002,
+     "P_b": 2.122,
+     "dP_b": 1.072
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0006,
+     "P_b": 2.122,
+     "dP_b": 1.072
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0001
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0001
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0002
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.003
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.003
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0003,
+     "P_b": -0.001,
+     "dP_b": 0.005
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0011
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0003
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0003
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0005
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0001
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0001
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0003
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0005
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0005
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0008
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0001
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0001
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0002
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0002
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0002
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0004
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.094,
+     "dP_b": 3.432
+    },
+    "Uamp": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.094,
+     "dP_b": 3.432
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.094,
+     "dP_b": 3.432
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 5.3307,
+     "dP": 0.0045
+    },
+    "Uamp": {
+     "P": 5.3307,
+     "dP": 0.0045
+    },
+    "Uamp_sl": {
+     "P": 5.3306,
+     "dP": 0.0047
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0004,
+     "P_b": -0.001,
+     "dP_b": 0.008
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0004,
+     "P_b": -0.001,
+     "dP_b": 0.008
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0008,
+     "P_b": -0.002,
+     "dP_b": 0.015
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 5.3332,
+     "dP": 0.0017
+    },
+    "Uamp": {
+     "P": 5.3332,
+     "dP": 0.0017
+    },
+    "Uamp_sl": {
+     "P": 5.3332,
+     "dP": 0.0017
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0004
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0004
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0005
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 5.3339,
+     "dP": 0.0016
+    },
+    "Uamp": {
+     "P": 5.3339,
+     "dP": 0.0016
+    },
+    "Uamp_sl": {
+     "P": 5.3339,
+     "dP": 0.0017
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 5.3349,
+     "dP": 0.0061
+    },
+    "Uamp": {
+     "P": 5.3349,
+     "dP": 0.0061
+    },
+    "Uamp_sl": {
+     "P": 5.3349,
+     "dP": 0.0064
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 5.334,
+     "dP": 0.0013
+    },
+    "Uamp": {
+     "P": 5.334,
+     "dP": 0.0013
+    },
+    "Uamp_sl": {
+     "P": 5.334,
+     "dP": 0.0013
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0005,
+     "dP": 0.0054,
+     "P_b": 2.949,
+     "dP_b": 1.187
+    },
+    "Uamp": {
+     "P": 0.0005,
+     "dP": 0.0054,
+     "P_b": 2.949,
+     "dP_b": 1.187
+    },
+    "Uamp_sl": {
+     "P": 0.0006,
+     "dP": 0.0063,
+     "P_b": 2.948,
+     "dP_b": 1.188
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.594,
+     "dP_b": 3.463
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.594,
+     "dP_b": 3.463
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.594,
+     "dP_b": 3.463
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": -0.0002,
+     "dP": 0.0033,
+     "P_b": 0.004,
+     "dP_b": 0.067
+    },
+    "Uamp": {
+     "P": -0.0002,
+     "dP": 0.0033,
+     "P_b": 0.004,
+     "dP_b": 0.067
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0025,
+     "P_b": 0.003,
+     "dP_b": 0.051
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0003,
+     "dP": 0.0041,
+     "P_b": -0.008,
+     "dP_b": 0.084
+    },
+    "Uamp": {
+     "P": 0.0003,
+     "dP": 0.0041,
+     "P_b": -0.008,
+     "dP_b": 0.084
+    },
+    "Uamp_sl": {
+     "P": 0.0006,
+     "dP": 0.0081,
+     "P_b": -0.016,
+     "dP_b": 0.164
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.002
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.002
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0002,
+     "P_b": -0.0,
+     "dP_b": 0.004
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 8.333,
+     "dP_b": 0.001
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0007,
+     "dP": 0.0117,
+     "P_b": 8.351,
+     "dP_b": 0.237
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0002,
+     "dP": 0.0034,
+     "P_b": 8.338,
+     "dP_b": 0.069
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0007,
+     "dP": 0.0116,
+     "P_b": 2.104,
+     "dP_b": 1.088
+    },
+    "Uamp": {
+     "P": 0.0007,
+     "dP": 0.0116,
+     "P_b": 2.104,
+     "dP_b": 1.088
+    },
+    "Uamp_sl": {
+     "P": 0.001,
+     "dP": 0.0174,
+     "P_b": 2.096,
+     "dP_b": 1.096
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0003
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0003
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0004
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": 0.0,
+     "dP_b": 0.01
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": 0.0,
+     "dP_b": 0.01
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0009,
+     "P_b": -0.001,
+     "dP_b": 0.018
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0004,
+     "dP": 0.0056,
+     "P_b": -0.009,
+     "dP_b": 0.114
+    },
+    "Uamp": {
+     "P": 0.0004,
+     "dP": 0.0056,
+     "P_b": -0.009,
+     "dP_b": 0.114
+    },
+    "Uamp_sl": {
+     "P": 0.0006,
+     "dP": 0.0101,
+     "P_b": -0.016,
+     "dP_b": 0.204
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3336,
+     "dP": 0.0027
+    },
+    "Uamp": {
+     "P": 1.3336,
+     "dP": 0.0027
+    },
+    "Uamp_sl": {
+     "P": 1.3337,
+     "dP": 0.0049
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 1.3335,
+     "dP": 0.0023
+    },
+    "Uamp": {
+     "P": 1.3335,
+     "dP": 0.0023
+    },
+    "Uamp_sl": {
+     "P": 1.3336,
+     "dP": 0.0027
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 1.3333,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 1.3332,
+     "dP": 0.0015
+    },
+    "Uamp": {
+     "P": 1.3332,
+     "dP": 0.0015
+    },
+    "Uamp_sl": {
+     "P": 1.3332,
+     "dP": 0.0013
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 1.3333,
+     "dP": 0.0002
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 1.3333,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 1.3333,
+     "dP": 0.0003
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.094,
+     "dP_b": 3.432
+    },
+    "Uamp": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.094,
+     "dP_b": 3.432
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.094,
+     "dP_b": 3.432
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 5.3339,
+     "dP": 0.0014
+    },
+    "Uamp": {
+     "P": 5.3339,
+     "dP": 0.0014
+    },
+    "Uamp_sl": {
+     "P": 5.334,
+     "dP": 0.0014
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0007,
+     "P_b": 0.0,
+     "dP_b": 0.014
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0007,
+     "P_b": 0.0,
+     "dP_b": 0.014
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0008,
+     "P_b": -0.001,
+     "dP_b": 0.017
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 5.3328,
+     "dP": 0.0007
+    },
+    "Uamp": {
+     "P": 5.3328,
+     "dP": 0.0007
+    },
+    "Uamp_sl": {
+     "P": 5.3328,
+     "dP": 0.0007
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0008
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0008
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0012
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 5.3333,
+     "dP": 0.0002
+    },
+    "Uamp": {
+     "P": 5.3333,
+     "dP": 0.0002
+    },
+    "Uamp_sl": {
+     "P": 5.3333,
+     "dP": 0.0002
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 5.333,
+     "dP": 0.0074
+    },
+    "Uamp": {
+     "P": 5.333,
+     "dP": 0.0074
+    },
+    "Uamp_sl": {
+     "P": 5.333,
+     "dP": 0.0074
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 5.3331,
+     "dP": 0.0006
+    },
+    "Uamp": {
+     "P": 5.3331,
+     "dP": 0.0006
+    },
+    "Uamp_sl": {
+     "P": 5.3331,
+     "dP": 0.0006
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0004,
+     "dP": 0.0032,
+     "P_b": 2.952,
+     "dP_b": 1.184
+    },
+    "Uamp": {
+     "P": 0.0004,
+     "dP": 0.0032,
+     "P_b": 2.952,
+     "dP_b": 1.184
+    },
+    "Uamp_sl": {
+     "P": 0.0004,
+     "dP": 0.0032,
+     "P_b": 2.952,
+     "dP_b": 1.184
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.594,
+     "dP_b": 3.463
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.594,
+     "dP_b": 3.463
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.594,
+     "dP_b": 3.463
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.002
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.002
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0003,
+     "P_b": -0.0,
+     "dP_b": 0.006
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.002
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.002
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0002,
+     "P_b": -0.0,
+     "dP_b": 0.005
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0003,
+     "P_b": -0.0,
+     "dP_b": 0.007
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0003,
+     "P_b": -0.0,
+     "dP_b": 0.007
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0008,
+     "P_b": -0.001,
+     "dP_b": 0.017
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.001
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.001
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0001,
+     "P_b": 0.0,
+     "dP_b": 0.002
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.003
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0001,
+     "P_b": -0.0,
+     "dP_b": 0.003
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0003,
+     "P_b": -0.001,
+     "dP_b": 0.007
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0003,
+     "dP": 0.0037,
+     "P_b": -2.062,
+     "dP_b": 0.886
+    },
+    "Uamp": {
+     "P": 0.0003,
+     "dP": 0.0037,
+     "P_b": -2.062,
+     "dP_b": 0.886
+    },
+    "Uamp_sl": {
+     "P": 0.0003,
+     "dP": 0.0044,
+     "P_b": 2.103,
+     "dP_b": 0.887
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0002
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0002
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0003
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0008,
+     "P_b": 8.332,
+     "dP_b": 0.017
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0008,
+     "P_b": 8.335,
+     "dP_b": 0.017
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3335,
+     "dP": 0.0015
+    },
+    "Uamp": {
+     "P": 1.3335,
+     "dP": 0.0015
+    },
+    "Uamp_sl": {
+     "P": 1.3335,
+     "dP": 0.0016
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 1.3335,
+     "dP": 0.0016
+    },
+    "Uamp": {
+     "P": 1.3335,
+     "dP": 0.0016
+    },
+    "Uamp_sl": {
+     "P": 1.3335,
+     "dP": 0.0019
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0003
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0003
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0004
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3332,
+     "dP": 0.0014
+    },
+    "Uamp": {
+     "P": 1.3332,
+     "dP": 0.0014
+    },
+    "Uamp_sl": {
+     "P": 1.3332,
+     "dP": 0.0017
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0009
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0009
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0012
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 1.3334,
+     "dP": 0.0002
+    },
+    "Uamp": {
+     "P": 1.3334,
+     "dP": 0.0002
+    },
+    "Uamp_sl": {
+     "P": 1.3334,
+     "dP": 0.0004
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -2.195,
+     "dP_b": 3.317
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -2.195,
+     "dP_b": 3.317
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0002,
+     "P_b": 6.14,
+     "dP_b": 3.318
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 5.331,
+     "dP": 0.0051
+    },
+    "Uamp": {
+     "P": 5.331,
+     "dP": 0.0051
+    },
+    "Uamp_sl": {
+     "P": 5.3309,
+     "dP": 0.0053
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0012,
+     "P_b": 12.498,
+     "dP_b": 0.025
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "P": null
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 5.3337,
+     "dP": 0.0017
+    },
+    "Uamp": {
+     "P": 5.3337,
+     "dP": 0.0017
+    },
+    "Uamp_sl": {
+     "P": 5.3337,
+     "dP": 0.0018
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 1.3331,
+     "dP": 0.0024
+    },
+    "Uamp": {
+     "P": 1.3331,
+     "dP": 0.0024
+    },
+    "Uamp_sl": {
+     "P": 1.3331,
+     "dP": 0.0021
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L1",
+    "Urun": {
+     "P": 5.3295,
+     "dP": 0.0075
+    },
+    "Uamp": {
+     "P": 5.3295,
+     "dP": 0.0075
+    },
+    "Uamp_sl": {
+     "P": 5.3293,
+     "dP": 0.0078
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 5.3379,
+     "dP": 0.0019
+    },
+    "Uamp": {
+     "P": 5.3379,
+     "dP": 0.0019
+    },
+    "Uamp_sl": {
+     "P": 5.3381,
+     "dP": 0.002
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L3",
+    "Urun": {
+     "P": 5.3332,
+     "dP": 0.0009
+    },
+    "Uamp": {
+     "P": 5.3332,
+     "dP": 0.0009
+    },
+    "Uamp_sl": {
+     "P": 5.3332,
+     "dP": 0.001
+    }
+   }
+  ],
+  "v4_epem_ccxg_nlo": [
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0001,
+     "dP": 0.0009,
+     "P_b": -5.023,
+     "dP_b": 0.762
+    },
+    "Uamp": {
+     "P": 0.0001,
+     "dP": 0.0009,
+     "P_b": -5.023,
+     "dP_b": 0.762
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0007,
+     "P_b": -0.857,
+     "dP_b": 0.762
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.503,
+     "dP_b": 0.016
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.503,
+     "dP_b": 0.016
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -3.17,
+     "dP_b": 0.016
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.62
+    },
+    "Uamp": {
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.62
+    },
+    "Uamp_sl": {
+     "P": 0.5819,
+     "dP": 0.0071,
+     "P_b": -5.648,
+     "dP_b": 0.619
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 2.3234,
+     "dP": 0.0003,
+     "P_b": -6.939,
+     "dP_b": 1.039
+    },
+    "Uamp": {
+     "P": 2.3234,
+     "dP": 0.0003,
+     "P_b": -6.939,
+     "dP_b": 1.039
+    },
+    "Uamp_sl": {
+     "P": 2.3234,
+     "dP": 0.0003,
+     "P_b": -7.939,
+     "dP_b": 1.039
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0002,
+     "dP": 0.0027,
+     "P_b": 8.329,
+     "dP_b": 0.055
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0003,
+     "P_b": 12.501,
+     "dP_b": 0.006
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.001,
+     "P_b": 8.335,
+     "dP_b": 0.019
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0008
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "MRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     3,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": -5.103,
+     "dP_b": 0.202
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": -5.103,
+     "dP_b": 0.202
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0004,
+     "P_b": -0.936,
+     "dP_b": 0.202
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.191,
+     "dP_b": 0.025
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.191,
+     "dP_b": 0.025
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -2.858,
+     "dP_b": 0.025
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0002,
+     "dP": 0.0022,
+     "P_b": -5.79,
+     "dP_b": 0.062
+    },
+    "Uamp": {
+     "P": -0.0002,
+     "dP": 0.0022,
+     "P_b": -5.79,
+     "dP_b": 0.062
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0013,
+     "P_b": -1.624,
+     "dP_b": 0.061
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0001,
+     "P_b": -11.148,
+     "dP_b": 0.435
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0001,
+     "P_b": -11.148,
+     "dP_b": 0.435
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -2.815,
+     "dP_b": 0.434
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.333,
+     "dP_b": 0.001
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 12.5,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 12.5,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "MRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     2,
+     4,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.0001,
+     "dP": 0.0009,
+     "P_b": -5.023,
+     "dP_b": 0.762
+    },
+    "Uamp": {
+     "P": 0.0001,
+     "dP": 0.0009,
+     "P_b": -5.023,
+     "dP_b": 0.762
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0007,
+     "P_b": -0.857,
+     "dP_b": 0.762
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.503,
+     "dP_b": 0.016
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.503,
+     "dP_b": 0.016
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -3.17,
+     "dP_b": 0.016
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.62
+    },
+    "Uamp": {
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.62
+    },
+    "Uamp_sl": {
+     "P": 0.5819,
+     "dP": 0.0071,
+     "P_b": -5.648,
+     "dP_b": 0.619
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 2.3234,
+     "dP": 0.0003,
+     "P_b": -6.939,
+     "dP_b": 1.039
+    },
+    "Uamp": {
+     "P": 2.3234,
+     "dP": 0.0003,
+     "P_b": -6.939,
+     "dP_b": 1.039
+    },
+    "Uamp_sl": {
+     "P": 2.3234,
+     "dP": 0.0003,
+     "P_b": -7.939,
+     "dP_b": 1.039
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0002,
+     "dP": 0.0027,
+     "P_b": 8.329,
+     "dP_b": 0.055
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0003,
+     "P_b": 12.501,
+     "dP_b": 0.006
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.001,
+     "P_b": 8.335,
+     "dP_b": 0.019
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0008
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "MRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     2,
+     4
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": -5.103,
+     "dP_b": 0.202
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0005,
+     "P_b": -5.103,
+     "dP_b": 0.202
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0004,
+     "P_b": -0.936,
+     "dP_b": 0.202
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.191,
+     "dP_b": 0.025
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -11.191,
+     "dP_b": 0.025
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -2.858,
+     "dP_b": 0.025
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0002,
+     "dP": 0.0022,
+     "P_b": -5.79,
+     "dP_b": 0.062
+    },
+    "Uamp": {
+     "P": -0.0002,
+     "dP": 0.0022,
+     "P_b": -5.79,
+     "dP_b": 0.062
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0013,
+     "P_b": -1.624,
+     "dP_b": 0.061
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0001,
+     "P_b": -11.148,
+     "dP_b": 0.435
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0001,
+     "P_b": -11.148,
+     "dP_b": 0.435
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -2.815,
+     "dP_b": 0.434
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 8.333,
+     "dP_b": 0.001
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 12.5,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 12.5,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "MRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     3,
+     4,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0,
+     "dP": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.5813,
+     "dP": 0.0027,
+     "P_b": -4.974,
+     "dP_b": 0.557
+    },
+    "Uamp": {
+     "P": 0.5813,
+     "dP": 0.0027,
+     "P_b": -4.974,
+     "dP_b": 0.557
+    },
+    "Uamp_sl": {
+     "P": 0.5813,
+     "dP": 0.0027,
+     "P_b": -5.474,
+     "dP_b": 0.557
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 2.3234,
+     "dP": 0.0001,
+     "P_b": -7.412,
+     "dP_b": 0.219
+    },
+    "Uamp": {
+     "P": 2.3234,
+     "dP": 0.0001,
+     "P_b": -7.412,
+     "dP_b": 0.219
+    },
+    "Uamp_sl": {
+     "P": 2.3234,
+     "dP": 0.0001,
+     "P_b": -8.412,
+     "dP_b": 0.219
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0001,
+     "dP": 0.002,
+     "P_b": -5.037,
+     "dP_b": 0.256
+    },
+    "Uamp": {
+     "P": -0.0001,
+     "dP": 0.002,
+     "P_b": -5.037,
+     "dP_b": 0.256
+    },
+    "Uamp_sl": {
+     "P": -0.0002,
+     "dP": 0.0031,
+     "P_b": -0.869,
+     "dP_b": 0.257
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -9.217,
+     "dP_b": 0.607
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -9.217,
+     "dP_b": 0.607
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.884,
+     "dP_b": 0.606
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0008,
+     "P_b": 8.332,
+     "dP_b": 0.016
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0006,
+     "P_b": 12.501,
+     "dP_b": 0.012
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0014,
+     "P_b": 8.331,
+     "dP_b": 0.028
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "MRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0003
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     2,
+     3
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 0.5813,
+     "dP": 0.0027,
+     "P_b": -4.974,
+     "dP_b": 0.557
+    },
+    "Uamp": {
+     "P": 0.5813,
+     "dP": 0.0027,
+     "P_b": -4.974,
+     "dP_b": 0.557
+    },
+    "Uamp_sl": {
+     "P": 0.5813,
+     "dP": 0.0027,
+     "P_b": -5.474,
+     "dP_b": 0.557
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": 2.3234,
+     "dP": 0.0001,
+     "P_b": -7.412,
+     "dP_b": 0.219
+    },
+    "Uamp": {
+     "P": 2.3234,
+     "dP": 0.0001,
+     "P_b": -7.412,
+     "dP_b": 0.219
+    },
+    "Uamp_sl": {
+     "P": 2.3234,
+     "dP": 0.0001,
+     "P_b": -8.412,
+     "dP_b": 0.219
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0001,
+     "dP": 0.002,
+     "P_b": -5.037,
+     "dP_b": 0.256
+    },
+    "Uamp": {
+     "P": -0.0001,
+     "dP": 0.002,
+     "P_b": -5.037,
+     "dP_b": 0.256
+    },
+    "Uamp_sl": {
+     "P": -0.0002,
+     "dP": 0.0031,
+     "P_b": -0.869,
+     "dP_b": 0.257
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "name": "ff collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L4",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -9.217,
+     "dP_b": 0.607
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": -9.217,
+     "dP_b": 0.607
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.884,
+     "dP_b": 0.606
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     0.0,
+     2.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     1.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     0.0,
+     2.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     0.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     1.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0008,
+     "P_b": 8.332,
+     "dP_b": 0.016
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": -0.0001,
+     "dP": 0.0006,
+     "P_b": 12.501,
+     "dP_b": 0.012
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     1.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     1.0,
+     1.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "if collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     0.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft-collinear",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": -0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0001,
+     "dP": 0.0014,
+     "P_b": 8.331,
+     "dP_b": 0.028
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     0.0
+    ],
+    "name": "soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L2",
+    "Urun": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": -0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 16.667,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "MRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "MRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     1.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     1.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L5",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0003
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     0.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "name": "QMRK+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   },
+   {
+    "dir": [
+     2.0,
+     2.0,
+     2.0,
+     2.0
+    ],
+    "name": "forward+soft",
+    "perm": [
+     4,
+     3,
+     2
+    ],
+    "stratum": "L7",
+    "Urun": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    },
+    "Uamp_sl": {
+     "P": 0.0,
+     "dP": 0.0,
+     "P_b": 0.0,
+     "dP_b": 0.0
+    }
+   }
+  ]
+ },
+ "directions_file": "analysis/loop_r/data/step28_directions.json",
+ "parent_commit": "f2d0adf33da1be7dd01e6ef346c75e06d4bc5355"
+}

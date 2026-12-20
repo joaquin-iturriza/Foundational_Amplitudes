@@ -1,0 +1,2566 @@
+{
+ "pools": {
+  "v4_bb_bbz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    5,
+    5,
+    5,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate b b > b b z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_aag_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    22,
+    22,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b b~ > a a g QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_ag_nlo",
+    "3": "v4_bbx_ag_nlo",
+    "4": "v4_bbx_aa_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_bbx_addx_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    22,
+    1,
+    -1
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b b~ > a d d~ QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_aepem_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    22,
+    -11,
+    11
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b b~ > a e+ e- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_epem_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_agz_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    22,
+    21,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate b b~ > a g z QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_gz_nlo",
+    "3": "v4_bbx_az_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_ataptam_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    22,
+    -15,
+    15
+   ],
+   "m_finals": [
+    0.0,
+    1.777,
+    1.777
+   ],
+   "proc_card": "generate b b~ > a ta+ ta- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_taptam_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_avevex_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "heldout",
+   "pdg": [
+    5,
+    -5,
+    22,
+    12,
+    -12
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b b~ > a ve ve~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_vevex_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_azz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    22,
+    23,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    91.188,
+    91.188
+   ],
+   "proc_card": "generate b b~ > a z z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_zz_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_ccxh_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    5,
+    -5,
+    4,
+    -4,
+    25
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    125.0
+   ],
+   "proc_card": "generate b b~ > c c~ h QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_epemh_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    -11,
+    11,
+    25
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    125.0
+   ],
+   "proc_card": "generate b b~ > e+ e- h QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_epemz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    -11,
+    11,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate b b~ > e+ e- z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_gvevex_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    21,
+    12,
+    -12
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b b~ > g ve ve~ QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_vevex_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_gwpwm_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    21,
+    24,
+    -24
+   ],
+   "m_finals": [
+    0.0,
+    80.419,
+    80.419
+   ],
+   "proc_card": "generate b b~ > g w+ w- QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_wpwm_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_gzz_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    21,
+    23,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    91.188,
+    91.188
+   ],
+   "proc_card": "generate b b~ > g z z QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bbx_zz_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_hhz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    25,
+    25,
+    23
+   ],
+   "m_finals": [
+    125.0,
+    125.0,
+    91.188
+   ],
+   "proc_card": "generate b b~ > h h z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_htaptam_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    25,
+    -15,
+    15
+   ],
+   "m_finals": [
+    125.0,
+    1.777,
+    1.777
+   ],
+   "proc_card": "generate b b~ > h ta+ ta- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_hvevex_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    25,
+    12,
+    -12
+   ],
+   "m_finals": [
+    125.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b b~ > h ve ve~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_hwpwm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    25,
+    24,
+    -24
+   ],
+   "m_finals": [
+    125.0,
+    80.419,
+    80.419
+   ],
+   "proc_card": "generate b b~ > h w+ w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_hzz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    25,
+    23,
+    23
+   ],
+   "m_finals": [
+    125.0,
+    91.188,
+    91.188
+   ],
+   "proc_card": "generate b b~ > h z z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_tapvtwm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    -15,
+    16,
+    -24
+   ],
+   "m_finals": [
+    1.777,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate b b~ > ta+ vt w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_wpwmz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    24,
+    -24,
+    23
+   ],
+   "m_finals": [
+    80.419,
+    80.419,
+    91.188
+   ],
+   "proc_card": "generate b b~ > w+ w- z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bbx_zzz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    5,
+    -5,
+    23,
+    23,
+    23
+   ],
+   "m_finals": [
+    91.188,
+    91.188,
+    91.188
+   ],
+   "proc_card": "generate b b~ > z z z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "full grid"
+  },
+  "v4_bg_abg_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    22,
+    5,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b g > a b g QED<=1 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 1,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bg_bg_nlo",
+    "4": "v4_bg_ab_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_bg_abz_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    22,
+    5,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate b g > a b z QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_bg_bz_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_bg_bbbx_nlo": {
+   "class": "5 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    5,
+    5,
+    -5
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b g > b b b~ QED<=2 [virt=QCD]",
+   "alphas_power": 4,
+   "born_gs_power": 3,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bg_bccx_nlo": {
+   "class": "5 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    5,
+    4,
+    -4
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b g > b c c~ QED<=2 [virt=QCD]",
+   "alphas_power": 4,
+   "born_gs_power": 3,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bg_bgg_nlo": {
+   "class": "5 coloured",
+   "role": "heldout",
+   "pdg": [
+    5,
+    21,
+    5,
+    21,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate b g > b g g QED<=0 [virt=QCD]",
+   "alphas_power": 4,
+   "born_gs_power": 3,
+   "qed_limit": 0,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "3": "v4_bg_bg_nlo",
+    "4": "v4_bg_bg_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_bg_bhz_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    5,
+    25,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    125.0,
+    91.188
+   ],
+   "proc_card": "generate b g > b h z QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bg_btaptam_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    5,
+    -15,
+    15
+   ],
+   "m_finals": [
+    0.0,
+    1.777,
+    1.777
+   ],
+   "proc_card": "generate b g > b ta+ ta- QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_bg_bwpwm_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    5,
+    21,
+    5,
+    24,
+    -24
+   ],
+   "m_finals": [
+    0.0,
+    80.419,
+    80.419
+   ],
+   "proc_card": "generate b g > b w+ w- QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "full grid"
+  },
+  "v4_db_abd_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    5,
+    22,
+    5,
+    1
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d b > a b d QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": "v4_db_bd_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_db_bdz_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    1,
+    5,
+    5,
+    1,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate d b > b d z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_dd_add_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    1,
+    1,
+    22,
+    1,
+    1
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d d > a d d QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": "v4_dd_dd_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_dd_ddz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    1,
+    1,
+    1,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate d d > d d z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "full grid"
+  },
+  "v4_ddx_aaa_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "heldout",
+   "pdg": [
+    1,
+    -1,
+    22,
+    22,
+    22
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d d~ > a a a QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_ddx_aa_nlo",
+    "3": "v4_ddx_aa_nlo",
+    "4": "v4_ddx_aa_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_agg_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    22,
+    21,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d d~ > a g g QED<=1 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 1,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_ddx_gg_nlo",
+    "3": "v4_ddx_ag_nlo",
+    "4": "v4_ddx_ag_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_awpwm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    22,
+    24,
+    -24
+   ],
+   "m_finals": [
+    0.0,
+    80.419,
+    80.419
+   ],
+   "proc_card": "generate d d~ > a w+ w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_ddx_wpwm_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_bbxh_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    5,
+    -5,
+    25
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    125.0
+   ],
+   "proc_card": "generate d d~ > b b~ h QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_bbxz_qcdborn_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    1,
+    -1,
+    5,
+    -5,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate d d~ > b b~ z [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "full grid"
+  },
+  "v4_ddx_ccxh_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    4,
+    -4,
+    25
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    125.0
+   ],
+   "proc_card": "generate d d~ > c c~ h QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_epvewm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "heldout",
+   "pdg": [
+    1,
+    -1,
+    -11,
+    12,
+    -24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate d d~ > e+ ve w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_ggg_nlo": {
+   "class": "5 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    21,
+    21,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d d~ > g g g QED<=0 [virt=QCD]",
+   "alphas_power": 4,
+   "born_gs_power": 3,
+   "qed_limit": 0,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_ddx_gg_nlo",
+    "3": "v4_ddx_gg_nlo",
+    "4": "v4_ddx_gg_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_ddx_ghz_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    21,
+    25,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    125.0,
+    91.188
+   ],
+   "proc_card": "generate d d~ > g h z QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_ddx_hz_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_gvevex_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    21,
+    12,
+    -12
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d d~ > g ve ve~ QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_hhh_loop": {
+   "class": "loop-induced",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    25,
+    25,
+    25
+   ],
+   "m_finals": [
+    125.0,
+    125.0,
+    125.0
+   ],
+   "proc_card": "generate d d~ > h h h [sqrvirt=QCD QED]",
+   "alphas_power": 0,
+   "born_gs_power": -1,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "out of scope (no Born)"
+  },
+  "v4_ddx_hhz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    25,
+    25,
+    23
+   ],
+   "m_finals": [
+    125.0,
+    125.0,
+    91.188
+   ],
+   "proc_card": "generate d d~ > h h z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ddx_tapvtwm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    1,
+    -1,
+    -15,
+    16,
+    -24
+   ],
+   "m_finals": [
+    1.777,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate d d~ > ta+ vt w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_dg_dgg_nlo": {
+   "class": "5 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    21,
+    1,
+    21,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d g > d g g QED<=0 [virt=QCD]",
+   "alphas_power": 4,
+   "born_gs_power": 3,
+   "qed_limit": 0,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "3": "v4_dg_dg_nlo",
+    "4": "v4_dg_dg_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_dg_dgz_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    1,
+    21,
+    1,
+    21,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate d g > d g z QED<=1 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 1,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "3": "v4_dg_dz_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_dg_huwm_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    21,
+    25,
+    2,
+    -24
+   ],
+   "m_finals": [
+    125.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate d g > h u w- QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_dg_tamuvtx_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    21,
+    15,
+    2,
+    -16
+   ],
+   "m_finals": [
+    1.777,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d g > ta- u vt~ QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_dg_uwmz_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    21,
+    2,
+    -24,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    80.419,
+    91.188
+   ],
+   "proc_card": "generate d g > u w- z QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ds_ads_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    3,
+    22,
+    1,
+    3
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d s > a d s QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": "v4_ds_ds_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ds_cdwm_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    3,
+    4,
+    1,
+    -24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate d s > c d w- QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_dsx_acxu_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -3,
+    22,
+    -4,
+    2
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate d s~ > a c~ u QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_dsx_cxu_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_dsx_cxuz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -3,
+    -4,
+    2,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate d s~ > c~ u z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_dsx_dsxz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    1,
+    -3,
+    1,
+    -3,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate d s~ > d s~ z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_epem_abbx_nlo": {
+   "class": "colourless beams",
+   "role": "train",
+   "pdg": [
+    11,
+    -11,
+    22,
+    5,
+    -5
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate e+ e- > a b b~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_epem_bbx_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_epem_addx_nlo": {
+   "class": "colourless beams",
+   "role": "train",
+   "pdg": [
+    11,
+    -11,
+    22,
+    1,
+    -1
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate e+ e- > a d d~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_epem_bbxz_nlo": {
+   "class": "colourless beams",
+   "role": "train",
+   "pdg": [
+    11,
+    -11,
+    5,
+    -5,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate e+ e- > b b~ z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_epem_ccxg_nlo": {
+   "class": "colourless beams",
+   "role": "heldout",
+   "pdg": [
+    11,
+    -11,
+    4,
+    -4,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate e+ e- > c c~ g QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "4": "v4_epem_ccx_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_epem_ddxz_nlo": {
+   "class": "colourless beams",
+   "role": "heldout",
+   "pdg": [
+    11,
+    -11,
+    1,
+    -1,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate e+ e- > d d~ z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_epem_hhh_loop": {
+   "class": "loop-induced",
+   "role": "train",
+   "pdg": [
+    11,
+    -11,
+    25,
+    25,
+    25
+   ],
+   "m_finals": [
+    125.0,
+    125.0,
+    125.0
+   ],
+   "proc_card": "generate e+ e- > h h h [sqrvirt=QED]",
+   "alphas_power": 0,
+   "born_gs_power": -1,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "out of scope (no Born)"
+  },
+  "v4_gg_aag_loop": {
+   "class": "loop-induced",
+   "role": "train",
+   "pdg": [
+    21,
+    21,
+    22,
+    22,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate g g > a a g [sqrvirt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": null,
+    "3": null,
+    "4": "v4_gg_aa_loop"
+   },
+   "read": "out of scope (no Born)"
+  },
+  "v4_gg_accx_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    21,
+    21,
+    22,
+    4,
+    -4
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate g g > a c c~ QED<=1 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 1,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_gg_bbxg_nlo": {
+   "class": "5 coloured",
+   "role": "heldout",
+   "pdg": [
+    21,
+    21,
+    5,
+    -5,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate g g > b b~ g QED<=0 [virt=QCD]",
+   "alphas_power": 4,
+   "born_gs_power": 3,
+   "qed_limit": 0,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "4": "v4_gg_bbx_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_gg_ccxz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    21,
+    21,
+    4,
+    -4,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate g g > c c~ z QED<=1 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 1,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "full grid"
+  },
+  "v4_gg_hhh_loop": {
+   "class": "loop-induced",
+   "role": "train",
+   "pdg": [
+    21,
+    21,
+    25,
+    25,
+    25
+   ],
+   "m_finals": [
+    125.0,
+    125.0,
+    125.0
+   ],
+   "proc_card": "generate g g > h h h [sqrvirt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "out of scope (no Born)"
+  },
+  "v4_ub_buz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    5,
+    5,
+    2,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate u b > b u z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_uc_cuz_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    2,
+    4,
+    4,
+    2,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate u c > c u z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ucx_cxhu_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    2,
+    -4,
+    -4,
+    25,
+    2
+   ],
+   "m_finals": [
+    0.0,
+    125.0,
+    0.0
+   ],
+   "proc_card": "generate u c~ > c~ h u QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ucx_cxuz_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -4,
+    -4,
+    2,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate u c~ > c~ u z QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ud_adu_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    1,
+    22,
+    1,
+    2
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u d > a d u QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_ud_ddwp_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    1,
+    1,
+    1,
+    24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate u d > d d w+ QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_acsx_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    22,
+    4,
+    -3
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u d~ > a c s~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_udx_csx_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_adxu_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    22,
+    -1,
+    2
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u d~ > a d~ u QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_agwp_nlo": {
+   "class": "3 coloured",
+   "role": "heldout",
+   "pdg": [
+    2,
+    -1,
+    22,
+    21,
+    24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate u d~ > a g w+ QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_udx_gwp_nlo",
+    "3": "v4_udx_awp_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_ccxwp_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    2,
+    -1,
+    4,
+    -4,
+    24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate u d~ > c c~ w+ QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_ddxwp_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    1,
+    -1,
+    24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate u d~ > d d~ w+ QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_epgve_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    -11,
+    21,
+    12
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u d~ > e+ g ve QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "3": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_ggwp_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    21,
+    21,
+    24
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    80.419
+   ],
+   "proc_card": "generate u d~ > g g w+ QED<=1 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 1,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_udx_gwp_nlo",
+    "3": "v4_udx_gwp_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_udx_gtapvt_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    21,
+    -15,
+    16
+   ],
+   "m_finals": [
+    0.0,
+    1.777,
+    0.0
+   ],
+   "proc_card": "generate u d~ > g ta+ vt QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_udx_tapvt_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_taptamwp_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    -15,
+    15,
+    24
+   ],
+   "m_finals": [
+    1.777,
+    1.777,
+    80.419
+   ],
+   "proc_card": "generate u d~ > ta+ ta- w+ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_wpwpwm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    24,
+    24,
+    -24
+   ],
+   "m_finals": [
+    80.419,
+    80.419,
+    80.419
+   ],
+   "proc_card": "generate u d~ > w+ w+ w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_udx_wpzz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    2,
+    -1,
+    24,
+    23,
+    23
+   ],
+   "m_finals": [
+    80.419,
+    91.188,
+    91.188
+   ],
+   "proc_card": "generate u d~ > w+ z z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ug_dtapvt_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    21,
+    1,
+    -15,
+    16
+   ],
+   "m_finals": [
+    0.0,
+    1.777,
+    0.0
+   ],
+   "proc_card": "generate u g > d ta+ vt QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ug_epemu_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    21,
+    -11,
+    11,
+    2
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u g > e+ e- u QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_ug_taptamu_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    21,
+    -15,
+    15,
+    2
+   ],
+   "m_finals": [
+    1.777,
+    1.777,
+    0.0
+   ],
+   "proc_card": "generate u g > ta+ ta- u QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_us_acd_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    3,
+    22,
+    4,
+    1
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u s > a c d QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "2": "v4_us_cd_nlo"
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_us_cdg_nlo": {
+   "class": "5 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    3,
+    4,
+    1,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u s > c d g QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "4": "v4_us_cd_nlo"
+   },
+   "read": "full grid"
+  },
+  "v4_uux_abbx_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    22,
+    5,
+    -5
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u u~ > a b b~ QED<=3 [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": true,
+   "soft_reduced": {
+    "2": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_ccxz_qcdborn_nlo": {
+   "class": "4 coloured",
+   "role": "heldout",
+   "pdg": [
+    2,
+    -2,
+    4,
+    -4,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate u u~ > c c~ z [virt=QCD]",
+   "alphas_power": 3,
+   "born_gs_power": 2,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_epemg_nlo": {
+   "class": "3 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    -11,
+    11,
+    21
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u u~ > e+ e- g QED<=2 [virt=QCD]",
+   "alphas_power": 2,
+   "born_gs_power": 1,
+   "qed_limit": 2,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {
+    "4": null
+   },
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_epemz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "heldout",
+   "pdg": [
+    2,
+    -2,
+    -11,
+    11,
+    23
+   ],
+   "m_finals": [
+    0.0,
+    0.0,
+    91.188
+   ],
+   "proc_card": "generate u u~ > e+ e- z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_hhh_loop": {
+   "class": "loop-induced",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    25,
+    25,
+    25
+   ],
+   "m_finals": [
+    125.0,
+    125.0,
+    125.0
+   ],
+   "proc_card": "generate u u~ > h h h [sqrvirt=QCD QED]",
+   "alphas_power": 0,
+   "born_gs_power": -1,
+   "qed_limit": null,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "out of scope (no Born)"
+  },
+  "v4_uux_huux_nlo": {
+   "class": "4 coloured",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    25,
+    2,
+    -2
+   ],
+   "m_finals": [
+    125.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u u~ > h u u~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_hvevex_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    25,
+    12,
+    -12
+   ],
+   "m_finals": [
+    125.0,
+    0.0,
+    0.0
+   ],
+   "proc_card": "generate u u~ > h ve ve~ QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_hwpwm_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    25,
+    24,
+    -24
+   ],
+   "m_finals": [
+    125.0,
+    80.419,
+    80.419
+   ],
+   "proc_card": "generate u u~ > h w+ w- QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  },
+  "v4_uux_wpwmz_nlo": {
+   "class": "q q~' -> 3 colourless",
+   "role": "train",
+   "pdg": [
+    2,
+    -2,
+    24,
+    -24,
+    23
+   ],
+   "m_finals": [
+    80.419,
+    80.419,
+    91.188
+   ],
+   "proc_card": "generate u u~ > w+ w- z QED<=3 [virt=QCD]",
+   "alphas_power": 1,
+   "born_gs_power": 0,
+   "qed_limit": 3,
+   "born_mixes_qcd_ew": false,
+   "soft_reduced": {},
+   "read": "named strata L1-L6"
+  }
+ },
+ "full_grid": [
+  "v4_epem_ccxg_nlo",
+  "v4_bbx_zzz_nlo",
+  "v4_bbx_aag_nlo",
+  "v4_bg_bwpwm_nlo",
+  "v4_udx_ggwp_nlo",
+  "v4_bg_abg_nlo",
+  "v4_dd_ddz_nlo",
+  "v4_ddx_bbxz_qcdborn_nlo",
+  "v4_gg_ccxz_nlo",
+  "v4_ddx_ggg_nlo",
+  "v4_bg_bgg_nlo",
+  "v4_us_cdg_nlo"
+ ],
+ "k2_pools": {
+  "v4_bbx_azz_nlo": {
+   "2": "v4_bbx_zz_nlo"
+  },
+  "v4_ddx_aaa_nlo": {
+   "2": "v4_ddx_aa_nlo",
+   "3": "v4_ddx_aa_nlo",
+   "4": "v4_ddx_aa_nlo"
+  },
+  "v4_bg_abz_nlo": {
+   "2": "v4_bg_bz_nlo"
+  },
+  "v4_db_abd_nlo": {
+   "2": "v4_db_bd_nlo"
+  }
+ },
+ "mixed_order": [
+  "v4_bb_bbz_nlo",
+  "v4_bbx_addx_nlo",
+  "v4_bbx_ccxh_nlo",
+  "v4_bg_bbbx_nlo",
+  "v4_bg_bccx_nlo",
+  "v4_db_abd_nlo",
+  "v4_db_bdz_nlo",
+  "v4_dd_add_nlo",
+  "v4_dd_ddz_nlo",
+  "v4_ddx_bbxh_nlo",
+  "v4_ds_ads_nlo",
+  "v4_ds_cdwm_nlo",
+  "v4_dsx_dsxz_nlo",
+  "v4_ub_buz_nlo",
+  "v4_uc_cuz_nlo",
+  "v4_ucx_cxuz_nlo",
+  "v4_ud_adu_nlo",
+  "v4_ud_ddwp_nlo",
+  "v4_udx_adxu_nlo",
+  "v4_udx_ccxwp_nlo",
+  "v4_udx_ddxwp_nlo",
+  "v4_uux_abbx_nlo"
+ ],
+ "missing_reduced": [
+  "v4_bbx_addx_nlo:2",
+  "v4_ddx_gvevex_nlo:2",
+  "v4_epem_addx_nlo:2",
+  "v4_gg_aag_loop:2",
+  "v4_gg_aag_loop:3",
+  "v4_gg_accx_nlo:2",
+  "v4_ud_adu_nlo:2",
+  "v4_udx_adxu_nlo:2",
+  "v4_udx_epgve_nlo:3",
+  "v4_uux_abbx_nlo:2",
+  "v4_uux_epemg_nlo:4"
+ ],
+ "classes": {
+  "3 coloured": [
+   "v4_bbx_aag_nlo",
+   "v4_bbx_agz_nlo",
+   "v4_bbx_gvevex_nlo",
+   "v4_bbx_gwpwm_nlo",
+   "v4_bbx_gzz_nlo",
+   "v4_bg_abz_nlo",
+   "v4_bg_bhz_nlo",
+   "v4_bg_btaptam_nlo",
+   "v4_bg_bwpwm_nlo",
+   "v4_ddx_ghz_nlo",
+   "v4_ddx_gvevex_nlo",
+   "v4_dg_huwm_nlo",
+   "v4_dg_tamuvtx_nlo",
+   "v4_dg_uwmz_nlo",
+   "v4_udx_agwp_nlo",
+   "v4_udx_epgve_nlo",
+   "v4_udx_gtapvt_nlo",
+   "v4_ug_dtapvt_nlo",
+   "v4_ug_epemu_nlo",
+   "v4_ug_taptamu_nlo",
+   "v4_uux_epemg_nlo"
+  ],
+  "4 coloured": [
+   "v4_bb_bbz_nlo",
+   "v4_bbx_addx_nlo",
+   "v4_bbx_ccxh_nlo",
+   "v4_bg_abg_nlo",
+   "v4_db_abd_nlo",
+   "v4_db_bdz_nlo",
+   "v4_dd_add_nlo",
+   "v4_dd_ddz_nlo",
+   "v4_ddx_agg_nlo",
+   "v4_ddx_bbxh_nlo",
+   "v4_ddx_bbxz_qcdborn_nlo",
+   "v4_ddx_ccxh_nlo",
+   "v4_dg_dgz_nlo",
+   "v4_ds_ads_nlo",
+   "v4_ds_cdwm_nlo",
+   "v4_dsx_acxu_nlo",
+   "v4_dsx_cxuz_nlo",
+   "v4_dsx_dsxz_nlo",
+   "v4_gg_accx_nlo",
+   "v4_gg_ccxz_nlo",
+   "v4_ub_buz_nlo",
+   "v4_uc_cuz_nlo",
+   "v4_ucx_cxhu_nlo",
+   "v4_ucx_cxuz_nlo",
+   "v4_ud_adu_nlo",
+   "v4_ud_ddwp_nlo",
+   "v4_udx_acsx_nlo",
+   "v4_udx_adxu_nlo",
+   "v4_udx_ccxwp_nlo",
+   "v4_udx_ddxwp_nlo",
+   "v4_udx_ggwp_nlo",
+   "v4_us_acd_nlo",
+   "v4_uux_abbx_nlo",
+   "v4_uux_ccxz_qcdborn_nlo",
+   "v4_uux_huux_nlo"
+  ],
+  "5 coloured": [
+   "v4_bg_bbbx_nlo",
+   "v4_bg_bccx_nlo",
+   "v4_bg_bgg_nlo",
+   "v4_ddx_ggg_nlo",
+   "v4_dg_dgg_nlo",
+   "v4_gg_bbxg_nlo",
+   "v4_us_cdg_nlo"
+  ],
+  "colourless beams": [
+   "v4_epem_abbx_nlo",
+   "v4_epem_addx_nlo",
+   "v4_epem_bbxz_nlo",
+   "v4_epem_ccxg_nlo",
+   "v4_epem_ddxz_nlo"
+  ],
+  "loop-induced": [
+   "v4_ddx_hhh_loop",
+   "v4_epem_hhh_loop",
+   "v4_gg_aag_loop",
+   "v4_gg_hhh_loop",
+   "v4_uux_hhh_loop"
+  ],
+  "q q~' -> 3 colourless": [
+   "v4_bbx_aepem_nlo",
+   "v4_bbx_ataptam_nlo",
+   "v4_bbx_avevex_nlo",
+   "v4_bbx_azz_nlo",
+   "v4_bbx_epemh_nlo",
+   "v4_bbx_epemz_nlo",
+   "v4_bbx_hhz_nlo",
+   "v4_bbx_htaptam_nlo",
+   "v4_bbx_hvevex_nlo",
+   "v4_bbx_hwpwm_nlo",
+   "v4_bbx_hzz_nlo",
+   "v4_bbx_tapvtwm_nlo",
+   "v4_bbx_wpwmz_nlo",
+   "v4_bbx_zzz_nlo",
+   "v4_ddx_aaa_nlo",
+   "v4_ddx_awpwm_nlo",
+   "v4_ddx_epvewm_nlo",
+   "v4_ddx_hhz_nlo",
+   "v4_ddx_tapvtwm_nlo",
+   "v4_udx_taptamwp_nlo",
+   "v4_udx_wpwpwm_nlo",
+   "v4_udx_wpzz_nlo",
+   "v4_uux_epemz_nlo",
+   "v4_uux_hvevex_nlo",
+   "v4_uux_hwpwm_nlo",
+   "v4_uux_wpwmz_nlo"
+  ]
+ },
+ "region_rule": "along a direction of BK vector e, an event's lambda = max over e_k > 0 of x_k^(1/e_k) (x = BK variables over s, per ordering); inside the region when the components with e_k = 0 are >= 0.05 and lambda <= 0.1; L = ln(1/lambda); a term is sized at L_deep (the deepest stored event inside) and against its fit's 3 d (synth5.depth, size_depth)",
+ "not_local": [
+  "the massive-internal-line pool list (K1, L10): the loop sidecars are on the sites (controls job)",
+  "MadLoop's squared split orders per pool (tools/mixed_order_virt_check.py builds its own standalones on a site; not run here)"
+ ]
+}
