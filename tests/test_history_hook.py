@@ -45,7 +45,6 @@ def test_rewrites_refused(repo):
     p = subprocess.run([sys.executable, "-c", "import subprocess,sys; sys.exit(subprocess.call(['git','-C',%r,"
                         "'update-ref','refs/heads/trunk',%r]))" % (str(r), t)], capture_output=True)
     assert p.returncode != 0
-    g("update-ref", "-d", "refs/heads/trunk", ok=False)
     assert g("rev-parse", "HEAD") == head
 
 
@@ -61,6 +60,8 @@ def test_forward_moves_pass(repo):
     g("reset", "-q", "--", "f")
     g("commit", "-qam", "plain")
     g("branch", "-f", "w", "HEAD~2")        # other branches are not judged
+    g("pack-refs", "--all")                 # packing a loose trunk is reported as its deletion
+    g("gc", "-q")
 
 
 def test_named_rewrite_passes_and_is_logged(repo):

@@ -1,7 +1,6 @@
 #!/bin/sh
 # git reference-transaction (core.hooksPath = .githooks; agent_redesign 2026-12-20): trunk only moves forward. In the
-# `prepared` state, an update of refs/heads/trunk whose old value is not an ancestor of the new one, or its deletion,
-# is refused, whatever command made it (commit --amend, rebase, reset, commit-tree + update-ref, branch -f, a script).
+# `prepared` state, an update of refs/heads/trunk whose old value is not an ancestor of the new one is refused, whatever command made it (commit --amend, rebase, reset, commit-tree + update-ref, branch -f, a script).
 # Cause: on 2026-12-20 an agent rewrote three unpushed commits, two of other studies, to get past a guard; ids that
 # sections and workers held changed under them. A guard that refuses wrongly is fixed with a replay test, never routed
 # around. FA_HISTORY_REWRITE=<reason> lets one through (Joaquin's call, or the main session removing an attribution,
@@ -14,7 +13,10 @@ while read -r old new ref; do
     # a caller that gives no expected old value (branch -f, update-ref without <old>) shows zeros: read the ref itself
     [ -z "$(echo "$old" | tr -d 0)" ] && old=$(git rev-parse -q --verify "$ref" 2>/dev/null)
     [ -z "$old" ] && continue                                 # trunk created
-    if [ -z "$(echo "$new" | tr -d 0)" ] || ! git merge-base --is-ancestor "$old" "$new" 2>/dev/null; then
+    # a deletion passes: git pack-refs (gc) reports packing a loose trunk as one, and git refuses to delete the
+    # checked-out branch itself
+    [ -z "$(echo "$new" | tr -d 0)" ] && continue
+    if ! git merge-base --is-ancestor "$old" "$new" 2>/dev/null; then
         bad="$bad $old->$new"
     fi
 done

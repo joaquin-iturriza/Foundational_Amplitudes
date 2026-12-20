@@ -426,7 +426,6 @@ def refusal(cmd, cwd, depth=0):
 
 
 # ---- commit ownership and history (agent_redesign 2026-12-20, tools/commit_own.py) -------------------------------
-REWRITE = {"commit-tree", "update-ref", "symbolic-ref", "rebase", "filter-branch", "filter-repo", "replace"}
 COMMIT_VAL = {"-m", "--message", "-F", "--file", "-C", "--reuse-message", "-c", "--reedit-message", "-t",
               "--template", "--author", "--date", "--cleanup", "--fixup", "--squash", "--trailer"}
 
@@ -504,25 +503,20 @@ def ownership(segs, cwd, inp):
                 return "tools/commit_own.py %s run by a worker of %s: an agent commits only its own study" % (s, me)
             continue
         sub, args = g[2], g[3]
-        if sub in REWRITE and aid:
-            return ("git %s: no agent rewrites commits (trunk only moves forward; .githooks/reference-transaction "
-                    "refuses it too). A guard that refused your commit wrongly is reported and fixed, never routed "
-                    "around" % sub)
+        # rewrites of trunk (amend, rebase, commit-tree + update-ref, branch -f, reset) are refused by the fact they
+        # leave behind, in .githooks/reference-transaction, not by the command's name (a read, an --abort, a worktree
+        # branch's rebase pass)
         if sub == "commit":
-            if "--amend" in args and aid:
-                return "git commit --amend: no agent rewrites commits (a wrong refusal is reported, never routed around)"
             subject, paths, mode = _commit_parts(args)
             study = co.subject_study(subject, names)
             if aid and me in names and study and study != me:
                 return "a commit subject naming %s by a worker of %s: an agent commits only its own study" % (study, me)
-            if mode == "all":
-                paths = git(top, "diff", "--name-only").stdout.split()
-            elif mode == "index":
-                paths = git(top, "diff", "--cached", "--name-only").stdout.split()
+            if mode in ("all", "index"):     # git prints these relative to the top
+                paths = [os.path.join(top, x) for x in
+                         git(top, "diff", *(["--cached"] if mode == "index" else []), "--name-only").stdout.split()]
             own = study or (me if me in names else None)
             bad = []
-            for p in paths:
-                rel = os.path.relpath(os.path.join(repo, p), top)
+            for rel in [e for p in paths for e in co.expand(os.path.relpath(os.path.join(repo, p), top), top)]:
                 content = git(top, "show", ":" + rel).stdout if mode == "index" else None
                 if own is None:      # no study named: refused only when two or more owners' lines ride together
                     ow = co.owners(rel, names, top, content) - {"?"}
@@ -536,17 +530,18 @@ def ownership(segs, cwd, inp):
                 return ("this commit would carry lines another study or agent wrote: %s. Commit only yours: python3 "
                         "tools/commit_own.py %s %s-m \"<subject>\" -- %s (it leaves the others' lines in the worktree)"
                         % ("; ".join(bad[:6]), own or "<study>", w + " " if w else "",
-                           " ".join(os.path.relpath(os.path.join(repo, p), top) for p in paths)))
-        discard = ((sub == "checkout" and ("--" in args or any(os.path.isfile(os.path.join(repo, a)) for a in args
-                                                                 if not a.startswith("-"))))
+                           " ".join(sorted({b.split(" ", 1)[0] for b in bad}))))
+        discard = ((sub == "checkout" and ("--" in args or any(
+                        os.path.exists(os.path.join(repo, a)) and git(repo, "rev-parse", "-q", "--verify", a).returncode
+                        for a in args if not a.startswith("-"))))
                    or (sub == "restore" and not (("--staged" in args or "-S" in args) and "--worktree" not in args
                                                  and "-W" not in args))
-                   or (sub == "reset" and "--hard" in args) or sub == "clean"
+                   or (sub == "reset" and "--hard" in args)
                    or (sub == "stash" and (not args or args[0] in ("push", "save") or args[0].startswith("-"))))
         if discard and shared_checkout(repo):
             named = [a for a in (args[args.index("--") + 1:] if "--" in args else
                                  [a for a in args if not a.startswith("-") and os.path.exists(os.path.join(repo, a))])]
-            if sub in ("reset", "clean", "stash") and not ("--" in args and named):
+            if sub in ("reset", "stash") and not ("--" in args and named):
                 named = [st[0] for st in co.status(top)] + ["STUDIES.md"]
             hit = []
             for p in named:

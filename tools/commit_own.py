@@ -375,7 +375,7 @@ def commit(study, extra, msg, paths, root=None, tries=2):
         env = {"GIT_INDEX_FILE": idx}
         git("read-tree", old, root=root, env=env, check=True)
         report, changed, blobs = [], [], {}
-        for p in paths:
+        for p in [e for q in paths for e in expand(q, root)]:
             new, left, ch = take_file(p, study, extra, names, root)
             report += ["%s: left out %s" % (p, l) for l in left]
             if not ch:

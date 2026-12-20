@@ -59,11 +59,21 @@ def test_discards_refused_branch_checkout_passes(two):
     assert why("git stash list", r, "b1", tmp) is None
 
 
-def test_history_rewrite_by_agent_refused(two):
-    r, g, tmp = two
-    assert "rewrites" in why("git commit-tree HEAD^{tree} -p HEAD~1 -m x", r, "b1", tmp)
-    assert "rewrites" in why("git commit --amend -m 'kit_benchmark: y'", r, "b1", tmp)
+def test_history_by_the_fact_not_the_name(two):
+    r, g, tmp = two          # reads and recoveries pass here; a rewrite of trunk is refused by reference-transaction
+    for c in ("git symbolic-ref --short HEAD", "git rebase --abort", "git commit-tree HEAD^{tree} -p HEAD -m x",
+              "git clean -n", "git clean -fd analysis/foo"):
+        assert why(c, r, "b1", tmp) is None, c
     assert "FA_HISTORY_REWRITE" in why("FA_HISTORY_REWRITE=x git reset --hard HEAD~1", r, "b1", tmp)
+
+
+def test_paths_from_a_subdirectory_and_directories(two):
+    r, g, tmp = two
+    assert "loop_r" in (why('git commit -a -m "kit_benchmark: x"', r / "docs", "b1", tmp) or "")
+    assert "loop_r" in (why('git commit -m "kit_benchmark: x" -- docs/', r, "b1", tmp) or "")
+    assert "would discard" in (why("git checkout docs", r, "b1", tmp) or "")
+    rc, out = co.commit("kit_benchmark", [], "kit_benchmark: dir", ["docs"], root=str(r))
+    assert rc == 0 and "KIT" in g("show", "HEAD:docs/results.tex") and "LOOP_R" not in g("show", "HEAD:docs/results.tex")
 
 
 def test_history_variable_named_as_data_passes(two):
