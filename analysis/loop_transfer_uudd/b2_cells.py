@@ -47,7 +47,7 @@ FIGS = {
         "scrvbpropsrch": (r"scratch, NLL$(\mu,\sigma)$, propagator input", "blue", "o"),
         "ftLvbpropsrch": (r"pretrained, NLL$(\mu,\sigma)$, propagator input", "vermillion", "D")}),
 }
-DX = {n: np.linspace(0.86, 1.14, n) if n > 1 else [1.0] for n in range(1, 7)}   # cold read 2: rings told apart
+DX = {n: 10 ** np.linspace(-0.11, 0.11, n) if n > 1 else [1.0] for n in range(1, 7)}   # cold reads 2 and 4: rings told apart (+-0.11 dex, the D_train step is 0.5)
 
 
 def drawn():
@@ -97,7 +97,12 @@ def main():
             byfig = defaultdict(lambda: defaultdict(int))
             for c, _, _, v in rr:
                 byfig[D[c][0] if c in D else g][v] += 1
-            print("SUMMARY " + json.dumps({"key": key, "set": g, **f.summary(rr, "F"), "by_figure": byfig}))
+            byd = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))   # repo-reviewer FIX: per-D_train counts printed
+            for c, _, _, v in rr:
+                kk = f"d{D[c][3]}" if c in D else re.search(r"_d(\d)$", c).group(0)[1:]
+                byd["all"][kk][v] += 1
+                byd[D[c][0] if c in D else g][kk][v] += 1
+            print("SUMMARY " + json.dumps({"key": key, "set": g, **f.summary(rr, "F"), "by_figure": byfig, "by_d": byd}))
         print("SHORT " + json.dumps({"key": key, "cells": [x[0] for x in short if x[0] in D]}))
         # repo-reviewer FIX: cells the standing figures draw from D774's short reruns; here both panels use the searched trial at full steps
         print("D774_SHORT " + json.dumps({"key": key, "drawn": sorted(shorts & set(D)),
@@ -142,26 +147,35 @@ def main():
                 if s in shorts:
                     y = list(C["K"][s].values())
                     recs.append({"panel": 0, "arm": "short", "x": xx, "y": float(np.median(y)), "yerr": [0.0, 0.0]})
+            for a, k, s in cells:   # cold read 4: each arm at B* again in the B2 panel, faint dashed, the change read in one panel
+                y = list(C["K"][s].values())
+                recs.append({"panel": 1, "arm": a + "@Bstar", "x": 10 ** (k / 2), "y": float(np.median(y))})
             for a, k, s in cells:
                 if V.get(s, "SAME") != "SAME":
                     y = list(C["F"][s].values())
                     recs.append({"panel": 1, "arm": V[s], "x": 10 ** (k / 2) * float(DX[len(order)][order.index(a)]),
                                  "y": float(np.median(y)), "yerr": [0.0, 0.0]})
-            lo = min(r["y"] - r["yerr"][0] for r in recs) / 1.5
-            hi = max(r["y"] + r["yerr"][1] for r in recs) * 1.5
+            lo = min(r["y"] - r.get("yerr", [0, 0])[0] for r in recs) / 1.5
+            hi = max(r["y"] + r.get("yerr", [0, 0])[1] for r in recs) * 1.5
             dec = [10.0 ** e for e in range(int(np.ceil(np.log10(lo))), int(np.floor(np.log10(hi))) + 1)]
             pan = {"yticks": dec} if len(dec) >= 2 else {}
             nm = {"med_abs_ln": "med", "mse_ln": "mse"}[key]
             spec_out({"kind": "panels", "records": recs, "xlabel": DLAB, "ylabel": YL[key], "xscale": "log",
                       "yscale": "log", "ylim": [lo, hi], "fixed_y": True, "ncols": 3, "legend_spare": True,
-                      "legend": "upper right",
+                      "legend": "upper right", "xlim": [10 ** 1.75, 10 ** 4.3],   # cold read 4: no ring cut at 10^4
                       "arms": {a: {"label": arms[a][0], "color": arms[a][1], "marker": arms[a][2],
                                    "dx": float(DX[len(order)][i])} for i, a in enumerate(order)} | {
-                          v: {"label": lab, "color": col, "marker": mk, "open": True, "line": "", "ms": 13, "key": True}
-                          for v, lab, col, mk in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o"),
-                                                  ("LOWER", "$B_2$ better, beyond seed range", "black", "o"),
-                                                  ("kept", "search kept $B_2$: same runs", "grey", "X"),
-                                                  ("short", "shown before from a shortened rerun", "black", "s"))
+                          a + "@Bstar": {"label": None, "color": arms[a][1], "marker": None, "line": "--", "lw": 0.8,
+                                         "alpha": 0.45, "dx": float(DX[len(order)][i]), "zorder": 1}
+                          for i, a in enumerate(order)} | {
+                          "Bstar_key": {"label": "each arm at $B^*$ (dashed)", "color": "grey", "marker": None,
+                                        "line": "--", "lw": 0.8, "key": True}} | {
+                          v: {"label": lab, "color": col, "marker": mk, "open": True, "line": "", "ms": ms, "key": True,
+                              **({"alpha": 0.5, "zorder": 1} if v in ("kept", "short") else {})}
+                          for v, lab, col, mk, ms in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o", 10),
+                                                      ("LOWER", "$B_2$ better, beyond seed range", "black", "o", 10),
+                                                      ("kept", "$B^*=B_2$: same three runs", "grey", "x", 5),
+                                                      ("short", "shown before from a shortened rerun", "grey", "s", 5))
                           if any(r["arm"] == v for r in recs)},
                       "panels": [{"label": f"{PLAB[p]}, batch $B^*$", **pan}, {"label": f"{PLAB[p]}, batch $B_2$", **pan}]},
                      f"b2_{fig}_{p}_{nm}")
