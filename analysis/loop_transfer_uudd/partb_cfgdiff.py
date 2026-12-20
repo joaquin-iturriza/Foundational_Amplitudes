@@ -14,12 +14,19 @@ R = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import submit_edge as E  # noqa: E402
 
-OWN = {"FnoLD": {"fine_tune.layer_decay"},
-       "Sinp": {"data.input_stats_from", "data.input_stats_parts", "data.offshell_stats"}}
+OWN = {"Sinp": {"data.input_stats_from", "data.input_stats_parts", "data.offshell_stats"}}   # FnoLD: submit_pt.py, one override on its control
 # the run's bookkeeping: where it writes, its names and indices, its checkpoint steps, the step count it is told twice
 BOOK = ("run_dir", "base_dir", "exp_name", "run_name", "warm_start_idx", "training.result_path", "training.is_dyhpo_run",
         "training.increment_steps", "training.save_model_at_steps", "training.save_model_at_steps_dir", "plot",
-        "data.processes_file", "fine_tune.pretrained_path")
+        "data.processes_file", "fine_tune.pretrained_path",
+        "data.dataset", "data.amp_orders", "data.memmap_in_ram", "run_idx")   # filled at run time (first run of this script)
+
+
+def same(k, a, b):
+    """equal as written; training.lr to 1e-6 relative (the control's config rounds it, 1e-9 apart on the first run)"""
+    if k == "training.lr" and a is not None and b is not None:
+        return abs(float(a) - float(b)) <= 1e-6 * abs(float(a))
+    return str(a) == str(b)
 
 
 def flat(d, p=""):
@@ -48,7 +55,7 @@ def main():
             continue
         ctl = flat(yaml.safe_load(open(os.path.join(ctl_dir, f"{E.CFG[j['arm']]}_d{j['k']}.yaml"))))
         arm = resolved(j)
-        diff = {k for k in set(ctl) | set(arm) if str(ctl.get(k)) != str(arm.get(k))}
+        diff = {k for k in set(ctl) | set(arm) if not same(k, ctl.get(k), arm.get(k))}
         other = sorted(k for k in diff - OWN[j["arm"]] if not k.startswith(BOOK) and k not in ("seed", "data.seed"))
         for k in sorted(diff & OWN[j["arm"]]):
             print(f"d{j['k']} {j['arm']} own   {k}: {ctl.get(k)} -> {arm.get(k)}")

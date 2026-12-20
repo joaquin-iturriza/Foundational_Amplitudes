@@ -1,6 +1,7 @@
 # loop_transfer_uudd step 37 (D844): ltu_pre_vb_L22 with one more pool, tree u u~ -> d d~ g at its pure-QCD Born (v3_uux_ddxg,
 # recipes/ltu_mk_L22uuddgtree.yaml, pool built by recipes/ltu_uuddg_tree_pool.yaml); every other key as ltu_pre_vb_L22ddg
 # (diagram masks pinned as L22 ran, TF32 off by the config default D829; L22 ran with it on), except data.require_cache 'true'
+# and data.drop_properties pinned to [] (L22's own; the default changed after it, e5f25c1fb); time 05:00:00 (L22ddg ran 3.36 h)
 # (the pool is built before, never regenerated inline). Copied from sweep_config_ltu_pre_vb_L22ddg.yaml, not generated.
 cluster:
   scheduler: slurm
@@ -9,7 +10,7 @@ cluster:
   mem: 8G
   cpus_per_task: 4
   chain_width: 2
-  time: 06:51:00
+  time: 05:00:00
 paths: null
 sweep_name: ltu_pre_vb_L22uuddgtree
 n_trials: 1
@@ -24,6 +25,7 @@ fidelity_schedule:
 fixed_params:
   data.source: recipes
   data.require_cache: 'true'
+  ++data.drop_properties: '[]'   # L22 and the B2 controls ran with [] (the default changed 2026-12-14, e5f25c1fb)
   data.eval_subsample: 10000
   data.phase_space_on_pool: 'true'
   data.preprocess_per_dataset: 'true'

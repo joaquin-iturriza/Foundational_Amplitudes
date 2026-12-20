@@ -68,7 +68,9 @@ def main():
     for kk, (n, gh) in out.items():
         print(f"{kk}: {n} runs, {gh:.1f} GPU-h")
     print(f"B3 flagged cells {len(b3)}: {b3}; short cells with no B2 curve {len(nocurve)}: {nocurve}")
-    print(f"TOTAL {sum(n for n, _ in out.values())} runs, {sum(g for _, g in out.values()):.1f} GPU-h "
+    cnt = {kk: v for kk, v in out.items() if kk != "B3_unread_max"}   # counted runs, the unread-B3 upper bound apart
+    print(f"TOTAL counted {sum(n for n, _ in cnt.values())} runs, {sum(g for _, g in cnt.values()):.1f} GPU-h; "
+          f"plus at most {out['B3_unread_max'][0]} runs, {out['B3_unread_max'][1]:.1f} GPU-h (B3 cells with no B2 curve read) "
           f"(registry estimates, V100; per D_train u u~ -> d d~ g {H0})")
 
 

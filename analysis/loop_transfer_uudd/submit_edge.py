@@ -10,10 +10,15 @@ same job (analysis/ft_edge/job_traj.sh).
   SatF  scratch at F's lr and batch
 Step 37 Part B (words-check 2026-12-20, "two arms are absent"), at the fixed batch B2 (D904/D906, choices[1] of the
 search) with training rows drawn by seed, as the B2 controls (sweep/submit_fixed_batch.py's F reruns of the same picks):
-  FnoLD  F at B2, layer_decay 1.0 (only the layer decay removed)      against F at B2
   Sinp   S at B2 with the fine-tune's inputs (L22's tokenizer, momentum and mass scale, data.input_stats_from; the
          off-shellness scale every F run recorded; diagram_skip_loop_lines S's own 'false', which F resolves from L22) and
-         its own (mu, sigma)   against S at B2 (partb_cfgdiff.py: the resolved config against the control's, before submission)
+         its own (mu, sigma)   against S at B2
+  SPT    S at B2 with the target standardized by P_T's pooled (mu, sigma) (step 37, run whatever P_T's statistics are)
+         against S at B2 (partb_cfgdiff.py: the resolved config against the control's, before submission)
+(Part B's FnoLD, F at B2 with layer_decay 1.0, goes by submit_pt.py --arm noLD on the kept trial, as its F control.)
+data.drop_properties is pinned to [] on every scratch-side arm (S, SP, SatF, Sinp): the default changed 2026-12-14
+(e5f25c1fb) after L22 and the B2 controls, which ran with [], and the fine-tune arms take L22's []; step 35's first S, SP
+and SatF ran with the new default (config.yaml on Jean Zay), so they are rerun with the pin under --idx-add 200.
 The fine-tune configs fix fine_tune.lr_scale 1.0, so an arm's training.lr is the pick's own. Every run reads the pool's
 first rows (data.train_draw=prefix, D921), as the searches' runs did.
     python analysis/loop_transfer_uudd/submit_edge.py --site <site> [--dry] [--only REGEX]"""
@@ -35,10 +40,12 @@ import uuddg_read as U  # noqa: E402
 P = U.P
 KS = (4, 6)
 SEEDS = (42, 43, 44)
-ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF", "FnoLD", "Sinp")
-CFG = {"S": "scr", "SatF": "scr", "SP": "sp", "F": "ft", "NatS": "ft", "FatS": "ft", "FnoLD": "ft", "Sinp": "scr"}
-B2_ARMS = ("FnoLD", "Sinp")
+ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF", "Sinp", "SPT")
+CFG = {"S": "scr", "SatF": "scr", "SP": "sp", "F": "ft", "NatS": "ft", "FatS": "ft", "Sinp": "scr", "SPT": "sp"}
+B2_ARMS = ("Sinp", "SPT")
+PIN = ("S", "SP", "SatF", "Sinp", "SPT")   # data.drop_properties=[], the full property table L22 and the F arms read
 L22 = "runs/ltu_pre_vb_L22/trial_0000"
+PT = "runs/ltu_pre_vb_L22uuddgtree/trial_0000"   # step 37's parent P_T (sweep_config_ltu_pre_vb_L22uuddgtree.yaml)
 # data_stats.json offshell_stats of the F reruns at B2 (trial_0288_rerunfbs42-44 at d4, trial_0012_rerunfbs43-44 at d6;
 # read on Jean Zay 2026-12-20, identical)
 OFFSHELL = "[[0.0,-2.3147200371485868,0.0,0.0],[1.0,8.116153176962063,1.0,1.0]]"
@@ -59,15 +66,17 @@ def jobs():
         (sd, s), (fd, f) = pick("scrvbpropsrch", k), pick("ftLvbpropsrch", k)
         assert set(s) == set(f) == {"training.lr", "training.batchsize"}, (s, f)
         for ai, arm in enumerate(ARMS):
-            hp = dict(f if arm in ("F", "SatF", "FnoLD") else s)
+            hp = dict(f if arm in ("F", "SatF") else s)
             if arm in B2_ARMS:
                 hp["training.batchsize"] = next(r for r in json.load(open(f"{R}/analysis/hp_defaults/data/batch_choice.json"))[
                     "searches"] if r["sweep"] == (fd if CFG[arm] == "ft" else sd).split("/")[1])["choices"][1]
-            if arm == "FnoLD":
-                hp["fine_tune.layer_decay"] = 1.0
             if arm == "Sinp":
                 hp.update({"data.input_stats_from": "${PROJECT_DIR}/" + L22, "data.input_stats_parts": "[tokenizer,momenta,mass]",
                            "data.offshell_stats": OFFSHELL})   # diagram_skip_loop_lines: S's own pinned 'false' (= F's resolved, L22's record)
+            if arm == "SPT":   # SP with P_T's pooled (mu, sigma): the standardization the PT fine-tunes take
+                hp["data.target_stats_from"] = "${PROJECT_DIR}/" + PT
+            if arm in PIN:
+                hp["data.drop_properties"] = "[]"
             if arm in ("NatS", "FatS"):
                 hp["fine_tune.layer_decay"] = 1.0
             if arm == "NatS":

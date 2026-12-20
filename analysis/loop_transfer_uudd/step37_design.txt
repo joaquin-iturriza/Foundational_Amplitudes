@@ -206,3 +206,49 @@ Cost (measured where available):
 - Disk: P_T ~0.5 GB, 27 run dirs ~0.1-0.25 GB each (<7 GB), pool ~10 MB; CC /sps/lpnhe has 98 GB free (2026-12-20).
 Order: pool job and Part B now; P_T when the pool job reads LTU_QCD_POOLS_DONE; gate (i)/(ii) on CPU; then the PT
 fine-tunes (and the SP-type arm if gate (ii) asks).
+
+
+==========================================================================================================
+loop_transfer_uudd step [37] design rev 3.1 (2026-12-21), after the design-reviewer's FIX on rev 3 and the repo-reviewer's
+FIX at a848a2a92. Rev 3 stands except as below.
+
+(a) data.drop_properties: the config default changed 2026-12-14 (e5f25c1fb, D630), after L22 and the B2 controls, which
+    ran with [] (their frozen config.yaml: ft_d4/scr_d4 controls read on Jean Zay, drop_properties: []). Pinned to []:
+    sweep/sweep_config_ltu_pre_vb_L22uuddgtree.yaml fixed_params `++data.drop_properties: '[]'` (the form of
+    sweep_config_loopr_cat_lrsrch_vb.yaml:69); submit_edge.py sets data.drop_properties=[] on every scratch-side arm
+    (S, SP, SatF, Sinp, SPT; the fine-tune arms read L22's [], and the job_rerun_trial.sh arms PT/noLD rerun the
+    control's frozen config). --cfg job: S, SP, SatF, Sinp, SPT resolve to [].
+(b) FnoLD moves to submit_pt.py as arm noLD: scripts/job_rerun_trial.sh on the F controls' kept trials (ftLvbpropsrch d4
+    trial_0288, d6 trial_0012), parent '-' (the trial's own L22, as the F controls), seed=<s>, training.batchsize=B2 (50,
+    125), fine_tune.layer_decay=1.0, run dirs trial_<k>_rerunfbnoLDs<s> beside the controls trial_<k>_rerunfbs<s>: the
+    control's own command plus one override. FnoLD is gone from submit_edge.py. Sinp stays on submit_edge.py; its resolved
+    config (run.py --cfg job) against the S control's frozen config.yaml (S at B2: scrvbpropsrch d4 trial_1352_rerunfbs42,
+    d6 trial_1871_rerunfbs42) by analysis/loop_transfer_uudd/partb_cfgdiff.py, run 2026-12-21 at this revision:
+      d4/d6 Sinp own data.input_stats_from None -> L22, data.input_stats_parts None -> [tokenizer, momenta, mass],
+      data.offshell_stats None -> [[0,-2.3147,0,0],[1,8.1162,1,1]]; PARTB_CFGDIFF ok (no other key differs; data.dataset,
+      data.amp_orders, data.memmap_in_ram, run_idx are filled at run time and are bookkeeping; training.lr compared to
+      1e-6 relative, the control's config rounds it).
+(c) LTU_DISJOINT (scripts/job_ltu_qcd_pools.sh) fails only when a P_T tree TRAIN row equals a target val or test row (the
+    parent trains on its train rows only); it prints every new-role x target-role overlap and both files' dtypes and
+    shapes; checked locally on synthetic pools (a val-role overlap printed, exit 0; a train-on-val overlap, exit 1).
+    What shared_train means: rows of the parent's tree pool at the same kinematic points as the target's training rows.
+    The fine-tune trains on those points anyway, so sharing leaks no held-out row; a large shared_train makes an (A) read
+    as "the target's own tree amplitude at the fine-tune's own points", which is still the tree structure the outcome
+    names, and it is reported beside (A). No held-out leak is possible past the check.
+(d) P_T wall --hdr=--time=05:00:00 (sweep config time 05:00:00): L22ddg ran 3.36 h start to finish (204.7 min training on
+    a V100, FA-jeanzay-70195895), est 3.4 GPU-h. The fine-tunes' 1 h wall floor (submit_pt.py, submit_edge.py) is an
+    accepted exception to the 1.5x rule: CC's start-up and the Delta read take most of it for 0.16 h of training.
+(e) Gate (ii) dropped: the SP-type arm on P_T's pooled (mu, sigma) runs unconditionally (D844 asks for every
+    configuration that tests it): submit_edge.py arm SPT (CFG sp, S's search lr at B2, data.target_stats_from=
+    runs/ltu_pre_vb_L22uuddgtree/trial_0000, drop_properties []), d4 and d6, seeds 42-44, 6 runs, after P_T; read
+    F_PT/SPT beside SP's step-35 reading. Gate (i) (P_T's five one-loop val losses inside the two L22 trainings' spread,
+    else seed 43 first) stays. b2_partb.py prints the counted total and the unread-B3 bound apart (391 runs 116.0 GPU-h
+    counted, plus at most 66 runs 10.9 GPU-h).
+Step-35 repair (not a new design: the passed step-35 design rerun with the key at its own setup's value): S, SP, SatF at
+    d4 and d6, seeds 42-44 with data.drop_properties=[] (submit_edge.py --only '^d[46] (S|SP|SatF) ' --idx-add 200), 18 runs.
+
+Cost now (CC, site pick): repair 18 runs (S/SP/SatF at the propsrch picks, step 35's measured ~0.2 h each, ~4 GPU-h);
+Part B noLD 6 (3 x 0.16 + 3 x 0.29 = 1.35 GPU-h), Sinp 6 (~1.35); P_T 3.4 after the pool job. Later: PT fine-tunes 15
+(~5.0), SPT 6 (~1.35). Total ~16.5 GPU-h, each batch under 30. CPU pool job < 1 h.
+Order: pool job, repair + noLD + Sinp now; P_T at LTU_QCD_POOLS_DONE with LTU_DISJOINT ok; gate (i) on CPU; PT fine-tunes
+and SPT.

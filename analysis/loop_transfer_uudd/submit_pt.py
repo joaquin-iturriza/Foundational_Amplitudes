@@ -3,11 +3,12 @@ the fixed batch B2 at the search's lr): reruns of the one-loop u u~ -> d d~ g se
 by scripts/job_rerun_trial.sh, beside the F controls (the same trial, seed and batch: run dirs trial_<k>_rerunfbs<s>,
 sweep/submit_fixed_batch.py), one change on the control:
   PT     the fine-tune's kept trial from the parent P_T (L22 + tree u u~ -> d d~ g) instead of L22, D_train 10^2..10^4
-(Part B's two arms at B2 go by analysis/loop_transfer_uudd/submit_edge.py, arms FnoLD and Sinp: the kept scratch trials'
-run dirs are on no site, the edge sweep configs are the searches' with only sweep_name changed.)
+  noLD   Part B's FnoLD: the fine-tune's kept trial from L22 (its own parent, '-') with fine_tune.layer_decay=1.0, D_train
+         10^2 and 10^3 (step 35's sizes)
+(Part B's Sinp goes by analysis/loop_transfer_uudd/submit_edge.py: the kept scratch trials' run dirs are on no site.)
 Training rows: drawn by seed as the controls' (no data.train_draw override, D907). Hours: the F control's registry
 estimate (V100) per sweep; wall limit x 1.5 + 15 min as submit_fixed_batch.py.
-    python analysis/loop_transfer_uudd/submit_pt.py --arm PT --site S [--parent <P_T best.pt>] [--dry]"""
+    python analysis/loop_transfer_uudd/submit_pt.py --arm PT|noLD --site S [--parent <P_T best.pt>] [--dry]"""
 import argparse
 import json
 import os
@@ -23,9 +24,10 @@ from submit_fixed_batch import missing  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 SEEDS = (42, 43, 44)
-KS = {"PT": (4, 5, 6, 7, 8)}
-FAM = {"PT": "ftLvbpropsrch"}
-EXTRA = {"PT": []}
+KS = {"PT": (4, 5, 6, 7, 8), "noLD": (4, 6)}
+FAM = {"PT": "ftLvbpropsrch", "noLD": "ftLvbpropsrch"}
+EXTRA = {"PT": [], "noLD": ["fine_tune.layer_decay=1.0"]}
+TAG = {"PT": "fbPT", "noLD": "fbnoLD"}
 OUT = os.path.join(HERE, "data", "pt_runs.json")
 
 
@@ -61,7 +63,7 @@ def main():
     gone = missing(a.site, need) if not a.dry else []
     assert not gone, f"{a.site} lacks {gone}: site copy them first"
     taken = {r["run_dir"] for r in json.load(open(OUT))} if os.path.exists(OUT) else set()
-    tag = {"PT": "fbPT"}[a.arm]
+    tag = TAG[a.arm]
     for k, (t, b2, h) in cells.items():
         for s in SEEDS:
             rd = f"{t}_rerun{tag}s{s}"

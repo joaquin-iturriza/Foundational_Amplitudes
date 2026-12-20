@@ -52,8 +52,10 @@ for p in spec["processes"]:
         print(f"LTU_VB {p['name']} {role} n={len(a)} finite={np.isfinite(vb).mean():.4f} neg={np.mean(vb < 0):.3f} "
               f"median={np.median(vb):.4g} std_ln={np.std(np.log(np.abs(vb))):.3g}")
 PY
-# LTU_DISJOINT="<new entry>:<target entry>:<target recipe>": no new row (any role) equals a target val/test row (fails),
-# and the count shared with the target's train rows (printed); rows compared on the 5 x 4 momenta (2 -> 3)
+# LTU_DISJOINT="<new entry>:<target entry>:<target recipe>": fails when a new TRAIN row (the only rows a parent trains on)
+# equals a target val/test row; every role-by-role overlap and both files' dtypes printed (the new pool's val/test rows
+# shared with the target's val/test are printed, not failed: the parent never trains on them); rows compared on the
+# 5 x 4 momenta (2 -> 3), rounded to 1e-9 in float64
 if [ -n "${LTU_DISJOINT:-}" ]; then
 python - "$SPEC" "$LTU_DISJOINT" <<'PY' || exit 1
 import sys, yaml
@@ -61,12 +63,18 @@ import numpy as np
 import datagen
 new, tgt, tspec = sys.argv[2].split(":")
 win = lambda s, n: next(p["sqrts"] for p in yaml.safe_load(open(s))["processes"] if p["name"] == n)
-key = lambda a: {r.tobytes() for r in np.round(np.asarray(a[:, :20], np.float64), 9)}
-N = set().union(*(key(np.load(datagen.pool_path(new, *win(sys.argv[1], new), r, spec=sys.argv[1]), mmap_mode="r"))
-                  for r in ("train", "val", "test")))
-T = {r: key(np.load(datagen.pool_path(tgt, *win(tspec, tgt), r, spec=tspec), mmap_mode="r")) for r in ("train", "val", "test")}
-print(f"LTU_DISJOINT new={len(N)} shared_train={len(N & T['train'])} shared_val={len(N & T['val'])} shared_test={len(N & T['test'])}")
-sys.exit(bool(N & (T["val"] | T["test"])))
+R = ("train", "val", "test")
+A = {("new", r): np.load(datagen.pool_path(new, *win(sys.argv[1], new), r, spec=sys.argv[1]), mmap_mode="r") for r in R}
+A.update({("tgt", r): np.load(datagen.pool_path(tgt, *win(tspec, tgt), r, spec=tspec), mmap_mode="r") for r in R})
+for (w, r), a in A.items():
+    print(f"LTU_DISJOINT dtype {w} {r} {a.dtype} {a.shape}")
+key = {wr: {x.tobytes() for x in np.round(np.asarray(a[:, :20], np.float64), 9)} for wr, a in A.items()}
+for rn in R:
+    print(f"LTU_DISJOINT new_{rn} n={len(key[('new', rn)])} " + " ".join(
+        f"shared_{rt}={len(key[('new', rn)] & key[('tgt', rt)])}" for rt in R))
+bad = len(key[("new", "train")] & (key[("tgt", "val")] | key[("tgt", "test")]))
+print("LTU_DISJOINT", "ok" if not bad else f"FAIL {bad} parent train rows equal a target val/test row")
+sys.exit(bool(bad))
 PY
 fi
 echo "LTU_QCD_POOLS_DONE"
