@@ -435,7 +435,8 @@ def transfer_b2(key="med_abs_ln"):
         "test point i and z_i a standard normal draw, the error a perfect model would show against KIT's noisy values. "
         "Each run scored at its lowest-val_loss_no_reg checkpoint after the sigma fit (a last stage fitting only the "
         "per-event uncertainty head, which leaves the prediction unchanged); bulk test events = KIT's held-out test "
-        "events away from the phase-space edges. KIT = the providers of the two-loop data."))
+        "events away from the phase-space edges (for e+e- -> u u~ g g a fixed subset of them, the same for every "
+        "arm). KIT = the providers of the two-loop data."))
     return base + ".png"
 
 
@@ -517,7 +518,7 @@ def u2_b2(procs, key="med_abs_ln"):
         "between D_train values and is the same in both arms at each. Each run scored "
         "at its lowest-val_loss_no_reg checkpoint after the sigma fit (a last stage fitting only the per-event "
         "uncertainty head, which leaves the prediction unchanged); bulk test events = KIT's held-out test events "
-        "away from the phase-space edges. Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the "
+        "away from the phase-space edges, all of them in both arms. Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the "
         f"Born; \"trained on V_2/B-U_2\" = from scratch on it minus U_2; {u2}. KIT = the providers of the two-loop data."))
     return base + ".png"
 
