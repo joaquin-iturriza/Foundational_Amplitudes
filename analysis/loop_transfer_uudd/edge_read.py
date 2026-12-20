@@ -194,23 +194,26 @@ def trajsum():
 
 
 def claims():
-    """key=value lines for docs/results.tex's % claim: lines (data/edge_read.json, data/edge_trajsum.json)"""
+    """One JSON line for docs/results.tex's % claim: lines (keys d4.<name>, d6.<name>; 3 significant figures), from
+    data/edge_read.json and data/edge_trajsum.json"""
     R, Q = json.load(open(OUT)), json.load(open(os.path.join(DATA, "edge_trajsum.json")))
-    f = lambda x: f"{x:.3g}"
+    f = lambda x: float(f"{x:.3g}")
+    out = {}
     for D in (4, 6):
-        for a in ARMS:
-            print(f"d{D}.{a}={f(R['cells'][f'd{D}_{a}']['all']['median'])}")
+        o = out[f"d{D}"] = {a: f(R["cells"][f"d{D}_{a}"]["all"]["median"]) for a in ARMS}
         for n in ("W", "P", "H", "F/S"):
             pr = R["pairs"][f"d{D}_all"][n]
-            print(f"d{D}.{n}={f(pr['ratio'])}", f"d{D}.{n}_band={f(pr['band'])}")
-        print(f"d{D}.branch_all={R['branch'][f'd{D}_all']}")
+            o[n], o[n + "_band"] = f(pr["ratio"]), f(pr["band"])
+        o["branch_all"] = R["branch"][f"d{D}_all"]
         for a in ("S", "F"):
-            print(f"d{D}.control_{a}={f(R['control'][f'd{D}_{a}']['ratio'])}", f"d{D}.control_{a}_band={f(R['control'][f'd{D}_{a}']['band'])}")
+            c = R["control"][f"d{D}_{a}"]
+            o[f"control_{a}"], o[f"control_{a}_band"] = f(c["ratio"]), f(c["band"])
         q = Q[f"d{D}"]
         for a, v in q["refit0"].items():
-            print(f"d{D}.refit0_{a}_min={f(min(v))}", f"d{D}.refit0_{a}_max={f(max(v))}")
-        print(f"d{D}.S_refit_final_min={f(min(q['S_refit_final']))}", f"d{D}.S_refit_final_max={f(max(q['S_refit_final']))}",
-              f"d{D}.S_val_step1={f(q['S_val_step1'])}", f"d{D}.F_zero_shot={f(q['F_zero_shot'][0])}", f"d{D}.meet_step={q['meet_step']}")
+            o[f"refit0_{a}_min"], o[f"refit0_{a}_max"] = f(min(v)), f(max(v))
+        o.update(S_refit_final_min=f(min(q["S_refit_final"])), S_refit_final_max=f(max(q["S_refit_final"])),
+                 S_val_step1=f(q["S_val_step1"]), F_zero_shot=f(q["F_zero_shot"][0]), meet_step=q["meet_step"])
+    print(json.dumps(out))
 
 
 SEEDS = (42, 43, 44)
