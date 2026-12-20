@@ -35,6 +35,8 @@ Everything is built under $SCRATCH/zz_mixed_order_virt (nothing of the productio
 $SCRATCH/zz_mixed_order_virt/results.json; the log lines are prefixed MOV.
 
     python tools/mixed_order_virt_check.py run --workers 8
+    python tools/mixed_order_virt_check.py run --catalog v4_dd_ddz v4_ds_ds ... --out zz_mixed_order_virt_step28 --no-amcnlo
+      (loop_r step 28: any catalog_v4 virt entry, v4 variant only: MadLoop's answer per squared split order)
 """
 
 import argparse
@@ -144,6 +146,17 @@ CF2PY INTENT(OUT) :: RETURNCODE
 
 def log(msg):
     print(f"MOV {msg}", flush=True)
+
+
+def catalog_procs(names, v4):
+    """PROCS entries for catalog_v4 virt entries (keys of the yaml's virt block): the born and QED<=n of their mg5
+    string, the v4 variant only (no hand-made squared-order list)"""
+    out = {}
+    for nm in names:
+        m = re.fullmatch(r"generate (.+?) QED<=(\d+) \[virt=QCD\]", v4[nm]["mg5"].strip())
+        assert m, f"{nm}: mg5 string not '<born> QED<=n [virt=QCD]': {v4[nm]['mg5']!r}"
+        out[nm] = {"born": m.group(1), "qed": int(m.group(2)), "sq": [], "stab": False, "only_v4": True}
+    return out
 
 
 def variants(name, P):
@@ -410,6 +423,8 @@ def main():
     a.add_argument("--seed", type=int, default=7)
     a.add_argument("--only", nargs="*", default=None)
     a.add_argument("--no-amcnlo", action="store_true")
+    a.add_argument("--catalog", nargs="*", default=None, help="catalog_v4 virt entries to read, v4 variant only")
+    a.add_argument("--out", default=None, help="directory name under $SCRATCH (default zz_mixed_order_virt)")
     e = sub.add_parser("eval")
     e.add_argument("--dir", required=True)
     e.add_argument("--mg5", required=True)
@@ -427,8 +442,13 @@ def main():
     import yaml
     v4 = yaml.load(open(os.path.join(ROOT, "recipes", "catalog_v4_loops.yaml")),
                    Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))["virt"]
+    global OUT
+    if args.out:
+        OUT = os.path.join(os.path.dirname(OUT), args.out)
+    if args.catalog:
+        PROCS.update(catalog_procs(args.catalog, v4))
     os.makedirs(OUT, exist_ok=True)
-    names = args.only or list(PROCS)
+    names = args.only or args.catalog or list(PROCS)
     jobs = [(nm, var, *sm) for nm in names for var, sm in variants(nm, PROCS[nm]).items()]
     log(f"{len(jobs)} standalones to build under {OUT}, {args.workers} workers")
     builds = {}
