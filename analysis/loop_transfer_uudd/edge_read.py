@@ -367,8 +367,20 @@ def figs2():
                                    "pred": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vp"]) for k in v]))[0].tolist(),
                                    "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
                                   for a, v in ks.items()]})
+    for D in (4, 6):   # the distribution of ln|V| itself, true against predicted (words-check 2026-12-20)
+        ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in ARMS}
+        lt = {a: np.concatenate([np.log(np.abs(z[f"{k}/vt"])) for k in v]) for a, v in ks.items()}
+        lp = {a: np.concatenate([np.log(np.abs(z[f"{k}/vp"])) for k in v]) for a, v in ks.items()}
+        allv = np.concatenate(list(lt.values()) + list(lp.values()))
+        e = np.linspace(allv.min(), allv.max(), 31)
+        e[[0, -1]] += [-1e-9, 1e-9]
+        specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_lnV_d{D}"), "arms": arms,
+                      "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": r"$\ln|V|$", "ylabel": "events per bin",
+                      "legend_cell": True,
+                      "records": [{"arm": a, "edges": e.tolist(), "pred": np.histogram(lp[a], e)[0].tolist(),
+                                   "truth": np.histogram(lt[a], e)[0].tolist()} for a in ARMS]})
     for sp in specs:   # ratio_lim clips nothing: every bin's pred/true inside it
-        if sp["kind"] == "truepred":
+        if sp.get("ratio_lim"):
             lo, hi = sp["ratio_lim"]
             r = [p / t for d in sp["records"] for p, t in zip(d["pred"], d["truth"])]
             assert lo < min(r) and max(r) < hi, (sp["out"], min(r), max(r))
