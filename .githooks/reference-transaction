@@ -1,0 +1,31 @@
+#!/bin/sh
+# git reference-transaction (core.hooksPath = .githooks; agent_redesign 2026-12-20): trunk only moves forward. In the
+# `prepared` state, an update of refs/heads/trunk whose old value is not an ancestor of the new one, or its deletion,
+# is refused, whatever command made it (commit --amend, rebase, reset, commit-tree + update-ref, branch -f, a script).
+# Cause: on 2026-12-20 an agent rewrote three unpushed commits, two of other studies, to get past a guard; ids that
+# sections and workers held changed under them. A guard that refuses wrongly is fixed with a replay test, never routed
+# around. FA_HISTORY_REWRITE=<reason> lets one through (Joaquin's call, or the main session removing an attribution,
+# ~/work/CLAUDE.md); each is logged to .claude/hooks/incidents.jsonl. Limit: git_verify_guard refuses
+# the variable in a subagent's command text, but a script can set it; the log shows it afterwards. Other branches (worktrees, main) are not judged.
+[ "$1" = prepared ] || exit 0
+bad=""
+while read -r old new ref; do
+    [ "$ref" = refs/heads/trunk ] || continue
+    # a caller that gives no expected old value (branch -f, update-ref without <old>) shows zeros: read the ref itself
+    [ -z "$(echo "$old" | tr -d 0)" ] && old=$(git rev-parse -q --verify "$ref" 2>/dev/null)
+    [ -z "$old" ] && continue                                 # trunk created
+    if [ -z "$(echo "$new" | tr -d 0)" ] || ! git merge-base --is-ancestor "$old" "$new" 2>/dev/null; then
+        bad="$bad $old->$new"
+    fi
+done
+[ -z "$bad" ] && exit 0
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "${FA_HISTORY_REWRITE:-}" ]; then
+    [ -n "$top" ] && printf '{"time": %s, "hook": "reference-transaction", "rewrite": "%s", "reason": "%s"}\n' \
+        "$(date +%s)" "$bad" "$(printf %s "$FA_HISTORY_REWRITE" | tr -d '"\\')" >> "$top/.claude/hooks/incidents.jsonl"
+    exit 0
+fi
+echo "reference-transaction: refused: trunk would move to a commit that does not contain its current one ($bad)." >&2
+echo "No commit on trunk is rewritten, pushed or not (amend, rebase, reset, commit-tree + update-ref, branch -f)." >&2
+echo "If a guard refused your commit wrongly, report the misfire: it is fixed with a replay test, never routed around." >&2
+exit 1
