@@ -234,10 +234,10 @@ SPECS = os.path.join(DATA, "uuddg_specs")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 NAMES = {"S": "from scratch", "F": "fine-tuned", "SP": "from scratch, parent's $\\mu,\\sigma$",
-         "NatS": "fresh weights, parent's inputs and $\\mu,\\sigma$,\nscratch's lr and batch, no layer decay",
+         "NatS": "from scratch, parent's inputs and $\\mu,\\sigma$",
          "FatS": "fine-tuned, scratch's lr and batch,\nno layer decay", "SatF": "from scratch, fine-tune's lr and batch"}
 STY = {"S": ("blue", "o"), "F": ("vermillion", "s"), "SP": ("grey", "v"), "NatS": ("green", "^"),
-       "FatS": ("purple", "D"), "SatF": ("sky", "P")}
+       "FatS": ("purple", "D"), "SatF": ("orange", "P")}
 PAN = [{"label": f"$D_{{\\rm train}}={lab}$"} for lab in ("10^2", "10^3")]
 
 
@@ -305,14 +305,14 @@ def figs2():
                   "xlabel": r"$\mathrm{MSE}(\ln|V|)$", "xscale": "log", "row_in": 0.3, "row_pt": 8,
                   "panel_loc": "upper right", "legend": "upper left", "legend_panel": 0, "band": 2.6,
                   "xticks": [0.1, 0.2, 0.5, 1, 2], "xticklabels": ["0.1", "0.2", "0.5", "1", "2"]})
-    gname = {"soft": ("soft, $E_g/\\sqrt{\\hat s}<0.05$", "green", "v"), "coll": ("collinear, $y<0.05$", "purple", "D"),
-             "hard": ("hard, the rest", "grey", "s")}
-    garms = {g: {"label": l, "color": c, "marker": m} for g, (l, c, m) in gname.items()}
-    recs = [{"panel": i, "row": NAMES[a].replace("\n", " "), "arm": g, "x": R["cells"][f"d{D}_{a}"][g]["median"]}
-            for i, D in enumerate((4, 6)) for a in ARMS for g in gname]
+    gname = {"soft": ("soft, $E_g/\\sqrt{\\hat s}<0.05$", "green", "v", -0.22),
+             "coll": ("collinear, $y<0.05$, not soft", "purple", "D", 0.0), "hard": ("hard, the rest", "grey", "s", 0.22)}
+    garms = {g: {"label": l, "color": c, "marker": m, "dy": dy, "ms": 4} for g, (l, c, m, dy) in gname.items()}
+    recs = [{"panel": i, "row": NAMES[a].replace("\\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
+            for i, D in enumerate((4, 6)) for a in ARMS for g in gname for s in SEEDS]   # every seed drawn: the spread is the read
     specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
-                  "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "lower right",
-                  "legend": "upper left", "legend_panel": 1, "band": 3.6})   # the 10^3 rows sit left: the legend above them
+                  "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "upper right",
+                  "legend": "upper left", "legend_panel": 0, "band": 3.0, "xlim": [0.03, 6]})
     arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1]} for a in ARMS}
     live_ = {key(r): r for r in live().values()}
     for D in (4, 6):
@@ -321,7 +321,7 @@ def figs2():
         dl = {a: np.abs(np.concatenate([np.log(np.abs(z[f"{k}/vp"]) / np.abs(z[f"{k}/vt"])) for k in v])) for a, v in ks.items()}
         allv = np.concatenate(list(dl.values()))
         nb = int(np.ceil(2 * len(next(iter(dl.values()))) ** (1 / 3)))   # Rice rule, as uuddg_read's delta plots
-        e = np.logspace(np.log10(np.quantile(allv, 0.001)), np.log10(allv.max()), nb + 1)   # the 0.1% under it in the first bin
+        e = np.logspace(-4, 1, nb + 1)   # one range for both D_train; the events under 1e-4 counted in the first bin
         e[[0, -1]] *= [0.999, 1.001]
         specs.append({"kind": "delta", "abs": True, "out": os.path.join(FIG, f"edge_delta_d{D}"), "arms": arms,
                       "process": LAB.split(",")[0] + f", $D_{{\\rm train}}=10^{D // 2}$",

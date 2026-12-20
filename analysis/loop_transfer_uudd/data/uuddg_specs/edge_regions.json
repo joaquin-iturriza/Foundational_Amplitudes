@@ -11,8 +11,44 @@
 {
 "panel": 0,
 "row": "from scratch",
+"arm": "soft",
+"x": 0.36835340765487523
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "soft",
+"x": 0.2866742699323524
+},
+{
+"panel": 0,
+"row": "from scratch",
 "arm": "coll",
 "x": 0.5866712885570307
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "coll",
+"x": 0.8235990349067255
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "coll",
+"x": 0.4727876054618911
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "hard",
+"x": 0.42339559632728185
+},
+{
+"panel": 0,
+"row": "from scratch",
+"arm": "hard",
+"x": 0.6011576143719066
 },
 {
 "panel": 0,
@@ -29,14 +65,50 @@
 {
 "panel": 0,
 "row": "fine-tuned",
+"arm": "soft",
+"x": 2.673550019390857
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "soft",
+"x": 0.2345819646082555
+},
+{
+"panel": 0,
+"row": "fine-tuned",
 "arm": "coll",
 "x": 1.156714543422573
 },
 {
 "panel": 0,
 "row": "fine-tuned",
+"arm": "coll",
+"x": 1.2660850008577573
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "coll",
+"x": 0.7211665639842039
+},
+{
+"panel": 0,
+"row": "fine-tuned",
 "arm": "hard",
 "x": 0.4770274684022939
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "hard",
+"x": 0.5175254921766794
+},
+{
+"panel": 0,
+"row": "fine-tuned",
+"arm": "hard",
+"x": 0.4441102116510649
 },
 {
 "panel": 0,
@@ -47,8 +119,32 @@
 {
 "panel": 0,
 "row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "soft",
+"x": 0.2562105845085522
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "soft",
+"x": 1.3233725980085267
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
 "arm": "coll",
 "x": 0.7054260327601731
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.6588310856470504
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.9329568917490039
 },
 {
 "panel": 0,
@@ -58,39 +154,135 @@
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.5908290754520602
+},
+{
+"panel": 0,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.5048742602253349
+},
+{
+"panel": 0,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "soft",
 "x": 1.1607436704546272
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "soft",
+"x": 1.5490436670082919
+},
+{
+"panel": 0,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "soft",
+"x": 0.3084667212333953
+},
+{
+"panel": 0,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.6544903333681195
+},
+{
+"panel": 0,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.8462202103683614
+},
+{
+"panel": 0,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "coll",
 "x": 0.6795501099244159
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.5685894344653807
+},
+{
+"panel": 0,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "hard",
 "x": 0.5666505968297468
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.41807068745944764
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
 "arm": "soft",
 "x": 0.2196820676081657
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "soft",
+"x": 2.4880227833193382
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "soft",
+"x": 0.21700242284064467
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
 "arm": "coll",
 "x": 0.6592294306938471
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "coll",
+"x": 1.0771358721074489
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "coll",
+"x": 0.6203199948907665
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "hard",
+"x": 0.4740865704227635
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
 "arm": "hard",
 "x": 0.517969488276124
+},
+{
+"panel": 0,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "hard",
+"x": 0.5209949064325319
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.4552225994328027
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.21488702785952918
 },
 {
 "panel": 0,
@@ -102,13 +294,49 @@
 "panel": 0,
 "row": "from scratch, fine-tune's lr and batch",
 "arm": "coll",
+"x": 0.6768151013082612
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
 "x": 0.5885961703962392
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.4839535103474287
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.5311173288124453
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.38004895506733266
 },
 {
 "panel": 0,
 "row": "from scratch, fine-tune's lr and batch",
 "arm": "hard",
 "x": 0.495200483793823
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "soft",
+"x": 0.07765338217373732
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "soft",
+"x": 0.1104228388428831
 },
 {
 "panel": 1,
@@ -125,8 +353,38 @@
 {
 "panel": 1,
 "row": "from scratch",
+"arm": "coll",
+"x": 0.06310696911844367
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "coll",
+"x": 0.10507228585703304
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "hard",
+"x": 0.07630707858799571
+},
+{
+"panel": 1,
+"row": "from scratch",
 "arm": "hard",
 "x": 0.08074470298967606
+},
+{
+"panel": 1,
+"row": "from scratch",
+"arm": "hard",
+"x": 0.08750701444539573
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "soft",
+"x": 0.14155889957758538
 },
 {
 "panel": 1,
@@ -137,14 +395,44 @@
 {
 "panel": 1,
 "row": "fine-tuned",
+"arm": "soft",
+"x": 0.06403389015949977
+},
+{
+"panel": 1,
+"row": "fine-tuned",
 "arm": "coll",
 "x": 0.08141913610267636
 },
 {
 "panel": 1,
 "row": "fine-tuned",
+"arm": "coll",
+"x": 0.08379194575030621
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "coll",
+"x": 0.06320741567095202
+},
+{
+"panel": 1,
+"row": "fine-tuned",
 "arm": "hard",
 "x": 0.07806676129313675
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "hard",
+"x": 0.09388320825943935
+},
+{
+"panel": 1,
+"row": "fine-tuned",
+"arm": "hard",
+"x": 0.07507943495560833
 },
 {
 "panel": 1,
@@ -155,8 +443,44 @@
 {
 "panel": 1,
 "row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "soft",
+"x": 0.11537284981953201
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "soft",
+"x": 0.07314965296676966
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.08006198814650932
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
 "arm": "coll",
 "x": 0.07887465111520758
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.059886518724499634
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.10113453056339983
+},
+{
+"panel": 1,
+"row": "from scratch, parent's $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.0737504691378674
 },
 {
 "panel": 1,
@@ -166,39 +490,117 @@
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "soft",
 "x": 0.10997300770851197
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "soft",
+"x": 0.12325869305341751
+},
+{
+"panel": 1,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "soft",
+"x": 0.08182545037560941
+},
+{
+"panel": 1,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.06784984159588847
+},
+{
+"panel": 1,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "coll",
+"x": 0.0997496748512715
+},
+{
+"panel": 1,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "coll",
 "x": 0.07398632411243813
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.0750711746982447
+},
+{
+"panel": 1,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"arm": "hard",
+"x": 0.0922107476010357
+},
+{
+"panel": 1,
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "hard",
 "x": 0.09090940184758003
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
 "arm": "soft",
 "x": 0.10979845367593746
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "soft",
+"x": 0.10858903105405533
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "soft",
+"x": 0.1282329741998726
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "coll",
+"x": 0.06893404805155613
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
 "arm": "coll",
 "x": 0.09388042494773202
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "coll",
+"x": 0.1061692620632111
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "hard",
+"x": 0.08948512841444481
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
 "arm": "hard",
 "x": 0.10331727406061808
+},
+{
+"panel": 1,
+"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"arm": "hard",
+"x": 0.10735791939789173
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.06101876719181732
 },
 {
 "panel": 1,
@@ -209,31 +611,67 @@
 {
 "panel": 1,
 "row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.08847621935553027
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.05945839047056496
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "coll",
 "x": 0.06139493941567277
 },
 {
 "panel": 1,
 "row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.06622301174145792
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.06976889770371485
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "hard",
 "x": 0.0756432145907331
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.08588680497411791
 }
 ],
 "arms": {
 "soft": {
 "label": "soft, $E_g/\\sqrt{\\hat s}<0.05$",
 "color": "green",
-"marker": "v"
+"marker": "v",
+"dy": -0.22,
+"ms": 4
 },
 "coll": {
-"label": "collinear, $y<0.05$",
+"label": "collinear, $y<0.05$, not soft",
 "color": "purple",
-"marker": "D"
+"marker": "D",
+"dy": 0.0,
+"ms": 4
 },
 "hard": {
 "label": "hard, the rest",
 "color": "grey",
-"marker": "s"
+"marker": "s",
+"dy": 0.22,
+"ms": 4
 }
 },
 "panels": [
@@ -246,10 +684,14 @@
 ],
 "xlabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$",
 "xscale": "log",
-"row_in": 0.3,
+"row_in": 0.36,
 "row_pt": 8,
-"panel_loc": "lower right",
+"panel_loc": "upper right",
 "legend": "upper left",
-"legend_panel": 1,
-"band": 3.6
+"legend_panel": 0,
+"band": 3.0,
+"xlim": [
+0.03,
+6
+]
 }

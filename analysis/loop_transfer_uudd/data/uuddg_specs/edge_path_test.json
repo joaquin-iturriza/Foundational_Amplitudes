@@ -76,25 +76,25 @@
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "one",
 "x": 0.6093714612442277
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "one",
 "x": 0.6596807399427889
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "one",
 "x": 0.49034176228155346
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "med",
 "x": 0.6093714612442277
 },
@@ -220,25 +220,25 @@
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "one",
 "x": 0.07229323615950112
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "one",
 "x": 0.09614360396414856
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "one",
 "x": 0.08445761686089417
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
+"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "arm": "med",
 "x": 0.08445761686089417
 },

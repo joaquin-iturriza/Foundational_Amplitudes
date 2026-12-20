@@ -2906,7 +2906,7 @@
 "zorder": 3
 },
 "NatS": {
-"label": "fresh weights, parent's inputs and $\\mu,\\sigma$,\nscratch's lr and batch, no layer decay",
+"label": "from scratch, parent's inputs and $\\mu,\\sigma$",
 "color": "green",
 "marker": "^",
 "ms": 3,
@@ -2921,7 +2921,7 @@
 },
 "SatF": {
 "label": "from scratch, fine-tune's lr and batch",
-"color": "sky",
+"color": "orange",
 "marker": "P",
 "ms": 3,
 "zorder": 3
