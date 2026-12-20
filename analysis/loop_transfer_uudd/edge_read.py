@@ -375,19 +375,20 @@ def figs2():
         ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in ARMS}
         lt = {a: np.concatenate([np.log(np.abs(z[f"{k}/vt"])) for k in v]) for a, v in ks.items()}
         lp = {a: np.concatenate([np.log(np.abs(z[f"{k}/vp"])) for k in v]) for a, v in ks.items()}
-        allv = np.concatenate(list(lt.values()) + list(lp.values()))
-        e = np.linspace(allv.min(), allv.max(), 31)
+        tv = np.concatenate(list(lt.values()))
+        e = np.linspace(tv.min(), tv.max(), 31)   # the truth's range; asserted to hold every prediction
         e[[0, -1]] += [-1e-9, 1e-9]
+        assert all(((x >= e[0]) & (x <= e[-1])).all() for x in lp.values())
         specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_lnV_d{D}"), "arms": arms,
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": r"$\ln|V|$", "ylabel": "events per bin",
-                      "legend_cell": True,
+                      "legend_cell": True, "ratio_lim": [0, 1.6], "ratio_ticks": [0, 0.5, 1, 1.5],   # linear: an empty predicted bin at 0
                       "records": [{"arm": a, "edges": e.tolist(), "pred": np.histogram(lp[a], e)[0].tolist(),
                                    "truth": np.histogram(lt[a], e)[0].tolist()} for a in ARMS]})
     for sp in specs:   # ratio_lim clips nothing: every bin's pred/true inside it
         if sp.get("ratio_lim"):
             lo, hi = sp["ratio_lim"]
-            r = [p / t for d in sp["records"] for p, t in zip(d["pred"], d["truth"])]
-            assert lo < min(r) and max(r) < hi, (sp["out"], min(r), max(r))
+            r = [p / t for d in sp["records"] for p, t in zip(d["pred"], d["truth"]) if t > 0]   # no true event: no ratio
+            assert lo <= min(r) and max(r) < hi, (sp["out"], min(r), max(r))
     os.makedirs(SPECS, exist_ok=True)
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
