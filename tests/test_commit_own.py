@@ -199,3 +199,17 @@ def test_study_commits_reads_trailer_list_and_studies_subject(repo, monkeypatch)
     got = outbox.study_commits("kit_benchmark", base)
     assert len(got) == 3 and other in got
     assert outbox.study_commits("kit_benchmark", g("rev-parse", "HEAD").strip()) == []   # listed, before the base
+
+
+def test_needs_worker_lists_old_uncommitted_lines(repo, monkeypatch):
+    r, g, agent = repo
+    import needs_worker
+    a = agent("a1", "loop_r: w")
+    edit(r, "docs/results.tex", "para 2 line\n", "para 2 LOOP_R\n", "a1", a)
+    monkeypatch.setattr(needs_worker, "ROOT", str(r))
+    assert needs_worker.uncommitted(set()) == []                      # a fresh record waits
+    rec = co.store_path("docs/results.tex", str(r))
+    os.utime(rec, (0, 0))
+    got = needs_worker.uncommitted(set())
+    assert len(got) == 1 and got[0][1].startswith("loop_r: 1 uncommitted line(s) in docs/results.tex")
+    assert needs_worker.uncommitted({"loop_r"}) == []                 # a live worker of it commits them

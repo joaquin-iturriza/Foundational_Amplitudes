@@ -219,7 +219,7 @@ def produced(path):
         if name != "Bash":
             continue
         cmd = inp.get("command", "")
-        if "git commit" in cmd and not err:
+        if ("git commit" in cmd or "commit_own.py" in cmd) and not err:
             commits += commits_in(ts, res)
         if SUBMIT.search(cmd) and "--dry-run" not in cmd and not err:
             jobs.append((ts, cmd))
@@ -639,7 +639,7 @@ def report_turns(main_f, resp, wakes, info, lo, hi, nturns):
         cmd = inp.get("command", "")
         for t in turns:
             if t[0] <= ts < t[1]:
-                if "git commit" in cmd and not err:
+                if ("git commit" in cmd or "commit_own.py" in cmd) and not err:
                     t[5] += commits_in(ts, res)
                 if SUBMIT.search(cmd) and "--dry-run" not in cmd and not err:
                     t[6].append((ts, cmd))

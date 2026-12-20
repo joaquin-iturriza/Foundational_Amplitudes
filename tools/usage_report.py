@@ -168,7 +168,7 @@ def scan(path, role, S, samples, actions):
                         for rid in RUN_LINE.findall(out):
                             cs["runs"].add(rid)
                         if name == "Bash" and not err:
-                            if re.search(r"\bgit commit\b", cmd) and "nothing to commit" not in out \
+                            if re.search(r"\bgit commit\b|commit_own\.py", cmd) and "nothing to commit" not in out \
                                     and "nothing added" not in out:
                                 cs["commits"] += 1
                                 if "docs/results.tex" in cmd:

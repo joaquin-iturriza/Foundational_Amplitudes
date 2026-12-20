@@ -30,7 +30,7 @@ into his typed turn, "OUTBOX: ... released into this turn") is counted the same 
   nudge          other harness text: "no visible output", usage-limit notes, artifact auto-react, safety-classifier stop
   compaction     "This session is being continued" (the summary after a compaction)
 What the segment did (the first that applies, over its tool calls):
-  inline         Edit/Write/NotebookEdit; Bash with git commit|merge|worktree|rm|push, site submit|run|copy|sync|cancel,
+  inline         Edit/Write/NotebookEdit; Bash with git commit|merge|worktree|rm|push, commit_own.py, site submit|run|copy|sync|cancel,
                  pytest, python running anything but tools/plan.py, sed -i, tee or a redirect into a file
   read           Read/Grep/Glob/Skill/web/MCP, or other Bash (cat, grep, git log/diff, site runs/logs/status ...)
   orchestration  Agent, SendMessage, TaskStop, Task*, ToolSearch, tools/plan.py, site ack|events|decide|items|supervise|
@@ -50,7 +50,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.expanduser("~/.claude/projects/-home-joaquin-work-FA")
 AGENT_ID = re.compile(r"<task-id>(a[0-9a-f]{16})</task-id>")
 TOOL_USE_ID = re.compile(r"<tool-use-id>(toolu_\w+)</tool-use-id>")
-INLINE_BASH = re.compile(r"\bgit (commit|merge|worktree|rm|push)\b|\bsite (submit|run|copy|sync|cancel)\b|\bpytest\b|"
+INLINE_BASH = re.compile(r"\bgit (commit|merge|worktree|rm|push)\b|commit_own\.py|\bsite (submit|run|copy|sync|cancel)\b|\bpytest\b|"
                          r"\bsed -i\b|[^2&]>\s*(?!/tmp/|\$S/|/dev/)[\w./~$-]+\.\w+|\btee\s+(?!/tmp/|\$S/)|"
                          r"(^|[;&|(]\s*)(cp|mv|rm|mkdir|ln)\s")
 ORCH_BASH = re.compile(r"(python3?\s+(-I\s+)?)?\S*tools/plan\.py[^;&|]*|\bsite (ack|events|decide|items?|supervise|digest|"

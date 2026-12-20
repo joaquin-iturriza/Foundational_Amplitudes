@@ -319,6 +319,7 @@ def needs(text):
     open step}}"""
     facts, outputs, ms, cur = {"down": sites_down()}, open_outputs(), metas(), session()
     res = {"start": [], "main": [], "held": [], "two": [], "all": set()}
+    alive = set()
     for study, sec in sections(text):
         st = status(sec).lower()
         if st.startswith("held") or st.startswith("not started"):
@@ -354,6 +355,8 @@ def needs(text):
         for a in ws:
             if agent_live(a, ms, outputs):
                 live.append(a)
+        if live:
+            alive.add(study)
         if len(live) > 1:
             res["two"].append("%s: %d live study-workers: %s" % (study, len(live), "; ".join(
                 "%s (%s)" % (a, ms[a][0]) for a in live)))
@@ -368,7 +371,31 @@ def needs(text):
             res["start"].append(("%s|runs|%s" % (study, h(" ".join(sorted(runs_open)))), "%s: no live worker, %d "
                                  "run(s) not ended wait with nobody; start a study-worker with `site wait --fresh`" % (
                                      study, len(runs_open))))
+    res["start"] += uncommitted(alive)
     return res
+
+
+def uncommitted(alive, age_h=24):
+    """[(key, line)]: an owner's uncommitted lines whose file record is older than age_h hours and whose study has no
+    live worker (tools/commit_own.py records who wrote each line; a dead worker's lines wait for its study's next)"""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import commit_own
+        st = commit_own.status(ROOT)
+    except Exception:
+        return []
+    out = []
+    for path, cnt, t in st:
+        if time.time() - t < age_h * 3600:
+            continue
+        for owner, n in sorted(cnt.items()):
+            if owner in alive or owner == "?":
+                continue
+            k = "uncommitted|%s|%s|%d" % (owner, path, n)
+            out.append((k, "%s: %d uncommitted line(s) in %s, last recorded edit %s, no live worker of it: its next "
+                           "worker commits them with tools/commit_own.py" % (owner, n, path,
+                                                                            time.strftime("%Y-%m-%d", time.localtime(t)))))
+    return out
 
 
 def lines(res):

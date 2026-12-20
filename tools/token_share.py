@@ -118,7 +118,7 @@ def role(f, brief, meta, ev):
                   if n in ("Edit", "Write", "NotebookEdit")}
         for e in ev:
             for n, c, _ in e[5] if e[0] == "msg" else ():
-                m = n == "Bash" and re.search(r"git commit .*? -- ([^;&|\n]+)", json.loads(c).get("command", ""))
+                m = n == "Bash" and re.search(r"(?:git commit|commit_own\.py) .*? -- ([^;&|\n]+)", json.loads(c).get("command", ""))
                 if m:
                     edited.update(m.group(1).split())
         edited = {p[len(ROOT):] if p.startswith(ROOT) else p for p in edited if p}
@@ -711,7 +711,7 @@ def refusal_verdicts(since, until):
                           else "over_5s" if secs and max(secs) > 5 else "short" if secs else "quoted_only"] += 1
                 g = re.search(r"a commit while the (\S+) pillar", t)
                 if g:
-                    named = re.search(r"git commit\b.*?\s--\s+([^;&|\n]+)", cmd)
+                    named = re.search(r"(?:git commit|commit_own\.py)\b.*?\s--\s+([^;&|\n]+)", cmd)
                     ps = [x[len(ROOT):] if x.startswith(ROOT) else x for x in (named.group(1).split() if named else [])
                           if not x.startswith((">", "2>"))]
                     commit["unknown" if not ps or any("$" in x for x in ps) else

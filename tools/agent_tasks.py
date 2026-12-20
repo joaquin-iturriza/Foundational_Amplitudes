@@ -98,7 +98,7 @@ def scan_agent(f):
                                       if len(l.strip()) > 25)
                     a["edited"].add(os.path.relpath(inp["file_path"], ROOT) if inp["file_path"].startswith(ROOT)
                                     else inp["file_path"])
-                elif n == "Bash" and "git commit" in (inp.get("command") or ""):
+                elif n == "Bash" and re.search(r"git commit|commit_own\.py", inp.get("command") or ""):
                     pending[b["id"]] = inp["command"]
                 elif n == "Bash" and re.search(r"plan\.py design-(pass|fix)", inp.get("command") or ""):
                     a["design_verdict"] = re.search(r"design-(pass|fix)", inp["command"]).group(1)
