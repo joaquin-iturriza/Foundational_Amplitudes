@@ -1644,7 +1644,11 @@
    "label": "placed, $\\sqrt{\\hat s}=1\\,$TeV"
   },
   {
-   "label": "placed, $\\sqrt{\\hat s}=100\\,$TeV"
+   "label": "placed, $\\sqrt{\\hat s}=100\\,$TeV",
+   "ylim": [
+    -1.5,
+    null
+   ]
   },
   {
    "label": "pools, $|t_{\\rm side}|/\\hat s<0.01$"
