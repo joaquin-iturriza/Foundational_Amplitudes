@@ -504,7 +504,9 @@ def scaling(a):
     perms = {}
     for g in GROUP_LABEL:        # compute's split of each probe (E, R1, R2), so F = 1 is compute's truth ranking
         if any(pr in group_probes(g) for pr in probes):
-            perms.update(group_splits(g, npzs))
+            # a probe in two groups (step 8's and s4b's) keeps its first group's split, the one step 8's compute drew
+            for k, v in group_splits(g, npzs).items():
+                perms.setdefault(k, v)
     for pr in probes:
         t0 = time.time()
         z = np.load(npz[pr])
@@ -577,7 +579,7 @@ def scaling(a):
 
 SCALE_FETCH = r"""
 import glob, json, os
-print("MIMICSC " + json.dumps({os.path.basename(f): json.load(open(f))
+print("MIMICSC " + json.dumps({os.path.basename(f): dict(json.load(open(f)), mtime=os.path.getmtime(f))
                                for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling@V@_[0-9]*of*.json")))}))
 """
 
@@ -622,8 +624,15 @@ def scaling_read(a):
     dst = os.path.join(HERE, "data", f"mimic_scaling{MM_V}.json")
     if not os.path.exists(dst) or a.refetch:
         parts = site_python(SCALE_FETCH.replace("@V@", MM_V), [], "MIMICSC", job=True)
-        json.dump({"parts": sorted(parts), "probes": {k: v for d in parts.values() for k, v in d["probes"].items()}},
-                  open(dst, "w"))
+        # a probe in several parts: the newest part's record (a rerun supersedes), the older ones listed
+        order = sorted(parts, key=lambda f: parts[f].get("mtime", 0))
+        probes, superseded = {}, []
+        for f in order:
+            for k, v in parts[f]["probes"].items():
+                if k in probes:
+                    superseded.append([k, f])
+                probes[k] = v
+        json.dump({"parts": order, "superseded": superseded, "probes": probes}, open(dst, "w"))
     d = json.load(open(dst))
     summ = scaling_summary(d["probes"])
     if MM_V:
@@ -633,7 +642,8 @@ def scaling_read(a):
               json.load(open(os.path.join(HERE, "data", f"mimic_measure_rw_{g}{MM_V}.json")))["probes"].items()}
         summ["compute_mismatch"] = sorted(p for p, v in d["probes"].items() if p not in cv or "error" in cv[p] or
                                           (v["compute"]["P_true"], v["compute"]["P_true_replicate"]) !=
-                                          (cv[p]["P_true"], cv[p]["P_true_replicate"]))
+                                          (cv[p]["P_true"], cv[p]["P_true_replicate"]) or
+                                          abs(v["compute"]["gap"] - (cv[p]["D_true_2nd"] - cv[p]["D_true_Ptrue"])) > 1e-9)
     sp = os.path.join(HERE, "figs", f"mimic_scaling_spread{MM_V}.spec.json")
     json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
