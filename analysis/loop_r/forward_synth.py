@@ -132,14 +132,46 @@ def side_class(name, pdg, side, sub=False, cc=None, legs=None):
     return "flavour" if abs(t1x(pdg, X, cc, legs)) > 1e-12 else "none"
 
 
+# the U of the finished V/B - U runs (forward=True, soft on), the proposed forward='channel' with the soft term on and off
+US_STEP26 = (("Urun", dict(soft_x0=0.7, forward=True)), ("Uch", dict(soft_x0=0.7, forward="channel")),
+             ("Uch_nosoft", dict(forward="channel")))
+
+
+def label_points(name, pdg, p, prep=None, legs=None, us=US_STEP26):
+    """(record, born) of the momenta p (n, legs, 4, the entry's row order) labelled with the entry's own evaluator
+    (mg5_pipeline_final.lhe_label_virt): c0 = value/born, ok False left as nan and counted (n_bad); the
+    colour-correlated Borns by tools/colour_born (prep = colour_born.setup(name), legs its coloured legs) when given;
+    each U of `us` (tag, loop_factor keywords) with its parts (dl, soft, fwd, ...), so the term that is off is named.
+    read_side's block (step 26), shared with synth5 (step 28)."""
+    for d in (ROOT, os.path.join(ROOT, "tools")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+    import mg5_pipeline_final as mg
+    import colour_born as CB
+    from loop_factor import loop_factor
+    val, ok, born, _ = mg.lhe_label_virt(name, p)
+    c0 = np.where(ok, val / born, np.nan)
+    cc = np.stack([CB.colour_correlations(*prep[:3], q)[0] for q in p]) if prep else None
+    Us = {}
+    bc = lambda x: np.broadcast_to(np.asarray(x, np.float64), (len(p),))
+    for tag, kw in us:
+        parts = {}
+        loop_factor(p, np.broadcast_to(np.asarray(pdg), (len(p), len(pdg))), cc=cc, cc_legs=legs, parts=parts, **kw)
+        Us[tag] = sum(bc(x) for x in parts.values()) if parts else np.zeros(len(p))
+        for k, x in parts.items():
+            Us[f"{tag}.{k}"] = bc(x)
+    r = {"c0": c0.tolist(), "n_bad": int((~ok).sum()), **{k: u.tolist() for k, u in Us.items()}}
+    if cc is not None:   # <T_I.T_J>/B per point over cc_legs, so a U built later is evaluated on these points
+        r["cc"], r["cc_legs"] = cc.tolist(), [int(x) for x in legs]
+    return r, born
+
+
 def read_side(key):
     sys.path.insert(0, ROOT)
     sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import mg5_pipeline_final as mg
     import colour_born as CB
     from analysis.common.readers import find_pool
     from experiment import AmplitudeExperiment as E
-    from loop_factor import loop_factor
     import datagen
     name, side = key.split(":")
     f = (find_pool(name, None, role="test", data_dir=datagen.frozen_dir(), any_window=True)   # any role: masses, cc check
@@ -165,23 +197,7 @@ def read_side(key):
         p, v = events(rs, side, m_2, m_3, V_MASSIVE if (rs == SQRTS[-1] and max(m_2, m_3) > 0) else V)
         if len(v) < 10:
             continue
-        val, ok, born, _ = mg.lhe_label_virt(name, p)
-        c0 = np.where(ok, val / born, np.nan)
-        cc = np.stack([CB.colour_correlations(*prep[:3], q)[0] for q in p]) if prep else None
-        Us = {}
-        bc = lambda x: np.broadcast_to(np.asarray(x, np.float64), (len(p),))
-        # the U of the finished V/B - U runs (forward=True, soft on), the proposed forward='channel' with the soft term on
-        # and off; each U's parts (dl, soft, fwd, ...) kept so the term that is off is named
-        for tag, kw in (("Urun", dict(soft_x0=0.7, forward=True)), ("Uch", dict(soft_x0=0.7, forward="channel")),
-                        ("Uch_nosoft", dict(forward="channel"))):
-            parts = {}
-            loop_factor(p, np.broadcast_to(np.asarray(pdg), (len(p), 4)), cc=cc, cc_legs=legs, parts=parts, **kw)
-            Us[tag] = sum(bc(x) for x in parts.values()) if parts else np.zeros(len(p))
-            for k, x in parts.items():
-                Us[f"{tag}.{k}"] = bc(x)
-        r = {"v": v.tolist(), "c0": c0.tolist(), "n_bad": int((~ok).sum()), **{k: u.tolist() for k, u in Us.items()}}
-        if cc is not None:   # <T_I.T_J>/B per point over cc_legs, so a U built later is evaluated on these points
-            r["cc"], r["cc_legs"] = cc.tolist(), [int(x) for x in legs]
+        r = {"v": v.tolist(), **label_points(name, pdg, p, prep, legs)[0]}
         if name == "v4_bbx_aa_nlo":
             from analysis.loop_r import qqv_closed as Q
             proc, s, t, u, mu2 = Q.agt_invariants(p, pdg)
