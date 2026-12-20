@@ -158,7 +158,8 @@ def main():
     assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
     runs_json = {"s3": "step6_runs.json", "s7": "step10_runs.json", "s11": "step11_runs.json", "s13": "step13_runs.json", "s14": "step14_runs.json"}.get(PICKS, "step2_runs.json")
     taken = {r["run_dir"] for f in (runs_json, "step2_smoke.json")
-             if os.path.exists(p := f"{R}/analysis/ft_edge/data/{f}") for r in json.load(open(p))}
+             if os.path.exists(p := f"{R}/analysis/ft_edge/data/{f}") for r in json.load(open(p))
+             if r.get("rid", True)}   # a submission the site refused (rid None) took no run dir
     done = []
     for j in jobs(a.smoke, a.targets):
         j["idx"] += a.idx_add
