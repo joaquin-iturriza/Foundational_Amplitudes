@@ -100,7 +100,8 @@ def run_measures(vt, vp, mom):
     m = PC.measures(mom.reshape(len(vt), -1))
     y = np.minimum(m["y_min"], m["y_ig"])
     sel = {"soft": m["x_g"] < CUT, "coll": (m["x_g"] >= CUT) & (y < CUT), "hard": (m["x_g"] >= CUT) & (y >= CUT)}
-    return {"all": float(np.median(ad)), **{g: float(np.median(ad[s])) for g, s in sel.items()}}
+    return {"all": float(np.median(ad)), **{g: float(np.median(ad[s])) for g, s in sel.items()},
+            "mse": float(np.mean(np.log(np.abs(vp) / np.abs(vt)) ** 2))}   # MSE(ln|V|), the second headline measure
 
 
 def verdict(a, b):
@@ -134,10 +135,10 @@ def read():
     for D in (4, 6):
         for a in ARMS:
             v = {g: [per[f"d{D}_{a}_s{s}"][g] for s in (42, 43, 44) if f"d{D}_{a}_s{s}" in per]
-                 for g in ("all", "soft", "coll", "hard")}
+                 for g in ("all", "soft", "coll", "hard", "mse")}
             out["cells"][f"d{D}_{a}"] = {g: {"median": float(np.median(x)), "min": min(x), "max": max(x), "n": len(x)}
                                          for g, x in v.items() if x}
-        for g in ("all", "soft", "coll", "hard"):
+        for g in ("all", "soft", "coll", "hard", "mse"):
             seeds = lambda a: [per[f"d{D}_{a}_s{s}"][g] for s in (42, 43, 44) if f"d{D}_{a}_s{s}" in per]
             pr = {n: verdict(seeds(A), seeds(B)) for n, (A, B) in PAIRS.items() if len(seeds(A)) == 3 and len(seeds(B)) == 3}
             out["pairs"][f"d{D}_{g}"] = pr
@@ -157,7 +158,7 @@ def read():
     for D in (4, 6):
         print(f"D_train 10^{D / 2:g}:", {a: round(out["cells"][f"d{D}_{a}"]["all"]["median"], 4) for a in ARMS
                                          if f"d{D}_{a}" in out["cells"] and "all" in out["cells"][f"d{D}_{a}"]})
-        for g in ("all", "soft", "coll", "hard"):
+        for g in ("all", "soft", "coll", "hard", "mse"):
             print(f"  {g}: branch {out['branch'].get(f'd{D}_{g}')}",
                   {n: (round(p["ratio"], 3), round(p["band"], 3), p["verdict"]) for n, p in out["pairs"][f"d{D}_{g}"].items()})
 
@@ -181,7 +182,8 @@ def trajsum():
              # the design's reference for refit0: S's own final refit and val (last checkpoint, per seed)
              "S_refit_final": [st("S", s)[max(st("S", s))]["refit_val"]["med_r"] for s in SEEDS],
              "S_val_final": [st("S", s)[max(st("S", s))]["val"]["med_r"] for s in SEEDS],
-             "S_val_step1": ms.get(1)}
+             "S_val_step1": ms.get(1),
+             "val0": {a: float(np.median([st(a, s)[0]["val"]["med_r"] for s in SEEDS])) for a in ("F", "S")}}
         if meet is not None:
             o.update(F_val_meet=mf[meet], S_val_meet=ms[meet], F_cka_meet=[st("F", s)[meet]["cka"] for s in SEEDS],
                      F_dist_meet=[st("F", s)[meet]["dist_rel"] for s in SEEDS])
@@ -205,6 +207,11 @@ def claims():
             pr = R["pairs"][f"d{D}_all"][n]
             o[n], o[n + "_band"] = f(pr["ratio"]), f(pr["band"])
         o["branch_all"] = R["branch"][f"d{D}_all"]
+        for n in ("W", "P", "H", "F/S"):
+            pr = R["pairs"][f"d{D}_mse"][n]
+            o[n + "_mse"], o[n + "_mse_band"] = f(pr["ratio"]), f(pr["band"])
+        for a in ("S", "F"):
+            o[a + "_mse"] = f(R["cells"][f"d{D}_{a}"]["mse"]["median"])
         for a in ("S", "F"):
             c = R["control"][f"d{D}_{a}"]
             o[f"control_{a}"], o[f"control_{a}_band"] = f(c["ratio"]), f(c["band"])
@@ -212,7 +219,8 @@ def claims():
         for a, v in q["refit0"].items():
             o[f"refit0_{a}_min"], o[f"refit0_{a}_max"] = f(min(v)), f(max(v))
         o.update(S_refit_final_min=f(min(q["S_refit_final"])), S_refit_final_max=f(max(q["S_refit_final"])),
-                 S_val_step1=f(q["S_val_step1"]), F_zero_shot=f(q["F_zero_shot"][0]), meet_step=q["meet_step"])
+                 S_val_step1=f(q["S_val_step1"]), F_val0=f(q["val0"]["F"]), S_val0=f(q["val0"]["S"]), meet_step=q["meet_step"],
+                 F_val_meet=f(q["F_val_meet"]), S_val_meet=f(q["S_val_meet"]))
     print(json.dumps(out))
 
 
