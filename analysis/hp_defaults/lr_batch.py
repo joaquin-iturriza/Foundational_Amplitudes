@@ -593,6 +593,7 @@ def robustness(rows, all_rows):
 
 
 def main():
+    L.guard("lr_rules.json")
     all_rows = [r for r in L.load() if r["D_total"]]
     rows = [r for r in all_rows if not r["edge"]]
     fits = rules(rows)

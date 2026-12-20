@@ -355,6 +355,7 @@ def outlier_fig(rows):
 
 
 def main():
+    L.guard("lr_cells.json", "other_hps.json")
     os.makedirs(FIGS, exist_ok=True)
     rows = L.load()
     cells = cell_table(rows)

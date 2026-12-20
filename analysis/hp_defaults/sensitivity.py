@@ -176,6 +176,7 @@ def draw(rows):
 
 
 def main():
+    L.guard("sensitivity.json")
     rows = table()
     summ = {}
     for st, _ in L.SETTINGS:

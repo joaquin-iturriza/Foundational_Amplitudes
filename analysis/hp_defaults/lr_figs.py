@@ -83,6 +83,24 @@ def band(x):
     return (min(lrs), max(lrs)) if lrs else None
 
 
+STAMPS = os.path.join(HERE, "data", "inventory_stamps.json")
+
+
+def guard(*names):
+    """Refuse, before anything is drawn or written, to remake tracked outputs (data/<name> and the figures of the same
+    run) from an inventory of another size than the one they were made from (data/inventory_stamps.json). The folded
+    inventory holds KIT rows and is never committed, so the committed one on disk is often not theirs. HPD_RESTAMP=1
+    replaces them and their stamps."""
+    n = len(json.load(open(os.path.join(HERE, "data", "inventory.json"))))
+    st = json.load(open(STAMPS))
+    bad = [f"{x} (made from {st[x]} searches)" for x in names if st.get(x, n) != n]
+    if bad and not os.environ.get("HPD_RESTAMP"):
+        sys.exit(f"refusing: data/inventory.json has {n} searches; " + ", ".join(bad) +
+                 "; set HPD_RESTAMP=1 to remake them from it")
+    st.update({x: n for x in names})
+    json.dump(st, open(STAMPS, "w"), indent=1)
+
+
 def load(record=False):
     inv = json.load(open(os.path.join(HERE, "data", "inventory.json")))
     rows, skipped = [], []
@@ -187,6 +205,7 @@ def outliers(rows):
 
 
 def main():
+    guard("excluded.json", "outliers.json")
     os.makedirs(FIGS, exist_ok=True)
     rows = load(record=True)
     draw(rows, "t_steps", "training steps", "lr_vs_steps")
