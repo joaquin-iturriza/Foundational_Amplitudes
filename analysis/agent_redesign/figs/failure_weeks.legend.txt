@@ -1,0 +1,11 @@
+# producer: /home/joaquin/work/FA/tools/plot.py a993ada496dea2132d05d37cfd519e2f7f9c1c98
+# data: 6d03335cbe651a8d38eaeba6883bf264770292e0
+ylabel: $N_{\rm corrections}$ per week
+axes: {"x": "", "y": "$N_{\\rm corrections}$ per week"}
+instruction not followed,\nnarrowed or replaced
+work stopped\nor not reported
+claimed fix\ndid not hold
+false or\nunchecked claim
+result or figure\nwrong or unreadable
+other
+gate, hook or tool\nblocking legitimate work

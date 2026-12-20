@@ -1,0 +1,398 @@
+{
+ "kind": "metric",
+ "out": "analysis/agent_redesign/figs/failure_weeks",
+ "xlabel": "Monday of the week, 2026",
+ "arms": {
+  "c": {
+   "label": "instruction not followed,\nnarrowed or replaced",
+   "color": "vermillion",
+   "marker": "o"
+  },
+  "a": {
+   "label": "work stopped\nor not reported",
+   "color": "blue",
+   "marker": "s"
+  },
+  "e": {
+   "label": "claimed fix\ndid not hold",
+   "color": "orange",
+   "marker": "D"
+  },
+  "b": {
+   "label": "false or\nunchecked claim",
+   "color": "sky",
+   "marker": "^"
+  },
+  "d": {
+   "label": "result or figure\nwrong or unreadable",
+   "color": "green",
+   "marker": "v"
+  },
+  "g": {
+   "label": "other",
+   "color": "grey",
+   "marker": "x"
+  },
+  "f": {
+   "label": "gate, hook or tool\nblocking legitimate work",
+   "color": "purple",
+   "marker": "P"
+  },
+  "messages": {
+   "label": "messages Joaquin typed",
+   "color": "black",
+   "marker": "."
+  }
+ },
+ "records": [
+  {
+   "arm": "a",
+   "x": -6,
+   "y": 1
+  },
+  {
+   "arm": "b",
+   "x": -6,
+   "y": 3
+  },
+  {
+   "arm": "c",
+   "x": -6,
+   "y": 5
+  },
+  {
+   "arm": "d",
+   "x": -6,
+   "y": 1
+  },
+  {
+   "arm": "e",
+   "x": -6,
+   "y": 0
+  },
+  {
+   "arm": "f",
+   "x": -6,
+   "y": 0
+  },
+  {
+   "arm": "g",
+   "x": -6,
+   "y": 1
+  },
+  {
+   "arm": "a",
+   "x": 1,
+   "y": 5
+  },
+  {
+   "arm": "b",
+   "x": 1,
+   "y": 1
+  },
+  {
+   "arm": "c",
+   "x": 1,
+   "y": 6
+  },
+  {
+   "arm": "d",
+   "x": 1,
+   "y": 6
+  },
+  {
+   "arm": "e",
+   "x": 1,
+   "y": 6
+  },
+  {
+   "arm": "f",
+   "x": 1,
+   "y": 3
+  },
+  {
+   "arm": "g",
+   "x": 1,
+   "y": 2
+  },
+  {
+   "arm": "a",
+   "x": 8,
+   "y": 8
+  },
+  {
+   "arm": "b",
+   "x": 8,
+   "y": 13
+  },
+  {
+   "arm": "c",
+   "x": 8,
+   "y": 17
+  },
+  {
+   "arm": "d",
+   "x": 8,
+   "y": 10
+  },
+  {
+   "arm": "e",
+   "x": 8,
+   "y": 11
+  },
+  {
+   "arm": "f",
+   "x": 8,
+   "y": 7
+  },
+  {
+   "arm": "g",
+   "x": 8,
+   "y": 7
+  },
+  {
+   "arm": "a",
+   "x": 15,
+   "y": 7
+  },
+  {
+   "arm": "b",
+   "x": 15,
+   "y": 6
+  },
+  {
+   "arm": "c",
+   "x": 15,
+   "y": 10
+  },
+  {
+   "arm": "d",
+   "x": 15,
+   "y": 2
+  },
+  {
+   "arm": "e",
+   "x": 15,
+   "y": 5
+  },
+  {
+   "arm": "f",
+   "x": 15,
+   "y": 6
+  },
+  {
+   "arm": "g",
+   "x": 15,
+   "y": 1
+  },
+  {
+   "arm": "a",
+   "x": 22,
+   "y": 6
+  },
+  {
+   "arm": "b",
+   "x": 22,
+   "y": 2
+  },
+  {
+   "arm": "c",
+   "x": 22,
+   "y": 11
+  },
+  {
+   "arm": "d",
+   "x": 22,
+   "y": 2
+  },
+  {
+   "arm": "e",
+   "x": 22,
+   "y": 5
+  },
+  {
+   "arm": "f",
+   "x": 22,
+   "y": 4
+  },
+  {
+   "arm": "g",
+   "x": 22,
+   "y": 4
+  },
+  {
+   "arm": "a",
+   "x": 29,
+   "y": 23
+  },
+  {
+   "arm": "b",
+   "x": 29,
+   "y": 13
+  },
+  {
+   "arm": "c",
+   "x": 29,
+   "y": 18
+  },
+  {
+   "arm": "d",
+   "x": 29,
+   "y": 14
+  },
+  {
+   "arm": "e",
+   "x": 29,
+   "y": 15
+  },
+  {
+   "arm": "f",
+   "x": 29,
+   "y": 6
+  },
+  {
+   "arm": "g",
+   "x": 29,
+   "y": 7
+  },
+  {
+   "arm": "a",
+   "x": 36,
+   "y": 3
+  },
+  {
+   "arm": "b",
+   "x": 36,
+   "y": 2
+  },
+  {
+   "arm": "c",
+   "x": 36,
+   "y": 9
+  },
+  {
+   "arm": "d",
+   "x": 36,
+   "y": 2
+  },
+  {
+   "arm": "e",
+   "x": 36,
+   "y": 3
+  },
+  {
+   "arm": "f",
+   "x": 36,
+   "y": 1
+  },
+  {
+   "arm": "g",
+   "x": 36,
+   "y": 1
+  },
+  {
+   "arm": "a",
+   "x": 43,
+   "y": 8
+  },
+  {
+   "arm": "b",
+   "x": 43,
+   "y": 5
+  },
+  {
+   "arm": "c",
+   "x": 43,
+   "y": 18
+  },
+  {
+   "arm": "d",
+   "x": 43,
+   "y": 7
+  },
+  {
+   "arm": "e",
+   "x": 43,
+   "y": 6
+  },
+  {
+   "arm": "f",
+   "x": 43,
+   "y": 1
+  },
+  {
+   "arm": "g",
+   "x": 43,
+   "y": 10
+  },
+  {
+   "arm": "messages",
+   "x": -6,
+   "y": 18,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 1,
+   "y": 71,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 8,
+   "y": 199,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 15,
+   "y": 134,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 22,
+   "y": 139,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 29,
+   "y": 422,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 36,
+   "y": 91,
+   "lower": true
+  },
+  {
+   "arm": "messages",
+   "x": 43,
+   "y": 59,
+   "lower": true
+  }
+ ],
+ "ylabel": "$N_{\\rm corrections}$ per week",
+ "xticks": [
+  1,
+  15,
+  29,
+  43
+ ],
+ "xticklabels": [
+  "Nov 2",
+  "Nov 16",
+  "Nov 30",
+  "Dec 14"
+ ],
+ "lower": {
+  "ylabel": "$N_{\\rm messages}$",
+  "h": 0.45
+ },
+ "h_mult": 1.8,
+ "room": true,
+ "legend_pt": "min",
+ "legend": "upper left"
+}

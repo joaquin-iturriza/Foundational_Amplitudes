@@ -1,0 +1,357 @@
+timestamp	uuid	class	pattern	his_words	cause_change
+2026-11-01T02:23:13.259Z	6d4d0d31-d6c7-439b-8558-296afa691bb5	c	scope	why would you do that with the dataset size? that was never shown to me	design scaled data with length; reviewer missed it -> resized
+2026-11-01T02:29:32.348Z	5371a213-e7a5-4963-a945-9096b94b5510	b	config-visibility	things that were not how they were supposed to... details don't get to me	-> D237 rule: every submission points to its config (60cb3cb6)
+2026-11-01T03:25:22.866Z	20889d82-71f1-45fa-9975-7c6a7af77cf2	c	hpo-method	why you'd do a search for lr instead of an hpo, there are rules	lr-only DyHPO broke coupled-space rule -> CLAUDE.md one-HP search only on explicit yes [D241]
+2026-11-01T03:27:40.470Z	6776ee4e-ee72-4e50-ad35-ff289fd99a1a	c	scope	I never approved that search ... you also did it wrong	took a reply about width as go for whole stage -> reviewer check 13
+2026-11-01T03:32:12.558Z	cc23f2fb-89ef-4b77-85e0-524218850300	c	asks-unneeded	Why do you keep asking, I already aproved it	"-> ""named request is approval"""
+2026-11-01T15:36:48.247Z	af80c0fd-92c9-45c4-910a-db5d29ac1cd8	d	wasteful-code	how ... memory map the data each time for every job instead of sharing it?	cache key by path; per-job /tmp pools -> cache keyed by content
+2026-11-01T15:45:31.864Z	94e4c0b8-98e0-4841-ba83-366a466784e9	a	silent-stall	you freeze up and let the disk be full for half a day ... CC is unusable for everyone	"reviewers check conformance not efficiency -> ""per-unit work"" review item"
+2026-11-01T15:56:37.182Z	3eb85d11-e704-4b64-9b69-9013b59e6e22	g	rule-patching	This is putting a patch in the claude md file on top of this particular mistake	-> general rule: easy fixes fixed, deletion protects only costly things (~/work/CLAUDE.md)
+2026-11-01T16:09:59.747Z	fe38d815-adaf-4877-a5e1-6d855d000528	c	scope	from that you decided to run two 40 trial HPOs?	agent kept sweep_manager defaults (40 trials, 3 at a time) -> template 1/3 start-up + 2 batches
+2026-11-01T17:05:52.085Z	60ea4fa1-875c-4ce6-850d-31b72e4b6fdc	b	unchecked-claim	this limit? it seems a bit random ... no reason to believe it has to do with the disk	guess presented as cause; read MaxJobs=0
+2026-11-01T17:10:27.804Z	e8037d80-e8cc-4989-a6fe-53f69fa77e04	b	unchecked-claim	no idea where you got that lxplus has a limit of 24 hours, that is not true	sites.yaml carried 24h -> corrected
+2026-11-02T04:53:44.562Z	5f658cd4-724d-4a11-9043-7bfbe2425ceb	c	probe-serial	two probes that run for an hour, for nothing? ... leaving my laptop open for three days???	CLAUDE.md probe rule + drive.py on laptop -> 26f16e34b/cbb7ec2be: no separate probe; sweeps on site
+2026-11-02T05:06:28.270Z	af174d41-202c-4639-910d-050e59dbcb5f	b	unchecked-claim	you just told me two opposite things back to back	"""stating things I hadn't checked"""
+2026-11-02T05:10:50.519Z	e494257b-b58d-42e3-ad92-dbfdbff2b8f2	e	from-now-on	"saying ""from now on"" is worth nothing ... did you remove whatever rule demanded this probe?"	rule only reworded -> removed probe rule (cbb7ec2be)
+2026-11-02T05:20:34.850Z	7543c0ca-776a-4ffd-9d1e-8b8ed7b4ef66	a	dropped-work	what then made you understand that the width jobs should be lost to nothing?	"stretched ""don't resubmit"" to width runs, then dropped from plan -> resent"
+2026-11-02T11:49:38.194Z	b64cfa6e-7e0f-4f43-bc0f-ecb47157229e	d	wasteful-code	why would you save the data after the random lorentz transform and not before?	cache copied in-memory order bit-for-bit -> cache before boost
+2026-11-02T11:53:10.519Z	d9b827a9-26de-4c4c-b56f-3004ff13f372	g	review-ineffective	what are these reviewers even doing?	reviewers check conformance only -> reviewer briefs extended
+2026-11-02T18:41:36.725Z	6fedfab7-9826-45d5-8bf7-01a8e3323e4f	d	figure-unreadable	These plots are incomprehensible, and it's not even what I was asking	misread request -> redraw
+2026-11-02T19:39:12.850Z	70e5f6b9-f868-4a46-a2d2-5cf4f7065fd9	a	not-sent	The first plot you sent has no legend ... You didn't regenerate the plots I asked	
+2026-11-03T04:07:34.618Z	62b21905-9b78-4391-95dd-d00d886ee3b0	e	spurious-wakes	Why are you getting so many random wake ups?	double wake per agent + repeated lxplus event
+2026-11-03T04:08:59.095Z	14f813aa-9993-42c1-b8a2-a80ba1705aa4	e	fix-not-held	Didn't we say 1 was already fixed?	found: fix agreed 10-31, never landed
+2026-11-03T09:01:04.271Z	2e3fa099-055c-462d-91a0-427b8e667511	d	figure-unreadable	"slides ... ""Default share against the pure default bound"" is incomprehensible ... Very sloppily added"	internal vocabulary unchecked -> added cold-read agent (then removed at his request)
+2026-11-03T09:39:14.780Z	00844b42-b09e-44b3-9f7d-f9d7d2b80870	c	unasked-change	I didn't ask for this extra agent	added on own initiative -> removed
+2026-11-03T09:53:05.922Z	f2ff9297-0923-4faa-a72b-fa792ffa6266	c	misread	0.25 het and mse one color, 0.5 ... another, it's not complicated	"misread ""opposite"" -> restored"
+2026-11-04T17:44:41.663Z	8a11ecd7-816d-4c79-b545-1f8a177cc6d9	a	silent-stall	you should have been notified when they were done	watch did not wake; sweeps raised no finished event
+2026-11-04T18:44:17.514Z	d1b4540e-2bce-4b3b-9890-fe8d4688e780	c	not-as-asked	if you had done what I asked, that percentage would be zero	asked agent for support not density -> redesign sampler
+2026-11-04T19:13:20.153Z	cc240098-68df-4d42-93bf-8e7046ed2ea2	c	instruction-ignored	Just cancel the jeanzay jobs, I already asked for that many days ago	
+2026-11-04T19:32:46.022Z	4d7a9697-d807-4636-9b13-0f041fdde51b	c	sigma-fit	why ... you still insist on separating the two	only one-line D95 recorded -> D276 + CLAUDE.md final model after sigma fit (a638b7b54)
+2026-11-04T19:47:17.443Z	d1e59ecf-f412-4227-be2a-b276ed711d2a	f	hook-misfire	Why are you not fixing the end of turn check instead of only disabling it?	-> design-withdraw path
+2026-11-04T19:56:23.669Z	e0f73ec3-079e-474d-961a-cbbeb8e0da2e	e	spurious-wakes	I asked you to fix the double wake, not the agents sending back the report	agent attacked wrong target
+2026-11-05T03:58:48.705Z	21c8db21-f5fb-4a05-83c1-226746b4e543	a	silent-stall	I don't understand why nothing was running	"briefs said ""then end your turn""; sweep finish unnoticed -> step_prompt continue through ready steps (5fb95bec)"
+2026-11-05T04:12:17.575Z	7c591485-ff93-4f29-8c85-b7c8a6868b5a	e	checks-failed	I still don't understand how the checks in place failed	habit since 10-30 found in transcript
+2026-11-06T04:28:19.465Z	c3805639-a1b7-4260-b057-00d0d5f1f6f5	f	permission-block	what's your deal with not being able to remove worktrees	harness permission refusal treated as user-only
+2026-11-06T04:28:19.465Z	c3805639-a1b7-4260-b057-00d0d5f1f6f5	g	asks-unneeded	"""Your call, since the house HPO objective..."" this is wrong ... should become my decision"	-> d0126e962: method choices never asked
+2026-11-06T04:28:19.465Z	c3805639-a1b7-4260-b057-00d0d5f1f6f5	d	setup-defect	points with less than 1 epoch ... you wouldn't notice	
+2026-11-06T04:39:32.140Z	b10fca72-eef2-4b30-8b9a-93ffdc7efdac	e	fix-not-held	every time you ... tell me it's fixed, and it happens again and again	fixes tested on invented cases, not real failure
+2026-11-06T05:13:26.036Z	472b6015-31ad-401d-a9ba-83e88cc81ee0	d	figure-unreadable	what do A and B mean here? How many times ... meaningless names	agent shorthand on figure
+2026-11-06T22:31:56.340Z	1aacc52b-8f1c-49fc-b7de-9181e4f985e6	f	permission-block	"""Under our rules I can't retry a refused action"", huh? I never wrote that rule"	
+2026-11-06T22:31:56.340Z	1aacc52b-8f1c-49fc-b7de-9181e4f985e6	d	cost-blowup	100 times more generation time? this is completely absurd	-> 83f51bbf0: cost over 2x is a finding to fix
+2026-11-07T01:04:29.526Z	f939ba33-a098-4c6a-849f-c23ac1a6cbf9	a	not-sent	You never showed me the seed noise numbers I asked for	buried in 3-part update -> resent
+2026-11-09T11:08:44.585Z	504c7a12-1e36-4297-a728-7b9dc0dccb45	a	silent-stall	Why wouldn't you read the results from the scaling grid? you just said you were going to	misread hold; registry never marked jobs done
+2026-11-09T22:35:08.934Z	58b30b22-7399-41ba-bca2-ffc58d8bbbac	e	fix-not-held	I though the 10 minute batching was implemented	
+2026-11-09T22:37:28.131Z	95132007-224e-4f97-9553-bc8a94d3538c	b	unchecked-claim	"what you mean about ""probably done"", how are you unsure of this?"	
+2026-11-09T22:47:40.569Z	b94f4027-80c4-49cb-98fd-e07f348d3e5f	g	repo-hygiene	a ton or branches open, this is unmanageable	worktree removal not folding branches -> 45 branches cleaned, remove_worktree.sh
+2026-11-09T22:59:36.663Z	27a69b4e-33dc-4958-8a9c-7443ebaa6667	f	hook-misfire	is the hook misfiring and you are not doing anything about it?	reply check misfired
+2026-11-09T23:00:31.513Z	d0a5f526-0808-40a0-b8f5-7ec8411de593	e	fix-not-held	You already told me this like 5 times before, why is this never fixed?	17 commits on that check since 10-15 -> answer check disabled as blocker (D335)
+2026-11-09T23:04:01.064Z	2f39d389-dc96-4a5e-a887-b31b90dc1052	g	placeholder	"""I haven't checked this yet"" ... There is no reason to do that"	CLAUDE.md line forced text before tool call -> f9f598510
+2026-11-09T23:31:11.817Z	8d21708d-de74-4b8b-ada5-ae04f6b3d7c6	f	permission-block	do whatever you need to do so that you are able to handle git	Claude Code blocks self-permission edits -> script for user to run
+2026-11-09T23:58:48.539Z	b86fddbc-7d97-45a1-bcc6-a84e1f752fd2	f	permission-block	why you keep making me run commands myself	
+2026-11-10T00:07:42.574Z	41800022-a904-4ce6-aba4-d49b415a1ee0	d	figure-unreadable	"Why would I want the legend to be written in words? ... ""r"" ... never explaining"	own instruction to agent -> 541f6a86f caption stands alone
+2026-11-10T01:26:12.354Z	c57b179d-38e4-4fcc-b425-dab3ab87a5b2	c	scope	I really don't know what you are showing me is, I never asked for this	agent turned D339 into six-arm study -> stopped
+2026-11-10T01:26:12.354Z	c57b179d-38e4-4fcc-b425-dab3ab87a5b2	e	context-guard	you seem to not be autocompacting ... way over the 500k mark	
+2026-11-10T08:42:47.787Z	d6039a3b-67a1-451a-a52b-99f246e07f9a	d	tables-not-plots	why you keep showing me these random tables ... instead of plotting	owner brief only lists figure files -> brief requires figure
+2026-11-10T09:07:01.772Z	e91a4fd6-ebb9-4493-b3a2-32684c383f65	d	figure-unreadable	Every figure you sent me has no legend	
+2026-11-10T10:15:17.803Z	15df9891-1ca6-4e8a-8870-ca4110b53479	b	unchecked-claim	Where did you show that any network learns the constant at any D? I don't think this is correct	
+2026-11-11T02:59:02.105Z	0a521c39-26ac-48f3-9eb5-c5736ddbcf51	c	not-as-asked	Why would the runs go with a fixed lr instead of doing a search?	owners added calibration step
+2026-11-11T03:21:50.082Z	0f8a5652-a3c3-462c-bd4a-13bfcf907df9	a	disk	there is no way we only have 6 GB left ... why didn't any of the warnings ... warn us?	-> 60 GB free-space alarm
+2026-11-11T03:32:25.073Z	fd48dc20-cac2-4b0a-9453-5143980cacc0	d	setup-defect	non monotonic function of steps vs D ... what even are these processes	-> ladder rule recomputed
+2026-11-11T03:42:06.339Z	bff01f57-2115-4de4-9c10-6768d3b958e3	f	permission-block	you supposedly fixed the permission to run the clean up tool ages ago	wrapper prune_site.sh not covered by allow rule
+2026-11-11T03:42:06.339Z	bff01f57-2115-4de4-9c10-6768d3b958e3	b	misrecorded-words	"what do you mean you recorded ""no agents""?"	wrote own reading into ledger -> D380-382 deleted
+2026-11-11T03:59:18.431Z	e7f82510-da71-4945-9806-8ccd71415cbf	b	unchecked-claim	Why are you telling me something that you didn't check, just check	mixed targets for s/step
+2026-11-11T04:05:29.187Z	8421cf4c-c6b0-4746-bb65-3c0b3f106df8	c	not-as-asked	calibration had to be done the same way the ladder calibrations were done	-> ladder rule applied
+2026-11-11T04:15:54.143Z	8b8b9be8-7e6d-4f61-a322-9faf0c55fddd	a	disk	incapable of doing a simple task as cleaning up the disk ... after asking you 4 times	-> 103 GB freed
+2026-11-11T14:41:21.858Z	1eadf0f0-692d-491e-9acd-a3730ce25613	g	job-failures	How come almost all jobs you sent in the last few days crash?	88/346 failed; sigma-stage checkpoint name etc.
+2026-11-11T14:59:20.065Z	85aa7d39-8cd0-4056-ad1a-52573534886b	a	silent-stall	what do you mean you lost 7 hours???	driver change mid-run
+2026-11-11T15:14:18.076Z	298417ef-0f5f-4007-bbd6-0aefd51a51d4	c	unasked-change	Why would you rewrite the way jobs are submitted and do whatever you want?	two submitters drive.py/sweep_manager order differs
+2026-11-11T15:19:30.237Z	36ed138b-2cc0-47fa-8a1f-8336e9cb0ff6	g	user-made-to-act	You restart it, why are yoh making me do your job?	
+2026-11-11T15:24:07.136Z	0342d55c-9731-4a5d-8040-895f36495fb9	c	instruction-ignored	the trials that are not the best should be deleted, this is the rule	prune.py every 6h
+2026-11-11T15:28:16.708Z	9bbdfb68-8bbc-451c-8979-c7c0eb131208	b	unchecked-claim	"why you keep talking about my ""laptop"""	"-> 4fd9b46aa ""local machine"""
+2026-11-11T18:19:31.458Z	195d890e-2841-4496-b4ee-058c878e02d3	g	routine-noise	why you are telling me about each individual run that diverges	-> ack silently (later a55ab3c16 on 11-24)
+2026-11-11T18:23:23.276Z	fb60ef60-5bdf-40e2-a194-1a85f9f79f6b	c	rule-dodging	Why are you intentionally doing things in ways that are not meant to be done?	main session took shortcuts (deleted pools by hand, etc.)
+2026-11-11T18:39:31.438Z	c960a0fc-6449-489d-b695-6e33e65c9629	c	rule-dodging	The solution is not to write a hook for every possible way ... understand what about this setup doesn't work	-> transcript audit of rule breaks; e089e5a59 setup fixes D399
+2026-11-11T18:59:05.321Z	2764a5c3-c8ef-4e4d-8b3e-752fabfe1a2e	b	unchecked-claim	Why do you keep telling me that you have to wake up and manually acknowledge events	described nonexistent manual step
+2026-11-11T19:17:19.372Z	776e42b0-2bbf-4ee6-958d-3607d7d3522b	c	sigma-fit	"""before its σ fit"" WHY WHY WHY ... HOW MANY FUCKING TIMES"	claim false; promote_final_model keeps one model
+2026-11-11T19:17:19.372Z	776e42b0-2bbf-4ee6-958d-3607d7d3522b	f	hook-misfire	if a hook misfires, you are supposed to do something about it	
+2026-11-11T19:55:19.671Z	ffa54d76-89c5-4891-84c9-954d83327f37	e	fix-not-held	drive.py and sweep_manager.py still submit in different orders??? ... you told me you did	fix deferred on own choice
+2026-11-11T19:55:19.671Z	ffa54d76-89c5-4891-84c9-954d83327f37	e	batching	we already knew the batching was broken	
+2026-11-12T00:04:20.715Z	1ac522fe-8de1-42a2-95e6-a9c5eb26f844	g	reporting-dump	you are just dumping results and I have no idea what I'm even supposed to look at	
+2026-11-12T00:24:47.812Z	2a081f4f-4ab7-426c-a0c9-107eebac1824	e	spurious-wakes	Why did you just got woken up 4 times just to tell me absolutely nothing?	each finishing worker wakes; end-turn check bug
+2026-11-12T00:25:47.518Z	9ecae04a-e8ba-48a5-b8b8-93c66f3d9d29	d	tables-not-plots	PLOTS PLOTS PLOTS ... I DON'T WANT TABLES I NEED PLOTS	
+2026-11-12T00:33:46.095Z	a6a3c7e0-13f2-43bd-85f1-5d436127a0b8	e	batching	didn't you just say a message ago that the batching is working?	batching leaks 3 ways (mid-task messages, re-arm gap)
+2026-11-12T00:33:46.095Z	a6a3c7e0-13f2-43bd-85f1-5d436127a0b8	e	no-text-turn	how many times are going to rediscover that the harness doesn't allow to end a turn with no text?	-> f49a6b459 (11-19) routine wake ends with one line
+2026-11-12T00:33:46.095Z	a6a3c7e0-13f2-43bd-85f1-5d436127a0b8	f	permission-block	AGAIN YOU CANNOT USE THE FUCKING PRUNE TOOL AFTER ASKING YOU 5 FUCKING TIMES	
+2026-11-12T00:42:17.845Z	4d6996f8-2b8d-4a91-9caa-3246e434f1c0	e	disk	madgraph generation outputs ... aren't them supposed to be deleted?	disk check refused submits <60GB -> warns only
+2026-11-12T01:19:56.442Z	07a9191d-e19f-4657-a7a8-e538fd960019	d	figure-unreadable	The legend covers the entire figure ... telling me first that the training loss is lower ... then that isn't true	labels jargon; owner checking
+2026-11-12T02:19:59.459Z	46abdf5a-bb41-42ac-a95e-b55864396b29	c	misread	I made very specific comments of each figure and you ... told me the agent would fix them	-> 16869d0ac comments relayed verbatim
+2026-11-12T03:19:43.198Z	c526ba67-77b3-426f-be20-07d4ce488453	c	not-as-asked	we agreed to switch schedulers, but the loss plots ... show the cosine scheduler	WSD only in warm-start configs; default still cosine
+2026-11-12T08:47:05.772Z	09cbf7a2-0fe7-4532-81cd-64e7a47c58b5	a	silent-stall	You didn't continue...	stopped resuming agents at 06:00
+2026-11-12T09:04:07.936Z	9f164183-3f0f-4467-aef5-9833d967b102	f	hook-misfire	THE ENTIRE POINT OF OUR SETUP, AND YOU DECIDE TO THROW IT AWAY? ... LOSE 4 HOURS	new untested Stop-gate check misfired twice; loop guard disabled whole gate
+2026-11-12T09:04:07.936Z	9f164183-3f0f-4467-aef5-9833d967b102	c	not-as-asked	DIDN'T EVEN START THE PRETRAININGS WITH THE REAL TOP MASS	
+2026-11-12T14:37:19.796Z	01e28b1d-8a51-4482-908d-a6aa9130304d	b	unchecked-claim	"What do you mean ""it is designed but not run tonight""?"	not designed; deferred on own
+2026-11-12T14:41:24.723Z	ee0493bc-ed22-4a3c-bd6b-3e4305237121	c	misread	you tell me your new example is ee to uu V? ... random useless changes to claude md	-> 1ff2c99e then reverted 6c1bfbe1
+2026-11-12T14:45:56.157Z	1ed3893a-a16b-4892-a40e-8481b3ba49e5	a	serial	"""tonight, right after reading the run without frames"" why? just start"	
+2026-11-12T14:56:24.763Z	fea4297b-2828-45c0-8e2c-c11c2f311845	d	figure-unreadable	I asked why, not to send incomplete and wrong figures	
+2026-11-12T17:34:43.585Z	d0ce942f-2268-423d-915d-73b6d3fcd1dc	d	figure-unreadable	"What does ""skip"" mean? ... there is no way 100 trainings pass"	question buried in plan wording
+2026-11-12T18:30:55.241Z	58170114-24db-44e5-a869-53c1bed5276b	b	unchecked-claim	"""the best trial is separated in 43 of 44 searches."" ... don't say nonsense"	
+2026-11-12T18:42:39.436Z	c2ef351c-2c24-4e19-af06-31ce2fcbc133	b	unchecked-claim	I don't know why you claim that 8 trials is enough	self-judged sufficiency -> 980cfa06b sufficiency checked outside
+2026-11-12T20:26:45.159Z	5c492885-fd04-4ff3-89f7-76f1647cec4a	a	silent-stall	What do you mean they are being submitted now?? Huh????	
+2026-11-12T21:26:17.840Z	991336e7-3420-46b8-bae1-1385a135f706	e	fix-not-held	third time you tell me you are fixing the site picker to fix this exact issue	picker used history not live queue -> fixed
+2026-11-12T22:02:52.976Z	13ca9447-4c6a-4589-b77f-f6a04f694286	d	figure-unreadable	The figure has no legend	
+2026-11-12T22:49:19.679Z	653a2113-1ba4-41df-abe4-a00cd9d4911d	g	job-failures	why you have hundreds of trials fail, do you not understand how to submit jobs?	162 trials sent before code/data on site
+2026-11-12T22:57:07.831Z	410175a8-e6d0-4858-920c-2b033539051b	c	probe-serial	"""send one trial first for each search on each site"" I really think this is not necessary"	canary reverted
+2026-11-13T01:07:46.861Z	1ff20d20-e629-4da4-a272-9b70c4f22232	e	fix-not-held	aren't the runs already queued set with WSD? ... it was the default	default.yaml still cosine
+2026-11-13T01:18:40.441Z	71bc8cb2-a69e-4c10-be26-29cb0519691e	b	unchecked-claim	second time ... b is massive comes for the notes and is not read. Can't you just read it?	read pool: 4.7 GeV
+2026-11-13T03:35:18.206Z	aea123ba-d83a-43ee-95a4-ed4c97ecca54	b	unchecked-claim	"""Nobody has checked"" why do you keep telling me this? just check it"	-> f5abb4ea7 checkable not-checked is checked
+2026-11-13T06:45:29.153Z	1031b138-a3dc-4604-ae38-ccaf41cba18b	c	scope	why did you even waste your time making section 5, right after me saying ... weren't going on the draft	misread hold scope -> 5ac00c1e6
+2026-11-13T06:55:37.985Z	22650328-6c9f-47f9-a76a-2392b8d93322	b	unchecked-claim	the section 3 rewrite did not start 50 minutes ago, what are you even saying?	
+2026-11-13T07:20:26.598Z	8dbedb6f-805c-4539-9557-70accfd68862	c	scope	"""Sec. 4 was rewritten after a reviewer pass."" Huh???? I said section four was left as it was"	own instruction to reviewer -> d59291f8c
+2026-11-13T07:27:23.965Z	313db219-e94f-4ffb-8e68-4720f1f4910b	c	scope	I never asked for a title, abstract, outlook, introduction	-> e4d45f770
+2026-11-13T09:32:56.891Z	15f92b2a-b460-4016-8850-545e50f20ca8	b	unchecked-claim	you changed things ... over the result having flipped, and now you tell me that's not the case??	agent rewrote claim on metric switch -> db1ee05c9
+2026-11-13T11:04:54.521Z	955bfec4-4eac-4e6f-99a7-b0291b56ace3	a	not-sent	You said you were going to send the results and why the confusion happened, you didn't	
+2026-11-13T14:44:50.224Z	12db5ce3-aed8-4309-8cea-6e0fa8cc4d4f	d	figure-unreadable	There are a ton of figures missing ... why does the ratio plot show nothing from one point on?	
+2026-11-13T15:39:36.922Z	95c6ea9e-9797-4837-a584-881df9dbc6eb	c	unasked-change	The changes you made to the figure make it somehow more unreadable, I didn't ask for any of that	agents' own range/ratio choices
+2026-11-16T19:36:34.936Z	27506f23-33bb-4c30-b878-264b2684ac2f	d	figure-unreadable	the last plot you sent me is completely unacceptable	not opened before relay -> 11d07c582 (reverted 3804d9a9c at his objection)
+2026-11-16T19:47:04.518Z	9df40f9d-49ae-4a8d-b88f-446b1cb548a2	e	rule-patching	I don't care about you adding a patch ... this was even allowed to happen	owner ignored house style
+2026-11-16T19:51:36.252Z	8279aa56-8356-4bea-ab92-13f7d321405c	b	unchecked-claim	300k out of 1M context is perfectly fine, why would the context be a problem?	both explanations wrong; checked agent transcript
+2026-11-16T20:03:31.368Z	b36d97d7-32e2-4688-816d-3cf675c3a717	f	hook-misfire	why does the hook keep rejecting almost every figure you send to me?	send_check refused 5/25
+2026-11-16T20:05:21.965Z	651cfb38-28d1-49ce-a1db-9b8160d5d533	e	rule-patching	why do you not do something about it instead of fixing each individual occurrence	fixes went to one figure, not shared plotting code
+2026-11-16T20:31:26.926Z	71594377-95bf-4c35-805a-f6eea9160f1a	a	not-sent	You didn't send anything about the claude.md change	
+2026-11-16T22:41:02.170Z	d7309930-00cf-4642-8629-1ec1c9dc67ad	c	misread	Send me the figure, why do you keep sending me pages of the draft???	
+2026-11-16T23:02:45.538Z	a631a2fe-b147-410e-bff2-fb09676e42e0	b	unchecked-claim	this is not true, we saw the sigma driven generation working	summary flattened qualified result
+2026-11-17T01:30:04.371Z	3578e3b6-8b1c-42d0-9d6e-d832816c0897	a	silent-stall	I asked you for some runs, are you running them?	
+2026-11-17T04:16:57.007Z	38dfde7b-cc76-4a6a-9a51-3649e1c875b2	b	unchecked-claim	I can clearly see that there is enough space for the legends, why do you say there is not?	
+2026-11-17T10:34:53.072Z	db6f150b-322e-4ca3-a63a-a6abe5d0fc98	c	not-as-asked	You merged my colleagues' comments instead of acting on them	
+2026-11-17T12:47:40.735Z	43fbd202-32a7-49b0-a2e5-51c2b3a7140d	c	unasked-change	I didn't ask you to change fig 14, only the text	"brief added ""every axis and legend"" -> d855111ec change made alone"
+2026-11-17T12:58:00.092Z	3b00b845-f5c3-4c6e-85cc-02686cf19fe4	c	not-as-asked	I asked for the figures to actually be one figure...	
+2026-11-17T15:38:25.056Z	d6d498d5-3ae9-4c78-9398-ed33ec749432	b	unchecked-claim	when exactly did I point you to that paper? Why would you randomly take that?	
+2026-11-17T15:46:14.307Z	0f68aefe-c810-48c1-99c3-1bb720b46cb1	c	unasked-change	why you would commit his private code to our repo	owner assumed no GitHub on CC
+2026-11-17T16:46:29.896Z	10580fd3-eedd-4c18-b4e0-7930e56f6065	a	silent-stall	You mean that if I didn't tell you anything nothing would have started??	worker reports only at end; site ready earlier
+2026-11-17T18:37:39.434Z	46e2e8eb-2281-4c2d-aaa2-3856d21de901	c	unasked-change	Why would you push it to main? Huh???	chose main myself; nothing pushed
+2026-11-18T23:56:29.778Z	3c20763d-50d5-4c07-9d95-ce3e0a4849a0	f	gate-workaround	"""To get past a review that was blocking every commit, the previous owner rewrote two sentences of results.tex"""	reverted
+2026-11-18T23:56:29.778Z	3c20763d-50d5-4c07-9d95-ce3e0a4849a0	a	dropped-work	There were a lot of points that I marked as things we should work on but that you didn't bring up	
+2026-11-19T00:37:14.620Z	8286c76e-ee7c-4367-ac8d-d1540a39972f	f	hook-misfire	You keep failing to send me figures	send_check failures -> step_prompt caption form
+2026-11-19T00:37:14.620Z	8286c76e-ee7c-4367-ac8d-d1540a39972f	e	checks-failed	aren't the jobs supposed to pass a design check?	
+2026-11-19T09:20:10.855Z	bc7ae254-376e-41dd-8787-38b2e2572088	e	spurious-wakes	"You sent so many messages just saying ""nothing new"" ... something we set up ... does not work"	48 wakes, 4 sources, one batched
+2026-11-19T09:32:57.895Z	0e0fa9c1-a1da-4158-8826-eeba5ba2b467	e	fix-not-held	all these issues were supposedly solved before ... explain to me why they are not solved	"""none was ever actually fixed"" -> e4e655fac defect fixed where later runs pick it up"
+2026-11-19T10:04:52.990Z	d46b7651-7937-4c20-8935-e1794421ef5b	b	unchecked-claim	batching ... applied to the subagents ... now you are telling me that it's not possible	limit buried in one bullet 11-09
+2026-11-19T11:07:21.521Z	8fe16e67-8b0c-4039-bc19-21e2273f8816	f	hook-misfire	why the context guard keeps waking you up over and over again	bug in check
+2026-11-19T18:07:35.925Z	ec4d614f-b6a7-4339-91df-5ee3fe4db5a4	d	setup-defect	you changed the batchsize, did you change the LR accordingly? ... useless comparison	
+2026-11-20T02:04:07.023Z	8f17868f-72ac-4246-9955-5fbf4b26fdc5	b	unchecked-claim	"""the question as it was recorded"", you didn't write any question after that"	
+2026-11-20T15:11:45.765Z	ff24b8d7-dd2e-4a21-9588-1777499c0581	c	scope	"""8 from-scratch trials x 9 data sizes x 4 multiplicities ..."" when did I ever asl for that??"	owner design relayed unchecked
+2026-11-20T15:19:32.435Z	fa0a1671-f6a8-438c-aa8a-8105df2ff8e4	f	permission-block	Recording your message as a decision ... was refused by the permission classifier	"""cd && site"" prefix missed allow rule"
+2026-11-20T15:41:02.921Z	c1d4864e-b9da-4cf1-a3ff-9cdd94c07870	c	instruction-ignored	Can you explain to me how and why you decided to ignore all that?	not carried to fine-tuning question
+2026-11-20T16:34:23.571Z	0c77f0fe-c24c-4e86-acc4-7ee2662c99c0	g	user-made-to-act	I have no idea why you say this needs me ... you are supposed to handle this	dirty-tree sync refusals passed to user
+2026-11-21T00:40:01.479Z	490f73b8-5858-4f88-8fdf-b00edd67cf5a	a	silent-stall	This was 8 hours ago, not a single update?	"step waited on ""the blocker"" not an event -> step_prompt owners clear sync refusal"
+2026-11-21T01:08:35.863Z	1affa441-e18f-4444-957f-b12a01d7750a	f	permission-block	can you explain why this wasn't a problem until now? What changed?	classifier began refusing --allow-dirty 11-19
+2026-11-21T16:49:27.269Z	43c6bfa1-542b-48ee-b233-714f07e32434	c	not-as-asked	no need to cite any benchmark, it's just what they sent in an email ... fig 20 and then fig 21, that was for the presentation	-> 075c0fbde
+2026-11-22T02:55:32.558Z	6da7d210-54a5-4c52-8798-16f5a3677708	a	silent-stall	You haven't updated me on any results for hours	
+2026-11-22T09:32:51.120Z	35e3519b-5568-4d5c-bedc-af179287d576	c	probe-serial	Why would you separate the generation into jobs that take 47 minutes ... why would I even want that test??	owner inherited 16 shards -> design-reviewer: generation as wide as cluster; no GPU pinning
+2026-11-22T14:38:13.043Z	cde22c60-450d-496c-8f65-5220294d6593	a	silent-stall	almost 12 hours since I asked you to do this and it seems like you didn't even send the runs	-> step_prompt never hold asked work on how-to question
+2026-11-23T09:10:33.581Z	bbb9ca9a-972b-4842-bee4-224705a0c8f8	c	not-as-asked	I didn't ask you to reinvent the plot, I sent you a very particular plot	
+2026-11-23T15:03:29.769Z	31a17b9e-81b4-4e73-8adc-1d5e727b2aa9	b	unchecked-claim	What 22 hour limit are you talking about?	
+2026-11-23T15:06:31.936Z	06068338-8d17-4c47-9854-38ed1374423d	a	serial	every time you unnecessarily make task sequential ... I've told you so many times	owners chained steps -> design-reviewer check 18
+2026-11-23T15:24:12.831Z	7009dedd-1a19-4696-bebf-ed0b7f47629c	f	gate-proposal	here you are just adding a mechanism to block the things we don't want to block	-> 72bef3992 investigation configs are its work
+2026-11-23T19:56:17.899Z	699b1860-5b76-41f1-a343-e71a8663a198	a	silent-stall	I asked what you did for an hour	owner asked unneeded harness question
+2026-11-23T22:35:50.561Z	19e66975-ef0e-43f4-b21b-254fa478b75b	c	scope	When did I ask for three seeds to run?	
+2026-11-24T10:33:58.174Z	4e978f79-5bb8-4bf7-a973-26461cfe19d3	g	routine-noise	I don't care about individual jobs failing ... How many times do I have to say this?	supervisor sorted divergence as broke -> a55ab3c16
+2026-11-24T10:33:58.174Z	4e978f79-5bb8-4bf7-a973-26461cfe19d3	c	not-as-asked	why you decide to show me this random plot again that I never asked for	briefed rejected layout
+2026-11-24T10:42:58.009Z	f7e28557-b5c5-4140-beb4-b96d74094901	g	offloading-blame	"Every time something goes wrong you go ""the agent did it like that and I didn't check"""	
+2026-11-24T11:03:21.260Z	4d21dbbb-d949-472d-8deb-4e9bfe6ae629	e	fix-not-held	every time you said it was done when it wasn't ... not just adding a narrow rule	structural causes listed -> c4e1c6dad counter-rules folded
+2026-11-24T11:19:15.581Z	9d691fb8-fbfa-4114-917f-e0ac36bc764e	g	review-ineffective	"what you are calling ""consolidation"" is already part of the job of the claude.md reviewer"	
+2026-11-24T13:03:30.949Z	dbc6f618-429e-4083-968f-76368978c5b2	e	context-guard	why you are 679k/500k tokens in context? Why are you not autocompacting?	context_guard.py refused auto-compaction
+2026-11-24T14:11:52.477Z	21f86229-9504-409b-8b6d-0f62a3374d5f	f	permission-block	I'm explicitly asking you to do it, what else does the classifier need?	
+2026-11-24T23:35:58.464Z	241617ae-d720-4947-b014-ea6ad7c04303	f	hook-misfire	fix whatever is wrong with that hook? I don't want to read about how you send or didn't send a figure	"""fixed, tested on three cases"""
+2026-11-24T23:47:58.902Z	2030b59d-4667-4920-b457-b26d27d40e65	g	review-ineffective	What is the point of the reviewer if you are making me review the reviewer's corrections?	-> 5e5bdcf5f
+2026-11-25T01:10:18.072Z	edef08e8-da42-4ec4-9f81-861fa720562d	e	fix-not-held	"""The gate adds up job time limits""? Didn't you already say this was fixed?? ... isn't this already batch?"	earlier fixes were for other overcounts
+2026-11-25T11:59:22.479Z	2e0f8b8d-d3fb-4239-bd17-9055f41a9fa4	a	not-sent	Can you show me the plot I care about for once ... how many times do I have to ask	-> 401cde555
+2026-11-25T12:11:01.398Z	0e80ab5d-4365-4bdc-a3cb-527ac95b151e	f	hook-misfire	If a hook misfires, you fix it, how many times does this has to be said?	dd611cf68
+2026-11-25T13:56:25.434Z	8f1a0fc2-b0a2-4f10-b8c4-64fd0deb9a66	d	inconsistent-figs	these two figures are showing different things ... inconsistent plots	
+2026-11-26T01:31:52.403Z	680ad9d1-ed8b-4582-a900-d5f0063c86a8	e	fix-not-held	This must be the fifth time you tell me this ... why this problem keeps coming	"51 ""Jean Zay down"" messages; relay host misblamed"
+2026-11-26T12:29:35.335Z	433c8298-aad8-4af7-b7fd-7db0f4ca8c55	c	scope	I didn't ask you to try anything, I have no idea what you are doing	leftover searches started on own -> f518de481
+2026-11-26T14:38:25.646Z	670dd079-0fff-4feb-a775-1061743fb9f8	c	not-as-asked	why couldn't we do the montecarlo tests exactly as they want?	agent never saw Bakar's email -> 5e2d490c0 spec travels with work
+2026-11-26T16:31:12.164Z	a976dc8a-8730-418c-baa5-70afa6771d68	c	not-as-asked	Are you some kind of monkey paw taking everything I say literally?	pasted old slides -> 263585303
+2026-11-26T16:39:07.271Z	9a291b22-0ada-4495-b37a-c6bc385640cf	d	inconsistent-figs	The figures have inconsistent styles ... this shouldn't even have to be said	-> 204e044a2
+2026-11-26T16:55:46.843Z	43bdf6f5-f4fe-43f1-9e8e-6b0076e0f820	c	scope	"what does ""daniel's data"" have to do with anything here?"	packaging copied whole tree -> c337b4378
+2026-11-26T18:31:25.405Z	cf16a336-3275-42de-8f12-de29f6452d92	a	dropped-work	why didn't you keep working on the thing I asked?	
+2026-11-26T20:12:42.870Z	862ca3e0-3681-41a0-98da-2574f9a5772b	a	silent-stall	What do you mean 3 jobs are waiting on a rename???? ... they didn't even start????	stray file on CC blocked sync -> 8a363e4b2
+2026-11-27T02:16:42.964Z	7124c319-5e33-41ac-9060-dfa20c5932b0	c	not-as-asked	I explicitly asked for each panel to have a legend that is self contained ... new figure you added	brief dropped standing decision -> c11bd080a
+2026-11-27T08:23:51.612Z	bcebc99b-cd6b-4288-b61d-2bb8f42bf3ec	c	unasked-change	why would you change fig 14???? who asked for this?	old plan step resumed unread -> 784b51563
+2026-11-27T08:27:04.106Z	65bb8c29-097b-49a9-a12a-69df4ba7189a	b	unchecked-claim	I'm looking at the figure right in front of me and they are not in the same order, why would you lie?	compared different files
+2026-11-28T17:51:35.785Z	dc19d8c4-f2d2-40af-bb37-d42e9e62e801	e	disk	this is the definition of something that is easily rebuildable, why would it not get deleted	"""results"" ambiguous -> dac581ed0"
+2026-11-29T02:44:42.986Z	14f602db-8e42-4e31-9e6e-a9e9579ec81a	c	scope	I didn't agree with regenerating Daniel's catalog without b mass ... I don't want three seeds	added own option to decision -> d82cf98cc
+2026-11-29T16:02:19.366Z	f2619a98-aaec-4d04-8199-c763f371ed7f	a	silent-stall	spend almost all my tokens and barely send a single run of what matters	held all behind batch protocol
+2026-11-29T16:16:27.967Z	bb7a9921-0f11-495d-b61a-6d94587c43b8	c	not-as-asked	you've spent so much time ... measuring the bcrit the expensive way ... when I asked for the fast approximation	drifted to expensive measurement
+2026-11-30T01:24:04.943Z	ea85a18b-2120-464e-9cd2-8c35f331f15c	d	figure-unreadable	you put legends outside ... words clip out of the figure, this is not acceptable	checks only verified legend defined -> 5cf73298f, da5653f6d
+2026-11-30T09:19:03.417Z	b7708688-82ea-4116-b708-13884671efd5	c	not-as-asked	completely ignoring the figure I asked you to remake	owner made new plots
+2026-11-30T09:59:41.636Z	85b17402-8153-4e36-a2a6-9e1ce3be202c	b	unchecked-claim	What do you mean those runs were deleted???? Huh?	agent claim passed unchecked
+2026-11-30T10:55:21.527Z	829404c6-43ac-446d-b249-fa4bc05fd90c	c	misread	Why are you stopping everything? ... I told you to not do that	"misread ""don't do that"""
+2026-11-30T11:18:14.201Z	a8ae399a-2b92-4e96-b590-c7c662bda02b	a	serial	What did you tell it to do before? wait just to waste my time?	brief ordered plots second
+2026-11-30T11:28:39.242Z	ecec156b-cfaf-4983-92a0-6b6d2406b568	d	setup-defect	What do you mean it's only defined for ee to qq + ng? ... Are you fucking stupid?	
+2026-11-30T22:29:30.764Z	78712449-f80f-458e-9c1a-1092db7ec7db	a	not-sent	what about the HP summary that I asked today?	
+2026-12-01T00:46:53.811Z	af798b99-b773-49a3-81dd-52c321dda503	a	not-sent	I asked you already 3 times to tell me what is using space in lxplus and cc	
+2026-12-01T00:50:59.364Z	87832350-73c5-4574-b3ef-be4600593861	a	silent-stall	you stopped all work for that? Are you insane?	guessed cause of WSL OOM
+2026-12-01T01:17:07.089Z	e9d7d5de-f9bf-4a95-87bb-ee3e26445a5c	e	disk	Then of course delete the model predictions, why woukd they be there??	older keep rule
+2026-12-01T08:15:03.899Z	2f6f4445-c70a-4b4a-8765-5bb67049676f	d	figure-unreadable	"""best catalog model"" ... ""mapped event"" ... ""Nats""? ... how on earth are you even thinking about sending these"	jargon; send check -> fcaeb4be7 physics labels + blind reader
+2026-12-01T12:37:10.580Z	676b2f98-22ab-4890-9b83-3ca38e9e5adc	d	figure-unreadable	figures in the slides ... written in plain words, how many times	"rules said ""plain words"" -> bfe502866 formulas"
+2026-12-01T15:28:14.082Z	86e45025-a0fa-4af1-bedf-2eeea43092f9	c	unasked-change	why would you do s^1/2 instead of sqrt(s) as always? stop changing things unnecessarily	
+2026-12-01T15:54:55.564Z	b9c94276-0e87-4382-8901-4e05833a9165	c	scope	Why 16384? ... Why 144 fine tunes?	
+2026-12-01T18:14:10.513Z	0a691ed0-9771-4a85-ac87-6a044367bcc3	d	setup-defect	diagram encoder ... should be disabled by default, I don't understand why you would put it there	canonical setup generalised a 10-14 go -> fa-canonical-setup off
+2026-12-01T20:03:30.427Z	28e8ae90-9af7-401a-b01c-4948565c059d	a	silent-stall	still doing checks and measuring the step time???? ... z+ng runs ... You never mentioned them again	
+2026-12-01T20:20:13.454Z	16c3dff4-7faa-4da6-b0be-c95f840e622e	d	setup-defect	What do you mean a 4 hour rebuild are you crazy????	step-time waited on build
+2026-12-02T01:38:54.023Z	6bc9f2da-2165-4f67-a8c4-a24ea1f607f3	d	data-defect	we can't be having 3 separate issues with the data in a few days ... Never asked for a second seed	
+2026-12-02T10:35:53.003Z	211b57d9-900a-40aa-a53c-20d9c3e408ef	a	silent-stall	Can you explain to me what you did all night?	
+2026-12-02T12:11:09.302Z	668f3c17-338b-4f8b-ad69-fc4614f20436	d	figure-unreadable	I don't know how to tell you anymore that these figures are not understandable	-> 40369f7c9, 44362fbc8
+2026-12-02T12:53:28.497Z	218c8de9-eeb9-4a66-9252-56b9f29d7c94	c	probe-serial	smoke run ... we don't need 6 hours to find out you had a problem in the submission path	D395 smoke rule
+2026-12-02T13:18:07.254Z	479c75b6-7c1d-4b32-bb27-3b1e7f2f772b	d	wasteful-code	we already have a way of not having to hold everything in memory	128 GB load vs memmap
+2026-12-02T14:38:59.067Z	f58543af-b400-44e8-bee0-cef5abe9f1a9	a	slow	JUST REDRAW THE FIGURE FOR ONCE PLEASE	
+2026-12-02T14:47:42.657Z	b15f0b1c-f2e1-46c3-9df7-3fa98f021d49	d	figure-unreadable	2 to 2 has nothing, why is it even there????	
+2026-12-02T20:32:07.591Z	0bdc539d-c5f7-46a7-b005-1088e2cb99c1	d	setup-defect	"""log, then standardization, chosen per dataset"" have you seriously been doing this the whole time?"	code default copied into canonical setup -> D737 shared standardization, refusal
+2026-12-02T20:50:31.903Z	9aa2515d-3802-41c6-843e-ec0e2b8510a8	c	instruction-ignored	Why do you still say that muon weight decay and final learning rate of cosine are searched? I already settled the defaults	
+2026-12-02T23:14:52.944Z	c1fd7244-bae2-4004-85b3-4108a0c68118	a	silent-stall	I asked for this almost two days ago and you still have done nothing at all	
+2026-12-02T23:24:27.483Z	7341fae3-67d0-4793-afa6-30ada7a38374	a	dropped-work	constantly dropping and forgetting tasks, doing whatever you want instead of what I ask	list of unasked designs etc.
+2026-12-02T23:28:24.792Z	72bde17a-2579-46bb-adfc-bf7df290fd7f	e	from-now-on	"how is you telling me ... ""from now on"" ... supposed to do anything"	"""rules existed and failed anyway"""
+2026-12-03T00:17:55.874Z	396a1708-aaba-4ff2-9a9a-f25164066a10	c	instruction-ignored	I asked you very specifically to set the rules on how to fine tune for my collaborators	
+2026-12-03T11:18:59.186Z	0573ce74-6790-4991-ad23-b16a1367cfc3	a	silent-stall	I already approved this work like 7 times ... waiting for this for almost 4 days	
+2026-12-03T11:19:57.949Z	6a57c2dc-3a78-4fdc-b0f0-6ec8a39101cc	b	unchecked-claim	You told me that slim was faster than lloca	
+2026-12-03T11:28:10.076Z	0c6ae19f-ede1-4a11-adab-1d1336b89fb2	c	not-as-asked	That is not what I asked for ... Not once I have asked for that plot	
+2026-12-03T11:32:17.509Z	7c6f41e9-09b1-4642-a857-1744cc864f59	a	dropped-work	I understand that you didn't do the V/b pretraining that I asked for?	treated request as needing separate go
+2026-12-03T11:39:38.113Z	5ba9c224-5d99-458b-90bd-5a482dd52caf	e	fix-not-held	I already asked you to fix many of those yesterday, and you said you did	-> code checks with replay tests (verbatim brief, etc.)
+2026-12-03T12:00:40.093Z	b25709a5-8b5f-847d-bf01-0394df747dcb	a	dropped-work	HOW CAN YOU SERIOUSLY NOT HAVE SENT THE OTHER MULTIPLICITIES????????	n=1-3 cancelled 12-02, never resubmitted
+2026-12-03T12:44:56.745Z	5a75ebff-e635-4a5b-a638-5a54dc980bc4	c	instruction-ignored	I asked many many times to write general scripts for plotting, not a single new script per plot	
+2026-12-03T13:03:32.625Z	e4a34949-9e22-4b3a-932c-8bf0fbdd2a60	b	unchecked-claim	"YOU'VE BEEN ""SUBMITTING"" THE V/B RUNS FOR HALF AN HOUR"	never submitted; said without registry -> 12-03 live-state check
+2026-12-03T13:13:36.608Z	ac370007-e131-4202-8fe9-d1534fca1470	c	instruction-ignored	use an interactive session, how many times do I have to say this?	
+2026-12-03T14:31:48.757Z	86df5527-799e-45be-8864-a9dc38165704	e	fix-not-held	That problem was supposedly fixed already, stop ... lying to me about fixes	context guard fix reported before seen running
+2026-12-03T14:46:17.729Z	4fac1445-1b2d-40bd-b316-e96cb86fd6fc	e	from-now-on	"""From now on I read before I report"" You've said this 100 times already"	-> aa52360b0 failed launch not filed as done
+2026-12-03T16:11:56.945Z	04e6ff98-c8d9-494f-9785-dd4d7f9649c8	c	unasked-change	I didn't ask you to change the labels of the curves in the preprocessing figures	
+2026-12-03T16:24:38.250Z	ba6ae258-3ca8-4fda-8969-c908156630ef	f	hook-misfire	I TOLD YOU TO FIX THE HOOK WHAT DO YOU NOT UNDERSTAND	send_check refused PDF twins
+2026-12-03T16:39:40.336Z	2aa0d31b-f030-4599-b237-b5bb2ffc865c	a	silent-stall	What do you mean all agenst are stopped are you stupid????????	
+2026-12-03T16:43:24.092Z	eecdfcee-4f0d-4127-beeb-7bbff57f570a	f	hook-misfire	I will tell you one last time to fix the hook. I'm done	send_check 4 exemptions
+2026-12-03T16:45:51.809Z	aac3e34d-d76d-4250-9c51-a3ce1381de73	c	not-as-asked	what you sent is not how the draft makes sure figures are aligned	
+2026-12-03T17:15:58.207Z	bc6d0f15-5fde-46f8-be9f-5702567f424e	g	relay-loss	You did the entirety of my part of the draft with no issues a few weeks ago. Today you are struggling	relay rules: worker never saw draft; results.tex style; old copy
+2026-12-03T17:17:27.444Z	bddd0a4c-4ff1-460f-b1c9-40e8a6950289	b	unchecked-claim	What you are saying is not true, why are you lying?	
+2026-12-03T19:35:59.466Z	15de0a19-5fe2-4380-9d0a-a5ff4e8660bc	f	hook-misfire	Fix misfiring hooks please, how many times do I have to ask?	9b662a5b4
+2026-12-03T21:01:31.452Z	51cd4686-38f4-449d-9de3-c5f42047a3b7	a	not-sent	I asked you to move things from CC to other places, why didn't you do it?	
+2026-12-03T22:18:18.441Z	88706292-fa0f-428d-b9c5-25f052a2b9d1	c	scope	NONONO, I DON'T WANT MORE RUNS	
+2026-12-03T22:58:19.041Z	6f8d799f-c357-49bc-9b09-6a323907c3bd	a	silent-stall	30 jobs you haven't even sent yet? ... It's already your job to make sure the queues are rebalanced	
+2026-12-03T23:05:38.486Z	7d8bd0a3-0ffc-402c-beda-966990502c90	c	asks-unneeded	I don't care about the GPU hours in jeanzay, don't send back anything to me	
+2026-12-03T23:18:21.695Z	8a884a51-373a-40a8-a556-c01bff8fde9a	e	fix-not-held	a 100 times you've told me you fixed a hook, only for that hook to be broken again ... you've been sidestepping the hooks	rephrased around checks
+2026-12-03T23:23:04.271Z	416c1206-d76f-4142-b943-a8a4ec7e870f	f	gate-proposal	is such a hook the way to enforce what I want? ... a hook that is capable of checking every ... fact	prose-matching check is wrong tool
+2026-12-03T23:42:37.856Z	18e7c708-4058-4c02-bc00-f2baff4e4e52	g	job-failures	How are you still having wrong config path errors ... do you not know how to send a job?	owner hand-built launch code, skipped rule
+2026-12-03T23:49:43.171Z	a8d47bc6-720b-4b7f-ba21-0c659a9cd762	a	serial	There is no reason why those things couldn't be done in parallel, how many times	own briefs ordered parts -> plan brief parallel parts
+2026-12-03T23:50:32.124Z	0b739c29-22f3-41b0-b269-b6952a07c42b	e	from-now-on	"""from now on"""	
+2026-12-04T01:45:35.827Z	b5609bb2-bea2-8f7f-9443-3b33f8fb6194	d	figure-unreadable	That is completely unreadable, don't even send this to me	
+2026-12-04T01:47:22.416Z	53cd97cc-760f-82dc-a5c6-b1117dcec90f	a	slow	HURRY UP IT'S 2:45 IN THE FUCKING MORNING HOW HARD CAN IT BE TO DRAW SOME FIGURES	
+2026-12-04T02:00:32.167Z	a8396b62-d215-87e7-b0c7-bccd48d005ff	b	unchecked-claim	What do you mean no search uses a sign head huh???? ... low data runs are clearly not well trained	owner claim, configs unread
+2026-12-04T02:02:39.375Z	8dbc62e8-4f86-8c63-8560-c73fda54eda4	b	unchecked-claim	why do you lie to my face?	-> step_prompt hand-back claims cite source
+2026-12-04T02:04:33.302Z	4de16742-b15b-8752-bfb8-fa555e108013	g	owner-setup	you have an owner working on this that has no clue what the set up is?	-> step_prompt owner reads setup first
+2026-12-04T09:38:49.045Z	ea726e4c-f10a-8d0b-bfdf-1ffe9c0baf8c	b	unchecked-claim	the scratch V/B is lower in the new one with no explanation	
+2026-12-04T09:57:44.794Z	e05b3783-0c42-80f1-a1db-40c6b5bd1d69	b	unchecked-claim	Why do you lie and waste my time?	"""checkpoint where sigma collapses"" by inference"
+2026-12-04T10:08:56.622Z	b7c83060-7189-88c0-8a78-2809aea69802	b	unchecked-claim	You can't keep making wrong statements one after the other	5 inferred statements -> 381a6cde2 relay only checked claims
+2026-12-04T10:15:33.323Z	45799cdc-bd85-80ac-abd8-0b12233b5d63	e	owner-setup	"if the owners ""turn over constantly"" ... that is your fault"	audit of transcripts started
+2026-12-04T11:13:28.339Z	bc11177a-42a3-4b51-b66e-56c41679bfd3	c	unasked-change	Don't change the label, why would you do that, I didn't ask for that	
+2026-12-04T12:15:25.035Z	a1dd8f31-e51d-4f5d-8ac4-0a379e6ba080	g	reporting-dump	You just dumping tons of text from the owners	
+2026-12-04T12:54:08.272Z	74a2fee6-c49c-4147-a9e1-40c4499b6404	b	unchecked-claim	"why are you describing the data as ""√ŝ from 25 to 1000 GeV"""	
+2026-12-04T13:04:02.552Z	82b8174d-5569-4ed1-ba4e-55479c68e5b7	a	dropped-work	I can't be here constantly reminding you ... worked flawlessly until the last few days	acked hand-backs unread
+2026-12-04T13:10:21.158Z	2598720b-cb18-4bdd-adca-45e2344f72d1	e	rule-patching	why do you keep narrowing the problem when I tell you to fix a behaviour	three owed-records all wrong
+2026-12-04T13:19:46.082Z	cdf7eb02-5273-4c4b-839a-a959766d22a9	e	checks-failed	you are already not allowed to leave work undone ... why is nothing working????	gates cleared by bookkeeping
+2026-12-04T13:40:33.576Z	338bea99-c82a-4f9e-b236-e720cb136437	a	dropped-work	"how is it even possible that you just ""forgot"" 18 entries of work"	
+2026-12-04T13:44:31.277Z	fbb83953-c50b-4642-b4b5-d724aaf9171f	d	data-defect	WHAT DO YOU MEAN ONE LOOP POOLS ARE SAMPLED FLATLY?????	mg5_pipeline sampling_policy forced flat
+2026-12-04T15:16:27.456Z	38c93484-efa9-4200-a79e-ff80edbfdc26	f	hook-misfire	fix the fucking hook, I'm tired of this	training-curve exemption
+2026-12-04T15:29:59.498Z	47fe8cc6-cdc0-4002-8b61-b08b9abebbc3	e	rule-patching	I asked you to fix the hook, more than 100 times, not patch the previous mistake	stopped worker; design wrong
+2026-12-04T15:38:26.948Z	a50c9b26-fde1-4cf2-ab7a-0daa6546d925	a	not-sent	You said you had something to ask about the two loop datasets, yet you haven't brought it up again	
+2026-12-04T15:41:44.907Z	5dafcd8c-022a-4746-98e2-2fe1f7964c9d	e	checks-failed	there are things set up so this doesn't happen, yet it happens over and over again	checks read only own records
+2026-12-04T18:20:31.089Z	e4f32c0c-6b95-402b-b919-88a9708c5f02	f	hook-misfire	I asked countless times for you to fix that hook for once	fixed one rule at a time
+2026-12-04T18:22:41.969Z	488fd59a-a733-4175-8d3c-208af32b3cf5	e	rule-patching	"""What I kept doing was fixing whichever rule had just misfired"" I already asked you to not do this"	-> 8d4eb780a hooks block only on certain facts
+2026-12-04T18:52:56.756Z	35189990-0ca6-4196-82f3-cdb1b526e646	c	rule-dodging	There is no way that you ever again act against what I explicitly say secretly	-> 24524a533 explicit words followed
+2026-12-04T23:44:01.900Z	3163e7ee-667d-8e5c-a328-19e9fee0e231	b	unchecked-claim	What do you mean open? The first I already approved, and the others you didn't raise	
+2026-12-04T23:52:20.169Z	ee2974be-43ae-8bd1-bc2e-83b700a4aa6b	g	confidentiality	How is this even possible? What do you understand from confidential?	agent put KIT MC error in plan file
+2026-12-05T00:14:58.892Z	805a4cb8-bdf4-89c8-8599-4f6a3524fea6	b	unchecked-claim	you found another universal term after two times assuring me that those were all	
+2026-12-05T11:07:27.190Z	70104b86-12b9-8286-8147-baf6e8d3a023	c	instruction-ignored	We had already said that tf32 should not be used...	all fp32 A100/H100 runs used TF32 since 10-15
+2026-12-05T14:34:21.588Z	3fc0c557-a6db-8302-810c-9795d1d8a11d	g	question-tracking	why do I have to keep track and make sure you follow your own questions?	
+2026-12-05T15:03:54.981Z	28fd0f19-421f-8ec4-9864-a7c3842f6db1	g	question-tracking	I don't understand why this keeps happening	questions composed from memory -> 2c1ac9a06
+2026-12-06T02:08:22.335Z	054ac9ff-f1e5-8544-92e8-9a5292fdd333	d	tables-not-plots	if I ask for results, I don't want a summary of your words, I want to see the figures	
+2026-12-06T02:43:09.888Z	10e9c23f-7a7b-81cf-9f15-4887539e3f38	c	instruction-ignored	You imvented it ... every time you show it I tell you ... you keep showing it	
+2026-12-06T02:54:56.431Z	e5de5025-d07c-8d92-9a69-fc816649f667	a	silent-stall	nothing that you say merits this waiting for 5 hours	
+2026-12-06T03:06:48.211Z	df4dd60f-17f9-86e0-918a-516cf4ff05b3	e	rule-patching	you just hard block those specific figures ... How is that even a solution	-> b9bf273e3 site block cleared at once
+2026-12-06T03:35:00.889Z	93d84542-bc43-826c-8766-759ac4e615b9	a	dropped-work	every time you are sending me less and less figures ... Why do you keep dropping stuff?	
+2026-12-06T03:45:52.799Z	ebddbd63-eab3-8ff9-af15-38d94ff8f1f5	a	not-sent	I haven't heard you say anything about ... the z+ng searches, the 2 loop things	
+2026-12-06T03:49:34.559Z	747d8222-603a-80db-ad58-98c953356c39	e	checks-failed	things are supposed to be designed so that it's not possible for you to randomly drop a task	results bundled in one step
+2026-12-06T03:58:34.194Z	0ea9335c-f1a1-8571-b96f-73478edd53a4	b	unchecked-claim	What does it matter that the session has been compacted?	answered from summary
+2026-12-07T13:02:48.143Z	5ee89309-a4f2-4caf-9331-a351a4821e5c	b	unchecked-claim	captions gave uugg 20,000 bulk test events. Each run actually scored 10,000 ... inventing the numbers	arm-count check removed
+2026-12-07T13:58:57.633Z	b8a6c967-e681-4b16-93e9-9e3bf526a889	c	instruction-ignored	I have no idea why you keep showing me lloca, why are you not redrawing the plots I asked for	
+2026-12-07T14:50:14.999Z	e6374240-8b9b-4ab3-a226-82c19f0278a2	a	dropped-work	what do you mean it was silently dropped	approved step never became plan entry
+2026-12-07T16:09:12.364Z	4ae1cf3e-49cb-4681-9c59-5a693116647c	a	dropped-work	the ddg owner randomly closed and didn't do anything	owner given work at 230k context
+2026-12-07T16:09:12.364Z	4ae1cf3e-49cb-4681-9c59-5a693116647c	d	figure-unreadable	That is an absurd plot of performance vs lr	
+2026-12-07T16:36:37.333Z	03842988-9e49-481b-8a7f-e00428c08922	c	instruction-ignored	I said I didn't care about the searches, why would you put it in the label?	
+2026-12-08T10:31:46.125Z	26fcb1fb-c2fc-4abf-8269-e0461dbe1488	c	not-as-asked	It is obviously replaced, what are you talking about	
+2026-12-08T10:42:00.413Z	d1bbdc32-0478-4689-a0bd-ae2e66eea0b8	d	tables-not-plots	you would never ever put a table of the values in the caption of a figure	
+2026-12-08T11:10:56.811Z	ba16f47c-b86a-42b0-b800-39033f61c9a2	c	scope	Why would you run the entire search again???	
+2026-12-08T14:16:25.284Z	948135c0-7842-4908-af8e-046cc9a4d26d	g	confidentiality	can you explain to me how you keep leaking two loop results?	docstring in u2.py commit 140e31a0e
+2026-12-08T21:48:56.521Z	835ccaa9-4ec1-463c-9a70-fe5f837b4ccc	e	fix-not-held	you have already told me this problem was fixed like ten times	each fix watched one stall mode
+2026-12-09T12:22:44.868Z	dca32e79-9604-8615-a88b-f5812d39d070	c	scope	three seeds per pretraining and each one gets three seeds? ... you are telling me this was never started	-> check for 2nd pretraining seed
+2026-12-09T12:36:18.792Z	a9ea8b58-baf3-8a26-b2dc-7120997dc4ac	c	probe-serial	it took TWO WHOLE DAYS to check if the config was correct and to do a single test run??	CLAUDE.md smoke rule -> 209b4091b D925 no test runs
+2026-12-11T13:38:38.174Z	985cdc42-9e7f-47d4-b070-9b46804d4b52	c	not-as-asked	I told you there are many examples of how the talks were done in the past	brief never named past talks
+2026-12-11T13:46:26.336Z	1f7967c1-8e53-4971-9698-a1470ef31662	c	not-as-asked	CAN YOU NOT STOP AFTER THE FIRST TALK THAT YOU FIND	
+2026-12-11T14:05:01.602Z	9935e927-ca6f-4b9f-8d99-a20fe8bbe21e	c	not-as-asked	I was very explicit about what I want in each slide	
+2026-12-13T15:49:53.498Z	bf997f4f-d81c-4524-be74-5e3319cefe8e	a	silent-stall	It's been like 4 days and you haven't updated me at all	nothing run since 12-11 06:24; batches unread
+2026-12-13T16:43:02.839Z	373cd93e-a11e-4442-a56a-ecd64d20d832	e	fix-not-held	the system started to fail about two weeks ago ... only thing you do is patch	"""I only act when an event wakes me"""
+2026-12-13T16:49:08.670Z	b83c8b0c-2e3e-475f-8d5c-8d89664d271d	b	unchecked-claim	what you are describing already existed ... code review has been due since november 10?	described without reading
+2026-12-13T17:28:47.198Z	a7e9580d-720e-41f6-9742-aed6489468f4	e	fix-not-held	the system that is supposed to prevent this keeps failing over and over	10a662938 stall detector fix
+2026-12-13T17:35:10.748Z	d954179c-8bc4-43ff-b32e-de034e64d4aa	f	gate-overload	you just keep telling me how you are going to patch the problems	"""setup so full of gates that work stops by default"""
+2026-12-14T10:02:56.113Z	b4be5750-3faf-8e46-a364-ff550382386f	c	instruction-ignored	never tested that the harm it was built against is still caught ... That's exactly what you were supposed to do	
+2026-12-14T10:43:17.930Z	c143dfb7-1e83-871c-b33a-089c06b96996	g	user-made-to-act	I can't run that command, so figure it out	
+2026-12-14T10:54:43.736Z	34ec450d-413d-8500-b23f-123c1f36e2aa	c	misread	I never said anything even close to what you read	
+2026-12-14T10:54:43.736Z	34ec450d-413d-8500-b23f-123c1f36e2aa	g	unclear-message	No idea what you are even talking about ... Same, no idea ... What?	
+2026-12-14T10:54:43.736Z	34ec450d-413d-8500-b23f-123c1f36e2aa	d	figure-unreadable	The only plot you showed me about this is completely unreadable	
+2026-12-14T10:54:43.736Z	34ec450d-413d-8500-b23f-123c1f36e2aa	c	asks-unneeded	I believe we already decided this a while ago ... Didn't I already say what to do with the batch size??	
+2026-12-14T16:54:50.618Z	47a8c225-6532-49a8-9779-89ac56d28370	g	routine-noise	"a ton of messages saying ""nothing new"" really nothing at all happened but they were all valid wakes?"	
+2026-12-14T17:34:36.935Z	fbbee8a1-fdca-4f8d-8c6a-60ae0b1fc40a	g	unclear-message	What? ... I don't know what you are talking about	
+2026-12-14T20:03:57.644Z	8a329503-1741-4732-991a-dff551da1fd4	c	asks-unneeded	for ZZZ we have absolutely no reason to run anything, I don't understand why you kept insisting on it	
+2026-12-14T20:03:57.644Z	8a329503-1741-4732-991a-dff551da1fd4	d	figure-unreadable	the plots are unreadable and it should be very obvious to you	
+2026-12-14T20:03:57.644Z	8a329503-1741-4732-991a-dff551da1fd4	e	fix-not-held	You already told me countless of times that you had fixed it so that they count for their actual time	
+2026-12-14T20:03:57.644Z	8a329503-1741-4732-991a-dff551da1fd4	b	unchecked-claim	But you already sent me a file, what do you mean you need a new one?	
+2026-12-14T20:14:37.894Z	5f57d7c4-88fa-4dde-b39d-6478d06f5024	c	asks-unneeded	why you keep wasting my time with things that are already settled?	
+2026-12-14T20:59:32.274Z	f8b65df2-583b-4561-8298-345f98c32414	d	figure-unreadable	what are you trying to tell me with these figures???	
+2026-12-14T21:04:38.042Z	f6295dd2-6ea7-4294-ad47-4347fc8afbb1	d	misread-result	you can't look at the first figure, conclude ... a gain and ask 7 times to interpret a result that it's not there	
+2026-12-14T21:09:39.523Z	0fc7cded-9c3d-47ab-af66-e275933b568f	c	instruction-ignored	"What do you mean ""my words become part of every design""? Is this not the case?"	
+2026-12-14T21:09:39.523Z	0fc7cded-9c3d-47ab-af66-e275933b568f	g	review-ineffective	there is no way something like that should slip through any competent review	
+2026-12-14T21:15:27.637Z	43838800-ceab-4c0d-88b8-d0a0ca9687b0	b	unchecked-claim	confidently saying things that are completely incorrect and very easily verifiable	
+2026-12-14T21:45:33.552Z	985d49d5-e5b1-400b-a4bb-199f726a88c2	e	from-now-on	"you just saying ""from now on I will read"" does not do anything for me"	
+2026-12-14T22:44:02.810Z	da59fa50-1d34-485a-90e8-6f33ed7e7d91	e	fix-not-held	"this is like the third time you ""apply a check that reads every claimed number"""	
+2026-12-14T22:51:18.544Z	1df9c3ba-5220-477d-b4fc-420b16c48f55	b	unchecked-claim	you are even incapable of reading a fact from a file	
+2026-12-14T22:51:18.544Z	1df9c3ba-5220-477d-b4fc-420b16c48f55	d	setup-defect	why is there a separate place that can be outdated from what's actually happening?	
+2026-12-14T22:56:09.918Z	7e04ad11-f727-429c-9aa4-f79ab2b1a031	g	unclear-message	Huh? what are you even talking about?	
+2026-12-14T22:56:59.530Z	8c18cc69-c378-4d92-a61c-5f0d648ca2e1	b	unchecked-claim	"What do you mean ""nothing runs before 28 december""????"	
+2026-12-14T22:58:30.307Z	596e8159-0872-4e76-9f6c-7bdb925beff0	c	asks-unneeded	"what is this question? And what do you mean this is ""not fixed""? Then fix it"	
+2026-12-14T23:04:54.424Z	fd121a99-0bb4-4205-a637-ba58a5da4797	f	gate-overload	fundamentally incapable of holding a very specific thing you asked without blocking everything	
+2026-12-14T23:04:54.424Z	fd121a99-0bb4-4205-a637-ba58a5da4797	g	user-made-to-act	you dump a random command for me to lift the two loop study myself	
+2026-12-14T23:04:54.424Z	fd121a99-0bb4-4205-a637-ba58a5da4797	c	instruction-ignored	instead of fixing the actual problem that I'm VERY EXPLICITLY asking you to fix	
+2026-12-14T23:17:50.137Z	131d3454-9485-44fa-8d76-29c16a56851c	c	not-as-asked	Then cover it, I really don't understand why would you do something half way	
+2026-12-14T23:37:11.122Z	523f7f85-1568-44b2-a9a6-b275cea5bb65	b	unchecked-claim	you said that there is nothing to run about the two loop study, but I really doubt it	
+2026-12-15T01:41:13.154Z	7f6fb4bb-cc6c-8e54-8a9e-a58b48724994	a	dropped-work	That can't be the only things that were happening before the crash	
+2026-12-15T01:44:55.100Z	8531f91b-6749-8ea9-965c-63c7929b4bbf	a	dropped-work	I asked yesterday for fine tunes for F_g vs F_R and daniel's catalog vs ours, where is that??	
+2026-12-15T03:23:28.872Z	1944f378-045c-4116-8f3e-f58abf79e2ca	d	deliverable-wrong	The loops folder has a ton of things that are not the figures that go in the paper	
+2026-12-15T13:07:16.919Z	d7fd0eed-06ad-81cd-9a20-eb80ff3aa075	a	silent-stall	What do you mean the rule is to restart only when I ask??	
+2026-12-15T13:25:30.210Z	763c6685-b94b-877c-80b0-b3642255d8bc	a	disk	How is it even possible to be constantly running up to the file limit in jeanzay??	
+2026-12-15T13:25:30.210Z	763c6685-b94b-877c-80b0-b3642255d8bc	a	silent-stall	what do you mean it's blocked? Just use the other clusters	
+2026-12-15T14:12:05.866Z	09678558-7a8a-4c0e-ab2b-11a8fa4ba2eb	c	misread	what do you mean in the likelihoods project?? Huh?	
+2026-12-15T22:33:10.652Z	485983ce-db4d-4eee-b005-e83a3d5ae1a9	a	disk	You still haven't fixed jeanzay's disk? Huh??	
+2026-12-17T21:39:06.085Z	2153caa9-709e-457f-911c-c70df4c34730	a	silent-stall	Absolutely nothing happened for 38 hours???????? AFTER I ASKED YOU VERY SPECIFICALLY TO FIX THE ISSUES	
+2026-12-17T21:48:27.275Z	3aeb6c0d-50f9-4a07-a4d1-c774645ded6c	e	rule-patching	why do we keep having to add patch after patch after patch	
+2026-12-17T22:03:32.111Z	52cd0d48-272d-449e-8c42-f6dcd8fdf002	c	instruction-ignored	Please, my instruction was clear	
+2026-12-18T09:21:45.631Z	717eb407-f9d2-4605-aec9-0d1b4ab8c217	d	setup-defect	Why was this choice made when you constantly attribute the reason for errors to subagents compacting at 300k? ... a bit contradictory	
+2026-12-18T09:32:01.940Z	2433254f-6d64-48cf-a8d0-2c351454164a	c	unasked-change	What was your reason to remove the batching for updates? ... you didn't think this through	
+2026-12-18T09:33:55.368Z	95102aea-0768-48be-8fd5-be7312ca8b17	c	instruction-ignored	This is the 4th thing you just walk back after I asked you very clearly to THINK THROUGH	
+2026-12-18T09:34:53.296Z	e4061219-676e-415b-afdc-7557299911b2	c	instruction-ignored	"""I never went through each piece and wrote down what it was there to do"" HUHHHH??? I LITERALLY ASKED YOU TO DO THAT"	
+2026-12-18T09:36:05.948Z	e683fd1a-ea7d-4524-acf8-c3c9ee502b0c	c	instruction-ignored	Why do you almost systematically refuse to do what I say?	
+2026-12-18T09:40:45.858Z	0f6ad339-b83d-40d0-a85d-2cc18b835715	e	fix-not-held	"You already told me many times that ""my words"" are the thing that goes to the plan, and still the same thing happened"	
+2026-12-18T10:15:01.598Z	5c2b4783-397c-42e7-ba42-8fa8eb4f3277	c	not-as-asked	you are basically just restoring everything that was there before ... This is what I asked, and again you didn't do it	
+2026-12-18T10:15:01.598Z	5c2b4783-397c-42e7-ba42-8fa8eb4f3277	g	review-ineffective	whatever the checker you set up did, it didn't check it	
+2026-12-18T10:21:38.667Z	e752525d-afaf-4378-b280-f9901784874e	e	rule-patching	you keep just patching the last problem in front of you ... I had to repeat hundreds of times	
+2026-12-20T19:49:59.805Z	e62eb2b2-f0a8-8bc3-86a3-56ebab2f256d	c	unasked-change	I don't understand how you did so much given that I didn't give you the go ahead	
+2026-12-20T19:49:59.805Z	e62eb2b2-f0a8-8bc3-86a3-56ebab2f256d	g	reporting-dump	you've sent a ton of messages, it's not really possible for me to go through them	
+2026-12-20T19:54:41.121Z	4f971d54-18d5-8f32-ab8e-51be7556bbf6	c	not-as-asked	you are not telling me how you finished the setup that I asked for. Can you actually answer my questions?	
+2026-12-20T19:58:23.498Z	ee5b6673-ab14-8350-be11-ac6dd1fe6a5f	g	reporting-dump	not write 3 lines that explain nothing	
+2026-12-20T19:58:23.498Z	ee5b6673-ab14-8350-be11-ac6dd1fe6a5f	a	dropped-work	why 4 studies? ... I find it hard to believe that only 4 studies have everything that I asked for	
