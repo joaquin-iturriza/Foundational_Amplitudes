@@ -127,7 +127,7 @@ Repo-reviewer PASS at c0ca52f86. Live on CC: the scancel wrapper and gate stamp 
 
 - folder: analysis/fg_preproc/
 - runs: FA-*-fgpre*
-- in flight:
+- in flight: local sweep driver PID 558974 (fgft_full_danqn_dc_gg_gttx, fgft_full_danqn_dc_sxsx_sxsxh; started 2026-12-18 with the old code, places nothing; see [2a])
 - status: running
 - question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators (tools/target_fg.py in supriodubey/FM_Amp_branch_c); it does well on most processes but poorly on some held-out ones such as d d~ -> ZZZ in Daniel's held-out set. Why? In particular, is the supervisor's reading right that the residual target ln(|M|^2/F_g) is mostly the interference between diagrams, which is harder for some processes?
 - his words:
@@ -138,6 +138,8 @@ Repo-reviewer PASS at c0ca52f86. Live on CC: the scancel wrapper and gate stamp 
   - "Okay, so for ZZZ we have absolutely no reason to run anything, I don't understand why you kept insisting on it." (2026-12-14T20:03, D947)
 - decisions: D910, D912, D919, D944, D947
 - next steps:
+  - [2a] 2026-12-20 restart: the 14 failures read (site logs, all 14): every one is FileNotFoundError fine_tune.pretrained_path .../catcase_dan_qn_large_s42/sigma_stage/models/model_run0_best.pt; the 12-15 copy took sigma_stage, whose models/ is a symlink to ../models, without ../models. ../models (model_run0_best.pt.gz) has been on lxplus since 2026-12-18 10:27. The retry driver started 2026-12-18 10:30 (PID 558974, log ~/.local/share/ccorch/detached/20261218-103002_fgft_full_dc4_retry2.log, --sites ccin2p3 lxplus --disk-gb 0.3 --hours 1.3 --retry-failed) has placed nothing in 2 days: lxplus is refused because `site sync lxplus` fails (the uncommitted plan/plan.yaml and sweep/drive.py there), and ccin2p3 because drive.py parent_ok ran `test -e` on the .pt, which only exists as .pt.gz. Fixed at 86618d39a: parent_ok accepts the .gz as the loader does, with tests/test_drive_parent_gz.py (59 drive tests pass). The running driver still has the old code. Next: stop PID 558974 and rerun its command (waits on Joaquin: auto mode lets a worker stop only a process it started itself; a predecessor started this one). Jean Zay lacks the Daniel parent.
+  - [2b] Seed reruns 42-44 of our-catalogue picks on Daniel's pools (fgft_full_v4qn_dc_gg_gttx, fgft_full_v4qn_dc_sxsx_sxsxh, 6 jobs, ~1.3 GPU-h each, ~8 GPU-h total): both searches are complete (8/8 observed). site pick --allow-jeanzay put 5 on jeanzay and 1 on ccin2p3; without Jean Zay, ccin2p3 alone waits ~57 h. The ft_rerun.py submission was blocked by the auto-mode check (Jean Zay submission). Waits on Joaquin: approve the Jean Zay submission.
   - [2] Finish the 4 Daniel-pool searches: all 14 failed fgft_full_danqn_dc_* trials ran on lxplus with Daniel's parent runs/catcase_dan_qn_large_s42/sigma_stage (copied CC->lxplus 2026-12-15 by mechanical-worker a48342030d05b418a, sigma_stage only); read their logs (E34131 FA-lxplus-3f0240e5, E34386, E34388, E34409; lxplus unreachable at handoff), fix (likely the incomplete parent copy), rerun with sweep/drive.py --retry-failed 'fgft_full_danqn_dc' (same 4 configs, --sites ccin2p3 lxplus); then rerun the 4 picks at seeds 42-44 (analysis/fg_preproc/ft_rerun.py), read them (ft_read.py fetch, collect, analyse) and hand back fgft_catalogue_daniel_pools_m (waits on 2026-12-18 lxplus reachable again (site run lxplus FA -- hostname; connection closed 2026-12-17 18:15))
 - questions to Joaquin: none
 - checks: design reviewed 2026-12-14: PASS (the last passed design below)
@@ -151,7 +153,7 @@ Repo-reviewer PASS at c0ca52f86. Live on CC: the scancel wrapper and gate stamp 
 
 - folder: analysis/ft_edge/
 - runs: ftedge_*
-- in flight:
+- in flight: ft_edge worker (restart 2026-12-20, Jean Zay reachable again); step 14 reread CPU jobs FA-jeanzay-80ecda7b (s14 on Jean Zay, 42 width trials) and FA-ccin2p3-f6e6bf63 (s14 on CC, 11 scratch trials); when both end: rerun the two collect calls (they read the results), then FTEDGE_STEP=14 search_read.py --figs
 - status: running
 - question: Zero-shot matters as the fine-tune's starting point; why does a good pretraining not keep its edge through fine-tuning (D631)? First: is the loss of the edge an artefact of reading MSE(log|M|^2) (re-read the existing fine-tune-against-scratch cells in median |Delta|, per region, delta plots)? If the edge is really lost: what happens along the trajectory (validation and per-region error every few steps from step 0, the distance of the weights from the parent per layer, the update sizes, the loss landscape between parent and fine-tuned weights, the representations' drift (CKA per layer against the parent), the head's re-fit, the optimizer state, the learning-rate and warmup at the restart), with every explanation we can think of tested, not a few lr variations; and every result of this plan must hold for fine-tuning too.
 - his words:
@@ -200,7 +202,7 @@ Repo-reviewer PASS at c0ca52f86. Live on CC: the scancel wrapper and gate stamp 
 
 - folder: analysis/kit_twoloop/
 - runs: kit_twoloop_*, ho2_*, zz_smoke_*ho2_*
-- in flight:
+- in flight: worker 2026-12-20 (step 31): FA-jeanzay-fbde1478 (CPU listing of runs/ links into SCRATCH)
 - status: running (2026-12-18: the 57 step-34/35 reruns read (collect FA-ccin2p3-eb464452, 59 lines); `fixed_batch_read.py step34` and `transfer_b2` drawn at 74359e419/623e6fe1a/5bfef75f2; fixes after cold reads and repo-reviewer to bed35f528, caption batch values at the last commit; step 36 two-loop set ready for Joaquin, sent to main 2026-12-18; numbers and the 24 worse cells in backups/studies_kit.txt)
 - his words:
   - "Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?" (2026-12-04T11:59, D783)
@@ -215,7 +217,7 @@ Repo-reviewer PASS at c0ca52f86. Live on CC: the scancel wrapper and gate stamp 
   - "6. I'm not sure which runs you are talking about, but probably the answer is not to retrain them for now, I don't understand what you mean by retrain exactly" (2026-12-14T17:34, D943)
 - decisions: D783, D796, D797, D810, D812, D814, D827, D906, D911, D920, D943, D904, D909, D940
 - next steps:
-  - [9] When the cleanup worker reports the Jean Zay WORK file count down: tell Joaquin in one message (count before/after, what was freed with its manifest) with the projects.toml one-line diff adding the Jean Zay disk_watch to maintain; then resume the owners waiting on it (loop_r step 13, preproc_settle step 32, kit_twoloop_data steps 5/8, kit_benchmark step 28) (ready)
+  - [9] When the cleanup worker reports the Jean Zay WORK file count down: tell Joaquin in one message (count before/after, what was freed with its manifest) with the projects.toml one-line diff adding the Jean Zay disk_watch to maintain; then resume the owners waiting on it (loop_r step 13, preproc_settle step 32, kit_twoloop_data steps 5/8, kit_benchmark step 28) (done 2026-12-20: count 464,097 -> 461,114 of 500,000 sent to Joaquin 2026-12-19 (agent_redesign [46], b74f3185a); the Jean Zay disk_watch is already in ~/.config/ccorch/projects.toml maintain (line 43), so no diff is left to send; this section's steps 5/8 are no longer open (finished before 2026-12-13, absent from the section and backups/studies_kit.txt); resuming loop_r 13, preproc_settle 32, kit_benchmark 28 is the main session's)
   - [31] Archive the step-23 fixed-batch run dirs that sit on Jean Zay SCRATCH (FA_RUNS_ON_SCRATCH, symlinks in runs/) to STORE with scripts/archive_runs.sh under item jz_archive_store (main session), once scratch_read/transfer_read have collected them, and no later than 2026-12-30 (SCRATCH purges files unused for 30 days) (waits on 2026-12-28: archive the fixed-batch SCRATCH run dirs (collected 2026-12-13))
   - [34] Read the fixed-batch K/F/M reruns of the 10 searches never rerun (8 D920 U2srch, 2 ftTb): done 2026-12-18, the 42 runs COMPLETED on CC, collected by FA-ccin2p3-eb464452, read by `fixed_batch_read.py step34` at 74359e419 (D920B2/D920K lines, figure step34_ggtt_*); numbers in backups/studies_kit.txt (done)
   - [35] ftTb read (design 2026-12-15T00:53 read 2): done 2026-12-18, the 15 runs COMPLETED, read by `fixed_batch_read.py step34` (FTTB lines, figure step34_uugg_*); verdict in backups/studies_kit.txt (done)
