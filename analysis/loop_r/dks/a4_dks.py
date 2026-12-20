@@ -334,7 +334,23 @@ def wgscan(rs=10000.0, n=10, rep=32):
     json.dump({"points": out, "bars_sigma": bars}, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
 
 
+def facts():
+    """the W sides' numbers par:loopr_forward_amp states (rev 11 and rev 12 reads), last line JSON"""
+    D = lambda f: json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", f)))
+    J, A, G = D("a4_pools_judged.json"), D("a4_dks.json"), D("a4_dks_wg32.json")
+    WS = [k for k in SIDES if SIDES[k][0] in W_EV and not SIDES[k][0].startswith("Wg")]
+    K = [A[k]["K"] for k in A if k.split("@")[0] in WS]
+    f = {"w_n": J["w_n"], "w_pass": J["w_pass"], "w_abs_a_R_max": round(J["w_abs_a_R_max"], 4),
+         "wz_t_b_R": round(J["sides"]["v4_udx_wpz_nlo:t"]["b_R"], 2), "wz_t_sig_b_R": round(J["sides"]["v4_udx_wpz_nlo:t"]["sig_b_R"], 2),
+         "wz_u_b_R": round(J["sides"]["v4_udx_wpz_nlo:u"]["b_R"], 2), "wz_u_sig_b_R": round(J["sides"]["v4_udx_wpz_nlo:u"]["sig_b_R"], 2),
+         "K_W_min": round(min(K), 2), "K_W_max": round(max(K), 2),
+         "wg_max_dev": round(max(G[k]["max_dev"] for k in G if k.split("@")[0] in WG), 3),
+         "wg_beyond4": sum(G[k]["T1_n_beyond4"] for k in G if k.split("@")[0] in WG),
+         "wg_n": sum(len(G[k]["v"]) for k in G if k.split("@")[0] in WG)}
+    print(json.dumps(f))
+
+
 if __name__ == "__main__":
     W = [k for k, v in SIDES.items() if v[0] in W_EV]
-    {"rev7": rev7, "wg32": wg32, "wgscan": wgscan, "pools": lambda: pools(only=W if sys.argv[2:3] == ["W"] else None), "judge": judge}.get(
+    {"rev7": rev7, "facts": facts, "wg32": wg32, "wgscan": wgscan, "pools": lambda: pools(only=W if sys.argv[2:3] == ["W"] else None), "judge": judge}.get(
         (sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()
