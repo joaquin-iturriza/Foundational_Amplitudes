@@ -420,6 +420,11 @@ Why: rev 11's T1 fails W gamma u at 10 TeV with 8 replicas; the scratch rerun of
   there, reported with its size and "cause not found"; R - K spiking at the outlier alone: X smooth across the scan and
   at v +- 1% puts it in the truth (then the truth at v(1 +- 0.01) by forward_synth.label_points in a CC CPU job, its own
   rev), X jumping puts it in X; the outlier gone at 32 replicas with R smooth = the 8-replica sigma understated it.
+  Bars (design-reviewer FIX on rev 12, written before (B) runs; printed by wgscan, no reading by eye): X jumps when
+  |X(v0) - (X(0.99 v0) + X(1.01 v0))/2| > 4 hypot(dX(v0), mean dX of the two neighbours); X is smooth across the
+  10-point scan when no point differs from the quadratic fit in ln v of the other nine by more than 4 combined sigma;
+  R - K is "smooth with an offset" when the 8 placed points of [1e-5, 3e-4] give a quadratic fit in ln v with no
+  residual beyond 4 sigma.
 (C) vgam.check_Wg gains one unit check: with Q_d = Q_u, X_Wg reduces to X_Vg at the outlier's point (to 1e-10).
   Done before the review of this rev (vgam.check_Wg_equal_charges, 20 decays, same seed): relative difference 0.0;
   with the real charges the two differ (37.4542 against 37.4588), so the check is not trivial.

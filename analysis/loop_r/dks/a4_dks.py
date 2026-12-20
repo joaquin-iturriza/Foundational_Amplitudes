@@ -313,6 +313,25 @@ def wgscan(rs=10000.0, n=10, rep=32):
     json.dump(out, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
     for o in out:
         print(f"{o['ev']:5s} v {o['v']:.3e} |t|/M^2 {o['t_over_M2']:.3f} X {o['X']:.4f} +- {o['dX']:.4f}")
+    # rev 12 (B) bars, 4 sigma each
+    def loo(v, y, e):   # max over points of |y_i - quadratic fit in ln v of the others| / hypot(e_i, fit's error ~ 0)
+        z = np.log(v)
+        return max(abs(y[i] - np.polyval(np.polyfit(np.delete(z, i), np.delete(y, i), 2), z[i])) / e[i] for i in range(len(v)))
+    bars = {}
+    for ev in ("Wg_u", "Wg_t", "Vg"):
+        o = [x for x in out[:3 * n] if x["ev"] == ev]
+        bars[f"X_smooth.{ev}"] = loo(np.array([x["v"] for x in o]), np.array([x["X"] for x in o]), np.array([x["dX"] for x in o]))
+    lo, mid, hi = out[3 * n:]
+    bars["X_jump_v0"] = abs(mid["X"] - (lo["X"] + hi["X"]) / 2) / np.hypot(mid["dX"], (lo["dX"] + hi["dX"]) / 2)
+    W = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks_wg32.json")))
+    for key in WG + ["v4_bbx_az_nlo:u"]:
+        r = W[f"{key}@{int(rs)}"]
+        v, R, sg = (np.array(r[k]) for k in ("v", "R", "sigma"))
+        m = (v >= 1e-5 * 0.9999) & (v <= 3e-4)
+        bars[f"RK_smooth.{key}"] = loo(v[m], R[m] - r["K"], sg[m])
+    for k, x in bars.items():
+        print(f"{k:28s} {x:6.2f} sigma -> {'beyond 4' if x > 4 else 'within 4'}")
+    json.dump({"points": out, "bars_sigma": bars}, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":
