@@ -633,13 +633,15 @@ at $|t_\text{side}|$ of the order of $M_V^2$ (median at most $1.02\,M_V^2$), whe
 coefficient is not zero. We find that on the same events $V/B-U_\text{amp}$ differs from the remainder by a constant:
 the $L^2$ coefficient of the difference is at most $0.010$ in size on the four sides of $b\bar b\to ZZ$ and $u\bar u\to
 ZZ$, within three bootstrap errors (lower right), and its $L$ coefficient within $1.6$ errors of zero. What the rule reads on these sides is therefore the remainder's shape
-where $|t_\text{side}|$ crosses $M_V^2$, not a logarithm $U_\text{amp}$ lacks. The four $W$ sides are compared with the
-$Z$-pair remainder evaluated with $W$ masses, the remainder's extra $s$-channel piece for $W$ pairs not being coded: the
-$L^2$ coefficient of the difference is at most $0.029$ in size, its $L$ coefficient up to $0.47\pm0.11$ in size on
-$u\bar d\to W^+Z$, so these sides are not verified against their own remainder. Finally, $V/B-U_\text{amp}$ still keeps
+where $|t_\text{side}|$ crosses $M_V^2$, not a logarithm $U_\text{amp}$ lacks. The four $W$ sides are compared with
+the paper's own $W^+W^-$ and $WZ$ remainders, whose $s$-channel triple-gauge piece enters through the Born only: the
+$L^2$ coefficient of the difference is at most $0.0073$ in size on all $4$, and its $L$ coefficient $-0.07\pm0.10$ and
+$0.04\pm0.07$ on the $t$ and $u$ sides of $u\bar d\to W^+Z$. On the placed points the truth less the remainder is one constant per
+side and energy, $K=2.47$ to $2.54$ on every $W$ side as on the $Z$ sides, and on the $196$ placed points of
+$u\bar d\to W^+\gamma$ it stays within $0.063$ of its constant, with no point beyond four errors. Finally, $V/B-U_\text{amp}$ still keeps
 a forward single logarithm $bL$, since $U$ carries $-3C_FL$ on $q\bar q\to VV'$ only; par.~\ref{par:loopr_forward_single}
 gives it per side in closed form.
-% src: python3 analysis/loop_r/forward_synth.py amp_facts @a318ba68b
+% src: python3 analysis/loop_r/forward_synth.py amp_facts @7625e81d3
 % claim: 1000.n_changed=64
 % claim: 1000.n_settled=42
 % claim: 1000.amp_settled_abs_max=0.041
@@ -688,11 +690,18 @@ gives it per side in closed form.
 % claim: dks.z_n=4
 % claim: dks.z_pass=4
 % claim: dks.z_abs_a_R_max=0.010
-% claim: dks.w_n=4
-% claim: dks.w_abs_a_R_max=0.029
-% claim: dks.w_abs_b_R_max=0.47
-% claim: dks.w_sig_b_R_at_max=0.11
 % allow: 2610.40823 9803250 9708239 0.01 1 100 3 2 10^{-6} 10^{-10} 10^{-1} 0 500 50 7 because they are the placed grid's ends, a = 0, the high-energy fit cut in GeV, they are the arXiv numbers, the pool window of par:loopr_forward_cx, the placed energies in TeV, the -3 C_F L term's factor and the exponent of L^2, the fit's event floor, the no-verdict bar 7/12 of par:loopr_forward_cx
+% src: python3 analysis/loop_r/dks/a4_dks.py facts @460ec9cc4
+% claim: w_abs_a_R_max=0.0073
+% claim: w_n=4
+% claim: wz_t_b_R=-0.07
+% claim: wz_t_sig_b_R=0.10
+% claim: wz_u_b_R=0.04
+% claim: wz_u_sig_b_R=0.07
+% claim: K_W_min=2.47
+% claim: K_W_max=2.54
+% claim: wg_n=196
+% claim: wg_max_dev=0.063
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
