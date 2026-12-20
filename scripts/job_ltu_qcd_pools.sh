@@ -21,11 +21,12 @@ cd "$PROJECT_DIR"
 SPEC="${LTU_SPEC:-recipes/ltu_mk_qcd_pools.yaml}"
 python prebuild_recipes.py "$SPEC" --workers "${SLURM_CPUS_PER_TASK:-8}" \
   --min-free-gb 2 --disk-low-gb 5 --disk-low-frac 0.01 || exit 1
-# LTU_DIAGRAMS=1: each entry's diagram sidecar (data/diagrams/<name>.diagrams.json, gitignored, one per site), which a
-# run whose keys read the off-shellness or internal masses refuses to start without (loop_transfer_uudd step 37)
-if [ "${LTU_DIAGRAMS:-0}" = 1 ]; then
-  python tools/dump_diagrams.py --skip-existing $(python -c "import sys, yaml; print(' '.join('--process ' + p['name'] for p in yaml.safe_load(open(sys.argv[1]))['processes']))" "$SPEC") || exit 1
-  python -c "import os, sys, yaml; m = [p['name'] for p in yaml.safe_load(open(sys.argv[1]))['processes'] if not os.path.exists(f'data/diagrams/{p[\"name\"]}.diagrams.json')]; print('LTU_DIAGRAMS', 'MISSING ' + ' '.join(m) if m else 'ok'); sys.exit(bool(m))" "$SPEC" || exit 1
+# LTU_DIAGRAMS=<recipe>: the diagram sidecar of each entry of that recipe (data/diagrams/<name>.diagrams.json, gitignored,
+# one per site; the existing ones kept), which a run whose keys read the off-shellness or internal masses refuses to
+# start without (loop_transfer_uudd step 37: the parent's whole recipe, not only the new pool)
+if [ -n "${LTU_DIAGRAMS:-}" ]; then
+  python tools/dump_diagrams.py --skip-existing $(python -c "import sys, yaml; print(' '.join('--process ' + p['name'] for p in yaml.safe_load(open(sys.argv[1]))['processes']))" "$LTU_DIAGRAMS") || exit 1
+  python -c "import os, sys, yaml; m = [p['name'] for p in yaml.safe_load(open(sys.argv[1]))['processes'] if not os.path.exists(f'data/diagrams/{p[\"name\"]}.diagrams.json')]; print('LTU_DIAGRAMS', 'MISSING ' + ' '.join(m) if m else 'ok'); sys.exit(bool(m))" "$LTU_DIAGRAMS" || exit 1
 fi
 # the full run: MadLoop's Born re-read on every one-loop row (born_of_pool; must reproduce the stored target), written
 # as the row-aligned .born.npy sidecar; LTU_VOB="<entry>:<lo>-<hi> ..." (empty for the probe)

@@ -133,3 +133,76 @@ Part B (step 35's missing arm, words-check 2026-12-20: "Two arms are absent, so 
   Outcomes: either ratio beyond its band names the part that moves the fine-tune; both within closes the
   decomposition (no part of the path, layer decay included, moves the error). Cost: 6 x ~0.33 h ~ 2 GPU-h (step 35's
   runs, measured: d6 at 8000 steps 14.3 min training on a V100 plus the read).
+
+
+==========================================================================================================
+loop_transfer_uudd step [37] design rev 3 (2026-12-21), after the design-reviewer's FIX on rev 2 (a983e21fbfd20cac2)
+
+His words: as rev 1 (D628, D844, D904, D906; D906's reach as rev 2). Target and question: as rev 2 (one-loop
+u u~ -> d d~ g, pure-QCD Born; parent P_T = L22's five one-loop pools + tree v3_uux_ddxg). Rev 2's outcomes A-E, prior
+work and measure stand unless changed below.
+
+FIX items, each with what was done:
+(1) Tree pool at the default seed 42 (recipes/ltu_uuddg_tree_pool.yaml @6cc7ca294): a run reads every pool at one
+    data.seed and recipe_id holds the seed. Rows checked in the pool job (scripts/job_ltu_qcd_pools.sh LTU_DISJOINT,
+    @bbcc17c68): no P_T tree row (train/val/test) equal, on the 5 x 4 momenta, to a target val or test row (the job
+    fails otherwise); rows shared with the target's train pool printed (LTU_DISJOINT shared_train=), reported with the read.
+(2) sweep/sweep_config_ltu_pre_vb_L22uuddgtree.yaml (a15df2bcc): L22ddg's keys, the new recipe, data.require_cache
+    'true' (no inline generation on the GPU). mg.recipe_id of v3_uux_ddxg train is cee0dfea5246a317 from both the pool
+    recipe and the parent recipe (local, 6cc7ca294).
+(3) Diagram sidecars: data/diagrams/ on CC already holds v3_uux_ddxg and all five L22 one-loop entries and the target
+    (site run ls, 2026-12-20). The pool job also runs LTU_DIAGRAMS=recipes/ltu_mk_L22uuddgtree.yaml (dump_diagrams
+    --skip-existing, then fails if any entry lacks one), so a site the batch moves to is covered by the same job.
+(4) Launch path: analysis/loop_transfer_uudd/submit_pt.py (@bbcc17c68) runs scripts/job_rerun_trial.sh on each kept
+    trial of the L22 fine-tune searches (ftLvbpropsrch d4 trial_0288, d5 trial_1936, d6 trial_0012; ftLvbpropsrch16k
+    d7 trial_1465, d8 trial_0043; kept = lowest val_loss, as sweep/submit_fixed_batch.py) with P_T's
+    models/model_run0_best.pt, seed=<s>, training.batchsize=B2 (50, 39, 125, 98, 312), run dirs
+    trial_<k>_rerunfbPTs<s>, beside the controls trial_<k>_rerunfbs<s> (the same call with L22's checkpoint): one change,
+    the parent. Training rows drawn by seed as the controls' (no data.train_draw override, D907). No packing: 15 jobs.
+    The five kept trial dirs are on CC (site run ls); missing() in the submitter refuses a site lacking a trial config or
+    the parent. The step-0 refit at d4/d6: analysis/ft_edge/trajectory.py <run> --best-only on the six d4/d6 PT runs,
+    one CPU job (site run --job) after they end; it reads step 0 (P_T's trunk, ridge refit on the run's train rows) and
+    the best checkpoint, as step 35's range check.
+(5) Gate (ii) in sigma units: read on CPU from three data_stats.json (P_T's, L22's runs/ltu_pre_vb_L22/trial_0000, and
+    the target's own from a scratch B2 control): the SP-type arm (from scratch at B2 with data.target_stats_from=P_T,
+    d4 and d6, seeds 42-44, 6 runs ~1.3 GPU-h by the S controls' hours) runs iff P_T's pooled mu or sigma lies outside the
+    closed interval between the target's own and L22's (each compared in units of L22's sigma; step 35's SP arm tested
+    L22's, so values inside that interval are bracketed by arms already read).
+(6) The 'target-factorization confound' of rev 2 was false (repo-reviewer at 349926309: a one-loop V/B pool takes no
+    physics factor, experiment._vb_pool; par:uuddg-edge says every arm trains on V/B, 9e85dac9f, repo-reviewer PASS).
+    So the inputs-alone arm is runnable as a scratch run with the fine-tune's inputs:
+Part B (step 35's two missing arms, words-check 2026-12-20), at B2 against the B2 controls, by
+analysis/loop_transfer_uudd/submit_edge.py (@bbcc17c68; the edge sweep configs are the propsrch searches' with only
+sweep_name changed, diffed; the scratch kept trial dirs are on no site, so job_rerun_trial.sh cannot run them), seed draw
+as the controls, trajectory.py in the job as step 35:
+  - FnoLD: F's pick (lr) at B2 with fine_tune.layer_decay 1.0, D_train 10^2 and 10^3, seeds 42-44 (6 runs); read
+    FnoLD/F at B2 (layer decay alone).
+  - Sinp: S's pick (lr) at B2 with the fine-tune's inputs: data.input_stats_from=L22 with parts tokenizer, momenta, mass
+    (experiment.scratch_input_stats, ft_edge step 9); data.offshell_stats pinned to the off-shellness scale every F run
+    recorded ([[0,-2.3147,0,0],[1,8.1162,1,1]], data_stats.json of trial_0288_rerunfbs42-44 and trial_0012_rerunfbs43-44,
+    read on Jean Zay); data.diagram_skip_loop_lines null as L22's config; its own (mu, sigma). d4, d6, seeds 42-44 (6 runs);
+    read Sinp/S at B2 (the parent's inputs alone, no weights, no mu,sigma). Hydra --cfg job checked locally for both
+    (the keys resolve: layer_decay 1.0; input_stats_from, parts, offshell_stats set; train_draw seed).
+  Outcome: a ratio beyond its band (edge_read.py's rule) names that part; both within closes the decomposition at B2.
+  Caveat said with the read: the step-35 arms ran at the search picks' batch and prefix rows; Part B and its controls at B2
+  and seed rows.
+(7) Part B is at B2 with F's / S's search lr, inside [36]'s B5 set (the six edge arms at B2), as the reviewer asked. [36]'s
+    B5 itself (the other four edge arms at B2) has no yes from Joaquin and is not run here.
+
+Placement: site pick FA --jobs 19 (2026-12-20): CC only (8 running, 26 queued of mine; ~50 h to first start). Jean Zay is
+not used: his answer to the open Jean Zay question (agent_redesign, 2026-12-20) is not in. lxplus: no GPU fits.
+
+Cost (measured where available):
+- CPU pool job: one site run --job on CC (tree C++ standalone build + 60k points + checks), < 1 h.
+- P_T: L22ddg's measured training on a V100, 204.7 min for 64000 steps (FA-jeanzay-70195895 log), plus its sigma
+  stage; wall 06:51:00 (the sweep config's), est 7 GPU-h. Submitted by sweep/trial_job.sh --sweep-config
+  sweep/sweep_config_ltu_pre_vb_L22uuddgtree.yaml --detached --trial-idx 0 --hp-idx 0 --t-steps 64000 --hp
+  training.lr=1.33e-3 (L22ddg's lr, the same law at the same model and 300k training events).
+- PT fine-tunes: the F controls' registry estimates per D_train 0.16, 0.16, 0.29, 0.56, 0.49 h: 15 runs ~5.0 GPU-h; wall
+  max(1 h, 1.5 x est + 15 min).
+- Part B: 12 runs at ~0.16-0.29 h (the B2 controls' estimates), submit_edge.py's 1 h wall: ~2.7 GPU-h.
+- Optional SP-type arm: ~1.3 GPU-h. Total ~15-16 GPU-h, under the 30 GPU-h line; this submission (Part B now, P_T now,
+  PT fine-tunes after the gate) ~9.7 GPU-h now, ~5-6.3 later.
+- Disk: P_T ~0.5 GB, 27 run dirs ~0.1-0.25 GB each (<7 GB), pool ~10 MB; CC /sps/lpnhe has 98 GB free (2026-12-20).
+Order: pool job and Part B now; P_T when the pool job reads LTU_QCD_POOLS_DONE; gate (i)/(ii) on CPU; then the PT
+fine-tunes (and the SP-type arm if gate (ii) asks).
