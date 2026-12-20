@@ -713,13 +713,17 @@ gives it per side in closed form.
   % claim: 1000.run_abs_max=3.00
   % claim: fails_range.a_ramp_min=0.21
   % claim: fails_range.a_ramp_max=0.23
+  % claim: 1000.n_changed=64
+  % claim: 1000.n_settled=42
+  % claim: top_100TeV.a_inf=-1.361
+  % claim: top_100TeV.d=0.025
   \caption{The forward double logarithm left after two versions of the universal one-loop logarithms, on every side
-    of a $2\to2$ one-loop pool where the two differ. Each point is one side; its coordinates are the coefficient $a$ of
+    of a $2\to2$ one-loop pool where the two differ; the single logarithm is in Fig.~\ref{fig:loopr_forward_single}. Each point is one side; its coordinates are the coefficient $a$ of
     $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at $\mu^2=\hat s$ less $U$ as trained
     ($x$; its forward term is $C_F(L^2-3L)$ on $q\bar q\to VV'$, $\tfrac76L^2$ on the $t$ side of $u\bar u\to d\bar d$, and none elsewhere) and less $U_\text{amp}$, the forward term
     per side from the amplitude's published limits ($y$). A point on the dashed line $a=0$ keeps no forward double
-    logarithm under $U_\text{amp}$; at $1$\,TeV the placed sides move from up to $3.00$ in size under $U$ to at most
-    $0.041$ where the fit settles. Upper panels: points placed at
+    logarithm under $U_\text{amp}$; at $1$\,TeV the $64$ placed sides reach $3.00$ in size under $U$, and the $42$ whose fit settles (bars
+    below the settling bar of par.~\ref{par:loopr_forward_synth}) at most $0.041$ under $U_\text{amp}$. Upper panels: points placed at
     $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV (left) and $100$\,TeV
     (right; down to $10^{-10}$ with a massive final), evaluated with the catalogue's one-loop code; $a$ from a quadratic
     fit in $L$ over the last two decades, bars the larger of the change from the fit one decade higher and the fit error.
@@ -727,13 +731,14 @@ gives it per side in closed form.
     $|t_\text{side}|/\hat s<0.01$, the same fit, bars its bootstrap spread and the change when only
     $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with more than $50$ events in the window, also above
     $500$\,GeV. There six massive quark-exchange sides keep $a=0.21$ to $0.23$ under $U_\text{amp}$, since their window sits
-    near $|t_\text{side}|\sim M_V^2$. Lower right: on the eight massive quark-exchange sides of $b\bar b\to ZZ$,
-    $u\bar d\to W^+Z$, $u\bar u\to W^+W^-$, $d\bar d\to W^+W^-$ and $u\bar u\to ZZ$, $a$ of $V/B-U_\text{amp}$ against
+    near $|t_\text{side}|\sim M_V^2$. Lower right: on the eight massive quark-exchange sides (both sides of $b\bar b\to ZZ$,
+    $u\bar u\to ZZ$ and $u\bar d\to W^+Z$, the $t$ side of $u\bar u\to W^+W^-$, the $u$ side of $d\bar d\to W^+W^-$), $a$ of $V/B-U_\text{amp}$ against
     $a$ of the published one-loop remainder on the same events; the points sit on the dotted line of equal
     coefficients, so what these sides keep is the remainder's own $L^2$ term there, which vanishes further forward.
     Colour and marker: the particle the Born exchanges on the side (gluon; a quark, with a massless or a massive final;
     nothing). Black downward triangle: the top-quark exchange side of $b\bar b\to W^+W^-$, where $U$ and $U_\text{amp}$ differ
-    elsewhere but share the forward term, so it sits on $y=x$.}
+    elsewhere but share the forward term, so it sits on $y=x$; its forward limit, with the top mass in the exchange, has
+    no published source, and it keeps $a=-1.361\pm0.025$ at $100$\,TeV.}
   \label{fig:loopr_forward_amp}
 \end{figure}
 
