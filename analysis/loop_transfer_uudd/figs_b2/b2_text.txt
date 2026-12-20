@@ -1,0 +1,11 @@
+Step [36] text, one sentence per figure (numbers: 3-seed medians of the plotted data, b2_cells.py @dc5c8489a, figs_b2/*.spec.json).
+
+b2_cells_med_abs_ln / b2_cells_mse_ln (D904/D906: does the fixed batch B2 read as well as each search's own batch?): look at the red triangles above the line; on med|ln(|V_pred|/|V_true|)| B2 is worse beyond the seed range in 44 of the 116 cells where the search kept another batch (about 6 expected by chance, at most 10), better in 10, and on MSE(ln|V|) worse in 27, better in 4, so B2 falls short of the searches' own batch.
+
+b2_transfer_<target> (does the one-loop transfer result survive at B2?): compare the fine-tuned arms with scratch at the small D_train in the two panels; at B2 the fine-tunes lose most, e.g. on g g -> t t~ at D_train = 10^2.5 tree pretrained on V/B goes from 6.5e-4 to 1.0e-2 while scratch on V/B goes from 9.1e-4 to 1.8e-3, and on u u~ -> d d~ at 10^2 the V/B fine-tunes (0.075, 0.070 at B*) end at 0.148 and 0.137, level with scratch on V/B (0.136); on u u~ -> Z Z at 10^2 they stay below scratch on V/B at B2 (5.9e-3, 5.2e-3 against 1.3e-2).
+
+b2_maitre_<target> (the same on the Maitre target): the fine-tunes again lose most at small D_train, e.g. g g -> t t~ at 10^2.5 tree pretrained from 4.3e-4 to 7.6e-3 against scratch 8.8e-4 to 1.8e-3.
+
+b2_uuddg_loss (does mu on MSE still beat the NLL at small D_train at B2?): from scratch at 10^2 and 10^2.5, mu on MSE stays below the NLL at B2 (0.435 against 0.650, 0.210 against 0.507).
+
+b2_uuddg_parent (the 10^2.5 dip of the pretrained arm): at B* the pretrained arm sits below scratch at 10^2.5 (0.326 against 0.473); at B2 it sits above (0.652 against 0.473), so the dip does not survive the fixed batch on these two searched arms.

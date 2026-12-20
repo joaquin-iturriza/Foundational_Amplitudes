@@ -31,7 +31,7 @@ PLAB = {"uubar_ddbar_qcdborn_nlo": r"$u\bar u\to d\bar d$", "uubar_ZZ_nlo": r"$u
 # figure -> (family prefix, targets, {arm: (label, colour, marker)}); labels name what differs between the arms
 FIGS = {
     "transfer": ("ltumk_shstd_", ("uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "gg_ttbar_nlo"), {
-        "scr": ("scratch, target $V$", "blue", "o"), "scrvb": (r"scratch, target $V/B$", "orange", "s"),
+        "scr": ("scratch, $V$", "blue", "o"), "scrvb": (r"scratch, $V/B$", "orange", "s"),
         "ftT": ("tree pretrained, $V$", "green", "^"), "ftTL": ("tree + one-loop pretrained, $V$", "vermillion", "D"),
         "ftTvb": ("tree pretrained, $V/B$", "sky", "v"), "ftTLvb": ("tree + one-loop pretrained, $V/B$", "purple", "P")}),
     "maitre": ("ltumk_maitre_", ("uubar_ddbar_qcdborn_nlo", "gg_ttbar_nlo"), {
@@ -44,8 +44,8 @@ FIGS = {
         "ftLvbmsesrch": (r"pretrained, $\mu$ on MSE", "orange", "^"),
         "ftLddgvbmsesrch": (r"pretrained $+\,e^+e^-\to d\bar dg$," "\n" r"$\mu$ on MSE", "purple", "P")}),
     "uuddg_parent": ("ltumk_shstd_", ("uubar_ddbarg_qcdborn_nlo",), {
-        "scrvbpropsrch": ("scratch", "blue", "o"),
-        "ftLvbpropsrch": (r"pretrained", "vermillion", "D")}),
+        "scrvbpropsrch": (r"scratch, NLL$(\mu,\sigma)$, propagator input", "blue", "o"),
+        "ftLvbpropsrch": (r"pretrained, NLL$(\mu,\sigma)$, propagator input", "vermillion", "D")}),
 }
 DX = {n: np.linspace(0.93, 1.07, n) if n > 1 else [1.0] for n in range(1, 7)}
 
@@ -128,6 +128,13 @@ def main():
                     recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2), "y": m, "yerr": [m - min(y), max(y) - m]})
             if not recs:
                 continue
+            # cold read 1: the cells where B2 reads beyond the seed range, ringed on the B2 panel
+            V = {r[0]: r[3] for r in rows}
+            for a, k, s in cells:
+                if V.get(s, "SAME") != "SAME":
+                    y = list(C["F"][s].values())
+                    recs.append({"panel": 1, "arm": V[s], "x": 10 ** (k / 2) * float(DX[len(order)][order.index(a)]),
+                                 "y": float(np.median(y)), "yerr": [0.0, 0.0]})
             lo = min(r["y"] - r["yerr"][0] for r in recs) / 1.5
             hi = max(r["y"] + r["yerr"][1] for r in recs) * 1.5
             dec = [10.0 ** e for e in range(int(np.ceil(np.log10(lo))), int(np.floor(np.log10(hi))) + 1)]
@@ -137,7 +144,11 @@ def main():
                       "yscale": "log", "ylim": [lo, hi], "fixed_y": True, "ncols": 3, "legend_spare": True,
                       "legend": "upper right",
                       "arms": {a: {"label": arms[a][0], "color": arms[a][1], "marker": arms[a][2],
-                                   "dx": float(DX[len(order)][i])} for i, a in enumerate(order)},
+                                   "dx": float(DX[len(order)][i])} for i, a in enumerate(order)} | {
+                          v: {"label": lab, "color": col, "marker": "o", "open": True, "line": "", "ms": 13, "key": True}
+                          for v, lab, col in (("HIGHER", "$B_2$ worse, beyond seed range", "red"),
+                                              ("LOWER", "$B_2$ better, beyond seed range", "green"))
+                          if any(r["arm"] == v for r in recs)},
                       "panels": [{"label": f"{PLAB[p]}, batch $B^*$", **pan}, {"label": f"{PLAB[p]}, batch $B_2$", **pan}]},
                      f"b2_{fig}_{p}_{nm}")
             if key == "med_abs_ln":
