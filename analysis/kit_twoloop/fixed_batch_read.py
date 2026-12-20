@@ -523,6 +523,67 @@ def u2_b2(procs, key="med_abs_ln"):
     return base + ".png"
 
 
+U2B2_HARD = os.path.join(s.OUT, "u2", "b2_hard.jsonl")   # HARDREAD lines of the scr/scrU2 B2 runs (eval_delta --kit-hard)
+U2B2_PEREV = os.path.join(s.OUT, "u2", "perevent_b2.npz")
+B2_RUNS = ("each run trained at batch N_2, the second-smallest batch size its own 8-trial search offered, at the "
+           "learning rate of that search's best trial (the same N_2 in both arms at each D_train)")
+
+
+def u2_b2_runs(procs, largest=False):
+    """{(process, arm, D, seed): run tag} of the scr and scrU2 B2 runs (at_b2), at every D_train or the largest."""
+    Cd = two_loop("dir")
+    out = {}
+    for p in procs:
+        Ds = sorted({c[2] for c in Cd["K"] if c[:2] == (p, "scrU2")})
+        for D in Ds[-1:] if largest else Ds:
+            for a in ("scr", "scrU2"):
+                for sd, d in at_b2(Cd, p, a, D).items():
+                    out[p, a, D, sd] = d
+    return out
+
+
+def u2_b2_hard(procs):
+    """u2_read.hard on the B2 runs: per hard_test stratum, scrU2 against scr (paired, event-checked), figure at the
+    largest D_train, both arms at B2 (D904, D906)."""
+    import u2_read as u
+    lines = {}
+    for ln in open(U2B2_HARD):
+        d = json.loads(ln.split(" ", 1)[1])
+        lines[d["dir"]] = d
+    runs = u2_b2_runs(procs)
+    assert all(t in lines for t in runs.values()), sorted(t for t in runs.values() if t not in lines)[:3]
+    R = {k: lines[t] for k, t in runs.items()}
+    os.makedirs(FIG, exist_ok=True)
+    u.hard(list(procs), R=R, base=os.path.join(FIG, f"u2_B2_hard_{'_'.join(procs)}"), runs="of " + B2_RUNS)
+    return os.path.join(FIG, f"u2_B2_hard_{'_'.join(procs)}.png")
+
+
+def u2_b2_zz(d):
+    """Run d's $SCRATCH eval dir: u u~ g g's scratch B2 runs re-read on the whole bulk_test (FA-jeanzay-2e99e4f1)."""
+    return "zz_delta_full_b2" if "_uugg_" in d and "_scrU2_" not in d else "zz_delta"
+
+
+def u2_b2_deltakin(procs, fetch=False):
+    """Delta histograms and true-against-predicted distributions at the largest D_train, scr against scrU2 at B2;
+    fetch: read the per-event predictions on Jean Zay first (a CPU job: call again to read)."""
+    import u2_read as u
+    runs = u2_b2_runs(procs, largest=True)
+    L, Dmax = {}, {}
+    for (p, a, D, sd), t in runs.items():
+        L.setdefault((p, a), {})[sd] = t
+        Dmax[p] = D
+    if fetch:
+        return s.perevent(L, U2B2_PEREV, zz=u2_b2_zz)
+    stem = dict(s.STEM)
+    try:
+        for p in procs:
+            s.STEM = {p: stem[p]}
+            s.deltakin(L, Dmax, U2B2_PEREV, u.ARMS, prefix="fixed_batch/u2_B2_", legend=u.legend([p]),
+                       change="Both arms at the fixed batch: " + B2_RUNS + ".")
+    finally:
+        s.STEM = stem
+
+
 CURVES = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "fixed_batch_curves.json")   # one-loop: ours
 CURVE_READ = r'''
 import glob, json, re, sys
@@ -810,6 +871,12 @@ def main():
         for key in ("med_abs_ln", "mse_ln"):
             for procs in (("ggtt", "qqtt"), ("uugg",)):
                 print("FIG", u2_b2(procs, key))
+    if "u2_b2_hard" in want:   # the hard_test strata of the U_2 comparison at B2
+        print("FIG", u2_b2_hard(("ggtt", "qqtt"))), print("FIG", u2_b2_hard(("uugg",)))
+    if "u2_b2_fetch" in want:   # per-event reads of the largest-D_train B2 runs, from Jean Zay
+        u2_b2_deltakin(("ggtt", "qqtt", "uugg"), fetch=True)
+    if "u2_b2_deltakin" in want:
+        u2_b2_deltakin(("ggtt", "qqtt", "uugg"))
     if "step34" in want:   # the ten searches of plan step 34: D920 and ftTb at the fixed batch
         for key in ("med_abs_ln", "mse_ln"):
             d920(key), fttb(key)

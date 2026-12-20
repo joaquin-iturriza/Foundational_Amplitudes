@@ -202,8 +202,11 @@ def compare(procs, key="med_abs_ln"):
     _draw(spec, base, caption(procs, facts, key))
 
 
-def hard(procs):
-    R = cells([os.path.join(OUT, "hard", "hard.jsonl"), *sorted(glob.glob(os.path.join(U2OUT, "hard*.jsonl")))], "HARDREAD")
+def hard(procs, R=None, base=None, runs=None):
+    """runs: the caption's sentence on how the runs were trained (default: the 8-trial search's best trial, its own batch);
+    R, base: another run set's reads {(process, arm, D, seed): HARDREAD line} and figure path (fixed_batch_read.u2_b2_hard)."""
+    if R is None:
+        R = cells([os.path.join(OUT, "hard", "hard.jsonl"), *sorted(glob.glob(os.path.join(U2OUT, "hard*.jsonl")))], "HARDREAD")
     for (p, a, D, s), r in R.items():   # every scrU2 hard read against its scratch twin, event by event
         if a == "scrU2" and p in procs and (p, "scr", D, s) in R:
             truth_match(r, R[(p, "scr", D, s)], f"hard {p} D={D} seed={s}")
@@ -228,7 +231,7 @@ def hard(procs):
         n = {st: C[(proc, "scrU2", Ds[-1], 42)][st]["n"] for st in sts}
         facts[proc] = {"D": Ds[-1], "strata": n}
     lab = dict(PROC)
-    base = os.path.join(U2OUT, f"u2_hard_{'_'.join(procs)}")
+    base = base or os.path.join(U2OUT, f"u2_hard_{'_'.join(procs)}")
     spec = {"kind": "panels", "out": base, "records": recs, "xscale": "log", "yscale": "log", "ncols": 2,
             "legend": "upper left", "legend_panel": 0, "ylabel": YLAB["med_abs_ln"], "panel_loc": "lower right",
             "arms": {a: dict(st, line="") for a, st in ARMS.items()},
@@ -239,7 +242,7 @@ def hard(procs):
           "against the stratum's singular variable at the largest D_train, panels row by row: " + "; ".join(
               f"{PLAIN[p]} against {HARD_PLAIN[pre]}" for p, pre, _ in pans) + " (" + per + "). Each stratum "
           "sits at the geometric centre of its bin (or its one value); every stratum lies outside the training "
-          "rows. Each marker is the median over seeds 42, 43, 44 of the 8-trial search's best hyperparameters, its bar "
+          "rows. Each marker is the median over seeds 42, 43, 44 " + (runs or "of the 8-trial search's best hyperparameters") + ", its bar "
           "the seeds' [min, max]. |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both arms are "
           "scored on it, the V_2/B - U_2 arm with U_2 added back. " + legend(procs))
 
@@ -371,9 +374,9 @@ def caption(procs, facts, key):
             + "Each panel has its own y range. " + legend(procs))   # no TF32 mention (D885)
 
 
-U2_TEXT = {"tt": "the closed-form two-loop threshold logarithms of the t t~ finite remainder (loop_factor.u2_tt)",
-           "uugg": "H_1^2/2 plus the leading-colour soft and collinear two-loop logarithms (loop_factor.u2_uugg); for "
-                   "u u~ g g V_2/B is KIT's two-loop hard function H_2"}
+U2_TEXT = {"tt": "the closed-form two-loop threshold logarithms of the t t~ finite remainder",
+           "uugg": "H_1^2/2 (H_1 the one-loop hard function) plus the leading-colour (LC) soft and collinear two-loop "
+                   "logarithms; for u u~ g g V_2/B is KIT's two-loop hard function H_2"}
 
 
 def legend(procs):

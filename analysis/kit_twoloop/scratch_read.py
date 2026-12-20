@@ -475,7 +475,7 @@ def zz_dir(d):
     return "zz_delta_full" if "_uugg_" in d and "_scrU2_" not in d else "zz_delta"
 
 
-def perevent(L=None, npz=None, job=True):
+def perevent(L=None, npz=None, job=True, zz=None):
     """Per-event raw_pred, raw_truth, pool_row and truth kind of every run of L (default largest()), read on Jean Zay
     (its $SCRATCH/zz_delta), saved to npz (default NPZ; gitignored: KIT values, D809). job=False: a login-node read
     (a few runs, under a minute; Jean Zay's prepost queue sat over an hour, E22694)."""
@@ -485,7 +485,8 @@ def perevent(L=None, npz=None, job=True):
     L = L or largest()[0]
     npz = npz or NPZ
     dirs = sorted(d for v in L.values() for d in v.values())
-    got = site_python(PEREV, [f"$SCRATCH/{zz_dir(d)}/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=job)   # a CPU job, not the login node: the first call submits, a later one reads
+    zz = zz or zz_dir   # run d -> its $SCRATCH eval dir name (another run set's reads sit elsewhere)
+    got = site_python(PEREV, [f"$SCRATCH/{zz(d)}/{d}" for d in dirs], "PEREV", site="jeanzay", timeout=900, job=job)   # a CPU job, not the login node: the first call submits, a later one reads
     have = {}
     for d, b in got.items():
         z = np.load(io.BytesIO(base64.b64decode(b)))
