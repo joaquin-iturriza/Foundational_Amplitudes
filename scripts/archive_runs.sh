@@ -23,7 +23,7 @@
 # --scratch (alone, no --top/--keep/--auto): for each sweep directory runs/<dir> (an exact name, not a prefix), the
 # run dirs FA_RUNS_ON_SCRATCH left on $SCRATCH (runs/<dir>/<trial> a symlink to $SCRATCH/runs/<dir>/<trial>) and
 # their eval_delta outputs ($SCRATCH/zz_delta/<dir>__<trial>, never in the run dir) go, tarred from $SCRATCH, into
-# <dir>_scratch.tar, verified; nothing is removed (SCRATCH purges itself; the links stay, one WORK file each).
+# <dir>_scratch.tar (a later run adds what no earlier tar holds into <dir>_scratch_<date>.tar), verified; nothing is removed (SCRATCH purges itself; the links stay, one WORK file each).
 # Restore: tar -xf <tar> -C "$SCRATCH". A dangling link is reported; any miss makes the job exit 1, and the last
 # line is ARCHIVE_SCRATCH_DONE ok=<n> failed=<m> dangling=<k>. Jean Zay: STORE is seen from the archive partition.
 set -uo pipefail
@@ -44,6 +44,7 @@ if [ "${1:-}" = "--auto" ]; then AUTO=1; shift; fi
 if [ $SCR = 1 ] && { [ $AUTO = 1 ] || [ -n "$KEEP" ] || [ "$TOP" != runs ]; }; then
     echo "--scratch takes no --top, --keep or --auto"; exit 2
 fi
+case "${1:-}" in -*|"") echo "unknown or misplaced option, or no <dest_dir>: ${1:-} (order: --top, --keep, --scratch, --auto)"; exit 2;; esac
 DEST=$(realpath -m "${1//@STORE@/$STORE}"); shift
 mkdir -p "$DEST" || exit 1
 LINKS="$PROJECT_DIR/$TOP"
@@ -88,10 +89,18 @@ for fam in "$@"; do
             t=$(readlink "$l"); [[ "$t" == "$SCRATCH/runs/$fam/"* ]] || continue
             if [ ! -d "$t" ]; then echo "$fam: dangling link $l -> $t" >&2; dangling=$((dangling + 1)); continue; fi
             dirs+="runs/$fam/${t##*/}"$'\n'
-            [ -d "zz_delta/${fam}__${t##*/}" ] && dirs+="zz_delta/${fam}__${t##*/}"$'\n'
+            for z in "zz_delta/${fam}__${t##*/}" "zz_delta/${fam}__${t##*/}"_{seed,tf32,zs}*; do
+                [ -d "$z" ] && dirs+="$z"$'\n'
+            done
         done
         dirs=${dirs%$'\n'}
         out="$DEST/${fam}_scratch.tar"
+        if [ -e "$out" ]; then   # a later run: only what no earlier tar of this dir holds, into a dated tar
+            have=$(for a in "$DEST/${fam}"_scratch*.tar; do tar -tf "$a"; done | sed 's#/$##' | sort -u)
+            dirs=$(echo "$dirs" | grep -vxF -f <(echo "$have") || true)
+            [ -z "$dirs" ] && { echo "$fam: every SCRATCH dir already in $DEST/${fam}_scratch*.tar"; ok=$((ok + 1)); continue; }
+            out="$DEST/${fam}_scratch_$(date +%Y%m%d%H%M%S).tar"
+        fi
     fi
     if [ -z "$dirs" ]; then echo "$fam: no directories"; failed=$((failed + 1)); continue; fi
     if [ -e "$out" ]; then echo "$fam: $out exists, skipped"; continue; fi

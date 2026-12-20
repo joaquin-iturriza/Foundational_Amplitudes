@@ -95,8 +95,21 @@ def test_scratch(tmp_path):
     assert names == want
     assert (scr / "runs" / fam / "trial_0001_rerunkbs42" / "result.json").exists()
     assert (pd / "runs" / fam / "trial_0001_rerunkbs42").is_symlink() and (pd / "runs" / fam / "trial_0001").is_dir()
+    r = run("--scratch", str(store), fam)                       # again, nothing new
+    assert r.returncode == 0 and "already in" in r.stdout and len(list(store.glob("*.tar"))) == 1
+    t = "trial_0002_rerunkbs42"                                  # a rerun landing after the first archive
+    (scr / "runs" / fam / t).mkdir()
+    (scr / "runs" / fam / t / "result.json").write_text(t)
+    (pd / "runs" / fam / t).symlink_to(scr / "runs" / fam / t)
+    (scr / "zz_delta" / (fam + "__" + t + "_zs")).mkdir()
     (pd / "runs" / fam / "trial_0001_rerunkbs44").symlink_to(scr / "runs" / fam / "gone")  # purged
     r = run("--scratch", str(store), fam, "no_such_dir")
-    assert r.returncode == 1 and "dangling link" in r.stderr and "exists, skipped" in r.stdout
-    assert r.stdout.splitlines()[-1] == "ARCHIVE_SCRATCH_DONE ok=0 failed=1 dangling=1"
+    assert r.returncode == 1 and "dangling link" in r.stderr
+    assert r.stdout.splitlines()[-1] == "ARCHIVE_SCRATCH_DONE ok=1 failed=1 dangling=1"
+    (new,) = [a for a in store.glob(fam + "_scratch_*.tar")]
+    with tarfile.open(new) as tf:
+        assert set(tf.getnames()) == {"runs/%s/%s" % (fam, t), "runs/%s/%s/result.json" % (fam, t),
+                                      "zz_delta/%s__%s_zs" % (fam, t)}
     assert run("--scratch", "--auto", str(store), fam).returncode == 2
+    assert run("--auto", "--scratch", str(store), fam).returncode == 2   # misordered: refused, nothing removed
+    assert (pd / "runs" / fam / "trial_0001").is_dir()
