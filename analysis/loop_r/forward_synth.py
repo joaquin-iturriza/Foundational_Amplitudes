@@ -449,7 +449,7 @@ def amp_plot():
             if "skip" in e or "c0-Uamp" not in r or "c0-Urun" not in r:
                 continue
             a, b = r["c0-Urun"], r["c0-Uamp"]
-            if abs(a["a_inf"] - b["a_inf"]) < 1e-3:   # U_amp = U_run there
+            if abs(a["a_inf"] - b["a_inf"]) < 1e-3 and cls(k) != "top":   # U_amp = U_run there; the top side drawn anyway (its legend entry)
                 continue
             recs.append({"panel": i, "arm": cls(k), "x": a["a_inf"], "xerr": a["d"], "y": b["a_inf"], "yerr": b["d"]})
     T = amp_test(cat)["pools"]
@@ -457,7 +457,7 @@ def amp_plot():
     for p, e in T.items():
         for side in "tu":
             f = e[side]
-            if f["verdict"] in ("pass", "fail", "no verdict"):
+            if f["verdict"] in ("pass", "fail", "no verdict") or (cls(f"{p}:{side}") == "top" and "a_r" in f and f["a_r"] is not None):
                 k = f"{p}:{side}"
                 recs.append({"panel": 2, "arm": cls(k), "x": f["a_r"], "xerr": f["sig_r"], "y": f["a_ramp"],
                              "yerr": f["sig_ramp"]})
