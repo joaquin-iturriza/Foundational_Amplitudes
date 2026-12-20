@@ -8,7 +8,8 @@ For long-lived local processes such as sweep drivers (design C3, 2026-12-18). Th
 done-file `<log>.done`, and `<dir>/detach.done` for each --sweep dir, is a JSON line {"rc", "label", "log", "pid",
 "entry", "ended"}, written atomically when the command ends; `site wait --sweep <dir>` reads it (rc 0: the driver
 ended; rc != 0: its own exit). A done-file left in a --sweep dir by an earlier driver is moved to detach.done.prev
-when the new one starts, so the wait never reads the old end.
+when the new one starts, and the dir's detach.owner takes the new job's token; a job whose token is no longer the
+dir's owner does not write its done-file there, so an old driver ending late never reads as the new one's end.
 
 --each: N shell commands started in parallel as one detached job; one done-file when all have ended, rc = the
 largest, and the main log lists each command's rc; command i's output in <log>.<i>.
@@ -24,12 +25,15 @@ done_files() {  # rc
   local js f
   js=$(printf '{"rc": %d, "label": "%s", "log": "%s", "pid": %d, "entry": "%s", "ended": %d}' \
        "$1" "$label" "$log" "$$" "$entry" "$(date +%s)")
-  for f in "$log.done" "${dones[@]}"; do printf '%s\n' "$js" > "$f.tmp" && mv -f "$f.tmp" "$f"; done
+  for f in "$log.done" "${dones[@]}"; do
+    # a sweep dir's done-file only while the dir is still this job's (detach.owner holds its token): a newer driver took it over
+    [ "$f" = "$log.done" ] || [ "$(cat "$(dirname "$f")/detach.owner" 2>/dev/null)" = "$token" ] || continue
+    printf '%s\n' "$js" > "$f.tmp" && mv -f "$f.tmp" "$f"; done
 }
 '''
 
 WRAP = r'''
-log="$1"; label="$2"; entry="$3"; shift 3
+log="$1"; label="$2"; entry="$3"; token="$4"; shift 4
 dones=(); while [ "$1" != "--" ]; do dones+=("$1"); shift; done; shift
 ''' + DONE + r'''
 "$@" </dev/null >>"$log" 2>&1
@@ -39,7 +43,7 @@ done_files "$rc"
 '''
 
 WRAP_EACH = r'''
-log="$1"; label="$2"; entry="$3"; shift 3
+log="$1"; label="$2"; entry="$3"; token="$4"; shift 4
 dones=(); while [ "$1" != "--" ]; do dones+=("$1"); shift; done; shift
 ''' + DONE + r'''
 i=0; pids=()
@@ -69,17 +73,19 @@ def main():
         ap.error("--each needs --name")
     label = re.sub(r"[^A-Za-z0-9_.-]", "_", a.name or os.path.basename(cmd[0]))
     dones = []
+    token = "%d-%s" % (os.getpid(), time.time())
     for d in a.sweep:
         if not os.path.isdir(d):
             ap.error("--sweep %s: no such directory" % d)
         f = os.path.join(os.path.abspath(d), "detach.done")
         if os.path.exists(f):
             os.replace(f, f + ".prev")
+        open(os.path.join(os.path.dirname(f), "detach.owner"), "w").write(token)
         dones.append(f)
     os.makedirs(D, exist_ok=True)
     log = os.path.join(D, "%s_%s.log" % (time.strftime("%Y%m%d-%H%M%S"), label))
     entry = re.sub(r'["\\]', "_", a.entry)
-    p = subprocess.Popen(["bash", "-c", WRAP_EACH if a.each else WRAP, "detach", log, label, entry] + dones + ["--"]
+    p = subprocess.Popen(["bash", "-c", WRAP_EACH if a.each else WRAP, "detach", log, label, entry, token] + dones + ["--"]
                          + (a.each or cmd), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True, cwd=os.getcwd())
     print("log %s\npid %d" % (log, p.pid))
