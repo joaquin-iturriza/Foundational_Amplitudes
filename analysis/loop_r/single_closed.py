@@ -263,7 +263,7 @@ def compare():
 
 ORDER = {"gluon": ("gluon exchange", "blue", "o", False), "quark": ("quark exchange", "green", "s", False),
          "w": (r"$W$ between two quark lines", "orange", "D", False),
-         "flavour": ("flavour exchange only", "purple", "v", False),
+         "flavour": ("flavour exchange, no particle", "purple", "v", False),
          "none": ("no colour shared", "grey", "^", False),
          "mixed": ("four-quark, Born mixing QCD\nand electroweak orders", "black", "o", True)}
 FOUR_Q_GLUON = lambda r: r["cls"] == "gluon" and abs(r["closed"] + 1 / 3) < 1e-3   # q q' -> q q': -6 C_F + 2 beta_0
@@ -301,7 +301,7 @@ def facts():
     out["gg"] = {"closed": round(gg[0]["closed"], 3), "b_1TeV": gg[0]["1000"]["b"], "b_100TeV": gg[0]["100000"]["b"],
                  "c0_spread": round(gg[0]["c0_100TeV_minus_1TeV_spread"], 1)}
     # the residual's fall toward the forward limit: b - closed in the last window over that in the window one decade
-    # wider, on the sourced sides whose last residual exceeds three fit errors (a power correction in |t|/s falls)
+    # higher (equal widths, a decade apart), on the sourced sides whose last residual exceeds three fit errors (a power correction in |t|/s falls)
     amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
     fall = []
     for r in src:
@@ -312,8 +312,7 @@ def facts():
             fall.append((r4 / r5, r5))
     out["fall"] = {"n": len(fall), "ratio_min": round(min(f for f, _ in fall), 1),
                    "ratio_max": round(max(f for f, _ in fall), 1), "same_sign": all(f > 0 for f, _ in fall)}
-    out["sourced"]["err_max"] = round(max(r["1000"]["err"] for r in src), 2)
-    out["sourced"]["n_positive"] = sum(r["1000"]["b"] - r["closed"] > 0 for r in src)
+    out["sourced"]["err_max"] = round(max(r["1000"]["err"] for r in src), 3)
     out["c0_spread_rest_max"] = float(f"{max(r['c0_100TeV_minus_1TeV_spread'] for r in rest):.2g}")
     print(json.dumps(out))
     return out
@@ -330,7 +329,8 @@ def plot():
     n = {c: sum(r["cls"] == c for r in R) for c in ORDER}
     arms = {c: {"label": f"{lab} ({n[c]} sides)", "color": col, "marker": m, "line": "", "open": op}
             for c, (lab, col, m, op) in ORDER.items()}
-    arms["closed"] = {"label": r"closed form $b_{\rm closed}$", "color": "black", "marker": "_", "line": ""}
+    # ms encodes: the closed form's dash wider than the markers it sits on, drawn after them
+    arms["closed"] = {"label": r"closed form $b_{\rm closed}$", "color": "black", "marker": "_", "line": "", "ms": 14}
     arms["zero"] = {"label": None, "color": "black", "marker": None, "line": "--"}
     side = sorted(R, key=lambda r: (list(ORDER).index(r["cls"]), r["closed"], r["side"]))
     xs, cuts = [], []
@@ -348,7 +348,8 @@ def plot():
                  {"panel": 1, "arm": r["cls"], "x": x, "y": b - r["closed"], "yerr": e}]
     recs += [{"panel": 1, "arm": "zero", "x": x, "y": 0.0} for x in (-1, xs[-1] + 1)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_single", "records": recs, "arms": arms, "ncols": 1,
-            "legend_spare": True, "sharey": False, "legend_pt": "min",
+            "legend_spare": True, "sharey": False, "legend_pt": "min", "spare_h_mult": 0.62,
+            "xlim": [-2, xs[-1] + 2],
             "panels": [{"label": "", "xticks": [], "vlines": cuts, "ylabel": r"$b$"},
                        {"label": "", "xticks": [], "vlines": cuts, "ylabel": r"$b_{\rm fit}-b_{\rm closed}$",
                         "yscale": "symlog", "ylinthresh": 0.01}],

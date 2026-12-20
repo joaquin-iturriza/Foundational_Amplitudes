@@ -1278,7 +1278,7 @@
    "open": false
   },
   "flavour": {
-   "label": "flavour exchange only (10 sides)",
+   "label": "flavour exchange, no particle (10 sides)",
    "color": "purple",
    "marker": "v",
    "line": "",
@@ -1302,7 +1302,8 @@
    "label": "closed form $b_{\\rm closed}$",
    "color": "black",
    "marker": "_",
-   "line": ""
+   "line": "",
+   "ms": 14
   },
   "zero": {
    "label": null,
@@ -1315,6 +1316,11 @@
  "legend_spare": true,
  "sharey": false,
  "legend_pt": "min",
+ "spare_h_mult": 0.62,
+ "xlim": [
+  -2,
+  74
+ ],
  "panels": [
   {
    "label": "",
