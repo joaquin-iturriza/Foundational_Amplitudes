@@ -1,42 +1,55 @@
-loop_r step 28 design (rev 1, 2026-12-20): is the list of universal one-loop terms complete? The 2 -> 3 forward limits and
-every other limit, read on placed points
+loop_r step 28 design (rev 2, 2026-12-20, after the design-reviewer's FIX on rev 1 (cb5e761c6)): is the list of
+universal one-loop terms complete? The 2 -> 3 forward limits and every other limit, read on placed points
 
-His words (verbatim):
-- "I understan that these papers describe these behaviors, but do they claim to be every possible universal structure
-  at one loop? Why exactly wouldn't there be another one?" (2026-12-05T00:04, backups/joaquin_msgs.txt:1914)
-- "I just made you look a bit harder and you found another universal term after two times assuring me that those were
-  all" (2026-12-05T00:14)
+His words (verbatim, backups/joaquin_msgs.txt:1912-1915, 1930; the sentences on loop_r, each whole; the other
+sentences of the same messages are on other subjects):
+- 2026-12-04T23:44: "Otherwise sounds good, you are really not explaining that well why there isn't another universal
+  factor we could take out."
+- 2026-12-04T23:52: "Why wouldn't be able to add the factor when it matters and not when it doesn't?   And okay you say
+  it's known, am I just supposed to trust you?"
+- 2026-12-05T00:04: "I understan that these papers describe these behaviors, but do they claim to be every possible
+  universal structure at one loop? Why exactly wouldn't there be another one?"
+- 2026-12-05T00:14: "Okay, but I just made you look a bit harder and you found another universal term after two times
+  assuring me that those were all, so how about you actually do the research instead of talking out of nowhere?" and
+  "Also try to find as much for two loop too, since that comes next for sure"
+- D838 (2026-12-05T14:34): "2. You just said you were actively changing K, so what sense does it make to decide now to
+  drop it or search."
 - D805 (2026-12-04): "Okay, because we have shown with R that dividing out is better than enforcing the asymptotic
   behaviour by the coefficients, so we don't want the maitre extention to loops that we had, we want something a la R
   that handles loops."
 - D946 (2026-12-14): "4. the preprocessing is V/B-U now, not V/B"
-Out of scope (other agents): single logs (U_sl, the b(k) coefficients) and the W sides of step 27. Read only for listing.
+Out of scope here: building single-log terms (other agents own U_sl) and the W sides of step 27. Single logs are read
+and judged against published terms where step 1 finds them (item b below); a finding there goes to the U_sl owners.
 
-Question in his framing: does V/B - U keep a double log in any limit, and why would the list of limits be complete?
-Both readings of "another one" stay covered, as in step 26: a term V/B has that U lacks, or a term U adds that V/B lacks.
+Question in his framing: does V/B - U keep a growing term in any limit, why would the list of limits be complete (not
+"trust me": a search he can check), and what the same sources say at two loops. Both readings of "another one" stay
+covered, as in step 26: a term V/B has that U lacks, or a term U adds that V/B lacks.
 
 Prior work (read 2026-12-20; search: docs/results.tex par:loopr_*, STUDIES.md loop_r, design_step26/27, limits.json):
 - 2 -> 2 forward: done (par:loopr_forward, _cx, _qqv_closed, _forward_synth, _forward_amp; forward_synth.py, dks/).
   A massless 2 -> 2 has one ratio, t/s, so its only limits are t -> 0 and u -> 0, both read on placed points to
-  |t|/s = 1e-6 (1e-10 massive). U_amp leaves |a_inf| <= 0.041 on the 42 sides that settle. That list is complete
-  for 2 -> 2 because there is only one ratio. 2 -> 3 has five independent invariants, so the same argument needs
-  the scan below.
+  |t|/s = 1e-6 (1e-10 massive); U_amp leaves |a_inf| <= 0.041 on the 42 sides that settle. That list is complete
+  for 2 -> 2 because there is only one ratio. 2 -> 3 has four ratios at fixed s, hence the scan below.
 - Soft and collinear, pools only (limits.py @9cb2ad1a3, data/limits.json): e+e- -> c c~ g soft, L = ln(1/x_g),
-  x_g >= 0.008. c0 - U_dl keeps a = -2.71 +- 0.64; with the q q~ g soft term it keeps -0.06 +- 0.01. That soft term
-  is the one his 00:14 sentence names. On the same pool the collinear residual is -0.41 +- 0.94 (does not settle).
-  u u~ -> d d~ g: c0 only, +-4.0 / +-2.7, does not settle. No collinear or soft read on placed points exists.
-- Coulomb and Sudakov (limits.json, top pools of recipes/catalog_v4_loops_kit.yaml and the datasaving looptt
-  recipes; catalog_v4_loops.yaml has no top pair and no other massive coloured particle: b and c are massless,
-  tau / W / Z / H colourless). beta c0 -> A at beta < 0.15: g g -> t t~ 2.535 +- 0.002 against U's 2.585 (the gap is
-  25 errors), q q~ -> t t~ -1.73 +- 0.12 against -1.645. Sudakov a = 1.290 +- 0.023 and 1.304 +- 0.046 against C_F.
-- U on 2 -> 3 (loop_factor.py at 86618d39a): U_dl over the massless coloured pairs (colour-correlated Borns for 4+
-  coloured legs), the q q~ g soft term for a Born with exactly three massless coloured legs (any number of colourless
-  ones), and no forward term (only len(pdg) == 4). U_amp differs only by skipping the soft term on an incoming gluon.
-  Coulomb and Sudakov terms act only on top pairs, so they never act on catalog_v4_loops.
+  x_g >= 0.008. c0 - U_dl keeps a = -2.71 +- 0.64; with the q q~ g soft term it keeps -0.06 +- 0.01. That soft
+  term is the one his 00:14 sentence names. The collinear residual there is -0.41 +- 0.94 (not settled).
+  u u~ -> d d~ g: c0 only, +-4.0 / +-2.7, not settled. Nothing on placed points.
+- Coulomb and Sudakov (limits.json; top pools of recipes/catalog_v4_loops_kit.yaml and the datasaving looptt
+  recipes). catalog_v4_loops.yaml has no top pair and no other massive coloured particle: b and c are massless,
+  tau / W / Z / H colourless.
+  - Coulomb, beta c0 -> A at beta < 0.15: g g -> t t~ 2.535 +- 0.002 against U's 2.585, a gap of 25 errors;
+    q q~ -> t t~ -1.73 +- 0.12 against -1.645.
+  - Sudakov: a = 1.290 +- 0.023 and 1.304 +- 0.046 against C_F.
+- U on 2 -> 3 (loop_factor.py at 86618d39a):
+  - U_dl over the massless coloured pairs, with colour-correlated Borns for 4+ coloured legs.
+  - The q q~ g soft term, only for a Born with exactly three massless coloured legs.
+  - No forward term (it is applied only when len(pdg) == 4).
+  - U_amp differs only by skipping the soft term on an incoming gluon.
+  - U_sl (single_logs=True) exists and is off in the runs.
+  - Coulomb and Sudakov act on top pairs only.
 
-The catalogue's 2 -> 3 one-loop pools (recipes/catalog_v4_loops.yaml, 99; the roles are 81 train and 18 heldout), by
-their massless coloured legs (script in the read's code, listed in its output):
-  colourless beams, 2-3 coloured finals (5): epem_abbx, addx, bbxz, ddxz, ccxg
+The 99 2 -> 3 one-loop pools of recipes/catalog_v4_loops.yaml (81 train, 18 heldout), by massless coloured legs:
+  colourless beams (5): epem_abbx, addx, bbxz, ddxz, ccxg
   q q~' -> 3 colourless (26): bbx_aepem, ataptam, avevex, azz, epemh, epemz, hhz, htaptam, hvevex, hwpwm, hzz,
     tapvtwm, wpwmz, zzz; ddx_aaa, awpwm, epvewm, hhz, tapvtwm; udx_taptamwp, wpwpwm, wpzz; uux_epemz, hvevex,
     hwpwm, wpwmz
@@ -46,203 +59,310 @@ their massless coloured legs (script in the read's code, listed in its output):
     ds_ads, cdwm, dsx_acxu, cxuz, dsxz, gg_accx, ccxz, ub_buz, uc_cuz, ucx_cxhu, cxuz, ud_adu, ddwp, udx_acsx, adxu,
     ccxwp, ddxwp, ggwp, us_acd, uux_abbx, ccxz_qcdborn, huux
   5 coloured (7): bg_bbbx, bccx, bgg; ddx_ggg; dg_dgg; gg_bbxg; us_cdg
-  loop-induced (5): ddx_hhh, epem_hhh, gg_aag, gg_hhh, uux_hhh. These have no Born, so V/B - U does not exist
-    for them (experiment.py:3879 "loop-induced: no Born, no K"). They are outside this design.
-The 94 other pools are all read.
+  loop-induced (5): ddx_hhh, epem_hhh, gg_aag, gg_hhh, uux_hhh. No Born, so no V/B - U (experiment.py:3879);
+  outside this design.
 
-== C. Why the list would be complete (his "Why exactly wouldn't there be another one?") ==
-C1. What the papers claim. None of them claims to list every universal structure. Each proves factorization inside
-  one limit only, at leading power, with a stated scope:
-  - soft gluon: Catani-Grazzini hep-ph/0007142 (one-loop soft current, any number of massless hard partons); massive
-    emitters Bierenbaum-Czakon-Mitov 1107.4384;
-  - collinear: Kosower hep-ph/9901201 (collinear factorization to all orders, time-like); one-loop splitting
-    amplitudes Bern-Del Duca-Kilgore-Schmidt hep-ph/9903516 and Kosower-Uwer hep-ph/9903515; Catani-de Florian-
-    Rodrigo 1112.4405 (space-like collinear: strict factorization fails at one loop at amplitude level; whether
-    the failure survives in the one-loop x tree interference that V is made of is read in step 1);
-  - Regge / multi-Regge: gluon and quark reggeization with one-loop impact factors and the one-loop Lipatov vertex
-    (Fadin-Lipatov; Del Duca-Schmidt hep-ph/9810215; the reggeized-quark proofs of Bogdan-Fadin, ids fetched in
-    step 1); breaking of Regge factorization begins at NNLL, which is beyond one loop (Del Duca-Glover
-    hep-ph/0109028 and later work, read in step 1);
-  - massive pair at threshold: Coulomb 1/beta (massive I operator Catani-Dittmaier-Trocsanyi hep-ph/0011222;
-    threshold factorization Beneke-Falgari-Schwinn 0907.1443);
-  - heavy quark at high energy: massification Mitov-Moch hep-ph/0612149;
-  - multiple unresolved at one loop (double soft, triple collinear): published currents and splittings, ids fetched
-    in step 1.
-  Each claim covers its own limit and no others. So the papers cannot answer his question. The kinematics can.
-C2. The argument from the kinematics. A one-loop amplitude is a sum of box, triangle and bubble scalar integrals with
-  rational coefficients, plus a rational part (Passarino-Veltman, NPB 160 (1979) 151). A log can grow only where
-  an argument of those integrals goes to 0 or infinity: a ratio of external invariants, an external mass^2, or an
-  internal mass^2 (closed forms in Ellis-Zanderighi 0712.1851). Where a coefficient grows, either the poles are the
-  Born's physical factorization channels, which V/B divides out, or they are Gram determinants, which cancel
-  between integrals. So every growing log sits at a degeneration of the invariants, or at a Landau singularity of
-  a loop with massive internal lines (Landau NP 13 (1959) 181). The degenerations of a 2 -> 3 phase space can be
-  listed exhaustively; C3 scans all of them. Within one stratum (one set of invariants that vanish together), the
-  leading-power c0 - U is a quadratic form in the logs of those invariants, so a few directions per stratum fix it
-  for every rate of approach. This argument is ours, not a paper's, and the design-reviewer is asked to attack it.
-C3. The scan, which is the read. On 2 -> 3 we use the Byckling-Kajantie variables at fixed sqrt s: s1 = s_34,
-  s2 = s_45, t1 = (p1 - p3)^2, t2 = (p2 - p5)^2, plus the sign of the Gram determinant. Each direction is
-  e in {0,1,2}^4: s1 = c1 s lambda^e1, s2 = c2 s lambda^e2, |t1| = c3 s lambda^e3, |t2| = c4 s lambda^e4,
-  for lambda = 10^-0.5 ... 10^-6, five points per decade. We use two O(1) coefficient sets c, and all 6
-  orderings of the finals (fewer when finals are identical). A direction is kept when every point is physical
-  (Gram determinant <= 0, every energy positive, the masses fit). Each kept direction gets a name from what
-  vanishes along it: a final's energy fraction (soft), s_ij of two finals with finite energies (final-final
-  collinear), a final's angle to a beam (initial-final collinear), |t|/s_adjacent with every energy finite
-  (MRK / QMRK, one gap or two), or a combination (soft-collinear, soft central emission in MRK, double unresolved).
-  A direction that hits none of these is "unnamed". Massive pools get the same directions, cut where the masses
-  stop them, at sqrt s = 1, 10, 100 TeV. At 100 TeV directions with |t| or s_ij below M^2 are also kept, as
-  step 27 A4 did.
+== C. Why the list would be complete ==
+C1. What the papers claim (to be confirmed by reading in step 1).
+  The infrared poles, complete for any process:
+  - At one loop the infrared poles of any amplitude are known completely and for every process: Kunszt-Signer-
+    Trocsanyi NPB 420 (1994) 550, Catani hep-ph/9802439 (I^(1) exact at one loop), Becher-Neubert 0901.0722 and
+    Gardi-Magnea 0901.1091 (the dipole formula for the poles to all orders, with corrections possible from three
+    loops). This is a completeness claim, for the poles.
+  - U_dl is the ln^2 that I^(1)'s poles carry at mu^2 = s_hat, so U_dl is complete in that sense.
+  What is left is the finite remainder. For it, each paper proves factorization in one limit only, at leading power:
+  - soft gluon: Catani-Grazzini hep-ph/0007142 (any number of massless hard partons); massive emitters
+    Bierenbaum-Czakon-Mitov 1107.4384;
+  - collinear: Kosower hep-ph/9901201 (all orders, time-like); one-loop splitting amplitudes Bern-Del Duca-Kilgore-
+    Schmidt hep-ph/9903516 and Kosower-Uwer hep-ph/9903515; space-like collinear: Catani-de Florian-Rodrigo
+    1112.4405 (strict factorization fails at one loop at amplitude level; whether that survives in the one-loop x
+    tree interference is read);
+  - Regge: reggeization with one-loop impact factors and the one-loop Lipatov vertex (Fadin-Lipatov; Del Duca-Schmidt
+    hep-ph/9810215; the reggeized quark, Bogdan-Fadin, ids fetched in step 1); Regge factorization breaks from NNLL;
+  - threshold: Catani-Dittmaier-Trocsanyi hep-ph/0011222, Beneke-Falgari-Schwinn 0907.1443;
+  - heavy quark at high energy: Mitov-Moch hep-ph/0612149;
+  - multiple unresolved at one loop: published double-soft currents and triple-collinear splittings, ids fetched in
+    step 1.
+  No paper lists every limit of the remainder.
+  Two loops (his 00:14 sentence), recorded in step 1 from the same sources and their two-loop sequels (reading only,
+  no CPU). Per limit it records:
+  - whether the poles are complete (Catani's two-loop formula up to H^(2); the dipole formula);
+  - the two-loop soft current, splitting amplitudes and Regge terms;
+  - where strict factorization breaks: space-like collinear at two loops (CdFR), Regge from NNLL (two-loop
+    non-factorizing terms), the soft current's three-parton correlations.
+C2. The argument from the kinematics, built on C1's pole theorem. V/B = [the poles of I^(1), exact] + a finite
+  remainder. U_dl removes the ln^2 the poles induce at mu^2 = s_hat. The remainder of a one-loop amplitude over its
+  Born is a sum of logs, Li2 and pi^2 of invariant ratios and masses (one-loop scalar integrals have transcendental
+  weight <= 2; Passarino-Veltman NPB 160 (1979) 151, Ellis-Zanderighi 0712.1851), times rational functions.
+  - Along a power-like direction, where every invariant goes as lambda^e_k, each weight-2 function becomes at most
+    a quadratic polynomial in L = ln(1/lambda), plus power corrections. So the remainder grows at most as
+    a L^2 + b L + c. This is the form fitted.
+  - The rational coefficients over the Born can grow as a power only where the Born vanishes while V does not
+    (Born zeros: stratum L11). Elsewhere their poles are the Born's own factorization channels or Gram
+    determinants, which cancel between integrals.
+  - So a growing term needs a degenerating ratio (a stratum), a Born zero, or a Landau singularity of a loop with
+    massive internal lines (L10).
+  - In each stratum the theorem of that limit fixes a and b where one exists (P). Where none exists, the stratum is
+    read with no prediction (L7).
+  - Within a stratum the leading-power remainder is a quadratic form in the logs of its invariants, so a few
+    directions fix a(e) = e^T Q e for every rate of approach. Where the read contradicts this, the claim drops to
+    the directions read (rule Q below).
+  This argument is ours, assembled from these theorems. It is what replaces "trust me": every step is a published
+  statement or a read on placed points.
+C3. The scan. Byckling-Kajantie variables at fixed sqrt s: s1 = s_34, s2 = s_45, t1 = (p1 - p3)^2, t2 = (p2 - p5)^2,
+  and the sign of the Gram determinant. A direction is e in {0,1,2}^4 \ {(0,0,0,0)}, applied to 3 of the 4
+  variables (c_k s lambda^e_k). The fourth is set at the middle of its physical band (Gram <= 0, every energy
+  positive, the masses fit) at each lambda, solved from the Gram determinant, which is quadratic in each
+  variable. Its realized exponent is read off and stored.
+  - Coefficient sets: c is drawn log-uniform in [0.05, 0.9] and redrawn until the whole series is physical. Two
+    sets per direction.
+  - Orderings: all 6 orderings of the finals; identical finals are deduplicated.
+  - Points: lambda = 10^-1, 10^-2, then 5 per decade from 10^-3 to 10^-6, 18 points. The first two serve the reach
+    read and the figures.
+  - Massive pools get the same directions, cut where the masses stop them, at sqrt s = 1, 10, 100 TeV. At 100 TeV
+    the region below M^2 is kept (step 27 A4).
+  - Naming, from what vanishes: soft (a final's energy fraction), final-final collinear, initial-final collinear,
+    MRK/QMRK (|t|/s_adjacent with energies finite, one gap or two), the overlaps, double unresolved, or unnamed.
+  - Local count (scratchpad enumerator, massless, one ordering, 30 c draws per direction, a grid search for the
+    band): 19 distinct non-trivial realized exponent vectors. They include MRK (1,1,2,2), QMRK (0,1,1,1),
+    (1,0,1,1), soft (0,0,0,1), (0,0,1,0), and mixed rates (1,1,2,1.5). The grid search misses bands narrower than
+    0.01 decade, which are collinear-type directions such as (0,2,0,0), so 19 is a lower bound.
+  - synth5's enumerator solves the band analytically, and its count replaces this one before submission.
+  Coverage, adopting the reviewer's option 12:
+  - the full grid on one pool per colour/flavour class (12 pools: epem_ccxg, bbx_zzz, bbx_aag, bg_bwpwm, udx_ggwp,
+    bg_abg, dd_ddz, ddx_bbxz_qcdborn, gg_ccxz, ddx_ggg, bg_bgg, us_cdg);
+  - the named strata L1-L6 on every other pool.
+  Step 5 extends the full grid to a class's other pools if the class's pool shows an unnamed-direction term.
   The high-energy fixed-angle region (every ratio fixed, sqrt s from 2 x the sum of masses to 100 TeV) is one more
-  direction. For a massless pool, c0 at mu^2 = s_hat depends only on ratios, so this direction is the labeller
-  control (K1). For a massive colourless final, the reach of the QCD loop's M -> 0 limit is read there.
+  direction.
 
-== Per limit: published term, whether U carries it, prediction P, outcome ==
-Each verdict is read on Delta = a_inf(c0 - U) along a direction, with forward_synth's coeffs / a_inf / d (the L^2
-coefficient over the last two decades, L = ln(1/lambda), d = max(shift from one decade wider, fit error)). It is
-read for the U in force (forward=True, soft_x0 0.7) and for U_amp, each with its parts. Outcome rule, stated now
-and the same for every limit:
-  (ii) |Delta| <= 3 d: no term left.
-  (P) |Delta - P| <= 3 d with |P| > 3 d: the published term, which U lacks. The next step is a closed-form addition
-      to U_amp (same flag, new amp_version), proposed to him (D946's target) with its formula. It is not built
-      before his answer.
-  (iv) Delta beyond 3 d and of the sign opposite to U's own present a_inf: U over-subtracts. The part that is
-      wrong is named from the parts, and the next step is a proposal, as in step 26 (iv).
-  (i) otherwise: a term with no source. The direction and its stratum are named, the literature for that stratum is
-      searched (step 1 method), and the finding goes to him with its numbers, as the answer that the list was not
-      complete. Nothing is built.
-  (iii) a control fails (K1-K4): no conclusion on that pool; triage first.
-  Not settled (d >= 0.05 or fewer than 6 good points in the last two decades): no verdict. The next attempt
-      extends lambda one decade deeper, unless MadLoop's ok flags fail there.
-P is written to data/step28_pred.json before the read (step 1), per direction from its stratum:
- L1 MRK / QMRK (all 89 pools with coloured beams; the gap named by step 26/27 case 4). Published term: Regge
-   factorization at one loop. That means trajectories C_x ln(s_g/|t_g|) per gap, one-loop impact factors, and the
-   one-loop central vertex. U carries nothing here (no forward term on 2 -> 3). The exchanged charge needs no
-   hand rule: it is read off the Born itself, C_x = <(T_a + T_f)^2>/B = C_a + C_f + 2<T_a.T_f>/B, from the
-   placed point's colour-correlated Born. It tends to C_A, C_F or 0, or to a mixture on a flavour-exchange gap.
-   Working hypothesis H0, from the 2 -> 2 result per gap: when only gap g grows, c0 - U_dl has an L_g^2
-   coefficient C_x(g), with L_g = ln(s_g/|t_g|). On a flavour-exchange gap it is the 2610.40823 term (A2), and
-   with massive finals A4's l_i form. Step 1 derives P from the one-loop factorized form at mu^2 = s_hat minus
-   U_dl. P must reproduce the measured 2 -> 2 C_x when n = 4. H0 is replaced if the derivation differs.
- L2 soft final gluon (21 pools: the 12 three-coloured ones with a final gluon and 9 with 4-5 coloured legs: bg_abg,
-   ddx_agg, dg_dgz, udx_ggwp, bg_bgg, ddx_ggg, dg_dgg, gg_bbxg, us_cdg). Published term: Catani-Grazzini's one-loop
-   soft current, one C_A term per dipole, weighted by the reduced Born's colour correlations. U carries it only on
-   the three-coloured Born. Expected outcome: (ii) on the 12; (P) on the 9, with P the C-G term evaluated with the
-   reduced Born's colour correlations (tools/colour_born.setup on the reduced 2 -> 2 entry, which exists for 8 of
-   the 9; on us_cdg it is v4_us_cd). Whether C-G's iπ three-parton term survives in the interference with 4
-   coloured reduced partons is read in step 1. If it does, it goes into P.
- L3 soft photon (control K2, 4 pools: bbx_azz, ddx_aaa, bg_abz, db_abd). The one-loop QCD correction to an abelian
-   soft current is zero for massless emitters (C-G's correction is proportional to C_A f^abc). So c0 must tend to
-   c0 of the reduced entry, labelled on the reduced points. Pass: |c0 - c0_red| < 1e-3 at lambda = 1e-6 and falling
-   linearly in lambda.
- L4 collinear (every pool and pair whose Born is singular along the direction, found numerically: s_ij B -> const
-   != 0 along the series, so no hand table is needed). Time-like (final-final, including q || gamma). Published
-   term: the one-loop splitting amplitudes. Their double pole multiplies (mu^2/-s_12)^eps with the same colour
-   factor as the I operator's (1,2) pair, so P = 0 for the double log at fixed z, and expected outcome (ii); what is
-   left is single logs and bounded functions of z. Space-like (a final collinear to a beam): P = 0 unless step 1
-   finds that Catani-de Florian-Rodrigo's breaking term survives in the interference. In that case P is their
-   formula.
- L5 soft-collinear and soft central emission in MRK: the overlaps. P is the C-G formula (valid at every angle for a
-   soft gluon) or the Regge form, whichever applies. Both must agree where they overlap, which also tests step 1.
- L6 double unresolved: udx_ggwp (two soft gluons, or both collinear to a beam, reducing to u d~ -> W+) and the q q~ + V
-   pools with a soft quark pair reducing to q q~' -> V (ddx_bbxz_qcdborn, uux_ccxz_qcdborn, udx_ccxwp, udx_ddxwp).
-   P comes from the published one-loop double-soft and triple-collinear results if step 1 finds them coded in a
-   form we can evaluate. Otherwise only (ii) or not (ii) is read and it is said so.
- L7 unnamed directions: P = 0 (no theorem). A nonzero Delta here is outcome (i) by construction. These directions
-   are exactly the ones that answer "why wouldn't there be another one".
- L8 high-energy fixed angle (every pool, 2 angle sets). Massless: control K1. Colourless massive finals: P = 0 (a
-   colourless leg has no collinear singularity, and the M -> 0 limit is smooth: DKS's l_i -> 0), read as the slope
-   of c0 - U in ln s at 100 TeV. A closed top loop gives at most a single log ln(s/m_t^2), which is listed for the
-   single-log agents.
- L9 threshold and Sudakov (2 -> 2, the top pools v4_ddx_ttx_nlo, v4_gg_ttx_nlo, the only ones where U's Coulomb and
-   Sudakov terms act). Points are placed at beta = 10^-1 ... 10^-4 (5 per decade) at cos theta = 0, 0.5, 0.9. Fit
-   beta (c0 - U) = A' + B beta + C beta^2 + D beta ln beta.
-   Published: at one loop, -<T_Q.T_Qbar> pi^2/beta is the only term singular at beta -> 0 (CDT, BFS: confirmed in
-   step 1).
-   Outcome: |A'| <= 3 err means U's 1/beta is complete, and the pools' 2.535 against 2.585 was the fit's bias.
-   Otherwise U's colour fraction is wrong away from beta = 0, and the proposal is the per-event coefficient
-   -<T_t.T_tbar>/B from the pool's colour-correlated Born in place of COULOMB's threshold fraction.
-   Sudakov: points at sqrt s = 2 ... 100 TeV, fixed angles, a_inf in ln(s/m_t^2) of c0 - U. The rule above applies
-   with P = 0 (massification gives C_F for a pair: step 1 checks).
- L10 Landau singularities of loops with massive internal lines (desk step, no run). For each pool, the loop
-   diagrams with an internal top, W or Z come from the loop-diagram sidecars (tools/dump_diagrams.py in_loop
-   edges, as experiment.py:1312 reads them). We solve the one-loop Landau equations of their triangles and boxes
-   for an anomalous threshold inside the pool's phase space. Normal internal thresholds are already model inputs
-   (D828's internal-threshold inputs), not U's job. If no pool crosses one, the class is closed for the catalogue.
-   If a pool crosses one, it gets a placed-point series across the surface, and the size of the term is read
-   against IQR(V/B).
-What matters for training: the pools are cut (fiducial_cuts per entry, e.g. v4_bb_bb's pt_min 10 GeV, dr_min 0.4,
-  cos_max 0.99991), so a term found only
-  beyond the cuts touches no event. The controls job therefore also reads, per pool and stratum, how deep the
-  stored events go (the smallest lambda any event reaches along that stratum's invariants, train and test pools).
-  Each finding is reported with the size of the term at that depth against the pool's IQR(V/B) (from
-  cat_spread_step27_amp.json where present).
+== Per limit: published term, U, prediction, outcome ==
+Recorded on every direction: a and b, the L^2 and L coefficients of a L^2 + b L + c, with coeffs(..., full=True)
+(forward_synth.py:69), over the last two decades. They are recorded for c0 - U under the U in force (forward=True,
+soft_x0 0.7), under U_amp, and under U_amp + U_sl, each with its parts.
+d = max(the shift from the window one decade wider, the fit error, |a(c set 1) - a(c set 2)|/2); the same for b
+with its own d_b.
+P (the L^2 prediction) and P_b (the L prediction, where step 1 finds a published single-log term: the finite parts
+of the soft current and of the splitting amplitudes, the Regge trajectory's single log) go to data/step28_pred.json.
+Outcome rule, applied in this order, to a; and to b where P_b exists (elsewhere b is listed, with the stratum's
+reason below):
+  (iii) a control fails (K1-K4) or the cc check fails: no conclusion on that pool; triage.
+  not settled: 3 d >= |P|/2 where P != 0, or d > 0.05 where P = 0 (the bars of design_step27.txt:173 and rev 5).
+      No verdict. The next attempt goes one decade deeper, unless MadLoop's ok flags fail there.
+  (ii) |Delta| <= 3 d with P = 0: no term left. If |P| > 3 d, this contradicts the published prediction: a triage
+      outcome like (iii) (the prediction, the placement or the evaluator is wrong), no conclusion.
+  (P) |Delta - P| <= 3 d with |P| > 3 d: the published term, which U lacks. The next step is a closed-form addition to
+      U_amp (same flag, new amp_version), proposed to him under the reach rule. It is not built before his answer.
+  (iv) Delta beyond 3 d, of the sign opposite to U's own present a_inf: U over-subtracts. The wrong part is named
+      from the parts and proposed, as in step 26 (iv).
+  (i) otherwise: a term with no source. The direction and stratum are named, the literature for that stratum is
+      searched (step 1 method), and the finding goes to him with its numbers: the list was not complete.
+      Nothing is built.
+  Rule Q (per stratum): fit Q from its directions. If any a(e) differs from e^T Q e by more than 3 d, the stratum's
+  claim covers only the directions read. In-between exponent vectors (components 1, 2 and 1.5) are then added on
+  that stratum, and its verdict waits for them.
+Reach rule (his 23:52 "add the factor when it matters and not when it doesn't"):
+  - A term in (P), (iv) or (i) is sized at each pool's deepest stored event along its stratum (the controls job reads
+    that depth from the train and test pools) and compared with IQR(V/B).
+  - Below a fraction f, it is reported with its size and leads to no U proposal. Above f, a proposal.
+  - f is set from step 26's soft term, the 0.58 L^2 that U added on q g -> q V and that mattered: R26 = 0.58 L_deep^2
+    / IQR(V/B) on v4_bg_bz, v4_dg_dz, v4_dg_uwm. IQR(V/B) = 5.37, 5.40, 5.19 (forward_cat.json). L_deep is read in
+    step 0 from those pools' stored events. From cos_max alone, L_deep <= ln(1/4.5e-5) = 10.0, so R26 ~ 10.8.
+  - f = R26 / 10 (ours: a term ten times smaller than one that mattered). With the cos_max estimate f ~ 1.1; the
+    number used is the step-0 value, fixed before step 3.
+What an outcome does to runs not yet launched (D838):
+  - STUDIES.md loop_r [25], about 225 runs on loop_r's targets, V/B - U among them.
+  - Under (P), (iv) or (i) on a stratum their pools reach above f, the V/B - U runs among them wait for the new U.
+  - Under (ii), not settled, or a term below f, they go ahead.
+  - The main session applies this to the section.
+
+ L1 MRK / QMRK (all 89 pools with coloured beams).
+   Published term: one-loop Regge factorization (trajectories per gap, impact factors, central vertex).
+   U: nothing here (no forward term on 2 -> 3).
+   The exchanged charge is read off the Born: C_x = C_a + C_f + 2<T_a.T_f>/B, from the placed point's
+   colour-correlated Born, with no hand rule.
+   H0 (from 2 -> 2): when only gap g grows, c0 - U_dl has an L_g^2 coefficient C_x(g), with L_g = ln(s_g/|t_g|). On
+   a flavour-exchange gap it takes the 2610.40823 term; with massive finals, A4's l_i form.
+   Step 1 derives P and P_b from the one-loop factorized form at mu^2 = s_hat minus U_dl. They must reproduce the
+   measured 2 -> 2 C_x at n = 4 and the 2 -> 2 single logs of par:loopr_forward_amp (-4.0 and the like). H0 is
+   replaced if the derivation differs.
+   Mixed-order pools (item 5):
+   - Per pool, the coupling orders entering B and V are listed: proc card orders, and the squared split orders
+     MadLoop reports, as tools/mixed_order_virt_check.py reads them; the step-0 table.
+   - Where B holds QCD and EW exchanges in the same gap (four-quark + V at QED <= n, e.g. v4_dd_ddz, ub_buz,
+     ud_ddwp), the gap's C_x read from the cc is the B-weighted mixture. The argument: an EW W/Z exchange does not
+     reggeize at one-loop QCD, so its share keeps the QCD impact factors with C_x = 0.
+   - This matches only if the shares are fixed along the series. That is true only for |t_g| << M_V^2, where the
+     massive exchange's propagator is constant. So on these pools the gap is judged on its 100 TeV directions with
+     |t_g| < M_V^2 / 10 and listed elsewhere.
+   - The *_qcdborn pools have a pure-QCD Born (generated so) and are judged as pure QCD.
+ L2 soft final gluon (21 pools: the 12 three-coloured with a final gluon, and bg_abg, ddx_agg, dg_dgz, udx_ggwp,
+   bg_bgg, ddx_ggg, dg_dgg, gg_bbxg, us_cdg).
+   Published: Catani-Grazzini's one-loop soft current (P and P_b from its finite part, with the reduced Born's colour
+   correlations: tools/colour_born.setup on the reduced 2 -> 2 entry, which exists for all 9 multi-dipole pools;
+   us_cdg's is v4_us_cd).
+   U: carries it on three-coloured Borns only. Expected: (ii) on the 12, (P) on the 9.
+   C-G's i pi three-parton term in the interference with 4 coloured reduced partons is read in step 1. If it
+   survives, it goes into P.
+ L3 soft photon (control K2: bbx_azz, ddx_aaa, bg_abz, db_abd). The abelian soft current has no one-loop QCD
+   correction for massless emitters. So c0 must tend to the reduced entry's c0, labelled on the reduced points.
+   Pass: |c0 - c0_red| < 1e-3 at lambda = 1e-6 and falling linearly in lambda.
+ L4 collinear. Every pool and pair whose Born is singular along the direction, found numerically (s_ij B -> constant
+   != 0).
+   Time-like (final-final, q || gamma included): the splitting amplitude's double pole carries the I operator's
+   (1,2) colour factor, so P = 0, expected (ii). P_b is the splitting amplitude's single log minus U_sl's, from
+   step 1.
+   Space-like: P = 0 and P_b from the same source, unless step 1 finds that CdFR's breaking term survives in the
+   interference; then P and P_b are their formula.
+ L5 overlaps: soft-collinear, and a soft central emission in MRK. P from C-G (valid at every angle) or from the Regge
+   form. The two must agree where both apply, which also checks step 1.
+ L6 double unresolved: udx_ggwp (two soft gluons, or both collinear to a beam, reducing to u d~ -> W+), and the soft
+   quark pair of ddx_bbxz_qcdborn, uux_ccxz_qcdborn, udx_ccxwp, udx_ddxwp, reducing to q q~' -> V. P and P_b come
+   from the published one-loop double-soft / triple-collinear results if step 1 finds them in a form we can
+   evaluate. Otherwise only (ii) or not, said so.
+ L7 unnamed directions: P = P_b = 0 (no theorem). Nonzero is (i) by construction. These directions are the ones that
+   answer "why wouldn't there be another one".
+ L8 high-energy fixed angle (every pool, two angle sets).
+   Massless: control K1.
+   Colourless massive finals: P = 0 (a colourless leg has no collinear singularity; the M -> 0 limit is smooth,
+   DKS's l_i -> 0), read as a and b in ln s at 100 TeV.
+   A closed top loop gives at most a single log ln(s/m_t^2): b is listed and sent to the U_sl owners.
+ L9 threshold and Sudakov (2 -> 2: v4_ddx_ttx_nlo, v4_gg_ttx_nlo, the only pools where U's Coulomb and Sudakov
+   terms act).
+   Placement: beta = 10^-1 ... 10^-4, 5 per decade, at cos theta = 0, 0.5, 0.9.
+   Fit: beta (c0 - U) = A' + B beta + C beta^2 + D beta ln beta.
+   Published: at one loop the only term singular at beta -> 0 is -<T_Q.T_Qbar> pi^2/beta (CDT, BFS; step 1
+   confirms).
+   Outcome: |A'| <= 3 err means U's 1/beta is complete and the pools' 2.535 against 2.585 was the fit's bias.
+   Otherwise the proposal is the per-event -<T_t.T_tbar>/B from the colour-correlated Born, in place of COULOMB's
+   threshold fraction.
+   Sudakov: sqrt s = 2 ... 100 TeV at fixed angles; a and b of c0 - U in ln(s/m_t^2), the rule above, with P from
+   massification (step 1).
+ L10 Landau singularities of loops with massive internal lines (desk step).
+   The diagrams come from the loop-diagram sidecars (tools/dump_diagrams.py in_loop edges, as experiment.py:1312).
+   We solve the one-loop Landau equations of their triangles and boxes for an anomalous threshold inside the
+   pool's phase space. Normal thresholds are D828's internal-threshold inputs, not U's job.
+   None crosses: the class is closed for the catalogue. One crosses: a placed series across it, read against
+   IQR(V/B) under the reach rule.
+   The same sidecars list K1's pools: those with no massive internal line.
+ L11 Born zeros (item 4).
+   Per pool: min of B/median(B) over the stored events (controls job), and by a minimizer over the BK variables at
+   fixed sqrt s (Nelder-Mead on the Born, controls job).
+   Where < 1e-3: a placed series toward the minimum, at distance delta = 10^-1 ... 10^-4. Read the power p of
+   log|V/B| against log delta, and the same for V/B - U.
+   Candidates: u d~ -> gamma g W+ with a soft gluon (the radiation zero of u d~ -> gamma W+), d d~ -> gamma W+ W-.
+   P: p = 0 (V vanishing with B).
+   Outcome: |p| within 3 errors of 0 means bounded, no term. p > 0 means V/B grows as a power at a Born zero. U (logs
+   times colour ratios) cannot divide that out, so it goes to him as a finding, with its reach.
+Training relevance: the pools are cut (fiducial_cuts per entry, e.g. v4_bb_bb's pt_min 10 GeV, dr_min 0.4, cos_max
+  0.99991). A term found only beyond the cuts touches no event. The reach rule above handles this.
 
 Controls (before any verdict):
- K1 scale invariance: a massless pool at a fixed configuration, sqrt s 1 -> 100 TeV, |c0 spread|/|c0| <= 1e-6. This
-    tests the labeller's mu^2 = s_hat on 2 -> 3.
- K2 soft photon, as in L3.
- K3 colour-correlated Borns from colour_born on 5 pool events, against the pool's sidecar (< 1e-9, else the pool
-    is not read), as step 26 did.
- K4 the 2 -> 3 placer reproduces the 2 -> 2 forward reads when one final becomes soft. On bbx_aag with one photon
-    soft and the other forward: Delta along the forward direction tends to step 26's b b~ -> gamma g value within
+ K1 scale invariance on K1's pools: fixed configuration, sqrt s 1 -> 100 TeV, |c0 spread|/|c0| <= 1e-6.
+ K2 soft photon (L3).
+ K3 colour-correlated Borns from colour_born on 5 pool events against the pool's sidecar, < 1e-9.
+ K4 a 2 -> 3 point with one photon soft reproduces step 26's 2 -> 2 forward read: bbx_aag -> b b~ -> gamma g, within
     3 d.
 
 == Steps, what each touches ==
- 0. (no run) The pool classes and the reduced entries, by script from the recipe. Joaquin's words and this file go
-    to the design-reviewer, with the case list below and C2 to attack, before anything is built.
- 1. (reading, no run) Literature as step 27 step 1 did: sources fetched from their arXiv TeX, read before they are
-    cited, scripts in the scratchpad. For each limit: the published term converted to V/B at mu^2 = s_hat minus
-    U_dl, and the completeness claim with its section or equation. P goes to data/step28_pred.json, and so do the
-    H0 derivation and its n = 4 check.
- 2. Code: analysis/loop_r/synth5.py, a new script. It holds the BK placement (s, s1, s2, t1, t2, Gram sign -> five
-    momenta in the entry's row order, masses from the pool's events as read_side does), direction enumeration and
-    naming, the reach read, and a selftest: momentum conservation, on-shell, every invariant on its target,
-    named strata on hand-built cases, and the outcome rule one case each. It imports coeffs / a_inf / outcome from
-    forward_synth.py. Labelling, the colour-correlated Borns and U are read_side's block, moved into a function
-    there and called from both scripts. forward_synth's selftest has to pass unchanged; this is the only edit to an
-    existing file. Each placed point stores its momenta, colour-correlated Born and Born, so any later U is
-    evaluated locally without a site (the amp_read pattern). Pieces read, not changed: loop_factor.py,
-    tools/colour_born.py, mg5_pipeline_final.lhe_label_virt (n x npart x 4, any multiplicity; ok flags),
-    datagen.ensure_virt_backend, analysis.common.readers (find_pool, site_python). The repo-reviewer reviews it
-    before the jobs.
- 3. Controls job (one CC CPU job, site_python job=True, --item loop_r): K1-K4, the reach read, and the time per
-    point on one pool per class. The rest of the batch is sized from that time.
- 4. Reads: CC CPU jobs, about 10 pool groups, so a crash costs one group. Every pool runs inside try/except as
-    read_side does, and each group writes its own JSON (data/step28_<group>.json). Then the local summary: verdicts
-    per pool, direction and stratum, with P, and the per-stratum quadratic form fitted from the directions (as a
-    check of C2: the 1D a(e) must equal e^T Q e within 3 d).
- 5. Per outcome: (ii) everywhere means the answer to him is the scan with its strata, and no term is left at the
-    depth read. (P) means the closed-form additions are proposed. (i) or (iv) is reported as above. Figures are
-    drawn with tools/plot.py: one panel per stratum, Delta against P per pool. After the reviews a results
-    paragraph goes in through notes-editor, and words-check runs before it is reported.
+ 0. (local, no run)
+    - the pool classes, the reduced entries, the coupling-order table (L1);
+    - L_deep and f (reach rule) from forward_cat.json and the pools' recorded cuts. f needs the pools' stored
+      events, so if it is not available locally it comes from the controls job and is fixed before step 3.
+ 1. (reading, no CPU) Literature as step 27 step 1 did: arXiv TeX sources, read before cited, scripts in the
+    scratchpad. Per limit:
+    - P and P_b converted to V/B at mu^2 = s_hat minus U_dl (and minus U_sl for P_b);
+    - the completeness claim with its section or equation;
+    - the two-loop record of C1.
+    All of it goes to data/step28_pred.json.
+ 2. Code: analysis/loop_r/synth5.py (new).
+    - What it holds: the BK placement with the analytic band, the enumerator and naming, the reach and Born-zero
+      reads, outcome() in the order above with rule Q and the reach rule.
+    - Its selftest: momentum conservation, on-shell, invariants on target, named strata on hand-built cases, one
+      case per outcome.
+    - Reuse: it imports coeffs / a_inf from forward_synth.py. read_side's labelling / colour / U block is moved into
+      a function there that both scripts call; forward_synth's selftest must pass unchanged. That move is the only
+      edit to an existing file.
+    - Each point stores its momenta, colour-correlated Born and Born, so a later U is evaluated locally.
+    - Read, not changed: loop_factor.py, tools/colour_born.py, mg5_pipeline_final.lhe_label_virt (any
+      multiplicity; ok flags), datagen.ensure_virt_backend, analysis.common.readers.
+    - The repo-reviewer reviews it. step28_pred.json and synth5.py (outcome() included) are committed at one named
+      commit before the controls job. Every job records that commit. P is never edited after step 3.
+ 3. Controls job (one CC CPU job, --item loop_r):
+    - K1-K4 and the reach depths;
+    - Born minima;
+    - time per point on one pool per class;
+    - the backends' disk (du of each pool's MadLoop standalone) and which are absent.
+    The groups are sized from its numbers.
+ 4. Reads: CC CPU jobs in about 10 pool groups, with every pool in try/except. Each group writes
+    data/step28_<group>.json. Then the local summary: verdicts per pool, direction and stratum, with P, Q and the
+    reach.
+ 5. Outcomes as above. Figures with tools/plot.py, one panel per stratum, Delta against P per pool. A results
+    paragraph via notes-editor; words-check before it is reported.
 
 Case list:
  1. Normal use: a pool with a sidecar and a backend. Placed, labelled and read on every kept direction.
- 2. A Born that vanishes or is tiny at a placed point (helicity or colour zero): points with B < 1e-12 x the series
-    median are dropped and counted. A series with more than 1/3 dropped or ok False has no verdict and is listed.
+ 2. Small B: points are never dropped for small B (they feed L11). Only B = 0 exactly or non-finite c0 is
+    dropped and counted. A series with more than 1/3 dropped or ok False has no verdict and is listed.
  3. MadLoop instability deep in a limit (the 2 -> 2 run lost points below |t|/s = 1e-7 at 100 TeV): ok False is
     listed and left out, with the same 1/3 rule.
- 4. Masses stop a direction before the limit: it is read where it is physical; at 100 TeV the region below M^2 is
-    kept (A4's lesson). A direction with fewer than two decades has no verdict.
- 5. Identical finals: orderings that give the same momenta up to a swap are deduplicated, and each one read
-    counts once.
- 6. Backend missing on CC: ensure_virt_backend builds it inside the job. Free disk on the site is read at
-    submission against the backends' size (from the controls job). A failed build is listed as the pool's error.
- 7. cc check fails, or the pool has no sidecar but 4+ coloured legs: the pool is not read and is listed (U itself
-    refuses there).
- 8. A crash or restart: groups are independent and their outputs are keyed by pool, so a rerun covers only the
-    missing keys. Nothing on the site is deleted.
- 9. Two things at once: other agents changing loop_factor (single logs, W sides) during the read. U is evaluated
-    locally from the stored points at a named commit, and the job records the commit it ran. A later U is
-    re-evaluated without a new job.
-10. Loop-induced pools: no Born, out of scope, and the listing says so.
-11. A fit that does not settle: the next attempt is one decade deeper (outcome rule), never a looser bar.
-12. Joaquin present: reads come in step order, controls first. Joaquin away: steps 0-4 run, and no U change is built.
-    Each (P), (iv) or (i) becomes a question in the section, with its numbers. Nothing waits on him before step 5.
+ 4. Masses stop a direction early: read where physical. Fewer than two decades: no verdict.
+ 5. Identical finals: orderings that give the same momenta up to a swap are deduplicated and counted once.
+ 6. Backend missing on CC: built in the job. The disk comes from the controls job and is checked against the free
+    disk at submission. A failed build is the pool's listed error.
+ 7. cc check fails, or 4+ coloured legs with no sidecar: not read, listed.
+ 8. Fewer than 2 kept directions x 2 c sets for a named stratum on a pool: that stratum is "not read" there.
+ 9. A crash or restart: groups are independent and outputs are keyed by pool, so a rerun covers the missing keys.
+    Nothing on the site is deleted.
+10. Two things at once (single-log and W-side agents changing loop_factor): U is evaluated locally from the stored
+    points at a named commit. A later U is re-evaluated without a job.
+11. Loop-induced pools: out of scope, listed.
+12. A fit that does not settle: one decade deeper (outcome rule), never a looser bar.
+13. Joaquin present: controls first, then the reads in step order. Joaquin away: steps 0-4 run and no U change is
+    built. Each (P), (iv) or (i) above f becomes a question in the section with its numbers. The [25] runs follow
+    the D838 rule above.
 
-Cost (an estimate; assumption: 0.05-0.5 s per 2 -> 3 MadLoop point with its stability check, about 1 s on the
-  5-coloured pools; the controls job measures it):
-  about 94 pools x 30-60 kept directions x 2 coefficient sets x 28 points, roughly 2-3e5 points, which is 5-40 CPU-h;
-  L9 about 600 2 -> 2 points; backend builds where absent, up to about 1 CPU-h each. Total CPU only, 10-60 CPU-h on
-  CC, and 0 GPU. If the controls job's timing puts it above 2x this range, the plan goes to him before the reads,
-  with the reduced version (one coefficient set, 4 points per decade) and its time.
-  Step 1 and the code: local CPU only.
+Cost:
+- Time per point, measured on 2 -> 2: FA-ccin2p3-fc5a8286 (forward_synth collect_all, 22:08:44-22:50:48, 42 min)
+  labelled 8382 points (data/forward_synth_all.json, 100 sides) on the CC cpu block's default CPU count, one CPU
+  (sites/sites.yaml cpu block sets none). That is 0.30 s per point, with U, the cc and any backend builds included.
+- No 2 -> 3 labelling time is in the repo. Searched: analysis/catalog_v4/data, analysis/loop_r, tools, docs. We
+  assume 3x, 0.9 s per point; the controls job measures it.
+- Points:
+  - full grid on 12 pools: about 40 directions x 6 orderings x 2 c x 18 points = 8640 per pool and energy; 6 of the
+    12 are massive (3 energies): (6 + 18) x 8640, about 2.1e5;
+  - named strata on the other 82: about 10 directions x 6 x 2 x 18 = 2160 per pool and energy, at about 2.2
+    energies on average: about 3.9e5;
+  - controls, L9 and L11: about 2e4.
+  - Total about 6.2e5 points.
+- At 0.9 s per point that is 155 CPU-h. On 10 group jobs of 16 CPUs, about 1 h wall each (lhe_label_virt uses
+  the job's CPUs).
+- Backend disk per pool: not known locally; the controls job reads it before submission.
+- 0 GPU.
+- 2x rule: if the controls job's time per point exceeds 1.8 s, or the analytic enumerator's direction count is
+  more than 2x the 40 assumed, the plan goes to him before the reads, with the reduced version (named strata
+  only) and its time.
+
+== Changes from rev 1, per reviewer item ==
+ 1. His words quoted whole (23:44, 23:52, 00:04, 00:14 both sentences, D838). Two-loop record added to C1 and step 1.
+ 2. b recorded on every direction (coeffs full=True), with d_b. P_b written where step 1 finds a published single-log
+    term, the rule applied to b there, and per stratum why b is only listed elsewhere.
+ 3. C1 rewritten: KST, Catani 9802439, Becher-Neubert and Gardi-Magnea claim the complete poles. C2 rebuilt on that:
+    U_dl takes the pole-induced ln^2; the remainder has weight <= 2, so at most L^2 along power-like directions,
+    which justifies the fit.
+ 4. Born zeros: stratum L11 added (min B/median(B), minimizer, a series toward the zero, power p). Case 2 no longer
+    drops small B.
+ 5. Mixed-order pools: coupling-order table, the matching argument, the judgment at |t_g| < M_V^2/10.
+ 6. Rule Q added: per-direction claim and in-between exponents on failure.
+ 7. c inside the band (three drawn, one solved mid-band, redrawn until physical). >= 2 directions x 2 c sets per
+    named stratum per pool, else "not read" (case 8). K1's pools from the L10 sidecars.
+ 8. Outcome order (iii), not settled, (ii), (P), (iv), (i). (ii) against |P| > 3d is a triage outcome. pred.json and
+    outcome() committed at a named commit before step 3; jobs record it; P frozen. The D838 rule on [25]'s runs.
+ 9. Settled bars from design_step27.txt:173 and rev 5. Reach rule with f = R26/10 from step 26's soft term.
+10. d includes |a(c1) - a(c2)|/2.
+11. Cost from fc5a8286 (0.30 s per point, one CPU). The 2 -> 3 assumption stated. A local direction count (19, a lower
+    bound, scratchpad enumerator; the analytic enumerator replaces it). One CPU-h number, the wall per group, disk
+    from the controls job, the 2x rule against these. The enumerator is not committed: the brief allows no code
+    before review, and the count needs none.
+12. Series from 10^-3 with 10^-1 and 10^-2 above; (0,0,0,0) excluded. Option 12 adopted (full grid on 12 class
+    pools, named strata on the rest), with the extension rule in step 5.
