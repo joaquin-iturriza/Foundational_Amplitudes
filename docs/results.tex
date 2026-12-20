@@ -22938,11 +22938,12 @@ variants; on this list the same rule picks 148, 123 of them among the 158.
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/mimic_scaling_spread_v3.pdf}
 \caption{Our catalogue's pretraining with quantum numbers, seed 42, the stage-A held-out processes: $D^2$ against the
-events per probe half $N_{\rm half}$ (each point the median over the probes at one event fraction, bars the
-quartiles). $\sigma_{D^2}$: the truth's half-to-half spread of $D^2$ (median $|D^2-D^2_{\rm rep}|$ over its ten
-closest pretraining processes); $D^2(\mathrm{true}_1,\mathrm{true}_2)$: the distance between the truth's two halves;
-$\propto N_{\rm half}^{-\beta}$: the median per-probe fit through the last point; $\Delta D^2$: the median gap between
-the truth's closest and second-closest pretraining process.}\label{fig:extrap_mimic_scaling}
+events per probe half $N_{\rm half}$ (each point the median over the probes at one fraction of their events, bars
+the quartiles). $\propto N_{\rm half}^{-\beta}$: the median per-probe fit of $\sigma_{D^2}$, drawn through its last
+point; $\Delta D^2$: the median gap between the truth's closest and second-closest pretraining process, at all the
+stored events; $D^2(\mathrm{true}_1,\mathrm{true}_2)$: the distance between the truth's two halves; $\sigma_{D^2}$:
+the truth's half-to-half spread of $D^2$ (median $|D^2-D^2_{\rm rep}|$ over its ten closest pretraining processes).
+The closest process is resolved where $\sigma_{D^2}$ falls below $\Delta D^2$.}\label{fig:extrap_mimic_scaling}
 \end{figure}
 
 \paragraph{The set of nearly-closest pretraining processes (D918, 2026-12-09 to 2026-12-19).} With a single closest
@@ -23042,7 +23043,7 @@ candidate list grown to the probe's factor, 1 to 10 times the stored events), th
 networks of this stage are our catalogue's large-width pretraining (L-GATr slim large, quantum numbers and PDG ids, seed
 42), not the trial-1333 networks above; the matched control is the same networks at the stored events. The candidate lists of this stage leave out the trained
 top-mass variants, which have no grown events. The truth's
-closest pretraining process is resolved on 59 of the 158 with the new events, against 44 at the stored events, above
+closest pretraining process is resolved on 59 of the 158 with the new events, against 44 of the 158 at the stored events (the matched control), above
 the design's 55 (44 plus two binomial standard deviations), its yes branch; all 15 new ones are among the 104 grown, and on 64 of the
 104 the two halves still name different closest processes (fig.~\ref{fig:extrap_mimic_stageb_resolved}). On the 59
 resolved processes the prediction's closest pretraining process is the truth's on 40 (quantum numbers) and 42 (PDG ids),
