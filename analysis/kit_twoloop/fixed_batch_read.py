@@ -439,12 +439,27 @@ def transfer_b2(key="med_abs_ln"):
     return base + ".png"
 
 
+U2B2_FULL = os.path.join(s.OUT, "u2", "b2_full.jsonl")   # SCRREAD lines of the u u~ g g scratch B2 runs on the whole bulk_test
+
+
 def u2_b2(procs, key="med_abs_ln"):
     """The V_2/B - U_2 against V_2/B figure (u2_read.compare, plan steps 12/13) with both arms at the fixed batch B2
     (D904, D906 'all of them'): per target, each arm's 3-seed median against D_train, bar [min, max] over seeds 42-44;
     the paired verdict on x = ln(scrU2 / scr) per (D, seed) as u2_read.verdict. Prints U2B2 lines (stdout: KIT values)."""
     import u2_read as u
     C, Cd, R = two_loop(key), two_loop("dir"), records()
+    # u u~ g g's scratch B2 reads scored the capped eval subset, scrU2's the whole bulk_test: its scratch arm here is
+    # read again on the whole bulk_test (eval_delta --whole-test, FA-jeanzay-2e99e4f1), kept out of TWO_FILES so the
+    # other figures keep their one event set
+    full = {}
+    for ln in open(U2B2_FULL):
+        d = json.loads(ln.split(" ", 1)[1])
+        full[d["dir"]] = d
+    for D in {c[2] for c in C["K"] if c[:2] == ("uugg", "scr")}:
+        dirs = at_b2(Cd, "uugg", "scr", D)
+        assert all(d in full for d in dirs.values()), ("uugg scr B2 run without a whole-test read", D)
+        R.update({d: full[d] for d in dirs.values()})
+        at_b2(C, "uugg", "scr", D).update({sd: full[d][key] for sd, d in dirs.items()})
     recs, cellsD = [], {}
     for i, proc in enumerate(procs):
         xs = []
