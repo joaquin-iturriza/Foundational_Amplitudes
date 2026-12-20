@@ -239,6 +239,9 @@ def claims():
                              **{f"share_{g}_pct": f(100 * c / n) for g, c in sh[0].items()}})
         ad = np.concatenate([np.abs(np.log(np.abs(z[f"{k}/vp"]) / np.abs(z[f"{k}/vt"]))) for k in ks])
         out[f"d{D}"]["delta_below_1e-4_pct"] = f(100 * np.mean(ad < 1e-4))   # the delta figures' first bin holds these
+        for a in ARMS:   # the true-against-predicted figures' totals: sum |V_pred| over sum |V_true|, 3 seeds pooled
+            k3 = [f"d{D}_{a}_s{s}" for s in SEEDS]
+            out[f"d{D}"][f"sumV_{a}"] = f(sum(np.abs(z[f"{k}/vp"]).sum() for k in k3) / sum(np.abs(z[f"{k}/vt"]).sum() for k in k3))
     print(json.dumps(out))
 
 
@@ -337,7 +340,7 @@ def figs2():
     specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
                   "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "upper right",
                   "legend": "upper left", "legend_panel": 0, "xlim": [0.03, 6]})
-    line = {"S": "-", "SP": "--", "SatF": "-.", "NatS": ":", "FatS": "--", "F": "-"}   # overlapping stairs told apart (cold read 2)
+    line = {"S": "-", "SP": "--", "SatF": "-.", "NatS": ":", "FatS": "-", "F": "-"}   # overlapping stairs told apart (cold read 2)
     arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "line": line[a],
                 **({"lw": 2.2} if a in ("S", "F") else {})} for a in ARMS}
     live_ = {key(r): r for r in live().values()}
