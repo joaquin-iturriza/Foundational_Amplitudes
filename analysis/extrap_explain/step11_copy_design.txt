@@ -306,3 +306,49 @@ Step 11c revision 2 (2026-12-19; repo-reviewer FIX at b957d6001, design-reviewer
   largest (first row, where a copy is largest) and the median (second row, the typical one; the lower middle one for an
   even count). On each target the (energy, observable, read S_true member) where the member's distribution differs most
   from the truth's (the L2 norm of the log ratio over the truth's ten equal-population bins), gated members excluded.
+
+Step 12 (2026-12-20): stage A's spread scaling on the corrected candidate list
+- Purpose. results.tex par 'The closest pretraining process, and whether the prediction copies it' (stage A, D877 /
+  D890) rests on mimic_measure.scaling over the candidate list that dropped every `base` entry (the 105+ trained
+  top-mass variants; fixed in candidates() at 9ff1819ea for step 11c). The same correction moved the truth's closest
+  on 121 of 368 step-8 probes (94 of the 103 non-variant changes near-ties reordered by the moved bin edges), so the
+  stage-A numbers (truth's closest resolved on 44 of 223; median beta 0.70 [0.64, 0.76] over 215; N_need quartiles
+  4.3k / 13.0k / 45.8k) are redone on the list every other read now uses. Today the paragraph states its scope only.
+- What runs. The same command as the passed stage-A design (plan.yaml l.100526-100545), nothing else changed:
+  `site submit ccin2p3 FA scripts/job_cpu_cmd.sh --item extrap_explain --hdr=--mem=7G --hdr=--time=00:30:00 -- python
+  analysis/extrap_explain/mimic_measure.py scaling --mm-v _v3 --probes-file analysis/extrap_explain/data/mimic_scaling_probes.txt
+  --part i --parts 6 --reads 'v4_qn=$SCRATCH/zz_mimic_reads/zz_catcase_read_runs_catcase_s42_from_cc_v4_qn_trial_1333'
+  --reads 'v4_pid=$SCRATCH/zz_mimic_reads/zz_catcase_read_runs_catcase_s42_from_cc_v4_pid_trial_1333'`, i = 0..5:
+  the same 223 probes, the same trial-1333 reads (the ones the v3 step-8 computes read, recorded in
+  data/mimic_measure_rw_<G>_v3.json), the same fractions F = 1/8..1, seed, bins rule and halves; the candidates are
+  candidates() as now (1141 in the v3 computes). Output $SCRATCH/mimic_scaling_v3_<i>of6.json (new names: the v2
+  outputs on CC are kept; both v2 readers' globs, scaling_read's SCALE_FETCH and stageb_contain's
+  STAGEB_CONTAIN_SRC, are now mimic_scaling_[0-9]*of*.json, so the two never mix).
+- Cost. The v2 run: 223 probes, 0.54 CPU-h of probe time in all (sum of data/mimic_scaling.json's seconds, max
+  15.3 s a probe), ~5.4 min a job, plus each job's candidate load (~6 min, the v2 design's estimate; the v2 logs carry
+  no wall time or MaxRSS, seff empty), x 1.1 for the added candidates: ~13 min a job; asked 30 min (2.3x) and 7 GB
+  (v2 asked 6 GB and passed; x 1.1 more pools held). 6 CPU jobs, ~1.3 CPU-h, no GPU.
+- Already read without a run (design-reviewer FIX (2)): compute's own count on the 223, the truth's closest the same
+  in both halves with the gap above the spread, from data/mimic_measure_rw_<G>_v3.json: 44 of 223 at v3, as at v2
+  (44). The run gives beta and N_need; its compute block is checked against those files (scaling_read
+  --mm-v _v3: compute_mismatch, listed, never dropped; new code).
+- Decision value. The decision stage A fed (generate more events, for which probes) was taken: stage B ran (59
+  against 44 resolved). No next step depends on this rerun; its value is that the stage-A numbers in the notes are on
+  the list every other read uses. Expected: the added candidates put closer processes in the top 10, so gaps shrink and
+  N_need rises; the spread's fall with events is unchanged, beta near 0.70.
+- Read. `mimic_measure.py scaling_read --mm-v _v3` -> data/mimic_scaling_v3.json, figs/mimic_scaling_spread_v3 (all six
+  parts present, 223 probes, else the missing part triaged and rerun); beside v2: the resolved count, beta's median
+  and interval, N_need quartiles, and per probe whether compute's P_true changed (against data/mimic_measure_rw_<G>_v3.json:
+  the scaling record's own compute ranking must equal it, as v2's asserted). Write-up: the stage-A paragraph moves to
+  v3 (src scaling_read --mm-v _v3), the scope sentence and 'generating them is the open step' go; a changed
+  conclusion is the passed stage-A rule flipping (the median beta's 95% bootstrap interval no longer above 0), which
+  reaches Joaquin as a question with the figure; the other numbers are reported as replaced values. Stage B's
+  paragraph says it keeps its v2 selection (the 158 whose v2 N_need is within 10x of their stored events) and that
+  the variants have no grown events; reported beside it: how many of the 223 have v3 N_need within 10x, and how many
+  of those are among the 158.
+- Cases. A job fails: lab-LLM triage, cause fixed where every rerun picks it up, that part rerun (its own output
+  name). The reads gone from CC $SCRATCH: the job fails at read_npz; then the zz_mimic_reads copy is rebuilt as
+  the v3 compute did before anything reruns. A part ends early or partial: scaling_read counts the probes (223
+  expected). Two at once: nothing else writes mimic_scaling_v3_*. A restart of this worker: the run ids are in the
+  section's in-flight line; `site wait --fresh`. Joaquin away: nothing here is his choice (a rerun of a passed design
+  on the corrected list, CPU only).

@@ -472,11 +472,15 @@ def scaling(a):
     observables, the same even/odd candidate halves and the same probe split (E, R1, R2), so F = 1 is compute's truth
     ranking. Each half is shuffled once (seed SEED), so a fraction F is a random subsample of it. Per probe and F:
     P_true (R1 vs half A), its replicate (R2 vs half B), the gap to the runner-up, the spread = median |D2 - D2_rep|
-    over the F = 1 top 10 (the same candidates at every F) and over that F's own top 10, the noise D2(R1, R2)"""
+    over the F = 1 top 10 (the same candidates at every F) and over that F's own top 10, the noise D2(R1, R2).
+    --mm-v V names the candidate list's version in the output ($SCRATCH/mimic_scaling<V>_<i>of<n>.json)"""
     import time
+    global MM_V
+    if getattr(a, "mm_v", None) is not None:
+        MM_V = a.mm_v
     from analysis.common.readers import find_pool
     rng = np.random.default_rng(SEED)
-    reads = dict(r.split("=", 1) for r in a.reads)
+    reads = {k: os.path.expandvars(v) for k, v in (r.split("=", 1) for r in a.reads)}   # '$SCRATCH/...' from the submit
     npzs = read_npz(reads)
     npz = npzs[next(iter(npzs))]
     cands = []
@@ -566,7 +570,7 @@ def scaling(a):
         print(pr, rec["seconds"], "s", json.dumps({F: (v["P_true"] == v["P_true_replicate"], round(v["gap"], 4),
                                                        round(v["resolution"], 4), v["n_top1_finite"])
                                                    for F, v in rec["F"].items()}), flush=True)
-    dst = a.out or os.path.join(os.environ.get("SCRATCH", "."), f"mimic_scaling_{a.part}of{a.parts}.json")
+    dst = a.out or os.path.join(os.environ.get("SCRATCH", "."), f"mimic_scaling{MM_V}_{a.part}of{a.parts}.json")
     json.dump(out, open(dst, "w"))
     print("MIMIC_SCALING_DONE", dst)
 
@@ -574,7 +578,7 @@ def scaling(a):
 SCALE_FETCH = r"""
 import glob, json, os
 print("MIMICSC " + json.dumps({os.path.basename(f): json.load(open(f))
-                               for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling_*of*.json")))}))
+                               for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling@V@_[0-9]*of*.json")))}))
 """
 
 
@@ -611,15 +615,26 @@ def scaling_read(a):
     data/mimic_scaling.json, then per probe beta and N_need (scaling_fit), and the aggregate: the median beta over the
     fitted probes with its 95% bootstrap interval (2000 resamples, seed 0); yes (more events sharpen the measure) when
     the interval's lower end is above 0. Probes with under 3 finite spreads are listed apart"""
+    global MM_V
+    if a.mm_v is not None:
+        MM_V = a.mm_v
     from analysis.common.readers import site_python
-    dst = os.path.join(HERE, "data", "mimic_scaling.json")
+    dst = os.path.join(HERE, "data", f"mimic_scaling{MM_V}.json")
     if not os.path.exists(dst) or a.refetch:
-        parts = site_python(SCALE_FETCH, [], "MIMICSC", job=True)
+        parts = site_python(SCALE_FETCH.replace("@V@", MM_V), [], "MIMICSC", job=True)
         json.dump({"parts": sorted(parts), "probes": {k: v for d in parts.values() for k, v in d["probes"].items()}},
                   open(dst, "w"))
     d = json.load(open(dst))
     summ = scaling_summary(d["probes"])
-    sp = os.path.join(HERE, "figs", "mimic_scaling_spread.spec.json")
+    if MM_V:
+        # the scaling record's own compute ranking against the versioned compute on the same reads and candidates:
+        # a mismatch is listed, never dropped
+        cv = {p: v for g in SETS_GROUPS for p, v in
+              json.load(open(os.path.join(HERE, "data", f"mimic_measure_rw_{g}{MM_V}.json")))["probes"].items()}
+        summ["compute_mismatch"] = sorted(p for p, v in d["probes"].items() if p not in cv or "error" in cv[p] or
+                                          (v["compute"]["P_true"], v["compute"]["P_true_replicate"]) !=
+                                          (cv[p]["P_true"], cv[p]["P_true_replicate"]))
+    sp = os.path.join(HERE, "figs", f"mimic_scaling_spread{MM_V}.spec.json")
     json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summ))  # one line, after plot.py's output: tools/verify_claims.py reads the last {...} line
@@ -643,7 +658,7 @@ def scaling_spec(probes, summ):
     recs += [{"arm": "fit", "x": x, "y": y1 * (x / x1) ** -b} for x in (x1 / 8, x1 * 16)]
     gap = float(np.median([r["compute"]["gap"] for r in ok if "compute" in r]))
     recs += [{"arm": "gap", "x": x, "y": gap} for x in (x1 / 8, x1 * 16)]
-    return {"kind": "metric", "out": "analysis/extrap_explain/figs/mimic_scaling_spread", "records": recs,
+    return {"kind": "metric", "out": "analysis/extrap_explain/figs/mimic_scaling_spread" + MM_V, "records": recs,
             "xscale": "log", "yscale": "log", "xlabel": r"$N_{\rm half}$", "ylabel": r"$D^2$",
             "legend": "upper right",
             "arms": {"noise": {"label": r"$D^2(\mathrm{true}_1, \mathrm{true}_2)$", "color": "grey", "marker": "s"},
@@ -1341,7 +1356,7 @@ print("MIMICSTAGEB " + json.dumps(out))
 STAGEB_CONTAIN_SRC = r"""
 import glob, json, os
 out = {}
-for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling_*of*.json"))):
+for f in sorted(glob.glob(os.path.join(os.environ["SCRATCH"], "mimic_scaling_[0-9]*of*.json"))):   # v2 only (stage B's)
     d = json.load(open(f))
     for p, v in d["probes"].items():
         F1 = v["F"]["1.0"]
