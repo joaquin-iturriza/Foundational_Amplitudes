@@ -1,0 +1,64 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "bias",
+   "x": 0.0002629465127118591
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "mcerr",
+   "x": 0.012111169644295988
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "bias",
+   "x": 0.0002502268249553463
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "mcerr",
+   "x": 0.011178974716830308
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "bias",
+   "x": 3.6460421102280094e-06
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "mcerr",
+   "x": 0.001896024806824307
+  }
+ ],
+ "arms": {
+  "bias": {
+   "label": "$|\\hat\\sigma/\\sigma-1|$, slim $R$",
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "mcerr": {
+   "label": "Monte Carlo error",
+   "color": "grey",
+   "marker": "o",
+   "open": true
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "relative deviation from $\\sigma$",
+ "row_in": 0.2,
+ "band": 3,
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/mc_bias"
+}

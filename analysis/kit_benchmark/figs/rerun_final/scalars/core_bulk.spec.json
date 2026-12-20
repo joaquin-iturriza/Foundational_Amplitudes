@@ -1,0 +1,256 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "R",
+   "x": 0.000829627625111947
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "factor",
+   "x": 0.0021089502187504982
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "mlp",
+   "x": 0.007890212373721815
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "R",
+   "x": 0.0014508068215112148
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "factor",
+   "x": 0.006692671133763462
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "mlp",
+   "x": 0.01765924485934471
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VBU",
+   "x": 5.7087126084835305e-05
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VB",
+   "x": 0.00010831798264611307
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor",
+   "x": 0.0005526039714495853
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "mlp",
+   "x": 0.0004610840145703005
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "R",
+   "x": 0.0006780604429818609
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "factor",
+   "x": 0.0017604536830204728
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "mlp",
+   "x": 0.008208838546562723
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "R",
+   "x": 0.0020159824642173763
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "factor",
+   "x": 0.007188116366502864
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "mlp",
+   "x": 0.019077519190014117
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VBU",
+   "x": 5.808844012711071e-05
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VB",
+   "x": 0.0001098491753775651
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor",
+   "x": 0.0005563075205101294
+  },
+  {
+   "panel": 1,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "mlp",
+   "x": 0.0004632988519904197
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "R",
+   "x": 0.0004241375950246114
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "factor",
+   "x": 0.0004419633770876452
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "R",
+   "x": 0.0008143616700098114
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "factor",
+   "x": 0.0035596474489257906
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VBU",
+   "x": 3.125608528710072e-05
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VB",
+   "x": 6.304213365673833e-05
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor",
+   "x": 7.320969073111447e-05
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "R",
+   "x": 0.00038339506358181226
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "factor",
+   "x": 0.0002931740320807048
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "R",
+   "x": 0.0012279223917390242
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "factor",
+   "x": 0.0038184647101157775
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VBU",
+   "x": 3.1991123626889974e-05
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VB",
+   "x": 6.411915905245153e-05
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor",
+   "x": 7.471694907019549e-05
+  }
+ ],
+ "arms": {
+  "R": {
+   "label": "slim $R$",
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "VBU": {
+   "label": "slim $V/B-U$",
+   "color": "sky",
+   "marker": "P"
+  },
+  "VB": {
+   "label": "slim $V/B$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "factor": {
+   "label": "LLoCa + Maitre factor",
+   "color": "orange",
+   "marker": "D"
+  },
+  "mlp": {
+   "label": "MLP, log invariants",
+   "color": "grey",
+   "marker": "v"
+  }
+ },
+ "panels": [
+  {
+   "label": "scratch, core"
+  },
+  {
+   "label": "scratch, whole bulk"
+  },
+  {
+   "label": "+hard, core"
+  },
+  {
+   "label": "+hard, whole bulk"
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\log(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "row_in": 0.2,
+ "legend": "upper left",
+ "panel_loc": "upper right",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/core_bulk"
+}
