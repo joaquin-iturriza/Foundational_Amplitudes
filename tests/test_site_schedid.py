@@ -36,3 +36,20 @@ def test_slurm(m, out, want):
 def test_condor(m):
     assert m.parse_sched_id(CONDOR, "gzip: stdin: not in gzip format\n1 job(s) submitted to cluster 987654.\n") == "987654"
     assert m.parse_sched_id(CONDOR, "gzip: stdin: not in gzip format\n") is None
+
+
+def test_close_only_a_row_without_a_scheduler_id(m):
+    """`site close` records the hand-read state of a run whose sched_id is a submit-output line, and refuses a real id."""
+    c = m.ldb()
+    for rid, sid in (("r-bad", "gzip: stdin: not in gzip format"), ("r-ok", "123")):
+        c.execute("INSERT INTO runs (id,project,site,state,sched_id,item) VALUES (?,?,?,?,?,?)",
+                  (rid, "FA", "jeanzay", "UNKNOWN", sid, "it"))
+    c.commit()
+    ns = lambda run, item="it", state="CANCELLED": type("A", (), dict(run=run, item=item, state=state, evidence="ev"))
+    for bad in (ns("r-ok"), ns("r-bad", item="other"), ns("r-bad", state="RUNNING"), ns("r-none")):
+        with pytest.raises(SystemExit):
+            m.cmd_close(bad)
+    assert m.ldb().execute("SELECT state FROM runs WHERE id='r-bad'").fetchone()[0] == "UNKNOWN"
+    m.cmd_close(ns("r-bad"))
+    st, fin, note = m.ldb().execute("SELECT state,finished,note FROM runs WHERE id='r-bad'").fetchone()
+    assert st == "CANCELLED" and fin and "ev" in note
