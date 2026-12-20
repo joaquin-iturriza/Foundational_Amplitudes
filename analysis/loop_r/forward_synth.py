@@ -512,10 +512,10 @@ def amp_facts():
                           "sig_ramp_max": max(x["sig_ramp"] for x in f),
                           "sig_r_min": min(x["sig_r"] for x in f), "sig_r_max": max(x["sig_r"] for x in f),
                           "a_r_pull_max": max(abs(x["a_r"]) / x["sig_r"] for x in f)}
-    # test (ii') under design rev 10 (a4_dks.py judge): Z sides judged on |a(R)|, W sides listed
+    # test (ii') (a4_dks.py judge): Z sides under design rev 10, W sides (their own DKS amplitude) under rev 11
     S = dks["sides"]
-    W = [o for o in S.values() if o["verdict"] == "W side: listed"]
-    Z = [o for o in S.values() if o["verdict"] in ("pass", "fail")]
+    W = [o for o in S.values() if o["reference"].startswith("W")]
+    Z = [o for o in S.values() if not o["reference"].startswith("W")]
     out["dks"] = {"n": len(S), "z_n": dks["z_n"], "z_pass": dks["z_pass"], "z_abs_a_R_max": dks["z_abs_a_R_max"],
                   "z_b_R_pull_max": max(abs(o["b_R"]) / o["sig_b_R"] for o in Z),
                   "w_n": len(W), "w_abs_a_R_max": dks["w_abs_a_R_max"],
