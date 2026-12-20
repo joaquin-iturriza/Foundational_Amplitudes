@@ -207,7 +207,7 @@ def claims():
     out = {}
     for D in (4, 6):
         o = out[f"d{D}"] = {a: f(R["cells"][f"d{D}_{a}"]["all"]["median"]) for a in ARMS}
-        for n in ("W", "P", "H", "F/S"):
+        for n in ("W", "P", "H", "F/S", "SP/S", "NatS/SP"):   # SP/S, NatS/SP: the mu,sigma alone and the inputs on top of it
             pr = R["pairs"][f"d{D}_all"][n]
             o[n], o[n + "_band"] = f(pr["ratio"]), f(pr["band"])
         o["branch_all"] = R["branch"][f"d{D}_all"]
