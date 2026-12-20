@@ -1,0 +1,55 @@
+loop_transfer_uudd step [36] Part B design rev 2 (2026-12-21), after the design-reviewer's FIX on rev 1 (STUDIES.md [36])
+
+His words: D904 2026-12-08T16:10 "Okay, looking at those BS searches, it seems reasonable to stay towards the lower end
+of those ranges, perhaps not the smallest but the second smallest. Maybe we run with a fixed batch size, and the lr found,
+and we settle it like that, to be consistent."; D906 2026-12-08T16:15 "all of them" (his answer to whether D904 also
+covers the one-loop transfer studies; the question's text predates plan/joaquin_log.txt, not checked). D774
+2026-12-04T02:08 "Okay so for the runs that trained poorly you take wherever they had the min loss + 5% and that's the
+new number of steps, run at whatever the lr law tells you to put the lr, it's clear from the lr figures that the search
+barely does anything. Run it, don't ask, I want to wake up and have this done, don't waste my time". D921 2026-12-09T12:22
+"8. There is no reason to rerun the old runs just to shuffle the data, they are their own shuffle, please think about
+what you are asking".
+
+What Part A did (no GPU, b2_cells.py, figs_b2): every searched cell of this study's result figures rerun at B2 by the
+fixed-batch study (sweep/submit_fixed_batch.py F arm) and compared with its kept batch: B2 worse beyond the 3-seed range
+in 44 of 116 cells. Part B moves the results that were NOT searched (fine-tuned at another search's HPs) to B2.
+
+Arms (each run = its source cell's own config and lr at B2 = choices[1] of the search whose HPs it took; seeds 42-44;
+training rows drawn by seed as the B2 controls (sweep/submit_fixed_batch.py's F runs; data.train_draw not overridden,
+D907/D921: no rerun of old runs for a reshuffle, a new B2 run is a new run); launch path scripts/job_rerun_trial.sh on the
+source trial, overrides seed, training.batchsize=B2 and the arm's own keys (parent re-point), run dirs
+trial_*_rerunb2<arm>s<seed>; Hydra --cfg job checked locally per family before submission; one run per job):
+  B1  the seven fixed-HP parents' fine-tunes on one-loop u u~ -> d d~ g (par:uuddg-pool, par:uuddg-none, par:uuddg-split:
+      ftLddgvbfix, ftLoff42vbfix, ftLoff43vbfix, ftLddghardvbfix, ftLddgrandvbfix, ftLddgsoftvbfix, ftLddgrand10kvbfix) at
+      ltumk_shstd_ftLvbpropsrch[16k]'s B2 (50, 39, 125, 98, 312) and lr; that search kept another batch at every D_train:
+      7 x 5 x 3 = 105 runs. Controls: the searched pretrained and scratch arms' B2 runs (Part A).
+  B2  the mixture-sampled-pool retrains (step 34, data/smix_retrain_cells.json, at the flat searches' HPs): the 77 cells
+      whose source search kept another batch x 3 = 231 runs.
+  B3  D774's shortened reruns (data/short_rerun_cells.json: 44 drawn cells, 31 where the search kept another batch):
+      D774's check (short_rerun.flagged: the validation curve ends above its minimum by more than its median step) re-applied
+      to the B2 runs' own curves; only cells flagged at B2 rerun short at B2, N = ceil(1.05 x median flagged minimum step).
+      9 cells have B2 curves in data/fixed_batch_curves.json and all 9 are flagged (27 runs); 22 cells have no B2 curve
+      read yet (fixed_batch_read.py's curves path on their F runs' logs, CPU, before submission): at most 66 more runs.
+      Its lr is the open question below.
+  B4  the D831 MSE reruns at D_train 10^3.5, 10^4 (sec:uuddg-mse, seed 42, no search): 2 arms x 2 D_train = 4 runs at the
+      NLL searches' B2.
+  B5  step 35's edge arms not yet at B2: SP, NatS, FatS, SatF at D_train 10^2, 10^3, seeds 42-44 (24 runs) by
+      analysis/loop_transfer_uudd/submit_edge.py at B2 (as step [37]'s FnoLD/Sinp, the same path); S and F at B2 are Part A's
+      F reruns.
+Not here: loop_r's arms (loop_r's own question to Joaquin, 99 runs); the first run ltumk_slim_ (superseded by D746).
+
+Read: each standing figure (par:uuddg-pool/none/split, the smix figures, the transfer figures, sec:uuddg-mse, the edge
+figures) redrawn at B2 beside its B* version, same arms, names, colours and rules (band rule of par:uuddg-*, the transfer
+YES rule), cells whose verdict changes named; the read is of batch plus training draw (B2 runs draw rows by seed, the
+originals mostly by prefix), said with it.
+
+Cases: a source search that kept B2 (no rerun, its original stands, labelled); a run failing (labllm triage, fix where
+every run picks it up, resubmit, never dropped); a source trial dir absent on the chosen site (site copy first; the
+submitter refuses a site lacking it); site down (site pick over the others).
+
+Cost (analysis/loop_transfer_uudd/b2_partb.py @a848a2a92; hours per run = the registry's estimate of the source search's
+own B2 F reruns, V100, else the u u~ -> d d~ g F reruns' 0.16/0.16/0.29/0.56/0.49 h at D_train 10^2..10^4): B1 34.9,
+B2 69.8, B3 3.9 (+ at most 10.9), B4 2.1, B5 5.4 GPU-h: at most 457 runs, 126.9 GPU-h. Disk ~0.1 GB per run dir (the F
+reruns'), ~46 GB, against the site's free disk at submission (CC /sps/lpnhe 98 GB free 2026-12-20). Placement: site pick
+(2026-12-20: CC only, ~50 h to first start; Jean Zay held pending his answer on Jean Zay batches; lxplus no fitting GPU).
+Above the 30 GPU-h line: goes to Joaquin before any submission.
