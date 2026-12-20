@@ -5,7 +5,7 @@ on mse'): per searched cell, its kept trial rerun at seeds 42-44 as it ran (K), 
 
     python3 analysis/kit_twoloop/fixed_batch_read.py curves     # Jean Zay CPU job: validation curves of the one-loop higher cells
     python3 analysis/kit_twoloop/fixed_batch_read.py curvefig   # those curves, one figure per process, under OUT/fixed_batch
-    python3 analysis/kit_twoloop/fixed_batch_read.py [two_loop|one_loop]   # verdicts and seed bars to stdout, figures under OUT/fixed_batch
+    python3 analysis/kit_twoloop/fixed_batch_read.py [two_loop|one_loop|transfer_b2|step34|u2_b2]   # verdicts and seed bars to stdout, figures under OUT/fixed_batch
 
 Inputs: two-loop, the SCRREAD lines of every run in OUT/fixed_batch.jsonl (scratch_read.py collect on Jean Zay, read
 by scratch_read.batch_cells, seed-43-parent runs dropped, D922); one-loop, transfer_read.py batchcollect's
@@ -439,6 +439,51 @@ def transfer_b2(key="med_abs_ln"):
     return base + ".png"
 
 
+def u2_b2(procs, key="med_abs_ln"):
+    """The V_2/B - U_2 against V_2/B figure (u2_read.compare, plan steps 12/13) with both arms at the fixed batch B2
+    (D904, D906 'all of them'): per target, each arm's 3-seed median against D_train, bar [min, max] over seeds 42-44;
+    the paired verdict on x = ln(scrU2 / scr) per (D, seed) as u2_read.verdict. Prints U2B2 lines (stdout: KIT values)."""
+    import u2_read as u
+    C = two_loop(key)
+    recs, cellsD = [], {}
+    for i, proc in enumerate(procs):
+        xs = []
+        for D in sorted({c[2] for c in C["K"] if c[:2] == (proc, "scrU2")}):
+            v = {a: at_b2(C, proc, a, D) for a in ("scr", "scrU2")}
+            for a, w in v.items():
+                assert sorted(w) == [42, 43, 44], (proc, a, D, sorted(w))
+                y = np.array(list(w.values()))
+                m = float(np.median(y))
+                cellsD[proc, a, D] = w
+                recs.append({"panel": i, "arm": a, "x": D, "y": m, "yerr": [m - float(y.min()), float(y.max()) - m]})
+            xs += [float(np.log(v["scrU2"][sd] / v["scr"][sd])) for sd in (42, 43, 44)]
+        m, se, vd = u.verdict(xs)
+        print("U2B2 " + json.dumps({"process": proc, "key": key, "n_pairs": len(xs), "mean_x": m, "se": se, "verdict": vd}))
+    steps, trials = s.steps_by_D(cellsD)
+    st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in steps.items())
+    per = "; ".join(f"{u.PLAIN[p]}: D_train {', '.join(map(str, sorted({D for (q, a, D) in cellsD if q == p})))}"
+                    for p in procs)
+    base = os.path.join(FIG, f"u2_B2_{key}_D_{'_'.join(procs)}")
+    spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
+            "xlabel": r"$D_{\rm train}$", "sharey": False, "ncols": min(2, len(procs)), "legend_panel": 0,
+            "legend": "upper right", "panel_loc": "lower left", "arms": u.ARMS,
+            "panels": [{"label": dict(s.PROC)[p], "ylabel": s.YLAB[key]} for p in procs]}
+    os.makedirs(FIG, exist_ok=True)
+    s._draw(spec, base, (
+        f"{u.MEAS[key]} on KIT's two-loop bulk test events against D_train, the number of two-loop training events, "
+        f"one panel per process ({per}). |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both "
+        "arms are trained from scratch and scored on V_2/B, the V_2/B - U_2 arm with U_2 added back to its prediction. "
+        f"Every run is trained at batch B_2, the second-smallest batch its own {trials}-trial search (one per arm, "
+        "target and D_train, learning rate and batch chosen together) offered, at the learning rate of that search's "
+        "best trial. Each point is the median over seeds 42, 43, 44 (each its own draw of training events), its bar the "
+        f"smallest to the largest seed; each arm's points joined by a line; each panel has its own y range. Training "
+        f"steps per D_train ({st}), the same in both arms. Each run scored at its lowest-val_loss_no_reg checkpoint "
+        "after the sigma fit (a last stage fitting only the per-event uncertainty head, which leaves the prediction "
+        "unchanged); bulk test events = KIT's held-out test events away from the phase-space edges. "
+        + u.legend(procs) + " KIT = the providers of the two-loop data."))
+    return base + ".png"
+
+
 CURVES = os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "fixed_batch_curves.json")   # one-loop: ours
 CURVE_READ = r'''
 import glob, json, re, sys
@@ -722,6 +767,10 @@ def main():
     if "transfer_b2" in want:   # plan step 36: the transfer figure at the fixed batch (D904)
         for key in ("med_abs_ln", "mse_ln"):
             print("FIG", transfer_b2(key))
+    if "u2_b2" in want:   # the V_2/B - U_2 comparison at the fixed batch (D904, D906), its two B* figures' panels
+        for key in ("med_abs_ln", "mse_ln"):
+            for procs in (("ggtt", "qqtt"), ("uugg",)):
+                print("FIG", u2_b2(procs, key))
     if "step34" in want:   # the ten searches of plan step 34: D920 and ftTb at the fixed batch
         for key in ("med_abs_ln", "mse_ln"):
             d920(key), fttb(key)
