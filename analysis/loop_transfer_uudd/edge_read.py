@@ -329,14 +329,14 @@ def figs2():
                   "xlabel": r"$\mathrm{MSE}(\ln|V|)$", "xscale": "log", "row_in": 0.3, "row_pt": 8,
                   "panel_loc": "upper right", "legend": "upper left", "legend_panel": 0, "band": 2.6,
                   "xticks": [0.1, 0.2, 0.5, 1, 2], "xticklabels": ["0.1", "0.2", "0.5", "1", "2"]})
-    gname = {"soft": ("soft, $E_g/\\sqrt{\\hat s}<0.05$", "green", "v", -0.22),
-             "coll": ("collinear, $y<0.05$, not soft", "purple", "D", 0.0), "hard": ("hard, the rest", "grey", "s", 0.22)}
+    gname = {"soft": ("soft", "green", "v", -0.22), "coll": ("collinear", "purple", "D", 0.0),
+             "hard": ("hard", "grey", "s", 0.22)}   # short: the label and a wide legend collided (cold read 2); defined in the caption
     garms = {g: {"label": l, "color": c, "marker": m, "dy": dy, "ms": 4, "open": True} for g, (l, c, m, dy) in gname.items()}
     recs = [{"panel": i, "row": NAMES[a].replace("\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
             for i, D in enumerate((4, 6)) for a in ARMS for g in gname for s in SEEDS]   # every seed drawn: the spread is the read
     specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
                   "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "upper right",
-                  "legend": "lower right", "legend_panel": 1, "band": 1.5, "xlim": [0.03, 6]})   # the 10^3 rows end below 0.2: the legend beside them
+                  "legend": "upper left", "legend_panel": 0, "xlim": [0.03, 6]})
     line = {"S": "-", "SP": "--", "SatF": "-.", "NatS": ":", "FatS": "--", "F": "-"}   # overlapping stairs told apart (cold read 2)
     arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "line": line[a],
                 **({"lw": 2.2} if a in ("S", "F") else {})} for a in ARMS}
