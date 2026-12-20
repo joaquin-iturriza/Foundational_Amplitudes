@@ -21,7 +21,7 @@ A key is study|step|hash of the step text (study|runs|hash of the run ids); a to
 is gone or its text changed, so a listed step a worker leaves unchanged is not re-told after the worker ends.
 
 NW_RUNS_DB, NW_TRANSCRIPTS, NW_DETACHED, NW_TOLD, NW_PROC, NW_TODAY and NW_SESSION override the sources (tests)."""
-import datetime as dt, glob, hashlib, json, os, re, sqlite3, sys, time
+import datetime as dt, glob, hashlib, json, os, re, sqlite3, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -372,6 +372,7 @@ def needs(text):
                                  "run(s) not ended wait with nobody; start a study-worker with `site wait --fresh`" % (
                                      study, len(runs_open))))
     res["start"] += uncommitted(alive)
+    res["stagedel"] = staged_deletions()
     return res
 
 
@@ -398,8 +399,23 @@ def uncommitted(alive, age_h=24):
     return out
 
 
+def staged_deletions():
+    """[(key, line)]: files staged as deleted that are in HEAD and on disk (a plain commit would delete them)"""
+    try:
+        r = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--name-only", "--diff-filter=D"],
+                           capture_output=True, text=True, timeout=30)
+    except Exception:
+        return []
+    return [("stagedel|" + f, "staged deletion of %s, which is in HEAD and on disk: clear it with `git restore --staged "
+             "-- %s` (index only) before any plain commit" % (f, f))
+            for f in r.stdout.split("\n") if f and os.path.exists(os.path.join(ROOT, f))]
+
+
 def lines(res):
     out = []
+    if res.get("stagedel"):
+        out += ["Staged deletions of files that exist on disk (the index is wrong, not the files):"] + \
+               ["  " + l for _, l in res["stagedel"]]
     for key, title in (("start", "Running studies with no live worker and work it can do (start or resume one now; "
                                  "for the main session, never sent to Joaquin on its own):"),
                        ("main", "Open steps of running studies that wait on the main session's own call:"),

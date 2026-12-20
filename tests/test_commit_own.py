@@ -230,3 +230,25 @@ def test_whole_checkout_commit_refused(repo):
     head = g("rev-parse", "HEAD")
     rc, out = co.commit("loop_r", [], "loop_r: x", ["."], root=str(r))
     assert rc == 2 and "name the paths" in out and g("rev-parse", "HEAD") == head
+
+
+def test_new_file_commit_leaves_index_matching_head(repo):
+    """a new file committed by commit_own was in HEAD but absent from the real index (update-index without --add
+    failed): `git diff --cached` showed a staged deletion that a plain commit would have committed"""
+    r, g, agent = repo
+    (r / "new.py").write_text("x = 1\n")
+    (r / "other.py").write_text("staged by another agent\n")
+    g("add", "other.py")
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["new.py"], root=str(r))
+    assert rc == 0, out
+    assert g("diff", "--cached", "--name-status").split() == ["A", "other.py"]   # theirs kept, nothing of ours
+
+
+def test_needs_worker_lists_staged_deletion_of_file_on_disk(repo, monkeypatch):
+    r, g, agent = repo
+    import needs_worker
+    monkeypatch.setattr(needs_worker, "ROOT", str(r))
+    assert needs_worker.staged_deletions() == []
+    g("rm", "-q", "--cached", "docs/results.tex")
+    got = needs_worker.staged_deletions()
+    assert len(got) == 1 and "docs/results.tex" in got[0][1]

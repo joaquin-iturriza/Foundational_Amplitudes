@@ -420,7 +420,8 @@ def commit(study, extra, msg, paths, root=None, tries=2):
                 continue
             for _ in range(20):
                 if p in blobs:
-                    r = git("update-index", "--cacheinfo", "%s,%s,%s" % (mode_of(p, root), blobs[p], p), root=root)
+                    r = git("update-index", "--add", "--cacheinfo", "%s,%s,%s" % (mode_of(p, root), blobs[p], p),
+                            root=root)      # --add: a new file is absent from the index, else it shows as a staged deletion
                 else:
                     r = git("update-index", "--force-remove", "--", p, root=root)
                 if r.returncode == 0 or b"index.lock" not in r.stderr:
