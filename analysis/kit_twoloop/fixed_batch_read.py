@@ -444,7 +444,7 @@ def u2_b2(procs, key="med_abs_ln"):
     (D904, D906 'all of them'): per target, each arm's 3-seed median against D_train, bar [min, max] over seeds 42-44;
     the paired verdict on x = ln(scrU2 / scr) per (D, seed) as u2_read.verdict. Prints U2B2 lines (stdout: KIT values)."""
     import u2_read as u
-    C = two_loop(key)
+    C, Cd, R = two_loop(key), two_loop("dir"), records()
     recs, cellsD = [], {}
     for i, proc in enumerate(procs):
         xs = []
@@ -456,13 +456,20 @@ def u2_b2(procs, key="med_abs_ln"):
                 m = float(np.median(y))
                 cellsD[proc, a, D] = w
                 recs.append({"panel": i, "arm": a, "x": D, "y": m, "yerr": [m - float(y.min()), float(y.max()) - m]})
-            xs += [float(np.log(v["scrU2"][sd] / v["scr"][sd])) for sd in (42, 43, 44)]
+            for sd in (42, 43, 44):   # both runs of a pair scored as many test rows, against the exact truth;
+                ra, rc = (R[at_b2(Cd, proc, a, D)[sd]] for a in ("scrU2", "scr"))   # rows and truth event by event
+                assert ra["n"] == rc["n"] and ra["truth_kind"] == rc["truth_kind"] == "exact", (proc, D, sd)
+                if "rows_sha" in ra and "rows_sha" in rc:                            # where both reads carry them
+                    assert ra["rows_sha"] == rc["rows_sha"], (proc, D, sd)
+                if "truth_z" in ra and "truth_z" in rc:
+                    u.truth_match(ra, rc, f"{proc} D={D} seed={sd}")
+                xs.append(float(np.log(v["scrU2"][sd] / v["scr"][sd])))
         m, se, vd = u.verdict(xs)
         print("U2B2 " + json.dumps({"process": proc, "key": key, "n_pairs": len(xs), "mean_x": m, "se": se, "verdict": vd}))
     steps, trials = s.steps_by_D(cellsD)
     st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in steps.items())
     S = {x["sweep"]: x for x in json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
-    srch = lambda p, a, D: S.get(f"ho2_{a}_{p}_n{D}") or S[f"ho2_{a}_{p}_n{D}_perm"]
+    srch = lambda p, a, D: (S.get(f"ho2_{a}_{p}_n{D}_perm") if p in s.PERM else None) or S[f"ho2_{a}_{p}_n{D}"]   # as scratch_read: PERM targets count only their _perm search
     nb = lambda p, D: "/".join(str(srch(p, a, D)["choices"][1]) for a in ("scr", "scrU2"))
     bt = "; ".join(f"{u.PLAIN[p]}: " + ", ".join(f"{D}: {nb(p, D)}" for D in sorted({D for (q, _, D) in cellsD if q == p}))
                    for p in procs)
@@ -487,7 +494,8 @@ def u2_b2(procs, key="med_abs_ln"):
         "learning rate and batch size together, and N_2 is the second-smallest batch size that search offered; the run "
         "at N_2 uses the learning rate of that search's best trial, whatever batch size that trial had. N_2 differs "
         f"between D_train values; per D_train (V_2/B arm / V_2/B - U_2 arm): {bt}. Each point is the median over seeds 42, 43, 44 (each its own "
-        "draw of training events), its bar the smallest to the largest seed; each arm's points joined by a line; a "
+        "draw of training events), its bar the smallest to the largest seed; the two runs of each seed scored the same "
+        "number of test events against KIT's exact values; each arm's points joined by a line; a "
         "point hidden under the other arm's marker lies within one marker of it"
         + ("; each panel has its own y range. " if len(procs) > 1 else ". ") +
         f"Training steps per D_train ({st}), the same in both arms, so training compute (steps times N_2) differs "
