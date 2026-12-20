@@ -429,3 +429,16 @@ Why: rev 11's T1 fails W gamma u at 10 TeV with 8 replicas; the scratch rerun of
   Done before the review of this rev (vgam.check_Wg_equal_charges, 20 decays, same seed): relative difference 0.0;
   with the real charges the two differ (37.4542 against 37.4588), so the check is not trivial.
 Cost: local CPU ~30 min (A) plus ~5 min (B); nothing on a site.
+
+== rev 13 (2026-12-21): rev 12 (B) after the repo-reviewer FIX at 0ddf77caf ==
+Fixes applied (a4_dks.py wgscan): the leave-one-out bars use a weighted quadratic fit (weights 1/sigma) and divide by
+hypot(sigma_i, the fit's own prediction error at z_i, from its covariance); the Z gamma control is read at 1, 10 and
+100 TeV on the window [1e-5, 3e-4] (10 TeV / sqrt s)^2 M_Z^2/M_W^2 (same |t|/M^2 as W gamma at 10 TeV); the X scan's
+Z gamma points moved to v M_Z^2/M_W^2 (they sat at v M_W^2/M_Z^2, a different |t|/M_Z^2); T1 fails record |t|/M^2 of
+the side's own boson. Rerun as read by the printed rule (data/a4_wgscan.json): R - K smooth on W gamma t 0.57, u 2.78,
+Z gamma u control 1.10 / 1.73 / 2.14 sigma at 1 / 10 / 100 TeV (all within 4); X jump at v0 0.82 (within 4). So by
+rev 12 (B): no spike at the outlier, R smooth, outlier gone at 32 replicas = the 8-replica sigma understated it.
+"X smooth" is beyond 4 on all three including the Z gamma control (25.8 / 28.3 / 26.2 sigma): a design defect, as
+the repo-reviewer foresaw: a quadratic in ln v is not X's form across |t| ~ M^2 at X's 32-replica errors. No branch of
+(B)'s reading uses it once R - K is smooth (it only located a spike in X or in the truth), so rev 13 retires the bar
+with that reason; no rerun follows from it.

@@ -288,7 +288,7 @@ def wg32():
         n4 = int((np.abs(pull) > 4).sum())
         r.update(T1_n_beyond4=n4, T1_expected=p4 * len(R), T1=bool(n4 <= poisson.ppf(0.99, p4 * len(R))),
                  T1_fails=[{"v": r["v"][i], "R_minus_K": float(R[i] - r["K"]), "sigma": float(sg[i]),
-                            "t_over_MW2": r["v"][i] * float(k.split("@")[1]) ** 2 / MW ** 2}
+                            "t_over_M2": r["v"][i] * float(k.split("@")[1]) ** 2 / (MZ if "az" in k else MW) ** 2}
                            for i in np.flatnonzero(np.abs(pull) > 4)])
         print(f"{k:28s} K {r['K']:.3f} max|R-K| {r['max_dev']:.4f} beyond4 {n4} (exp {p4 * len(R):.3f}) T1 {r['T1']}")
     json.dump(A, open(f, "w"), indent=1)
@@ -303,7 +303,7 @@ def wgscan(rs=10000.0, n=10, rep=32):
     REP = rep
     vs = np.geomspace(1e-5, 3e-4, n)
     v0 = 3.98e-5
-    pts = [("Wg_u", v) for v in vs] + [("Wg_t", v) for v in vs] + [("Vg", v * MW ** 2 / MZ ** 2) for v in vs] + \
+    pts = [("Wg_u", v) for v in vs] + [("Wg_t", v) for v in vs] + [("Vg", v * MZ ** 2 / MW ** 2) for v in vs] + \
           [("Wg_u", v0 * f) for f in (0.99, 1.0, 1.01)]
     jobs = [(ev, rs, float(v * rs ** 2), (MZ,) if ev == "Vg" else (MW,), 2 * 10 ** 8 + 1000 * i) for i, (ev, v) in enumerate(pts)]
     with Pool() as P:
@@ -314,9 +314,14 @@ def wgscan(rs=10000.0, n=10, rep=32):
     for o in out:
         print(f"{o['ev']:5s} v {o['v']:.3e} |t|/M^2 {o['t_over_M2']:.3f} X {o['X']:.4f} +- {o['dX']:.4f}")
     # rev 12 (B) bars, 4 sigma each
-    def loo(v, y, e):   # max over points of |y_i - quadratic fit in ln v of the others| / hypot(e_i, fit's error ~ 0)
+    def loo(v, y, e):   # max over points of |y_i - weighted quadratic fit in ln v of the others| / hypot(e_i, fit's own error at z_i)
         z = np.log(v)
-        return max(abs(y[i] - np.polyval(np.polyfit(np.delete(z, i), np.delete(y, i), 2), z[i])) / e[i] for i in range(len(v)))
+        worst = 0.0
+        for i in range(len(v)):
+            c, C = np.polyfit(np.delete(z, i), np.delete(y, i), 2, w=1 / np.delete(e, i), cov="unscaled")
+            J = z[i] ** np.arange(2, -1, -1)
+            worst = max(worst, abs(y[i] - np.polyval(c, z[i])) / np.hypot(e[i], np.sqrt(J @ C @ J)))
+        return float(worst)
     bars = {}
     for ev in ("Wg_u", "Wg_t", "Vg"):
         o = [x for x in out[:3 * n] if x["ev"] == ev]
@@ -324,11 +329,14 @@ def wgscan(rs=10000.0, n=10, rep=32):
     lo, mid, hi = out[3 * n:]
     bars["X_jump_v0"] = abs(mid["X"] - (lo["X"] + hi["X"]) / 2) / np.hypot(mid["dX"], (lo["dX"] + hi["dX"]) / 2)
     W = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks_wg32.json")))
-    for key in WG + ["v4_bbx_az_nlo:u"]:
-        r = W[f"{key}@{int(rs)}"]
+    # R - K on the placed points over the same |t|/M^2 window: W gamma at 10 TeV; the Z gamma u control at every energy,
+    # v scaled by (10 TeV / sqrt s)^2 M_Z^2/M_W^2
+    for key, e in [(k, rs) for k in WG] + [("v4_bbx_az_nlo:u", e) for e in (1000.0, 10000.0, 100000.0)]:
+        r = W[f"{key}@{int(e)}"]
         v, R, sg = (np.array(r[k]) for k in ("v", "R", "sigma"))
-        m = (v >= 1e-5 * 0.9999) & (v <= 3e-4)
-        bars[f"RK_smooth.{key}"] = loo(v[m], R[m] - r["K"], sg[m])
+        f = (rs / e) ** 2 * (MZ ** 2 / MW ** 2 if "az" in key else 1.0)
+        m = (v >= 1e-5 * f * 0.9999) & (v <= 3e-4 * f * 1.0001)
+        bars[f"RK_smooth.{key}@{int(e)}"] = loo(v[m], R[m] - r["K"], sg[m])
     for k, x in bars.items():
         print(f"{k:28s} {x:6.2f} sigma -> {'beyond 4' if x > 4 else 'within 4'}")
     json.dump({"points": out, "bars_sigma": bars}, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
