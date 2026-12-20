@@ -46,6 +46,9 @@ def test_rewrites_refused(repo):
                         "'update-ref','refs/heads/trunk',%r]))" % (str(r), t)], capture_output=True)
     assert p.returncode != 0
     assert g("rev-parse", "HEAD") == head
+    g("update-ref", "-d", "refs/heads/trunk")                       # a deletion passes (pack-refs reports one)...
+    g("update-ref", "refs/heads/trunk", t, ok=False)                # ...but recreating trunk elsewhere is judged
+    g("update-ref", "refs/heads/trunk", head)                       # back where it was passes
 
 
 def test_forward_moves_pass(repo):

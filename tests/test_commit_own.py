@@ -213,3 +213,12 @@ def test_needs_worker_lists_old_uncommitted_lines(repo, monkeypatch):
     got = needs_worker.uncommitted(set())
     assert len(got) == 1 and got[0][1].startswith("loop_r: 1 uncommitted line(s) in docs/results.tex")
     assert needs_worker.uncommitted({"loop_r"}) == []                 # a live worker of it commits them
+
+
+def test_directory_commit_takes_untracked_and_unrecorded(repo):
+    r, g, agent = repo
+    (r / "analysis" / "loop_r").mkdir(parents=True)
+    (r / "analysis" / "loop_r" / "fig.py").write_text("x = 1\n")
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["analysis/loop_r"], root=str(r))
+    assert rc == 0, out
+    assert "x = 1" in g("show", "HEAD:analysis/loop_r/fig.py")

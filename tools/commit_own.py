@@ -318,7 +318,8 @@ def expand(path, root=None):
         return [path]
     pre = "" if path in (".", "") else path.rstrip("/") + "/"
     got = [st[0] for st in status(root) if st[0].startswith(pre)]
-    return got + (["STUDIES.md"] if pre == "" else [])
+    changed = git("ls-files", "-m", "-d", "-o", "--exclude-standard", "--", path, root=root).stdout.decode().split("\n")
+    return list(dict.fromkeys(got + [c for c in changed if c] + (["STUDIES.md"] if pre == "" else [])))
 
 
 def status(root=None):

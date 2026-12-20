@@ -12,9 +12,14 @@ while read -r old new ref; do
     [ "$ref" = refs/heads/trunk ] || continue
     # a caller that gives no expected old value (branch -f, update-ref without <old>) shows zeros: read the ref itself
     [ -z "$(echo "$old" | tr -d 0)" ] && old=$(git rev-parse -q --verify "$ref" 2>/dev/null)
-    [ -z "$old" ] && continue                                 # trunk created
-    # a deletion passes: git pack-refs (gc) reports packing a loose trunk as one, and git refuses to delete the
-    # checked-out branch itself
+    # trunk created: after a deletion (update-ref -d), the checked-out HEAD's reflog still holds where trunk was
+    if [ -z "$old" ] && [ "$(git symbolic-ref -q HEAD)" = refs/heads/trunk ]; then
+        log=$(git rev-parse --git-path logs/HEAD 2>/dev/null)
+        # its last entry with a commit (deleting trunk may log one with zeros)
+        [ -f "$log" ] && old=$(awk '$2 !~ /^0+$/ {o = $2} END {print o}' "$log")
+    fi
+    [ -z "$old" ] && continue
+    # a deletion passes (git pack-refs, run by gc, reports packing a loose trunk as one); recreating it is judged
     [ -z "$(echo "$new" | tr -d 0)" ] && continue
     if ! git merge-base --is-ancestor "$old" "$new" 2>/dev/null; then
         bad="$bad $old->$new"
