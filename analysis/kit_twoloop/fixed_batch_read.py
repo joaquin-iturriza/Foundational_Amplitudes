@@ -461,8 +461,17 @@ def u2_b2(procs, key="med_abs_ln"):
         print("U2B2 " + json.dumps({"process": proc, "key": key, "n_pairs": len(xs), "mean_x": m, "se": se, "verdict": vd}))
     steps, trials = s.steps_by_D(cellsD)
     st = "; ".join(f"{D}: {'/'.join(map(str, v))}" for D, v in steps.items())
+    S = {x["sweep"]: x for x in json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
+    srch = lambda p, a, D: S.get(f"ho2_{a}_{p}_n{D}") or S[f"ho2_{a}_{p}_n{D}_perm"]
+    nb = lambda p, D: "/".join(str(srch(p, a, D)["choices"][1]) for a in ("scr", "scrU2"))
+    bt = "; ".join(f"{u.PLAIN[p]}: " + ", ".join(f"{D}: {nb(p, D)}" for D in sorted({D for (q, _, D) in cellsD if q == p}))
+                   for p in procs)
     per = "; ".join(f"{u.PLAIN[p]}: D_train {', '.join(map(str, sorted({D for (q, a, D) in cellsD if q == p})))}"
                     for p in procs)
+    U2 = {"tt": "U_2 = the closed-form two-loop threshold logarithms of the t t~ finite remainder",
+          "uugg": "U_2 = H_1^2/2 (H_1 the one-loop hard function) plus the leading-colour (LC) soft and collinear "
+                  "two-loop logarithms; for u u~ g g V_2/B is KIT's two-loop hard function H_2"}
+    u2 = "; ".join(U2[k] for k in dict.fromkeys("uugg" if p == "uugg" else "tt" for p in procs))
     base = os.path.join(FIG, f"u2_B2_{key}_D_{'_'.join(procs)}")
     spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
             "xlabel": r"$D_{\rm train}$", "sharey": False, "ncols": min(2, len(procs)), "legend_panel": 0,
@@ -470,17 +479,23 @@ def u2_b2(procs, key="med_abs_ln"):
             "panels": [{"label": dict(s.PROC)[p], "ylabel": s.YLAB[key]} for p in procs]}
     os.makedirs(FIG, exist_ok=True)
     s._draw(spec, base, (
-        f"{u.MEAS[key]} on KIT's two-loop bulk test events against D_train, the number of two-loop training events, "
-        f"one panel per process ({per}). |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both "
-        "arms are trained from scratch and scored on V_2/B, the V_2/B - U_2 arm with U_2 added back to its prediction. "
-        f"Every run is trained at batch B_2, the second-smallest batch its own {trials}-trial search (one per arm, "
-        "target and D_train, learning rate and batch chosen together) offered, at the learning rate of that search's "
-        "best trial. Each point is the median over seeds 42, 43, 44 (each its own draw of training events), its bar the "
-        f"smallest to the largest seed; each arm's points joined by a line; each panel has its own y range. Training "
-        f"steps per D_train ({st}), the same in both arms. Each run scored at its lowest-val_loss_no_reg checkpoint "
-        "after the sigma fit (a last stage fitting only the per-event uncertainty head, which leaves the prediction "
-        "unchanged); bulk test events = KIT's held-out test events away from the phase-space edges. "
-        + u.legend(procs) + " KIT = the providers of the two-loop data."))
+        f"{u.MEAS[key]} on KIT's two-loop bulk test events against D_train, the number of two-loop training events "
+        f"({per}){', one panel per process' if len(procs) > 1 else ''}. |M|^2 is KIT's two-loop target V_2, the "
+        "two-loop finite remainder, which KIT quote as the ratio V_2/B to the Born |M|^2 B. Both arms are trained from "
+        "scratch and scored on V_2/B, the V_2/B - U_2 arm with U_2 added back to its prediction. Every run is trained "
+        f"at a batch size N_2 set by one fixed rule: for each process, arm and D_train one {trials}-trial search chose "
+        "learning rate and batch size together, and N_2 is the second-smallest batch size that search offered; the run "
+        "at N_2 uses the learning rate of that search's best trial, whatever batch size that trial had. N_2 differs "
+        f"between D_train values; per D_train (V_2/B arm / V_2/B - U_2 arm): {bt}. Each point is the median over seeds 42, 43, 44 (each its own "
+        "draw of training events), its bar the smallest to the largest seed; each arm's points joined by a line; a "
+        "point hidden under the other arm's marker lies within one marker of it"
+        + ("; each panel has its own y range. " if len(procs) > 1 else ". ") +
+        f"Training steps per D_train ({st}), the same in both arms, so training compute (steps times N_2) differs "
+        "between D_train values and is the same in both arms at each. Each run scored "
+        "at its lowest-val_loss_no_reg checkpoint after the sigma fit (a last stage fitting only the per-event "
+        "uncertainty head, which leaves the prediction unchanged); bulk test events = KIT's held-out test events "
+        "away from the phase-space edges. Legend: \"trained on V_2/B\" = from scratch on the two-loop target over the "
+        f"Born; \"trained on V_2/B-U_2\" = from scratch on it minus U_2; {u2}. KIT = the providers of the two-loop data."))
     return base + ".png"
 
 
