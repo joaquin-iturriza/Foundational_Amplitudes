@@ -684,3 +684,45 @@ def test_w14_ssh_error_is_no_reason(world, monkeypatch):
     monkeypatch.setattr(w.m, "run_ssh", lambda sc, cmd, timeout=60: (255, "client_loop: send disconnect: Broken pipe"))
     w.m._dead_chain(w.c, w.m.site_of("ccin2p3"), "ccin2p3", "9", "FA-ccin2p3-00000050")
     assert w.c.execute("SELECT pend_reason FROM runs WHERE id='FA-ccin2p3-00000050'").fetchone()[0] is None
+
+
+def _queued_sweep(w, log_moves, with_log=True):
+    """2026-12-20 fgft_full: driver_state.json written once, two trials queue/run for 3 h, the driver ends at 3.5 h."""
+    d = sweep_dir(w.tmp, {"0": {"rid": "FA-ccin2p3-000000a0", "status": "submitted"},
+                          "1": {"rid": "FA-ccin2p3-000000a1", "status": "submitted"}})
+    os.utime(os.path.join(d, "driver_state.json"), (T0, T0))
+    log = os.path.join(w.tmp, "driver.log")
+    open(log, "w").write("x")
+    os.utime(log, (T0, T0))
+    if with_log:
+        open(os.path.join(d, "detach.log"), "w").write(log)
+    w.add("FA-ccin2p3-000000a0", state="RUNNING", wall_h=40, seen=T0)
+    w.add("FA-ccin2p3-000000a1", state="PENDING", wall_h=40, queue_h=57)
+    w.at(3 * H, "FA-ccin2p3-000000a0", "COMPLETED")
+    w.at(3 * H, "FA-ccin2p3-000000a1", "COMPLETED")
+    orig = w.sleep
+
+    def sleep(s):
+        orig(s)
+        if log_moves:
+            os.utime(log, (w.t, w.t))
+        if w.t >= T0 + 3.5 * H and not os.path.exists(os.path.join(d, "detach.done")):
+            json.dump({"rc": 0}, open(os.path.join(d, "detach.done"), "w"))
+    w.m._sleep = sleep
+    return d
+
+
+def test_w7b_quiet_driver_with_queued_trials_is_not_stuck(world):
+    for with_log in (True, False):      # a fresh driver log, or a driver with no known log but trials in flight
+        w = world()
+        d = _queued_sweep(w, log_moves=True, with_log=with_log)
+        code, h = w.wait(sweep=[d])
+        assert code == 0 and h >= 3.5, (with_log, code, h)
+
+
+def test_w7c_nothing_moving_anywhere_is_stuck(world):
+    w = world()
+    d = _queued_sweep(w, log_moves=False)       # log, driver_state and trial states all still
+    w.timeline = []
+    code, h = w.wait(sweep=[d])
+    assert code == 5 and 2 <= h < 2.05, (code, h)

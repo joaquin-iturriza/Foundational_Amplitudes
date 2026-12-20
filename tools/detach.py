@@ -88,6 +88,8 @@ def main():
     p = subprocess.Popen(["bash", "-c", WRAP_EACH if a.each else WRAP, "detach", log, label, entry, token] + dones + ["--"]
                          + (a.each or cmd), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True, cwd=os.getcwd())
+    for f in dones:     # where the wait finds the driver's log to tell a quiet driver from a stalled one
+        open(os.path.join(os.path.dirname(f), "detach.log"), "w").write(log)
     print("log %s\npid %d" % (log, p.pid))
     for f in dones:
         print("done-file %s" % f)
