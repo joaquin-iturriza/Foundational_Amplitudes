@@ -108,9 +108,29 @@ line differs from their configs:
   Fn_pre_ps: sweep/sweep_config_ftmech_zng4g{,_d1e3}_ftnosetpreps_b128.yaml  (28-process parent, step-56000 snapshot)
   chunks analysis/finetune_mechanism/seed_chunks/zng4g{,_d1e3}_{ftglu,ftnoset,ftnosetpre}ps_b128_s{42,43,44}.txt
   (the chosen-trial HPs of Fg, Fg1k, Fn, Fn1k; Fn_pre takes Fn's), 18 runs, 3 x (3 x 1.06 + 3 x 0.33) = 12.5 GPU-h.
-Read: Fg_ps/Fn_pre_ps (stage matched), Fg_ps/Fn_ps (the old comparison under D746), Fn_pre_ps/Fn_ps (stage within one
-parent), each against S (scratch, unaffected by D746), three-seed geometric means with 2-sigma seed intervals.
-HP bias: all three arms sit at HPs searched under own, none at its parent_shared optimum, so the bias is no longer one
-arm's; the contingent searches of v3 stand (now under parent_shared) if a read is decided by less than the seed spread.
-The 2026-11-24 dilution numbers (under own) stay in the notes as they were read, with their target_stats named, until
-this read replaces or confirms them.
+Carried further (reviewer FIX of v4): the study's settings answer to D519 (par:ftm_zng4g: F/S, Fn/S, the settings'
+log share) also rests on own-statistics fine-tunes, so F_ps (the parent with the two settings, FA-ccin2p3-47e14eae)
+at batch 128 and 2048 and Fn_ps at batch 2048 run too, at their chosen trials, seeds 42-44:
+  sweep/sweep_config_ftmech_zng4g_{ftps_b128,ftps_b2048,ftnosetps_b2048}.yaml, chunks zng4g_{ftps_b128,ftps_b2048,
+  ftnosetps_b2048}_s4{2,3,4}.txt (F at 2048: the 24-trial search's chosen trial, ftx24). 9 runs, ~3 x 1.06 + 6 x 0.5
+  (estimate: batch-2048 runs are 1953 steps, limit 01:00) = 6.2 GPU-h. Step B total 27 runs, ~18.7 GPU-h.
+Measure scale: under parent_shared each run's target is standardized by the parent's pooled sigma (2.442 gluon,
+2.497 28-process; Z+4g's own sigma 1.120), so every arm's MSE(log|M|^2) is its val mu-MSE x its own run's
+data_stats.json prepd_std^2 (as zng4g_d1e3_read.py does), never S's std; the reader asserts each run's prepd_std equals
+its parent's pooled sigma. zng4g_ftnoset_read.py's single k2 = S's std^2 is replaced by the per-run std before the read.
+Reads and outcomes (2-sigma seed interval excluding 1, as v3):
+  Fg_ps/Fn_pre_ps at 1e4 and 1e3: v3's branches and contingent searches (16 / 24 trials, now under parent_shared).
+  Fg_ps/Fn_ps: confirms or reverses the published dilution (0.65 [0.48,0.88] at 1e4, 1.31 [1.26,1.37] at 1e3);
+    par:ftm_zng4g is rewritten on a reversal.
+  F_ps/Fn_ps at both batches: the settings' cost under parent_shared, against the own-statistics read.
+  X_ps/X (own) for every arm: the cost of own statistics; either outcome goes into par:ftm_zng4g beside the own numbers.
+  X_ps/S: a fine-tune at or above scratch is not read as "fine-tuning is worse" at HPs tuned under own statistics; if
+    X_ps is worse than X (own) beyond the 2-sigma interval, X_ps's own 16-trial search under parent_shared runs first.
+HP bias: Fg_ps, Fn_ps and F_ps sit at their own arms' optima searched under own statistics; Fn_pre_ps at Fn's, chosen
+for another start, so v3's bias against Fn_pre stands. The switch changes the target scale about 2.2x and the loss
+scale about 4.8x for every fine-tune, which moves the best lr and the weight of regularization_lambda; the shift is
+nearly common to the two no-settings parents (sigma 2.44 against 2.50) and mostly cancels in Fg_ps/Fn_ps and
+Fn_pre_ps/Fn_ps, but not against S, which stays at its own searched optimum: every X_ps/S carries a bias against the
+fine-tune (hence the rule above).
+The 2026-11-24 numbers (under own) stay in the notes as read, with their target_stats named, until this read replaces
+or confirms them.
