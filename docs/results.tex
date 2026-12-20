@@ -22914,8 +22914,9 @@ closest process does not reproduce between the halves: on three hard probes no n
 (bins, observables, all validation events) resolved it on all three (dead ends of steps 4 to 7), and over the stage-A
 probes the truth's closest is the same in both halves with a gap above the spread on only 44 of 223. More events
 sharpen it: per probe $\sigma_{D^2}\propto N_{\rm half}^{-\beta}$, median $\beta=0.72$, $95\%$ bootstrap $[0.67,
-0.78]$ over the 215 probes with three or more finite spreads (fig.~\ref{fig:extrap_mimic_scaling}), and the spread
-falls below the measured gap at $N_{\rm half}$ quartiles 4.1k, 11.8k and 59.3k events (212 probes finite). Stage B
+0.78]$ over the 215 probes with three or more finite spreads (fig.~\ref{fig:extrap_mimic_scaling}), and the fit, extended
+past the largest measured $N_{\rm half}$ (an estimate that assumes the power law holds), puts the spread below the
+measured gap at $N_{\rm half}$ quartiles 4.1k, 11.8k and 59.3k events (212 probes finite). Stage B
 below grew events for the 158 probes whose need was within ten times their stored events on the candidate list without the
 variants; on this list the same rule picks 148, 123 of them among the 158.
 % src: python3 analysis/extrap_explain/mimic_measure.py scaling_read --mm-v _v3 @8001672ed
@@ -23046,7 +23047,7 @@ candidate list grown to the probe's factor, 1 to 10 times the stored events), th
 networks of this stage are our catalogue's large-width pretraining (L-GATr slim large, quantum numbers and PDG ids, seed
 42), not the trial-1333 networks above; the matched control is the same networks at the stored events. The candidate lists of this stage leave out the trained
 top-mass variants, which have no grown events. The truth's
-closest pretraining process is resolved on 59 of the 158 with the new events, against 44 of the 158 at the stored events (the matched control), above
+closest pretraining process is resolved on 59 of the 158 with the new events, against 44 of the 158 at the stored events (the matched control, on this stage's candidate list), above
 the design's 55 (44 plus two binomial standard deviations), its yes branch; all 15 new ones are among the 104 grown, and on 64 of the
 104 the two halves still name different closest processes (fig.~\ref{fig:extrap_mimic_stageb_resolved}). On the 59
 resolved processes the prediction's closest pretraining process is the truth's on 40 (quantum numbers) and 42 (PDG ids),
