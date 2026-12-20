@@ -234,6 +234,22 @@ def test_generic_tolerances_need_a_reviewed_entry():
         kf.generic_ok.cache_clear()
 
 
+def test_studies_phrase_outside_kit_section_not_scope():
+    """The kit value guard refused loop_r step [28] and loop_transfer_uudd step [36] (one-loop decimals on a long line
+    holding a quoted "two loop" request / "two-loop model"): outside a kit_* section the bare phrase is no scope; a
+    kit_* section, a KIT / BCF name or a two-loop pool name in any section still is. Replays the current STUDIES.md diff."""
+    sec = ["## loop_r: x", "  - [28] a 7%s658 coefficient; 'also try two loop too'" % DOT, "## kit_twoloop_data: y", "  - two-loop ratio %s" % V,
+           "## loop_transfer_uudd: z", "  - [36] median B2/B* 1%s49, transfer_b2 is the two-loop model" % DOT, "  - ho_gg_tt pool %s" % W]
+    d = "+++ b/STUDIES.md\n@@ -0,0 +1,7 @@\n" + "".join("+%s\n" % l for l in sec)
+    assert kf.hits_in_diff(d, rx={}) == ["STUDIES.md:%d (a decimal in two-loop scope)" % i for i in (2, 4, 6, 7)]   # no text_of: whole scope
+    assert kf.hits_in_diff(d, rx={}, text_of=lambda fn: sec) == ["STUDIES.md:%d (a decimal in two-loop scope)" % i for i in (4, 7)]
+    f = os.path.join(ROOT, "STUDIES.md")
+    if os.path.exists(f):   # the live file as committed work stands: lines 269 and 307 pass
+        L = open(f).read().splitlines()
+        assert not kf.unsourced("STUDIES.md", L[268], kit_section=kf._kit_section(L, 269))
+        assert not kf.unsourced("STUDIES.md", L[306], kit_section=kf._kit_section(L, 307))
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

@@ -135,6 +135,11 @@ TWOLOOP_PATH = re.compile(r"^(?:analysis/kit_twoloop/|tests/test_kit_twoloop|too
                           r"sweep/gen_ho2\.py$|scripts/job_u2)")
 TWOLOOP_WORD = re.compile(r"two[- _]?loops?|(?<![A-Za-z0-9])2[- _]?loop|kit_twoloop|\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
                           r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|(?<!v4_)gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
+# STUDIES.md prose outside a kit_* section: the bare phrase "two loop" (a quoted request, a model name) is no scope there,
+# the KIT / BCF names, pools and files still are; a kit_twoloop pointer (path, study name) is no scope either (a long line must not be
+# scope by one phrase). Shortcut: a KIT value written beside only such a pointer in a non-kit_* section is not caught.
+TWOLOOP_STRONG = re.compile(r"\bKIT\s*/\s*BCF|\bBCF\s*/\s*KIT|\bBCF\b|\bU2\b|"
+                            r"\bho_(?:gg_tt|uu_tt|ee_uugg|gg_hh)|ee_uugg_lc|(?<!v4_)gg_hh_|gg_tt_2|uu_tt_2|foundational\.zip", re.I)
 DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
 # A commit hash such as 74359e419 has the shape of a decimal. It is no value when its exponent overflows a double
 # (> 308): decided on that fact, never on the shape; any other such token stays refused (fail-closed).
@@ -171,7 +176,7 @@ def generic_ok():
     return {v for v in vals if v not in bad and ("%g" % float(v)) not in bad}
 
 
-def unsourced(fn, line):
+def unsourced(fn, line, kit_section=True):
     """True when `line` (of file `fn`) is in two-loop scope and holds a decimal number (no tag exempts it; the
     published-constants file is checked by constants_unreviewed instead). The name is kept for the callers."""
     if fn == CONSTANTS:
@@ -180,7 +185,7 @@ def unsourced(fn, line):
     ok = generic_ok()
     if ok:   # a reviewed generic tolerance (rtol, floor, alpha) is no KIT value: dropped before the decimal test
         line = DEC.sub(lambda m: "" if m.group(0).lstrip("+-") in ok else m.group(0), line)
-    return bool(DEC.search(line)) and bool(TWOLOOP_PATH.match(fn) or TWOLOOP_WORD.search(line))
+    return bool(DEC.search(line)) and bool(TWOLOOP_PATH.match(fn) or (TWOLOOP_WORD if kit_section else TWOLOOP_STRONG).search(line))
 
 
 def constants_unreviewed(repo=None, staged=True):
@@ -266,9 +271,19 @@ def hits_in_lines(lines, name="text", rx=None):
     return ["%s:%d (listed from %s)" % (name, i, _has(rx, l)) for i, l in enumerate(lines, 1) if _has(rx, l)]
 
 
-def hits_in_diff(diff, rx=None):
-    """'file:line' (new-file line numbers) for each added line of a unified diff holding a listed value."""
+def _kit_section(lines, n):
+    """False when line n (1-based) of a STUDIES.md text lies under a `## ` heading that is not a kit_* study."""
+    for l in reversed(lines[:n]):
+        if l.startswith("## "):
+            return l.startswith("## kit_")
+    return True
+
+
+def hits_in_diff(diff, rx=None, text_of=None):
+    """'file:line' (new-file line numbers) for each added line of a unified diff holding a listed value.
+    text_of(fn) -> the new file's lines, used only to tell which STUDIES.md section an added line is in."""
     rx = rx or load()
+    texts = {}
     out, fn, n = [], "?", 0
     for l in diff.splitlines():
         if l.startswith("+++ "):
@@ -281,7 +296,8 @@ def hits_in_diff(diff, rx=None):
             src = _has(rx, l[1:])
             if src:
                 out.append("%s:%d (listed from %s)" % (fn, n, src))
-            elif unsourced(fn, l[1:]):
+            elif unsourced(fn, l[1:], _kit_section(texts.setdefault(fn, text_of(fn) or []), n)
+                           if fn == "STUDIES.md" and text_of else True):
                 out.append("%s:%d (a decimal in two-loop scope)" % (fn, n))
             elif size_hit(fn, l[1:]):
                 out.append("%s:%d (a two-loop file size)" % (fn, n))
@@ -297,8 +313,10 @@ def _git(repo, *a):
 def check_staged(extra_head=False, paths=(), repo=None):
     """extra_head: a commit with -a or paths (against HEAD, limited to the paths when given). repo: the repository
     (or worktree) the git command acts on."""
+    text_of = lambda fn: (_git(repo, "show", ":" + fn) if not extra_head else
+                          open(os.path.join(repo or ROOT, fn)).read()).splitlines()
     return hits_in_diff(_git(repo, "diff", "HEAD" if extra_head else "--cached", "-U0",
-                             *(["--"] + list(paths) if paths else []))) + constants_unreviewed(repo, not extra_head)
+                             *(["--"] + list(paths) if paths else [])), text_of=text_of) + constants_unreviewed(repo, not extra_head)
 
 
 def check_push(repo=None):
@@ -306,7 +324,7 @@ def check_push(repo=None):
     msgs = [("commit message of %s:%d (a decimal naming the two loops)" % (c[:9], i))
             for c, b in (x.split("\n", 1) for x in _git(repo, "log", "--format=%x00%H%n%B", "%s..HEAD" % up).split("\0")[1:])
             for i, l in enumerate(b.splitlines(), 1) if unsourced("", l) or size_hit("", l)]
-    return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up)) + msgs
+    return hits_in_diff(_git(repo, "log", "-p", "-U0", "--format=", "%s..HEAD" % up)) + msgs   # no text_of: STUDIES.md stays whole-scope
 
 
 # History scan (step 29, after 140e31a0e): every added line and commit-message line of the whole history of every ref.
