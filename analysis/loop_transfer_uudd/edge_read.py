@@ -211,7 +211,7 @@ def figs():
     edge_path_test: each run's test med|ln| per arm (open: one seed; bar: the 3-seed median), one panel per D_train."""
     import subprocess
     T, R = json.load(open(TRAJ)), json.load(open(OUT))
-    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "ms": 3} for a in ARMS}
+    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "ms": 3, "zorder": 5 if a == "S" else 3} for a in ARMS}   # the reference on top
     recs = []
     for i, D in enumerate((4, 6)):
         for a in ARMS:
@@ -226,7 +226,7 @@ def figs():
     s1 = {"kind": "panels", "out": os.path.join(FIG, "edge_path_val"), "records": recs, "arms": arms, "panels": PAN,
           "sharey": True, "xscale": "log", "yscale": "log", "xlabel": "training step",
           "ylabel": YLAB.replace("|)|$", r"|)|_{\rm val}$"), "process": LAB, "legend": "lower left", "legend_panel": 0,
-          "panel_loc": "upper left", "ylim": [0.01, 10]}
+          "panel_loc": "upper left", "ylim": [0.02, 3]}
     recs2, rarms = [], {"one": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
                         "med": {"color": "vermillion", "marker": "|", "label": "median of 3 seeds", "zorder": 6, "ms": 14}}
     for i, D in enumerate((4, 6)):
