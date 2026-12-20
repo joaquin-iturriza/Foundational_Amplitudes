@@ -62,9 +62,10 @@ def test_exact_name_family(tmp_path):
 
 
 def test_scratch(tmp_path):
-    """--scratch: the SCRATCH targets of runs/<dir>/<trial> links and their zz_delta outputs go to <dir>_scratch.tar;
-    nothing is removed; a link elsewhere, an unlinked SCRATCH dir and a WORK trial stay out; a dangling link or a
-    missing dir makes the job exit 1 after ARCHIVE_SCRATCH_DONE; --scratch with --auto is refused."""
+    """--scratch: every trial dir under $SCRATCH/runs/<dir> and every $SCRATCH/zz_delta/<dir>__* go to
+    <dir>_scratch.tar, linked from runs/ or not (an archive of runs/<dir> removed the links); nothing is removed; a
+    WORK trial, a link elsewhere and another dir's zz_delta stay out; a later run tars only new dirs; a dangling link
+    or a missing dir makes the job exit 1 after ARCHIVE_SCRATCH_DONE; a misplaced option is refused."""
     pd, scr = tmp_path / "co", tmp_path / "scratch"
     (pd / "scripts").mkdir(parents=True)
     (pd / "sites").mkdir()
@@ -78,25 +79,32 @@ def test_scratch(tmp_path):
         (pd / "runs" / fam / t).symlink_to(scr / "runs" / fam / t)
     (scr / "zz_delta" / (fam + "__trial_0001_rerunkbs42")).mkdir(parents=True)
     (scr / "zz_delta" / (fam + "__trial_0001_rerunkbs42") / "delta.npz").write_text("d")
-    (scr / "runs" / fam / "not_linked").mkdir()
+    (scr / "runs" / fam / "trial_0003_rerunkbs42").mkdir()                     # its link went with runs/<dir>
+    (scr / "zz_delta" / (fam + "0__trial_0001")).mkdir()                        # another dir (..._n1000)
+    gone = "ho2_ftT_qqtt_n100"                                                   # runs/<dir> archived, links gone
+    (scr / "runs" / gone / "trial_0007_rerunfbs42").mkdir(parents=True)
+    (scr / "zz_delta" / (gone + "__trial_0007_rerun42")).mkdir()
     (pd / "runs" / fam / "elsewhere").symlink_to(tmp_path)
     store = tmp_path / "store"
 
     def run(*args):
         return subprocess.run(["bash", str(pd / "scripts" / "archive_runs.sh"), *args], capture_output=True,
                               text=True, env={**os.environ, "CCORCH_PROJECT_DIR": str(pd)})
-    r = run("--scratch", str(store), fam)
+    r = run("--scratch", str(store), fam, gone)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert r.stdout.splitlines()[-1] == "ARCHIVE_SCRATCH_DONE ok=1 failed=0 dangling=0"
+    assert r.stdout.splitlines()[-1] == "ARCHIVE_SCRATCH_DONE ok=2 failed=0 dangling=0"
+    with tarfile.open(store / (gone + "_scratch.tar")) as tf:
+        assert set(tf.getnames()) == {"runs/%s/trial_0007_rerunfbs42" % gone, "zz_delta/%s__trial_0007_rerun42" % gone}
     with tarfile.open(store / (fam + "_scratch.tar")) as tf:
         names = set(tf.getnames())
     want = {"runs/%s/trial_0001_rerunkbs4%d%s" % (fam, s, x) for s in (2, 3) for x in ("", "/models", "/result.json")}
     want |= {"zz_delta/%s__trial_0001_rerunkbs42%s" % (fam, x) for x in ("", "/delta.npz")}
+    want |= {"runs/%s/trial_0003_rerunkbs42" % fam}
     assert names == want
     assert (scr / "runs" / fam / "trial_0001_rerunkbs42" / "result.json").exists()
     assert (pd / "runs" / fam / "trial_0001_rerunkbs42").is_symlink() and (pd / "runs" / fam / "trial_0001").is_dir()
     r = run("--scratch", str(store), fam)                       # again, nothing new
-    assert r.returncode == 0 and "already in" in r.stdout and len(list(store.glob("*.tar"))) == 1
+    assert r.returncode == 0 and "already in" in r.stdout and len(list(store.glob(fam + "*.tar"))) == 1
     t = "trial_0002_rerunkbs42"                                  # a rerun landing after the first archive
     (scr / "runs" / fam / t).mkdir()
     (scr / "runs" / fam / t / "result.json").write_text(t)

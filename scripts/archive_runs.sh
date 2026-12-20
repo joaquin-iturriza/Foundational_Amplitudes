@@ -20,10 +20,11 @@
 # of its subdirectories every one is archived except a rerun (*_rerun*), a trial with a rerun beside it, a symlink, and
 # a path listed in <list> (one per line, as $TOP/<dir>/<trial>); the tar is <family>_unkept.tar.
 #     site submit jeanzay FA scripts/archive_runs.sh --hdr=--partition=archive -- --scratch <dest_dir> <dir> [<dir> ...]
-# --scratch (alone, no --top/--keep/--auto): for each sweep directory runs/<dir> (an exact name, not a prefix), the
-# run dirs FA_RUNS_ON_SCRATCH left on $SCRATCH (runs/<dir>/<trial> a symlink to $SCRATCH/runs/<dir>/<trial>) and
-# their eval_delta outputs ($SCRATCH/zz_delta/<dir>__<trial>, never in the run dir) go, tarred from $SCRATCH, into
-# <dir>_scratch.tar (a later run adds what no earlier tar holds into <dir>_scratch_<date>.tar), verified; nothing is removed (SCRATCH purges itself; the links stay, one WORK file each).
+# --scratch (alone, no --top/--keep/--auto): for each sweep directory <dir> (an exact name, not a prefix), the run
+# dirs FA_RUNS_ON_SCRATCH left in $SCRATCH/runs/<dir>/ (runs/<dir>/<trial> on WORK was a symlink to them) and the
+# eval_delta outputs $SCRATCH/zz_delta/<dir>__* (never in the run dir) go, tarred from $SCRATCH, into
+# <dir>_scratch.tar (a later run adds what no earlier tar holds into <dir>_scratch_<date>.tar), verified; nothing is
+# removed (SCRATCH purges itself; any links stay, one WORK file each).
 # Restore: tar -xf <tar> -C "$SCRATCH". A dangling link is reported; any miss makes the job exit 1, and the last
 # line is ARCHIVE_SCRATCH_DONE ok=<n> failed=<m> dangling=<k>. Jean Zay: STORE is seen from the archive partition.
 set -uo pipefail
@@ -81,17 +82,14 @@ for fam in "$@"; do
             echo "$c"; done; done)
         out="$DEST/${fam}_unkept.tar"
     fi
-    if [ $SCR = 1 ]; then   # only the dirs a link in runs/<family>/ points to; a dangling link is reported
-        [ -d "$LINKS/$fam" ] || { echo "$fam: no runs/$fam"; failed=$((failed + 1)); continue; }
+    if [ $SCR = 1 ]; then   # every trial dir under $SCRATCH/runs/<dir> and every $SCRATCH/zz_delta/<dir>__* read
+        # (not chosen by the links in runs/: an archive of runs/<dir> by the other modes removes them, 2026-12-15)
+        [ -d "runs/$fam" ] || { echo "$fam: no $SCRATCH/runs/$fam"; failed=$((failed + 1)); continue; }
         dirs=""
-        for l in "$LINKS/$fam"/*; do
-            [ -L "$l" ] || continue
-            t=$(readlink "$l"); [[ "$t" == "$SCRATCH/runs/$fam/"* ]] || continue
-            if [ ! -d "$t" ]; then echo "$fam: dangling link $l -> $t" >&2; dangling=$((dangling + 1)); continue; fi
-            dirs+="runs/$fam/${t##*/}"$'\n'
-            for z in "zz_delta/${fam}__${t##*/}" "zz_delta/${fam}__${t##*/}"_{seed,tf32,zs}*; do
-                [ -d "$z" ] && dirs+="$z"$'\n'
-            done
+        for t in "runs/$fam"/* "zz_delta/${fam}__"*; do [ -d "$t" ] && [ ! -L "$t" ] && dirs+="$t"$'\n'; done
+        [ -L "$LINKS/$fam" ] || for l in "$LINKS/$fam"/*; do   # a link whose SCRATCH dir is gone (purged)
+            [ -L "$l" ] && [[ "$(readlink "$l")" == "$SCRATCH/runs/$fam/"* ]] && [ ! -e "$l" ] \
+                && { echo "$fam: dangling link $l -> $(readlink "$l")" >&2; dangling=$((dangling + 1)); }
         done
         dirs=${dirs%$'\n'}
         out="$DEST/${fam}_scratch.tar"
