@@ -6,11 +6,37 @@
    "panel": 0,
    "arm": "gluon",
    "x": 0,
+   "y": -7.658,
+   "yerr": 0.042
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 0,
+   "y": -7.6667
+  },
+  {
+   "panel": 1,
+   "arm": "gluon",
+   "x": 0,
    "y": 0.008699999999999264,
    "yerr": 0.042
   },
   {
    "panel": 0,
+   "arm": "gluon",
+   "x": 1,
+   "y": -7.658,
+   "yerr": 0.042
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 1,
+   "y": -7.6667
+  },
+  {
+   "panel": 1,
    "arm": "gluon",
    "x": 1,
    "y": 0.008699999999999264,
@@ -20,11 +46,37 @@
    "panel": 0,
    "arm": "gluon",
    "x": 2,
+   "y": -3.992,
+   "yerr": 0.047
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 2,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "gluon",
+   "x": 2,
    "y": 0.008000000000000007,
    "yerr": 0.047
   },
   {
    "panel": 0,
+   "arm": "gluon",
+   "x": 3,
+   "y": -3.992,
+   "yerr": 0.047
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 3,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
    "arm": "gluon",
    "x": 3,
    "y": 0.008000000000000007,
@@ -34,11 +86,37 @@
    "panel": 0,
    "arm": "gluon",
    "x": 4,
+   "y": -0.313,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 4,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
+   "arm": "gluon",
+   "x": 4,
    "y": 0.020299999999999985,
    "yerr": 0.122
   },
   {
    "panel": 0,
+   "arm": "gluon",
+   "x": 5,
+   "y": -0.313,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 5,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
    "arm": "gluon",
    "x": 5,
    "y": 0.020299999999999985,
@@ -48,11 +126,37 @@
    "panel": 0,
    "arm": "gluon",
    "x": 6,
+   "y": -0.331,
+   "yerr": 0.044
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 6,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
+   "arm": "gluon",
+   "x": 6,
    "y": 0.0022999999999999687,
    "yerr": 0.044
   },
   {
    "panel": 0,
+   "arm": "gluon",
+   "x": 7,
+   "y": -0.309,
+   "yerr": 0.131
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 7,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
    "arm": "gluon",
    "x": 7,
    "y": 0.02429999999999999,
@@ -62,11 +166,37 @@
    "panel": 0,
    "arm": "gluon",
    "x": 8,
+   "y": -0.313,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 8,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
+   "arm": "gluon",
+   "x": 8,
    "y": 0.020299999999999985,
    "yerr": 0.122
   },
   {
    "panel": 0,
+   "arm": "gluon",
+   "x": 9,
+   "y": -0.313,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 9,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
    "arm": "gluon",
    "x": 9,
    "y": 0.020299999999999985,
@@ -76,11 +206,37 @@
    "panel": 0,
    "arm": "gluon",
    "x": 10,
+   "y": -0.331,
+   "yerr": 0.044
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 10,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
+   "arm": "gluon",
+   "x": 10,
    "y": 0.0022999999999999687,
    "yerr": 0.044
   },
   {
    "panel": 0,
+   "arm": "gluon",
+   "x": 11,
+   "y": -0.309,
+   "yerr": 0.131
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 11,
+   "y": -0.3333
+  },
+  {
+   "panel": 1,
    "arm": "gluon",
    "x": 11,
    "y": 0.02429999999999999,
@@ -89,12 +245,18 @@
   {
    "panel": 0,
    "arm": "quark",
-   "x": 12,
-   "y": 0.008999999999999897,
+   "x": 13,
+   "y": -3.991,
    "yerr": 0.04
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 13,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
    "arm": "quark",
    "x": 13,
    "y": 0.008999999999999897,
@@ -104,11 +266,37 @@
    "panel": 0,
    "arm": "quark",
    "x": 14,
-   "y": 0.0030000000000001137,
+   "y": -3.991,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 14,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 14,
+   "y": 0.008999999999999897,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 15,
+   "y": -3.997,
    "yerr": 0.013
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 15,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
    "arm": "quark",
    "x": 15,
    "y": 0.0030000000000001137,
@@ -118,25 +306,77 @@
    "panel": 0,
    "arm": "quark",
    "x": 16,
+   "y": -3.997,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 16,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 16,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 17,
+   "y": -4.006,
+   "yerr": 0.021
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 17,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 17,
    "y": -0.006000000000000227,
    "yerr": 0.021
   },
   {
    "panel": 0,
    "arm": "quark",
-   "x": 17,
+   "x": 18,
+   "y": -3.999,
+   "yerr": 0.007
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 18,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 18,
    "y": 0.0009999999999998899,
    "yerr": 0.007
   },
   {
    "panel": 0,
    "arm": "quark",
-   "x": 18,
-   "y": 0.008999999999999897,
+   "x": 19,
+   "y": -3.991,
    "yerr": 0.04
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 19,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
    "arm": "quark",
    "x": 19,
    "y": 0.008999999999999897,
@@ -146,11 +386,37 @@
    "panel": 0,
    "arm": "quark",
    "x": 20,
-   "y": 0.0030000000000001137,
+   "y": -3.991,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 20,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 20,
+   "y": 0.008999999999999897,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 21,
+   "y": -3.997,
    "yerr": 0.013
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 21,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
    "arm": "quark",
    "x": 21,
    "y": 0.0030000000000001137,
@@ -160,25 +426,77 @@
    "panel": 0,
    "arm": "quark",
    "x": 22,
+   "y": -3.997,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 22,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 22,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 23,
+   "y": -4.006,
+   "yerr": 0.021
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 23,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 23,
    "y": -0.006000000000000227,
    "yerr": 0.021
   },
   {
    "panel": 0,
    "arm": "quark",
-   "x": 23,
+   "x": 24,
+   "y": -3.999,
+   "yerr": 0.007
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 24,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 24,
    "y": 0.0009999999999998899,
    "yerr": 0.007
   },
   {
    "panel": 0,
    "arm": "quark",
-   "x": 24,
-   "y": 0.0030000000000001137,
+   "x": 25,
+   "y": -3.997,
    "yerr": 0.013
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 25,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
    "arm": "quark",
    "x": 25,
    "y": 0.0030000000000001137,
@@ -188,11 +506,37 @@
    "panel": 0,
    "arm": "quark",
    "x": 26,
+   "y": -3.997,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 26,
+   "y": -4.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 26,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 27,
    "y": -0.035,
    "yerr": 0.111
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 27,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
    "arm": "quark",
    "x": 27,
    "y": -0.035,
@@ -207,6 +551,19 @@
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 28,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 28,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
    "arm": "quark",
    "x": 29,
    "y": -0.035,
@@ -214,41 +571,92 @@
   },
   {
    "panel": 0,
-   "arm": "w",
+   "arm": "closed",
+   "x": 29,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 29,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
    "x": 30,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 30,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "quark",
+   "x": 30,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "w",
+   "x": 32,
+   "y": -8.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 32,
+   "y": -8.0
+  },
+  {
+   "panel": 1,
+   "arm": "w",
+   "x": 32,
    "y": 0.0,
    "yerr": 0.0
   },
   {
    "panel": 0,
    "arm": "w",
-   "x": 31,
+   "x": 33,
+   "y": -8.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 33,
+   "y": -8.0
+  },
+  {
+   "panel": 1,
+   "arm": "w",
+   "x": 33,
    "y": 0.0,
    "yerr": 0.0
   },
   {
    "panel": 0,
    "arm": "flavour",
-   "x": 32,
-   "y": 0.0042999999999997485,
+   "x": 35,
+   "y": -2.329,
    "yerr": 0.02
   },
   {
    "panel": 0,
-   "arm": "flavour",
-   "x": 33,
-   "y": 0.0042999999999997485,
-   "yerr": 0.02
+   "arm": "closed",
+   "x": 35,
+   "y": -2.3333
   },
   {
-   "panel": 0,
-   "arm": "flavour",
-   "x": 34,
-   "y": 0.0042999999999997485,
-   "yerr": 0.02
-  },
-  {
-   "panel": 0,
+   "panel": 1,
    "arm": "flavour",
    "x": 35,
    "y": 0.0042999999999997485,
@@ -258,25 +666,77 @@
    "panel": 0,
    "arm": "flavour",
    "x": 36,
-   "y": 0.0006999999999999229,
-   "yerr": 0.006
+   "y": -2.329,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 36,
+   "y": -2.3333
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 36,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
   },
   {
    "panel": 0,
    "arm": "flavour",
    "x": 37,
-   "y": 0.0006999999999999229,
-   "yerr": 0.006
+   "y": -2.329,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 37,
+   "y": -2.3333
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 37,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
   },
   {
    "panel": 0,
    "arm": "flavour",
    "x": 38,
-   "y": 0.0006999999999999229,
+   "y": -2.329,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 38,
+   "y": -2.3333
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 38,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": 39,
+   "y": -0.666,
    "yerr": 0.006
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 39,
+   "y": -0.6667
+  },
+  {
+   "panel": 1,
    "arm": "flavour",
    "x": 39,
    "y": 0.0006999999999999229,
@@ -286,46 +746,117 @@
    "panel": 0,
    "arm": "flavour",
    "x": 40,
+   "y": -0.666,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 40,
+   "y": -0.6667
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 40,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": 41,
+   "y": -0.666,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 41,
+   "y": -0.6667
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 41,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": 42,
+   "y": -0.666,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 42,
+   "y": -0.6667
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 42,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": 43,
+   "y": 0.333,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 43,
+   "y": 0.3333
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 43,
    "y": -0.00029999999999996696,
    "yerr": 0.0
   },
   {
    "panel": 0,
    "arm": "flavour",
-   "x": 41,
+   "x": 44,
+   "y": 0.333,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 44,
+   "y": 0.3333
+  },
+  {
+   "panel": 1,
+   "arm": "flavour",
+   "x": 44,
    "y": -0.00029999999999996696,
    "yerr": 0.0
   },
   {
    "panel": 0,
    "arm": "none",
-   "x": 42,
+   "x": 46,
    "y": 0.0,
    "yerr": 0.0
   },
   {
    "panel": 0,
-   "arm": "none",
-   "x": 43,
-   "y": -0.0,
-   "yerr": 0.0
+   "arm": "closed",
+   "x": 46,
+   "y": 0.0
   },
   {
-   "panel": 0,
-   "arm": "none",
-   "x": 44,
-   "y": -0.0,
-   "yerr": 0.0
-  },
-  {
-   "panel": 0,
-   "arm": "none",
-   "x": 45,
-   "y": 0.0,
-   "yerr": 0.0
-  },
-  {
-   "panel": 0,
+   "panel": 1,
    "arm": "none",
    "x": 46,
    "y": 0.0,
@@ -340,20 +871,72 @@
   },
   {
    "panel": 0,
-   "arm": "none",
-   "x": 48,
-   "y": 0.002,
-   "yerr": 0.011
+   "arm": "closed",
+   "x": 47,
+   "y": 0.0
   },
   {
-   "panel": 0,
+   "panel": 1,
    "arm": "none",
-   "x": 49,
+   "x": 47,
    "y": -0.0,
    "yerr": 0.0
   },
   {
    "panel": 0,
+   "arm": "none",
+   "x": 48,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 48,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 48,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 49,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 49,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 49,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 50,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 50,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
    "arm": "none",
    "x": 50,
    "y": 0.0,
@@ -368,10 +951,36 @@
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 51,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
    "arm": "none",
-   "x": 52,
+   "x": 51,
    "y": -0.0,
    "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 52,
+   "y": 0.002,
+   "yerr": 0.011
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 52,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 52,
+   "y": 0.002,
+   "yerr": 0.011
   },
   {
    "panel": 0,
@@ -382,23 +991,75 @@
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 53,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 53,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
    "arm": "none",
    "x": 54,
    "y": 0.0,
-   "yerr": 0.001
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 54,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 54,
+   "y": 0.0,
+   "yerr": 0.0
   },
   {
    "panel": 0,
    "arm": "none",
    "x": 55,
-   "y": 0.002,
-   "yerr": 0.011
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 55,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 55,
+   "y": -0.0,
+   "yerr": 0.0
   },
   {
    "panel": 0,
    "arm": "none",
    "x": 56,
-   "y": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 56,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 56,
+   "y": -0.0,
    "yerr": 0.0
   },
   {
@@ -410,42 +1071,187 @@
   },
   {
    "panel": 0,
-   "arm": "mixed",
+   "arm": "closed",
+   "x": 57,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 57,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
    "x": 58,
-   "y": 0.08130000000000015,
-   "yerr": 0.002
+   "y": 0.0,
+   "yerr": 0.001
   },
   {
    "panel": 0,
-   "arm": "mixed",
+   "arm": "closed",
+   "x": 58,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 58,
+   "y": 0.0,
+   "yerr": 0.001
+  },
+  {
+   "panel": 0,
+   "arm": "none",
    "x": 59,
+   "y": 0.002,
+   "yerr": 0.011
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 59,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 59,
+   "y": 0.002,
+   "yerr": 0.011
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 60,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 60,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 60,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 61,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 61,
+   "y": 0.0
+  },
+  {
+   "panel": 1,
+   "arm": "none",
+   "x": 61,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "mixed",
+   "x": 63,
+   "y": -2.387,
+   "yerr": 0.002
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 63,
+   "y": -2.4683
+  },
+  {
+   "panel": 1,
+   "arm": "mixed",
+   "x": 63,
    "y": 0.08130000000000015,
    "yerr": 0.002
   },
   {
    "panel": 0,
    "arm": "mixed",
-   "x": 60,
+   "x": 66,
+   "y": -2.387,
+   "yerr": 0.002
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 66,
+   "y": -2.4683
+  },
+  {
+   "panel": 1,
+   "arm": "mixed",
+   "x": 66,
+   "y": 0.08130000000000015,
+   "yerr": 0.002
+  },
+  {
+   "panel": 0,
+   "arm": "mixed",
+   "x": 69,
+   "y": -0.681,
+   "yerr": 0.038
+  },
+  {
+   "panel": 0,
+   "arm": "closed",
+   "x": 69,
+   "y": -0.6849
+  },
+  {
+   "panel": 1,
+   "arm": "mixed",
+   "x": 69,
    "y": 0.0038999999999999035,
    "yerr": 0.038
   },
   {
    "panel": 0,
    "arm": "mixed",
-   "x": 61,
-   "y": 0.0038999999999999035,
+   "x": 72,
+   "y": -0.681,
    "yerr": 0.038
   },
   {
    "panel": 0,
+   "arm": "closed",
+   "x": 72,
+   "y": -0.6849
+  },
+  {
+   "panel": 1,
+   "arm": "mixed",
+   "x": 72,
+   "y": 0.0038999999999999035,
+   "yerr": 0.038
+  },
+  {
+   "panel": 1,
    "arm": "zero",
    "x": -1,
    "y": 0.0
   },
   {
-   "panel": 0,
+   "panel": 1,
    "arm": "zero",
-   "x": 62,
+   "x": 73,
    "y": 0.0
   }
  ],
@@ -465,14 +1271,14 @@
    "open": false
   },
   "w": {
-   "label": "$W$ exchange between quark lines (2 sides)",
+   "label": "$W$ between two quark lines (2 sides)",
    "color": "orange",
    "marker": "D",
    "line": "",
    "open": false
   },
   "flavour": {
-   "label": "flavour exchange, no particle (10 sides)",
+   "label": "flavour exchange only (10 sides)",
    "color": "purple",
    "marker": "v",
    "line": "",
@@ -486,11 +1292,17 @@
    "open": false
   },
   "mixed": {
-   "label": "four-quark, Born mixing QCD and\nelectroweak orders (4 sides)",
+   "label": "four-quark, Born mixing QCD\nand electroweak orders (4 sides)",
    "color": "black",
    "marker": "o",
    "line": "",
    "open": true
+  },
+  "closed": {
+   "label": "closed form $b_{\\rm closed}$",
+   "color": "black",
+   "marker": "_",
+   "line": ""
   },
   "zero": {
    "label": null,
@@ -499,24 +1311,37 @@
    "line": "--"
   }
  },
- "ncols": 2,
+ "ncols": 1,
  "legend_spare": true,
  "sharey": false,
- "yscale": "symlog",
- "ylinthresh": 0.01,
+ "legend_pt": "min",
  "panels": [
   {
-   "label": "massless $2\\to2$",
+   "label": "",
    "xticks": [],
    "vlines": [
-    11.5,
-    29.5,
-    31.5,
-    41.5,
-    57.5
-   ]
+    12,
+    31,
+    34,
+    45,
+    62
+   ],
+   "ylabel": "$b$"
+  },
+  {
+   "label": "",
+   "xticks": [],
+   "vlines": [
+    12,
+    31,
+    34,
+    45,
+    62
+   ],
+   "ylabel": "$b_{\\rm fit}-b_{\\rm closed}$",
+   "yscale": "symlog",
+   "ylinthresh": 0.01
   }
  ],
- "ylabel": "$b_{\\rm fit}-b_{\\rm closed}$",
  "panel_loc": "upper left"
 }

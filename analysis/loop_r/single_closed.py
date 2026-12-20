@@ -262,10 +262,10 @@ def compare():
 
 
 ORDER = {"gluon": ("gluon exchange", "blue", "o", False), "quark": ("quark exchange", "green", "s", False),
-         "w": (r"$W$ exchange between quark lines", "orange", "D", False),
-         "flavour": ("flavour exchange, no particle", "purple", "v", False),
+         "w": (r"$W$ between two quark lines", "orange", "D", False),
+         "flavour": ("flavour exchange only", "purple", "v", False),
          "none": ("no colour shared", "grey", "^", False),
-         "mixed": ("four-quark, Born mixing QCD and\nelectroweak orders", "black", "o", True)}
+         "mixed": ("four-quark, Born mixing QCD\nand electroweak orders", "black", "o", True)}
 FOUR_Q_GLUON = lambda r: r["cls"] == "gluon" and abs(r["closed"] + 1 / 3) < 1e-3   # q q' -> q q': -6 C_F + 2 beta_0
 
 
@@ -283,7 +283,9 @@ def facts():
                                           "closed_min": round(min(r["closed"] for r in src), 2),
                                           "closed_max": round(max(r["closed"] for r in src), 2)}}
     out["by_class"] = {c: {"n": len(v), "closed": sorted({round(r["closed"], 3) for r in v}),
-                           "absdev_max": round(max(map(dev, v)), 3)}
+                           "absdev_max": round(max(map(dev, v)), 3),
+                           "res_min": round(min(r["1000"]["b"] - r["closed"] for r in v), 3),
+                           "res_max": round(max(r["1000"]["b"] - r["closed"] for r in v), 3)}
                        for c in ORDER for v in [[r for r in R if r["cls"] == c]]}
     out["mixed"] = {r["side"]: {"b": r["1000"]["b"], "err": r["1000"]["err"], "closed": round(r["closed"], 3),
                                 "absdev": round(dev(r), 3), "pull": r["1000"]["pull"], "pure_qcd_b": r.get("closed_window_b"),
@@ -298,31 +300,59 @@ def facts():
                                "c0_spread": round(max(r["c0_100TeV_minus_1TeV_spread"] for r in q4), 1)}
     out["gg"] = {"closed": round(gg[0]["closed"], 3), "b_1TeV": gg[0]["1000"]["b"], "b_100TeV": gg[0]["100000"]["b"],
                  "c0_spread": round(gg[0]["c0_100TeV_minus_1TeV_spread"], 1)}
+    # the residual's fall toward the forward limit: b - closed in the last window over that in the window one decade
+    # wider, on the sourced sides whose last residual exceeds three fit errors (a power correction in |t|/s falls)
+    amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
+    fall = []
+    for r in src:
+        d = amp[r["side"]]["1000"]["decades_c0-Uamp"]
+        k = max(d, key=int)
+        r5, r4 = d[k][2] - r["closed"], d[str(int(k) - 1)][2] - r["closed"]
+        if abs(r5) > 3 * d[k][3]:
+            fall.append((r4 / r5, r5))
+    out["fall"] = {"n": len(fall), "ratio_min": round(min(f for f, _ in fall), 1),
+                   "ratio_max": round(max(f for f, _ in fall), 1), "same_sign": all(f > 0 for f, _ in fall)}
+    out["sourced"]["err_max"] = round(max(r["1000"]["err"] for r in src), 2)
+    out["sourced"]["n_positive"] = sum(r["1000"]["b"] - r["closed"] > 0 for r in src)
     out["c0_spread_rest_max"] = float(f"{max(r['c0_100TeV_minus_1TeV_spread'] for r in rest):.2g}")
     print(json.dumps(out))
     return out
 
 
 def plot():
-    """figs/forward_single: per massless side at sqrt s = 1 TeV, the fitted L coefficient b of V/B - U_amp less its closed
-    form, one x position per side, grouped by class in ORDER (within a class by closed b, then name; grey dotted lines
-    between classes), y symlog with a linear band of 0.01 so the residuals near 0 and the four-quark gluon sides' bars
-    both read; the mixed sides open (their closed b is the flavour law with the pool's own colour, no published form)"""
+    """figs/forward_single: per massless side at sqrt s = 1 TeV, upper panel the fitted L coefficient b of V/B - U_amp
+    (markers, bars) and its closed form (black dashes), lower panel b - closed (y symlog, linear band 0.01). One x
+    position per side, grouped by class in ORDER (within a class by closed b, then name; grey dotted lines between
+    classes); the mixed sides (open: their closed b is the flavour law with the pool's own colour, no published
+    amplitude) three apart, so the two pairs of equal values all show"""
     import subprocess
     R = rows()
     n = {c: sum(r["cls"] == c for r in R) for c in ORDER}
-    arms = {c: {"label": f"{lab} ({n[c]} sides)",
-                "color": col, "marker": m, "line": "", "open": op} for c, (lab, col, m, op) in ORDER.items()}
+    arms = {c: {"label": f"{lab} ({n[c]} sides)", "color": col, "marker": m, "line": "", "open": op}
+            for c, (lab, col, m, op) in ORDER.items()}
+    arms["closed"] = {"label": r"closed form $b_{\rm closed}$", "color": "black", "marker": "_", "line": ""}
     arms["zero"] = {"label": None, "color": "black", "marker": None, "line": "--"}
     side = sorted(R, key=lambda r: (list(ORDER).index(r["cls"]), r["closed"], r["side"]))
-    recs = [{"panel": 0, "arm": r["cls"], "x": i, "y": r["1000"]["b"] - r["closed"], "yerr": r["1000"]["err"]}
-            for i, r in enumerate(side)]
-    recs += [{"panel": 0, "arm": "zero", "x": x, "y": 0.0} for x in (-1, len(side))]
-    cuts = [i - 0.5 for i in range(1, len(side)) if side[i]["cls"] != side[i - 1]["cls"]]
-    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_single", "records": recs, "arms": arms, "ncols": 2,
-            "legend_spare": True, "sharey": False, "yscale": "symlog", "ylinthresh": 0.01,
-            "panels": [{"label": r"massless $2\to2$", "xticks": [], "vlines": cuts}],
-            "ylabel": r"$b_{\rm fit}-b_{\rm closed}$", "panel_loc": "upper left"}
+    xs, cuts = [], []
+    for i, r in enumerate(side):
+        new_cls = i and r["cls"] != side[i - 1]["cls"]
+        step = 3 if r["cls"] == "mixed" and not new_cls else 1
+        xs.append(0 if not i else xs[-1] + step + (1 if new_cls else 0))
+        if new_cls:
+            cuts.append(xs[-1] - 1)
+    recs = []
+    for x, r in zip(xs, side):
+        b, e = r["1000"]["b"], r["1000"]["err"]
+        recs += [{"panel": 0, "arm": r["cls"], "x": x, "y": b, "yerr": e},
+                 {"panel": 0, "arm": "closed", "x": x, "y": r["closed"]},
+                 {"panel": 1, "arm": r["cls"], "x": x, "y": b - r["closed"], "yerr": e}]
+    recs += [{"panel": 1, "arm": "zero", "x": x, "y": 0.0} for x in (-1, xs[-1] + 1)]
+    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_single", "records": recs, "arms": arms, "ncols": 1,
+            "legend_spare": True, "sharey": False, "legend_pt": "min",
+            "panels": [{"label": "", "xticks": [], "vlines": cuts, "ylabel": r"$b$"},
+                       {"label": "", "xticks": [], "vlines": cuts, "ylabel": r"$b_{\rm fit}-b_{\rm closed}$",
+                        "yscale": "symlog", "ylinthresh": 0.01}],
+            "panel_loc": "upper left"}
     f = os.path.join(HERE, "data", "curve_specs", "forward_single.json")
     os.makedirs(os.path.dirname(f), exist_ok=True)
     json.dump(spec, open(f, "w"), indent=1)
