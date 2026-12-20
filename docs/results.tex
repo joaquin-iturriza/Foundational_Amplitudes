@@ -12714,9 +12714,10 @@ from scratch $1.34$ and $1.08$ (bands $1.48$, $1.30$). On MSE$(\ln|V|)$ (Fig.~\r
 while the fine-tune lies above from scratch at $10^2$ ($1.56$, band $1.39$; $1.47$ against $0.940$). The weights carry
 nothing for this target that any one part shows, while the whole fine-tune at $10^2$ ends above from scratch on
 MSE$(\ln|V|)$ and below it in summed $|V|$ (below), a loss no single part accounts for within its band. The from-scratch and fine-tuned arms reproduce the
-earlier cells of the same searches (ratios $0.937$ to $1.19$, within their bands). No arm takes the parent's
-weights with the fine-tune's learning rate and batch but without its layer decay, so these two parts are not told
-apart. The distributions of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ overlap for all arms
+earlier cells of the same searches (ratios $0.937$ to $1.19$, within their bands). The parent's $\mu,\sigma$ alone over from scratch reads $1.25$ and $1.03$ (bands $1.48$, $1.30$), and its
+inputs added on top of them $1.00$ and $1.10$ (bands $1.35$, $1.33$), so neither part moves the error; no arm takes the
+parent's inputs without its $\mu,\sigma$. No arm takes the parent's weights with the fine-tune's learning rate and
+batch but without its layer decay, so these two parts are not told apart. The distributions of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ overlap for all arms
 (Figs.~\ref{fig:uuddg_edge_delta_d4} and~\ref{fig:uuddg_edge_delta_d6}), except the fine-tune at $10^2$, whose
 distribution reaches to larger errors. Summed over the test events, every arm predicts too little $|V|$ at $10^2$, in
 every bin of the gluon energy fraction (Fig.~\ref{fig:uuddg_edge_truepred_d4}): $0.557$ of the true sum from
@@ -12744,8 +12745,16 @@ median over the $5000$ test events of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$, an
 each run's final model (the mean at its best $\mathrm{val\_loss\_no\_reg}$ checkpoint, then the $\sigma$ fit), the
 median of the three seeds; a ratio is of two such medians and its band the larger of the two cells' seed max over min,
 at least $1.12$.
-% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @4a019791b
+% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @8fa924967
 % claim: d4.sumV_S=0.557
+% claim: d4.SP/S=1.25
+% claim: d6.SP/S=1.03
+% claim: d4.SP/S_band=1.48
+% claim: d6.SP/S_band=1.3
+% claim: d4.NatS/SP=1.0
+% claim: d6.NatS/SP=1.1
+% claim: d4.NatS/SP_band=1.35
+% claim: d6.NatS/SP_band=1.33
 % claim: d4.top5_F_pct=1.13
 % claim: d4.top5_S_pct=3.32
 % claim: d6.top5_NatS_pct=4.89
