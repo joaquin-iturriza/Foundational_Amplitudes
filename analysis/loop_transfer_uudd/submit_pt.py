@@ -5,10 +5,12 @@ sweep/submit_fixed_batch.py), one change on the control:
   PT     the fine-tune's kept trial from the parent P_T (L22 + tree u u~ -> d d~ g) instead of L22, D_train 10^2..10^4
   noLD   Part B's FnoLD: the fine-tune's kept trial from L22 (its own parent, '-') with fine_tune.layer_decay=1.0, D_train
          10^2 and 10^3 (step 35's sizes)
+  CC     the F control itself replayed on this site at this commit (D_train 10^2, the seed list cut by --seeds): the
+         site and commit drift against the Jean Zay control (design-reviewer FIX on rev 3.1)
 (Part B's Sinp goes by analysis/loop_transfer_uudd/submit_edge.py: the kept scratch trials' run dirs are on no site.)
 Training rows: drawn by seed as the controls' (no data.train_draw override, D907). Hours: the F control's registry
 estimate (V100) per sweep; wall limit x 1.5 + 15 min as submit_fixed_batch.py.
-    python analysis/loop_transfer_uudd/submit_pt.py --arm PT|noLD --site S [--parent <P_T best.pt>] [--dry]"""
+    python analysis/loop_transfer_uudd/submit_pt.py --arm PT|noLD|CC --site S [--parent <P_T best.pt>] [--dry]"""
 import argparse
 import json
 import os
@@ -24,11 +26,12 @@ from submit_fixed_batch import missing  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 SEEDS = (42, 43, 44)
-KS = {"PT": (4, 5, 6, 7, 8), "noLD": (4, 6)}
-FAM = {"PT": "ftLvbpropsrch", "noLD": "ftLvbpropsrch"}
-EXTRA = {"PT": [], "noLD": ["fine_tune.layer_decay=1.0"]}
-TAG = {"PT": "fbPT", "noLD": "fbnoLD"}
+KS = {"PT": (4, 5, 6, 7, 8), "noLD": (4, 6), "CC": (4,)}
+FAM = {"PT": "ftLvbpropsrch", "noLD": "ftLvbpropsrch", "CC": "ftLvbpropsrch"}
+EXTRA = {"PT": [], "noLD": ["fine_tune.layer_decay=1.0"], "CC": []}
+TAG = {"PT": "fbPT", "noLD": "fbnoLD", "CC": "fbCC"}
 OUT = os.path.join(HERE, "data", "pt_runs.json")
+L22 = "runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt"
 
 
 def sweep(fam, k):
@@ -52,26 +55,28 @@ def main():
     ap.add_argument("--site", required=True)
     ap.add_argument("--parent", default=None, help="P_T's models/model_run0_best.pt, relative to the checkout (arm PT)")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--seeds", default="42,43,44")
     a = ap.parse_args()
     assert (a.arm == "PT") == bool(a.parent), "--parent is P_T's checkpoint, for arm PT only"
     cells = {k: cell(sweep(FAM[a.arm], k)) for k in KS[a.arm]}
     for k, (t, b2, h) in cells.items():
         assert h, f"d{k}: no COMPLETED F control in the registry"
         print(f"d{k} {t} B2={b2} F-control est {h} GPU-h")
-    need = {f"{t}/config.yaml" for t, _, _ in cells.values()} | ({a.parent + "*", f"{a.parent.split('/models')[0]}/data_stats.json"}
-                                                                  if a.parent else set())
+    par = a.parent or L22   # noLD and CC rerun the trial's own parent, L22
+    need = {f"{t}/config.yaml" for t, _, _ in cells.values()} | {par + "*", f"{par.split('/models')[0]}/data_stats.json"}
     gone = missing(a.site, need) if not a.dry else []
     assert not gone, f"{a.site} lacks {gone}: site copy them first"
     taken = {r["run_dir"] for r in json.load(open(OUT))} if os.path.exists(OUT) else set()
     tag = TAG[a.arm]
     for k, (t, b2, h) in cells.items():
-        for s in SEEDS:
+        for s in map(int, a.seeds.split(",")):
             rd = f"{t}_rerun{tag}s{s}"
             if rd in taken and not a.dry:
                 print(rd, "already submitted"); continue
             cmd = ["site", "submit", a.site, "FA", "scripts/job_rerun_trial.sh", "--item", "loop_transfer_uudd",
+                   "--no-sync", "--allow-dirty", "--allow-stale",   # synced once before (site sync --allow-dirty): others' WIP stays local
                    "--note", f"loop_transfer_uudd step 37 {a.arm} d{k} s{s}: {t} at B2={b2}",
-                   "--hdr=--time=%02d:%02d:00" % divmod(round(max(1.0, h * 1.5 + 0.25) * 60), 60),   # at least 1 h: CC start-up and the Delta read
+                   "--hdr=--time=%02d:%02d:00" % divmod(round(1.5 * (h + 0.25) * 60), 60),   # 1.5 x (work + 0.25 h start-up and Delta read; CC's step-2 edge jobs ended <= 0.41 h after submission)
                    "--est-gpu-hours", f"{h:.2f}", "--disk-gb", "0.1",
                    "--", t, a.parent or "-", f"{tag}s{s}", f"seed={s}", f"training.batchsize={b2}", *EXTRA[a.arm]]
             if a.dry:

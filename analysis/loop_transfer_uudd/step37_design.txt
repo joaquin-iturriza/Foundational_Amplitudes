@@ -252,3 +252,40 @@ Part B noLD 6 (3 x 0.16 + 3 x 0.29 = 1.35 GPU-h), Sinp 6 (~1.35); P_T 3.4 after 
 (~5.0), SPT 6 (~1.35). Total ~16.5 GPU-h, each batch under 30. CPU pool job < 1 h.
 Order: pool job, repair + noLD + Sinp now; P_T at LTU_QCD_POOLS_DONE with LTU_DISJOINT ok; gate (i) on CPU; PT fine-tunes
 and SPT.
+
+
+==========================================================================================================
+loop_transfer_uudd step [37] design rev 3.2 (2026-12-21), after the design-reviewer's FIX on rev 3.1 (a753565d815d9eb04)
+
+Submitted before this review (a rerun of the passed step-35 design, no review needed, the reviewer agreed): the step-35
+repair, 18 runs on CC at 58d016168 (STUDIES.md in flight). Its config diff (below) ran after submission.
+
+(1) P_T against its model run: partb_cfgdiff.py pt (P_T resolved from sweep_config_ltu_pre_vb_L22uuddgtree.yaml at
+    training.lr 1.33e-3, 64000 steps, against runs/ltu_pre_vb_L22ddg/trial_0000/config.yaml read on Jean Zay):
+      own data.processes_file ltu_mk_L22ddg -> ltu_mk_L22uuddgtree; own data.require_cache False -> True;
+      the one other key, data.train_draw (L22ddg predates D907: no key, the first rows), now pinned `++data.train_draw:
+      prefix` in the sweep config; drop_properties [] as L22ddg (pinned in rev 3.1). training.allow_tf32 does not
+      differ (L22ddg ran with it off, on a V100). PARTB_CFGDIFF pt ok. (Site checkout paths compare as ${PROJECT_DIR}.)
+(2) SPT diffed against S at B2 (its control, scr_d{k}.yaml): only data.target_stats_from differs (-> P_T's run dir);
+    Sinp as rev 3.1; PARTB_CFGDIFF partb ok. The repair against step 35's own read runs (Jean Zay
+    ltumk_edge_{scr,sp}_*_d4 trial_0100 S, trial_0120 SP, trial_0150 SatF): only data.drop_properties differs
+    ([baryon_number, ..., color_overflow] -> []); SP's target_stats_from is the same L22 dir (absolute vs ${PROJECT_DIR});
+    PARTB_CFGDIFF repair ok.
+(3) Site and commit drift: two replays on CC at HEAD of runs read on Jean Zay:
+      - the B2 F control d4 s42: submit_pt.py --arm CC --seeds 42 (job_rerun_trial.sh trial_0288 - fbCCs42 seed=42
+        training.batchsize=50; its Jean Zay twin trial_0288_rerunfbs42);
+      - step 35's F d4 s42: submit_edge.py --only '^d4 F 42' --idx-add 200 (its twin runs/ltumk_edge_ft_uubar_ddbarg_qcdborn_nlo_d4/trial_0110, the read F d4 s42, Jean Zay).
+    Each read against its twin by edge_read.py's band rule (max(seed max/min of the cell, 1.12)). Either outside: the
+    controls are rerun on CC before any repair, Part B or PT ratio is read. Both inside: said beside every ratio.
+    ~0.5 GPU-h.
+(4) LTU_DISJOINT compares both pools in float32 (a point stored at two precisions compares equal); dtypes still printed.
+(5) submit_pt.py checks the parent (L22 for noLD/CC, P_T for PT) and its data_stats.json on the site before submitting;
+    submit_edge.py checks L22 (Sinp) and P_T (SPT). L22's data_stats.json and models/model_run0_best.pt.gz, and both kept
+    trial configs, are on CC (site run ls 2026-12-21).
+(6) Walls: 1.5 x (work + 0.25 h start-up and read), work = the B2 controls' registry hours (0.16 h d4, 0.29 h d6): 00:37
+    and 00:49 for noLD/CC/Sinp/SPT, PT fine-tunes 00:37 to 01:13. The 0.25 h is bounded by CC's ft_edge step-2 job_traj
+    runs, which ended <= 0.41 h after submission (registry submitted/finished; the registry holds no elapsed time). The
+    repair runs keep step 35's 1 h (already out).
+Reader: edge_read.py gets the Part B / PT / CC arms before the read (zz_delta for the job_rerun_trial.sh runs), not before
+submission.
+Cost now: noLD 6 + Sinp 6 + drift 2: ~3.2 GPU-h; P_T 3.4 after the pool job; later PT 15 (~5.0) and SPT 6 (~1.35).

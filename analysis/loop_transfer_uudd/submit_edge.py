@@ -92,6 +92,15 @@ def jobs():
     return out
 
 
+# B2 arms: the B2 controls' registry hours (F reruns of the same picks, V100) per D_train; wall 1.5 x (work + 0.25 h start-up
+# and read; CC's ft_edge step-2 job_traj runs ended <= 0.41 h after submission). Step 35's own arms keep their 1 h.
+B2_H = {4: 0.16, 6: 0.29}
+
+
+def wall(j):
+    return "%02d:%02d:00" % divmod(round(1.5 * (B2_H[j["k"]] + 0.25) * 60), 60) if j["arm"] in B2_ARMS else "01:00:00"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", required=True)
@@ -105,6 +114,13 @@ def main():
     # trial dirs (trajectory.py --source, a config diff) ran on Jean Zay
     assert a.site in ("jeanzay", "ccin2p3"), a.site
     taken = {r["run_dir"] for r in json.load(open(OUT))} if os.path.exists(OUT) else set()
+    sel = {j["arm"] for j in jobs() if not a.only or re.search(a.only, f"d{j['k']} {j['arm']} {j['seed']}")}
+    need = ({f"{L22}/data_stats.json"} if "Sinp" in sel else set()) | ({f"{PT}/data_stats.json"} if "SPT" in sel else set())
+    if need and not (a.dry or a.adopt):   # the runs read these at start: refuse before the queue time is spent
+        sys.path.insert(0, os.path.join(R, "sweep"))
+        from submit_fixed_batch import missing
+        gone = missing(a.site, need)
+        assert not gone, f"{a.site} lacks {gone}"
     done = []
     for j in jobs():
         tag = f"d{j['k']} {j['arm']} {j['seed']}"
@@ -118,7 +134,7 @@ def main():
               "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "loop_transfer_uudd",
                "--est-gpu-hours", "0.5", *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", "0.25",
-               "--note", f"loop_transfer_uudd step {'37 Part B' if j['arm'] in B2_ARMS else 35} {tag}" + (f" idx+{a.idx_add}" if a.idx_add else ""), "--hdr=--time=01:00:00", "--hdr=--cpus-per-task=4",
+               "--note", f"loop_transfer_uudd step {'37 Part B' if j['arm'] in B2_ARMS else 35} {tag}" + (f" idx+{a.idx_add}" if a.idx_add else ""), "--hdr=--time=" + wall(j), "--hdr=--cpus-per-task=4",
                "--", rd, *(["--source", j["source"]] if a.site == "jeanzay" else []),
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
