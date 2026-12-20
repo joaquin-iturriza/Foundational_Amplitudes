@@ -12,7 +12,8 @@ Step 37 Part B (words-check 2026-12-20, "two arms are absent"), at the fixed bat
 search) with training rows drawn by seed, as the B2 controls (sweep/submit_fixed_batch.py's F reruns of the same picks):
   FnoLD  F at B2, layer_decay 1.0 (only the layer decay removed)      against F at B2
   Sinp   S at B2 with the fine-tune's inputs (L22's tokenizer, momentum and mass scale, data.input_stats_from; the
-         off-shellness scale every F run recorded; L22's diagram_skip_loop_lines) and its own (mu, sigma)   against S at B2
+         off-shellness scale every F run recorded; diagram_skip_loop_lines S's own 'false', which F resolves from L22) and
+         its own (mu, sigma)   against S at B2 (partb_cfgdiff.py: the resolved config against the control's, before submission)
 The fine-tune configs fix fine_tune.lr_scale 1.0, so an arm's training.lr is the pick's own. Every run reads the pool's
 first rows (data.train_draw=prefix, D921), as the searches' runs did.
     python analysis/loop_transfer_uudd/submit_edge.py --site <site> [--dry] [--only REGEX]"""
@@ -66,7 +67,7 @@ def jobs():
                 hp["fine_tune.layer_decay"] = 1.0
             if arm == "Sinp":
                 hp.update({"data.input_stats_from": "${PROJECT_DIR}/" + L22, "data.input_stats_parts": "[tokenizer,momenta,mass]",
-                           "data.offshell_stats": OFFSHELL, "data.diagram_skip_loop_lines": "null"})
+                           "data.offshell_stats": OFFSHELL})   # diagram_skip_loop_lines: S's own pinned 'false' (= F's resolved, L22's record)
             if arm in ("NatS", "FatS"):
                 hp["fine_tune.layer_decay"] = 1.0
             if arm == "NatS":
@@ -120,7 +121,7 @@ def main():
         if a.adopt:   # a run the registry has under this job's note, never recorded here
             import sqlite3
             row = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db")).execute(
-                "select id, site from runs where note = ? order by submitted desc", (f"loop_transfer_uudd step 35 {tag}",)).fetchone()
+                "select id, site from runs where note = ? order by submitted desc", (f"loop_transfer_uudd step {'37 Part B' if j['arm'] in B2_ARMS else 35} {tag}",)).fetchone()
             if row and rd not in taken:
                 old = json.load(open(OUT)) if os.path.exists(OUT) else []
                 json.dump(old + [dict(j, run_dir=rd, site=row[1], rid=row[0], err=None)], open(OUT, "w"), indent=1)

@@ -303,7 +303,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scr@kept",
 "x": 89.12509381337456,
 "y": 0.03156567045772556
 },
@@ -315,7 +315,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scr@kept",
 "x": 891.2509381337455,
 "y": 0.016721468388670477
 },
@@ -327,13 +327,13 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftTL@kept",
 "x": 1122.0184543019634,
 "y": 0.017589652097170574
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftTL@kept",
 "x": 11220.184543019634,
 "y": 0.01820138709299405
 },
@@ -501,6 +501,38 @@
 "lw": 0.8,
 "key": true
 },
+"scr@kept": {
+"label": null,
+"color": "blue",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftT@kept": {
+"label": null,
+"color": "green",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTL@kept": {
+"label": null,
+"color": "vermillion",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"kept": {
+"label": "$B^*=B_2$: same three runs",
+"color": "grey",
+"marker": "x",
+"line": "",
+"ms": 7,
+"key": true
+},
 "LOWER": {
 "label": "$B_2$ better, beyond seed range",
 "color": "black",
@@ -511,26 +543,15 @@
 "key": true,
 "zorder": 4
 },
-"kept": {
-"label": "$B^*=B_2$: same three runs",
-"color": "black",
-"marker": "x",
-"open": true,
-"line": "",
-"ms": 7,
-"key": true,
-"zorder": 5
-},
 "short": {
 "label": "shown before from a shortened rerun",
 "color": "grey",
 "marker": "s",
 "open": true,
 "line": "",
-"ms": 5,
+"ms": 6,
 "key": true,
-"alpha": 0.5,
-"zorder": 1
+"zorder": 5
 }
 },
 "panels": [

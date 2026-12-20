@@ -615,7 +615,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scr@kept",
 "x": 749.8942093324558,
 "y": 0.00015962893895661391
 },
@@ -633,7 +633,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scrvb@kept",
 "x": 266.072505979881,
 "y": 0.0006965031362636625
 },
@@ -657,7 +657,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftT@kept",
 "x": 298.53826189179597,
 "y": 0.005926555380503537
 },
@@ -687,7 +687,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftTvb@kept",
 "x": 375.83740428844425,
 "y": 4.690309996882762e-05
 },
@@ -699,7 +699,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftTvb@kept",
 "x": 1188.5022274370185,
 "y": 5.22893366513671e-06
 },
@@ -1041,6 +1041,62 @@
 "lw": 0.8,
 "key": true
 },
+"scr@kept": {
+"label": null,
+"color": "blue",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"scrvb@kept": {
+"label": null,
+"color": "orange",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftT@kept": {
+"label": null,
+"color": "green",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTL@kept": {
+"label": null,
+"color": "vermillion",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTvb@kept": {
+"label": null,
+"color": "sky",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTLvb@kept": {
+"label": null,
+"color": "purple",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"kept": {
+"label": "$B^*=B_2$: same three runs",
+"color": "grey",
+"marker": "x",
+"line": "",
+"ms": 7,
+"key": true
+},
 "HIGHER": {
 "label": "$B_2$ worse, beyond seed range",
 "color": "red",
@@ -1061,26 +1117,15 @@
 "key": true,
 "zorder": 4
 },
-"kept": {
-"label": "$B^*=B_2$: same three runs",
-"color": "black",
-"marker": "x",
-"open": true,
-"line": "",
-"ms": 7,
-"key": true,
-"zorder": 5
-},
 "short": {
 "label": "shown before from a shortened rerun",
 "color": "grey",
 "marker": "s",
 "open": true,
 "line": "",
-"ms": 5,
+"ms": 6,
 "key": true,
-"alpha": 0.5,
-"zorder": 1
+"zorder": 5
 }
 },
 "panels": [

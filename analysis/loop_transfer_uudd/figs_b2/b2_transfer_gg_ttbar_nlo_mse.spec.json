@@ -615,7 +615,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scr@kept",
 "x": 2371.3737056616555,
 "y": 0.019470708165979744
 },
@@ -627,13 +627,13 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scrvb@kept",
 "x": 2660.7250597988095,
 "y": 0.019921951581863478
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftT@kept",
 "x": 94.40608762859235,
 "y": 0.0394383893285017
 },
@@ -651,7 +651,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftTvb@kept",
 "x": 3758.374042884442,
 "y": 0.01997470554027014
 },
@@ -669,7 +669,7 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftTLvb@kept",
 "x": 4216.965034285822,
 "y": 0.019833636088242172
 },
@@ -963,15 +963,61 @@
 "lw": 0.8,
 "key": true
 },
+"scr@kept": {
+"label": null,
+"color": "blue",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"scrvb@kept": {
+"label": null,
+"color": "orange",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftT@kept": {
+"label": null,
+"color": "green",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTL@kept": {
+"label": null,
+"color": "vermillion",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTvb@kept": {
+"label": null,
+"color": "sky",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftTLvb@kept": {
+"label": null,
+"color": "purple",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
 "kept": {
 "label": "$B^*=B_2$: same three runs",
-"color": "black",
+"color": "grey",
 "marker": "x",
-"open": true,
 "line": "",
 "ms": 7,
-"key": true,
-"zorder": 5
+"key": true
 },
 "short": {
 "label": "shown before from a shortened rerun",
@@ -979,10 +1025,9 @@
 "marker": "s",
 "open": true,
 "line": "",
-"ms": 5,
+"ms": 6,
 "key": true,
-"alpha": 0.5,
-"zorder": 1
+"zorder": 5
 }
 },
 "panels": [

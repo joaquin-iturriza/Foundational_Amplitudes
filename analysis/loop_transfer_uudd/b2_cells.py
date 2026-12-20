@@ -143,9 +143,9 @@ def main():
             V = {r[0]: r[3] for r in rows}
             for a, k, s in cells:   # cold read 2: the cells with no comparison (search kept B2) and the D774 cells, marked
                 xx = 10 ** (k / 2) * float(DX[len(order)][order.index(a)])
-                if BC[s]["best_batch"] == BC[s]["choices"][1]:
+                if BC[s]["best_batch"] == BC[s]["choices"][1]:   # cold read 7: the cross in its arm's colour
                     y = list(C["K"][s].values())
-                    recs.append({"panel": 1, "arm": "kept", "x": xx, "y": float(np.median(y))})
+                    recs.append({"panel": 1, "arm": a + "@kept", "x": xx, "y": float(np.median(y))})
                 if s in shorts:
                     y = list(C["K"][s].values())
                     recs.append({"panel": 0, "arm": "short", "x": xx, "y": float(np.median(y))})
@@ -173,12 +173,16 @@ def main():
                           for i, a in enumerate(order)} | {
                           "Bstar_key": {"label": "each arm at $B^*$ (dashed)", "color": "grey", "marker": None,
                                         "line": "--", "lw": 0.8, "key": True}} | {
+                          a + "@kept": {"label": None, "color": arms[a][1], "marker": "x", "line": "", "ms": 9, "zorder": 5}
+                          for a in order} | {
+                          "kept": {"label": "$B^*=B_2$: same three runs", "color": "grey",
+                                   "marker": "x", "line": "", "ms": 7, "key": True}
+                          for _ in [0] if any(r["arm"].endswith("@kept") for r in recs)} | {
                           v: {"label": lab, "color": col, "marker": mk, "open": True, "line": "", "ms": ms, "key": True,
-                              **({"zorder": 5} if v == "kept" else {"alpha": 0.5, "zorder": 1} if v == "short" else {"zorder": 4})}
+                              **({"zorder": 5} if v == "short" else {"zorder": 4})}
                           for v, lab, col, mk, ms in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o", 8),
                                                       ("LOWER", "$B_2$ better, beyond seed range", "black", "o", 8),
-                                                      ("kept", "$B^*=B_2$: same three runs", "black", "x", 7),
-                                                      ("short", "shown before from a shortened rerun", "grey", "s", 5))
+                                                      ("short", "shown before from a shortened rerun", "grey", "s", 6))
                           if any(r["arm"] == v for r in recs)},
                       "panels": [{"label": f"{PLAB[p]}, batch $B^*$", **pan}, {"label": f"{PLAB[p]}, batch $B_2$", **pan}]},
                      f"b2_{fig}_{p}_{nm}")

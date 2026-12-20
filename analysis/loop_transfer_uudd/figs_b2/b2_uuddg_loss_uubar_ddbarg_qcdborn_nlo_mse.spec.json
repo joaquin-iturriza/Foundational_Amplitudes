@@ -383,19 +383,19 @@
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "scrvbsrch@kept",
 "x": 251.18864315095803,
 "y": 0.9141959342105201
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftLvbmsesrch@kept",
 "x": 1122.0184543019634,
 "y": 0.21983408190547515
 },
 {
 "panel": 1,
-"arm": "kept",
+"arm": "ftLddgvbmsesrch@kept",
 "x": 398.1071705534973,
 "y": 0.3546393907680493
 },
@@ -663,6 +663,54 @@
 "lw": 0.8,
 "key": true
 },
+"scrvbsrch@kept": {
+"label": null,
+"color": "blue",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftLvbsrch@kept": {
+"label": null,
+"color": "vermillion",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"scrvbmsesrch@kept": {
+"label": null,
+"color": "sky",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftLvbmsesrch@kept": {
+"label": null,
+"color": "orange",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"ftLddgvbmsesrch@kept": {
+"label": null,
+"color": "purple",
+"marker": "x",
+"line": "",
+"ms": 9,
+"zorder": 5
+},
+"kept": {
+"label": "$B^*=B_2$: same three runs",
+"color": "grey",
+"marker": "x",
+"line": "",
+"ms": 7,
+"key": true
+},
 "HIGHER": {
 "label": "$B_2$ worse, beyond seed range",
 "color": "red",
@@ -672,16 +720,6 @@
 "ms": 8,
 "key": true,
 "zorder": 4
-},
-"kept": {
-"label": "$B^*=B_2$: same three runs",
-"color": "black",
-"marker": "x",
-"open": true,
-"line": "",
-"ms": 7,
-"key": true,
-"zorder": 5
 }
 },
 "panels": [
