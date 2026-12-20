@@ -682,7 +682,8 @@ def rows(ps, spec, recs):
     """Named rows (one per process) in panels stacked one per class, x shared: records {panel, row (the row's
     label), arm, x}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row), xticks
     (+ xticklabels),
-    legend_panel; each row's arms joined by a thin grey line, so which way it moved reads at a glance."""
+    legend_panel, a panel's vlines (x values drawn dotted; vline_label names them in the legend); each row's arms joined by a
+    thin grey line, so which way it moved reads at a glance."""
     P = spec["panels"]
     R = [list(dict.fromkeys(d["row"] for d in recs if d["panel"] == i)) for i in range(len(P))]
     fig, axs = ps.figure(nrows=len(P), sharex=True)
@@ -698,6 +699,9 @@ def rows(ps, spec, recs):
             if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
                 kw["mfc"] = "white"
             ax.plot([d["x"] for d in r], [pos[d["row"]] + a.get("dy", 0) + d.get("dy", 0) for d in r], **kw)   # dy: a y dodge in rows (arms sharing a row)
+        for k, v in enumerate(pn.get("vlines", [])):   # a reference level (e.g. the control row's median), named once by vline_label
+            ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0,
+                       label=spec.get("vline_label") if k == 0 and i == spec.get("legend_panel", 0) else None)
         ax.set_yticks(range(len(R[i])))
         ax.set_yticklabels(R[i], fontsize=spec.get("row_pt", ps.LEGEND_MIN_PT))
         # a band above the first row for the panel label (1.5 rows) and the legend (3.5 rows more), so every row

@@ -1,0 +1,32 @@
+loop_transfer_uudd step [37] design rev 1 (2026-12-20)
+
+His words (verbatim):
+- D628 2026-11-28T19:09: "For the one loop extrapolation they mention that the target should be uu to dd since it has a box diagram, and we want to see if pretraining on for example ee to dd, and ee to zz, which have a vertex on each side, gives us something, this is interesting since uu to dd is more expensive to generate as opposed to the others, so if there is something to transfer from the cheaper ones, that would be a nice result."
+- D844 2026-12-06T02:43: "1. No. We need to understand why nothing is transfering here in this example, this is how we continue with that"
+- D904 2026-12-08T16:10: "Okay, looking at those BS searches, it seems reasonable to stay towards the lower end of those ranges, perhaps not the smallest but the second smallest. Maybe we run with a fixed batch size, and the lr found, and we settle it like that, to be consistent."
+- D906 2026-12-08T16:15: "all of them"
+
+Where this comes from. Step 35 (docs/results.tex par:uuddg-edge, edge_read.py @d3a4ab89e) ended in the design's branch (4): no part of the fine-tune separates from scratch on one-loop u u~ -> d d~ g at D_train 10^2 and 10^3, and the parent's frozen trunk at step 0 holds the target linearly no better than a fresh trunk (ridge refit 0.68-0.75 vs 0.70-0.81 at 10^2). Branch (4)'s rule: "'never in the parent' -> the parent's data or inputs (what the 2->2 pools lack for a 2->3 one-loop target) are designed next".
+
+Prior work searched (docs/results.tex par:uuddg-pool, par:uuddg-none, par:uuddg-split, sec:uuddg-mse; STUDIES.md loop_transfer_uudd, loop_r; site decisions D628-D946):
+- the one-loop 2->2 parent (L22: e+e- -> u u~, u u~ -> d d~, u u~ -> Z Z, u u~ -> t t~, g g -> t t~, one loop, 50k each) and three retrainings: no transfer at 10^2-10^4;
+- L22 + one-loop e+e- -> d d~ g (50k; 30k random; 30k y >= 0.05; 10.5k y < 0.05; 10.5k random): a gain only at 10^2.5 (the dip), carried by the soft and collinear rows; nothing at the other sizes;
+- not tried: any parent holding the target's own process at tree level, or any 2->3 hadronic-initial-state pool.
+
+Question: does a parent that holds the target process's own tree-level amplitude, tree u u~ -> d d~ g (cheap: tree generation, no loop), give the one-loop u u~ -> d d~ g fine-tune what the one-loop 2->2 pools lack, against from scratch and against the L22 parent, read in med|ln(|V_pred|/|V_true|)| and MSE(ln|V|), at D_train 10^2 to 10^4, 3 seeds?
+
+Arms (new):
+- Parent P_T: L22's five one-loop pools unchanged (recipes/ltu_mk_L22.yaml) + tree u u~ -> d d~ g, 50k train / 5k val / 5k test, sqrt(s) in [25, 1000] (the catalog_v2 tree pool `uubar_ddbarg`, recipes/catalog_v2_train.yaml line 122, its own sampling, cut to 50k as the other pools), recipe recipes/ltu_mk_L22uuddgtree.yaml modeled on recipes/ltu_mk_L22ddg.yaml. Trained exactly as ltu_pre_vb_L22ddg (sweep/sweep_config_ltu_pre_vb_L22ddg.yaml: same HPs, 64000 steps, last validation point kept as in par:uuddg-split, V/B target on the one-loop pools; the tree pool's target is its |M|^2 as in the tree+loop parent ltu_pre_vb_TL1). One run, seed 42.
+- Fine-tunes F_T: from P_T, at the L22 fine-tune search's kept trial per D_train (ftLvbpropsrch d4-d6, ftLvbpropsrch16k d7-d8), at the fixed batch B2 and that search's lr (D904/D906), seeds 42-44, D_train 10^2, 10^2.5, 10^3, 10^3.5, 10^4: 15 runs, launched as the F reruns of sweep/submit_fixed_batch.py (scripts/job_rerun_trial.sh on the kept trial, overrides seed, training.batchsize=B2, fine_tune.pretrained_path=P_T's best, data.train_draw as the F control's).
+
+Controls (existing, no new runs): from scratch at B2 (scrvbpropsrch / 16k F reruns, seeds 42-44; d5 kept B2 itself, its K) and the L22 fine-tune at B2 (ftLvbpropsrch / 16k F reruns), both in analysis/loop_transfer_uudd/data/transfer_read_batch.json, same 5000 test events.
+
+Measure and outcome: per cell the 3-seed median and band (edge_read.py's rule: max of the two cells' seed max/min and 1.12). Per D_train, F_T/scratch and F_T/L22. Plus step-0 ridge refit of P_T's frozen trunk on the target's training rows at 10^2 and 10^3 (analysis/ft_edge/trajectory.py in two of the jobs, seed 42, as step 35) against L22's (0.683-0.747, 0.635-0.645) and a fresh trunk's.
+- (A) F_T below scratch beyond the band at two or more adjacent sizes: the target's own tree structure is what the 2->2 pools lacked; next: whether it is the process (tree u u~ -> d d~ g) or 2->3 hadronic kinematics (a tree q q~ -> Z g / e+e- -> d d~ g tree parent), and the cost comparison D628 asks for.
+- (B) F_T within scratch everywhere but its step-0 refit drops below a fresh trunk's: the features are there but the fine-tune does not use them; next: frozen-trunk or low-trunk-lr fine-tune (branch (4)'s 'lost in training' design).
+- (C) within everywhere and refit at fresh level: neither tree 2->3 structure nor one-loop 2->2 is in reach of this target at these sizes; next: one-loop 2->3 q q~ pools (loop_r's one-loop u u~ -> Z g exists), and the question to Joaquin whether this target stays the study's target.
+- (D) a gain at one size only: a dip, read as par:uuddg-none does.
+
+Cases: P_T diverges or its five one-loop validation losses leave the spread of two L22 trainings (par:uuddg-split's gate) -> retrain at seed 43 before any fine-tune; the tree pool missing on the site -> site copy from where it is (setup gap); a fine-tune run fails -> labllm triage, fix where every run picks it up, resubmit; the B2 comparison: if [36] Part B changes the controls' setup, the read is redone on those.
+
+Cost (estimate): P_T 6.85 h wall on one GPU (ltu_pre_vb_L22ddg's --time 06:51:00 and its measured run) ~7 GPU-h; fine-tunes: d4-d6 runs ~0.3-0.5 h each (step 35's d6 at 8000 steps: 14.3 min training on a JZ V100 plus the read), d7-d8 at 16000 steps ~1 h: 9 x 0.5 + 6 x 1.0 = ~10.5 GPU-h; total ~18 GPU-h, below the 30 GPU-h line. Disk: one parent run dir (~0.5 GB) + 15 fine-tune run dirs (~0.1 GB each), checked against free disk at submission; site by site pick.

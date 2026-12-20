@@ -239,6 +239,14 @@ NAMES = {"S": "from scratch", "F": "fine-tuned", "SP": "from scratch, parent's $
 STY = {"S": ("blue", "o"), "F": ("vermillion", "s"), "SP": ("grey", "v"), "NatS": ("green", "^"),
        "FatS": ("purple", "D"), "SatF": ("orange", "P")}
 PAN = [{"label": f"$D_{{\\rm train}}={lab}$"} for lab in ("10^2", "10^3")]
+REFLAB = "from-scratch median"
+
+
+def _ref(recs):
+    """PAN with each panel's from-scratch 3-seed median as a dotted reference line (cold read 1, 2026-12-20)."""
+    row = NAMES["S"].replace("\n", " ")
+    return [dict(p, vlines=[next(d["x"] for d in recs if d["panel"] == i and d["row"] == row and d["arm"] == "med")])
+            for i, p in enumerate(PAN)]
 
 
 def figs():
@@ -271,7 +279,8 @@ def figs():
             recs2 += [{"panel": i, "row": row, "arm": "one", "x": x} for x in v]
             if len(v) == 3:
                 recs2.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
-    s2 = {"kind": "rows", "out": os.path.join(FIG, "edge_path_test"), "records": recs2, "arms": rarms, "panels": PAN,
+    s2 = {"kind": "rows", "out": os.path.join(FIG, "edge_path_test"), "records": recs2, "arms": rarms, "panels": _ref(recs2),
+          "vline_label": REFLAB,
           "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "upper right", "legend": "upper left",
           "legend_panel": 0, "band": 2.6, "xticks": [0.05, 0.1, 0.2, 0.5, 1.0], "xticklabels": ["0.05", "0.1", "0.2", "0.5", "1"]}
     os.makedirs(SPECS, exist_ok=True)
@@ -301,7 +310,8 @@ def figs2():
             row = NAMES[a].replace("\n", " ")
             recs += [{"panel": i, "row": row, "arm": "one", "x": x} for x in v]
             recs.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
-    specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_mse"), "records": recs, "arms": rarms, "panels": PAN,
+    specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_mse"), "records": recs, "arms": rarms, "panels": _ref(recs),
+                  "vline_label": REFLAB,
                   "xlabel": r"$\mathrm{MSE}(\ln|V|)$", "xscale": "log", "row_in": 0.3, "row_pt": 8,
                   "panel_loc": "upper right", "legend": "upper left", "legend_panel": 0, "band": 2.6,
                   "xticks": [0.1, 0.2, 0.5, 1, 2], "xticklabels": ["0.1", "0.2", "0.5", "1", "2"]})
@@ -311,8 +321,8 @@ def figs2():
     recs = [{"panel": i, "row": NAMES[a].replace("\\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
             for i, D in enumerate((4, 6)) for a in ARMS for g in gname for s in SEEDS]   # every seed drawn: the spread is the read
     specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
-                  "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "upper right",
-                  "legend": "upper left", "legend_panel": 0, "band": 3.0, "xlim": [0.03, 6]})
+                  "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "lower right",
+                  "legend": "upper right", "legend_panel": 1, "band": 1.5, "xlim": [0.03, 6]})   # the 10^3 rows end below 0.2: the legend beside them
     arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1]} for a in ARMS}
     live_ = {key(r): r for r in live().values()}
     for D in (4, 6):
