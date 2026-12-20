@@ -368,6 +368,8 @@ def commit(study, extra, msg, paths, root=None, tries=2):
     names = study_names(root)
     if subject_study(msg.splitlines()[0] if msg else "", names | {"_head"}) != study:
         return 2, "the subject must start with the study's name (%s)" % study
+    if any(os.path.normpath(p) in (".", "") for p in paths):
+        return 2, "name the paths: a commit of the whole checkout would take every study's untracked files"
     lk = open(os.path.join(store_dir(root), "commit.lock"), "w")
     fcntl.flock(lk, fcntl.LOCK_EX)
     try:

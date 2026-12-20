@@ -222,3 +222,11 @@ def test_directory_commit_takes_untracked_and_unrecorded(repo):
     rc, out = co.commit("loop_r", [], "loop_r: x", ["analysis/loop_r"], root=str(r))
     assert rc == 0, out
     assert "x = 1" in g("show", "HEAD:analysis/loop_r/fig.py")
+
+
+def test_whole_checkout_commit_refused(repo):
+    r, g, agent = repo
+    (r / "other.py").write_text("y = 2\n")
+    head = g("rev-parse", "HEAD")
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["."], root=str(r))
+    assert rc == 2 and "name the paths" in out and g("rev-parse", "HEAD") == head
