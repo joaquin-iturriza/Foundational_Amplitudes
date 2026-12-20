@@ -131,7 +131,7 @@ def rev7():
                                      if a not in ("T3_a9",)) + (f" a9={r['T3_a9'][0]:+.3f}+-{r['T3_a9'][1]:.3f}" if r.get("T3_a9") else ""))
 
 
-def main(built=False, only=None, rep=None, seed0=0, out="a4_dks.json"):
+def main(built=False, only=None, rep=None, seed0=0, out_name="a4_dks.json"):
     """only/rep/seed0/out: design rev 12 (wg32) reruns W gamma alone at 32 replicas on seeds from 10**8 (disjoint)"""
     global REP
     REP = rep or REP
@@ -181,7 +181,7 @@ def main(built=False, only=None, rep=None, seed0=0, out="a4_dks.json"):
             "t_over_M2_fwd": float(t.min() / max(masses) ** 2),
             # rev 6's per-point rule, kept as read; rev 7 (rev7()) counts points beyond 4 on Student t (7 dof)
             "iqr_vb": iqr, "verdict": "pass" if pull.max() <= 4 else "fail"}
-    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", out), "w"), indent=1)
+    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", out_name), "w"), indent=1)
     for k, r in res.items():
         print(f"{k:28s} K {r['K']:6.3f} max|R-K| {r['max_dev']:.3f} max pull {r['max_pull']:.1f} {r['verdict']}"
               f" | range c_DKS {r['c_dks_range']:.2f} (|t|>=M^2: {r['c_dks_range_above_M2']})"
@@ -278,7 +278,7 @@ def wg32():
     """design step 27 rev 12 (A): every W gamma point at REP = 32 (seeds from 10**8, disjoint from the 8-replica run's
     < 1e6 and wg_re.py's < 4e6); T1 per side and energy on Student t with 31 dof -> data/a4_dks_wg32.json"""
     from scipy.stats import poisson, t as student
-    main(True, only=WG + ["v4_bbx_az_nlo:u"], rep=32, seed0=10 ** 8, out="a4_dks_wg32.json")   # Z gamma u: rev 12 (B) control
+    main(True, only=WG + ["v4_bbx_az_nlo:u"], rep=32, seed0=10 ** 8, out_name="a4_dks_wg32.json")   # Z gamma u: rev 12 (B) control
     f = os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks_wg32.json")
     A = json.load(open(f))
     p4 = float(2 * student.sf(4, 31))   # 3.65e-4
