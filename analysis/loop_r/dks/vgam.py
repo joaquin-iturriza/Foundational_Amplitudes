@@ -90,3 +90,16 @@ def check_Wg(rs=1000., t=-3e5, m=1e-20, seed=4):
     rt = z/q.b(5, 6)*ap[0] + (1 - z)/q.a(5, 6)*am[1]
     rl = z/q.b(5, 6)*sum(ap[2].values()) + (1 - z)/q.a(5, 6)*sum(am[3].values())
     return complex(lt/rt), complex(ll/rl)
+def check_Wg_equal_charges(rs=1e4, t=-3980., M=80.419, N=20, seed=11):
+    """design step 27 rev 12 (C): with Q_1 = Q_2, X_Wg (side u) is X_Vg's charge-blind sum on the same decay angles;
+    returns max relative difference over the primitives' sum"""
+    global Q1, Q2
+    import dkshp as D
+    q = Q1, Q2
+    try:
+        Q1 = Q2 = mp.mpf(1)
+        D.rng = np.random.default_rng(seed); a = sum(X_Vg(rs, t, M, N=N).values())
+        D.rng = np.random.default_rng(seed); b = sum(X_Wg(rs, t, M, 'u', N=N).values())
+    finally:
+        Q1, Q2 = q
+    return abs(a - b) / max(1, abs(a))

@@ -385,3 +385,42 @@ W gamma: not a (ii') side (test (ii) did not fail there; no window events in for
   primitive). This W gamma part and the T1 part are written before that rerun is read.
 Until this rev passes review, judge() and rev7() list the W sides' numbers without a verdict ("listed", T1 None).
 Cost: local CPU ~40 min, nothing on a site.
+rev 11, amended after design-reviewer FIX (2026-12-20): "Expectations written before the read are not possible" is
+  replaced by: the rule was frozen in rev 10 (reviewed before any W read), and the W sides already passed the same bar
+  under the old reference (data/a4_pools_judged.json at b7608af8b, Z-pair code with W masses: |a(R)| 0.012 / 0.026 /
+  0.029 / 0.0055, all below the 0.05 floor), so the verdict is the same under either reference (0.0027-0.0073 under
+  their own amplitude at 9096cf17c); the bar sits ~4x below a_amp ~ 0.21, the effect it separates. The evidence that
+  the new reference is right is not (ii'): it is dkshp.check_W / vgam.check_Wg (no data), K no longer drifting
+  (2.47-2.54 on every W side and energy, as on the Z sides) and b(R) falling (W Z u -0.474 +- 0.114 -> +0.037 +- 0.069).
+T1 under rev 11, as read (data/a4_rev7.json at bdde5e2a1, 8 replicas): W+W- and W Z pass (0 points beyond 4 on every
+  side and energy); W gamma t passes at 1, 10, 100 TeV (0 beyond 4); W gamma u passes at 1 TeV (0) and 100 TeV (1,
+  bound 2) and FAILS at 10 TeV (3 beyond 4, expected 0.135, 99% Poisson bound 1). This verdict stands as read; rev 12
+  does not overwrite it. T1 does not gate A4 (rev 7): a W gamma fail changes the wording and the next code check only.
+Proposal text for the W sides (replaces rev 10's "unverified"): "verified against their own DKS amplitude on the pools'
+  window events, |a(R)| <= 0.0073; T1 on W+W- / W Z passes; W gamma per rev 12". W gamma is not called verified in any
+  text until rev 12 passes.
+
+==== rev 12 (2026-12-20): W gamma's T1 at 32 replicas, and a scan at the 10 TeV u-side outlier; written before either is read ====
+Why: rev 11's T1 fails W gamma u at 10 TeV with 8 replicas; the scratch rerun of the four outliers alone (wg_re.py,
+  retired, not a result) cannot find new failures, only remove them. Either the 8-replica sigma understates the noise
+  there or the deviation is real; a rerun of every point separates the two.
+(A) All 196 W gamma points (v4_udx_awp_nlo t and u, 1 / 10 / 100 TeV; 26 / 26 / 46 per side) at REP = 32, N = 80,
+  seeds disjoint from the 8-replica run's and wg_re.py's: `a4_dks.py wg32` -> data/a4_dks_wg32.json. K = median R per
+  side and energy as before. Pulls on each point's own sigma (Student t, 31 dof): P(|t| > 4) = 3.65e-4; a side and
+  energy fails when its count beyond 4 exceeds poisson.ppf(0.99, 3.65e-4 n).
+  Pass on all six: the text says "W gamma agrees with DKS's own W gamma amplitude point by point to max|R - K| = x"
+  (x read from the file). Fail: each failing point listed with R - K, sigma and |t|/M_W^2 beside IQR(V/B) = 2.99 of
+  v4_udx_awp_nlo, and the work stops at the scan (B); A4 is not reopened.
+(B) At the outlier (v = 3.98e-5, 10 TeV, |t| ~ 0.62 M_W^2): R - K at 32 replicas on the 8 placed points of v in
+  [1e-5, 3e-4] at 10 TeV (5 per decade), both W gamma sides from (A) and Z gamma u (v4_bbx_az_nlo:u, all energies,
+  same |t|/M^2 range) in the same `wg32` run as a control; and X alone at 32 replicas on 10 points log-spaced over the
+  same range (W gamma t, u; Z gamma u at the same |t|/M^2) plus at v(1 +- 0.01) around the outlier: `a4_dks.py wgscan`
+  -> data/a4_wgscan.json (the truth off the placed grid needs the MG5 evaluator, on the sites only). Read: R - K
+  smooth with an offset (~0.02) across |t| ~ M_W^2 on W gamma only = a bounded difference between X_Wg and the truth
+  there, reported with its size and "cause not found"; R - K spiking at the outlier alone: X smooth across the scan and
+  at v +- 1% puts it in the truth (then the truth at v(1 +- 0.01) by forward_synth.label_points in a CC CPU job, its own
+  rev), X jumping puts it in X; the outlier gone at 32 replicas with R smooth = the 8-replica sigma understated it.
+(C) vgam.check_Wg gains one unit check: with Q_d = Q_u, X_Wg reduces to X_Vg at the outlier's point (to 1e-10).
+  Done before the review of this rev (vgam.check_Wg_equal_charges, 20 decays, same seed): relative difference 0.0;
+  with the real charges the two differ (37.4542 against 37.4588), so the check is not trivial.
+Cost: local CPU ~30 min (A) plus ~5 min (B); nothing on a site.

@@ -130,16 +130,21 @@ def rev7():
                                      if a not in ("T3_a9",)) + (f" a9={r['T3_a9'][0]:+.3f}+-{r['T3_a9'][1]:.3f}" if r.get("T3_a9") else ""))
 
 
-def main(built=False):
+def main(built=False, only=None, rep=None, seed0=0, out="a4_dks.json"):
+    """only/rep/seed0/out: design rev 12 (wg32) reruns W gamma alone at 32 replicas on seeds from 10**8 (disjoint)"""
+    global REP
+    REP = rep or REP
     d = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "forward_synth_all.json")))
     spread = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "cat_spread_step27.json")))
     jobs, rows = [], {}
     for key, (ev, *masses) in SIDES.items():
+        if only and key not in only:
+            continue
         for rs in [k for k in d[key] if k.isdigit()]:
             v, ydl, y5 = u_amp(d[key], key, rs, built)
             s = float(rs) ** 2
             rows[(key, rs)] = (v, ydl, y5, masses)
-            jobs += [(key, rs, i, (ev, float(rs), float(v[i] * s), masses, 1000 * len(jobs) + i))
+            jobs += [(key, rs, i, (ev, float(rs), float(v[i] * s), masses, seed0 + 1000 * len(jobs) + i))
                      for i in range(len(v))]
     with Pool() as P:
         X = P.map(X_point, [j[3] for j in jobs])
@@ -175,7 +180,7 @@ def main(built=False):
             "t_over_M2_fwd": float(t.min() / max(masses) ** 2),
             # rev 6's per-point rule, kept as read; rev 7 (rev7()) counts points beyond 4 on Student t (7 dof)
             "iqr_vb": iqr, "verdict": "pass" if pull.max() <= 4 else "fail"}
-    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(ROOT, "analysis", "loop_r", "data", out), "w"), indent=1)
     for k, r in res.items():
         print(f"{k:28s} K {r['K']:6.3f} max|R-K| {r['max_dev']:.3f} max pull {r['max_pull']:.1f} {r['verdict']}"
               f" | range c_DKS {r['c_dks_range']:.2f} (|t|>=M^2: {r['c_dks_range_above_M2']})"
@@ -266,7 +271,51 @@ def judge():
     print(json.dumps(s))
 
 
+WG = ["v4_udx_awp_nlo:t", "v4_udx_awp_nlo:u"]
+
+
+def wg32():
+    """design step 27 rev 12 (A): every W gamma point at REP = 32 (seeds from 10**8, disjoint from the 8-replica run's
+    < 1e6 and wg_re.py's < 4e6); T1 per side and energy on Student t with 31 dof -> data/a4_dks_wg32.json"""
+    from scipy.stats import poisson, t as student
+    main(True, only=WG + ["v4_bbx_az_nlo:u"], rep=32, seed0=10 ** 8, out="a4_dks_wg32.json")   # Z gamma u: rev 12 (B) control
+    f = os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks_wg32.json")
+    A = json.load(open(f))
+    p4 = float(2 * student.sf(4, 31))   # 3.65e-4
+    for k, r in A.items():
+        R, sg = np.array(r["R"]), np.array(r["sigma"])
+        pull = (R - r["K"]) / sg
+        n4 = int((np.abs(pull) > 4).sum())
+        r.update(T1_n_beyond4=n4, T1_expected=p4 * len(R), T1=bool(n4 <= poisson.ppf(0.99, p4 * len(R))),
+                 T1_fails=[{"v": r["v"][i], "R_minus_K": float(R[i] - r["K"]), "sigma": float(sg[i]),
+                            "t_over_MW2": r["v"][i] * float(k.split("@")[1]) ** 2 / MW ** 2}
+                           for i in np.flatnonzero(np.abs(pull) > 4)])
+        print(f"{k:28s} K {r['K']:.3f} max|R-K| {r['max_dev']:.4f} beyond4 {n4} (exp {p4 * len(R):.3f}) T1 {r['T1']}")
+    json.dump(A, open(f, "w"), indent=1)
+
+
+def wgscan(rs=10000.0, n=10, rep=32):
+    """design step 27 rev 12 (B): X alone (no truth off the placed grid: the MG5 evaluator runs on the sites) at 32
+    replicas on n points log-spaced over v in [1e-5, 3e-4] at 10 TeV, W gamma t and u and Z gamma u at the same |t|/M^2,
+    plus X at v (1 +- 0.01) around the u-side outlier v = 3.98e-5; R - K on the placed points of that range comes from
+    wg32 -> data/a4_wgscan.json"""
+    global REP
+    REP = rep
+    vs = np.geomspace(1e-5, 3e-4, n)
+    v0 = 3.98e-5
+    pts = [("Wg_u", v) for v in vs] + [("Wg_t", v) for v in vs] + [("Vg", v * MW ** 2 / MZ ** 2) for v in vs] + \
+          [("Wg_u", v0 * f) for f in (0.99, 1.0, 1.01)]
+    jobs = [(ev, rs, float(v * rs ** 2), (MZ,) if ev == "Vg" else (MW,), 2 * 10 ** 8 + 1000 * i) for i, (ev, v) in enumerate(pts)]
+    with Pool() as P:
+        X = P.map(X_point, jobs)
+    out = [{"ev": ev, "v": float(v), "t_over_M2": float(v * rs ** 2 / (MZ if ev == "Vg" else MW) ** 2),
+            "X": x[0], "dX": x[1]} for (ev, v), x in zip(pts, X)]
+    json.dump(out, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
+    for o in out:
+        print(f"{o['ev']:5s} v {o['v']:.3e} |t|/M^2 {o['t_over_M2']:.3f} X {o['X']:.4f} +- {o['dX']:.4f}")
+
+
 if __name__ == "__main__":
     W = [k for k, v in SIDES.items() if v[0] in W_EV]
-    {"rev7": rev7, "pools": lambda: pools(only=W if sys.argv[2:3] == ["W"] else None), "judge": judge}.get(
+    {"rev7": rev7, "wg32": wg32, "wgscan": wgscan, "pools": lambda: pools(only=W if sys.argv[2:3] == ["W"] else None), "judge": judge}.get(
         (sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()
