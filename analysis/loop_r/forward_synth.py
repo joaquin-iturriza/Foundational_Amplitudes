@@ -474,7 +474,7 @@ def amp_plot():
     recs += [{"panel": i, "arm": "diag", "x": x, "y": x} for i in range(3) for x in (-2.5, 1.0)]
     spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_amp", "records": recs, "arms": arms, "ncols": 2,
             "legend_spare": True, "sharey": False,
-            "panels": [{"label": r"placed, $\sqrt{\hat s}=1\,$TeV"}, {"label": r"placed, $\sqrt{\hat s}=100\,$TeV", "ylim": [-1.5, None]},
+            "panels": [{"label": r"placed, $\sqrt{\hat s}=1\,$TeV"}, {"label": r"placed, $\sqrt{\hat s}=100\,$TeV", "ylim": [-1.65, None]},
                        {"label": r"pools, $|t_{\rm side}|/\hat s<0.01$"},
                        {"label": r"pools, massive final", "xlabel": r"$L^2$ coefficient, published remainder",
                         "ylabel": r"$L^2$ coefficient of $V/B-U_{\rm amp}$"}],
@@ -551,6 +551,12 @@ def amp_facts():
                                   **({"unsettled_b_min": round(min(o["unsettled"]), 2),
                                       "unsettled_b_max": round(max(o["unsettled"]), 2)} if o["unsettled"] else {})}
                               for c, o in by.items()}
+    # fig:loopr_forward_amp lower left, the plotted pool sides other than the massive and top ones: those off a = 0 by more
+    # than OFF0 lie within pull_max errors of it (read from the drawn spec, curve_specs/forward_amp.json)
+    OFF0 = 0.05
+    sp = json.load(open(os.path.join(HERE, "data", "curve_specs", "forward_amp.json")))
+    oth = [r for r in sp["records"] if r["panel"] == 2 and r["arm"].split("_")[0] in ("none", "gluon", "quark")]
+    out["pools_other"] = {"off0": OFF0, "n": len(oth), "pull_max": round(max(abs(r["y"]) / r["yerr"] for r in oth if abs(r["y"]) > OFF0), 1)}
     print(json.dumps(out))
 
 
