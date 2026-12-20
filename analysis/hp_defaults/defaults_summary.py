@@ -6,7 +6,7 @@ import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
-from sweep.lr_law import LAWS  # noqa: E402
+from sweep.lr_law import LAWS, lr_centre  # noqa: E402
 
 MUON = "Muon, cosine, het. loss"   # the default setup (D685)
 
@@ -36,6 +36,10 @@ def main():
     k = LAWS["pretraining"]
     out["law.pretraining"] = {"A": round(10 ** k["const"], 3), "alpha": round(-k["t"], 3), "n": pre["n"],
                               "lr_1e3": g3(pre["lr_at"]["1000.0"]), "lr_1e5": g3(pre["lr_at"]["100000.0"])}
+    for st in ("scratch", "fine-tune"):   # the window centre c the text writes out, and c at 1000 steps, D = 1000, 1 process
+        k = LAWS[st]
+        out[f"law.{st}"] = {"const": k["const"], "t": k["t"], "t2": k["t2"], "D": k["D"], "B": k["B"],
+                            "c_1e3": g3(lr_centre(st, 1000, d_train=1000, n_processes=1))}
     out["muon_factor"] = {st: LAWS[st]["muon"] for st in ("scratch", "fine-tune")}
     out["muon_factor_n"] = {st: rules["muon_on_adamw_law"]["summary"][st]["n"] for st in ("scratch", "fine-tune")}
     ld = rules["layer_decay"]["AdamW"]["bins"]   # [centre, median loss, trials, ...] per layer-decay bin
