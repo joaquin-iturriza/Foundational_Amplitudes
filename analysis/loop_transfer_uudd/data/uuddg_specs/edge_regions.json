@@ -58,60 +58,6 @@
 },
 {
 "panel": 0,
-"row": "fine-tuned",
-"arm": "soft",
-"x": 2.5148186056577715
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "soft",
-"x": 2.673550019390857
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "soft",
-"x": 0.2345819646082555
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "coll",
-"x": 1.156714543422573
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "coll",
-"x": 1.2660850008577573
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "coll",
-"x": 0.7211665639842039
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "hard",
-"x": 0.4770274684022939
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "hard",
-"x": 0.5175254921766794
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "hard",
-"x": 0.4441102116510649
-},
-{
-"panel": 0,
 "row": "from scratch, parent's $\\mu,\\sigma$",
 "arm": "soft",
 "x": 0.2662290588004318
@@ -163,6 +109,60 @@
 "row": "from scratch, parent's $\\mu,\\sigma$",
 "arm": "hard",
 "x": 0.5048742602253349
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.4552225994328027
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.21488702785952918
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.35567695996596876
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.6768151013082612
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.5885961703962392
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.4839535103474287
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.5311173288124453
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.38004895506733266
+},
+{
+"panel": 0,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.495200483793823
 },
 {
 "panel": 0,
@@ -220,111 +220,111 @@
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "soft",
 "x": 0.2196820676081657
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "soft",
 "x": 2.4880227833193382
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "soft",
 "x": 0.21700242284064467
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "coll",
 "x": 0.6592294306938471
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "coll",
 "x": 1.0771358721074489
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "coll",
 "x": 0.6203199948907665
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "hard",
 "x": 0.4740865704227635
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "hard",
 "x": 0.517969488276124
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "hard",
 "x": 0.5209949064325319
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "soft",
-"x": 0.4552225994328027
+"x": 2.5148186056577715
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "soft",
-"x": 0.21488702785952918
+"x": 2.673550019390857
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "soft",
-"x": 0.35567695996596876
+"x": 0.2345819646082555
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "coll",
-"x": 0.6768151013082612
+"x": 1.156714543422573
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "coll",
-"x": 0.5885961703962392
+"x": 1.2660850008577573
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "coll",
-"x": 0.4839535103474287
+"x": 0.7211665639842039
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "hard",
-"x": 0.5311173288124453
+"x": 0.4770274684022939
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "hard",
-"x": 0.38004895506733266
+"x": 0.5175254921766794
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "hard",
-"x": 0.495200483793823
+"x": 0.4441102116510649
 },
 {
 "panel": 1,
@@ -382,60 +382,6 @@
 },
 {
 "panel": 1,
-"row": "fine-tuned",
-"arm": "soft",
-"x": 0.14155889957758538
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "soft",
-"x": 0.09643316981225607
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "soft",
-"x": 0.06403389015949977
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "coll",
-"x": 0.08141913610267636
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "coll",
-"x": 0.08379194575030621
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "coll",
-"x": 0.06320741567095202
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "hard",
-"x": 0.07806676129313675
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "hard",
-"x": 0.09388320825943935
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "hard",
-"x": 0.07507943495560833
-},
-{
-"panel": 1,
 "row": "from scratch, parent's $\\mu,\\sigma$",
 "arm": "soft",
 "x": 0.09824543329074886
@@ -487,6 +433,60 @@
 "row": "from scratch, parent's $\\mu,\\sigma$",
 "arm": "hard",
 "x": 0.07699886893353916
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.06101876719181732
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.06264431152188939
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "soft",
+"x": 0.08847621935553027
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.05945839047056496
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.06139493941567277
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "coll",
+"x": 0.06622301174145792
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.06976889770371485
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.0756432145907331
+},
+{
+"panel": 1,
+"row": "from scratch, fine-tune's lr and batch",
+"arm": "hard",
+"x": 0.08588680497411791
 },
 {
 "panel": 1,
@@ -544,134 +544,137 @@
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "soft",
 "x": 0.10979845367593746
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "soft",
 "x": 0.10858903105405533
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "soft",
 "x": 0.1282329741998726
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "coll",
 "x": 0.06893404805155613
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "coll",
 "x": 0.09388042494773202
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "coll",
 "x": 0.1061692620632111
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "hard",
 "x": 0.08948512841444481
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "hard",
 "x": 0.10331727406061808
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "hard",
 "x": 0.10735791939789173
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "soft",
-"x": 0.06101876719181732
+"x": 0.14155889957758538
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "soft",
-"x": 0.06264431152188939
+"x": 0.09643316981225607
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "soft",
-"x": 0.08847621935553027
+"x": 0.06403389015949977
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "coll",
-"x": 0.05945839047056496
+"x": 0.08141913610267636
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "coll",
-"x": 0.06139493941567277
+"x": 0.08379194575030621
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "coll",
-"x": 0.06622301174145792
+"x": 0.06320741567095202
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "hard",
-"x": 0.06976889770371485
+"x": 0.07806676129313675
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "hard",
-"x": 0.0756432145907331
+"x": 0.09388320825943935
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
+"row": "fine-tuned",
 "arm": "hard",
-"x": 0.08588680497411791
+"x": 0.07507943495560833
 }
 ],
 "arms": {
 "soft": {
-"label": "soft, $E_g/\\sqrt{\\hat s}<0.05$",
+"label": "soft",
 "color": "green",
 "marker": "v",
 "dy": -0.22,
-"ms": 4
+"ms": 4,
+"open": true
 },
 "coll": {
-"label": "collinear, $y<0.05$, not soft",
+"label": "collinear",
 "color": "purple",
 "marker": "D",
 "dy": 0.0,
-"ms": 4
+"ms": 4,
+"open": true
 },
 "hard": {
-"label": "hard, the rest",
+"label": "hard",
 "color": "grey",
 "marker": "s",
 "dy": 0.22,
-"ms": 4
+"ms": 4,
+"open": true
 }
 },
 "panels": [
@@ -686,10 +689,9 @@
 "xscale": "log",
 "row_in": 0.36,
 "row_pt": 8,
-"panel_loc": "lower right",
-"legend": "upper right",
-"legend_panel": 1,
-"band": 1.5,
+"panel_loc": "upper right",
+"legend": "upper left",
+"legend_panel": 0,
 "xlim": [
 0.03,
 6
