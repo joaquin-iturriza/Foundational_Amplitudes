@@ -259,7 +259,8 @@ def judge():
     s = {"sides": out}
     for g, sel in (("z", lambda k: SIDES[k][0] not in W_EV), ("w", lambda k: SIDES[k][0] in W_EV)):
         o = [out[k] for k in out if sel(k)]
-        s.update({f"{g}_pass": sum(r["verdict"] == "pass" for r in o), f"{g}_n": len(o),
+        s.update({f"{g}_pass": None if any(r["verdict"] == "listed" for r in o) else sum(r["verdict"] == "pass" for r in o),
+                  f"{g}_n": len(o),
                   f"{g}_abs_a_R_max": max(abs(r["a_R"]) for r in o)})
     json.dump(s, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools_judged.json"), "w"), indent=1)
     print(json.dumps(s))
