@@ -365,17 +365,29 @@ def facts(d):
     out["none_sides"] = nx
     out["none_at_01"] = {v.replace(" ", "_"): sum(r["w001"]["verdict"] == v for r in nx.values())
                          for v in ("double log left", "none left", "no verdict")}
-    # the 9 kept at w = 0.01 split: a power correction (|a(0.01)| <= 0.05), a four-quark side (process of quarks only:
-    # its t channel carries a quark pair, par:loopr_forward_amp's flavour-exchange term; pure-QCD Born iff _qcdborn),
-    # or a side with a gluon in the process (where U's soft-gluon term acts, par:loopr_forward_synth)
+    # the 9 kept at w = 0.01 split: a power correction (a(w) = a0 + c w fitted, weighted, over the three windows has
+    # |a0| <= 3 sigma(a0): the double log is the window's O(|t|/s) term, not an asymptote), a four-quark side (process
+    # of quarks only: its t channel carries a quark pair, par:loopr_forward_amp's flavour-exchange term; pure-QCD Born
+    # iff _qcdborn), or a q g side (q g -> gamma q: U's soft term with U_dl's +1/6; q g -> q V: U's soft term;
+    # par:loopr_forward_synth)
     kept = {k: r for k, r in nx.items() if r["w001"]["verdict"] == "double log left"}
     proc = lambda k: k.split(":")[0].removeprefix("v4_").removesuffix("_nlo").removesuffix("_qcdborn").replace("_", "")
     quarks = lambda k: set(proc(k)) <= set("udscbtx")
-    pcs = [k for k, r in kept.items() if abs(r["w001"]["a"]) <= 0.05]
+
+    def a0(r):
+        ws = np.array([float(w) for w in WINDOWS]); A = np.vstack([np.ones_like(ws), ws]).T
+        y = np.array([r[WK[w]]["a"] for w in WINDOWS]); iw = 1 / np.array([r[WK[w]]["sigma"] for w in WINDOWS]) ** 2
+        cov = np.linalg.inv(A.T @ (A * iw[:, None]))
+        return (cov @ A.T @ (iw * y))[0], np.sqrt(cov[0, 0])
+    pcs = [k for k, r in kept.items() if all("a" in r[WK[w]] for w in WINDOWS) and abs(a0(r)[0]) <= 3 * a0(r)[1]]
     fq = [k for k in kept if k not in pcs and quarks(k)]
+    gq = [k for k in kept if k not in pcs and k not in fq and "g" in k.split("_")[1]]
+    assert len(pcs) + len(fq) + len(gq) == len(kept), (pcs, fq, gq, list(kept))
     out["kept_01_split"] = {"power_correction": len(pcs), "four_quark": len(fq),
                             "four_quark_qcdborn": sum("_qcdborn" in k for k in fq),
-                            "gluon_in_process": len(kept) - len(pcs) - len(fq)}
+                            "qg_gamma_q": sum("a" in k.split("_")[2] for k in gq),
+                            "qg_q_V": sum("a" not in k.split("_")[2] for k in gq),
+                            "a0": {k: list(map(float, a0(r))) for k, r in kept.items()}}
     return out
 
 
