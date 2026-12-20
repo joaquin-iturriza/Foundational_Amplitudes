@@ -118,3 +118,18 @@ runs 120.6 GPU-h on Jean Zay, 0.33 h, longest 0.84 h): 15 x ~0.33 h ~ 5 GPU-h, w
 15 min ~ 4 h at the longest; possible SP-type arm +2 GPU-h; total ~12-14 GPU-h, under the 30 GPU-h line. CPU: the tree
 pool, one 8-core job of about an hour. Disk: P_T's run dir ~0.5 GB, 15 fine-tune run dirs ~0.1 GB each, pool ~10 MB,
 checked against free disk at submission; sites by site pick.
+
+Part B (step 35's missing arm, words-check 2026-12-20: "Two arms are absent, so the parts are not told apart").
+- The parent's inputs alone (fresh weights, the parent's inputs, the target's own mu,sigma) cannot run: a fine-tune
+  with target_stats own is refused (D746), and no scratch key takes the parent's input preprocessing alone. Its part is
+  read instead as fresh weights with the parent's inputs and mu,sigma over from scratch with the parent's mu,sigma
+  (NatS/SP 1.00 at 10^2, 1.10 at 10^3, bands 1.35, 1.33: within), i.e. the inputs given the parent's mu,sigma; said in
+  par:uuddg-edge. No run.
+- F-noLD: the parent's weights, inputs and mu,sigma at the fine-tune search's lr and batch, layer_decay 1.0 (F with only
+  the layer decay removed), D_train 10^2 and 10^3, seeds 42-44: 6 runs, launched by analysis/loop_transfer_uudd/
+  submit_edge.py with the arm added (CFG "ft", hp = F's pick + fine_tune.layer_decay 1.0, trajectory.py in the job as
+  the other 36), same training rows (data.train_draw prefix, D921). Read: F/F-noLD (layer decay alone, the lr and batch
+  fixed at F's) and F-noLD/F@S (the lr and batch alone, both without layer decay), bands by edge_read.py's rule.
+  Outcomes: either ratio beyond its band names the part that moves the fine-tune; both within closes the
+  decomposition (no part of the path, layer decay included, moves the error). Cost: 6 x ~0.33 h ~ 2 GPU-h (step 35's
+  runs, measured: d6 at 8000 steps 14.3 min training on a V100 plus the read).
