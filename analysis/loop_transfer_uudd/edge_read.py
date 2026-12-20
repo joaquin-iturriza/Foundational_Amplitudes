@@ -239,6 +239,10 @@ def claims():
                              **{f"share_{g}_pct": f(100 * c / n) for g, c in sh[0].items()}})
         ad = np.concatenate([np.abs(np.log(np.abs(z[f"{k}/vp"]) / np.abs(z[f"{k}/vt"]))) for k in ks])
         out[f"d{D}"]["delta_below_1e-4_pct"] = f(100 * np.mean(ad < 1e-4))   # the delta figures' first bin holds these
+        q95 = np.quantile(np.log(np.abs(z[f"d{D}_S_s42/vt"])), 0.95)   # the test set's top 5% of ln|V_true| (one test set)
+        for a in ARMS:   # the share of predictions above it (edge_lnV figures' upper tail; 5 by construction for the truth)
+            k3 = [f"d{D}_{a}_s{s}" for s in SEEDS]
+            out[f"d{D}"][f"top5_{a}_pct"] = f(100 * np.mean(np.concatenate([np.log(np.abs(z[f"{k}/vp"])) for k in k3]) > q95))
         for a in ARMS:   # the true-against-predicted figures' totals: sum |V_pred| over sum |V_true|, 3 seeds pooled
             k3 = [f"d{D}_{a}_s{s}" for s in SEEDS]
             out[f"d{D}"][f"sumV_{a}"] = f(sum(np.abs(z[f"{k}/vp"]).sum() for k in k3) / sum(np.abs(z[f"{k}/vt"]).sum() for k in k3))
