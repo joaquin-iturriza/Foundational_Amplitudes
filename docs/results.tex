@@ -729,7 +729,11 @@ expansion of the full one-loop amplitudes (hep-ph/0010212 for four quarks, hep-p
 $b=2\langle T_1\cdot T_X\rangle/B$, with $1$ and $X$ the side's beam and final legs, and $b=0$ where they share no
 colour; this law is our expansion of those amplitudes, stated in neither paper. We find that the $58$ sides with a
 source follow their closed form, from $b=-8.00$ to $+0.33$, within $0.035$ and at most $0.5$ of their errors
-(Fig.~\ref{fig:loopr_forward_single}). The four four-quark sides whose Born mixes QCD and electroweak orders have no
+(Fig.~\ref{fig:loopr_forward_single}): no further single logarithm is left on them above the fit's bars, at
+most $0.13$. The residuals on the gluon-exchange sides ($+0.002$ to $+0.024$) and the flavour-exchange sides (up to
+$+0.004$) share a sign, within their bars; on the $42$ sides whose residual exceeds three fit errors it keeps its sign
+and is $4.2$ to $43.2$ times smaller than in the window one decade wider, as a power correction in
+$|t_\text{side}|/\hat s$ falls, not a logarithm. The four four-quark sides whose Born mixes QCD and electroweak orders have no
 published one-loop amplitude. On the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$ the truth less the pure-QCD
 amplitude of hep-ph/0010212 varies by $5.5$ over the points, and the flavour law with the pool's own colour correlation
 misses $b$ by $0.081$, $37$ errors; on the $u$ sides of $b\bar b\to b\bar b$ and $d\bar d\to d\bar d$ it holds within
@@ -738,7 +742,7 @@ to $-0.31$ and $-7.66$ at $1$\,TeV, because there the truth is not a function of
 $|t_\text{side}|/\hat s$ over the last two decades the finite part over the Born at $100$\,TeV less that at $1$\,TeV varies by $2.2$ and
 $1.3$ on these sides, against at most $0.0073$ on every other side. These values therefore do not test the law, and we
 read $b$ at $1$\,TeV.
-% src: python3 analysis/loop_r/single_closed.py facts @0db1171d4
+% src: python3 analysis/loop_r/single_closed.py facts @29d814396
 % claim: n_sides=62
 % claim: sourced.n=58
 % claim: sourced.closed_min=-8.00
@@ -757,28 +761,35 @@ read $b$ at $1$\,TeV.
 % claim: four_quark_gluon.c0_spread=2.2
 % claim: gg.c0_spread=1.3
 % claim: c0_spread_rest_max=0.0073
+% claim: sourced.err_max=0.13
+% claim: by_class.gluon.res_min=0.002
+% claim: by_class.gluon.res_max=0.024
+% claim: by_class.flavour.res_max=0.004
+% claim: fall.n=42
+% claim: fall.ratio_min=4.2
+% claim: fall.ratio_max=43.2
 % allow: 2610.40823 0.01 0109028 0201240 0010212 0201274 1 100 3 2 6 11 10^{-1} 10^{-6} 0 because they are the arXiv numbers, the placed energies in TeV, the factors and exponents of the closed forms (-3 C_F L, gamma_q = 3/2 C_F, beta_0 = (11 C_A - 2 n_f)/6, -6 C_F, the power 2 of L), b = 0, the linear band of the figure's y axis and the placed grid's ends
 \begin{figure}[t]
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_single.pdf}
-  % src: python3 analysis/loop_r/single_closed.py plot @7bdcee713
-  \caption{The coefficient $b$ of the forward single logarithm $L=\ln(\hat s/|t_\text{side}|)$ in the one-loop finite
-    part over the Born at $\mu^2=\hat s$ less $U_\text{amp}$, one point per side, on the $62$ massless sides of the
-    $2\to2$ one-loop pools; the $L^2$ coefficient is in Fig.~\ref{fig:loopr_forward_amp}. A side is the beam particle and
-    the final it connects to through $t_\text{side}$, the $t$ or the $u$ channel; $U_\text{amp}$ is the forward
-    double-logarithmic term built per side from the amplitudes' published high-energy limits (on these sides the
-    one-loop Regge trajectory and the flavour-exchange double logarithm of arXiv:2610.40823), with $-3C_FL$ on
-    $q\bar q\to\gamma\gamma$. Points placed at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at
-    $\sqrt{\hat s}=1$\,TeV; $b_\text{fit}$ is the coefficient of a quadratic fit in $L$ over the last two decades, its
-    bars the larger of the change from the fit one decade higher and the fit error. $b_\text{closed}$ is the closed form
-    of the side's class: from hep-ph/0109028 for gluon and hep-ph/0201240 for quark exchange, the quark form factor for a
-    $W$ exchanged between two quark lines, the forward expansion of the one-loop amplitudes of hep-ph/0010212 and
-    hep-ph/0201274 for flavour exchanged without a particle, and $0$ where the side's beam and final share no colour.
-    Sides grouped by class (dotted lines), within a class ordered by $b_\text{closed}$; the $y$ axis is linear within
-    $\pm0.01$ and logarithmic beyond. Open circles: the four four-quark sides whose Born mixes QCD and electroweak orders,
-    which have no published one-loop amplitude, placed at the flavour-exchange law with the pool's own colour
-    correlation; the two at $+0.081$ are the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$, where the truth less
-    the pure-QCD amplitude of hep-ph/0010212 varies by $5.5$ over the points. Dashed: $b_\text{fit}=b_\text{closed}$.}
+  % src: python3 analysis/loop_r/single_closed.py plot @29d814396
+  \caption{Upper panel: the coefficient $b$ of the forward single logarithm $L=\ln(\hat s/|t_\text{side}|)$ in the
+    one-loop finite part over the Born at $\mu^2=\hat s$ less $U_\text{amp}$, fitted ($b_\text{fit}$, markers) and in
+    closed form ($b_\text{closed}$, black dashes); lower panel: $b_\text{fit}-b_\text{closed}$, its $y$ axis linear within
+    $\pm0.01$ and logarithmic beyond. One point per side, on the $62$ massless sides of the $2\to2$ one-loop pools; the
+    $L^2$ coefficient is in Fig.~\ref{fig:loopr_forward_amp}. A side is the beam particle and the final it connects to
+    through $t_\text{side}$, the $t$ or the $u$ channel; $U_\text{amp}$ is the forward double-logarithmic term built per
+    side from the amplitudes' published high-energy limits (on these sides the one-loop Regge trajectory and the
+    flavour-exchange double logarithm of arXiv:2610.40823), with $-3C_FL$ on $q\bar q\to\gamma\gamma$. $b_\text{fit}$ is
+    fitted to evaluations at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV:
+    the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change from the fit
+    one decade higher and the fit error. $b_\text{closed}$ is the closed form of the side's class: from hep-ph/0109028
+    for gluon and hep-ph/0201240 for quark exchange, the quark form factor for a $W$ exchanged between two quark lines,
+    the forward expansion of the one-loop amplitudes of hep-ph/0010212 and hep-ph/0201274 for flavour exchanged without
+    a particle, and $0$ where the side's beam and final share no colour. Sides grouped by class (dotted lines), within a
+    class ordered by $b_\text{closed}$. Open circles: the four four-quark sides whose Born mixes QCD and electroweak
+    orders, which have no published one-loop amplitude, compared with the flavour-exchange law with the pool's own colour
+    correlation; the two at $+0.081$ are the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$.}
   \label{fig:loopr_forward_single}
 \end{figure}
 
