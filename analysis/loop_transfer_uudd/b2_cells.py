@@ -47,7 +47,7 @@ FIGS = {
         "scrvbpropsrch": (r"scratch, NLL$(\mu,\sigma)$, propagator input", "blue", "o"),
         "ftLvbpropsrch": (r"pretrained, NLL$(\mu,\sigma)$, propagator input", "vermillion", "D")}),
 }
-DX = {n: np.linspace(0.93, 1.07, n) if n > 1 else [1.0] for n in range(1, 7)}
+DX = {n: np.linspace(0.86, 1.14, n) if n > 1 else [1.0] for n in range(1, 7)}   # cold read 2: rings told apart
 
 
 def drawn():
@@ -84,6 +84,7 @@ def spec_out(spec, name):
 
 def main():
     D = drawn()
+    shorts = {c["sweep"] for c in json.load(open(os.path.join(HERE, "data", "short_rerun_cells.json")))}
     for key in ("med_abs_ln", "mse_ln"):
         C = f.one_loop(key)
         rows, short = f.compare({a: {c: v for c, v in d.items() if c.startswith("ltumk_")} for a, d in C.items()}, "F")
@@ -99,7 +100,6 @@ def main():
             print("SUMMARY " + json.dumps({"key": key, "set": g, **f.summary(rr, "F"), "by_figure": byfig}))
         print("SHORT " + json.dumps({"key": key, "cells": [x[0] for x in short if x[0] in D]}))
         # repo-reviewer FIX: cells the standing figures draw from D774's short reruns; here both panels use the searched trial at full steps
-        shorts = {c["sweep"] for c in json.load(open(os.path.join(HERE, "data", "short_rerun_cells.json")))}
         print("D774_SHORT " + json.dumps({"key": key, "drawn": sorted(shorts & set(D)),
                                           "counted": sorted(shorts & {r[0] for r in sets["drawn"]})}))
         kept = sorted(s for s in D if BC[s]["best_batch"] == BC[s]["choices"][1])
@@ -134,6 +134,14 @@ def main():
                 continue
             # cold read 1: the cells where B2 reads beyond the seed range, ringed on the B2 panel
             V = {r[0]: r[3] for r in rows}
+            for a, k, s in cells:   # cold read 2: the cells with no comparison (search kept B2) and the D774 cells, marked
+                xx = 10 ** (k / 2) * float(DX[len(order)][order.index(a)])
+                if BC[s]["best_batch"] == BC[s]["choices"][1]:
+                    y = list(C["K"][s].values())
+                    recs.append({"panel": 1, "arm": "kept", "x": xx, "y": float(np.median(y)), "yerr": [0.0, 0.0]})
+                if s in shorts:
+                    y = list(C["K"][s].values())
+                    recs.append({"panel": 0, "arm": "short", "x": xx, "y": float(np.median(y)), "yerr": [0.0, 0.0]})
             for a, k, s in cells:
                 if V.get(s, "SAME") != "SAME":
                     y = list(C["F"][s].values())
@@ -149,9 +157,11 @@ def main():
                       "legend": "upper right",
                       "arms": {a: {"label": arms[a][0], "color": arms[a][1], "marker": arms[a][2],
                                    "dx": float(DX[len(order)][i])} for i, a in enumerate(order)} | {
-                          v: {"label": lab, "color": col, "marker": "o", "open": True, "line": "", "ms": 13, "key": True}
-                          for v, lab, col in (("HIGHER", "$B_2$ worse, beyond seed range", "red"),
-                                              ("LOWER", "$B_2$ better, beyond seed range", "green"))
+                          v: {"label": lab, "color": col, "marker": mk, "open": True, "line": "", "ms": 13, "key": True}
+                          for v, lab, col, mk in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o"),
+                                                  ("LOWER", "$B_2$ better, beyond seed range", "green", "o"),
+                                                  ("kept", "search kept $B_2$: same runs", "grey", "s"),
+                                                  ("short", "shown before from a shortened rerun", "black", "s"))
                           if any(r["arm"] == v for r in recs)},
                       "panels": [{"label": f"{PLAB[p]}, batch $B^*$", **pan}, {"label": f"{PLAB[p]}, batch $B_2$", **pan}]},
                      f"b2_{fig}_{p}_{nm}")
