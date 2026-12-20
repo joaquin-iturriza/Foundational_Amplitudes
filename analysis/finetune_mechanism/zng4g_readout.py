@@ -23,6 +23,9 @@ sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 from analysis.common.readers import site_python  # noqa: E402
 
+# the remote scripts run in the site checkout (site_python), so CC is the checkout itself; its importers build
+# f"{CC}/runs/..." paths (0a2ba9b0f removed the hardcoded root and broke them)
+CC = "."
 S_TRIAL = {"2048": "trial_1333", "128": "trial_0950"}
 N_FT = 16
 FIRST = 41

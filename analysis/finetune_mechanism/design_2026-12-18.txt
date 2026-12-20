@@ -92,3 +92,25 @@ is not picked unless asked, so all 18 runs went to CC.
 
 Total ~29 GPU-h now; contingent: up to 15 for step A's (c), up to 28 for step B's searches, the walk (b) sized when read. Budget: D511 (100 h ahead of time), D520 (above 30 h allowed for a
 reasonable design after trying to shrink it).
+
+v4 (2026-12-21): step B under D746
+----------------------------------
+The step-B fine-tunes (fine_tune.target_stats=own, as Fn and Fg ran on 2026-11-23/24) are refused by the code since
+D746 (2026-12-03, Joaquin: "what do you mean the finetune target standardizes with it's own statistics, are you kidding
+me again?????", covers: "fine-tunes never standardize the target with its own statistics"; experiment.py
+refuse_per_process_std, no opt-out). Carrying D746 to this study's fine-tunes: every fine-tune arm of the step-B read
+runs with fine_tune.target_stats=parent_shared (Z+4g is a target neither parent saw; both parents are
+shared_standardization, read on CC 2026-12-21, so parent_target_standardization gives the pooled (mu, sigma)).
+So Fg and Fn, which ran under own, are rerun too, at their own chosen trials, beside Fn_pre; only the target_stats
+line differs from their configs:
+  Fg_ps:     sweep/sweep_config_ftmech_zng4g{,_d1e3}_ftglups_b128.yaml       (gluon parent's best checkpoint)
+  Fn_ps:     sweep/sweep_config_ftmech_zng4g{,_d1e3}_ftnosetps_b128.yaml     (28-process parent, final)
+  Fn_pre_ps: sweep/sweep_config_ftmech_zng4g{,_d1e3}_ftnosetpreps_b128.yaml  (28-process parent, step-56000 snapshot)
+  chunks analysis/finetune_mechanism/seed_chunks/zng4g{,_d1e3}_{ftglu,ftnoset,ftnosetpre}ps_b128_s{42,43,44}.txt
+  (the chosen-trial HPs of Fg, Fg1k, Fn, Fn1k; Fn_pre takes Fn's), 18 runs, 3 x (3 x 1.06 + 3 x 0.33) = 12.5 GPU-h.
+Read: Fg_ps/Fn_pre_ps (stage matched), Fg_ps/Fn_ps (the old comparison under D746), Fn_pre_ps/Fn_ps (stage within one
+parent), each against S (scratch, unaffected by D746), three-seed geometric means with 2-sigma seed intervals.
+HP bias: all three arms sit at HPs searched under own, none at its parent_shared optimum, so the bias is no longer one
+arm's; the contingent searches of v3 stand (now under parent_shared) if a read is decided by less than the seed spread.
+The 2026-11-24 dilution numbers (under own) stay in the notes as they were read, with their target_stats named, until
+this read replaces or confirms them.
