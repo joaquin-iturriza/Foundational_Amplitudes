@@ -708,22 +708,32 @@ gives it per side in closed form.
   \centering
   \includegraphics{../analysis/loop_r/figs/forward_amp.pdf}
   % src: python3 analysis/loop_r/forward_synth.py amp_plot @8860d1559
-  \caption{The coefficient of $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at
-    $\mu^2=\hat s$ less two versions of the universal one-loop logarithms: $U$ as trained (its forward term $C_F(L^2-3L)$
-    on every $q\bar q\to VV'$ pool), on the $x$ axis, and $U_\text{amp}$, the forward term per side from the amplitude's
-    published limits, on the $y$ axis, on every side of a $2\to2$ one-loop pool where the two differ, and on the top-quark exchange side of
-    $b\bar b\to W^+W^-$ (black triangle, on $y=x$ in the upper and lower left panels), where they differ elsewhere but share the forward term. Upper panels:
-    points placed at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV (left)
-    and $100$\,TeV (right; down to $10^{-10}$ with a massive final), evaluated with the catalogue's one-loop code;
-    $a_\infty$ is the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change
-    from the fit one decade higher and the fit error. Lower left: the pools' own events (all rows of the training, validation and test splits) with
+  % src: python3 analysis/loop_r/forward_synth.py amp_facts @7625e81d3
+  % claim: 1000.amp_settled_abs_max=0.041
+  % claim: 1000.run_abs_max=3.00
+  % claim: fails_range.a_ramp_min=0.21
+  % claim: fails_range.a_ramp_max=0.23
+  \caption{The forward double logarithm left after two versions of the universal one-loop logarithms, on every side
+    of a $2\to2$ one-loop pool where the two differ. Each point is one side; its coordinates are the coefficient $a$ of
+    $L^2$, $L=\ln(\hat s/|t_\text{side}|)$, in the one-loop finite part over the Born at $\mu^2=\hat s$ less $U$ as trained
+    ($x$; its forward term is $C_F(L^2-3L)$ on $q\bar q\to VV'$ and none elsewhere) and less $U_\text{amp}$, the forward term
+    per side from the amplitude's published limits ($y$). A point on the dashed line $a=0$ keeps no forward double
+    logarithm under $U_\text{amp}$; at $1$\,TeV the placed sides move from up to $3.00$ in size under $U$ to at most
+    $0.041$ where the fit settles. Upper panels: points placed at
+    $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV (left) and $100$\,TeV
+    (right; down to $10^{-10}$ with a massive final), evaluated with the catalogue's one-loop code; $a$ from a quadratic
+    fit in $L$ over the last two decades, bars the larger of the change from the fit one decade higher and the fit error.
+    Lower left: the pools' own events (all rows of the training, validation and test splits) with
     $|t_\text{side}|/\hat s<0.01$, the same fit, bars its bootstrap spread and the change when only
-    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with more than $50$ events in the window, also above $500$\,GeV, where $U_\text{amp}$ and $U$ differ. Lower right: on the eight massive
-    quark-exchange sides of $b\bar b\to ZZ$, $u\bar d\to W^+Z$, $u\bar u\to W^+W^-$ and $d\bar d\to W^+W^-$ (the six
-    sides that fail the rule of the text) and $u\bar u\to ZZ$ (two; the six overlap near $0.23$, the two of $u\bar u\to ZZ$ lie below $0$), the coefficient of $V/B-U_\text{amp}$ against that of the published
-    one-loop remainder evaluated on the same events. Colour and marker: the particle the Born exchanges on the side
-    (gluon, a quark with a massless or a massive final, the top quark, nothing). Dashed: $a=0$; dotted: equal coefficients. On the pools the massive sides sit near $|t_\text{side}|\sim M_V^2$,
-    where the remainder's own $L^2$ coefficient is not zero; on the placed points, further forward, it is.}
+    $\sqrt{\hat s}>500$\,GeV is fitted, in quadrature, on sides with more than $50$ events in the window, also above
+    $500$\,GeV. There six massive quark-exchange sides keep $a=0.21$ to $0.23$ under $U_\text{amp}$, since their window sits
+    near $|t_\text{side}|\sim M_V^2$. Lower right: on the eight massive quark-exchange sides of $b\bar b\to ZZ$,
+    $u\bar d\to W^+Z$, $u\bar u\to W^+W^-$, $d\bar d\to W^+W^-$ and $u\bar u\to ZZ$, $a$ of $V/B-U_\text{amp}$ against
+    $a$ of the published one-loop remainder on the same events; the points sit on the dotted line of equal
+    coefficients, so what these sides keep is the remainder's own $L^2$ term there, which vanishes further forward.
+    Colour and marker: the particle the Born exchanges on the side (gluon; a quark, with a massless or a massive final;
+    nothing). Black triangle: the top-quark exchange side of $b\bar b\to W^+W^-$, where $U$ and $U_\text{amp}$ share
+    the forward term, so it sits on $y=x$.}
   \label{fig:loopr_forward_amp}
 \end{figure}
 
