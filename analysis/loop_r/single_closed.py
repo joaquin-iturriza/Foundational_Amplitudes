@@ -35,6 +35,8 @@ vectors (b_U below is read off loop_factor itself). So b(V/B - U_amp) = b(c0) - 
 
     python3 analysis/loop_r/single_closed.py selftest
     python3 analysis/loop_r/single_closed.py compare   # per side: class, closed b, measured b and error, pull
+    python3 analysis/loop_r/single_closed.py facts     # the numbers par:loopr_forward_single quotes (JSON, last line)
+    python3 analysis/loop_r/single_closed.py plot      # figs/forward_single (tools/plot.py)
 """
 import json
 import os
@@ -222,10 +224,12 @@ def _meas(dec):
     return b, max(db, abs(b - prev[2]) if prev else np.inf), a
 
 
-def compare():
+def rows():
+    """per massless side: class, closed b, measured b at 1 and 100 TeV with error and pull, the published amplitude's
+    b and truth - closed spread on the same points where coded, and c0(100 TeV) - c0(1 TeV)'s spread"""
     amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
     syn = json.load(open(FS.OUT_ALL))
-    rows, by = [], {}
+    rows = []
     for key, e in sorted(amp.items()):
         if "skip" in e or max(syn[key]["masses"]) > 0:
             continue
@@ -256,8 +260,15 @@ def compare():
             dc = FS.coeffs(v, c, full=True)
             row["closed_window_b"] = round(dc[max(dc)][2] - bU, 3)   # same decade as the measured b
         rows.append(row)
-        by.setdefault(cl, []).append(row)
-    for r in rows:
+    return rows
+
+
+def compare():
+    rows_ = rows()
+    by = {}
+    for r in rows_:
+        by.setdefault(r["cls"], []).append(r)
+    for r in rows_:
         m1, m5 = r["1000"], r["100000"]
         extra = (f"  {'pure-QCD ' if r['cls'] == 'mixed' else ''}closed amp on the points: b "
                  f"{r['closed_window_b']:+.3f}, truth-closed spread {r['truth_minus_closed_spread']:.1e}") \
@@ -274,11 +285,76 @@ def compare():
     print(json.dumps(summ))
 
 
+ORDER = {"gluon": ("gluon exchange", "blue", "o", False), "quark": ("quark exchange", "green", "s", False),
+         "w": (r"$W$ exchange between quark lines", "orange", "D", False),
+         "flavour": ("flavour exchange, no particle", "purple", "v", False),
+         "none": ("no colour shared", "grey", "^", False),
+         "mixed": ("four-quark, QCD and electroweak\nBorn mixed: no published form", "black", "o", True)}
+FOUR_Q_GLUON = lambda r: r["cls"] == "gluon" and abs(r["closed"] + 1 / 3) < 1e-3   # q q' -> q q': -6 C_F + 2 beta_0
+
+
+def facts():
+    """the numbers of figs/forward_single and par:loopr_forward_single, at sqrt s = 1 TeV (the placed points' last
+    decade): per class the count, closed values and largest |b - closed|; over the sourced sides (all but 'mixed') the
+    largest |b - closed| and |pull|; the mixed sides' b, pure-QCD AGOT b and truth - AGOT spread; at 100 TeV the
+    four-quark gluon-exchange and g g -> g g values and their c0(100 TeV) - c0(1 TeV) spread, against the largest spread
+    on every other side"""
+    R = rows()
+    src = [r for r in R if r["cls"] != "mixed"]
+    dev = lambda r: abs(r["1000"]["b"] - r["closed"])
+    out = {"n_sides": len(R), "sourced": {"n": len(src), "absdev_max": round(max(map(dev, src)), 3),
+                                          "pull_abs_max": max(abs(r["1000"]["pull"]) for r in src),
+                                          "closed_min": round(min(r["closed"] for r in src), 2),
+                                          "closed_max": round(max(r["closed"] for r in src), 2)}}
+    out["by_class"] = {c: {"n": len(v), "closed": sorted({round(r["closed"], 3) for r in v}),
+                           "absdev_max": round(max(map(dev, v)), 3)}
+                       for c in ORDER for v in [[r for r in R if r["cls"] == c]]}
+    out["mixed"] = {r["side"]: {"b": r["1000"]["b"], "err": r["1000"]["err"], "closed": round(r["closed"], 3),
+                                "absdev": round(dev(r), 3), "pull": r["1000"]["pull"], "pure_qcd_b": r.get("closed_window_b"),
+                                "truth_minus_pure_qcd_spread": round(r["truth_minus_closed_spread"], 1)
+                                if "truth_minus_closed_spread" in r else None} for r in R if r["cls"] == "mixed"}
+    q4 = [r for r in R if FOUR_Q_GLUON(r)]
+    gg = [r for r in R if r["side"].startswith("v4_gg_gg_nlo")]
+    rest = [r for r in R if r not in q4 and r not in gg]
+    out["four_quark_gluon"] = {"n": len(q4), "closed": round(q4[0]["closed"], 3),
+                               "b_1TeV": [min(r["1000"]["b"] for r in q4), max(r["1000"]["b"] for r in q4)],
+                               "b_100TeV": [min(r["100000"]["b"] for r in q4), max(r["100000"]["b"] for r in q4)],
+                               "c0_spread": round(max(r["c0_100TeV_minus_1TeV_spread"] for r in q4), 1)}
+    out["gg"] = {"closed": round(gg[0]["closed"], 3), "b_1TeV": gg[0]["1000"]["b"], "b_100TeV": gg[0]["100000"]["b"],
+                 "c0_spread": round(gg[0]["c0_100TeV_minus_1TeV_spread"], 1)}
+    out["c0_spread_rest_max"] = float(f"{max(r['c0_100TeV_minus_1TeV_spread'] for r in rest):.2g}")
+    print(json.dumps(out))
+    return out
+
+
+def plot():
+    """figs/forward_single: per massless side at sqrt s = 1 TeV, the fitted L coefficient b of V/B - U_amp less its closed
+    form, against the closed form, classes in ORDER (the mixed sides apart, open: their x is the flavour law with the
+    pool's own colour, no published form)"""
+    import subprocess
+    R = rows()
+    n = {c: sum(r["cls"] == c for r in R) for c in ORDER}
+    arms = {c: {"label": f"{lab} ({n[c]} sides)" if "\n" not in lab else lab.replace("form", f"form ({n[c]})"),
+                "color": col, "marker": m, "line": "", "open": op} for c, (lab, col, m, op) in ORDER.items()}
+    arms["zero"] = {"label": None, "color": "black", "marker": None, "line": "--"}
+    recs = [{"panel": 0, "arm": r["cls"], "x": r["closed"], "y": r["1000"]["b"] - r["closed"], "yerr": r["1000"]["err"]}
+            for r in R]
+    recs += [{"panel": 0, "arm": "zero", "x": x, "y": 0.0} for x in (-8.5, 0.8)]
+    spec = {"kind": "panels", "out": "analysis/loop_r/figs/forward_single", "records": recs, "arms": arms, "ncols": 2,
+            "legend_spare": True, "panels": [{"label": r"massless $2\to2$"}],
+            "xlabel": r"closed form $b_{\rm closed}$", "ylabel": r"$b_{\rm fit}-b_{\rm closed}$",
+            "panel_loc": "upper left"}
+    f = os.path.join(HERE, "data", "curve_specs", "forward_single.json")
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "selftest":
         selftest()
-    elif cmd == "compare":
-        compare()
+    elif cmd in ("compare", "facts", "plot"):
+        globals()[cmd]()
     else:
         sys.exit(__doc__)
