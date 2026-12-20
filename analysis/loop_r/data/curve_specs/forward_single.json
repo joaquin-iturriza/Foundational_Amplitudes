@@ -1,0 +1,512 @@
+{
+ "kind": "panels",
+ "out": "analysis/loop_r/figs/forward_single",
+ "records": [
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -2.3333,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -0.6667,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.020299999999999985,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.020299999999999985,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 0.0,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 0.0,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.008999999999999897,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.008999999999999897,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.0022999999999999687,
+   "yerr": 0.044
+  },
+  {
+   "panel": 0,
+   "arm": "mixed",
+   "x": -0.6849,
+   "y": 0.0038999999999999035,
+   "yerr": 0.038
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -2.3333,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -0.6667,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": -0.006000000000000227,
+   "yerr": 0.021
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": 0.3333,
+   "y": -0.00029999999999996696,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -4.0,
+   "y": 0.008000000000000007,
+   "yerr": 0.047
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0009999999999998899,
+   "yerr": 0.007
+  },
+  {
+   "panel": 0,
+   "arm": "mixed",
+   "x": -2.4683,
+   "y": 0.08130000000000015,
+   "yerr": 0.002
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.02429999999999999,
+   "yerr": 0.131
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.020299999999999985,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.020299999999999985,
+   "yerr": 0.122
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 0.0,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": 0.0,
+   "y": -0.035,
+   "yerr": 0.111
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.008999999999999897,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.008999999999999897,
+   "yerr": 0.04
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -2.3333,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -0.6667,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -2.3333,
+   "y": 0.0042999999999997485,
+   "yerr": 0.02
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": -0.6667,
+   "y": 0.0006999999999999229,
+   "yerr": 0.006
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.0022999999999999687,
+   "yerr": 0.044
+  },
+  {
+   "panel": 0,
+   "arm": "mixed",
+   "x": -0.6849,
+   "y": 0.0038999999999999035,
+   "yerr": 0.038
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": -0.006000000000000227,
+   "yerr": 0.021
+  },
+  {
+   "panel": 0,
+   "arm": "flavour",
+   "x": 0.3333,
+   "y": -0.00029999999999996696,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -4.0,
+   "y": 0.008000000000000007,
+   "yerr": 0.047
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0009999999999998899,
+   "yerr": 0.007
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -0.3333,
+   "y": 0.02429999999999999,
+   "yerr": 0.131
+  },
+  {
+   "panel": 0,
+   "arm": "mixed",
+   "x": -2.4683,
+   "y": 0.08130000000000015,
+   "yerr": 0.002
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.002,
+   "yerr": 0.011
+  },
+  {
+   "panel": 0,
+   "arm": "w",
+   "x": -8.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "quark",
+   "x": -4.0,
+   "y": 0.0030000000000001137,
+   "yerr": 0.013
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -7.6667,
+   "y": 0.008699999999999264,
+   "yerr": 0.042
+  },
+  {
+   "panel": 0,
+   "arm": "gluon",
+   "x": -7.6667,
+   "y": 0.008699999999999264,
+   "yerr": 0.042
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.0,
+   "yerr": 0.001
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.002,
+   "yerr": 0.011
+  },
+  {
+   "panel": 0,
+   "arm": "w",
+   "x": -8.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": 0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "none",
+   "x": 0.0,
+   "y": -0.0,
+   "yerr": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "zero",
+   "x": -8.5,
+   "y": 0.0
+  },
+  {
+   "panel": 0,
+   "arm": "zero",
+   "x": 0.8,
+   "y": 0.0
+  }
+ ],
+ "arms": {
+  "gluon": {
+   "label": "gluon exchange (12 sides)",
+   "color": "blue",
+   "marker": "o",
+   "line": "",
+   "open": false
+  },
+  "quark": {
+   "label": "quark exchange (18 sides)",
+   "color": "green",
+   "marker": "s",
+   "line": "",
+   "open": false
+  },
+  "w": {
+   "label": "$W$ exchange between quark lines (2 sides)",
+   "color": "orange",
+   "marker": "D",
+   "line": "",
+   "open": false
+  },
+  "flavour": {
+   "label": "flavour exchange, no particle (10 sides)",
+   "color": "purple",
+   "marker": "v",
+   "line": "",
+   "open": false
+  },
+  "none": {
+   "label": "no colour shared (16 sides)",
+   "color": "grey",
+   "marker": "^",
+   "line": "",
+   "open": false
+  },
+  "mixed": {
+   "label": "four-quark, QCD and electroweak\nBorn mixed: no published form (4)",
+   "color": "black",
+   "marker": "o",
+   "line": "",
+   "open": true
+  },
+  "zero": {
+   "label": null,
+   "color": "black",
+   "marker": null,
+   "line": "--"
+  }
+ },
+ "ncols": 2,
+ "legend_spare": true,
+ "panels": [
+  {
+   "label": "massless $2\\to2$"
+  }
+ ],
+ "xlabel": "closed form $b_{\\rm closed}$",
+ "ylabel": "$b_{\\rm fit}-b_{\\rm closed}$",
+ "panel_loc": "upper left"
+}
