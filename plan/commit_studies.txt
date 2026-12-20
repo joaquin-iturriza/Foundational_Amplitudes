@@ -1,0 +1,9 @@
+# Commits that carry a study's lines under another study's subject, from before tools/commit_own.py (2026-12-20).
+# tools/outbox.py study_commits counts each for the study named, so its next review range shows it. Only entries
+# after that study's `code reviewed` base on 2026-12-20 are listed (kit_benchmark's text in 6f2e5cade and 56fadd525
+# precedes its base c1815296c). Format: <sha> <study> <what>
+6f2e5cade loop_r docs/results.tex text under loop_transfer_uudd's subject
+56fadd525 loop_r docs/results.tex text under loop_transfer_uudd's subject (rewritten from 3133720fa)
+bb4141121 loop_r docs/results.tex hunks under kit_twoloop_data's subject (rewritten from 98d038da0)
+c1815296c loop_r docs/results.tex lines 733-793 under kit_benchmark's subject
+3f942ec31 kit_benchmark STUDIES.md section edits under hp_defaults's subject

@@ -1,0 +1,201 @@
+"""tools/commit_own.py and .claude/hooks/edit_owner.py: a commit carries only its study's lines (agent_redesign
+2026-12-20; replays the c1815296c and 3f942ec31 shapes: one study's commit took another's results.tex lines and
+STUDIES.md section)."""
+import json, os, shutil, subprocess, sys
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import commit_own as co  # noqa: E402
+
+STUDIES = "# Studies\n\n## loop_r: a\n\n- status: running\n\n## kit_benchmark: b\n\n- status: running\n"
+TEX = "".join("para %d line\n\n" % i for i in range(10))
+
+
+@pytest.fixture
+def repo(tmp_path):
+    r = tmp_path / "r"
+    (r / "tools").mkdir(parents=True)
+    (r / "docs").mkdir()
+    (r / "hooks").mkdir()
+    shutil.copy(os.path.join(ROOT, "tools", "commit_own.py"), r / "tools")
+    (r / "STUDIES.md").write_text(STUDIES)
+    (r / "docs" / "results.tex").write_text(TEX)
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+    os.environ.update(env)
+    g = lambda *a: subprocess.run(["git", "-C", str(r)] + list(a), check=True, capture_output=True, text=True).stdout
+    g("init", "-q", "-b", "trunk")
+    g("config", "core.hooksPath", str(r / "hooks"))
+    g("add", ".")
+    g("commit", "-qm", "base")
+    metas = tmp_path / "proj" / "sess" / "subagents"
+    metas.mkdir(parents=True)
+
+    def agent(aid, desc, parent=None):
+        p = metas / ("agent-%s.meta.json" % aid)
+        p.write_text(json.dumps({"description": desc, "parentAgentId": parent}))
+        return str(p)
+    return r, g, agent
+
+
+def edit(r, path, old, new, aid, meta):
+    """an Edit by agent `aid` and its hook record (region = the lines the new text occupies)"""
+    p = r / path
+    t = p.read_text()
+    assert t.count(old) == 1
+    t2 = t.replace(old, new)
+    p.write_text(t2)
+    start = t2[:t2.index(new)].count("\n")
+    reg = set(range(start, start + max(1, new.count("\n"))))
+    co.record(path, aid, reg, root=str(r), agent_meta=meta)
+
+
+def test_two_studies_one_file(repo):
+    r, g, agent = repo
+    a, b = agent("a1", "loop_r: worker"), agent("b1", "kit_benchmark: worker")
+    edit(r, "docs/results.tex", "para 2 line\n", "para 2 LOOP_R\n", "a1", a)
+    edit(r, "docs/results.tex", "para 7 line\n", "para 7 KIT\nmore KIT\n", "b1", b)
+    names = co.study_names(str(r))
+    assert co.foreign("docs/results.tex", "kit_benchmark", names, str(r))       # a plain commit would carry loop_r's
+    rc, out = co.commit("kit_benchmark", [], "kit_benchmark: x", ["docs/results.tex"], root=str(r))
+    assert rc == 0, out
+    committed = g("show", "HEAD:docs/results.tex")
+    assert "KIT" in committed and "LOOP_R" not in committed
+    assert "LOOP_R" in (r / "docs" / "results.tex").read_text()
+    assert "loop_r" in out                                                        # what it left is listed
+    assert g("diff", "--cached", "--name-only") == ""                             # the real index follows HEAD
+    assert co.foreign("docs/results.tex", "loop_r", names, str(r)) == []
+    rc, out = co.commit("loop_r", [], "loop_r: y", ["docs/results.tex"], root=str(r))
+    assert rc == 0 and g("status", "--porcelain", "docs/results.tex") == ""
+
+
+def test_adjacent_insertions_split(repo):
+    r, g, agent = repo
+    a, b = agent("a1", "loop_r: w"), agent("b1", "kit_benchmark: w")
+    edit(r, "docs/results.tex", "para 4 line\n", "para 4 line\nA1\n", "a1", a)
+    edit(r, "docs/results.tex", "A1\n", "A1\nB1\n", "b1", b)
+    rc, out = co.commit("kit_benchmark", [], "kit_benchmark: x", ["docs/results.tex"], root=str(r))
+    assert rc == 0, out
+    c = g("show", "HEAD:docs/results.tex")
+    assert "B1" in c and "A1" not in c
+
+
+def test_race_claimed_by_own_hook(repo):
+    r, g, agent = repo
+    a, b = agent("a1", "loop_r: w"), agent("b1", "kit_benchmark: w")
+    p = r / "docs" / "results.tex"
+    p.write_text(p.read_text().replace("para 1 line\n", "A\n").replace("para 8 line\n", "B\n"))
+    lines = p.read_text().splitlines()
+    co.record("docs/results.tex", "a1", {lines.index("A")}, root=str(r), agent_meta=a)   # A's hook first
+    rec = co.load("docs/results.tex", str(r))
+    assert rec["own"][lines.index("B")] == "?"
+    co.record("docs/results.tex", "b1", {lines.index("B")}, root=str(r), agent_meta=b)   # B's hook claims its line
+    rec = co.load("docs/results.tex", str(r))
+    assert rec["own"][lines.index("B")] == "b1" and rec["own"][lines.index("A")] == "a1"
+
+
+def test_bash_write_beside_another_study(repo):
+    r, g, agent = repo
+    a = agent("a1", "loop_r: w")
+    edit(r, "docs/results.tex", "para 2 line\n", "para 2 LOOP_R\n", "a1", a)
+    p = r / "docs" / "results.tex"
+    p.write_text(p.read_text().replace("para 9 line\n", "SED\n"))         # no hook ran
+    rc, out = co.commit("kit_benchmark", [], "kit_benchmark: x", ["docs/results.tex"], root=str(r))
+    assert rc == 1 and "nothing of kit_benchmark" in out
+    rc, out = co.commit("kit_benchmark", ["?"], "kit_benchmark: x", ["docs/results.tex"], root=str(r))
+    c = g("show", "HEAD:docs/results.tex")
+    assert rc == 0 and "SED" in c and "LOOP_R" not in c
+    assert "Studies: ?" in g("log", "-1", "--format=%B")
+
+
+def test_unrecorded_file_goes_whole(repo):
+    r, g, agent = repo
+    (r / "docs" / "results.tex").write_text(TEX + "new\n")
+    names = co.study_names(str(r))
+    assert co.foreign("docs/results.tex", "loop_r", names, str(r)) == []
+
+
+def test_studies_sections(repo):
+    r, g, agent = repo
+    p = r / "STUDIES.md"
+    p.write_text(p.read_text().replace("## loop_r: a\n\n- status: running", "## loop_r: a\n\n- status: held")
+                 .replace("## kit_benchmark: b\n\n- status: running", "## kit_benchmark: b\n\n- status: done")
+                 + "\n## new_one: c\n\n- status: running\n")
+    names = co.study_names(str(r))
+    assert co.foreign("STUDIES.md", "loop_r", names, str(r))
+    rc, out = co.commit("kit_benchmark", [], "STUDIES kit_benchmark: done", ["STUDIES.md"], root=str(r))
+    assert rc == 0, out
+    c = g("show", "HEAD:STUDIES.md")
+    assert "status: done" in c and "status: held" not in c and "new_one" not in c
+    rc, out = co.commit("new_one", [], "new_one: section", ["STUDIES.md"], root=str(r))
+    assert rc == 0 and g("show", "HEAD:STUDIES.md").rstrip().endswith("- status: running"), out
+    assert "new_one" in g("show", "HEAD:STUDIES.md") and "status: held" not in g("show", "HEAD:STUDIES.md")
+
+
+def test_hook_refusal_commits_nothing(repo):
+    r, g, agent = repo
+    h = r / "hooks" / "pre-commit"
+    h.write_text("#!/bin/sh\necho refused-by-test; exit 1\n")
+    h.chmod(0o755)
+    head = g("rev-parse", "HEAD")
+    (r / "docs" / "results.tex").write_text(TEX + "x\n")
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["docs/results.tex"], root=str(r))
+    assert rc == 1 and "refused-by-test" in out and g("rev-parse", "HEAD") == head
+    assert g("diff", "--cached", "--name-only") == ""
+
+
+def test_resolution(repo):
+    r, g, agent = repo
+    names = co.study_names(str(r))
+    w = agent("w1", "loop_r: fresh worker")
+    ne = agent("n1", "Review results.tex backlog", parent="w1")
+    up = agent("u1", "Fix prune_site race crash")
+    assert co.resolve("n1", names, str(r), ne) == "loop_r"
+    assert co.resolve("u1", names, str(r), up) == "agent:u1"
+    assert co.resolve("main", names) == "main"
+
+
+def test_subject_study():
+    names = {"kit_benchmark", "loop_r"}
+    assert co.subject_study("STUDIES kit_benchmark: words-check recorded; step 35", names) == "kit_benchmark"
+    assert co.subject_study("loop_r: step 28", names) == "loop_r"
+    assert co.subject_study("archive_runs.sh: a family", names) is None
+
+
+def test_hook_reads_structured_patch(repo, tmp_path):
+    r, g, agent = repo
+    meta = agent("k1", "kit_benchmark: w")
+    p = r / "docs" / "results.tex"
+    p.write_text(p.read_text().replace("para 3 line\n", "para 3 NEW\n"))
+    inp = {"tool_name": "Edit", "agent_id": "k1", "session_id": "sess",
+           "transcript_path": str(tmp_path / "proj" / "sess.jsonl"),
+           "tool_input": {"file_path": str(p)},
+           "tool_response": {"structuredPatch": [{"oldStart": 6, "oldLines": 3, "newStart": 6, "newLines": 3,
+                                                  "lines": [" ", "-para 3 line", "+para 3 NEW", " "]}]}}
+    out = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "edit_owner.py")],
+                         input=json.dumps(inp), capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    rec = co.load("docs/results.tex", str(r))
+    assert rec["own"][6] == "k1" and rec["own"][0] is None
+    assert co.resolve("k1", co.study_names(str(r)), str(r)) == "kit_benchmark"
+
+
+def test_study_commits_reads_trailer_list_and_studies_subject(repo, monkeypatch):
+    r, g, agent = repo
+    import outbox
+    monkeypatch.setattr(outbox, "GIT", str(r))
+    monkeypatch.setattr(outbox, "ROOT", ROOT)
+    base = g("rev-parse", "HEAD").strip()
+    (r / "a").write_text("1")
+    g("add", "a")
+    g("commit", "-qm", "STUDIES kit_benchmark: words-check recorded")
+    (r / "a").write_text("2")
+    g("commit", "-qam", "loop_r: x", "-m", "Studies: kit_benchmark")
+    (r / "a").write_text("3")
+    g("commit", "-qam", "hp_defaults: y")
+    other = g("rev-parse", "--short=9", "HEAD").strip()
+    (r / "plan").mkdir()
+    (r / "plan" / "commit_studies.txt").write_text("# x\n%s kit_benchmark its STUDIES lines\n" % other)
+    got = outbox.study_commits("kit_benchmark", base)
+    assert len(got) == 3 and other in got
+    assert outbox.study_commits("kit_benchmark", g("rev-parse", "HEAD").strip()) == []   # listed, before the base

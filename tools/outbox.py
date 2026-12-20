@@ -876,12 +876,29 @@ def study_commits(study, base):
     or whose subject starts with its name. None when git cannot read the range (base not a commit here)."""
     rng = ["%s..HEAD" % base] if base else ["--since=30.days"]
     by_path = _git("log", "--format=%h", *rng, "--", "analysis/%s/" % study)
-    subjects = _git("log", "--format=%h %s", *rng)
+    subjects = _git("log", "--format=%h\x1f%s\x1f%(trailers:key=Studies,valueonly,separator=%x2C)", *rng)
     if by_path is None or subjects is None:
         return None
-    named = [l.split(" ", 1)[0] for l in subjects.splitlines()
-             if re.match(r"%s\b" % re.escape(study), l.split(" ", 1)[-1])]
-    return list(dict.fromkeys(by_path.split() + named))
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from commit_own import subject_study          # one subject parser for the guard, commit_own and this
+    named = []
+    for l in subjects.splitlines():
+        h, subj, tr = (l.split("\x1f") + ["", ""])[:3]
+        if subject_study(subj, {study}) == study or study in [x.strip() for x in tr.split(",")]:
+            named.append(h)
+    extra = [c for c in extra_commits(study) if not base or _git("merge-base", "--is-ancestor", c, base) is None]
+    return list(dict.fromkeys(by_path.split() + named + extra))
+
+
+def extra_commits(study):
+    """commits that carry the study's lines under another subject, from before tools/commit_own.py
+    (plan/commit_studies.txt: `<sha> <study> <what>`)"""
+    try:
+        rows = [l.split(None, 2) for l in open(os.path.join(GIT, "plan", "commit_studies.txt")) if l.strip()
+                and not l.startswith("#")]
+    except OSError:
+        return []
+    return [r[0] for r in rows if len(r) > 1 and r[1] == study]
 
 
 def _stamp(m):

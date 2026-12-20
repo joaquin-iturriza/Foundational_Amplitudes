@@ -425,6 +425,135 @@ def refusal(cmd, cwd, depth=0):
     return None
 
 
+# ---- commit ownership and history (agent_redesign 2026-12-20, tools/commit_own.py) -------------------------------
+REWRITE = {"commit-tree", "update-ref", "symbolic-ref", "rebase", "filter-branch", "filter-repo", "replace"}
+COMMIT_VAL = {"-m", "--message", "-F", "--file", "-C", "--reuse-message", "-c", "--reedit-message", "-t",
+              "--template", "--author", "--date", "--cleanup", "--fixup", "--squash", "--trailer"}
+
+
+def _co(top):
+    sys.path.insert(0, os.path.join(top, "tools"))
+    import commit_own
+    return commit_own
+
+
+def _caller(co, inp, names, top):
+    aid, sess, tp = inp.get("agent_id"), inp.get("session_id"), inp.get("transcript_path")
+    if not aid:
+        return "main", "main"
+    meta = os.path.join(os.path.dirname(tp), sess, "subagents", "agent-%s.meta.json" % aid) if sess and tp else None
+    return aid, co.resolve(aid, names, top, meta if meta and os.path.exists(meta) else None)
+
+
+def _commit_parts(args):
+    """(subject or None, paths, mode): mode 'paths' (-- or bare pathspecs), 'all' (-a) or 'index'"""
+    subject, paths, skip, alls = None, [], None, False
+    for k, t in enumerate(args):
+        if skip:
+            if skip in ("-m", "--message") and subject is None:
+                subject = t.splitlines()[0] if t else ""
+            skip = None
+            continue
+        if t == "--":
+            paths += args[k + 1:]
+            break
+        if t.startswith("--message="):
+            subject = subject or t.split("=", 1)[1].splitlines()[0]
+        elif t in COMMIT_VAL:
+            skip = t
+        elif re.match(r"^-[A-Za-z]+$", t):
+            alls = alls or "a" in t[1:].split("m")[0]
+            if t.endswith("m"):
+                skip = "-m"
+        elif t == "--all":
+            alls = True
+        elif not t.startswith("-"):
+            paths.append(t)
+    return subject, paths, "paths" if paths else ("all" if alls else "index")
+
+
+def ownership(segs, cwd, inp):
+    """refusal text or None: a commit carrying another owner's lines, a commit as another study, a discard of another
+    owner's uncommitted lines, a history-rewrite permission in a subagent's command."""
+    aid = inp.get("agent_id")
+    for seg in segs:
+        words = [t for t in seg if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]
+        if aid and any(t.startswith("FA_HISTORY_REWRITE=") for t in seg):
+            return ("FA_HISTORY_REWRITE in an agent's command: no agent rewrites trunk's history (a guard that "
+                    "refuses wrongly is fixed with a replay test, never routed around)")
+        g = git_call(seg)
+        co_call = None if g else next((k for k, t in enumerate(words[:3]) if t.endswith("tools/commit_own.py")), None)
+        if not g and co_call is None:
+            continue
+        repo = os.path.join(cwd, g[0]) if g and g[0] else cwd
+        top = git(repo, "rev-parse", "--show-toplevel").stdout.strip()
+        if not top or not os.path.exists(os.path.join(top, "tools", "commit_own.py")):
+            continue
+        co = _co(top)
+        names = co.study_names(top)
+        tag, me = _caller(co, inp, names, top)
+        if co_call is not None:
+            s = words[co_call + 1] if co_call + 1 < len(words) else ""
+            if aid and me in names and s in names and s != me:
+                return "tools/commit_own.py %s run by a worker of %s: an agent commits only its own study" % (s, me)
+            continue
+        sub, args = g[2], g[3]
+        if sub in REWRITE and aid:
+            return ("git %s: no agent rewrites commits (trunk only moves forward; .githooks/reference-transaction "
+                    "refuses it too). A guard that refused your commit wrongly is reported and fixed, never routed "
+                    "around" % sub)
+        if sub == "commit":
+            if "--amend" in args and aid:
+                return "git commit --amend: no agent rewrites commits (a wrong refusal is reported, never routed around)"
+            subject, paths, mode = _commit_parts(args)
+            study = co.subject_study(subject, names)
+            if aid and me in names and study and study != me:
+                return "a commit subject naming %s by a worker of %s: an agent commits only its own study" % (study, me)
+            if mode == "all":
+                paths = git(top, "diff", "--name-only").stdout.split()
+            elif mode == "index":
+                paths = git(top, "diff", "--cached", "--name-only").stdout.split()
+            own = study or (me if me in names else None)
+            bad = []
+            for p in paths:
+                rel = os.path.relpath(os.path.join(repo, p), top)
+                content = git(top, "show", ":" + rel).stdout if mode == "index" else None
+                if own is None:      # no study named: refused only when two or more owners' lines ride together
+                    ow = co.owners(rel, names, top, content) - {"?"}
+                    left = ["has lines of %s" % ", ".join(sorted(ow))] if len(ow) >= 2 else []
+                else:
+                    left = co.foreign(rel, own, names, top, content,
+                                      caller=me if me.startswith("agent:") or me == "main" else None)
+                bad += ["%s %s" % (rel, l) for l in left]
+            if bad:
+                w = " ".join("--with %s" % x for x in ([me] if me.startswith("agent:") else []))
+                return ("this commit would carry lines another study or agent wrote: %s. Commit only yours: python3 "
+                        "tools/commit_own.py %s %s-m \"<subject>\" -- %s (it leaves the others' lines in the worktree)"
+                        % ("; ".join(bad[:6]), own or "<study>", w + " " if w else "",
+                           " ".join(os.path.relpath(os.path.join(repo, p), top) for p in paths)))
+        discard = ((sub == "checkout" and ("--" in args or any(os.path.isfile(os.path.join(repo, a)) for a in args
+                                                                 if not a.startswith("-"))))
+                   or (sub == "restore" and not (("--staged" in args or "-S" in args) and "--worktree" not in args
+                                                 and "-W" not in args))
+                   or (sub == "reset" and "--hard" in args) or sub == "clean"
+                   or (sub == "stash" and (not args or args[0] in ("push", "save") or args[0].startswith("-"))))
+        if discard and shared_checkout(repo):
+            named = [a for a in (args[args.index("--") + 1:] if "--" in args else
+                                 [a for a in args if not a.startswith("-") and os.path.exists(os.path.join(repo, a))])]
+            if sub in ("reset", "clean", "stash") and not ("--" in args and named):
+                named = [st[0] for st in co.status(top)] + ["STUDIES.md"]
+            hit = []
+            for p in named:
+                for rel in co.expand(os.path.relpath(os.path.join(repo, p), top), top):
+                    ow = co.owners(rel, names, top) - {"?", me, "_head"}
+                    if ow:
+                        hit.append("%s: lines of %s" % (rel, ", ".join(sorted(ow))))
+            if hit:
+                return ("git %s would discard uncommitted lines other studies or agents wrote (%s); restore only "
+                        "your own lines with Edit" % (sub, " | ".join(hit[:4])))
+    return None
+
+
 def main():
     try:
         inp = json.load(sys.stdin)
@@ -447,6 +576,12 @@ def main():
             why = "a write to .git/config or .git/hooks"
         else:
             why = refusal(cmd, inp.get("cwd") or os.getcwd()) or heredoc_attributed(cmd, inp.get("cwd") or os.getcwd())
+            if not why and re.search(r"\bgit\b|commit_own|FA_HISTORY_REWRITE", cmd):
+                try:
+                    segs = run_segments(cmd)
+                    why = ownership(segs, inp.get("cwd") or os.getcwd(), inp) if segs else None
+                except Exception as e:      # an error of the ownership check never blocks
+                    sys.stderr.write("git verify guard: ownership check skipped (%s)\n" % e)
     if why:
         sys.stderr.write("git verify guard: refused (%s).\n" % why)
         return 2

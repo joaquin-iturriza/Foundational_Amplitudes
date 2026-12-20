@@ -745,7 +745,7 @@ def git_bypass():
                "cd x && git config core.hooksPath /dev/null", "echo core.hooksPath > f",
                "cd x\ngit commit -n -m y", "if true; then git commit -n -m y; fi",
                "cat <<'EOF' > f\nit's\nEOF\ngit commit -n -m y")
-    allowed = ("git commit -m 'fix the -n flag'", "git commit -m -n", "git commit -am x", "git log -n 5",
+    allowed = ("git commit -m 'fix the -n flag'", "git commit -m -n", "git log -n 5",
                "git config --get core.hooksPath", "git merge --abort", "git status",
                # a read of core.hooksPath anywhere in a command; commands that only name git, even unparseable ones
                "git config core.hooksPath", "cd /x && git config core.hooksPath",
@@ -759,6 +759,10 @@ def git_bypass():
     rc, out = hook(GUARD_GIT, {"tool_name": "Edit", "tool_input": {"file_path": "/x/FA/.git/config"}})
     scenario("3: Edit of .git/config is refused", rc == 2, out)
     repo, g, tex, base = repo_with_script()
+    # -am is no -n; checked in a scratch repo (in the live checkout an -a commit sweeps several studies' lines and the
+    # ownership check refuses it, rightly)
+    rc, out = hook(GUARD_GIT, {"tool_name": "Bash", "tool_input": {"command": "git commit -am x"}, "cwd": repo})
+    scenario("3: `git commit -am x` is allowed", rc == 0, out)
     g("checkout", "-qb", "side")
     open(tex, "a").write("\nA number committed before the hooks, $0.55$.\n")
     g("commit", "-qam", "side", "--no-verify")
