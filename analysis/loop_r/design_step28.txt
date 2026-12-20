@@ -1,4 +1,4 @@
-loop_r step 28 design (rev 2, 2026-12-20, after the design-reviewer's FIX on rev 1 (cb5e761c6)): is the list of
+loop_r step 28 design (rev 3, 2026-12-20, after the design-reviewer's FIX on rev 1 (cb5e761c6) and on rev 2 (1e0b571f9)): is the list of
 universal one-loop terms complete? The 2 -> 3 forward limits and every other limit, read on placed points
 
 His words (verbatim, backups/joaquin_msgs.txt:1912-1915, 1930; the sentences on loop_r, each whole; the other
@@ -113,7 +113,9 @@ C3. The scan. Byckling-Kajantie variables at fixed sqrt s: s1 = s_34, s2 = s_45,
   and the sign of the Gram determinant. A direction is e in {0,1,2}^4 \ {(0,0,0,0)}, applied to 3 of the 4
   variables (c_k s lambda^e_k). The fourth is set at the middle of its physical band (Gram <= 0, every energy
   positive, the masses fit) at each lambda, solved from the Gram determinant, which is quadratic in each
-  variable. Its realized exponent is read off and stored.
+  variable. Its realized exponent is read off and stored. All 4 choices of the solved variable are run, and the
+  directions are deduplicated by their realized exponent vector (s1, s2, |t1|, |t2|), rounded to 0.5: one
+  direction per distinct vector and ordering, with its 2 c sets.
   - Coefficient sets: c is drawn log-uniform in [0.05, 0.9] and redrawn until the whole series is physical. Two
     sets per direction.
   - Orderings: all 6 orderings of the finals; identical finals are deduplicated.
@@ -127,7 +129,8 @@ C3. The scan. Byckling-Kajantie variables at fixed sqrt s: s1 = s_34, s2 = s_45,
     band): 19 distinct non-trivial realized exponent vectors. They include MRK (1,1,2,2), QMRK (0,1,1,1),
     (1,0,1,1), soft (0,0,0,1), (0,0,1,0), and mixed rates (1,1,2,1.5). The grid search misses bands narrower than
     0.01 decade, which are collinear-type directions such as (0,2,0,0), so 19 is a lower bound.
-  - synth5's enumerator solves the band analytically, and its count replaces this one before submission.
+  - synth5's enumerator solves the band analytically, and its count after deduplication replaces this one before
+    submission. The 40 used in the cost is that count after deduplication (assumed: about 2 x the grid search's 19).
   Coverage, adopting the reviewer's option 12:
   - the full grid on one pool per colour/flavour class (12 pools: epem_ccxg, bbx_zzz, bbx_aag, bg_bwpwm, udx_ggwp,
     bg_abg, dd_ddz, ddx_bbxz_qcdborn, gg_ccxz, ddx_ggg, bg_bgg, us_cdg);
@@ -147,12 +150,15 @@ of the soft current and of the splitting amplitudes, the Regge trajectory's sing
 Outcome rule, applied in this order, to a; and to b where P_b exists (elsewhere b is listed, with the stratum's
 reason below):
   (iii) a control fails (K1-K4) or the cc check fails: no conclusion on that pool; triage.
-  not settled: 3 d >= |P|/2 where P != 0, or d > 0.05 where P = 0 (the bars of design_step27.txt:173 and rev 5).
+  not settled: 3 d >= |P|/2 where P != 0 (step 27's verdict bar, design_step27.txt:73: 3 sigma < 7/12, half of
+      the 7/6 it had to tell from 0), or d >= 0.01 where P = 0 (step 26's settle bar, docs/results.tex
+      par:loopr_forward_synth: "settles (d<0.01)"). Rev 2 cited design_step27 rev 5's 0.05 here; that is a pass
+      floor on |a|, not a settle bar on d, and is not used.
       No verdict. The next attempt goes one decade deeper, unless MadLoop's ok flags fail there.
   (ii) |Delta| <= 3 d with P = 0: no term left. If |P| > 3 d, this contradicts the published prediction: a triage
       outcome like (iii) (the prediction, the placement or the evaluator is wrong), no conclusion.
   (P) |Delta - P| <= 3 d with |P| > 3 d: the published term, which U lacks. The next step is a closed-form addition to
-      U_amp (same flag, new amp_version), proposed to him under the reach rule. It is not built before his answer.
+      U_amp (same flag, new amp_version), proposed to him with its size and depth. It is not built before his answer.
   (iv) Delta beyond 3 d, of the sign opposite to U's own present a_inf: U over-subtracts. The wrong part is named
       from the parts and proposed, as in step 26 (iv).
   (i) otherwise: a term with no source. The direction and stratum are named, the literature for that stratum is
@@ -161,19 +167,20 @@ reason below):
   Rule Q (per stratum): fit Q from its directions. If any a(e) differs from e^T Q e by more than 3 d, the stratum's
   claim covers only the directions read. In-between exponent vectors (components 1, 2 and 1.5) are then added on
   that stratum, and its verdict waits for them.
-Reach rule (his 23:52 "add the factor when it matters and not when it doesn't"):
-  - A term in (P), (iv) or (i) is sized at each pool's deepest stored event along its stratum (the controls job reads
-    that depth from the train and test pools) and compared with IQR(V/B).
-  - Below a fraction f, it is reported with its size and leads to no U proposal. Above f, a proposal.
-  - f is set from step 26's soft term, the 0.58 L^2 that U added on q g -> q V and that mattered: R26 = 0.58 L_deep^2
-    / IQR(V/B) on v4_bg_bz, v4_dg_dz, v4_dg_uwm. IQR(V/B) = 5.37, 5.40, 5.19 (forward_cat.json). L_deep is read in
-    step 0 from those pools' stored events. From cos_max alone, L_deep <= ln(1/4.5e-5) = 10.0, so R26 ~ 10.8.
-  - f = R26 / 10 (ours: a term ten times smaller than one that mattered). With the cos_max estimate f ~ 1.1; the
-    number used is the step-0 value, fixed before step 3.
+Size and depth, reported with every (P), (iv) or (i) (his 23:52 "Why wouldn't be able to add the factor when it
+matters and not when it doesn't?"). His sentence asks for the term to act per event where it matters, as the soft term
+does through its weight 1/(1 + (x_g/soft_x0)^4) (loop_factor.py:247). It does not ask for a filter on what reaches him,
+so no result is held back for being small. Each one goes to him with:
+  - its size (|a| L^2 + |b| L) at the depth the pool's stored events reach along the stratum (L_deep, from the train
+    and test pools in the controls job), against the pool's IQR(V/B);
+  - the fraction of the pool's stored events inside the stratum's region where the term exceeds the fit's 3 d;
+  - how it would be applied per event: a weight in the stratum's own variable that switches it on inside the region
+    and off outside it, as soft_x0 does. This is part of the proposal, built only on his answer.
 What an outcome does to runs not yet launched (D838):
   - STUDIES.md loop_r [25], about 225 runs on loop_r's targets, V/B - U among them.
-  - Under (P), (iv) or (i) on a stratum their pools reach above f, the V/B - U runs among them wait for the new U.
-  - Under (ii), not settled, or a term below f, they go ahead.
+  - The V/B - U runs among them wait for the new U whenever a (P), (iv) or (i) lands on a stratum the pools'
+    stored events reach (L_deep inside the lambda range read).
+  - Otherwise they go ahead: on (ii), not settled, or a term only on strata the stored events do not reach.
   - The main session applies this to the section.
 
  L1 MRK / QMRK (all 89 pools with coloured beams).
@@ -243,19 +250,23 @@ What an outcome does to runs not yet launched (D838):
    We solve the one-loop Landau equations of their triangles and boxes for an anomalous threshold inside the
    pool's phase space. Normal thresholds are D828's internal-threshold inputs, not U's job.
    None crosses: the class is closed for the catalogue. One crosses: a placed series across it, read against
-   IQR(V/B) under the reach rule.
+   IQR(V/B), with its size and depth.
    The same sidecars list K1's pools: those with no massive internal line.
  L11 Born zeros (item 4).
    Per pool: min of B/median(B) over the stored events (controls job), and by a minimizer over the BK variables at
    fixed sqrt s (Nelder-Mead on the Born, controls job).
-   Where < 1e-3: a placed series toward the minimum, at distance delta = 10^-1 ... 10^-4. Read the power p of
-   log|V/B| against log delta, and the same for V/B - U.
+   Where < 1e-3: a placed series toward the minimum, at distance delta = 10^-1 ... 10^-4 (5 per decade).
+   p is the power of 1/delta: |V/B| ~ delta^-p, and the same for V/B - U. It is fitted only over the range of delta
+   where B/median(B) still falls as delta^2 (a local slope of log B against log delta within 0.2 of 2, found from
+   the series itself). Where the zero saturates (B stops falling), p is not fitted there.
+   Also reported: |V/B - U| at the minimum against the pool's IQR(V/B), so a saturated zero is judged on size.
    Candidates: u d~ -> gamma g W+ with a soft gluon (the radiation zero of u d~ -> gamma W+), d d~ -> gamma W+ W-.
    P: p = 0 (V vanishing with B).
-   Outcome: |p| within 3 errors of 0 means bounded, no term. p > 0 means V/B grows as a power at a Born zero. U (logs
-   times colour ratios) cannot divide that out, so it goes to him as a finding, with its reach.
+   Outcome: |p| within 3 errors of 0 and |V/B - U| at the minimum within the bulk's IQR means bounded, no term.
+   p > 0, or a saturated minimum beyond the IQR, means V/B grows at a Born zero. U (logs times colour ratios)
+   cannot divide that out, so it goes to him as a finding, with its size and depth as above.
 Training relevance: the pools are cut (fiducial_cuts per entry, e.g. v4_bb_bb's pt_min 10 GeV, dr_min 0.4, cos_max
-  0.99991). A term found only beyond the cuts touches no event. The reach rule above handles this.
+  0.99991). A term found only beyond the cuts touches no event. Its size and depth (above) say so; it is still reported.
 
 Controls (before any verdict):
  K1 scale invariance on K1's pools: fixed configuration, sqrt s 1 -> 100 TeV, |c0 spread|/|c0| <= 1e-6.
@@ -267,8 +278,8 @@ Controls (before any verdict):
 == Steps, what each touches ==
  0. (local, no run)
     - the pool classes, the reduced entries, the coupling-order table (L1);
-    - L_deep and f (reach rule) from forward_cat.json and the pools' recorded cuts. f needs the pools' stored
-      events, so if it is not available locally it comes from the controls job and is fixed before step 3.
+    - the strata's regions (the variable and the 3 d edge each term is sized by), fixed before step 3; L_deep comes
+      from the controls job.
  1. (reading, no CPU) Literature as step 27 step 1 did: arXiv TeX sources, read before cited, scripts in the
     scratchpad. Per limit:
     - P and P_b converted to V/B at mu^2 = s_hat minus U_dl (and minus U_sl for P_b);
@@ -277,7 +288,7 @@ Controls (before any verdict):
     All of it goes to data/step28_pred.json.
  2. Code: analysis/loop_r/synth5.py (new).
     - What it holds: the BK placement with the analytic band, the enumerator and naming, the reach and Born-zero
-      reads, outcome() in the order above with rule Q and the reach rule.
+      reads, outcome() in the order above with rule Q and the size-and-depth record.
     - Its selftest: momentum conservation, on-shell, invariants on target, named strata on hand-built cases, one
       case per outcome.
     - Reuse: it imports coeffs / a_inf from forward_synth.py. read_side's labelling / colour / U block is moved into
@@ -319,7 +330,7 @@ Case list:
 11. Loop-induced pools: out of scope, listed.
 12. A fit that does not settle: one decade deeper (outcome rule), never a looser bar.
 13. Joaquin present: controls first, then the reads in step order. Joaquin away: steps 0-4 run and no U change is
-    built. Each (P), (iv) or (i) above f becomes a question in the section with its numbers. The [25] runs follow
+    built. Each (P), (iv) or (i) becomes a question in the section with its numbers. The [25] runs follow
     the D838 rule above.
 
 Cost:
@@ -358,7 +369,7 @@ Cost:
     named stratum per pool, else "not read" (case 8). K1's pools from the L10 sidecars.
  8. Outcome order (iii), not settled, (ii), (P), (iv), (i). (ii) against |P| > 3d is a triage outcome. pred.json and
     outcome() committed at a named commit before step 3; jobs record it; P frozen. The D838 rule on [25]'s runs.
- 9. Settled bars from design_step27.txt:173 and rev 5. Reach rule with f = R26/10 from step 26's soft term.
+ 9. Settled bars, sourced (corrected in rev 3). Reach rule with f (removed in rev 3).
 10. d includes |a(c1) - a(c2)|/2.
 11. Cost from fc5a8286 (0.30 s per point, one CPU). The 2 -> 3 assumption stated. A local direction count (19, a lower
     bound, scratchpad enumerator; the analytic enumerator replaces it). One CPU-h number, the wall per group, disk
@@ -366,3 +377,17 @@ Cost:
     before review, and the count needs none.
 12. Series from 10^-3 with 10^-1 and 10^-2 above; (0,0,0,0) excluded. Option 12 adopted (full grid on 12 class
     pools, named strata on the rest), with the extension rule in step 5.
+
+== Changes from rev 2, per reviewer item (FIX on 1e0b571f9) ==
+ 1. f removed as a gate. His 23:52 sentence is read as per-event application, like the soft term's weight
+    (loop_factor.py:247). Every (P), (iv) or (i) goes to him with its size at L_deep against IQR(V/B), the fraction of
+    stored events inside the region where it exceeds 3 d, and how it would be applied per event (part of the
+    proposal). The D838 rule is restated without f: [25]'s V/B - U runs wait whenever such an outcome lands on a
+    stratum the stored events reach, and go ahead otherwise.
+ 2. All 4 choices of the solved BK variable are run, and directions are deduplicated by realized exponent vector. The
+    count of 40 in the cost is after deduplication.
+ 3. L11: p is the power of 1/delta, fitted only where B/median(B) still falls as delta^2 (found from the series).
+    |V/B - U| at the minimum is reported against IQR(V/B), so a saturated zero is judged on size.
+ Check asked for: rev 2's "design_step27.txt:173 and rev 5" was wrong. Line 173 is rev 5's 0.05, a pass floor on |a|,
+    not a settle bar. The bars now used are step 27's 3 sigma < 7/12 (design_step27.txt:73) for P != 0 and step 26's
+    d < 0.01 (par:loopr_forward_synth) for P = 0.
