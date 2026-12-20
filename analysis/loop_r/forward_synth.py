@@ -463,7 +463,7 @@ def amp_plot():
             if f["verdict"] in ("pass", "fail", "no verdict") or (cls(f"{p}:{side}") == "top" and "a_r" in f and f["a_r"] is not None):
                 k = f"{p}:{side}"
                 recs.append({"panel": 2, "arm": cls(k), "x": f["a_r"], "xerr": f["sig_r"], "y": f["a_ramp"],
-                             "yerr": f["sig_ramp"]})
+                             "yerr": f["sig_ramp"], "side": k})
                 if k in dks:   # test (ii'): U_amp's coefficient against the published remainder's, same events
                     later.append({"panel": 3, "arm": "massive", "x": dks[k]["a_dks"][0], "xerr": dks[k]["a_dks"][1],
                                   "y": dks[k]["a_amp"][0], "yerr": dks[k]["a_amp"][1]})
@@ -557,6 +557,8 @@ def amp_facts():
     sp = json.load(open(os.path.join(HERE, "data", "curve_specs", "forward_amp.json")))
     oth = [r for r in sp["records"] if r["panel"] == 2 and r["arm"].split("_")[0] in ("none", "gluon", "quark")]
     out["pools_other"] = {"off0": OFF0, "n": len(oth), "pull_max": round(max(abs(r["y"]) / r["yerr"] for r in oth if abs(r["y"]) > OFF0), 1)}
+    mo = [r for r in sp["records"] if r["panel"] == 2 and r["arm"].startswith("massive") and r["side"] not in out["fails"]]
+    out["pools_massive_other"] = {"n": len(mo), "pull_max": round(max(abs(r["y"]) / r["yerr"] for r in mo), 1)}
     print(json.dumps(out))
 
 
