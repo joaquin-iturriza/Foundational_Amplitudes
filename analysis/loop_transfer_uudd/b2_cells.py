@@ -159,8 +159,8 @@ def main():
                                    "dx": float(DX[len(order)][i])} for i, a in enumerate(order)} | {
                           v: {"label": lab, "color": col, "marker": mk, "open": True, "line": "", "ms": 13, "key": True}
                           for v, lab, col, mk in (("HIGHER", "$B_2$ worse, beyond seed range", "red", "o"),
-                                                  ("LOWER", "$B_2$ better, beyond seed range", "green", "o"),
-                                                  ("kept", "search kept $B_2$: same runs", "grey", "s"),
+                                                  ("LOWER", "$B_2$ better, beyond seed range", "black", "o"),
+                                                  ("kept", "search kept $B_2$: same runs", "grey", "X"),
                                                   ("short", "shown before from a shortened rerun", "black", "s"))
                           if any(r["arm"] == v for r in recs)},
                       "panels": [{"label": f"{PLAB[p]}, batch $B^*$", **pan}, {"label": f"{PLAB[p]}, batch $B_2$", **pan}]},
