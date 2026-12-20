@@ -263,6 +263,8 @@ def spread(key="lnmed"):   # key="mse": the same spread in log-MSE (a reference 
             rows = {"core": [r[key] for r in o["core"]["arms"][a]], "bulk": [r[key] for r in o["bulk"][a]]}
             for f, F in o["fams"].items():
                 rows[f] = [r[key][0] for r in F.get("band", F["all"])["arms"][a]]
+            bad = {k: v for k, v in rows.items() if not all(np.isfinite(v[i]) for i in keep)}
+            assert not bad, f"{p}|{a}: non-finite counted seed values (an empty bin?) {bad}"   # NaN would slip through max/min
             res[f"{p}|{a}"] = {"counted_seeds": [seeds[i] for i in keep], "blown_up_at_eval": apart,
                                **{k: {"seeds": v, "max_over_min": float(max(v[i] for i in keep) / min(v[i] for i in keep))
                                       if len(keep) > 1 else None} for k, v in rows.items()}}

@@ -730,9 +730,9 @@ $b=2\langle T_1\cdot T_X\rangle/B$, with $1$ and $X$ the side's beam and final l
 colour; this law is our expansion of those amplitudes, stated in neither paper. We find that the $58$ sides with a
 source follow their closed form, from $b=-8.00$ to $+0.33$, within $0.035$ and at most $0.5$ of their errors
 (Fig.~\ref{fig:loopr_forward_single}): no further single logarithm is left on them above the fit's bars, at
-most $0.13$. The residuals on the gluon-exchange sides ($+0.002$ to $+0.024$) and the flavour-exchange sides (up to
+most $0.131$. The residuals on the gluon-exchange sides ($+0.002$ to $+0.024$) and the flavour-exchange sides (up to
 $+0.004$) share a sign, within their bars; on the $42$ sides whose residual exceeds three fit errors it keeps its sign
-and is $4.2$ to $43.2$ times smaller than in the window one decade wider, as a power correction in
+and is $4.2$ to $43.2$ times smaller than in the window one decade higher, as a power correction in
 $|t_\text{side}|/\hat s$ falls, not a logarithm. The four four-quark sides whose Born mixes QCD and electroweak orders have no
 published one-loop amplitude. On the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$ the truth less the pure-QCD
 amplitude of hep-ph/0010212 varies by $5.5$ over the points, and the flavour law with the pool's own colour correlation
@@ -752,6 +752,7 @@ read $b$ at $1$\,TeV.
 % claim: mixed.v4_ds_ds_nlo:u.truth_minus_pure_qcd_spread=5.5
 % claim: mixed.v4_ds_ds_nlo:u.absdev=0.081
 % claim: mixed.v4_ds_ds_nlo:u.pull=37
+% claim: mixed.v4_ds_ds_nlo:u.err=0.002
 % claim: mixed.v4_bbx_bbx_nlo:u.absdev=0.004
 % claim: four_quark_gluon.b_100TeV.0=-6.16
 % claim: gg.b_100TeV=-5.86
@@ -761,7 +762,7 @@ read $b$ at $1$\,TeV.
 % claim: four_quark_gluon.c0_spread=2.2
 % claim: gg.c0_spread=1.3
 % claim: c0_spread_rest_max=0.0073
-% claim: sourced.err_max=0.13
+% claim: sourced.err_max=0.131
 % claim: by_class.gluon.res_min=0.002
 % claim: by_class.gluon.res_max=0.024
 % claim: by_class.flavour.res_max=0.004
@@ -783,13 +784,15 @@ read $b$ at $1$\,TeV.
     flavour-exchange double logarithm of arXiv:2610.40823), with $-3C_FL$ on $q\bar q\to\gamma\gamma$. $b_\text{fit}$ is
     fitted to evaluations at $|t_\text{side}|/\hat s=10^{-1}$ to $10^{-6}$, five per decade, at $\sqrt{\hat s}=1$\,TeV:
     the coefficient of a quadratic fit in $L$ over the last two decades, its bars the larger of the change from the fit
-    one decade higher and the fit error. $b_\text{closed}$ is the closed form of the side's class: from hep-ph/0109028
+    one decade higher and the fit error; where no bar shows it is smaller than the marker. $b_\text{closed}$ is the closed form of the side's class: from hep-ph/0109028
     for gluon and hep-ph/0201240 for quark exchange, the quark form factor for a $W$ exchanged between two quark lines,
     the forward expansion of the one-loop amplitudes of hep-ph/0010212 and hep-ph/0201274 for flavour exchanged without
     a particle, and $0$ where the side's beam and final share no colour. Sides grouped by class (dotted lines), within a
     class ordered by $b_\text{closed}$. Open circles: the four four-quark sides whose Born mixes QCD and electroweak
     orders, which have no published one-loop amplitude, compared with the flavour-exchange law with the pool's own colour
-    correlation; the two at $+0.081$ are the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$.}
+    correlation; the two at $+0.081$, the $u$ side of $ds\to ds$ and the $t$ side of $db\to bd$, lie outside their bars
+    of $0.002$: that law does not describe these mixed-order Borns, and with no published amplitude they stay
+    unresolved.}
   \label{fig:loopr_forward_single}
 \end{figure}
 
@@ -16090,8 +16093,11 @@ seed (D315); the factor networks are the earlier ones at their searched $\eta$.
 The measure is the median of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ ($|V|$ for the one-loop
 $t\bar t$) in the bulk core, the whole bulk and each bin of the distance to the limit, read as the ratio of the
 final setup over the reference. Two networks are level when the ratio stays inside the seed spread of repeated runs
-(the bar), the largest max/min over three seeds of the $u\bar ug$ networks: a factor $1.23$ in the core, $1.18$ in the
-whole bulk and $3.35$ in the deepest bin of a limit, carried over to the other processes.
+(the bar): the largest max/min of the median error over the repeated seeds of one LLoCa setup on $u\bar ug$ from the
+fine-tuning study (two or three seeds per arm; a search's chosen seed and runs that blew up left out), a factor $1.23$
+in the core, $1.18$ in the whole bulk and $3.35$ in the deepest bin of a limit, carried over to the other processes.
+That setup does not learn the deepest collinear bin, so the bar there is a rough scale rather than the seed noise of the
+networks compared here, each of which is one seed.
 % src: python3 tools/kit_zoom.py spread @f600c3233
 % claim: bar.core=1.23
 % claim: bar.bulk=1.18
@@ -16162,7 +16168,7 @@ With the hard training points added (protocol B, 3000 further steps from each pr
 continuation on bulk events) the tree processes end level with or better than the factor network in the limits: on
 $u\bar ug$ the deepest soft bin is $8.45\times10^{-5}$ against $2.00\times10^{-4}$, on $u\bar ugg$ the quark-gluon
 collinear bin $0.23$ of the factor network's (Fig.~\ref{fig:kit-final-B}); the whole $u\bar ug$ bulk ends a factor
-$1.31$ above it, outside the bar. The gain from the hard points is smaller than for the factor network because the
+$1.31$ above it, more than the bar. The gain from the hard points is smaller than for the factor network because the
 final setup's bulk-only continuation starts lower: $9.32\times10^{-3}$ against $0.122$ in the deepest $u\bar ug$ soft
 bin. On the one-loop $t\bar t$ the hard points lower the threshold error of $R$ from $7.27$ to $1.55$, still far above
 the factor network's $2.29\times10^{-4}$; at $44.7$~TeV $1.00$ against $4.45\times10^{-4}$.
@@ -16261,7 +16267,7 @@ earlier network with the limits' asymptotic form in its output; analytic / MadGr
 Both networks from scratch on $10^5$ bulk events.}
 % allow: 1 2 4m 2E 10^5 3000 0.01 10^{-4} -1 because they are exponents and factors of the formulas (|M|^2, 1-4m_t^2/s, 2E_g/sqrt s), the training size, the continuation's steps, the unresolved-pair cut and the plotted cut
 \label{fig:kit-final-thr}
-% src: python3 tools/kit_threshold_scan.py figure analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_final.json --out analysis/kit_benchmark/figs/rerun_final/thrscan/finalA_threshold_scan @f600c3233
+% src: python3 tools/kit_threshold_scan.py figure analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_final.json --out analysis/kit_benchmark/figs/rerun_final/thrscan/finalA_threshold_scan --runs kit_A_ee_tt_virt_finite_n100000_t1831_final_slim kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont --labels 'L-GATr slim, target $R$' 'LLoCa, asymptotic factor' @f600c3233
 \end{figure}
 
 To remove the one-loop limits from the target we take the closed-form one-loop logarithms $U$ (Coulomb, high-energy
@@ -16272,10 +16278,13 @@ $0.0578$, both below the factor network's $0.351$ and $0.373$, with a core error
 threshold.
 With the hard points added, $V/B-U$ ends $5.86\times10^{-7}$ against the factor network's $2.29\times10^{-4}$ at
 threshold and a factor $3.56$ above it at $44.7$~TeV,
-just outside the bar; the hard points do not lift $V/B$, which stays at $5.50$ and $1.49$
+just above the bar's $3.35$; the hard points do not lift $V/B$, which stays at $5.50$ and $1.49$
 (Fig.~\ref{fig:kit-final-loop}, right). The design's branch: $V/B-U$ is the one-loop target of the final setup; it
-keeps the benchmark in the bulk and at threshold, and at the highest energy from scratch, but with the hard points it
-ends worse than the factor network at $44.7$~TeV.
+keeps the benchmark in the bulk and at threshold, and at the highest energy from scratch; with the hard points its
+$44.7$~TeV error ends a factor $3.56$ above the factor network's, a gap one seed per network and the bar above do not
+resolve as worse or level.
+% src: python3 tools/kit_zoom.py spread @f600c3233
+% claim: bar.hard=3.35
 % src: python3 tools/kit_zoom.py versus --tag finaltt_loopr --ref 2 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr.json#vb_minus_U=slimVBU" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb.json#final_vb_lr=slimVB" --arm "analysis/kit_benchmark/data/kit_zoom.json#factor=factor" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_lr.json#final_lr=slimRlr" @f600c3233
 % claim: ee_tt_virt_finite.slimVBU.threshold_beta.val=1.80e-5
 % claim: ee_tt_virt_finite.slimVBU.sudakov_sqrts.val=0.0578
