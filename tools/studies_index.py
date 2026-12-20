@@ -271,6 +271,20 @@ def hold_mismatches(text):
     return out or ["  none"]
 
 
+def needs_worker_lines():
+    """agent_redesign step 51: the running studies that need a worker, the main session's own calls, the holds with no
+    words of his (tools/needs_worker.py; the whole listing, the told file is take's)."""
+    try:
+        import needs_worker
+        return needs_worker.lines(needs_worker.needs(open(STUDIES_PATH[0]).read())) or [
+            "No running study needs a worker (tools/needs_worker.py)."]
+    except Exception as e:      # noqa: BLE001
+        return ["tools/needs_worker.py failed: %r: run it by hand" % (e,)]
+
+
+STUDIES_PATH = [os.path.join(ROOT, "STUDIES.md")]
+
+
 def heartbeat():
     try:
         age = time.time() - int(open(HEARTBEAT).read().strip())
@@ -295,7 +309,8 @@ def unsent():
 def main(argv):
     qmode = "--questions" in argv
     args = [a for a in argv if a != "--questions"]
-    text = open(args[0] if args else os.path.join(ROOT, "STUDIES.md")).read()
+    STUDIES_PATH[0] = args[0] if args else STUDIES_PATH[0]
+    text = open(STUDIES_PATH[0]).read()
     if qmode:
         print_questions(text)
         return
@@ -303,8 +318,9 @@ def main(argv):
     assert lines, "no sections found"
     print("STUDIES.md (resume from these sections; read a section whole before acting on it):")
     print("\n".join("  " + l[:300] for l in lines))  # full detail is in the section
-    print("Studies with runs not ended (run registry, by item; start a worker for one with no live worker):")
+    print("Studies with runs not ended (run registry, by item):")
     print("\n".join(in_flight(dict(sections(text)))))
+    print("\n".join(needs_worker_lines()))
     print("Holds that disagree between STUDIES.md and the item ledger (siteconf.work_gate submits by the item):")
     print("\n".join(hold_mismatches(text)))
     print("Reports not yet sent to Joaquin (outbox; the first turn sends them with `tools/outbox.py take --all`):")

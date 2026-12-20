@@ -31,7 +31,8 @@ class World:
                     "OUTBOX_SUPERVISOR_LOCK": os.path.join(self.d, "supervisor.lock"),
                     "OUTBOX_SUPERVISOR_HEARTBEAT": os.path.join(self.d, "supervisor.hb"),
                     "OUTBOX_SUPERVISOR_OFF": os.path.join(self.d, "supervisor_off"),
-                    "OUTBOX_EVENTS_SEEN": os.path.join(self.d, "events_seen.json")}
+                    "OUTBOX_EVENTS_SEEN": os.path.join(self.d, "events_seen.json"),
+                    "BATCH_NEEDS_CMD": "exit 0", "BATCH_NEEDS_S": "0.1", "OUTBOX_NEEDS_CMD": "true"}
         os.environ.update(self.env)
         sys.path[:0] = [HOOKS, os.path.join(ROOT, "tools")]
         import words_log, outbox, batch_timer
@@ -416,6 +417,26 @@ def test_c5_pause_holds_without_holder_and_holder_exits_on_lift():
     os.unlink(w.env["OUTBOX_PAUSE"])
     stdout, _ = p.communicate(timeout=10)
     assert "pause lifted" in stdout
+
+
+def test_n_holder_wakes_for_a_study_that_needs_a_worker_and_take_lists_it():
+    """agent_redesign step 51: with no report held, the holder exits when tools/needs_worker.py --new exits 3, never
+    while the pause holds; take prints the needs-worker block for the main session."""
+    w = World()
+    open(w.env["OUTBOX_PAUSE"], "w").write("pause\n")
+    w.env["BATCH_NEEDS_CMD"] = "exit 3"
+    p = w.holder()
+    time.sleep(0.5)
+    assert p.poll() is None                                               # paused: no wake for it
+    os.unlink(w.env["OUTBOX_PAUSE"])
+    stdout, _ = p.communicate(timeout=10)
+    assert "studies need a worker" in stdout
+    os.environ["OUTBOX_NEEDS_CMD"] = "echo 'Running studies with no live worker'; echo '  x: no live worker; [1] ready'"
+    out = importlib.reload(w.ob).take([S], w.tr)
+    assert "For you, not for Joaquin" in out and "x: no live worker" in out
+    os.environ["OUTBOX_NEEDS_CMD"] = "echo 'No running study needs a worker.'"
+    assert "For you, not for Joaquin" not in importlib.reload(w.ob).take([S], w.tr)
+    os.environ["OUTBOX_NEEDS_CMD"] = "true"
 
 
 def test_c5_queued_report_into_outbox_at_turn_end():

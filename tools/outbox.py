@@ -1021,12 +1021,32 @@ def take(sessions, transcript):
     if ev:
         out += ["", "Raised by the supervisor or the guards since the last take (fix each by a mechanical-worker, or "
                 "ack it with what was done):"] + ["  " + l for l in ev]
+    nw = needs_worker_block()
+    if nw:
+        out += ["", "For you, not for Joaquin (agent_redesign step 51; start or resume these workers in this turn):"] + nw
     notes = pop_notices(sessions[0] if sessions else "?")
     if notes:
         out += [""] + notes
     tail = [] if paused() else ["Restart the holder now: Bash with run_in_background, `python3 tools/batch_timer.py`."]
     return "\n".join([head] + out + ["", "Open questions (end the message with this list, marker line included):",
                                      questions(), ""] + tail)
+
+
+NEEDS_CMD = os.environ.get("OUTBOX_NEEDS_CMD") or "python3 %s --told" % shlex.quote(
+    os.path.join(ROOT, "tools", "needs_worker.py"))
+
+
+def needs_worker_block():
+    """the running studies with no live worker and work it can do, the main session's own calls, holds with no words
+    of his (tools/needs_worker.py --told records the keys shown, so the holder does not wake for them again)."""
+    try:
+        r = subprocess.run(NEEDS_CMD, shell=True, capture_output=True, text=True, timeout=120, cwd=ROOT)
+    except Exception as e:      # noqa: BLE001
+        return ["(tools/needs_worker.py could not run: %r)" % (e,)]
+    if r.returncode:
+        return ["(tools/needs_worker.py failed: %s)" % (r.stderr or r.stdout).strip()[-200:]]
+    ls = [l for l in r.stdout.splitlines() if l.strip()]
+    return [] if ls == ["No running study needs a worker."] else ls
 
 
 def transcript_of(session):

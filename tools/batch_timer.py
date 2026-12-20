@@ -13,7 +13,10 @@ Broken holder: at start, 3 earlier holders of this session that ended within 60 
 minutes, write .claude/outbox/<session>.broken (reports then go through unheld, the turn-end check passes, Joaquin's
 next message says so once) and this one exits with DO NOT RESTART. A holder alive for 10 minutes removes the file.
 A second holder for a session whose holder is alive exits at once with DO NOT RESTART.
-BATCH_POLL overrides the poll interval (tests)."""
+It also exits, every BATCH_NEEDS_S (600 s) while Joaquin's pause is off, when tools/needs_worker.py --new lists a key
+`take` has not shown (a running study with no live worker and work it can do, a step on the main session's call, a
+hold with no words of his): with no reports at all the main session still wakes for it (agent_redesign step 51).
+BATCH_POLL overrides the poll interval, BATCH_NEEDS_S and BATCH_NEEDS_CMD the needs check (tests)."""
 import argparse, json, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -88,6 +91,20 @@ def oldest_held(session, transcript):
     return min(held) if held else None
 
 
+NEEDS_S = float(os.environ.get("BATCH_NEEDS_S", "600"))   # how often tools/needs_worker.py --new is asked
+NEEDS_CMD = os.environ.get("BATCH_NEEDS_CMD") or "python3 %s --new" % os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "needs_worker.py")
+
+
+def needs_new():
+    """True when tools/needs_worker.py lists a key take has not shown (exit 3); a failure is no wake (take prints it)."""
+    import subprocess
+    try:
+        return subprocess.run(NEEDS_CMD, shell=True, capture_output=True, timeout=300).returncode == 3
+    except Exception:      # noqa: BLE001
+        return False
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", default=os.environ.get("CLAUDE_CODE_SESSION_ID") or "?")
@@ -115,7 +132,7 @@ def main(argv=None):
         return 0
     with open(outbox.pid_path(s), "w") as f:
         f.write("%d %s\n" % (pid, ticks))
-    reason, was_paused = "error", False
+    reason, was_paused, last_nw = "error", False, t0
     try:
         while True:
             t = time.time()
@@ -123,6 +140,11 @@ def main(argv=None):
             if t - t0 > HEAL_S and outbox.broken(s):
                 os.unlink(outbox.path(s, "broken"))
             old = oldest_held(s, tr)
+            if not outbox.paused() and t - last_nw >= NEEDS_S:
+                last_nw = t
+                if needs_new():
+                    reason = "studies need a worker"
+                    break
             if outbox.paused():
                 was_paused = True
             elif was_paused and old is not None:
