@@ -40,8 +40,8 @@ RUN_ID = re.compile(r"\bFA-(?:ccin2p3|jeanzay|lxplus)-[0-9a-f]{8}\b")
 SCHED_ID = re.compile(r"^\d+(\.\d+)?$")
 DATE = r"(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?"
 WORKER_WORK = re.compile(r"repo-reviewer|design.reviewer|notes-editor|words-check|a fresh (?:owner|worker)", re.I)
-HOLD = re.compile(r"\bhold\b|\bheld\b|\brelease\b|D\d+\b[^)]*\bin force", re.I)
-HOLD_WORDS = re.compile(r"\bhold|\bheld\b|for now|leave (?:it|them)|\bpark|not now|\bstop\b|\bwait\b|later|pause",
+HOLD = re.compile(r"^(?:D\d+\b|his hold|a hold|the study's release|the hold)", re.I)   # a wait that opens with one
+HOLD_WORDS = re.compile(r"\bhold\b|\bheld\b|for now|leave (?:it|them)|\bpark|not now|\bwait\b|later|pause",
                         re.I)
 ORDER = ("hold", "joaquin", "site", "runs", "step", "date", "detach")   # the first one that holds is named
 
@@ -76,26 +76,24 @@ def steps(sec):
     return [tuple(s) for s in out]
 
 
-def parens(text):
-    """the contents of each parenthesis that opens with ready / waits on / done, outermost only."""
-    out, i = [], 0
-    for m in re.finditer(r"\((?=ready|waits on|done)", text):
-        if m.start() < i:
-            continue
-        depth, j = 0, m.start()
-        while j < len(text):
-            depth += {"(": 1, ")": -1}.get(text[j], 0)
-            if depth == 0:
-                break
-            j += 1
-        out.append(text[m.start() + 1:j])
-        i = j
-    return out
+def closing(text):
+    """the parenthesis that closes the step (before a trailing `told Joaquin <date>: "..."`), when it opens with
+    ready / waits on / done; None otherwise. A parenthesis inside the step's text is never its wait."""
+    t = re.sub(r"\s*told Joaquin \d{4}-\d{2}-\d{2}.*$", "", text).rstrip(" .;")
+    if not t.endswith(")"):
+        return None
+    depth = 0
+    for j in range(len(t) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(t[j], 0)
+        if depth == 0:
+            inner = t[j + 1:-1]
+            return inner if re.match(r"ready|waits on|done", inner) else None
+    return None
 
 
 def is_done(text):
-    """a "(done" parenthesis, or a text that opens with DONE / done <...> / READ <date> (worker notes)."""
-    return any(p.startswith("done") for p in parens(text)) or bool(re.match(
+    """the closing parenthesis opens with done, or the text opens with DONE / done <...> / READ <date> (worker notes)."""
+    return (closing(text) or "").startswith("done") or bool(re.match(
         r"(?:\([^)]*\)\s*)?(?:done\b|read \d{4}-)", text, re.I))
 
 
@@ -251,7 +249,7 @@ def classify(wait, study, sec, text, facts):
             return "date", today() < deadline, "until %s" % deadline.date()
     if body.startswith("the main session"):
         return "main", True, "the main session's call"
-    if HOLD.search(body) and not re.match(r"(?:his answer|Joaquin)\b", body):
+    if HOLD.search(body):
         return "hold", True, "a hold of his"
     if re.match(r"(?:his answer|Joaquin)\b", body):
         q = [x for s, x in studies_index.open_questions(text) if s == study]
@@ -261,7 +259,7 @@ def classify(wait, study, sec, text, facts):
         named = [(x.start(), site) for site, rx in SITES.items() for x in re.finditer(rx, body[:reach.start()])]
         if named:
             site = max(named)[1]
-            return "site", site in facts["down"], "%s %s" % (site, "down" if site in facts["down"] else "is up")
+            return "site", site in facts["down"], "%s %s" % (site, "down" if site in facts["down"] else "has no site-down alert")
     ids = RUN_ID.findall(body)
     if ids or re.match(r"runs\b", body):
         rows = run_rows(ids) if ids else item_runs_open(study)
@@ -300,10 +298,10 @@ def classify(wait, study, sec, text, facts):
 
 def step_state(sid, t, study, sec, text, facts):
     """(state, why): main, holds, actionable or unreadable. A step acts only when none of its waits holds."""
-    ps = parens(t)
-    if not ps:
-        return "unreadable", "no (ready) / (waits on ...) / (done ...) on the step"
-    got = [classify(p, study, sec, text, facts) for p in ps]
+    c = closing(t)
+    if c is None:
+        return "unreadable", "the step does not close with (ready) / (waits on ...) / (done ...)"
+    got = [classify(c, study, sec, text, facts)]
     if any(k == "main" for k, _, _ in got):
         return "main", "the main session's call"
     holding = sorted((g for g in got if g[1] and g[0] != "unreadable"),
@@ -420,9 +418,17 @@ def main(argv):
         fresh = [k for k in keys(res) if k not in told()]
         print("\n".join(fresh))
         return 3 if fresh else 0
-    print("\n".join(lines(res)) or "No running study needs a worker.")
-    if "--told" in argv:
+    if "--told" in argv:          # take: the keys not shown before in full, the rest as one count
+        seen = told()
+        new = {g: [(k, l) for k, l in res[g] if not set(k.split("+")) <= seen] for g in ("start", "main", "held")}
+        old = sum(len(res[g]) - len(new[g]) for g in new)
+        out = lines(dict(res, **new))
+        if old:
+            out.append("%d line(s) shown at an earlier take and unchanged (all: python3 tools/needs_worker.py)" % old)
+        print("\n".join(out) or "No running study needs a worker.")
         mark_told(res)
+        return 0
+    print("\n".join(lines(res)) or "No running study needs a worker.")
     return 0
 
 

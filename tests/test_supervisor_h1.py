@@ -343,10 +343,10 @@ def test_S9_review_fixes(tmp_path):
     assert "ended %s, broke, exit %s: its output" in src
 
 
-def test_S10_answering_site_is_not_down(tmp_path):
-    """2026-12-20 (agent_redesign step 51): a scheduler query that ran on the site and failed (a bad sched_id) is the
-    site answering, so no site-down opens; an open site-down on a site no run polls is acked by an `echo ok` probe
-    when the site answers, kept while it does not."""
+def test_S10_bad_sched_id_is_not_site_down(tmp_path):
+    """2026-12-20 (agent_redesign step 51): a run whose sched_id is a line of the submit output is not polled, so its
+    failing query cannot open site-down; a scheduler that fails for every run (slurmdbd down) still opens it; an open
+    site-down on a site no run polls is acked by an `echo ok` probe when the site answers, kept while it does not."""
     tmp = str(tmp_path)
     m = load_site(tmp)
     stub(m, tmp, fa_cfg(tmp, maintain=[]))
@@ -359,14 +359,22 @@ def test_S10_answering_site_is_not_down(tmp_path):
               (int(time.time()),))
     c.commit()
     t0 = time.time() - 1
-    def bad_id(sc, sid):
-        raise m.SchedAnswered("sacct failed (rc 1): 'CCORCH_RC=1'")
-    m._sched_state = bad_id
+    polled = []
+    def failing(sc, sid):
+        polled.append(sid)
+        raise RuntimeError("sacct failed (rc 1): 'CCORCH_RC=1'")
+    m._sched_state = failing
+    m.run_ssh = lambda sc, cmd, timeout=None, **k: (0, "ok\n")
     for _ in range(3):
         m.supervise_pass("FA", log=lambda s: None, beat=False)
-    assert not m.wait_alerts(c, ["jeanzay"], t0)                       # answered: never down
+    assert not polled and not m.wait_alerts(c, ["jeanzay"], t0)        # never queried: never down
+    c.execute("INSERT INTO runs (id,project,site,sched_id,state,item,submitted) VALUES "
+              "('FA-jeanzay-00000003','FA','jeanzay','1234','RUNNING','it',?)", (int(time.time()),))
+    c.commit()
+    for _ in range(2):
+        m.supervise_pass("FA", log=lambda s: None, beat=False)
+    assert polled == ["1234", "1234"] and m.wait_alerts(c, ["jeanzay"], t0)   # the scheduler fails: down
     c.execute("DELETE FROM runs")
-    m.add_event(c, "FA", None, "ALERT", "site-down:jeanzay", "old")      # left open, no run polls the site
     c.commit()
     probes = []
     def ssh(sc, cmd, timeout=None, **k):
@@ -374,7 +382,7 @@ def test_S10_answering_site_is_not_down(tmp_path):
         raise subprocess.TimeoutExpired("ssh", 60)
     m.run_ssh = ssh
     m.supervise_pass("FA", log=lambda s: None, beat=False)
-    assert "echo ok" in probes and m.wait_alerts(c, ["jeanzay"], t0)   # still down: kept
+    assert "echo ok" in probes and m.wait_alerts(c, ["jeanzay"], t0)   # no run polls it, still down: kept
     m.run_ssh = lambda sc, cmd, timeout=None, **k: (0, "ok\n")
     m.supervise_pass("FA", log=lambda s: None, beat=False)
     assert not m.wait_alerts(c, ["jeanzay"], t0)                       # answers: acked

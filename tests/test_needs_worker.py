@@ -12,9 +12,10 @@
       no worker and a ready step is, with the newest worker to resume; one with runs not ended and nothing else is;
       a main-session step is listed whatever the worker; two live study-workers are a note
   N4  --new exits 3 for a key not told, 0 once told; the loop replay: told, a worker goes live (the line leaves the
-      listing), take, the worker ends leaving the step unchanged: no new key; a changed step text is new again
+      listing), take, the worker ends leaving the step unchanged: no new key; a changed step text is new again; take (--told) prints a told line
+      only as a count, so it never re-orders the same resume
   N5  a garbage sched_id makes a runs wait unreadable; a step with no wait form is unreadable; DONE/READ text is done;
-      several waits: one holding holds the step; every held section is listed with the sentence taken as its hold
+      only the closing parenthesis is the step's wait (before a told line); "held" inside a wait is no hold; every held section is listed with the sentence taken as its hold
   N6  today's STUDIES.md (tests/fixtures/studies_2026-12-20.md) with no live worker: finetune_mechanism and
       kit_benchmark listed; loop_r [16] and finetune_mechanism [1] done; extrap_explain [10] unreadable;
       kit_benchmark [30], hp_defaults [2] (on agent_redesign [38]) and draft_rewrite [3] [4] hold
@@ -203,6 +204,15 @@ def test_n4_new_told_and_loop_replay():
     assert nw.main(["--new", p]) == 0                           # not told again: no loop
     open(p, "w").write(sec("x", "running", [("1", "ready, now with a new part")]))
     assert nw.main(["--new", p]) == 3                           # its text changed: new
+    import contextlib, io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        nw.main(["--told", p])                                  # take: the changed line in full
+    assert "x: no live worker" in buf.getvalue()
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        nw.main(["--told", p])                                  # the next take: no resume order again, a count
+    assert "x: no live worker" not in buf.getvalue() and "1 line(s) shown at an earlier take" in buf.getvalue()
 
 
 def test_n5_forms():
@@ -212,10 +222,13 @@ def test_n5_forms():
     db()
     t = sec("s", "running", []) .replace("- next steps:\n", "- next steps:\n  - [1] no form here\n"
                                          "  - [2] DONE 2026-12-18 it\n  - [3] READ 2026-12-19 x\n"
-                                         "  - [4] a (ready) b (waits on 2027-01-05: later)\n")
+                                         "  - [4] a (ready) b (waits on 2027-01-05: later)\n"
+                                         "  - [5] a note (ready: x) then more text\n"
+                                         "  - [6] x (waits on runs) told Joaquin 2026-12-20: \"I will\"\n")
     s_ = dict(nw.sections(t))["s"]
     st = {sid: nw.step_state(sid, x, "s", s_, t, {"down": set()})[0] for sid, x in nw.steps(s_) if not nw.is_done(x)}
-    assert st == {"1": "unreadable", "4": "holds"}, st
+    assert st == {"1": "unreadable", "4": "holds", "5": "unreadable", "6": "actionable"}, st   # the closing one only
+    assert cls("waits on runs (held items too)") == ("runs", False)            # "held" inside: not a hold
     held = sec("hh", "held", []) + "- his words:\n  - \"do it\" (2026-12-01)\n" + \
         sec("hk", "held", []).replace("- status: held", "- status: held\n- his words:\n  - \"leave it for now\"")
     r = nw.needs(held)

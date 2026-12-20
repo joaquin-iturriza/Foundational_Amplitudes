@@ -82,9 +82,10 @@ def test_i1_i2_index():
     d = tempfile.mkdtemp()
     db = os.path.join(d, "runs.db")
     c = sqlite3.connect(db)
-    c.execute("CREATE TABLE runs (id TEXT, project TEXT, item TEXT, state TEXT, submitted INTEGER)")
+    c.execute("CREATE TABLE runs (id TEXT, project TEXT, item TEXT, state TEXT, submitted INTEGER, sched_id TEXT)")
+    c.execute("CREATE TABLE events (id INTEGER, project TEXT, kind TEXT, key TEXT, acked INTEGER)")
     now = int(time.time())
-    c.executemany("INSERT INTO runs VALUES (?,?,?,?,?)", [
+    c.executemany("INSERT INTO runs VALUES (?,?,?,?,?,'1')", [
         ("r1", "FA", "a", "RUNNING", now - 3600), ("r2", "FA", "a", "PENDING", now - 600),
         ("r3", "FA", "a", "COMPLETED", now - 7200), ("r4", "FA", "zz_item", "PENDING", now),
         ("r5", "FA", "b", "FAILED", now), ("r6", "other", "b", "RUNNING", now)])
@@ -93,7 +94,8 @@ def test_i1_i2_index():
     open(hb, "w").write(str(now - 5 * 3600))
     md = os.path.join(d, "S.md")
     open(md, "w").write(DOC)
-    env = dict(os.environ, STUDIES_RUNS_DB=db, STUDIES_HEARTBEAT=hb,
+    env = dict(os.environ, STUDIES_RUNS_DB=db, STUDIES_HEARTBEAT=hb, NW_RUNS_DB=db, NW_TRANSCRIPTS=d, NW_PROC=d,
+               NW_TOLD=os.path.join(d, "told.json"),
                STUDIES_OUTBOX_CMD="echo '12345678 [abc] held from a0000000000000001 at 2026-12-18T10:00:00Z: report'")
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "studies_index.py"), md], env=env,
                          capture_output=True, text=True, check=True).stdout
@@ -106,6 +108,7 @@ def test_i1_i2_index():
     assert "zz_item (no section): 1 run(s)" in out and "  b:" not in out.split("runs not ended")[1], out
     assert "[abc] held from a0000000000000001" in out, out
     assert "supervisor: STALE" in out, out
+    assert "  a: no live worker, 2 run(s) not ended wait with nobody" in out and "needs_worker.py failed" not in out, out
 
 
 def test_h1_holds_that_disagree():

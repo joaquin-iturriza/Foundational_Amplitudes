@@ -318,9 +318,9 @@ def main(argv):
     assert lines, "no sections found"
     print("STUDIES.md (resume from these sections; read a section whole before acting on it):")
     print("\n".join("  " + l[:300] for l in lines))  # full detail is in the section
+    print("\n".join(needs_worker_lines()))
     print("Studies with runs not ended (run registry, by item):")
     print("\n".join(in_flight(dict(sections(text)))))
-    print("\n".join(needs_worker_lines()))
     print("Holds that disagree between STUDIES.md and the item ledger (siteconf.work_gate submits by the item):")
     print("\n".join(hold_mismatches(text)))
     print("Reports not yet sent to Joaquin (outbox; the first turn sends them with `tools/outbox.py take --all`):")
