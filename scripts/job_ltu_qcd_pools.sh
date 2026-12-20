@@ -21,6 +21,12 @@ cd "$PROJECT_DIR"
 SPEC="${LTU_SPEC:-recipes/ltu_mk_qcd_pools.yaml}"
 python prebuild_recipes.py "$SPEC" --workers "${SLURM_CPUS_PER_TASK:-8}" \
   --min-free-gb 2 --disk-low-gb 5 --disk-low-frac 0.01 || exit 1
+# LTU_DIAGRAMS=1: each entry's diagram sidecar (data/diagrams/<name>.diagrams.json, gitignored, one per site), which a
+# run whose keys read the off-shellness or internal masses refuses to start without (loop_transfer_uudd step 37)
+if [ "${LTU_DIAGRAMS:-0}" = 1 ]; then
+  python tools/dump_diagrams.py --skip-existing $(python -c "import sys, yaml; print(' '.join('--process ' + p['name'] for p in yaml.safe_load(open(sys.argv[1]))['processes']))" "$SPEC") || exit 1
+  python -c "import os, sys, yaml; m = [p['name'] for p in yaml.safe_load(open(sys.argv[1]))['processes'] if not os.path.exists(f'data/diagrams/{p[\"name\"]}.diagrams.json')]; print('LTU_DIAGRAMS', 'MISSING ' + ' '.join(m) if m else 'ok'); sys.exit(bool(m))" "$SPEC" || exit 1
+fi
 # the full run: MadLoop's Born re-read on every one-loop row (born_of_pool; must reproduce the stored target), written
 # as the row-aligned .born.npy sidecar; LTU_VOB="<entry>:<lo>-<hi> ..." (empty for the probe)
 if [ -n "${LTU_VOB:-}" ]; then
@@ -45,4 +51,21 @@ for p in spec["processes"]:
         print(f"LTU_VB {p['name']} {role} n={len(a)} finite={np.isfinite(vb).mean():.4f} neg={np.mean(vb < 0):.3f} "
               f"median={np.median(vb):.4g} std_ln={np.std(np.log(np.abs(vb))):.3g}")
 PY
+# LTU_DISJOINT="<new entry>:<target entry>:<target recipe>": no new row (any role) equals a target val/test row (fails),
+# and the count shared with the target's train rows (printed); rows compared on the 5 x 4 momenta (2 -> 3)
+if [ -n "${LTU_DISJOINT:-}" ]; then
+python - "$SPEC" "$LTU_DISJOINT" <<'PY' || exit 1
+import sys, yaml
+import numpy as np
+import datagen
+new, tgt, tspec = sys.argv[2].split(":")
+win = lambda s, n: next(p["sqrts"] for p in yaml.safe_load(open(s))["processes"] if p["name"] == n)
+key = lambda a: {r.tobytes() for r in np.round(np.asarray(a[:, :20], np.float64), 9)}
+N = set().union(*(key(np.load(datagen.pool_path(new, *win(sys.argv[1], new), r, spec=sys.argv[1]), mmap_mode="r"))
+                  for r in ("train", "val", "test")))
+T = {r: key(np.load(datagen.pool_path(tgt, *win(tspec, tgt), r, spec=tspec), mmap_mode="r")) for r in ("train", "val", "test")}
+print(f"LTU_DISJOINT new={len(N)} shared_train={len(N & T['train'])} shared_val={len(N & T['val'])} shared_test={len(N & T['test'])}")
+sys.exit(bool(N & (T["val"] | T["test"])))
+PY
+fi
 echo "LTU_QCD_POOLS_DONE"

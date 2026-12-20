@@ -8,6 +8,11 @@ same job (analysis/ft_edge/job_traj.sh).
   NatS  the fine-tune path from a fresh muP init (shrink_perturb [0,1]), S's lr and batch, layer_decay 1
   FatS  the fine-tune path from the parent's weights, S's lr and batch, layer_decay 1
   SatF  scratch at F's lr and batch
+Step 37 Part B (words-check 2026-12-20, "two arms are absent"), at the fixed batch B2 (D904/D906, choices[1] of the
+search) with training rows drawn by seed, as the B2 controls (sweep/submit_fixed_batch.py's F reruns of the same picks):
+  FnoLD  F at B2, layer_decay 1.0 (only the layer decay removed)      against F at B2
+  Sinp   S at B2 with the fine-tune's inputs (L22's tokenizer, momentum and mass scale, data.input_stats_from; the
+         off-shellness scale every F run recorded; L22's diagram_skip_loop_lines) and its own (mu, sigma)   against S at B2
 The fine-tune configs fix fine_tune.lr_scale 1.0, so an arm's training.lr is the pick's own. Every run reads the pool's
 first rows (data.train_draw=prefix, D921), as the searches' runs did.
     python analysis/loop_transfer_uudd/submit_edge.py --site <site> [--dry] [--only REGEX]"""
@@ -29,8 +34,13 @@ import uuddg_read as U  # noqa: E402
 P = U.P
 KS = (4, 6)
 SEEDS = (42, 43, 44)
-ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF")
-CFG = {"S": "scr", "SatF": "scr", "SP": "sp", "F": "ft", "NatS": "ft", "FatS": "ft"}
+ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF", "FnoLD", "Sinp")
+CFG = {"S": "scr", "SatF": "scr", "SP": "sp", "F": "ft", "NatS": "ft", "FatS": "ft", "FnoLD": "ft", "Sinp": "scr"}
+B2_ARMS = ("FnoLD", "Sinp")
+L22 = "runs/ltu_pre_vb_L22/trial_0000"
+# data_stats.json offshell_stats of the F reruns at B2 (trial_0288_rerunfbs42-44 at d4, trial_0012_rerunfbs43-44 at d6;
+# read on Jean Zay 2026-12-20, identical)
+OFFSHELL = "[[0.0,-2.3147200371485868,0.0,0.0],[1.0,8.116153176962063,1.0,1.0]]"
 OUT = os.path.join(HERE, "data", "edge_runs.json")
 
 
@@ -48,7 +58,15 @@ def jobs():
         (sd, s), (fd, f) = pick("scrvbpropsrch", k), pick("ftLvbpropsrch", k)
         assert set(s) == set(f) == {"training.lr", "training.batchsize"}, (s, f)
         for ai, arm in enumerate(ARMS):
-            hp = dict(f if arm in ("F", "SatF") else s)
+            hp = dict(f if arm in ("F", "SatF", "FnoLD") else s)
+            if arm in B2_ARMS:
+                hp["training.batchsize"] = next(r for r in json.load(open(f"{R}/analysis/hp_defaults/data/batch_choice.json"))[
+                    "searches"] if r["sweep"] == (fd if CFG[arm] == "ft" else sd).split("/")[1])["choices"][1]
+            if arm == "FnoLD":
+                hp["fine_tune.layer_decay"] = 1.0
+            if arm == "Sinp":
+                hp.update({"data.input_stats_from": "${PROJECT_DIR}/" + L22, "data.input_stats_parts": "[tokenizer,momenta,mass]",
+                           "data.offshell_stats": OFFSHELL, "data.diagram_skip_loop_lines": "null"})
             if arm in ("NatS", "FatS"):
                 hp["fine_tune.layer_decay"] = 1.0
             if arm == "NatS":
@@ -86,11 +104,11 @@ def main():
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
         if rd in taken and not a.dry:   # already out (OUT): a rerun of the submitter sends only the rest
             print(tag, rd, "already submitted"); continue
-        hp = {**j["hp"], "seed": j["seed"], "data.train_draw": "prefix",
+        hp = {**j["hp"], "seed": j["seed"], **({} if j["arm"] in B2_ARMS else {"data.train_draw": "prefix"}),
               "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "loop_transfer_uudd",
                "--est-gpu-hours", "0.5", *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", "0.25",
-               "--note", f"loop_transfer_uudd step 35 {tag}" + (f" idx+{a.idx_add}" if a.idx_add else ""), "--hdr=--time=01:00:00", "--hdr=--cpus-per-task=4",
+               "--note", f"loop_transfer_uudd step {'37 Part B' if j['arm'] in B2_ARMS else 35} {tag}" + (f" idx+{a.idx_add}" if a.idx_add else ""), "--hdr=--time=01:00:00", "--hdr=--cpus-per-task=4",
                "--", rd, *(["--source", j["source"]] if a.site == "jeanzay" else []),
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
