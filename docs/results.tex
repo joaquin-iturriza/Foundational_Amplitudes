@@ -375,10 +375,17 @@ $100$ sides still keep a double logarithm at $w=0.2$ (a residual $|a|>3\sigma$ w
 with the forward terms of the target in use: $10$ of the $36$ are gluon sides, where the $w=0.2$ window has not yet reached
 $C_A$, $10$ are quark sides, and $16$ are sides whose Born exchanges nothing. Read by the same criterion at $w=0.01$,
 $9$ of those $16$ still keep one, $3$ do not and $4$ give no verdict; two of the $9$, $us\to cd$ and $d\bar s\to\bar cu$,
-fall from $a=-0.15$ at $w=0.2$ to $-0.01$ at $w=0.01$, a power correction that the noise-free truth still resolves. The
-other $7$ keep what $U$ itself adds on these sides, not a double logarithm that $U$ lacks
-(par.~\ref{par:loopr_forward_synth}, where the placed fit settles); par.~\ref{par:loopr_forward_amp} builds a $U$ without it.
-% src: python3 analysis/loop_r/forward_cat.py facts @b4ad6c969
+fall from $a=-0.15$ at $w=0.2$ to $-0.01$ at $w=0.01$, a power correction that the noise-free truth still resolves.
+Of the other $7$, the $4$ with a gluon in the process keep the soft-gluon term that $U$ adds and the amplitude lacks
+(par.~\ref{par:loopr_forward_synth}). The $3$ four-quark sides keep the difference between the $I$-operator double
+logarithms of $U$ and the amplitude's own, the flavour-exchange double logarithm of a $t$ channel carrying a quark
+pair, which $U$ lacks: par.~\ref{par:loopr_forward_amp} builds it into $U_\text{amp}$, with a published source on the
+$1$ side whose Born is pure QCD and none on the $2$ whose Born mixes QCD and electroweak orders.
+% src: python3 analysis/loop_r/forward_cat.py facts @9d38a689a
+% claim: kept_01_split.power_correction=2
+% claim: kept_01_split.gluon_in_process=4
+% claim: kept_01_split.four_quark=3
+% claim: kept_01_split.four_quark_qcdborn=1
 % claim: n_exchange_sides=50
 % claim: n_catalog=48
 % claim: n_pools=50
