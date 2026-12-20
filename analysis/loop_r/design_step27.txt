@@ -366,3 +366,22 @@ Outcomes: every Z side passes -> test (ii)'s fail on the two Z sides (v4_bbx_zz 
 Code: a4_dks.py pools stores each side's events (L, c0 - U_amp, c_DKS, per-event MC sigma); `a4_dks.py judge` applies
   this rule to data/a4_pools.json without recomputing X.
 design reviewed 2026-12-19: PASS (step 27 rev 10, after FIX on rev 9 and the re-review's one wording change)
+
+==== rev 11 (2026-12-20): the W sides against their own DKS amplitude; written after the W sides' (ii') read ====
+What changed: DKS's W+W- and W Z amplitudes are coded (dkshp.X_W, b5ec8df5e): the s-channel (triple-gauge) primitive
+  (2.9) has F^b = 0 (2.13), so it enters the remainder through the Born only, with the couplings of (3.3)-(3.8),
+  (3.13)-(3.14) (W+W-) and (3.18)-(3.19) (W Z); the paper's high-energy cancellation (below (3.4)) is reproduced
+  (dkshp.check_W). The earlier W reference was the Z-pair code with W masses, which also carried a u-channel exchange
+  W+W- does not have and weighted W Z's two exchanges equally. W gamma likewise (vgam.X_Wg, (4.13)-(4.15),
+  Q_d A^a_gamma + Q_u A^b_gamma), checked against the paper's collinear limit (4.8) at tree level and for the finite
+  part (vgam.check_Wg, lhs/rhs = 1 to 1e-12).
+Rule: rev 10's (2), unchanged: |a(R)| <= max(3 sigma_boot(a(R)), 0.05) on the window events, b(R) and the IQRs listed;
+  applied now to the four W sides too (rev 10's reason for not judging them, the missing primitive, is gone).
+  Expectations written before the read are not possible: the W sides' (ii') numbers under their own amplitude were read
+  before this rev was written (data/a4_pools_judged.json at b5ec8df5e: 4 of 4 pass, |a(R)| <= 0.0073).
+W gamma: not a (ii') side (test (ii) did not fail there; no window events in forward_kin_step27.json). It is judged by
+  rev 7's T1/T1'/T2/T3 on the placed points (a4_dks.py --built, rev7), rev 7's rules unchanged; T1, rev 7's
+  reference check, is judged on the W sides and W gamma too under this rev (rev 7 skipped them for want of their
+  primitive). This W gamma part and the T1 part are written before that rerun is read.
+Until this rev passes review, judge() and rev7() list the W sides' numbers without a verdict ("listed", T1 None).
+Cost: local CPU ~40 min, nothing on a site.

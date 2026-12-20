@@ -236,8 +236,8 @@ def X_W(rs, t, M1, M2, proc, N=250):
     num, den = {}, 0
     for _ in range(N):
         A0, F, extra = amp_W(event_VV_hp(rs, t, M1, M2), proc)
-        w = abs(A0)**2; den += w + extra
-        for k, v in F.items(): num[k] = num.get(k, 0) + w*mp.re(1j*v/A0)
+        den += abs(A0)**2 + extra
+        for k, v in F.items(): num[k] = num.get(k, 0) + mp.re(1j*v*mp.conj(A0))
     return {k: float(v/den) for k, v in num.items()}
 def check_W():
     """DKS below (3.4): C_L -> 1 and A^{tree,a} ~ -A^{tree,b} as s12 -> oo, so |A^a + C_L A^b| / |A^a| falls as M^2/s

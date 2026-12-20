@@ -73,7 +73,7 @@
    "a_dks": 0.21191007867404135,
    "t_over_M2_median": 1.0208107162590663,
    "reference": "WW_d",
-   "verdict": "pass"
+   "verdict": "listed"
   },
   "v4_udx_wpz_nlo:t": {
    "n": 494,
@@ -88,7 +88,7 @@
    "a_dks": 0.2221891482545884,
    "t_over_M2_median": 0.7964055488306121,
    "reference": "WZ_t",
-   "verdict": "pass"
+   "verdict": "listed"
   },
   "v4_udx_wpz_nlo:u": {
    "n": 494,
@@ -103,7 +103,7 @@
    "a_dks": 0.2369765760378404,
    "t_over_M2_median": 0.8410037912649103,
    "reference": "WZ_u",
-   "verdict": "pass"
+   "verdict": "listed"
   },
   "v4_uux_wpwm_nlo:t": {
    "n": 496,
@@ -118,13 +118,13 @@
    "a_dks": 0.2103792485156569,
    "t_over_M2_median": 0.9538184189006836,
    "reference": "WW_u",
-   "verdict": "pass"
+   "verdict": "listed"
   }
  },
  "z_pass": 4,
  "z_n": 4,
  "z_abs_a_R_max": 0.010100445565480601,
- "w_pass": 4,
+ "w_pass": 0,
  "w_n": 4,
  "w_abs_a_R_max": 0.007313035538792714
 }

@@ -27,14 +27,15 @@ sys.path.insert(0, ROOT)
 CF, MW, MZ = 4 / 3, 80.419, 91.188
 N, REP = 80, 8   # 640 decay configurations per point; sigma from 8 replicas (4 understated it: pulls to 49 on the first read)
 # side -> (evaluator, masses near the t of DKS, then the other); the W Z and W+W- sides their own amplitude (dkshp.X_W:
-# DKS (3.3)-(3.8), (3.13)-(3.14), (3.19), the s-channel primitive with F^b = 0); W gamma the Z gamma primitive with W
-# masses (DKS's W gamma s-channel piece not coded)
+# DKS (3.3)-(3.8), (3.13)-(3.14), (3.19), the s-channel primitive with F^b = 0); W gamma its own (vgam.X_Wg: (4.13)-(4.15),
+# Q_d A^a_gamma + Q_u A^b_gamma)
 SIDES = {"uubar_ZZ_nlo:t": ("VV", MZ, MZ), "uubar_ZZ_nlo:u": ("VV", MZ, MZ),
          "v4_bbx_zz_nlo:t": ("VV", MZ, MZ), "v4_bbx_zz_nlo:u": ("VV", MZ, MZ),
          "v4_udx_wpz_nlo:t": ("WZ_t", MW, MZ), "v4_udx_wpz_nlo:u": ("WZ_u", MZ, MW),
          "v4_uux_wpwm_nlo:t": ("WW_u", MW, MW), "v4_ddx_wpwm_nlo:u": ("WW_d", MW, MW),
          "v4_bbx_az_nlo:t": ("Vg", MZ), "v4_bbx_az_nlo:u": ("Vg", MZ),
-         "v4_udx_awp_nlo:t": ("Vg", MW), "v4_udx_awp_nlo:u": ("Vg", MW)}
+         "v4_udx_awp_nlo:t": ("Wg_t", MW), "v4_udx_awp_nlo:u": ("Wg_u", MW)}
+W_EV = {"WW_u", "WW_d", "WZ_t", "WZ_u", "Wg_t", "Wg_u"}   # the sides with a W in the final
 IQR_POOL = {"v4_bbx_az_nlo", "v4_udx_wpz_nlo", "v4_udx_awp_nlo", "v4_ddx_wpwm_nlo", "v4_bbx_wpwm_nlo"}
 
 
@@ -47,7 +48,7 @@ def X_point(arg):
     xs = []
     for _ in range(REP):
         r = (zzhp.X_s(rs, -t, *masses, N=N) if ev == "VV" else vgam.X_Vg(rs, -t, masses[0], N=N) if ev == "Vg"
-             else dkshp.X_W(rs, -t, *masses, ev, N=N))
+             else vgam.X_Wg(rs, -t, masses[0], ev[-1], N=N) if ev.startswith("Wg") else dkshp.X_W(rs, -t, *masses, ev, N=N))
         xs.append(sum(r.values()))
     return float(np.mean(xs)), float(np.std(xs, ddof=1) / np.sqrt(REP))
 
@@ -84,7 +85,7 @@ P4_T7 = 0.0052   # P(|t_7| > 4), Student t with 7 dof (sigma from 8 replicas)
 
 def rev7():
     """design rev 7 on the built U_amp: per side and energy
-      T1 (reference check, judged on Z Z and Z gamma only): pulls |R - K| / sigma (the point's own), count beyond 4 against
+      T1 (reference check, judged on Z Z and Z gamma; W sides listed until rev 11 passes): pulls |R - K| / sigma (the point's own), count beyond 4 against
          P4_T7 x n (fail when above the 99% Poisson bound of that expectation);
       T1' the slope of R in L over |t|/s <= 1e-3 (100 TeV judged, < 0.25);
       T2 dc_DKS/dL over the most forward decade at 100 TeV (< 0.25);
@@ -114,7 +115,8 @@ def rev7():
                 emu = np.array(r["residual_amp_minus_dks"]) + np.array(r["c_dks"])
                 m = np.array(r["v"]) <= 1e-3 * 1.0001
                 row.update(T1_n_beyond4=n4, T1_expected=exp4, T1_max_dev=r["max_dev"],
-                           T1=bool(n4 <= poisson.ppf(0.99, exp4)) if not ("W" in key or "wp" in key or "awp" in key) else None,
+                           # the W sides (own amplitude since 2026-12-20) listed, not judged, until design rev 11 passes
+                           T1=bool(n4 <= poisson.ppf(0.99, exp4)) if SIDES[key][0] not in W_EV else None,
                            T1p_slope=float(np.polyfit(np.log(1 / np.array(r["v"])[m]), R[m], 1)[0]),
                            T2_slope=r["c_dks_slope_fwd"], built_vs_emulated=float((np.abs(yb - emu) / np.maximum(1, np.abs(emu))).max()))
                 if int(rs) == 100000:
@@ -235,8 +237,9 @@ def pools(rep=4, n=40, only=None):
 def judge():
     """step 27 test (ii') under design rev 10, on data/a4_pools.json's stored events (no X recomputed): per side a(R),
     b(R) and their bootstrap std (limits._fit), IQR(R), IQR(c0 - U_amp), the IQR Monte Carlo noise alone gives
-    (1.35 x 2 C_F x median per-event sigma of X); verdict |a(R)| <= max(3 sigma, 0.05) on every side: the Z-only sides
-    and (2026-12-20) the W sides against their own amplitude (dkshp.X_W). -> data/a4_pools_judged.json, one JSON line"""
+    (1.35 x 2 C_F x median per-event sigma of X); verdict on the Z-only sides |a(R)| <= max(3 sigma, 0.05) (rev 10);
+    the W sides, now against their own amplitude (dkshp.X_W), listed with the same numbers but not judged until design
+    rev 11 (which would judge them by that rule) passes review. -> data/a4_pools_judged.json, one JSON line printed"""
     from analysis.loop_r.limits import _fit
     P = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_pools.json")))
     iqr = lambda y: float(np.subtract(*np.percentile(y, [75, 25])))
@@ -251,9 +254,10 @@ def judge():
                         "mc_iqr": 1.35 * 2 * CF * float(np.median(ev["x_mc_sigma"])), "a_amp": r["a_amp"][0],
                         "a_dks": r["a_dks"][0], "t_over_M2_median": r["t_over_M2_median"]}
         o["reference"] = SIDES[key][0]
-        o["verdict"] = "pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail"
+        w = SIDES[key][0] in W_EV
+        o["verdict"] = "listed" if w else "pass" if abs(o["a_R"]) <= max(3 * o["sig_a_R"], 0.05) else "fail"
     s = {"sides": out}
-    for g, sel in (("z", lambda k: SIDES[k][0] == "VV"), ("w", lambda k: SIDES[k][0] != "VV")):
+    for g, sel in (("z", lambda k: SIDES[k][0] not in W_EV), ("w", lambda k: SIDES[k][0] in W_EV)):
         o = [out[k] for k in out if sel(k)]
         s.update({f"{g}_pass": sum(r["verdict"] == "pass" for r in o), f"{g}_n": len(o),
                   f"{g}_abs_a_R_max": max(abs(r["a_R"]) for r in o)})
@@ -262,6 +266,6 @@ def judge():
 
 
 if __name__ == "__main__":
-    W = [k for k, v in SIDES.items() if v[0] in ("WW_u", "WW_d", "WZ_t", "WZ_u")]
+    W = [k for k, v in SIDES.items() if v[0] in W_EV]
     {"rev7": rev7, "pools": lambda: pools(only=W if sys.argv[2:3] == ["W"] else None), "judge": judge}.get(
         (sys.argv[1:] or [""])[0], lambda: main("--built" in sys.argv))()
