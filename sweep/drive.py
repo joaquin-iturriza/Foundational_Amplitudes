@@ -409,6 +409,7 @@ class Sweep:
         pp = self.cfg.get("fixed_params", {}).get("fine_tune.pretrained_path")
         need = [str(p) for p in (self.cfg.get("base_config"), pp) if p and str(p) != "null"]
         need = [p[len(pd):] if p.startswith(pd) else p for p in need]   # the site's own checkout reads them
+        gz = str(pp)[len(pd):] if pp and str(pp).startswith(pd) else str(pp)   # the loader takes the checkpoint as given or gzipped
         if not need:
             return True
         key = ("parent", self.spec, tuple(need), s)
@@ -416,7 +417,8 @@ class Sweep:
             return True
         if time.time() - Sweep.PREBUILD.get(key, 0) < AUDIT_RECHECK_S:
             return False
-        out = site("run", s, PROJECT, "--", " && ".join("test -e %s" % shlex.quote(p) for p in need)
+        out = site("run", s, PROJECT, "--", " && ".join(("{ test -e %s || test -e %s.gz; }" % ((shlex.quote(p),) * 2) if p == gz else "test -e %s" % shlex.quote(p))
+                              for p in need)
                    + " && echo PARENT_OK", timeout=300, check=False)
         if re.search(r"^PARENT_OK$", out, re.M):
             Sweep.PREBUILD[key] = True
