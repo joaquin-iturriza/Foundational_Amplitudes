@@ -25,7 +25,7 @@ NPZ = os.path.join(DATA, "transfer_read_edge.npz")   # under the transfer_read*.
 TRAJ = os.path.join(DATA, "edge_traj.json")
 OUT = os.path.join(DATA, "edge_read.json")
 PROBE = "uubar_ddbarg_qcdborn_nlo"
-ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF")
+ARMS = ("S", "SP", "SatF", "NatS", "FatS", "F")   # by how many of the fine-tune's parts an arm takes (cold read 2)
 FLOOR = 1.12   # source: the design (the parent-retraining spread of step 31, par:uuddg-pool)
 CUT = 0.05     # source: the design (uuddg_read.regions3's cut)
 
@@ -94,12 +94,16 @@ def traj(site="jeanzay"):
     json.dump(have, open(TRAJ, "w"))
 
 
-def run_measures(vt, vp, mom):
+def regions(vt, mom):
     import pool_coverage as PC
-    ad = np.abs(np.log(np.abs(vp) / np.abs(vt)))
     m = PC.measures(mom.reshape(len(vt), -1))
     y = np.minimum(m["y_min"], m["y_ig"])
-    sel = {"soft": m["x_g"] < CUT, "coll": (m["x_g"] >= CUT) & (y < CUT), "hard": (m["x_g"] >= CUT) & (y >= CUT)}
+    return {"soft": m["x_g"] < CUT, "coll": (m["x_g"] >= CUT) & (y < CUT), "hard": (m["x_g"] >= CUT) & (y >= CUT)}
+
+
+def run_measures(vt, vp, mom):
+    ad = np.abs(np.log(np.abs(vp) / np.abs(vt)))
+    sel = regions(vt, mom)
     return {"all": float(np.median(ad)), **{g: float(np.median(ad[s])) for g, s in sel.items()},
             "mse": float(np.mean(np.log(np.abs(vp) / np.abs(vt)) ** 2))}   # MSE(ln|V|), the second headline measure
 
@@ -225,6 +229,16 @@ def claims():
         o.update(S_refit_final_min=f(min(q["S_refit_final"])), S_refit_final_max=f(max(q["S_refit_final"])),
                  S_val_step1=f(q["S_val_step1"]), F_val0=f(q["val0"]["F"]), S_val0=f(q["val0"]["S"]), meet_step=q["meet_step"],
                  F_val_meet=f(q["F_val_meet"]), S_val_meet=f(q["S_val_meet"]))
+    z = np.load(NPZ)
+    for D in (4, 6):   # the test set's region shares (one test set: asserted the same in every run) and the |Delta| floor
+        ks = [f"d{D}_{a}_s{s}" for a in ARMS for s in SEEDS]
+        sh = [{g: int(v.sum()) for g, v in regions(z[f"{k}/vt"], z[f"{k}/mom"]).items()} for k in ks]
+        assert all(x == sh[0] for x in sh), sh
+        n = sum(sh[0].values())
+        out[f"d{D}"].update({f"n_test": n, **{f"n_{g}": c for g, c in sh[0].items()},
+                             **{f"share_{g}_pct": f(100 * c / n) for g, c in sh[0].items()}})
+        ad = np.concatenate([np.abs(np.log(np.abs(z[f"{k}/vp"]) / np.abs(z[f"{k}/vt"]))) for k in ks])
+        out[f"d{D}"]["delta_below_1e-4_pct"] = f(100 * np.mean(ad < 1e-4))   # the delta figures' first bin holds these
     print(json.dumps(out))
 
 
@@ -317,13 +331,15 @@ def figs2():
                   "xticks": [0.1, 0.2, 0.5, 1, 2], "xticklabels": ["0.1", "0.2", "0.5", "1", "2"]})
     gname = {"soft": ("soft, $E_g/\\sqrt{\\hat s}<0.05$", "green", "v", -0.22),
              "coll": ("collinear, $y<0.05$, not soft", "purple", "D", 0.0), "hard": ("hard, the rest", "grey", "s", 0.22)}
-    garms = {g: {"label": l, "color": c, "marker": m, "dy": dy, "ms": 4} for g, (l, c, m, dy) in gname.items()}
-    recs = [{"panel": i, "row": NAMES[a].replace("\\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
+    garms = {g: {"label": l, "color": c, "marker": m, "dy": dy, "ms": 4, "open": True} for g, (l, c, m, dy) in gname.items()}
+    recs = [{"panel": i, "row": NAMES[a].replace("\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
             for i, D in enumerate((4, 6)) for a in ARMS for g in gname for s in SEEDS]   # every seed drawn: the spread is the read
     specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
                   "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "lower right",
                   "legend": "upper right", "legend_panel": 1, "band": 1.5, "xlim": [0.03, 6]})   # the 10^3 rows end below 0.2: the legend beside them
-    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1]} for a in ARMS}
+    line = {"S": "-", "SP": "--", "SatF": "-.", "NatS": ":", "FatS": "--", "F": "-"}   # overlapping stairs told apart (cold read 2)
+    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "line": line[a],
+                **({"lw": 2.2} if a in ("S", "F") else {})} for a in ARMS}
     live_ = {key(r): r for r in live().values()}
     for D in (4, 6):
         ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in ARMS}
@@ -343,11 +359,16 @@ def figs2():
         e[[0, -1]] *= [0.999, 1.001]
         specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_truepred_d{D}"), "arms": arms,
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": REG["x_g"], "ylabel": r"$\sum|V|$ per bin",
-                      "ratio_label": "pred/true", "legend_cell": True,
+                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.2, 1.2], 6: [0.8, 1.2]}[D],   # every bin inside (asserted after)
                       "records": [{"arm": a, "edges": e.tolist(),
                                    "pred": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vp"]) for k in v]))[0].tolist(),
                                    "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
                                   for a, v in ks.items()]})
+    for sp in specs:   # ratio_lim clips nothing: every bin's pred/true inside it
+        if sp["kind"] == "truepred":
+            lo, hi = sp["ratio_lim"]
+            r = [p / t for d in sp["records"] for p, t in zip(d["pred"], d["truth"])]
+            assert lo < min(r) and max(r) < hi, (sp["out"], min(r), max(r))
     os.makedirs(SPECS, exist_ok=True)
     for s in specs:
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
