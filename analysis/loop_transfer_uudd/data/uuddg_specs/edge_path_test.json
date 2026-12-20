@@ -76,73 +76,73 @@
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.6093714612442277
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.6596807399427889
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.49034176228155346
 },
 {
 "panel": 0,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "med",
 "x": 0.6093714612442277
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.5202216534659705
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.6684253034947645
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.5380302614955335
 },
 {
 "panel": 0,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "med",
 "x": 0.5380302614955335
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "one",
 "x": 0.5769337638564069
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "one",
 "x": 0.44599948870694806
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "one",
 "x": 0.48990443835234493
 },
 {
 "panel": 0,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "med",
 "x": 0.48990443835234493
 },
@@ -220,73 +220,73 @@
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.07229323615950112
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.09614360396414856
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.08445761686089417
 },
 {
 "panel": 1,
-"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr",
+"row": "fresh weights, parent's inputs and $\\mu,\\sigma$, scratch's lr and batch, no layer decay",
 "arm": "med",
 "x": 0.08445761686089417
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.08165120914213454
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.09898461564285219
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "one",
 "x": 0.10735791939789173
 },
 {
 "panel": 1,
-"row": "fine-tuned, scratch's lr, no layer decay",
+"row": "fine-tuned, scratch's lr and batch, no layer decay",
 "arm": "med",
 "x": 0.09898461564285219
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "one",
 "x": 0.06510619403509965
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "one",
 "x": 0.06891125198670255
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "one",
 "x": 0.07887034759542448
 },
 {
 "panel": 1,
-"row": "from scratch, fine-tune's lr",
+"row": "from scratch, fine-tune's lr and batch",
 "arm": "med",
 "x": 0.06891125198670255
 }

@@ -143,8 +143,17 @@ def read():
             out["pairs"][f"d{D}_{g}"] = pr
             if "W" in pr and "P" in pr:
                 out["branch"][f"d{D}_{g}"] = branch(pr["W"]["verdict"], pr["P"]["verdict"])
+    # the design's control: S and F of this batch against the earlier seed 42-44 cells of the same searches' picks
+    U = json.load(open(os.path.join(DATA, "uuddg_read.json")))["cells"]
+    out["control"] = {}
+    for D in (4, 6):
+        for a, old in (("S", "scrvbpropsrch"), ("F", "ftLvbpropsrch")):
+            m, new = U[f"{old}/d{D}"]["med_abs_ln"], [per[f"d{D}_{a}_s{s}"]["all"] for s in SEEDS if f"d{D}_{a}_s{s}" in per]
+            if len(new) == 3:
+                out["control"][f"d{D}_{a}"] = verdict(new, [m["min"], m["median"], m["max"]])
     json.dump(out, open(OUT, "w"), indent=1)
     print("missing:", missing)
+    print("control (this batch over the earlier cells):", {k: (round(v["ratio"], 3), round(v["band"], 3), v["verdict"]) for k, v in out["control"].items()})
     for D in (4, 6):
         print(f"D_train 10^{D / 2:g}:", {a: round(out["cells"][f"d{D}_{a}"]["all"]["median"], 4) for a in ARMS
                                          if f"d{D}_{a}" in out["cells"] and "all" in out["cells"][f"d{D}_{a}"]})
@@ -168,14 +177,19 @@ def trajsum():
         meet = next((k for k in sorted(mf) if k in ms and mf[k] <= ms[k]), None)
         o = {"refit0": {a: [st(a, s)[0]["refit_val"]["med_r"] for s in SEEDS] for a in ("F", "NatS", "S")},
              "F_zero_shot": [st("F", s)[0]["val"]["med_r"] for s in SEEDS], "meet_step": meet,
-             "NatS_cka0": [st("NatS", s)[0]["cka"] for s in SEEDS]}
+             "NatS_cka0": [st("NatS", s)[0]["cka"] for s in SEEDS],
+             # the design's reference for refit0: S's own final refit and val (last checkpoint, per seed)
+             "S_refit_final": [st("S", s)[max(st("S", s))]["refit_val"]["med_r"] for s in SEEDS],
+             "S_val_final": [st("S", s)[max(st("S", s))]["val"]["med_r"] for s in SEEDS],
+             "S_val_step1": ms.get(1)}
         if meet is not None:
             o.update(F_val_meet=mf[meet], S_val_meet=ms[meet], F_cka_meet=[st("F", s)[meet]["cka"] for s in SEEDS],
                      F_dist_meet=[st("F", s)[meet]["dist_rel"] for s in SEEDS])
         out[f"d{D}"] = o
         print(f"D_train 10^{D / 2:g}: refit0", {a: [round(x, 3) for x in v] for a, v in o["refit0"].items()},
               "F zero-shot", [round(x, 3) for x in o["F_zero_shot"]], "meet", meet,
-              {k: round(o[k], 3) for k in ("F_val_meet", "S_val_meet") if k in o})
+              {k: round(o[k], 3) for k in ("F_val_meet", "S_val_meet", "S_val_step1") if o.get(k) is not None},
+              "S final refit", [round(x, 3) for x in o["S_refit_final"]])
     json.dump(out, open(os.path.join(DATA, "edge_trajsum.json"), "w"), indent=1)
 
 
@@ -185,10 +199,10 @@ SPECS = os.path.join(DATA, "uuddg_specs")
 LAB = r"$u\bar u\to d\bar d g$, one loop"
 YLAB = r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$"
 NAMES = {"S": "from scratch", "F": "fine-tuned", "SP": "from scratch, parent's $\\mu,\\sigma$",
-         "NatS": "fresh weights, parent's inputs\nand $\\mu,\\sigma$, scratch's lr",
-         "FatS": "fine-tuned, scratch's lr,\nno layer decay", "SatF": "from scratch, fine-tune's lr"}
-STY = {"S": ("blue", "o"), "F": ("vermillion", "s"), "SP": ("sky", "v"), "NatS": ("green", "^"),
-       "FatS": ("orange", "D"), "SatF": ("purple", "P")}
+         "NatS": "fresh weights, parent's inputs and $\\mu,\\sigma$,\nscratch's lr and batch, no layer decay",
+         "FatS": "fine-tuned, scratch's lr and batch,\nno layer decay", "SatF": "from scratch, fine-tune's lr and batch"}
+STY = {"S": ("blue", "o"), "F": ("vermillion", "s"), "SP": ("grey", "v"), "NatS": ("green", "^"),
+       "FatS": ("purple", "D"), "SatF": ("sky", "P")}
 PAN = [{"label": f"$D_{{\\rm train}}={lab}$"} for lab in ("10^2", "10^3")]
 
 
@@ -207,7 +221,8 @@ def figs():
                 for x in (t or {}).get("steps", []):
                     if x.get("val") and x["step"] >= 1:
                         c.setdefault(x["step"], []).append(x["val"]["med_r"])
-            recs += [{"panel": i, "arm": a, "x": k, "y": float(np.median(v))} for k, v in sorted(c.items()) if len(v) == 3]
+            recs += [{"panel": i, "arm": a, "x": k, "y": float(np.median(v)),   # bar: the 3 seeds' [min, max]
+                      "yerr": [float(np.median(v) - min(v)), float(max(v) - np.median(v))]} for k, v in sorted(c.items()) if len(v) == 3]
     s1 = {"kind": "panels", "out": os.path.join(FIG, "edge_path_val"), "records": recs, "arms": arms, "panels": PAN,
           "sharey": True, "xscale": "log", "yscale": "log", "xlabel": "training step",
           "ylabel": YLAB.replace("|)|$", r"|)|_{\rm val}$"), "process": LAB, "legend": "lower left", "legend_panel": 0,
