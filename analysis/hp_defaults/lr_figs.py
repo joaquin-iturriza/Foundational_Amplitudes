@@ -83,7 +83,7 @@ def band(x):
     return (min(lrs), max(lrs)) if lrs else None
 
 
-def load():
+def load(record=False):
     inv = json.load(open(os.path.join(HERE, "data", "inventory.json")))
     rows, skipped = [], []
     for x in inv:
@@ -102,7 +102,8 @@ def load():
             skipped.append({"sweep": x["sweep"], "setting": x["setting"], "why": why})
             continue
         rows.append(dict(x, setup_label=s, eff=lr, edge=bool(x["lr_at_edge"])))
-    json.dump(skipped, open(os.path.join(HERE, "data", "excluded.json"), "w"), indent=0)
+    if record:  # only lr_figs' own run writes the tracked record; an importer (lr_batch) must not rewrite it
+        json.dump(skipped, open(os.path.join(HERE, "data", "excluded.json"), "w"), indent=0)
     return rows
 
 
@@ -187,7 +188,7 @@ def outliers(rows):
 
 def main():
     os.makedirs(FIGS, exist_ok=True)
-    rows = load()
+    rows = load(record=True)
     draw(rows, "t_steps", "training steps", "lr_vs_steps")
     draw(rows, "D_per_proc", r"training events per process $D_{\rm train}$", "lr_vs_D")
     out = outliers(rows)
