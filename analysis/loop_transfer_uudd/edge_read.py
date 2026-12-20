@@ -359,7 +359,7 @@ def figs2():
         e[[0, -1]] *= [0.999, 1.001]
         specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_truepred_d{D}"), "arms": arms,
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": REG["x_g"], "ylabel": r"$\sum|V|$ per bin",
-                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.2, 1.2], 6: [0.8, 1.2]}[D],   # every bin inside (asserted after)
+                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.2, 1.1], 6: [0.8, 1.1]}[D], "ratio_ticks": {4: [0.25, 0.5, 0.75, 1], 6: [0.8, 0.9, 1]}[D],   # every bin inside (asserted after)
                       "records": [{"arm": a, "edges": e.tolist(),
                                    "pred": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vp"]) for k in v]))[0].tolist(),
                                    "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
