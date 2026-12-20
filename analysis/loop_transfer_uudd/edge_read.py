@@ -335,8 +335,8 @@ def figs2():
     recs = [{"panel": i, "row": NAMES[a].replace("\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
             for i, D in enumerate((4, 6)) for a in ARMS for g in gname for s in SEEDS]   # every seed drawn: the spread is the read
     specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
-                  "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "lower right",
-                  "legend": "upper right", "legend_panel": 1, "band": 1.5, "xlim": [0.03, 6]})   # the 10^3 rows end below 0.2: the legend beside them
+                  "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "upper right",
+                  "legend": "lower right", "legend_panel": 1, "band": 1.5, "xlim": [0.03, 6]})   # the 10^3 rows end below 0.2: the legend beside them
     line = {"S": "-", "SP": "--", "SatF": "-.", "NatS": ":", "FatS": "--", "F": "-"}   # overlapping stairs told apart (cold read 2)
     arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "line": line[a],
                 **({"lw": 2.2} if a in ("S", "F") else {})} for a in ARMS}
