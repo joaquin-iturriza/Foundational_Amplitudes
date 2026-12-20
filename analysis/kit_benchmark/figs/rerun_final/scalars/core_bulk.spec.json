@@ -225,7 +225,8 @@
   "factor": {
    "label": "LLoCa + Maitre factor",
    "color": "orange",
-   "marker": "D"
+   "marker": "D",
+   "dy": 0.15
   },
   "mlp": {
    "label": "MLP, log invariants",

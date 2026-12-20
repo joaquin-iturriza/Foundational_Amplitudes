@@ -9,15 +9,39 @@
   },
   {
    "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "bias",
+   "x": 0.0002502268249553463
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "bias",
+   "x": 3.6460421102280094e-06
+  },
+  {
+   "panel": 0,
    "row": "$e^+e^-\\to u\\bar ug$",
-   "arm": "mcerr",
-   "x": 0.012111169644295988
+   "arm": "bias_factor",
+   "x": 0.0016515773869748562
   },
   {
    "panel": 0,
    "row": "$e^+e^-\\to u\\bar ugg$",
-   "arm": "bias",
-   "x": 0.0002502268249553463
+   "arm": "bias_factor",
+   "x": 0.003305453060834629
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "bias_factor",
+   "x": 0.0005830596241334085
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "mcerr",
+   "x": 0.012111169644295988
   },
   {
    "panel": 0,
@@ -28,24 +52,23 @@
   {
    "panel": 0,
    "row": "$e^+e^-\\to t\\bar t$, one loop",
-   "arm": "bias",
-   "x": 3.6460421102280094e-06
-  },
-  {
-   "panel": 0,
-   "row": "$e^+e^-\\to t\\bar t$, one loop",
    "arm": "mcerr",
    "x": 0.001896024806824307
   }
  ],
  "arms": {
   "bias": {
-   "label": "$|\\hat\\sigma/\\sigma-1|$, slim $R$",
+   "label": "slim $R$",
    "color": "vermillion",
    "marker": "s"
   },
+  "bias_factor": {
+   "label": "LLoCa + Maitre factor",
+   "color": "orange",
+   "marker": "D"
+  },
   "mcerr": {
-   "label": "Monte Carlo error",
+   "label": "Monte Carlo error of $\\sigma$",
    "color": "grey",
    "marker": "o",
    "open": true
@@ -57,8 +80,8 @@
   }
  ],
  "xscale": "log",
- "xlabel": "relative deviation from $\\sigma$",
+ "xlabel": "$|\\hat\\sigma/\\sigma-1|$; Monte Carlo error over $\\sigma$",
  "row_in": 0.2,
- "band": 3,
+ "band": 4,
  "out": "analysis/kit_benchmark/figs/rerun_final/scalars/mc_bias"
 }

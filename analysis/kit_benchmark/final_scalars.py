@@ -17,7 +17,7 @@ ROWS = {"ee_uug_me2": r"$e^+e^-\to u\bar ug$", "ee_uugg_me2": r"$e^+e^-\to u\bar
 ARMS = {"R": {"label": r"slim $R$", "color": "vermillion", "marker": "s"},
         "VBU": {"label": r"slim $V/B-U$", "color": "sky", "marker": "P"},
         "VB": {"label": r"slim $V/B$", "color": "blue", "marker": "o"},
-        "factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D"},
+        "factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D", "dy": 0.15},   # dodged: it sat on slim R at u u~ g +hard core (cold read)
         "mlp": {"label": "MLP, log invariants", "color": "grey", "marker": "v"}}
 # (process, [(collection#key, arm)]) per protocol; arm names are ARMS keys
 A = [("ee_uug_me2", [(RF + "kit_zoom_final_A.json#final", "R"), (D + "kit_zoom.json#factor", "factor"), (D + "kit_zoom.json#MLP log", "mlp")]),
@@ -69,17 +69,20 @@ def core():
 
 
 def mc():
-    res = json.load(open(os.path.join(ROOT, D, "kit_mc_test_final_A.json")))
-    recs = []
-    for run, r in res.items():   # kit_A_<process>_n100000_t1831_final_slim
-        row = ROWS[next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))]
-        recs += [{"panel": 0, "row": row, "arm": "bias", "x": abs(r["bias"])},
-                 {"panel": 0, "row": row, "arm": "mcerr", "x": r["mc_err"]}]
-    assert len(recs) == 6, recs
+    """both networks were tested on the same 2e5 exact-distribution events (their MC errors are equal, asserted)"""
+    recs, err = [], {}
+    for f, arm in (("kit_mc_test_final_A.json", "bias"), ("kit_mc_test.json", "bias_factor")):
+        for run, r in json.load(open(os.path.join(ROOT, D, f))).items():   # kit_A_<process>_n100000_t1831_<tag>
+            row = ROWS[next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))]
+            recs.append({"panel": 0, "row": row, "arm": arm, "x": abs(r["bias"])})
+            assert err.setdefault(row, r["mc_err"]) == r["mc_err"], (run, "another MC sample")
+    recs += [{"panel": 0, "row": row, "arm": "mcerr", "x": e} for row, e in err.items()]
+    assert len(recs) == 9, recs
     draw({"kind": "rows", "records": recs,
-          "arms": {"bias": {"label": r"$|\hat\sigma/\sigma-1|$, slim $R$", "color": "vermillion", "marker": "s"},
-                   "mcerr": {"label": "Monte Carlo error", "color": "grey", "marker": "o", "open": True}},
-          "panels": [{"label": ""}], "xscale": "log", "xlabel": r"relative deviation from $\sigma$", "row_in": 0.2, "band": 3}, "mc_bias")
+          "arms": {"bias": {"label": r"slim $R$", "color": "vermillion", "marker": "s"},
+                   "bias_factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D"},
+                   "mcerr": {"label": "Monte Carlo error of $\\sigma$", "color": "grey", "marker": "o", "open": True}},
+          "panels": [{"label": ""}], "xscale": "log", "xlabel": r"$|\hat\sigma/\sigma-1|$; Monte Carlo error over $\sigma$", "row_in": 0.2, "band": 4}, "mc_bias")
     print(json.dumps(recs))
 
 
