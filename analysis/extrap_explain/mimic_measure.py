@@ -626,12 +626,13 @@ def scaling_read(a):
         parts = site_python(SCALE_FETCH.replace("@V@", MM_V), [], "MIMICSC", job=True)
         # a probe in several parts: the newest part's record (a rerun supersedes), the older ones listed
         order = sorted(parts, key=lambda f: parts[f].get("mtime", 0))
-        probes, superseded = {}, []
+        probes, superseded, src = {}, [], {}
         for f in order:
             for k, v in parts[f]["probes"].items():
                 if k in probes:
-                    superseded.append([k, f])
+                    superseded.append([k, src[k], f])     # probe, the older file dropped, the file that wins
                 probes[k] = v
+                src[k] = f
         json.dump({"parts": order, "superseded": superseded, "probes": probes}, open(dst, "w"))
     d = json.load(open(dst))
     summ = scaling_summary(d["probes"])
@@ -644,7 +645,12 @@ def scaling_read(a):
                                           (v["compute"]["P_true"], v["compute"]["P_true_replicate"]) !=
                                           (cv[p]["P_true"], cv[p]["P_true_replicate"]) or
                                           abs(v["compute"]["gap"] - (cv[p]["D_true_2nd"] - cv[p]["D_true_Ptrue"])) > 1e-9)
-    sp = os.path.join(HERE, "figs", f"mimic_scaling_spread{MM_V}.spec.json")
+        # stage B kept its v2 selection (N_need within 10x of the stored events, stageb_need); the same rule on this list
+        v2 = stageb_need(scaling_summary(json.load(open(os.path.join(HERE, "data", "mimic_scaling.json")))["probes"])
+                         ["per_probe"], {}, 10)[0]
+        v3 = stageb_need(summ["per_probe"], {}, 10)[0]
+        summ["stageb_within10"] = {"v2": len(v2), "here": len(v3), "both": len(set(v2) & set(v3))}
+    sp =os.path.join(HERE, "figs", f"mimic_scaling_spread{MM_V}.spec.json")
     json.dump(scaling_spec(d["probes"], summ), open(sp, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
     print(json.dumps(summ))  # one line, after plot.py's output: tools/verify_claims.py reads the last {...} line
