@@ -22892,7 +22892,7 @@ $\cos\theta_t$, with the network's curve over the truth below; bottom, the media
 $|\log(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin.}\label{fig:extrap_copy_kin_tth_rev}
 \end{figure}
 
-\paragraph{The closest pretraining process, and whether the prediction copies it (2026-12-07 to 2026-12-13).}
+\paragraph{The closest pretraining process, and whether the prediction copies it (2026-12-07 to 2026-12-20).}
 Joaquin, 2026-12-07: ``pick a measure of how close the kinematic distributions are to each other, to find from the
 pretraining datasets the closest process to a given held out process and see if indeed the zero shot distribution
 copies it? Find the closest true\_target vs true\_pretraining match, and the closest pred\_target vs true\_pretraining
@@ -22904,33 +22904,39 @@ not the pools' event histograms (set by each pool's sampler): $f=\ln(|\mathcal M
 bin, along $\sum m_f/\sqrt s$, $\ln y_{\min}$ and $\ln t_{\min}$ in equal-population bins, and $D^2(A,B)$ is the
 event-weighted variance of the profile difference $m^A_b-m^B_b$ with its level removed, averaged over the three
 observables, each pretraining process reweighted inside every bin to the held-out process's distribution of the
-observable. The candidates are the pretraining processes of every multiplicity and order, without the trained
-top-mass variants, which enter only the set read below. The spread $\sigma_{D^2}$
+observable. The candidates are the pretraining processes of every multiplicity and order, the trained top-mass
+variants ($m_t=50$, $300$, $600$ GeV) included. The spread $\sigma_{D^2}$
 is the median $|D^2-D^2_{\rm rep}|$ over the truth's ten closest, between two disjoint halves of the events. A single
 closest process does not reproduce between the halves: on three hard probes no nearest-neighbour or profile variant
 (bins, observables, all validation events) resolved it on all three (dead ends of steps 4 to 7), and over the stage-A
 probes the truth's closest is the same in both halves with a gap above the spread on only 44 of 223. More events
-sharpen it: per probe $\sigma_{D^2}\propto N_{\rm half}^{-\beta}$, median $\beta=0.70$, $95\%$ bootstrap $[0.64,
-0.76]$ over the 215 probes with three or more finite spreads (fig.~\ref{fig:extrap_mimic_scaling}), and the spread
-falls below the measured gap at $N_{\rm half}$ quartiles 4.3k, 13.0k and 45.8k events (212 probes finite); generating
-them is the open step.
-% src: python3 analysis/extrap_explain/mimic_measure.py scaling_read @194d4eaf2
+sharpen it: per probe $\sigma_{D^2}\propto N_{\rm half}^{-\beta}$, median $\beta=0.72$, $95\%$ bootstrap $[0.67,
+0.78]$ over the 215 probes with three or more finite spreads (fig.~\ref{fig:extrap_mimic_scaling}), and the spread
+falls below the measured gap at $N_{\rm half}$ quartiles 4.1k, 11.8k and 59.3k events (212 probes finite). Stage B
+below grew events for the 158 probes whose need was within ten times their stored events on the list without the
+variants; on this list the same rule picks 148, 123 of them among the 158.
+% src: python3 analysis/extrap_explain/mimic_measure.py scaling_read --mm-v _v3 @8001672ed
 % claim: resolved_compute=44
 % claim: n_probes=223
-% claim: median_beta=0.70
-% claim: median_beta_95.0=0.64
-% claim: median_beta_95.1=0.76
+% claim: median_beta=0.72
+% claim: median_beta_95.0=0.67
+% claim: median_beta_95.1=0.78
 % claim: n_fitted=215
-% claim: n_need_quartiles.0=4.3k
-% claim: n_need_quartiles.1=13.0k
-% claim: n_need_quartiles.2=45.8k
+% claim: n_need_quartiles.0=4.1k
+% claim: n_need_quartiles.1=11.8k
+% claim: n_need_quartiles.2=59.3k
 % claim: n_need_finite=212
+% claim: stageb_within10.v2=158
+% claim: stageb_within10.here=148
+% claim: stageb_within10.both=123
 % allow: 1333 42 because they are the trial and the training seed
 % allow: 2 because it is the exponent of the squared amplitude and of s
 % allow: 95 because it is the interval's level
 % allow: 4 7 because they are plan step numbers
+% allow: 50 300 600 because they are the variants' top masses
+% allow: 10 because it is stage B's selection factor
 \begin{figure}[htbp]\centering
-\includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/mimic_scaling_spread.pdf}
+\includegraphics[width=0.5\textwidth]{../analysis/extrap_explain/figs/mimic_scaling_spread_v3.pdf}
 \caption{Our catalogue's pretraining with quantum numbers, seed 42, the stage-A held-out processes: $D^2$ against the
 events per probe half $N_{\rm half}$ (each point the median over the probes at one event fraction, bars the
 quartiles). $\sigma_{D^2}$: the truth's half-to-half spread of $D^2$ (median $|D^2-D^2_{\rm rep}|$ over its ten
