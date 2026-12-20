@@ -18,7 +18,7 @@
 \usepackage{graphicx}
 \usepackage{float}          % the [H] specifier
 \usepackage{tikz}           % small diagrams (sec:synthetic)
-usepackage[section]{placeins}  % flush queued floats at each \section (else "Too many unprocessed floats")
+\usepackage[section]{placeins}  % flush queued floats at each \section (else "Too many unprocessed floats")
 \graphicspath{{figs/}{../analysis/hpo_optima/}{../analysis/scaling_compute/}{../sweeps/pretraining_scaling/}{../compare_models/figs/}{../compare_models/_levers_ab/}{../plots/}{../analysis/divergences/figs/}{../analysis/divergences/}}
 \usepackage{xcolor}
 \usepackage[colorlinks=true, linkcolor=blue!55!black, citecolor=blue!55!black]{hyperref}
@@ -12717,11 +12717,8 @@ nothing for this target that any one part shows, while the whole fine-tune at $1
 MSE$(\ln|V|)$ and below it in summed $|V|$ (below), a loss no single part accounts for within its band. The from-scratch and fine-tuned arms reproduce the
 earlier cells of the same searches (ratios $0.937$ to $1.19$, within their bands). The parent's $\mu,\sigma$ alone over from scratch reads $1.25$ and $1.03$ (bands $1.48$, $1.30$), and its
 inputs added on top of them $1.00$ and $1.10$ (bands $1.35$, $1.33$), so neither part moves the error; no arm takes the
-parent's inputs without its $\mu,\sigma$. The arms with the parent's inputs also divide the target by the known physics
-factors of its couplings, orders, antenna, dimension and identical particles, as the parent's target is divided, which the
-other arms do not, so every ratio of such an arm over one without them, the fine-tune over from scratch included, carries
-this difference too; the arm with the parent's $\mu,\sigma$ alone applies them, taken on the parent's divided target, to the
-undivided one. No arm takes the parent's weights with the fine-tune's learning rate and
+parent's inputs without its $\mu,\sigma$. Every arm trains on the same target, $V/B$: the fine-tune's configuration turns
+the physics-factor division on, but a one-loop pool trained on $V/B$ takes no such factor. No arm takes the parent's weights with the fine-tune's learning rate and
 batch but without its layer decay, so these two parts are not told apart. The distributions of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ overlap for all arms
 (Figs.~\ref{fig:uuddg_edge_delta_d4} and~\ref{fig:uuddg_edge_delta_d6}), except the fine-tune at $10^2$, whose
 distribution reaches to larger errors. Summed over the test events, every arm predicts too little $|V|$ at $10^2$, in
