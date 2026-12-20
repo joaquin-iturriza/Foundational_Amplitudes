@@ -198,6 +198,15 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" context_note.py"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.py\" edit_owner.py"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

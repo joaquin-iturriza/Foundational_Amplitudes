@@ -13,8 +13,12 @@ cmds: \bhook_incident\.py\b
   opens an ALERT; a fix is tested on the recorded refusal (`--replay <id>`; `--show <id>` prints it) before
   `--resolve <hook>` re-enables it.
 - The set (`.claude/settings.json`). Blocks: `git_verify_guard.py` (attribution in a commit message, claims-check
-  bypasses, `git stash -u`), `.githooks/commit-msg` (attribution), `kit_value_guard.py` (a confidential KIT value in a
-  commit or push, D808), `hook_syntax_guard.py`, `plot_guard.sh` (plotting off in a run config; through
+  bypasses, `git stash -u`; a commit carrying lines another study or agent wrote, a commit as another study, a
+  checkout/restore/reset --hard/stash of another's uncommitted lines, FA_HISTORY_REWRITE in a subagent's command),
+  `.githooks/reference-transaction` (trunk moves only forward; FA_HISTORY_REWRITE=<reason> is logged to
+  incidents.jsonl), `.githooks/commit-msg` (attribution),
+  `kit_value_guard.py` (a confidential KIT value in a commit or push, D808), `hook_syntax_guard.py`,
+  `plot_guard.sh` (plotting off in a run config; through
   `plot_script_guard.py`, a new figure script under analysis/ or tools/), `submit_guard.py` (data, rundir, wall,
   epoch, cache, interactive, backtick, by-hand deletion; the GPU budget is a note, D926), `wait_guard.py` (an agent's
   Monitor or background job-poll loop; `site wait` and `tools/batch_timer.py` pass), the user-level `sleep_guard.sh`
@@ -26,7 +30,9 @@ cmds: \bhook_incident\.py\b
   refused once per turn: no batch holder running, no live or a hung supervisor, a question to Joaquin without the
   open-question list's marker line; passing when broken, paused or told not to restart). Mechanics: `words_log.py`
   (UserPromptSubmit and Stop: his words into `plan/joaquin_log.txt`), `outbox_hook.py prompt|live` (the outbox, the
-  two empty notices, the live marker), `auto_push.sh` (Stop: pushes every committed trunk commit). Note:
+  two empty notices, the live marker), `auto_push.sh` (Stop: pushes every committed trunk commit),
+  `edit_owner.py` (PostToolUse Edit|MultiEdit|Write: who wrote each line, in <git-dir>/fa_owners/, read by
+  `tools/commit_own.py` and the guard; STUDIES.md skipped: its owner is the section). Note:
   `context_note.py` (PostToolUse: a worker at 300k, the main session before auto-compaction). User level:
   `ledger_guard.sh session-start` prints the index, `ledger_guard.sh stop` (not FA's turn end).
 - Retired hooks and their tests are in `.claude/hooks/retired/`; `placement_guard.sh` stays unregistered in

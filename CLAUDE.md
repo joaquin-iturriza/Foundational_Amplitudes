@@ -187,8 +187,10 @@ whole, and really make sure that it won't have a problem in the future."
 - `trunk` only; never edit, merge into or check out `main` (made by `scripts/publish_main.sh`) or the retired
   `ccin2p3` / `jeanzay` branches. New work goes in a worktree under `worktrees/`, removed only with
   `bash scripts/remove_worktree.sh <worktree>`.
-- Commit small, only your own files, by name: `git commit -m "..." -- <paths>`. Locally run only the tests a change
-  touches, in `.venv-cpu`; training and CUDA run only in jobs on sites.
+- Commit small, by name, only your study's lines: `git commit -m "<study>: ..." -- <paths>`, or
+  `python3 tools/commit_own.py <study> -m "<study>: ..." -- <paths>` when a file holds others' lines. Only the main
+  session rewrites a commit, pushed or not, and only to remove an attribution or on Joaquin's word. Locally run only
+  the tests a change touches, in `.venv-cpu`; training and CUDA run only in jobs on sites.
 - A hook blocks only on a fact it reads for certain; a judgment is a note. A check that refuses wrongly is never
   answered as if it were right: a `mechanical-worker` fixes it at once, with a test replaying the misfire; a
   mistake is fixed by a note, never by a new block.
