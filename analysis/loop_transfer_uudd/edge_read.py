@@ -193,6 +193,26 @@ def trajsum():
     json.dump(out, open(os.path.join(DATA, "edge_trajsum.json"), "w"), indent=1)
 
 
+def claims():
+    """key=value lines for docs/results.tex's % claim: lines (data/edge_read.json, data/edge_trajsum.json)"""
+    R, Q = json.load(open(OUT)), json.load(open(os.path.join(DATA, "edge_trajsum.json")))
+    f = lambda x: f"{x:.3g}"
+    for D in (4, 6):
+        for a in ARMS:
+            print(f"d{D}.{a}={f(R['cells'][f'd{D}_{a}']['all']['median'])}")
+        for n in ("W", "P", "H", "F/S"):
+            pr = R["pairs"][f"d{D}_all"][n]
+            print(f"d{D}.{n}={f(pr['ratio'])}", f"d{D}.{n}_band={f(pr['band'])}")
+        print(f"d{D}.branch_all={R['branch'][f'd{D}_all']}")
+        for a in ("S", "F"):
+            print(f"d{D}.control_{a}={f(R['control'][f'd{D}_{a}']['ratio'])}", f"d{D}.control_{a}_band={f(R['control'][f'd{D}_{a}']['band'])}")
+        q = Q[f"d{D}"]
+        for a, v in q["refit0"].items():
+            print(f"d{D}.refit0_{a}_min={f(min(v))}", f"d{D}.refit0_{a}_max={f(max(v))}")
+        print(f"d{D}.S_refit_final_min={f(min(q['S_refit_final']))}", f"d{D}.S_refit_final_max={f(max(q['S_refit_final']))}",
+              f"d{D}.S_val_step1={f(q['S_val_step1'])}", f"d{D}.F_zero_shot={f(q['F_zero_shot'][0])}", f"d{D}.meet_step={q['meet_step']}")
+
+
 SEEDS = (42, 43, 44)
 FIG = os.path.join(HERE, "figs_uuddg")
 SPECS = os.path.join(DATA, "uuddg_specs")
@@ -255,4 +275,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "figs": figs}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs}[sys.argv[1]](*sys.argv[2:])
