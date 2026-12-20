@@ -686,10 +686,10 @@
 "xscale": "log",
 "row_in": 0.36,
 "row_pt": 8,
-"panel_loc": "upper right",
-"legend": "upper left",
-"legend_panel": 0,
-"band": 3.0,
+"panel_loc": "lower right",
+"legend": "upper right",
+"legend_panel": 1,
+"band": 1.5,
 "xlim": [
 0.03,
 6

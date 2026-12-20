@@ -308,12 +308,19 @@
 },
 "panels": [
 {
-"label": "$D_{\\rm train}=10^2$"
+"label": "$D_{\\rm train}=10^2$",
+"vlines": [
+0.9397641719109723
+]
 },
 {
-"label": "$D_{\\rm train}=10^3$"
+"label": "$D_{\\rm train}=10^3$",
+"vlines": [
+0.18280440699878486
+]
 }
 ],
+"vline_label": "from-scratch median",
 "xlabel": "$\\mathrm{MSE}(\\ln|V|)$",
 "xscale": "log",
 "row_in": 0.3,
