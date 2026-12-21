@@ -1937,7 +1937,8 @@ def mov_release(raw, ref=None):
             if bad or not R:
                 rec.update(verdict="inconsistent with the production labels: not read", differences=bad,
                            next_attempt="diff the job's Cards/param_card.dat and MadLoopParams.dat against the "
-                                        "production standalone's of this entry, then rerun the chunks")
+                                        "production standalone's of this entry, and the mu_R^2 and alpha_s each "
+                                        "side passes (eval_one: 0.118 at mu_R^2 = s), then rerun the chunks")
                 sides[key] = rec
                 conf.append("inconsistent")
                 continue
@@ -1980,6 +1981,8 @@ def mov_release(raw, ref=None):
                        "on the pure-QCD order's c0 of this job" if released else
                        "a side contradicts both rules: at the rev 6 freeze G lists every top case; the cause is a "
                        "next attempt" if every else
+                       "not read: rerun the split-order chunks per next_attempt; the controls job waits"
+                       if any(c in ("inconsistent", "not run") for c in conf) else
                        "nothing released: the quark-quark space-like case stays listed; the controls job goes on rev 5",
             "l1_entries": l1}
 
@@ -2187,6 +2190,7 @@ def selftest():
     assert rel["sides"]["v4_dd_dd:t"]["verdict"].endswith("QCD^4 QED^2 listed (not 2 (b_k - n_g))")
     rel = mov_release(*raw_of(4.0, 2.0, shift=0.01))
     assert rel["quark_quark_spacelike"] is None and rel["sides"]["v4_dd_dd:t"]["differences"]
+    assert rel["release"].startswith("not read: rerun the split-order chunks"), rel["release"]   # never "nothing released"
     # the controls job's pieces: the sidecar resolver on a fake tree, the chunked reach, the merge, K4's placement
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
