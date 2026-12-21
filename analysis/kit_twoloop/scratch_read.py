@@ -572,14 +572,14 @@ def caption_delta(f):
 
 
 def caption_kin(f):
-    n, sd, w = f["n_events_per_run"], f["seeds"], f["width"]
+    n, sd = f["n_events_per_run"], f["seeds"]
     b = (f"one bin per grid value ({f['n_bins']})" if f["grid"] else f"{f['n_bins']} equal-width bins over its full range")
     return (f"True against predicted distribution of {PLAIN[f['process']]} at the largest D_train = {f['D']}: upper "
             f"panel Sigma = sum over the bin of |V| against {f['variable']}, over the {n} KIT bulk test events scored "
             f"per run, the predictions of the {len(sd)} seeds ({', '.join(map(str, sd))}) of each arm pooled (truth "
             f"summed over the same events); {b}; every event inside the x range. {rule_text(n)} Lower panel "
-            f"Sigma_pred/Sigma_true per bin; its limits 1 -+ {w:g} are 1.15 times the largest |Sigma_pred/Sigma_true - 1| "
-            f"over every bin and arm, rounded up to one digit, so every bin's ratio is drawn. {V_TEXT} Black "
+            f"Sigma_pred/Sigma_true per bin, on an axis centred on 1 that is linear near 1 and logarithmic further out "
+            f"(asinh), spanning every bin's ratio, so no bin is clipped. {V_TEXT} Black "
             f"line truth: Sigma of KIT's values. {f.get('legend') or legend_text()} "
             f"{f.get('change', CHANGE + ' ' + RATIO_CHANGE)}".rstrip())
 
@@ -680,10 +680,7 @@ def deltakin(L=None, Dmax=None, npz=None, arm_style=None, prefix="", legend=None
             recs = [{"arm": a, "edges": e.tolist(), "pred": np.histogram(x[rw], e, weights=np.abs(pr))[0].tolist(),
                      "truth": np.histogram(x[rw], e, weights=np.abs(tr))[0].tolist()} for a, (pr, tr, rw) in ev.items()]
             base = os.path.join(OUT, f"{prefix}kin{i}_{proc}_D{Dmax[proc]}")
-            from tools.plot import bulk_ratio_width
-            w = bulk_ratio_width(recs)
-            assert all(abs(p_ / t_ - 1) < w for r in recs for p_, t_ in zip(r["pred"], r["truth"]) if t_ > 0), base
-            kf = dict(facts, variable=KIN_PLAIN[proc][i], n_bins=len(e) - 1, grid=len(e) - 1 < nb, width=w)
+            kf = dict(facts, variable=KIN_PLAIN[proc][i], n_bins=len(e) - 1, grid=len(e) - 1 < nb)
             _draw({"kind": "truepred", "facts": kf, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
                    # a distribution falling to the right: the legend lower left under its high side (fit_top lowers the bottom to clear it)
                    **({"legend": "lower left", "process_loc": "upper right", "legend_pt": "min"} if (proc, i) in (("gghh", 0), ("uugg", 0), ("uugg", 1)) else {"legend": "upper left"}),
