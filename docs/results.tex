@@ -13029,8 +13029,8 @@ $r=0.72$ $[0.51,1.01]$, contains one.
 Two runs with both settings, seeds $42$ and $43$, blew up (validation above ten times its best so far) at fractions
 $0.48$ and $0.08$ of their steps, and seed $45$ of the arm without either setting at $0.40$; each is read at its best
 checkpoint. The adopted combination therefore holds its collinear and bulk gains over the rescale alone on
-$u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the input settings is the rescale's
-(par.~\ref{par:ftm_d374rep}).
+$u\bar ug$, smaller than the adoption run showed, while the $Z+4g$ cost of the input settings, read at batch $2048$ and $10^4$
+events (Fig.~\ref{fig:ftm_zng4g_onesetting}), is the rescale's (par.~\ref{par:ftm_d374rep}).
 % src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @80f6c3f25
 % claim: ratios.softpair/soft|coll.one_seed=0.047
 % claim: ratios.softpair/soft|bulk.one_seed=0.20
@@ -13065,7 +13065,7 @@ $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the inp
 % claim: blowup_at.uug|softpair|42=0.48
 % claim: blowup_at.uug|softpair|43=0.08
 % claim: blowup_at.uug|off|45=0.40
-% allow: 4g 42 43 45 10 because they are the process, the blown-up seeds and the blow-up threshold
+% allow: 4g 42 43 45 10 2048 because they are the process, the blown-up seeds, the blow-up threshold and the batch of the Z+4g read
 
 \begin{figure}[H]
   \centering
@@ -13081,13 +13081,14 @@ $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the inp
   collinear quark-gluon bin, $10^{-7}<s_{qg}/s<10^{-6}$ (upper left), its deepest soft-gluon bin, $10^{-7}<2E_g/\sqrt s<10^{-6}$
   (upper right), its bulk test events, flat in phase space with $s_{ij}/s>0.01$ (lower left), and the best validation
   (lower right, the minimum over the run of the validation MSE$(\ln|\mathcal M|^2)$ divided by $(\ln 10)^2$; the adoption runs
-  have no validation record, so no stars). On $q\bar q\to Z+4g$ the settings' cost comes from the rescale
-  (Fig.~\ref{fig:ftm_zng4g_onesetting}); this figure tests whether the pair logarithms still gain where they were
+  have no validation record, so no stars). The question is why input settings adopted for a reason cost $q\bar q\to
+  Z+4g$ now: there, at batch $2048$ and $10^4$ events, the cost comes from the rescale
+  (Fig.~\ref{fig:ftm_zng4g_onesetting}), and this figure tests whether the pair logarithms still gain where they were
   adopted. The arm with both settings includes seeds $42$
   and $43$, and the arm with the momenta as given seed $45$, which blew up (validation above ten times its best so far)
   and are read at their best checkpoint.}
   \label{fig:ftm_pairlogs}
-% allow: 4g 5 16384 8000 64 42 47 2 1 7 6 0.01 10 43 45 because they are the process, the training size, batch, steps, float64, the seeds, the square of |M|, the rescale's formula and the pair invariant's divisor, the bins' edges, the flat sample's cut, the blow-up threshold and the blown-up seeds
+% allow: 4g 5 16384 8000 64 42 47 2 1 7 6 0.01 10 43 45 2048 4 because they are the process, the Z+4g read's batch and training size (10^4), the training size, batch, steps, float64, the seeds, the square of |M|, the rescale's formula and the pair invariant's divisor, the bins' edges, the flat sample's cut, the blow-up threshold and the blown-up seeds
 \end{figure}
 
 \paragraph{The $Z+4g$ fine-tunes with the parent's target statistics (D519, D746, 2026-12-21)}\label{par:ftm_zng4g_ps}
