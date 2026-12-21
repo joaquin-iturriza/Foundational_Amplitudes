@@ -26,7 +26,7 @@ from submit_fixed_batch import missing  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 SEEDS = (42, 43, 44)
-KS = {"PT": (4, 5, 6, 7, 8), "noLD": (4, 6), "CC": (4,)}
+KS = {"PT": (4, 5, 6, 7, 8), "noLD": (4, 6), "CC": (4, 5, 6, 7, 8)}   # CC: every size PT reads (the drift gate failed, design (4))
 FAM = {"PT": "ftLvbpropsrch", "noLD": "ftLvbpropsrch", "CC": "ftLvbpropsrch"}
 EXTRA = {"PT": [], "noLD": ["fine_tune.layer_decay=1.0"], "CC": []}
 TAG = {"PT": "fbPT", "noLD": "fbnoLD", "CC": "fbCC"}

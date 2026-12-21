@@ -15,6 +15,8 @@ search) with training rows drawn by seed, as the B2 controls (sweep/submit_fixed
          its own (mu, sigma)   against S at B2
   SPT    S at B2 with the target standardized by P_T's pooled (mu, sigma) (step 37, run whatever P_T's statistics are)
          against S at B2 (partb_cfgdiff.py: the resolved config against the control's, before submission)
+  Sb2    S at B2 itself on this site: the CC twin of the Jean Zay S control (step 37's drift gate failed, design (4):
+         the controls rerun on CC before any cross-site ratio is read)
 (Part B's FnoLD, F at B2 with layer_decay 1.0, goes by submit_pt.py --arm noLD on the kept trial, as its F control.)
 data.drop_properties is pinned to [] on every scratch-side arm (S, SP, SatF, Sinp): the default changed 2026-12-14
 (e5f25c1fb) after L22 and the B2 controls, which ran with [], and the fine-tune arms take L22's []; step 35's first S, SP
@@ -40,10 +42,10 @@ import uuddg_read as U  # noqa: E402
 P = U.P
 KS = (4, 6)
 SEEDS = (42, 43, 44)
-ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF", "Sinp", "SPT")
-CFG = {"S": "scr", "SatF": "scr", "SP": "sp", "F": "ft", "NatS": "ft", "FatS": "ft", "Sinp": "scr", "SPT": "sp"}
-B2_ARMS = ("Sinp", "SPT")
-PIN = ("S", "SP", "SatF", "Sinp", "SPT")   # data.drop_properties=[], the full property table L22 and the F arms read
+ARMS = ("S", "F", "SP", "NatS", "FatS", "SatF", "Sinp", "SPT", "Sb2")
+CFG = {"S": "scr", "SatF": "scr", "SP": "sp", "F": "ft", "NatS": "ft", "FatS": "ft", "Sinp": "scr", "SPT": "sp", "Sb2": "scr"}
+B2_ARMS = ("Sinp", "SPT", "Sb2")
+PIN = ("S", "SP", "SatF", "Sinp", "SPT", "Sb2")   # data.drop_properties=[], the full property table L22 and the F arms read
 L22 = "runs/ltu_pre_vb_L22/trial_0000"
 PT = "runs/ltu_pre_vb_L22uuddgtree/trial_0000"   # step 37's parent P_T (sweep_config_ltu_pre_vb_L22uuddgtree.yaml)
 # data_stats.json offshell_stats of the F reruns at B2 (trial_0288_rerunfbs42-44 at d4, trial_0012_rerunfbs43-44 at d6;

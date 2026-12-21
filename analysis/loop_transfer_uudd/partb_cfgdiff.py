@@ -21,8 +21,8 @@ sys.path.insert(0, HERE)
 import submit_edge as E  # noqa: E402
 
 OWN = {"Sinp": {"data.input_stats_from", "data.input_stats_parts", "data.offshell_stats"},   # FnoLD: submit_pt.py, one override on its control
-       "SPT": {"data.target_stats_from"}}
-CTL = {"Sinp": "scr", "SPT": "scr"}   # both against S at B2 (SPT's config is the sp one, its control is S)
+       "SPT": {"data.target_stats_from"}, "Sb2": set()}
+CTL = {"Sinp": "scr", "SPT": "scr", "Sb2": "scr"}   # both against S at B2 (SPT's config is the sp one, its control is S)
 REPAIR = {"S": {"data.drop_properties"}, "SP": {"data.drop_properties"}, "SatF": {"data.drop_properties"}}
 # P_T against L22ddg: the new pool (recipe), the cache rule, its own name
 PT_OWN = {"data.processes_file", "data.require_cache", "sweep_name"}

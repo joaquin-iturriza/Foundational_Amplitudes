@@ -36,7 +36,7 @@ def live():
     for r in json.load(open(RUNS)):
         if r.get("rid"):
             # step 37's drift replay of F on CC (idx+200) stands beside its Jean Zay twin, never in its place
-            arm = "F_CC" if r["arm"] == "F" and r["idx"] >= 200 else r["arm"]
+            arm = "F_CC" if r["arm"] == "F" and 200 <= r["idx"] < 300 else r["arm"]   # idx 300+: the CC set of the failed drift gate, F itself
             last[(r["k"], arm, r["seed"])] = dict(r, arm=arm)
     return last
 
