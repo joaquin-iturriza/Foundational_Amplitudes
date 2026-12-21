@@ -188,9 +188,10 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 - folder: analysis/kit_benchmark/
 - runs: kit_*
-- in flight: kit_benchmark worker 2026-12-20 (step 34): FA-ccin2p3-24c4a61e 5181d72d 53f13ab1 5e0d2a9b 5eb3b09e 6007b787 60b37bf3 6c37d06c 73b82ab2 758fa5ca a55f7fa5 a6b0a933 af4c0065 b5edef66 bbed288f cd88adf4 de941d94 e44b4e2f f12cde84 ff02deb4 ff90ae1a ad3a060f
+- in flight: kit_benchmark worker 2026-12-20 (step 34): all 22 seed-repeat jobs COMPLETED 2026-12-21; collection CPU job FA-ccin2p3-d7c034ea (kit_zoom collect of data/rerun_final/runs_seeds34.json @978671703 -> kit_zoom_seeds34.json)
 - status: running
 - his words:
+  - "That's fine then." (2026-12-21, answering whether the 22 seed repeats of step [34] keep running or are cancelled: they keep running)
   - "Basically all the extrapolation and divergencies study, which is the most incomprehensible section in the draft, gets superceded by what they are asking, with a clear procedure to follow and clear benchmarks." (2026-11-10T02:08, D363)
   - "we clearly haven't converged on something that does what we want, so no." (2026-11-12T00:17, D401)
   - "Why wouldn't we properly optimize those too?" (2026-11-12T18:30, D424)
