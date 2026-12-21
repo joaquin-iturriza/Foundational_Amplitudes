@@ -52,3 +52,20 @@ def test_resent_unchanged_line_passes(tmp_path, monkeypatch):
     assert send_check.resend_findings({"files": [f], "caption": "Corner plots."}, str(tmp_path))
     cap = "Corner plots.\nResent unchanged: asked for yesterday, never seen."
     assert not send_check.resend_findings({"files": [f], "caption": cap}, str(tmp_path))
+
+
+def test_show_me_results_makes_resend_a_note(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    f = fig(tmp_path, "core_bulk", "a")
+    lg = tmp_path / "core_bulk.legend.txt"
+    lg.write_text(lg.read_text() + "# data: h1\n")
+    send_check.record_sent([f], str(tmp_path))
+    def ask(text):
+        tr = tmp_path / "t.jsonl"
+        tr.write_text(json.dumps({"type": "user", "message": {"content": text}}) + "\n")
+        return {"transcript_path": str(tr)}
+    line = send_check.resend_findings({"files": [f]}, str(tmp_path))[0]
+    assert send_check.asked_in_last_message(ask("just show me the final version of each figure that is relevant"), f)
+    assert not send_check.asked_in_last_message(ask("how is the sweep going?"), f)
+    assert line

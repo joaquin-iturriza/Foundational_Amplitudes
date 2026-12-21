@@ -837,6 +837,8 @@ def last_user_text(ev, tail=4 << 20):
 def asked_in_last_message(ev, path):
     """His last message asks for this figure again: 'again' / 'resend', or 'send' with the figure's basename stem."""
     t = last_user_text(ev).lower()
+    if re.search(r"show me|final version|\bfigures?\b|\bresults?\b", t):   # asks to see results again (2026-12-21)
+        return True
     stem = re.sub(r"(_v\d+)?\.png$", "", os.path.basename(path), flags=re.I).lower()
     return bool(re.search(r"\bagain\b|re-?send", t) or (re.search(r"\bsend", t) and
                 (stem in t or stem.replace("_", " ") in t)))
@@ -1126,8 +1128,9 @@ def evaluate(ev, terms, cwd):
         bad += [] if already_sent(p) else check(p, terms)
     # D857: an unchanged resend (same bytes, legend, data) is refused unless his last message asks for it again or a caption
     # line 'Asked again: "<his words>"' he typed says so
-    resent = [] if _asked_again_ok(ti) else [l for l in resend_findings(ti, cwd)
-                                             if not asked_in_last_message(ev, l.split()[0])]
+    rs = [] if _asked_again_ok(ti) else resend_findings(ti, cwd)
+    resent = [l for l in rs if not asked_in_last_message(ev, l.split()[0])]
+    NOTES.extend(l + " (his last message asks to see results; sent as a note)" for l in rs if l not in resent)
     NOTES.extend(table_note(ti))
     NOTES.extend(crowded_findings(ti, cwd))
     NOTES.extend(axes_findings(ti, cwd))
