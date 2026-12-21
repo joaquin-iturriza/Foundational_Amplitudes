@@ -245,6 +245,11 @@ def rest():
                 d[f"{n}_{k}"] = round(float(L[n][k][2] - feat(n) @ w), 2)
         print(json.dumps(d))
     rows = {x["name"]: x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]}
+    # g g -> Z H at 13 TeV: fg_levels predates 6a06a45d1 (its pool's order features), so its levels are the run's own
+    # targets after the fix, the median of loopflag.json's t (as pair_read.refixed takes its read)
+    lf = json.load(open(os.path.join(DATA, "loopflag.json")))["reads"]
+    L = {**L, "hd_gg_zh_loop": {**L["hd_gg_zh_loop"], **{k: [None, None, float(np.median(lf[f"{a}/asis"]["hd_gg_zh_loop"]["t"]))]
+                                                          for k, a in (("T_g", "g"), ("T_R", "R"))}}}
     for gi, suf, lab in ((4, "_loop", "loop"), (3, "_nlo", "nlo")):
         ns = [n for n, x in rows.items() if F.group(x, L[n]["pdgs"]) == gi]
         trn = [n for n, v in L.items() if "train" in v["sets"] and n.endswith(suf) and "T_g" in v]
