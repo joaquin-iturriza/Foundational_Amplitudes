@@ -24041,13 +24041,13 @@ process with their final state and masses.
 % allow: 13 2 10 100 1000 because they are the collider energy, the square of the norm and the design's D
 
 \paragraph{Distance to the truth and to the closest trained process.}
-The question is if the prediction for a never-trained process looks like the closest trained process rather than
+The question is whether the prediction for a never-trained process looks like the closest trained process rather than
 like the truth. We bring every trained process with the target's final-state multiplicity onto the target's events
 as below, weight the events by its $|\mathcal M|^2$ over the truth's, and call $P^*$ the one whose normalised
 histograms lie nearest the truth's. For normalised 10-bin histograms $h_a$, $h_b$ of one observable,
 $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_\text{bins}}$, per target the median over the observables listed
 below. For the pretraining with all quantum numbers on the 22 $t\bar tH$ targets, the zero-shot prediction lies at
-$d=0.15$ $[0.11, 0.19]$ from the truth and $0.22$ $[0.15, 0.26]$ from $P^*$, while $P^*$ lies $0.20$ from the
+$d=0.15$ $[0.11, 0.19]$ (median over targets, 95\% bootstrap interval) from the truth and $0.22$ $[0.15, 0.26]$ from $P^*$, while $P^*$ lies $0.20$ from the
 truth, Fig.~\ref{fig:copy_dist}: it is nearer $P^*$ than the truth on 8 of 22 targets. Fine-tuned on $D=10$ and
 $1000$ events it is nearer $P^*$ on none, at $d=0.09$ and $0.010$ from the truth and $0.17$ and $0.20$ from $P^*$.
 A network trained from scratch on $D=10$ events of $d\bar d\to t\bar tH$ or $gg\to t\bar tH$ is also nearer
@@ -24075,7 +24075,7 @@ half its size, and on the target where it is nearest $P^*$, $d\bar d\to HHt\bar 
 % claim: scratch.v4_gg_httx.scr_qn_d10.0=0.2
 % claim: scratch.v4_ddx_httx.scr_qn_d10.1=0.32
 % claim: scratch.v4_gg_httx.scr_qn_d10.1=0.13
-% allow: 10 1000 2 because they are the bin count, the design's D and the square in d
+% allow: 10 1000 2 95 because they are the bin count, the design's D, the square in d and the interval's level
 
 \paragraph{Copying on the distributions of $t\bar tH{+}X$.}
 No trained process shares a $t\bar tH{+}X$ final state, so we bring each member $P$ of the truth's set $S_\text{true}$
