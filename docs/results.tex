@@ -13532,13 +13532,13 @@ included, ends above the one at the target's own ($\mu=3.256$, $\sigma=0.146$), 
 pick (black) in addition begins to lose the parent's representation during the warmup (in both its surviving
 seeds its ridge-refit error rises between steps 416 and 607 above every plotted network's at its start, $2.16\times10^{-3}$)
 and recovers only as the learning rate decays. Against the from-scratch network at the parent's standardization
-(orange), the fine-tune at batch 385 (green) leads by a factor of about ten in validation median early on
+(vermillion), the fine-tune at batch 385 (green) leads by a factor of about ten in validation median early on
 ($2.14\times10^{-2}$ against $0.254$ at step 92, $3.27\times10^{-2}$ against $0.362$ at step 885) and loses the lead
-by the end: at the checkpoint of lowest validation loss the test medians are $5.53\times10^{-5}$ for orange against
-$1.09\times10^{-4}$ (green), $1.74\times10^{-4}$ (pink) and $5.53\times10^{-4}$ (black). One-loop $e^+e^-\to t\bar t$,
+by the end: at the checkpoint of lowest validation loss the test medians are $5.53\times10^{-5}$ for vermillion against
+$1.09\times10^{-4}$ (green), $1.74\times10^{-4}$ (reddish purple) and $5.53\times10^{-4}$ (black). One-loop $e^+e^-\to t\bar t$,
 $D_{\rm train}=3162$ training events, the target $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a
 cosine learning rate after an 850-step warmup. Blue circles: trained from scratch with the target's own $\mu$ and
-$\sigma$; orange squares: from scratch with the parent's $\mu$ and $\sigma$; green diamonds, pink down triangles and
+$\sigma$; vermillion squares: from scratch with the parent's $\mu$ and $\sigma$; green diamonds, reddish-purple down triangles and
 black triangles: fine-tuned from the parent (with its $\mu$ and $\sigma$) at batch 385 and learning rate 0.0018, batch
 285 and 0.012, and batch 1339 and 0.055. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the
 lowest and highest seed; the black arm's seed 42 diverged at step 879 and is drawn to its last checkpoint, so its markers from step 885 on, the rise there included, are over seeds 43 and 44. The checkpoints are log-spaced, the last two at steps 5830 and 8500, which spans the end of the cosine
@@ -13572,12 +13572,12 @@ validation median along the straight line from the start to the selected weights
 the search's pick replaces the parent in every group by the end of the warmup: each group has moved by $1.2$ to
 $3.97$ times its own norm, most in the last block, while the fine-tune at batch 385 has moved no group by more than
 $0.0871$. At the last step this fine-tune sits closer to its start in every group than the from-scratch network at
-the same standardization, between $0.0971$ and $0.541$ against $0.238$ to $1.7$. Along the straight line no arm
-rises more than a factor $1.05$ above its start, and every arm keeps most of its error until $\alpha=0.9$, where
-the fine-tune at batch 385 is at $2.16\times10^{-2}$. Finally, the fine-tunes at small learning rates keep the
-parent's weights and features, so the loss they show against the from-scratch network at the parent's
-standardization is not a loss of the parent's representation.
-% src: python3 analysis/ft_edge/s15_weights.py --claims @e7889a59a
+the same standardization moves from its initialization, between $0.0971$ and $0.541$ against $0.238$ to $1.7$.
+Along the straight line no arm rises more than a factor $1.05$ above its start, and at $\alpha=0.9$ every arm's
+median is still $65.1$ to $1120$ times its value at the selected weights. Finally, the fine-tune at batch 385 stays
+closer to the parent in every group than the from-scratch network moves from its initialization, so its shortfall
+against that network (Fig.~\ref{fig:ftedge_s15_traj}) does not come from leaving the parent's weights.
+% src: python3 analysis/ft_edge/s15_weights.py --claims @cfda71d5f
 % claim: F.dist_min_885=1.2
 % claim: F.dist_max_885=3.97
 % claim: FatS.dist_max_885=0.0871
@@ -13586,7 +13586,8 @@ standardization is not a loss of the parent's representation.
 % claim: SP.dist_min_8500=0.238
 % claim: SP.dist_max_8500=1.7
 % claim: F655.line_rise=1.05
-% claim: FatS.line_09=2.16e-2
+% claim: F.line_09_over_end=65.1
+% claim: SP.line_09_over_end=1120
 % allow: 385 0.9 because they are an arm's batch size and the line's position
 
 \begin{figure}[t]
@@ -13594,22 +13595,24 @@ standardization is not a loss of the parent's representation.
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15_weights.pdf}
 \caption{The fine-tune at the fine-tune search's pick (black) moves every parameter group of the parent by more
 than its own norm by the end of the warmup, the fine-tune at batch 385 (green) less than the from-scratch network
-at the same standardization. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
+at the same standardization (vermillion) moves from its initialization. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
 standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup. Blue
-circles: trained from scratch with the target's own $\mu=3.256$, $\sigma=0.146$; orange squares: from scratch with
-the parent's $\mu=0.220$, $\sigma=5.474$; green diamonds, pink down triangles and black triangles: fine-tuned from
+circles: trained from scratch with the target's own $\mu=3.256$, $\sigma=0.146$; vermillion squares: from scratch with
+the parent's $\mu=0.220$, $\sigma=5.474$; green diamonds, reddish-purple down triangles and black triangles: fine-tuned from
 the parent (with its $\mu$ and $\sigma$) at batch 385 and learning rate 0.0018, batch 285 and 0.012, and batch 1339
 and 0.055. Markers: geometric mean over three seeds; bars: the lowest and highest seed; the black arm's seed 42
 diverged at step 879, so its markers are over seeds 43 and 44 in every panel. Left and middle: the relative
 distance $\|\theta_{k,g}-\theta_{0,g}\|/\|\theta_{0,g}\|$ of the weights $\theta_k$ at step $k$ from the start
 $\theta_0$ (the parent for a fine-tune, the initialization from scratch) in each parameter group $g$: the frame
-embedding, the eight blocks and the output head, at $k=885$ (left) and $k=8500$ (middle). Right: validation median
+embedding, the eight blocks and the output head, at $k=885$ (left, the first checkpoint after the warmup) and
+$k=8500$ (middle). The from-scratch networks train at batch 385 and learning rate 0.0018 (blue) and batch 290 and
+0.0028 (vermillion). Right: validation median
 $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ of the weights $\theta(\alpha)=\theta_0+\alpha(\theta_{\rm
 best}-\theta_0)$ on the straight line from the start to the checkpoint of lowest validation loss, in 21 steps of
 $\alpha$.}
 \label{fig:ftedge_s15_weights}
-% allow: 3162 8500 850 3.256 0.146 0.220 5.474 385 0.0018 285 0.012 1339 0.055 42 879 43 44 885 21 because they are the training size, the schedule, the standardizations, the arms' batch sizes and learning rates, the blown run's seed and step and the plotted steps and line points
-% figure: analysis/ft_edge/data/s15_weights_spec.json drawn by tools/plot.py @e7889a59a
+% allow: 3162 8500 850 3.256 0.146 0.220 5.474 385 0.0018 285 0.012 1339 0.055 42 879 43 44 885 21 290 0.0028 because they are the training size, the schedule, the standardizations, the arms' batch sizes and learning rates, the blown run's seed and step and the plotted steps and line points
+% figure: analysis/ft_edge/data/s15_weights_spec.json drawn by tools/plot.py @cfda71d5f
 \end{figure}
 
 \paragraph{How the width of the target standardization acts along the training on one-loop $e^+e^-\to t\bar t$ (2026-12-21).}\label{par:ftedge_s14traj}
@@ -13619,13 +13622,18 @@ training in Fig.~\ref{fig:ftedge_s14_traj}. We find that the cost is in the repr
 last step a ridge head refit on the frozen features reaches $2.01\times10^{-5}$ at the target's own width and
 $1.58\times10^{-4}$ at width 5.474, and the validation median at step 5830 grows with the width from
 $6.11\times10^{-4}$ to $7.07\times10^{-3}$. At width 0.361, trained at the largest batch size and learning rate
-(2639 and 0.014), the weights move furthest, to a relative distance of $6.91$, without cost to the final median.
-The one seed whose test median breaks the trend, seed 43 at width 0.894, ends at a
+(2639 and 0.014), the weights move furthest, to a relative distance of $6.91$, with a refit head at the last step at
+$2.02\times10^{-5}$, as at the target's own width.
+The one seed whose test median breaks the trend of Fig.~\ref{fig:ftedge_s14_dose}, seed 43 at width 0.894, ends at a
 validation median of $9.66\times10^{-6}$, like its siblings, but its validation MSE is $3.26\times10^{-6}$ against
 $3.81\times10^{-9}$ and $1.01\times10^{-7}$ (Fig.~\ref{fig:ftedge_s14_s43}). Finally, the checkpoint of lowest
 validation loss for this seed has a slightly smaller MSE, $2.86\times10^{-6}$, and a median $71.1$ times larger:
-when a few events carry a run's MSE, selection on the validation loss picks a checkpoint that is worse on the bulk.
-% src: python3 analysis/ft_edge/s14_traj.py --claims @e7889a59a
+when a run's MSE is set by a tail far above its median, selection on the validation loss, here the standardized
+MSE of the mean (the run's recorded selection loss, $3.58\times10^{-6}$, is that MSE), picks a checkpoint that
+is worse on the bulk.
+% src: python3 analysis/ft_edge/s14_traj.py --claims @cfda71d5f
+% claim: s43.best_val_loss=3.58e-6
+% claim: sd0p3611.refit_8500=2.02e-5
 % claim: S.refit_8500=2.01e-5
 % claim: sd5p474.refit_8500=1.58e-4
 % claim: S.val_5830=6.11e-4
@@ -13642,13 +13650,16 @@ when a few events carry a run's MSE, selection on the validation loss picks a ch
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_traj.pdf}
-\caption{The wider the target's standardization, the higher a network trained from scratch stays along the whole
-run, in its validation median and in a head refit on its features. One-loop
+\caption{The wider the target's standardization at the target's own mean, the higher a network trained from scratch
+sits in its validation median at step 5830 and in the error of a head refit on its features at step 8500; before
+step 100 the refit head is the same for all. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup, every network trained
-from scratch at its own width's searched batch size and learning rate. Blue circles: the target's own $\mu=3.256$ and
-$\sigma=0.146$; light blue diamonds, green down triangles, yellow-orange triangles and pink left triangles: the target's
-own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and $5.474$; orange squares: the parent's $\mu=0.220$ and
+from scratch at its own width's searched batch size and learning rate: 385 and 0.0018 at $\sigma=0.146$, 2639 and
+0.014 at 0.361, 536 and 0.0017 at 0.894, 166 and 0.0012 at 2.21, 316 and 0.0022 at 5.474 and 290 and 0.0028 at the
+parent's. Blue circles: the target's own $\mu=3.256$ and
+$\sigma=0.146$; sky-blue diamonds, green down triangles, orange triangles and reddish-purple left triangles: the target's
+own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and $5.474$; vermillion squares: the parent's $\mu=0.220$ and
 $\sigma=5.474$. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the lowest and highest
 seed. Upper left: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; upper middle: the same for a
 ridge-regression head refit on the frozen last representation; upper right: linear CKA of each of the eight blocks'
@@ -13657,8 +13668,8 @@ $\theta_k$ at step $k$ from the initialization $\theta_0$,
 $\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$ (zero at
 step 1, so drawn from step 2). The checkpoints are log-spaced, the last two at steps 5830 and 8500.}
 \label{fig:ftedge_s14_traj}
-% allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 because they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
-% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @b79346eaa
+% allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 100 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
+% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @cfda71d5f
 \end{figure}
 
 \begin{figure}[t]
@@ -13667,13 +13678,14 @@ step 1, so drawn from step 2). The checkpoints are log-spaced, the last two at s
 \caption{At width $\sigma=0.894$ seed 43 ends at the same validation median as its siblings but with a larger MSE than either, and its checkpoint of lowest validation loss, slightly lower in MSE, is far worse in the
 median. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, trained from scratch with the target
 $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$ at its own $\mu=3.256$ and $\sigma=0.894$, batch 536, learning rate
-0.0017, 8500 steps with a cosine learning rate after an 850-step warmup. Blue, orange and green: seeds 42, 43 and
-44; circles joined by lines: the log-spaced checkpoints; stars to the right of step 8500: the checkpoint of lowest
-validation loss used to score the run. Left: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; right:
+0.0017, 8500 steps with a cosine learning rate after an 850-step warmup. Blue, vermillion and green: seeds 42, 43 and
+44; circles joined by lines: the log-spaced checkpoints; stars at the tick ``sel.'', set apart to the right of step 8500: the checkpoint of lowest
+validation loss (the standardized MSE of the mean) used to score the run; seeds 42 and 44 select their last
+checkpoint, and their stars overlap in the left panel. Left: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; right:
 validation $\text{MSE}(\ln V/B)$.}
 \label{fig:ftedge_s14_s43}
 % allow: 0.894 43 3162 3.256 536 0.0017 8500 850 42 44 because they are the width, the seeds, the training size, the mean, the arm's batch size and learning rate and the schedule
-% figure: analysis/ft_edge/data/s14_s43_spec.json drawn by tools/plot.py @b79346eaa
+% figure: analysis/ft_edge/data/s14_s43_spec.json drawn by tools/plot.py @cfda71d5f
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
