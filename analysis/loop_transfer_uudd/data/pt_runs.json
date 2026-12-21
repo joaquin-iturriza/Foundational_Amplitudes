@@ -1,0 +1,79 @@
+[
+ {
+  "arm": "noLD",
+  "k": 4,
+  "seed": 42,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288",
+  "B2": 50,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288_rerunfbnoLDs42",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-0b968c8b",
+  "err": null
+ },
+ {
+  "arm": "noLD",
+  "k": 4,
+  "seed": 43,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288",
+  "B2": 50,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288_rerunfbnoLDs43",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-ccc11872",
+  "err": null
+ },
+ {
+  "arm": "noLD",
+  "k": 4,
+  "seed": 44,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288",
+  "B2": 50,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288_rerunfbnoLDs44",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-ecdd6eef",
+  "err": null
+ },
+ {
+  "arm": "noLD",
+  "k": 6,
+  "seed": 42,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012",
+  "B2": 125,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012_rerunfbnoLDs42",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-53aa2ba0",
+  "err": null
+ },
+ {
+  "arm": "noLD",
+  "k": 6,
+  "seed": 43,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012",
+  "B2": 125,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012_rerunfbnoLDs43",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-96b20814",
+  "err": null
+ },
+ {
+  "arm": "noLD",
+  "k": 6,
+  "seed": 44,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012",
+  "B2": 125,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d6/trial_0012_rerunfbnoLDs44",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-eecd8871",
+  "err": null
+ },
+ {
+  "arm": "CC",
+  "k": 4,
+  "seed": 42,
+  "trial": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288",
+  "B2": 50,
+  "run_dir": "runs/ltumk_shstd_ftLvbpropsrch_uubar_ddbarg_qcdborn_nlo_d4/trial_0288_rerunfbCCs42",
+  "site": "ccin2p3",
+  "rid": "FA-ccin2p3-ecc1fe35",
+  "err": null
+ }
+]
