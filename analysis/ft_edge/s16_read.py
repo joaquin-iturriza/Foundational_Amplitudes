@@ -37,7 +37,7 @@ Q = {"val": lambda s: s["val"]["med_r"], "refit": lambda s: s["refit_val"]["med_
      "dist": lambda s: float(np.sqrt(sum(v ** 2 for v in s["dist_rel"].values() if v)))}   # None: a group without a start norm
 MED = r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"
 YL = {"val": MED, "refit": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge}/(V/B)_{\rm true})|$",
-      "gap": r"$\mathrm{med}_{\rm val}|\ln\frac{(V/B)_{\rm pred}}{(V/B)_{\rm true}}| \,/\, \mathrm{med}_{\rm val}|\ln\frac{(V/B)_{\rm ridge}}{(V/B)_{\rm true}}|$",
+      "gap": r"$\mathrm{med}_{\rm val}|r|\,/\,\mathrm{med}_{\rm val}|r_{\rm ridge}|$",   # r = ln((V/B)_pred/(V/B)_true), in the caption
       "dist": r"$\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$"}
 
 
@@ -136,7 +136,7 @@ def figs(s, res, by):
     rows = (("S", "SP", "C", "LP", "HR", "SR"), ("S", "SP", "FatS", "C", "FZ"))
     arms_t = {}
     for a, (lab, c, m) in ARMS.items():
-        arms_t[a] = {"label": lab, "color": c, "marker": m, "ms": 2.5}
+        arms_t[a] = {"label": lab, "color": c, "marker": None}   # lines alone: markers on 24 checkpoints crowd (cold read)
         arms_t[a + "_b"] = {"label": None, "color": c, "band": True}
     rec = []
     for r, keep in enumerate(rows):
@@ -149,7 +149,7 @@ def figs(s, res, by):
     t = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_traj", "arms": arms_t, "records": rec,
          "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log",
          "xlabel": "training step $k$", "process": proc, "process_loc": "lower left",
-         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log"} for _ in rows for q in Q]}
+         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "vlines": [850]} for _ in rows for q in Q]}   # the warmup's end
     arms_a = {a: {"label": lab, "color": c, "marker": m, "ms": 4, "line": ""} for a, (lab, c, m) in ARMS.items()}
     rec2 = []
     for i, a in enumerate(a for a in ARMS if a in res["selection"]):

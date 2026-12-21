@@ -33,6 +33,9 @@ SETS = {"s15r": {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue"),
 }
 import s16_read  # noqa: E402   step 16's arms in its figures' names and colours
 SETS["s16r"] = {a: (lab, c) for a, (lab, c, _) in s16_read.ARMS.items()}
+# s16r's delta plot in two panels (cold read 2026-12-21: six curves overlap in one): the from-scratch networks with the
+# earlier fine-tune and its rerun; the rerun with the four changed fine-tunes
+PANELS = {"s16r": [("S", "SP", "FatS", "C"), ("C", "LP", "HR", "SR", "FZ")]}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
 FLOOR = R.FLOOR
 
@@ -64,25 +67,30 @@ def spec(s):
         arms[a + "_b"] = {"label": None, "color": c, "band": True}
         dens = np.array([np.histogram(x, ed)[0] / len(x) / np.diff(ed) for x in ld[a]])
         x = 0.5 * (ed[1:] + ed[:-1])
-        rec += [{"panel": 0, "arm": a, "x": float(xi), "y": float(y)} for xi, y in zip(x, dens.mean(0))]
-        rec += [{"panel": 0, "arm": a + "_b", "x": float(xi), "lo": float(lo), "hi": float(hi)}
-                for xi, lo, hi in zip(x, dens.min(0), dens.max(0))]
+        for pn in PANELS.get(s, [None]):   # a panel per group of arms (s16r: the references, the changed fine-tunes)
+            if pn is not None and a not in pn:
+                continue
+            i = 0 if pn is None else PANELS[s].index(pn)
+            rec += [{"panel": i, "arm": a, "x": float(xi), "y": float(y)} for xi, y in zip(x, dens.mean(0))]
+            rec += [{"panel": i, "arm": a + "_b", "x": float(xi), "lo": float(lo), "hi": float(hi)}
+                    for xi, lo, hi in zip(x, dens.min(0), dens.max(0))]
         pred = np.array([np.histogram(lnt + v["r"].astype(float), et)[0] for v in by[a]], float)
         tp.append({"arm": a, "edges": et.tolist(), "truth": truth.tolist(), "pred": pred.mean(0).tolist(),
                    "pred_lo": pred.min(0).tolist(), "pred_hi": pred.max(0).tolist()})
     rr = [p / q for d in tp for p, q in zip(d["pred"], d["truth"]) if q > 0]   # the seed means: a band past it is cut at the frame
-    lo, hi = (0.5, 1.5) if 0.5 <= min(rr) and max(rr) <= 1.5 else (0.0, float(np.ceil(2 * max(rr)) / 2))
+    lo, hi = (0.5, 1.5) if (0.5 <= min(rr) and max(rr) <= 1.5) or s == "s16r" else (0.0, float(np.ceil(2 * max(rr)) / 2))   # s16r: tail bins of a few events at the frame's edge (cold read 2026-12-21)
     proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
     delta = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_delta", "arms": arms, "records": rec,
-             "ncols": 2, "legend_spare": True, "process": proc, "process_loc": "upper right",
+             "ncols": len(PANELS.get(s, [None])) + 1, "legend_spare": True, "process": proc, "process_loc": "upper right",
              "xlabel": r"$\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
              "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
              "panels": [{"label": "", "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
-                         "yscale": "linear"}]}
+                         "yscale": "linear"} for _ in PANELS.get(s, [None])]}
     truep = {"kind": "truepred", "out": f"analysis/ft_edge/figs/ft_edge_{s}_truepred", "records": tp,
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
-             "ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}   # a scale on the ratio (cold read) holding every bin
+             "ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi],
+             "truth_band": r"true counts $\pm\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
     return delta, truep
 
 
