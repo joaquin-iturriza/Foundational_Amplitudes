@@ -379,6 +379,8 @@ def claims():
     out["scratch"] = {t: {"P": d["per_target"][t]["P"], "d_truth_P": r(d["per_target"][t]["d_truth_P"]),
                           **{st: [r(v["d_truth"]), r(v["d_P"])] for st, v in d["per_target"][t].items() if isinstance(v, dict)}}
                       for t in SCR_TARGETS if t in d["per_target"]}
+    # every target's zero-shot pair, for the examples the text names (notes-editor 2026-12-21)
+    out["zs"] = {t: [r(v["qn_zs"]["d_truth"]), r(v["qn_zs"]["d_P"])] for t, v in d["per_target"].items()}
     print(json.dumps(out))
 
 
