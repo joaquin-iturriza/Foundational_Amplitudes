@@ -817,3 +817,33 @@ peaks +0.236 at ~18 m_t^2, +0.058 at 1e3 m_t^2; DA +35.9 deep to -2.4 at 1e3 m_t
 Next: (i) the analytic Regge expansion of the reduction against top_pv_forward.json (a closed form before anything
 enters loop_factor); (ii) verdict C's k8 failure re-read on the tool's values (it may be MadLoop's instability);
 (iii) the m_t = 100 / 500 scan's bar from the tool's prediction, then the job (top_heldout.py collect --mt 100,500).
+
+== rev 15e (2026-12-21): repo-reviewer FIX on rev 15d (dks/top_dmt.py, dks/top_pv.py, top_heldout.py) ==
+1. top_dmt.s_slope no longer interpolates across MadLoop's failed (NaN) high-energy points: a |u| whose two bracketing
+   finite points are not grid neighbours is skipped (selftest: a 3-point NaN gap at 1000 and 300 TeV). Rev 15b's DB
+   reference rows below ~0.1 m_t(172.5)^2 were artefacts of that interpolation: item 2's "agrees to 0.27 near |u| ~
+   0.03 m_t^2" and item 3's "10% dip at |u| ~ 0.03-0.1 m_t^2 (-2.57 to -2.70)" are withdrawn. 1000 TeV's failed points span
+   |u| = 0.0034-0.054 m_t^2, between finite points at 0.0021 and 0.084, so 100 -> 1000 and 300 -> 1000 give no reading there. The corrected deep rows
+   (top_dmt.py, |u|/m_t(172.5)^2 : data / fwd_top):
+     100 -> 1000 TeV: 8.4e-2 -2.70 / -2.81, then 2.1e-3 -3.06, 1.3e-3 -3.02, 8.4e-4 -2.98, 5.3e-4 -2.95;
+     100 -> 300 TeV: 8.4e-2 -2.68, 5.3e-2 -2.78, 3.4e-2 -2.84, 2.1e-2 -2.88, 1.3e-2 -2.91, 8.4e-3 -2.92 (monotone to
+     fwd_top's -2.95; the tool's 100 -> 1000 values at the same |u| are -2.795 / -2.851 / -2.888 / -2.911); its rows at
+     |u| <= 2.1e-3 m_t^2 (-3.12, -3.06) lie below 300 TeV's Dc0 departure (v ~ 1e-9, item 4), not an interpolation.
+   Rev 15b's bar re-read (data/top_pv_read.txt): DB PASS on the 19 rows that read (|u| >= 0.084 m_t^2, all within
+   0.014); the 4 rows that failed in rev 15d are no longer read, so the bar's range below 0.084 m_t^2 is untested at
+   100 -> 1000 TeV. c_loc PASS unchanged.
+2. Precision independence (top_pv.py dps -> data/top_pv_dps.txt): dps 60 against dps 100 on the v = 1e-11 points at
+   1000 TeV (c0, R_s, R_t) and at forward()'s corner (|u| = 1e-3 m_t(172.5)^2 = 30 GeV^2, sqrt s 3e9 GeV, mu^2 = 1,
+   every graph's piece), both masses: PASS, identical in double precision (bar 1e-6); control: dps 25 at the corner
+   moves the pieces by 1.7, so the setting reaches the numbers. Rev 15d's "the tool precision-independent" now has
+   this test behind it.
+3. MadLoop's departure from the tool starts per energy (data/top_pv_read.txt, c0, first v going down with |dev| >
+   0.01 and > 0.05; m_t 172.5 / 300): 100 TeV 4e-9 (+0.012) / 4e-9, and 1.6e-9 (-0.060) / 2.5e-10 (+0.17);
+   300 TeV 4e-8 (-0.010) / 2.5e-8, and 1e-8 (-0.058) / 1e-8 (-0.057); 1000 TeV 1.6e-7 (+0.017) / 1e-7 (+0.015),
+   and 2.5e-8 (+0.115) / 2.5e-8 (+0.086), with +0.029 at 1e-7. Rev 15d's "departs only below v ~ 1e-8" is corrected:
+   the onset moves to larger v with s. Read as MadLoop's instability: inferred, not tested.
+4. Code: top_heldout.check_out compares real paths, so a relative --out cannot overwrite data/top_heldout.json
+   (selftest: relative and ../ spellings refused); top_pv.width(mt) reads mg.V4_WT at 172.5 and else
+   round(mg.top_width_lo(mt), 6) as top_heldout.new_entry does (selftest: 1.4915, 8.729709, 0.093931), so compute(100,
+   ...) and compute(500, ...) run; forward()'s docstring states v ~ 3e-9 at its largest |u| and check_3e9 up to 3e-7;
+   born_LL reuses Point.tree.

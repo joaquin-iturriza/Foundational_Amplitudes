@@ -234,6 +234,12 @@ def read(path=OUT):
     return r
 
 
+def check_out(out, mts, sq):
+    """a scan writes its own --out, never over rev 14's data (compared as real paths, so a relative --out counts)"""
+    assert os.path.realpath(out) != os.path.realpath(OUT) or (mts, sq) == ((MT_NEW,), SQRTS), \
+        "a scan writes its own --out, never over rev 14's data"
+
+
 def c_floor_measured(fake):
     """3 x the largest |c| on the synthetic c = 0 truths (exact fwd_top, massless double log)"""
     global C_FLOOR
@@ -293,6 +299,14 @@ def selftest():
     for mt, wt in ((100.0, 0.0939), (500.0, None)):
         pc = new_entry(mt)["param_card_patches"]
         assert pc["MT"] == pc["ymt"] == mt and pc["WT"] > 0 and (wt is None or abs(pc["WT"] - wt) < 5e-4), pc
+    check_out(OUT, (MT_NEW,), SQRTS)   # bare collect: rev 14's job onto its own file
+    check_out(os.path.join(HERE, "data", "top_scan.json"), (100.0, 500.0), (1e6, 3e6))
+    for bad in (os.path.relpath(OUT), os.path.join(HERE, "..", "loop_r", "data", "top_heldout.json")):
+        try:
+            check_out(bad, (100.0, 500.0), (1e6, 3e6))
+        except AssertionError:
+            continue
+        raise AssertionError(f"a scan's --out {bad} would overwrite {OUT}")
     compile(SITE.replace("*ARGS", f"{(100.0, 500.0)!r}, {(1e6, 3e6)!r}"), "site", "exec")
     print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
     print("SELFTEST DONE")
@@ -311,7 +325,7 @@ if __name__ == "__main__":
         mts = tuple(float(x) for x in a.get("--mt", str(MT_NEW)).split(","))
         sq = tuple(float(x) for x in a.get("--sqrts", ",".join(map(str, SQRTS))).split(","))
         out = a.get("--out", OUT)
-        assert out != OUT or (mts, sq) == ((MT_NEW,), SQRTS), "a scan writes its own --out, never over rev 14's data"
+        check_out(out, mts, sq)
         d = site_python(SITE.replace("*ARGS", f"{mts!r}, {sq!r}"), [], "HELDOUT",
                         job=True, timeout=600, job_timeout=7200)
         json.dump(d, open(out, "w"), indent=1)

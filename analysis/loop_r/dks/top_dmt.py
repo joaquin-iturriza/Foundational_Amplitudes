@@ -52,12 +52,18 @@ def s_slope(A, B, lo, hi, vmax=1e-3):
     ok = np.isfinite(d2)
     x = np.log(v2[ok] * s2)
     o = np.argsort(x)
+    xs, ys, ix = x[o], d2[ok][o], np.flatnonzero(ok)[o]   # ix: each finite point's index in the stored grid
     f = lambda u, m: 2 * np.log(m ** 2 + u) - np.log(m ** 2)
     for vv, dd in zip(v1, d1):
         u = vv * s1
-        if vv > vmax * 1.0001 or not np.isfinite(dd) or not x.min() <= np.log(u) <= x.max():
+        lu = np.log(u)
+        if vv > vmax * 1.0001 or not np.isfinite(dd) or not xs[0] <= lu <= xs[-1]:
             continue
-        bd = (np.interp(np.log(u), x[o], d2[ok][o]) - dd) / np.log(s2 / s1)
+        j = min(max(int(np.searchsorted(xs, lu)), 1), len(xs) - 1)
+        # rev 15e: never interpolate across a failed (NaN) high-energy point: the bracket must be grid neighbours
+        if min(abs(xs[j - 1] - lu), abs(xs[j] - lu)) > 1e-9 and abs(int(ix[j]) - int(ix[j - 1])) != 1:
+            continue
+        bd = (np.interp(lu, xs, ys) - dd) / np.log(s2 / s1)
         out.append((u, bd, -2 * CF * np.log((M2 ** 2 + u) / (M1 ** 2 + u)), -CF * (f(u, M2) - f(u, M1))))
     return out
 
@@ -76,6 +82,19 @@ def selftest():
     B0 = {rs: fake(rs) for rs in ("100000", "1000000")}
     r = s_slope(A0, B0, "100000", "1000000")
     assert r and max(abs(b - f) for _, b, f, _ in r) < 2e-2, max(abs(b - f) for _, b, f, _ in r)
+    # a NaN gap at the high energy: every |u| on a failed point or between two finite points it separates is skipped,
+    # the rest read as before (1000 TeV: u = v s1 lands on the grid; 300 TeV: between grid points)
+    for hi in ("1000000", "300000"):
+        A1 = {rs: {"v": v.tolist(), "c0": [0.0] * len(v)} for rs in ("100000", hi)}
+        B1 = {rs: fake(rs) for rs in ("100000", hi)}
+        c = np.array(B1[hi]["c0"])
+        c[20:23] = np.nan
+        B1[hi]["c0"] = c.tolist()
+        r1 = s_slope(A1, B1, "100000", hi)
+        lo_u, hi_u = v[23] * float(hi) ** 2 * 1.0001, v[19] * float(hi) ** 2 / 1.0001   # inside the bracketing finite points
+        assert r1 and not any(lo_u < u < hi_u for u, *_ in r1), [u for u, *_ in r1 if lo_u < u < hi_u]
+        full = {round(u, 6): b for u, b, *_ in s_slope(A1, {rs: fake(rs) for rs in ("100000", hi)}, "100000", hi)}
+        assert {round(u, 6): b for u, b, *_ in r1} == {x: b for x, b in full.items() if not lo_u < x < hi_u}
 
 
 def main():
@@ -97,7 +116,7 @@ def main():
     for lo, hi in (("100000", "1000000"), ("100000", "300000"), ("300000", "1000000")):
         print(f"B(u) = d Dc0 / d ln s at fixed |u|, sqrt s {lo} -> {hi}: |u|/m_t(172.5)^2 : data / fwd_top / eikonal box")
         r = s_slope(A, B, lo, hi)
-        print("  " + " ".join(f"{u / M1 ** 2:.1e}:{b:+.2f}/{f:+.2f}/{e:+.2f}" for u, b, f, e in r[::2]))
+        print("  " + " ".join(f"{u / M1 ** 2:.1e}:{b:+.2f}/{f:+.2f}/{e:+.2f}" for u, b, f, e in r))
     for pair in ((M1, M2), (100.0, M1), (M1, 500.0)):
         print(f"apparent c for m_t {pair[0]:g} -> {pair[1]:g}:",
               ", ".join(f"{k} {x:.3f}" for k, x in apparent(*pair).items()))

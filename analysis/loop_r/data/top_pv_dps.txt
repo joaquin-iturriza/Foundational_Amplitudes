@@ -1,0 +1,6 @@
+dps 60 against 100, bar 1e-06: PASS
+m_t 172.5 1000 TeV v 1e-11, compute: max |dps 60 - dps 100| 0.0e+00 over 3 numbers (c0 or first piece +334.70369308)
+m_t 172.5 forward corner, pieces_c0: max |dps 60 - dps 100| 0.0e+00 over 7 numbers (c0 or first piece +1354.55827696)
+m_t 300 1000 TeV v 1e-11, compute: max |dps 60 - dps 100| 0.0e+00 over 3 numbers (c0 or first piece +289.07796107)
+m_t 300 forward corner, pieces_c0: max |dps 60 - dps 100| 0.0e+00 over 7 numbers (c0 or first piece +1258.88510844)
+control, m_t 300 forward corner: max |dps 25 - dps 100| 1.7e+00 (must be nonzero)

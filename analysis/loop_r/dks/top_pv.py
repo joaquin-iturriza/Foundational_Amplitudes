@@ -22,7 +22,10 @@ Breit-Wigner; without it c0 misses MadLoop by up to 0.11 at 1 TeV, with it by < 
     .venv-cpu/bin/python analysis/loop_r/dks/top_pv.py compare   # every stored MadLoop point -> data/top_pv.json + read
     .venv-cpu/bin/python analysis/loop_r/dks/top_pv.py report    # the read (data/top_pv_read.txt) and rev 15b's bar
     .venv-cpu/bin/python analysis/loop_r/dks/top_pv.py forward   # leading-power DA(u), DB(u) -> data/top_pv_forward.json
+    .venv-cpu/bin/python analysis/loop_r/dks/top_pv.py dps       # dps 60 against 100 -> data/top_pv_dps.txt
+    .venv-cpu/bin/python analysis/loop_r/dks/top_pv.py point m_t sqrt_s v [--dps N]
 """
+import functools
 import json
 import os
 import sys
@@ -37,8 +40,15 @@ mp.mp.dps = 60
 MZ, WZ, MW = mp.mpf("91.188"), mp.mpf("2.441404"), mp.mpf("80.419")
 QB, T3B = mp.mpf(-1) / 3, mp.mpf(-1) / 2
 CF = mp.mpf(4) / 3
-WIDTHS = {172.5: 1.4915, 300.0: 8.729709}   # V4_WT, top_heldout.json's mt300 patch
 NL = 3   # Laurent orders kept: eps^-2, eps^-1, eps^0
+
+
+@functools.lru_cache(None)
+def width(mt):
+    """the build's tree top width: V4_WT at 172.5, else round(top_width_lo(mt), 6), as top_heldout.new_entry patches"""
+    sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..")))
+    import mg5_pipeline_final as mg
+    return mg.V4_WT if float(mt) == mg.V4_MT else round(mg.top_width_lo(float(mt)), 6)
 
 # ---------------------------------------------------------------- Dirac algebra (Dirac representation, g = +---)
 I2, Z2 = np.eye(2, dtype=object), np.zeros((2, 2), dtype=object)
@@ -376,9 +386,9 @@ class Point:
                 (0, 1, 3): lambda: tri1(s, mu2), (1, 2, 3): lambda: lser(0, 0, c0_fin(s, mw2, m2)),
                 (0, 1, 2, 3): lambda: box8(s, u, mw2, mw2, m2, mu2)}[S]()
 
-    def amplitudes(self, e1, e2, parts=False):
-        """(i M0 as 4x4 matrix between vbar(p2) .. u(p1), i M1 Laurent (NL,4,4)) for W+ polarisation e1, W- e2;
-        g_s = 1, C_F included"""
+    def tree(self, e1, e2):
+        """i M0 = top exchange M0t + s channel Xs (4x4 between vbar(p2) .. u(p1)), with the W vertices V1, V2 and the
+        top propagator numerator Pm and denominator dtree"""
         I = mp.mpc(0, 1)
         r, m, m2 = self.r, self.mt, self.m2
         e1s, e2s = slash(e1), slash(e2)
@@ -395,7 +405,15 @@ class Point:
         ga = (-I * self.e * QB) * (-I / self.s) * (-I * self.e) * self.eta[0]
         zc = (-I * self.gz) * (-I / (self.s - MZ ** 2 + I * MZ * WZ)) * (-I * self.gz * self.cw ** 2) * self.eta[1]
         Xs = ga * Js + zc * Js.dot(T3B * PL - QB * self.sw2 * ONE)
-        M0 = M0t + Xs
+        return M0t + Xs, M0t, Xs, V1, V2, Pm, dtree
+
+    def amplitudes(self, e1, e2, parts=False):
+        """(i M0 as 4x4 matrix between vbar(p2) .. u(p1), i M1 Laurent (NL,4,4)) for W+ polarisation e1, W- e2;
+        g_s = 1, C_F included"""
+        I = mp.mpc(0, 1)
+        r, m, m2 = self.r, self.mt, self.m2
+        M0, M0t, Xs, V1, V2, Pm, dtree = self.tree(e1, e2)
+        Stop = I * Pm / dtree
         # loops: common factor (i/16pi^2) (-i)^2 i^3 (-i) C_F (box, triangles, self-energy) ; s vertex i^2 (-i)
         pre = I / (16 * mp.pi ** 2) * (-1) * (I ** 3) * (-I) * CF
         pres = I / (16 * mp.pi ** 2) * (-1) * (I ** 2) * (-I) * CF
@@ -452,20 +470,9 @@ def to_hv(c0, R):
 
 # ---------------------------------------------------------------- checks and comparison
 def born_LL(sqrts, v, mt, proj, eta=(-1, -1)):
+    """|M0|^2 summed over spins for two longitudinal W's, quark chirality proj"""
     pt = Point(sqrts, v, mt, eta=eta)
-    eL1, eL2 = polvecs(pt.k1)[2], polvecs(pt.k2)[2]
-    M0, _ = pt.amplitudes(eL1, eL2) if False else (None, None)
-    I = mp.mpc(0, 1)
-    # tree only (cheap): rebuild M0 without loops
-    r, m = pt.r, pt.mt
-    V1, V2 = -I * pt.gw * slash(eL1).dot(PL), -I * pt.gw * slash(eL2).dot(PL)
-    M0t = V1.dot(I * (slash(r[2]) + m * ONE) / (pt.u - pt.m2)).dot(V2)
-    q = [pt.p1[i] + pt.p2[i] for i in range(4)]
-    J = triple(q, [-x for x in pt.k2], eL2, [-x for x in pt.k1], eL1)
-    Js = sum((GAM[i] * J[i] * METRIC[i] for i in range(4)), ZERO4.copy())
-    ga = (-I * pt.e * QB) * (-I / pt.s) * (-I * pt.e) * eta[0]
-    zc = (-I * pt.gz) * (-I / (pt.s - MZ ** 2 + I * MZ * WZ)) * (-I * pt.gz * pt.cw ** 2) * eta[1]
-    M0 = M0t + ga * Js + zc * Js.dot(T3B * PL - QB * pt.sw2 * ONE)
+    M0 = pt.tree(polvecs(pt.k1)[2], polvecs(pt.k2)[2])[0]
     return mp.re(np.trace(M0.dot(proj.dot(slash(pt.p1))).dot(bar(M0)).dot(slash(pt.p2))))
 
 
@@ -520,6 +527,8 @@ def selftest():
     pt.gw = mp.mpf(0)
     (c2, c1, c0), R = pt.c0()
     assert abs(c0 - CF * (-6 + mp.pi ** 2)) < 1e-20 and abs(to_hv(c0, R) - CF * (-8 + mp.pi ** 2)) < 1e-20, c0
+    # 7. the tree widths as the builds patch them (top_heldout.json's 172.5 and 300; top_heldout.new_entry's 100)
+    assert (width(172.5), width(300.0), width(100.0)) == (1.4915, 8.729709, 0.093931)
     print("selftest ok")
 
 
@@ -538,17 +547,25 @@ def stored():
     return out
 
 
-def compute(mt, rs, v, width_tree=None):
-    """(c0 in HV, R_s, R_t) at one point; the tree top propagator carries the build's width (MadGraph's Breit-Wigner)"""
-    w = WIDTHS[float(mt)] if width_tree is None else width_tree
-    (c2, c1, c0), R = Point(rs, v, mt, width_tree=w).c0()
-    return float(to_hv(c0, R)), float(R["s"]), float(R["t"])
+def compute(mt, rs, v, width_tree=None, dps=None):
+    """(c0 in HV, R_s, R_t) at one point; the tree top propagator carries the build's width (MadGraph's Breit-Wigner);
+    dps: working digits (default the module's 60)"""
+    w = width(mt) if width_tree is None else width_tree
+    with mp.workdps(dps or mp.mp.dps):
+        (c2, c1, c0), R = Point(rs, v, mt, width_tree=w).c0()
+        return float(to_hv(c0, R)), float(R["s"]), float(R["t"])
 
 
-def pieces_c0(mt, rs, v, mu2=None):
+def pieces_c0(mt, rs, v, mu2=None, dps=None):
     """each graph's eps^0 share of c0 (HV), at mu^2 (default s): box, tri_a (p1 vertex), tri_b, se, ct, sv, and r2 =
     C_F (-2 R_s - 3 R_t) (the HV rational terms); they sum to c0"""
-    pt = Point(rs, v, mt, width_tree=WIDTHS[float(mt)], mu2=mu2)
+    w = width(mt)
+    with mp.workdps(dps or mp.mp.dps):
+        return _pieces(mt, rs, v, mu2, w)
+
+
+def _pieces(mt, rs, v, mu2, w):
+    pt = Point(rs, v, mt, width_tree=w, mu2=mu2)
     acc, den, R = {}, mp.mpf(0), {"s": mp.mpf(0), "t": mp.mpf(0)}
     p1s, p2s = slash(pt.p1), slash(pt.p2)
     for e1 in polvecs(pt.k1):
@@ -572,12 +589,13 @@ def _pjob(a):
 
 def forward(us=None, sq=(1e8, 1e9), mts=(172.5, 300.0), mu2=1.0, workers=None):
     """leading-power Dc0(s, u) = DA(u) + DB(u) ln(s / GeV^2) read from the tool at sqrt s = 1e8, 1e9 GeV (v = |u|/s
-    <= 1e-12 at the largest |u|, so the power terms are below 1e-10), per graph at a fixed mu^2 = 1 GeV^2 (the pieces'
+    ~ 3e-9 at the largest |u| = 1e3 m_t(172.5)^2 and sqrt s 1e8; the power terms, read as check_3e9, reach 3e-7), per graph at a fixed mu^2 = 1 GeV^2 (the pieces'
     mu dependence cancels in the sum, which is mu-independent), with a third energy as the leading-power check"""
     from concurrent.futures import ProcessPoolExecutor
     us = us or [float(x) for x in 10.0 ** np.arange(-3, 3.01, 0.25) * 172.5 ** 2]
     allsq = tuple(sq) + (3e9,)
     tasks = [(mt, rs, u / rs ** 2, mu2) for mt in mts for rs in allsq for u in us]
+    [width(mt) for mt in mts]   # cached before the fork
     with ProcessPoolExecutor(workers or os.cpu_count()) as ex:
         res = dict(zip(tasks, ex.map(_pjob, tasks, chunksize=1)))
     rows = []
@@ -605,6 +623,7 @@ def compare(out=os.path.join(DATA, "top_pv.json"), workers=None):
     st = stored()
     keys = sorted(st)
     tasks = [(mt, rs, float(v)) for mt, rs in keys for v in st[(mt, rs)][0]]
+    [width(mt) for mt, _ in keys]   # cached before the fork
     with ProcessPoolExecutor(workers or os.cpu_count()) as ex:
         res = list(ex.map(_job, tasks, chunksize=1))
     rec, i = {}, 0
@@ -629,6 +648,10 @@ def report(rec):
         big = [(f"{v:.1e}", f"{x:+.3g}") for v, x in zip(np.array(r["v"])[ok], d[ok]) if abs(x) > 0.01]
         lines.append(f"c0  m_t:sqrt s {k}: {ok.sum()} points, max |dev| {np.abs(d[ok]).max():.2e}, median "
                      f"{np.median(np.abs(d[ok])):.2e}; |dev| > 0.01 at {big}")
+        # the onset: the largest v where |dev| first passes 0.01 and 0.05 (MadLoop's departure, read from above)
+        on = [next((f"{v:.1e} ({x:+.3g})" for v, x in sorted(zip(np.array(r["v"])[ok], d[ok]), reverse=True)
+                    if abs(x) > t), "none") for t in (1e-2, 5e-2)]
+        lines.append(f"    onset: |dev| > 0.01 first at v {on[0]}, > 0.05 at v {on[1]}")
     for rs in ("100000", "300000", "1000000"):
         a, b = rec.get(f"172.5:{rs}"), rec.get(f"300:{rs}")
         if not (a and b):
@@ -690,13 +713,38 @@ def bar_15b(rec):
             + f"\nc_loc(v) at 1000 TeV, v : MadLoop / tool, bar 0.05: {'PASS' if ok_c else 'FAIL'}\n  " + " ".join(cl))
 
 
+def dps_check(tol=1e-6):
+    """precision independence: dps 60 against dps 100 on the v = 1e-11 points at 1000 TeV (compute) and at forward()'s
+    corner (smallest |u| 1e-3 m_t(172.5)^2 ~ 30 GeV^2, sqrt s 3e9 GeV, mu^2 = 1: pieces_c0), both masses; every
+    returned number within tol"""
+    u0 = 1e-3 * 172.5 ** 2
+    lines, ok = [], True
+    for mt in (172.5, 300.0):
+        for nm, f, a in (("1000 TeV v 1e-11, compute", compute, (mt, 1e6, 1e-11)),
+                         ("forward corner, pieces_c0", pieces_c0, (mt, 3e9, u0 / 9e18, 1.0))):
+            r60, r100 = f(*a, dps=60), f(*a, dps=100)
+            r60, r100 = (list(r.values()) if isinstance(r, dict) else list(r) for r in (r60, r100))
+            dev = max(abs(x - y) for x, y in zip(r60, r100))
+            ok &= dev < tol
+            lines.append(f"m_t {mt:g} {nm}: max |dps 60 - dps 100| {dev:.1e} over {len(r60)} numbers "
+                         f"(c0 or first piece {r60[0]:+.8f})")
+    # control: the working precision does reach the numbers (dps 25 at the corner is below the Gram cancellation)
+    a = (300.0, 3e9, u0 / 9e18, 1.0)
+    lo = max(abs(x - y) for x, y in zip(pieces_c0(*a, dps=25).values(), pieces_c0(*a, dps=100).values()))
+    lines.append(f"control, m_t 300 forward corner: max |dps 25 - dps 100| {lo:.1e} (must be nonzero)")
+    ok &= lo > 0
+    return f"dps 60 against 100, bar {tol:g}: {'PASS' if ok else 'FAIL'}\n" + "\n".join(lines)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "selftest"
     if cmd == "selftest":
         selftest()
     elif cmd == "point":
+        # point m_t sqrt_s v [--dps N]
         mt, rs, v = map(float, sys.argv[2:5])
-        c, rs_, rt = compute(mt, rs, v)
+        dps = int(sys.argv[6]) if sys.argv[5:6] == ["--dps"] else None
+        c, rs_, rt = compute(mt, rs, v, dps=dps)
         print(f"c0 HV {c:.10f}  R_s {rs_:.6f} R_t {rt:.6f}")
     elif cmd == "compare":
         print(report(compare()))
@@ -707,6 +755,10 @@ if __name__ == "__main__":
             print(f"|u|/m_t(172.5)^2 {r['u'] / 172.5 ** 2:9.3e}  DB {r['DB']:+.5f}  DA {r['DA']:+.4f}  "
                   f"(3e9 check {r['check_3e9']:+.1e})  DB by graph " +
                   " ".join(f"{k} {x:+.3f}" for k, x in r["DB_by_graph"].items()))
+    elif cmd == "dps":
+        txt = dps_check()
+        open(os.path.join(DATA, "top_pv_dps.txt"), "w").write(txt + "\n")
+        print(txt)
     elif cmd == "report":
         rec = json.load(open(os.path.join(DATA, "top_pv.json")))
         print(report(rec))
