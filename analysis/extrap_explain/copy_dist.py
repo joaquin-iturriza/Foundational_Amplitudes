@@ -181,9 +181,9 @@ GROUPS = ("tth", "multih", "scr")   # the t t~ H + X family, the H H t t~ family
 
 
 def group_stat(v, rng):
-    """15 targets: the median with its 95% bootstrap over targets; a handful (fewer than 5): the mean, bars spanning them"""
+    """the design (step 13 revision): more than 2 targets the median with its 95% bootstrap over targets; 2 the mean, bars spanning both"""
     import numpy as np
-    return boot_median(v, rng) if len(v) >= 5 else [float(np.mean(v)), float(min(v)), float(max(v))]
+    return boot_median(v, rng) if len(v) > 2 else [float(np.mean(v)), float(min(v)), float(max(v))]
 
 
 def merged():

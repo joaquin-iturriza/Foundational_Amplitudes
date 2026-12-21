@@ -425,3 +425,7 @@ Step 13 revision, FIX applied (design-reviewer 2026-12-21):
   (d(prediction, truth) falling with D while d(prediction, P*) stays at d(truth, P*) is expected); no step depends on
   them; the verdict waits on his answer.
 - H H t t~ has 2 targets with P*: no outcome is separable there; the caption says so.
+- After cold read 1 (2026-12-21): copy_dist_ex draws per target the observable at its median of d(pred, truth) -
+  d(pred, P*), the networks zero shot and at D = 10, 1000 (and from scratch at those D), each histogram at unit area.
+- repo-reviewer FIX at 22255d589 (open): the fine-tunes of the other four pretrainings (228 reads) restore the brief's
+  "every pretraining s11c_c had"; the two linear PDG-id inputs lean toward P* zero shot and have no fine-tuned panel.

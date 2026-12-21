@@ -24379,18 +24379,21 @@ $P^*$ than the truth on 4 of 15 targets, and on 3 to 5 for the other three. The 
 linearly lie farther from the truth than from $P^*$, $0.41$ $[0.34, 0.59]$ against $0.34$ $[0.22, 0.45]$ and, with the
 mass, $0.28$ $[0.24, 0.35]$ against $0.24$ $[0.18, 0.40]$, nearer $P^*$ on 11 and 10 of 15. On the two $HHt\bar t$
 targets the all-quantum-number prediction lies nearer $P^*$ on both, $0.16$ from $P^*$ against $0.23$ from the truth
-(their mean). Fine-tuned, Fig.~\ref{fig:copy_dist}, the distance to the truth falls with $D$, to $0.091$, $0.036$ and
-$0.011$ at $D=10$, 100 and 1000 with all quantum numbers, while the distance to $P^*$ stays near the truth's,
+(their mean). Fine-tuned, Fig.~\ref{fig:copy_dist}, the distance to the truth falls with $D$, to $0.091$
+$[0.069, 0.12]$, $0.036$ $[0.026, 0.038]$ and $0.011$ $[0.007, 0.024]$ at $D=10$, 100 and 1000 with all quantum numbers, while the distance to $P^*$ stays near the truth's,
 $0.16$ to $0.21$; with the PDG id as a token one target of 15 lies nearer $P^*$ at $D=10$ and none from $D=100$ on.
-On $d\bar d\to t\bar tH$ and $gg\to t\bar tH$ a network of the same input trained from scratch lies $0.30$, $0.072$
-and $0.008$ from the truth at $D=10$, 100 and 1000, against $0.079$, $0.024$ and $0.003$ for the fine-tune (all
-quantum numbers, mean of the two); at $D=10$ on $d\bar d\to t\bar tH$ it lies nearer $P^*$ than the truth, $0.40$
+On $d\bar d\to t\bar tH$ and $gg\to t\bar tH$ a network of the same input trained from scratch lies $0.30$ ($0.20$ and $0.40$),
+$0.072$ ($0.053$, $0.091$) and $0.008$ ($0.003$, $0.013$) from the truth at $D=10$, 100 and 1000, against $0.079$
+($0.069$, $0.089$), $0.024$ ($0.021$, $0.026$) and $0.003$ ($0.002$, $0.003$) for the fine-tune (all quantum numbers,
+mean of the two targets, each target's value in brackets); at $D=10$ on $d\bar d\to t\bar tH$ it lies nearer $P^*$ than the truth, $0.40$
 against $0.32$, without having seen $P^*$. Fig.~\ref{fig:copy_dist_ex} shows the distributions: on $d\bar d\to
-HHt\bar t$ the zero-shot prediction follows $P^*$ bin by bin, and on $gg\to t\bar tHZ$, the $t\bar tH{+}X$ target
-nearest $P^*$ by this measure, it lies far from both. On the $|\mathcal M|^2$ profiles of the paragraph on sets
-above, a different measure, the prediction lies nearer a trained process than its truth on most $t\bar tH{+}X$
-targets.
-% src: python3 analysis/extrap_explain/copy_dist.py claims @4ca5d7509
+HHt\bar t$ the zero-shot prediction lies $0.081$ from $P^*$ and $0.22$ from the truth, and on $gg\to t\bar tHZ$, the
+$t\bar tH{+}X$ target nearest $P^*$ by this measure, $0.26$ from $P^*$ and $0.36$ from the truth. On the
+$|\mathcal M|^2$ profiles of the paragraph on sets above, a different measure, the prediction with all quantum
+numbers lies nearer a trained process than its truth on 12 of the 19 $t\bar tH{+}X$ targets. The two paragraphs
+count targets differently: this one those with a $P^*$ passing the gates, the next those whose set members pass its
+own.
+% src: python3 analysis/extrap_explain/copy_dist.py claims @a7331bfeb
 % claim: tth.n=15
 % claim: multih.n=2
 % claim: tth.qn_zs.d_truth.0=0.14
@@ -24439,7 +24442,29 @@ targets.
 % claim: scr.qn_d1000.d_truth.0=0.003
 % claim: scratch.v4_ddx_httx.scr_qn_d10.0=0.4
 % claim: scratch.v4_ddx_httx.scr_qn_d10.1=0.32
-% allow: 10 100 1000 2 3 19 22 95 0.1 because they are the bin count, the design's D, the square in d, the target counts, the interval's level and d's scale
+% claim: zs.v4_ddx_hhttx.0=0.22
+% claim: zs.v4_ddx_hhttx.1=0.081
+% claim: zs.v4_gg_httxz.0=0.36
+% claim: zs.v4_gg_httxz.1=0.26
+% claim: tth.qn_d10.d_truth.1=0.069
+% claim: tth.qn_d10.d_truth.2=0.12
+% claim: tth.qn_d100.d_truth.1=0.026
+% claim: tth.qn_d100.d_truth.2=0.038
+% claim: tth.qn_d1000.d_truth.1=0.007
+% claim: tth.qn_d1000.d_truth.2=0.024
+% claim: scr.scr_qn_d10.d_truth.1=0.2
+% claim: scr.scr_qn_d10.d_truth.2=0.4
+% claim: scr.scr_qn_d100.d_truth.1=0.053
+% claim: scr.scr_qn_d100.d_truth.2=0.091
+% claim: scr.scr_qn_d1000.d_truth.1=0.003
+% claim: scr.scr_qn_d1000.d_truth.2=0.013
+% claim: scr.qn_d10.d_truth.1=0.069
+% claim: scr.qn_d10.d_truth.2=0.089
+% claim: scr.qn_d100.d_truth.1=0.021
+% claim: scr.qn_d100.d_truth.2=0.026
+% claim: scr.qn_d1000.d_truth.1=0.002
+% claim: scr.qn_d1000.d_truth.2=0.003
+% allow: 10 100 1000 2 3 12 19 22 95 0.1 because they are the bin count, the design's D, the square in d, the target counts, the set paragraph's count above (its own src), the interval's level and d's scale
 
 \paragraph{Copying on the distributions of $t\bar tH{+}X$.}
 No trained process shares a $t\bar tH{+}X$ final state, so we bring each member $P$ of the truth's set $S_\text{true}$
