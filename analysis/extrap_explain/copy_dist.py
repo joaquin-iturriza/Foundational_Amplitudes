@@ -46,14 +46,23 @@ def dist(a, b):
     return float(np.sqrt(np.mean((lnh(a) - lnh(b)) ** 2)))
 
 
-def cells(rec):
-    """{(energy, observable): {truth, pred, P: {candidate: hist}}} over the candidates passing s11c's Kish and window
-    gates at that energy, cells with an empty bin in the truth or P left out"""
+def pool(t):
+    """the candidates P* is chosen from: S_true (the trained processes within the truth's spread of its closest, by the
+    |M|^2 profile measure) and P_top (the closest trained top process), none of them chosen by a prediction
+    (repo-reviewer 2026-12-21: the zero-shot S_pred members also labelled in s11c would let the prediction under test
+    pick its own P*)"""
+    v = json.load(open(os.path.join(HERE, "data", "s11c_v3diff.json")))[t]
+    return set(v["S_true_v3"]) | ({v["P_top"]} if v["P_top"] else set())
+
+
+def cells(rec, keep):
+    """{(energy, observable): {truth, pred, P: {candidate: hist}}} over the candidates in keep passing s11c's Kish and
+    window gates at that energy, cells with an empty bin in the truth or P left out"""
     import numpy as np
     import s11c
     out = {}
     for P, x in rec["P"].items():
-        if "error" in x:
+        if "error" in x or P not in keep:
             continue
         for E, er in x["energies"].items():
             if er["kish"] < s11c.KISH_MIN or er["outside_window"] > s11c.WIN_MAX:
@@ -83,7 +92,7 @@ def per_target(lab, states):
     for t, rec in lab.items():
         if "error" in rec:
             continue
-        cs = cells(rec)
+        cs = cells(rec, pool(t))
         P, dTP = closest(cs) if cs else (None, None)
         if P is None:
             continue
@@ -127,7 +136,7 @@ def read():
     if os.path.exists(f):
         sl = json.load(open(f))
         for t in SCR_TARGETS:   # the rerun's truth and P* histograms are the main run's (same events, same map)
-            a, b = cells(sl[t]), cells(lab[t])
+            a, b = cells(sl[t], pool(t)), cells(lab[t], pool(t))
             P = res[t]["P"]
             for k, c in a.items():
                 assert c["truth"] == b[k]["truth"] and np.allclose(c["P"][P], b[k]["P"][P], rtol=1e-9), (t, k)
@@ -204,7 +213,7 @@ def draw_ex():
     ts = sorted(pt, key=g)
     recs, panels = [], []
     for i, t in enumerate([ts[(len(ts) - 1) // 2], ts[-1]]):
-        P, cs = pt[t]["P"], cells(lab[t])
+        P, cs = pt[t]["P"], cells(lab[t], pool(t))
         (E, o), c = max(cs.items(), key=lambda kv: dist(kv[1]["truth"], kv[1]["pred"]["qn_zs"]))
         tr = np.asarray(c["truth"], float) / np.sum(c["truth"])
         F = list(np.arange(len(tr) + 1) / len(tr))
