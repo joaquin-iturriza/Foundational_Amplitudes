@@ -148,7 +148,8 @@ OVERFLOW = re.compile(r"(?<![\w.])\d+[eE]\+?(\d+)(?![\w.])")
 
 
 # arXiv identifier, with or without "arXiv:" and vN: 2312.12242, 2312.12242v2, hep-ph/0507011 (a source, never a value)
-ARXIV = re.compile(r"(?:arXiv:\s*)?(?<![\w.])(?:\d{4}\.\d{4,5}(?:v\d+)?|[a-z-]+(?:\.[A-Z]{2})?/\d{7}(?:v\d+)?)(?![\w.])", re.I)
+_MM = r"(?:0[1-9]|1[0-2])"   # a bare id must be a valid one (YYMM, month 01-12; 4 decimals to 1412, 5 from 1501), else 1520.43817 is a value
+ARXIV = re.compile(r"(?<![\w.])(?:arXiv:\s*\d{4}\.\d{4,5}|(?:0[7-9]|1[0-4])" + _MM + r"\.\d{4}|(?:1[5-9]|[2-9]\d)" + _MM + r"\.\d{5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})(?:v\d+)?(?![\w.])", re.I)
 
 
 def _no_overflow(line):

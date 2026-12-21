@@ -287,3 +287,12 @@ def test_arxiv_id_is_no_two_loop_value():
         assert not kf.unsourced("analysis/loop_r/design_step27.txt", l), l
     assert kf.unsourced("analysis/loop_r/design_step27.txt", "two loops, arXiv:2312.12242, value %s" % W)
     assert kf.unsourced("analysis/loop_r/design_step27.txt", "two loops: 2312.12242 and %s" % W)
+
+
+def test_bare_arxiv_id_only_when_valid():
+    """1520.43817 (month 20) and 2312.1224 (4 decimals after 1501) are values, not ids (repo-reviewer, 2026-12-21)."""
+    f = "analysis/loop_r/design_step27.txt"
+    for v in ("1520.43817", "2312.1224", "152.43817"):
+        assert kf.unsourced(f, "two loops: finite part " + v), v
+    for ok in ("2312.12242", "1312.6279", "0907.1234v2"):
+        assert not kf.unsourced(f, "two loops: " + ok), ok
