@@ -320,6 +320,10 @@ def claims():
                                 "blowups": len(w["blowups"]),
                                 **{f"mse_{a}": float(np.mean([x["mse"] for x in v["runs"][case][a].values() if "mse" in x]))
                                    for a in ("A", "B")}}   # MSE(ln|M|^2) = mean r^2, its mean over seeds
+            qg = [float(np.exp(np.mean(np.log([x["q"][i]["m"] for x in v["runs"][case]["A"].values() if "q" in x]))
+                                - np.mean(np.log([x["q"][i]["m"] for x in v["runs"][case]["B"].values() if "q" in x]))))
+                  for i in range(NQ)]   # per sqrt(s_hat) quintile, gmean over seeds of m_A over that of m_B (the region figure)
+            o["cases"][case].update({"G_q": qg, "G_q_min": min(qg), "G_q_max": max(qg)})
         o["n_runs"] = sum(x["n_runs"] for x in o["cases"].values())
         o["nll_rise"] = sum(x["nll_rise"] for x in o["cases"].values())
         o["blowups"] = sum(x["blowups"] for x in o["cases"].values())
