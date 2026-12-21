@@ -15,7 +15,7 @@
   {
    "panel": 0,
    "arm": "adopt",
-   "x": 0.25,
+   "x": 0.2,
    "y": 30.101930270352174
   },
   {
@@ -31,13 +31,13 @@
   {
    "panel": 0,
    "arm": "adopt",
-   "x": 1.25,
+   "x": 1.2,
    "y": 10.139199583712616
   },
   {
    "panel": 0,
    "arm": "seeds",
-   "x": 2,
+   "x": 2.6,
    "y": 28.499618836634767,
    "yerr": [
     10.814664427516526,
@@ -47,13 +47,13 @@
   {
    "panel": 0,
    "arm": "adopt",
-   "x": 2.25,
+   "x": 2.8000000000000003,
    "y": 47.159997619947
   },
   {
    "panel": 0,
    "arm": "seeds",
-   "x": 3,
+   "x": 3.8,
    "y": 5.593128375246272,
    "yerr": [
     3.903796344672769,
@@ -63,7 +63,7 @@
   {
    "panel": 0,
    "arm": "adopt",
-   "x": 3.25,
+   "x": 4.0,
    "y": 2.210144778003467
   },
   {
@@ -79,7 +79,7 @@
   {
    "panel": 1,
    "arm": "adopt",
-   "x": 0.25,
+   "x": 0.2,
    "y": 14177.294565622917
   },
   {
@@ -95,13 +95,13 @@
   {
    "panel": 1,
    "arm": "adopt",
-   "x": 1.25,
+   "x": 1.2,
    "y": 19082.16878587574
   },
   {
    "panel": 1,
    "arm": "seeds",
-   "x": 2,
+   "x": 2.6,
    "y": 0.37366746695080183,
    "yerr": [
     0.2668166697701012,
@@ -111,13 +111,13 @@
   {
    "panel": 1,
    "arm": "adopt",
-   "x": 2.25,
+   "x": 2.8000000000000003,
    "y": 0.3926443653842832
   },
   {
    "panel": 1,
    "arm": "seeds",
-   "x": 3,
+   "x": 3.8,
    "y": 0.20033354291996872,
    "yerr": [
     0.09579479519340565,
@@ -127,7 +127,7 @@
   {
    "panel": 1,
    "arm": "adopt",
-   "x": 3.25,
+   "x": 4.0,
    "y": 0.2001139966238494
   },
   {
@@ -143,7 +143,7 @@
   {
    "panel": 2,
    "arm": "adopt",
-   "x": 0.25,
+   "x": 0.2,
    "y": 0.000823836864602253
   },
   {
@@ -159,13 +159,13 @@
   {
    "panel": 2,
    "arm": "adopt",
-   "x": 1.25,
+   "x": 1.2,
    "y": 0.0005057700353763954
   },
   {
    "panel": 2,
    "arm": "seeds",
-   "x": 2,
+   "x": 2.6,
    "y": 0.0008025741792627167,
    "yerr": [
     0.00020607736449378155,
@@ -175,13 +175,13 @@
   {
    "panel": 2,
    "arm": "adopt",
-   "x": 2.25,
+   "x": 2.8000000000000003,
    "y": 0.0005354141057864659
   },
   {
    "panel": 2,
    "arm": "seeds",
-   "x": 3,
+   "x": 3.8,
    "y": 0.00045469181498163926,
    "yerr": [
     8.738672372261846e-05,
@@ -191,7 +191,7 @@
   {
    "panel": 2,
    "arm": "adopt",
-   "x": 3.25,
+   "x": 4.0,
    "y": 0.0001094974474652366
   },
   {
@@ -217,7 +217,7 @@
   {
    "panel": 3,
    "arm": "seeds",
-   "x": 2,
+   "x": 2.6,
    "y": 0.0004847348852593832,
    "yerr": [
     9.47921349242841e-05,
@@ -227,7 +227,7 @@
   {
    "panel": 3,
    "arm": "seeds",
-   "x": 3,
+   "x": 3.8,
    "y": 0.000166914179933519,
    "yerr": [
     6.069343756323385e-05,
@@ -243,7 +243,7 @@
    "line": ""
   },
   "adopt": {
-   "label": "the single run the settings\nwere adopted on (2026-11-11)",
+   "label": "the single run of each arm\nthe settings were adopted on",
    "color": "grey",
    "marker": "*",
    "line": "",
@@ -257,14 +257,14 @@
    "xticks": [
     0,
     1,
-    2,
-    3
+    2.6,
+    3.8
    ],
    "xticklabels": [
     "momenta\nas given",
     "pair\nlogs",
     "log-\nrescaled",
-    "log-\nrescaled\n+ pair\nlogs"
+    "both\nsettings"
    ]
   },
   {
@@ -273,14 +273,14 @@
    "xticks": [
     0,
     1,
-    2,
-    3
+    2.6,
+    3.8
    ],
    "xticklabels": [
     "momenta\nas given",
     "pair\nlogs",
     "log-\nrescaled",
-    "log-\nrescaled\n+ pair\nlogs"
+    "both\nsettings"
    ]
   },
   {
@@ -289,40 +289,44 @@
    "xticks": [
     0,
     1,
-    2,
-    3
+    2.6,
+    3.8
    ],
    "xticklabels": [
     "momenta\nas given",
     "pair\nlogs",
     "log-\nrescaled",
-    "log-\nrescaled\n+ pair\nlogs"
+    "both\nsettings"
+   ],
+   "ylim": [
+    8e-05,
+    null
    ]
   },
   {
-   "label": "$e^+e^-\\to u\\bar u g$, validation events",
+   "label": "$e^+e^-\\to u\\bar u g$, best validation",
    "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
    "xticks": [
     0,
     1,
-    2,
-    3
+    2.6,
+    3.8
    ],
    "xticklabels": [
     "momenta\nas given",
     "pair\nlogs",
     "log-\nrescaled",
-    "log-\nrescaled\n+ pair\nlogs"
+    "both\nsettings"
    ]
   }
  ],
  "ncols": 2,
- "legend_panel": 1,
+ "legend_panel": 0,
  "legend": "lower left",
  "sharey": false,
  "yscale": "log",
  "xlim": [
-  -0.5,
-  3.6
+  -0.6,
+  4.3
  ]
 }

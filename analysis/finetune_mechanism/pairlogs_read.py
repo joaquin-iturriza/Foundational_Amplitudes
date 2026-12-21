@@ -2,7 +2,8 @@
 reason? why are they causing a problem now?"): the pair logarithms (model.input_pair_logs=5) at their adoption setup
 (D374, D392: job_kit.sh mode A, catalog trial_1262 base, LLoCa muP, batch 16384, 8000 steps, cosine, e+e- -> u u~ g,
 1e5 events). Four arms: off (no input setting) and soft (rescale, input_soft_eps 1e-8) from step A, seeds 42-47; pair
-(pair logs only) seeds 42-47 and softpair (rescale + pair logs, the adopted combination) seeds 42-44.
+(pair logs only) seeds 42-47 and softpair (rescale + pair logs, the adopted combination) seeds 42-47 (45-47 the
+pre-registered extension: at three seeds its collinear branch differed between the 2-sigma and t intervals).
 
 Measures per run, MSE(log10|M|^2) from tools/kit_predict.py's kit_result.json: deepest collinear stratum
 (coll_y 1e-7..1e-6), bulk_test, deepest soft stratum (soft_x 1e-7..1e-6); and best validation mu-MSE in log10|M|^2
@@ -114,11 +115,12 @@ def main():
 
 
 ORDER = ("off", "pair", "soft", "softpair")
-NAMES = ["momenta\nas given", "pair\nlogs", "log-\nrescaled", "log-\nrescaled\n+ pair\nlogs"]   # narrow: four per box
+NAMES = ["momenta\nas given", "pair\nlogs", "log-\nrescaled", "both\nsettings"]
+XPOS = (0, 1, 2.6, 3.8)   # two pairs: without and with the pair logs, on the momenta as given and on the rescaled ones
 PANELS = [("coll", "$e^+e^-\\to u\\bar u g$, collinear quarks\n$10^{-7}<s_{qg}/s<10^{-6}$"),
           ("soft", "$e^+e^-\\to u\\bar u g$, soft gluon\n$10^{-7}<2E_g/\\sqrt{s}<10^{-6}$"),
           ("bulk", "$e^+e^-\\to u\\bar u g$, flat phase space\nwith $s_{ij}/s>0.01$"),
-          ("val", r"$e^+e^-\to u\bar u g$, validation events")]
+          ("val", r"$e^+e^-\to u\bar u g$, best validation")]
 
 
 def plot(res):   # dup-ok: four arms and their own panels; folding into d374rep_read.plot (shortcut: one panels helper for both readers, when either changes next)
@@ -126,20 +128,21 @@ def plot(res):   # dup-ok: four arms and their own panels; folding into d374rep_
     (D254: means with error bars, never one marker per seed), and the single run of each arm the settings were adopted
     on (2026-11-11) beside, as fig:ftm_d374rep."""
     arms = {"seeds": {"label": "geometric mean over seeds,\nbar: one seed s.d. in log", "color": "black", "marker": "o", "line": ""},
-            "adopt": {"label": "the single run the settings\nwere adopted on (2026-11-11)", "color": "grey", "marker": "*",
+            "adopt": {"label": "the single run of each arm\nthe settings were adopted on", "color": "grey", "marker": "*",
                       "line": "", "ms": 9}}
     recs = []
     for i, (m, _) in enumerate(PANELS):
-        for x, a in enumerate(ORDER):
+        for x, a in zip(XPOS, ORDER):
             ly = np.log(np.array(res["arms"][a][m], float))
             g, sd = float(np.exp(ly.mean())), float(ly.std(ddof=1))
             recs.append({"panel": i, "arm": "seeds", "x": x, "y": g, "yerr": [g - g * np.exp(-sd), g * np.exp(sd) - g]})
             if m != "val":
-                recs.append({"panel": i, "arm": "adopt", "x": x + 0.25, "y": res["adoption"][a][m]})
-    ticks = {"xticks": list(range(len(ORDER))), "xticklabels": NAMES}
+                recs.append({"panel": i, "arm": "adopt", "x": x + 0.2, "y": res["adoption"][a][m]})
+    ticks = {"xticks": list(XPOS), "xticklabels": NAMES}
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "pairlogs"), "records": recs, "arms": arms,
-            "panels": [{"label": lab, "ylabel": r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$", **ticks} for _, lab in PANELS],
-            "ncols": 2, "legend_panel": 1, "legend": "lower left", "sharey": False, "yscale": "log", "xlim": [-0.5, 3.6]}
+            "panels": [{"label": lab, "ylabel": r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$", **ticks,
+                        **({"ylim": [8e-5, None]} if m == "bulk" else {})} for m, lab in PANELS],   # the both-settings star above the axis
+            "ncols": 2, "legend_panel": 0, "legend": "lower left", "sharey": False, "yscale": "log", "xlim": [-0.6, 4.3]}   # the legend where the collinear panel has no data
     path = os.path.join(HERE, "figs", "pairlogs.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
