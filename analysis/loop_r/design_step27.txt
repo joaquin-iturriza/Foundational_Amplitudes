@@ -801,3 +801,19 @@ before any new point exists.
    Precision requirement (an estimate): each tensor rank divides by a Gram determinant of order s |u| (s + u), so
    rank 3 loses ~ (s/|u|)^3 relative digits. That is 1e12 at v = 1e-4 and 1e18 at v = 1e-6. The tool needs mpmath at
    40 or more digits (installed in .venv-cpu), or the Regge expansion done by hand instead.
+
+== rev 15d (2026-12-21): the reduction built (dks/top_pv.py, 4c1477292; data/top_pv.json, top_pv_read.txt, top_pv_forward.json) ==
+An independent one-loop QCD evaluator of b b~ -> W+W- (all graphs, mpmath 40-100 digits, HV via a derived 4-dim rule;
+selftest: tree gauge cancellation, triangle vs quadrature, B0/B1, poles -2C_F, -3C_F) reproduces MadLoop's c0 to
+9.4e-5 / 9.7e-5 at 1 / 10 TeV and Dc0 (m_t 300 - 172.5) to median 1e-3 at 100 / 300 / 1000 TeV; it departs only below
+v ~ 1e-8 where MadLoop has n_bad failures (deviations erratic in sign, the tool precision-independent): read as
+MadLoop's instability there (inferred, not tested). Rev 15b's bar as written: c_loc PASS (to 3 decimals, 1.125-1.227);
+DB FAIL on 4 rows at |u| = 0.013-0.053 m_t^2 (data -2.66..-2.57 vs tool -2.91..-2.80), all other rows within 0.007;
+on MadLoop's finite points only the tool gives -2.61..-2.55, so the 4 rows are top_dmt.s_slope interpolating across
+MadLoop's 7 failed points (the "10% dip" of rev 15b is that artefact; the exact DB is monotone to -2.95). Stated as
+read: the bar fails on those rows by its letter; the cause is the reference data, shown by the tool on the same
+points. Forward form from the tool (ours): deep DB = -2.948 = -2 C_F ln(300^2/172.5^2); DB crosses 0 at ~5.5 m_t^2,
+peaks +0.236 at ~18 m_t^2, +0.058 at 1e3 m_t^2; DA +35.9 deep to -2.4 at 1e3 m_t^2; no closed form yet.
+Next: (i) the analytic Regge expansion of the reduction against top_pv_forward.json (a closed form before anything
+enters loop_factor); (ii) verdict C's k8 failure re-read on the tool's values (it may be MadLoop's instability);
+(iii) the m_t = 100 / 500 scan's bar from the tool's prediction, then the job (top_heldout.py collect --mt 100,500).
