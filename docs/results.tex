@@ -13012,7 +13012,7 @@ logarithms alone and pair logarithms with the rescale, seeds $42$--$47$ each, an
 geometric mean over seeds of one arm over another, with the two-sigma interval from each arm's own seed spread. On
 $q\bar q\to Z+4g$ we do not rerun them: at the current setup the pair logarithms alone leave its validation within the
 seed spread of scratch training (Fig.~\ref{fig:ftm_zng4g_onesetting}), so there is no cost to trace back.
-% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @30ab0cab1
+% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @80f6c3f25
 % claim: ratios.softpair/soft|coll.one_seed=0.047
 % claim: ratios.softpair/soft|bulk.one_seed=0.20
 % allow: 2 5 42 47 4g because they are the square in the pair invariant, the logarithm's divisor (the event's particle count), the seeds and the process
@@ -13031,7 +13031,7 @@ $0.48$ and $0.08$ of their steps, and seed $45$ of the arm without either settin
 checkpoint. The adopted combination therefore holds its collinear and bulk gains over the rescale alone on
 $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the input settings is the rescale's
 (par.~\ref{par:ftm_d374rep}).
-% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @30ab0cab1
+% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @80f6c3f25
 % claim: ratios.softpair/soft|coll.one_seed=0.047
 % claim: ratios.softpair/soft|bulk.one_seed=0.20
 % claim: ratios.softpair/soft|coll.r=0.196
@@ -13070,19 +13070,20 @@ $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the inp
 \begin{figure}[H]
   \centering
   \includegraphics{../analysis/finetune_mechanism/figs/pairlogs.pdf}
-  \caption{\textbf{The pair logarithms lower the collinear and bulk errors of $e^+e^-\to u\bar ug$ over the rescale
-  alone, by less than the run they were adopted on.} Scratch training, LLoCa, $10^5$ events, batch $16384$, $8000$ steps,
+  \caption{\textbf{The pair logarithms lower the collinear, bulk and validation errors of $e^+e^-\to u\bar ug$ over the
+  rescale alone, by less than the runs they were adopted on.} The adoption run with both settings lies below every seed of its arm on the
+  bulk error. Scratch training, LLoCa, $10^5$ events, batch $16384$, $8000$ steps,
   cosine schedule, float64, seeds $42$--$47$ per arm. Arms, left to right: the momenta as given; the pair logarithms
   $\log(2p_i\cdot p_j/s)/5$ of every particle pair added to each particle's inputs; the momenta log-rescaled,
   $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
-  $\epsilon=10^{-8}$; both settings, the input of the current setup. Circles: geometric mean over seeds, bars one seed standard deviation in log; stars: the
-  single run of each arm the settings were adopted on. Panels, MSE of $\log_{10}|\mathcal M|^2$: the benchmark's deepest
-  collinear bin, $10^{-7}<s_{qg}/s<10^{-6}$ (upper left), its deepest soft-gluon bin, $10^{-7}<2E_g/\sqrt s<10^{-6}$
+  $\epsilon=10^{-8}$; both settings, the input of the current setup. Circles: geometric mean over seeds, bars one seed standard deviation in log (a bar narrower than the dot is hidden by it); stars, set right of
+  their circles: the single run of each arm the settings were adopted on. Panels, MSE of $\log_{10}|\mathcal M|^2$: the benchmark's deepest
+  collinear quark-gluon bin, $10^{-7}<s_{qg}/s<10^{-6}$ (upper left), its deepest soft-gluon bin, $10^{-7}<2E_g/\sqrt s<10^{-6}$
   (upper right), its bulk test events, flat in phase space with $s_{ij}/s>0.01$ (lower left), and the best validation
   (lower right, the minimum over the run of the validation MSE$(\ln|\mathcal M|^2)$ divided by $(\ln 10)^2$; the adoption runs
-  have no validation record, so no stars). Both settings were adopted on these runs; their cost on $q\bar q\to Z+4g$ is
-  the rescale's (Fig.~\ref{fig:ftm_zng4g_onesetting}), and this figure tests whether the pair logarithms still gain where
-  they were adopted. The arm with both settings includes seeds $42$
+  have no validation record, so no stars). On $q\bar q\to Z+4g$ the settings' cost comes from the rescale
+  (Fig.~\ref{fig:ftm_zng4g_onesetting}); this figure tests whether the pair logarithms still gain where they were
+  adopted. The arm with both settings includes seeds $42$
   and $43$, and the arm with the momenta as given seed $45$, which blew up (validation above ten times its best so far)
   and are read at their best checkpoint.}
   \label{fig:ftm_pairlogs}
