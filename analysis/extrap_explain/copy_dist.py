@@ -226,6 +226,19 @@ def draw_ex():
     return base
 
 
+def claims():
+    """the numbers docs/results.tex quotes from data/copy_dist.json, one JSON line"""
+    d = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))
+    r = lambda x: round(x, 2) if abs(x) >= 0.1 else round(x, 3)
+    s, sc = d["summary"], d["scratch"]
+    out = {"n": s["n"], "d_truth_P": [r(x) for x in s["d_truth_P"]]}
+    for st in MAIN:
+        out[st] = {"d_truth": [r(x) for x in s[st]["d_truth"]], "d_P": [r(x) for x in s[st]["d_P"]], "nearer_P": s[st]["nearer_P"]}
+    out["scratch"] = {t: {"P": v["P"], "d_truth_P": r(v["d_truth_P"]),
+                          **{st: [r(v[st]["d_truth"]), r(v[st]["d_P"])] for st in SCR_STATES}} for t, v in sc.items()}
+    print(json.dumps(out))
+
+
 def selftest():
     import numpy as np
     assert dist([1, 2, 3], [2, 4, 6]) == 0   # normalised: a scale is no distance
@@ -238,5 +251,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw", "selftest"])
-    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: (draw(), draw_ex()), "selftest": selftest}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw", "selftest", "claims"])
+    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: (draw(), draw_ex()), "selftest": selftest, "claims": claims}[ap.parse_args().cmd]()
