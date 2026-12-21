@@ -148,7 +148,9 @@ def main():
                               "G_median_seed": r(s[a][k]["G_median_seed"]), "class": s[a][k]["class"],
                               "seeds": [r(y) for y in s[a][k]["per_seed"]]} for k in s[a]}
                       for a in list(WIDTH) + [PARENT, FT]} | {"M": {k: r(v) for k, v in s["M"].items()},
-                      "M_class": s["M_class"], "band": r(s["band"]), "reading": s["reading"]}))
+                      "M_class": s["M_class"], "band": r(s["band"]), "reading": s["reading"],
+                      # the parent's standardization's share of the fine-tune's loss on a log scale, ln G_SP / ln G_F
+                      "log_share": r(np.log(s[PARENT]["all"]["G"]) / np.log(s[FT]["all"]["G"]))}))
 
 
 if __name__ == "__main__":
