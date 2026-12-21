@@ -1286,6 +1286,191 @@ $\ln F_R-\ln F_g$.}
 \end{figure}
 % allow: 2 because half the 16-84% range
 
+\paragraph{Why a level guessed from particle content holds for $T_R$ and breaks for $T_g$ (2026-12-21).} A guess
+additive in the species counts holds when $\ln F$ changes with content as $\ln|\mathcal M|^2$ does, by an amount per
+particle. $F_R$ does: its coupling powers count coupling orders and its antenna depends on the momenta alone. $F_g$
+changes form with the gluons (Eq.~\eqref{eq:fg}): without an external gluon every internal line enters with its
+propagator factor, with one the antenna $R$ takes the lines between quark lines and $F_g$ keeps only the rest. A $Z$,
+$W$, $H$ or photon line then moves $\ln F_g$ by its propagator factor where no gluon is external and by nothing where
+one is, and an additive guess carries the first into the second. Two checks follow. Refitting the trained processes'
+median $T$ with every species count also multiplied by $[n_g>0]$, the indicator of an external gluon, must remove
+$T_g$'s miss and leave $T_R$'s; and of the three parts of $T_g=T_R+(\ln F_P-\ln F_g)+(\ln F_R-\ln F_P)$, each
+fitted on content in the same way, the propagator part must carry the miss. $T_R$ missing as much, or the coupling part
+carrying the miss, would refute it (\code{analysis/fg\_preproc/pair\_why.py}). On the $1137$ trained processes the
+additive fit leaves an rms of $2.56$ in median $T_g$ on the $388$ with an external gluon against $1.55$ on the others,
+and $1.73$ and $1.77$ in $T_R$; with the gluon terms $T_g$'s falls to $1.32$ and $1.29$, $T_R$'s stays at $1.67$ and
+$1.76$. On held-out probes the median $|\mathrm{med}\,T-\hat T|$ of $T_g$ falls from $2.05$ to $1.02$ on the $116$
+with external gluons and a trained neighbour, while $T_R$'s stays at $1.03$ and $1.05$, and from $2.72$ to $0.89$ on
+the $29$ tree probes without a neighbour, where $T_R$'s grows from $1.68$ to $2.11$ (Fig.~\ref{fig:fgpair_level}).
+Of $T_g$'s additive miss the propagator part carries most: the least-squares slope of its miss on $T_g$'s is $0.63$
+and $0.82$ on these two groups, against $0.22$ and $0.00$ for the coupling part and $0.16$ and $0.18$ for $T_R$. On
+$us\to\gamma cdgH$, $u\bar u\to\gamma d\bar dgZ$ and $u\bar d\to\bar dguZZ$ the propagator part misses by $7.22$,
+$7.92$ and $7.19$ of $T_g$'s $7.79$, $8.48$ and $9.04$, the coupling part by $0.12$, $0.45$ and $1.49$: content
+predicts the large coupling part of $T_g-T_R$ found above and mispredicts the propagator part. Without a trained
+neighbour the $T_g$ run's level follows the additive guess, Spearman $-0.64$ between its $\mathrm{med}\,\Delta$ and the
+additive miss against $-0.38$ with the gluon terms; on the $116$ with external gluons and a trained neighbour it does
+not, $-0.02$. The account falls
+short on the worst probes: with the gluon terms $T_g$ still misses these three by $3.89$, $3.33$ and $4.03$, against
+$1.48$, $0.92$ and $1.08$ for $T_R$, and it leaves the losses of $gg\to ZH$ and of the one-loop probes unexplained.
+% src: python3 analysis/fg_preproc/pair_why.py claims @e97d8074c
+% claim: rms.add_T_g.n=1137
+% claim: rms.add_T_g.n_glu=388
+% claim: rms.add_T_g.rms_glu=2.56
+% claim: rms.add_T_g.rms_nog=1.55
+% claim: rms.add_T_R.rms_glu=1.73
+% claim: rms.add_T_R.rms_nog=1.77
+% claim: rms.glu_T_g.rms_glu=1.32
+% claim: rms.glu_T_g.rms_nog=1.29
+% claim: rms.glu_T_R.rms_glu=1.67
+% claim: rms.glu_T_R.rms_nog=1.76
+% claim: lgroup.1.add_T_g_med_abs=2.05
+% claim: lgroup.1.glu_T_g_med_abs=1.02
+% claim: lgroup.1.n=116
+% claim: lgroup.1.add_T_R_med_abs=1.03
+% claim: lgroup.1.glu_T_R_med_abs=1.05
+% claim: lgroup.2.add_T_g_med_abs=2.72
+% claim: lgroup.2.glu_T_g_med_abs=0.89
+% claim: lgroup.2.n=29
+% claim: lgroup.2.add_T_R_med_abs=1.68
+% claim: lgroup.2.glu_T_R_med_abs=2.11
+% claim: parts.1.prop_slope=0.63
+% claim: parts.2.prop_slope=0.82
+% claim: parts.1.coup_slope=0.22
+% claim: parts.2.coup_slope=0.00
+% claim: parts.1.T_R_slope=0.16
+% claim: parts.2.T_R_slope=0.18
+% claim: probe.v4_us_acdgh.add_prop=7.22
+% claim: probe.v4_uux_addxgz.add_prop=7.92
+% claim: probe.v4_udx_dxguzz.add_prop=7.19
+% claim: probe.v4_us_acdgh.add_T_g=7.79
+% claim: probe.v4_uux_addxgz.add_T_g=8.48
+% claim: probe.v4_udx_dxguzz.add_T_g=9.04
+% claim: probe.v4_us_acdgh.add_coup=0.12
+% claim: probe.v4_uux_addxgz.add_coup=0.45
+% claim: probe.v4_udx_dxguzz.add_coup=1.49
+% claim: lgroup.2.add_rho_offg=-0.64
+% claim: lgroup.2.glu_rho_offg=-0.38
+% claim: lgroup.1.add_rho_offg=-0.02
+% claim: probe.v4_us_acdgh.glu_T_g=3.89
+% claim: probe.v4_uux_addxgz.glu_T_g=3.33
+% claim: probe.v4_udx_dxguzz.glu_T_g=4.03
+% claim: probe.v4_us_acdgh.glu_T_R=1.48
+% claim: probe.v4_uux_addxgz.glu_T_R=0.92
+% claim: probe.v4_udx_dxguzz.glu_T_R=1.08
+% allow: 0 because the value of the indicator [n_g>0]
+% allow: 2 because the square of |M|^2
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/fg_preproc/figs/fgpair_level_gluon.pdf}\\
+\includegraphics{../analysis/fg_preproc/figs/fgpair_level_parts.pdf}
+\caption{Why particle content guesses the level of $T_R$ and not of $T_g$, catalog\_v4 pretrainings on each target.
+Top: per held-out tree probe, the miss $\mathrm{med}\,T-\hat T$ of a linear fit of the trained processes' median $T$
+on their species counts (x) against the same fit with every count also multiplied by the indicator of an external
+gluon (y), one panel per target; points pulled from $y=x$ to $y=0$ are levels that depend on content only through
+the gluon. Bottom: per held-out probe with external gluons (left) or without a trained process of its particle counts
+(right), the miss of each part of $T_g=T_R+(\ln F_P-\ln F_g)+(\ln F_R-\ln F_P)$ against the miss of $T_g$, each
+fitted on species counts alone; a part on $y=x$ carries $T_g$'s miss.}
+\label{fig:fgpair_level}
+\end{figure}
+% allow: 0 because the line y = 0
+% allow: 2 because the square of |M|^2
+
+\paragraph{Is $T_g$ the interference term? (2026-12-21)} $F_g$ sums the diagrams incoherently, so per event
+$T_g=\ln(C/I)+[T_g-\ln(C/I)]$, with $C=\sum_{\rm hel}|\sum_d A_d|^2$ and $I=\sum_{\rm hel}\sum_d|A_d|^2$ the coherent
+and incoherent sums of MadGraph's helicity amplitudes $A_d$ of the tree diagrams. If $F_g$ followed each diagram's own
+square, the second term would be flat, $T_g$ would be the interference $\ln(C/I)$, and processes with large
+interference would be harder to learn. We compute $C$ and $I$ on every event the pair read on $11$ held-out tree
+probes with one colour flow, quarks to electroweak bosons and leptons: the $3$ such probes on which $T_g$ loses beyond
+the seed spread, $d\bar d\to\gamma\gamma HZ$, $d\bar u\to W^+W^-W^-$ and $u\bar u\to W^+W^-$, the $4$ $q\bar q\to
+ZZZ$, and $4$ others on which it ties or wins (\code{analysis/fg\_preproc/interference.py}; MadGraph's
+$|\mathcal M|^2$ equals the pools' on every event). The reading needs the spread of $T_g$ over events, half its $16$--$84\%$ range, to be that of
+$\ln(C/I)$, and the $T_g$ run's zero-shot error to grow with $\ln(C/I)$ more than the $T_R$ run's, per process, per
+$\sqrt{\hat s}$ region and per event. $T_g$ is not the interference term: on all $11$ the spread of $\ln(C/I)$ over
+events is $1.3$ to $6.8$ times that of $T_g$, and $\ln(C/I)$ and $T_g-\ln(C/I)$ anticorrelate, correlation $-0.97$
+to $-0.66$ (Fig.~\ref{fig:fgpair_interf}). Where diagrams cancel, $C\ll I$, the diagrams' own squares, numerators and
+polarisations included, exceed what $F_g$'s couplings and propagators give, and the two deviations cancel in $T_g$.
+Per process the reading holds in part: $T_g$ loses where the cancellation is strong, Spearman $0.75$ between
+$\log_{10}(m_g/m_R)$ and the spread of $\ln(C/I)$ over the $11$. The three losses have spreads $4.89$, $1.92$ and
+$6.04$ and median $\ln(C/I)$ of $-5.42$, $-2.47$ and $-7.02$, the $ZZZ$ probes spreads of $1.44$ to $1.62$ and
+medians of $-0.96$ to $-0.66$, but $d\bar d\to W^+W^-ZZ$ has the largest, $9.6$ and $-14.95$, and no loss, $m_g=0.317$
+against $m_R=0.296$. Within a process it does not hold consistently: from the lowest to the highest $\sqrt{\hat s}$ quintile $m_g$
+of $d\bar u\to W^+W^-W^-$ rises from $0.355$ to $0.994$ as the spread of $\ln(C/I)$ rises from $0.9$ to $2.91$, $m_R$
+staying between $0.251$ and $0.335$, but $m_g$ of $d\bar d\to\gamma\gamma HZ$ falls from $1.257$ to $0.802$ as the
+spread rises from $1.05$ to $2.23$; per event the Spearman correlation of $|\Delta-\mathrm{med}\,\Delta|$ with
+$|\ln(C/I)-\mathrm{med}\ln(C/I)|$ lies between $-0.09$ and $0.31$ for the $T_g$ run and between $-0.07$ and $0.25$ for
+the $T_R$ run. Nothing makes $d\bar d\to ZZZ$ harder: its spread, $1.56$, is among the smallest of the $11$, $m_g$ is
+flat over its quintiles, $0.211$ to $0.213$, and $T_g$ wins, $m_g=0.215$ against $m_R=0.624$; the loss on
+$u\bar u\to ZZZ$ that raised the question does not occur in this pair beyond the single-probe seed spread, $m_g=0.027$ against $m_R=0.020$.
+% src: python3 analysis/fg_preproc/pair_why.py claims @e97d8074c
+% claim: interf.procs=11
+% claim: interf.n_sdCI_gt_sdTg=11
+% claim: interf.sd_ratio_CI_Tg_min=1.3
+% claim: interf.sd_ratio_CI_Tg_max=6.8
+% claim: interf.corr_CI_rest_min=-0.97
+% claim: interf.corr_CI_rest_max=-0.66
+% claim: interf.rho_lr_sdCI=0.75
+% claim: proc.v4_ddx_aahz.sd_CI=4.89
+% claim: proc.dc_dux_wpwmwm.sd_CI=1.92
+% claim: proc.v4_uux_wpwm.sd_CI=6.04
+% claim: proc.v4_ddx_aahz.med_CI=-5.42
+% claim: proc.dc_dux_wpwmwm.med_CI=-2.47
+% claim: proc.v4_uux_wpwm.med_CI=-7.02
+% claim: proc.dc_ccx_zzz.sd_CI=1.44
+% claim: proc.dc_uux_zzz.sd_CI=1.62
+% claim: proc.dc_ddx_zzz.med_CI=-0.96
+% claim: proc.dc_ccx_zzz.med_CI=-0.66
+% claim: proc.v4_ddx_wpwmzz.sd_CI=9.6
+% claim: proc.v4_ddx_wpwmzz.med_CI=-14.95
+% claim: proc.v4_ddx_wpwmzz.m_g=0.317
+% claim: proc.v4_ddx_wpwmzz.m_R=0.296
+% claim: proc.dc_dux_wpwmwm.region.0.m_g=0.355
+% claim: proc.dc_dux_wpwmwm.region.4.m_g=0.994
+% claim: proc.dc_dux_wpwmwm.region.0.sd_CI=0.9
+% claim: proc.dc_dux_wpwmwm.region.4.sd_CI=2.91
+% claim: proc.dc_dux_wpwmwm.region.2.m_R=0.251
+% claim: proc.dc_dux_wpwmwm.region.0.m_R=0.335
+% claim: proc.v4_ddx_aahz.region.0.m_g=1.257
+% claim: proc.v4_ddx_aahz.region.4.m_g=0.802
+% claim: proc.v4_ddx_aahz.region.0.sd_CI=1.05
+% claim: proc.v4_ddx_aahz.region.4.sd_CI=2.23
+% claim: interf.rho_absdg_absCI_min=-0.09
+% claim: interf.rho_absdg_absCI_max=0.31
+% claim: interf.rho_absdR_absCI_min=-0.07
+% claim: interf.rho_absdR_absCI_max=0.25
+% claim: proc.dc_ddx_zzz.sd_CI=1.56
+% claim: proc.dc_ddx_zzz.region.0.m_g=0.211
+% claim: proc.dc_ddx_zzz.region.4.m_g=0.213
+% claim: proc.dc_ddx_zzz.m_g=0.215
+% claim: proc.dc_ddx_zzz.m_R=0.624
+% claim: proc.dc_uux_zzz.m_g=0.027
+% claim: proc.dc_uux_zzz.m_R=0.020
+% allow: 3 because the three losing probes named in the same sentence
+% allow: 4 because the four ZZZ probes and the four others named, 11 less 3 less 4
+% allow: 10 because the base of log10
+% allow: 2 because the square of |M|^2 and |A_d|^2
+% allow: 16 because a quantile level
+% allow: 84 because a quantile level
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_spread.pdf}\\
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_error.pdf}}
+\caption{Whether $T_g=\ln(|\mathcal M|^2/F_g)$ is the interference term, on held-out tree probes with one colour
+flow, the $2000$ events of the catalog\_v4 pretrainings' zero-shot read. $C$ and $I$ are the coherent and incoherent
+sums over diagrams of MadGraph's helicity amplitudes. Top: per probe, the spread over events of $T_g$, of the
+interference $\ln(C/I)$ and of their difference, each minus its median (box the quartiles, whiskers the extremes,
+symlog axis), probes ordered by $m_g/m_R$, the ratio of the median $|\Delta|$ of the run trained on $T_g$ to that of
+the run trained on $T_R$. Bottom: per $\sqrt{\hat s}$ quintile of four probes, the median $|\Delta|$ of each run
+against the spread $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in that quintile, the three probes on which $T_g$ loses and
+$d\bar d\to ZZZ$.}
+\label{fig:fgpair_interf}
+\end{figure}
+% allow: 2000 because the number of test events read, a set value
+% allow: 84 because a quantile level
+% allow: 16 because a quantile level
+% allow: 2 because half the 16-84% range
+
 \subsection{Fine-tuning from the $F_g$ target against the $F_R$ target, and from Daniel's catalogue against ours (2026-12-21)}\label{sec:fg-ft}
 A foundation model is judged by how it fine-tunes on a new process, not by its zero-shot level. Joaquin asked
 (2026-12-14) to ``compare how they fine tune on a few representative cases, F\_g vs F\_R and daniel's catalog vs our
