@@ -14,6 +14,10 @@ def rows(step):
     d = json.load(open(os.path.join(HERE, "data", f"step{step}_traj.json")))
     out = []
     for k, r in d.items():
+        if not r.get("steps"):   # a run whose trajectory read failed: listed apart, no ratio
+            out.append({"run": k, "sigma": r.get("prepd_std"), "last_step": None, "final_val_med": None,
+                        "best_val_med": None, "best_over_final": None})
+            continue
         b = [x["val_med_r"] for x in r.get("interp") or [] if abs(x["alpha"] - 1) < 1e-9]
         last = r["steps"][-1]
         out.append({"run": k, "sigma": r["prepd_std"], "last_step": last["step"], "final_val_med": last["val"]["med_r"],
@@ -27,6 +31,9 @@ if __name__ == "__main__":
     json.dump(res, open(os.path.join(HERE, "data", "best_vs_final.json"), "w"), indent=1)
     for s, rs in res.items():
         for r in rs:
+            if r["last_step"] is None:
+                print(s, r["run"].split("runs/")[-1], "no trajectory")
+                continue
             print(s, r["run"].split("runs/")[-1], "sigma %.3g" % r["sigma"], "last %d" % r["last_step"],
                   "final %.3g" % r["final_val_med"], "best %s" % ("%.3g" % r["best_val_med"] if r["best_val_med"] else "-"),
                   "best/final %s" % ("%.2f" % r["best_over_final"] if r["best_over_final"] else "-"))
