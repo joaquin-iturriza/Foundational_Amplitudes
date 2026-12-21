@@ -12,7 +12,7 @@
     python3 analysis/loop_r/top_heldout.py collect    # SITE_PYTHON_ITEM=loop_r: submits, then (again) reads -> data/top_heldout.json
     python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --out analysis/loop_r/data/top_scan.json --timeout 900
                                                       # rev 16b's held-out scan (read by dks/top_scan.py compare)
-    python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --arms 16e --out analysis/loop_r/data/top_scan_16e.json --timeout 2700
+    python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --arms 16e --out analysis/loop_r/data/top_scan_16e.json --timeout 1800
                                                       # rev 16e: the same scan with raw MadLoop fields, plus the arms
     python3 analysis/loop_r/top_heldout.py read       # rev 14c's rule via dks/top_chk.py on data/top_heldout.json
     python3 analysis/loop_r/top_heldout.py selftest   # placement, the rule on synthetic input

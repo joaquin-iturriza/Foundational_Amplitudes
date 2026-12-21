@@ -1207,3 +1207,17 @@ Next attempt (not run; one CC CPU job after the design-reviewer):
    what they had (lhe_label_virt: value / ok / born / alphas; born_of_pool: born / c0 / shift). Tests:
    tests/test_label_events_raw.py (new, fake evaluator with and without the fields), tests/test_virt_mixture.py,
    test_lhe_virt_label.py, test_label_alphas_mz.py.
+
+== rev 16f (2026-12-21): design-reviewer FIX on rev 16e (top_scan.read16e's guard validation) ==
+Item 3 of rev 16e is replaced:
+3. The guard (read16e (1)). On every set: keep a point when MadLoop returned c0 and c2, |c2_ML - c2_pv,i| <= 1e-3 x 8/3
+   with c2_pv,i top_pv's double pole at the build width (data/top_scan_pred4_c2.json), and rc is not 4xx. Listed per
+   set: the points the old guard (label_events' ok) drops and the new keeps, and the reverse. The spread
+   |c2_ML - c2_pv| is taken over every point that returned c0 and c2 without rc 4xx, the points only the new guard
+   keeps included, and printed per mass. Validation reads only m_t 500's judged points with |c2_pv + 8/3| > 2.67e-3,
+   the transition and plateau points the old guard drops (all of 500's sets, the quad arm included; its value over
+   all v is printed beside it). 500's transition and plateau are readmitted only if that spread is below 2.67e-4
+   (1/10 of the tolerance); otherwise m_t 500 stays on label_events' guard. Rev 16e's spread over points both
+   guards keep left exactly these points out. Selftest: c2_ML off by 1e-3 on the readmitted points only (inside the
+   guard's 2.67e-3, so kept) prints "NOT validated".
+top_heldout.py's usage line now gives --timeout 1800, as the design and the command.

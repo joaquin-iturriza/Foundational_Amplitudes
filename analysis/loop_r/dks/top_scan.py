@@ -487,9 +487,11 @@ def read16e(scan=SCAN16E, pred=PRED, c2=PRED_C2, verbose=True):
     L = []
     arms = _arm_keys(S)
     sets = [(mt, "", key(mt)) for mt in MTS] + [(mt, tag, k) for (mt, tag), k in arms.items()]
-    keep, spread_j, spread_all = {}, [], []
-    L.append(f"(1) guard: |c2_ML - c2_pv(build width)| <= {C2_TOL:.3e}, rc not 4xx; validated if max over judged "
-             f"points both guards keep < {C2_VALID:.2e}")
+    keep, spread, re5, re5_all = {}, {mt: [] for mt in MTS}, [], []
+    L.append(f"(1) guard: |c2_ML - c2_pv(build width)| <= {C2_TOL:.3e}, rc not 4xx; spread = |c2_ML - c2_pv| over every "
+             f"point that returned c0 and c2 without rc 4xx; m_t 500's transition and plateau are readmitted only if the "
+             f"spread over its judged points with |c2_pv + 8/3| > {C2_TOL:.2e} (the points label_events' guard drops) "
+             f"is < {C2_VALID:.2e}")
     for mt, tag, k in sets:
         for rs, rec in S[k].items():
             if not rs.isdigit() or "error" in rec:
@@ -499,21 +501,28 @@ def read16e(scan=SCAN16E, pred=PRED, c2=PRED_C2, verbose=True):
             v = np.array(rec["v"])
             new, old = guard(rec, C2[key(mt)][rs])
             keep[(mt, tag, rs)] = new
-            both = new & old
-            d = np.abs(np.array(rec["c2"], float) - np.array(C2[key(mt)][rs]))
-            J = both & (v >= VMIN[rs] / 1.0001)
-            spread_j += d[J].tolist()
-            spread_all += d[both].tolist()
+            c2pv = np.array(C2[key(mt)][rs])
+            d = np.abs(np.array(rec["c2"], float) - c2pv)
+            ret = np.isfinite(np.array(rec["c0_ml"], float)) & np.isfinite(d) & (np.array(rec["rc"]) // 100 != 4)
+            J = ret & (v >= VMIN[rs] / 1.0001)
+            spread[mt] += d[ret].tolist()
+            if mt == 500.0:
+                R = ret & (np.abs(c2pv + 8 / 3) > C2_TOL)
+                re5 += d[R & J].tolist()
+                re5_all += d[R].tolist()
             H = {h: int((np.array(rec["rc"]) // 100 == h).sum()) for h in (1, 2, 3, 4)}
             L.append(f"  {k} {int(rs) // 1000} TeV: kept new {int(new.sum())} old {int(old.sum())}; dropped by old only at v "
                      + (" ".join(f"{x:.1e}" for x in v[old & ~new]) or "-") + "; by new only at v "
                      + (" ".join(f"{x:.1e}" for x in v[new & ~old]) or "-")
                      + f"; max |dc2| judged {max(d[J], default=float('nan')):.1e}; rc hundreds (1 no test, 2 DP passed, "
                      f"3 quad passed, 4 unstable) {H}; cpu s/point {rec.get('cpu_s_per_point')}")
-    sj = max(spread_j, default=float("inf"))
-    valid = sj < C2_VALID
-    L.append(f"  max |c2_ML - c2_pv| over judged points both keep {sj:.2e} (all points both keep "
-             f"{max(spread_all, default=float('nan')):.2e}): guard {'VALIDATED' if valid else 'NOT validated: m_t 500 keeps label_events guard'}")
+    L.append("  spread per mass (every returned point): " + ", ".join(
+        f"m_t {mt:g} {max(x, default=float('nan')):.2e}" for mt, x in spread.items()))
+    s5 = max(re5, default=float("inf"))
+    valid = s5 < C2_VALID
+    L.append(f"  m_t 500 readmitted points (|c2_pv + 8/3| > {C2_TOL:.2e}): spread judged {s5:.2e} over {len(re5)} "
+             f"points (all v: {max(re5_all, default=float('nan')):.2e} over {len(re5_all)}): guard "
+             + ("VALIDATED" if valid else "NOT validated: m_t 500 keeps label_events guard"))
 
     def res(mt, tag, rs):
         k = arms[(mt, tag)] if tag else key(mt)
@@ -645,6 +654,13 @@ def selftest16e():
     S, C2n = _fake16e(P, noise=1e-3)
     o, L = read16e(S, P, C2n, False)
     assert any("NOT validated" in x for x in L), L[:3]
+    S, _ = _fake16e(P)   # c2_ML off by 1e-3 on the readmitted 500 points only: within C2_TOL, so kept, but not validated
+    for k, mt in [(key(500.0), 500.0)] + [(k, m) for (m, t), k in _arm_keys(S).items() if m == 500.0]:
+        for rs, r in S[k].items():
+            c2pv = np.array(C2[key(mt)][rs])
+            r["c2"] = np.where(np.abs(c2pv + 8 / 3) > C2_TOL, np.array(r["c2"]) + 1e-3, r["c2"]).tolist()
+    o, L = read16e(S, P, C2, False)
+    assert any("NOT validated" in x for x in L), [x for x in L if "readmitted" in x]
     o, L = read16e(_fake16e(P, libs={"redcol": 0.0})[0], P, C2, False)
     assert "redcol step +0.0000 (removes it)" in L[[x.startswith("(3)") for x in L].index(True)], L
     S, _ = _fake16e(P)
