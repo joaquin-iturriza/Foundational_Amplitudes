@@ -1452,11 +1452,15 @@ content it is to reach.
 \caption{Why the zero-shot level of a held-out process holds for the network trained with $F_R$ and breaks for the
 network trained with $F_g$. The answer the rows build: where no pretraining process has the same final-state particle
 counts, the level of the network trained with $F_g$ follows the guess of a fit linear in the particle counts of the
-pretraining processes at about half its size, least-squares slope $0.51$ (second row, right, open markers); that fit misses $\ln(|\mathcal M|^2/F_g)$ on processes
-with an external gluon, because $F_g$ changes form with one (third row). On those processes the miss sits in $F_g$'s propagator
-denominators, not in $F_R$'s colour antenna, whose part of the miss has the opposite sign (last two rows). The same fit misses $\ln(|\mathcal M|^2/F_R)$ less on those processes (last two rows, first panel, purple points near $y=0$), so the network
-trained with $F_R$ stays close; its own misses on processes without an external gluon (first row, left) are not
-what this figure explains. The two catalog\_v4 pretrainings are identical but for the target,
+pretraining processes at about half its size (second row, right: the black line, the least-squares fit on the open
+markers, slope $0.51$); that fit misses $\ln(|\mathcal M|^2/F_g)$ on processes
+with an external gluon, because $F_g$ changes form with one (third row): without an external gluon $F_g$ is the sum
+over diagrams of Eq.~\eqref{eq:fg}, with one it is $F_R$'s colour antenna times the mean over diagrams of the factor
+for the lines the antenna does not describe. On those processes the miss sits in $F_g$'s propagator
+denominators, not in $F_R$'s colour antenna, whose part of the miss has the opposite sign (last two rows). The
+network trained with $F_R$ does not follow its own count fit (second row, left, flat about $y=0$), so a miss of that
+fit does not reach it; why it does not is not shown here, nor are its misses on processes without an external gluon
+(first row, left) or the processes without one where the network trained with $F_g$ is high (first row, left). The two catalog\_v4 pretrainings are identical but for the target,
 $\ln(|\mathcal M|^2/F_R)$, with $F_R$ the coupling powers times the colour antenna, or $\ln(|\mathcal M|^2/F_g)$, with
 $F_g$ the diagram factor, an incoherent sum over tree diagrams of couplings squared times propagator denominators (Eq.~\eqref{eq:fg});
 one seed each. The level is the median over a process's events of $\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$. Each point is one held-out tree process, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
@@ -1480,8 +1484,9 @@ $0$ with one, $X_P$ the propagator factor of Eq.~\eqref{eq:fg} with every coupli
 gluon, the mean over diagrams that multiplies $R$), and $F_P$ the factor $F_g$ with $F_R$'s coupling powers in place
 of its couplings (so with an external gluon $F_P$ holds $R$, as $F_g$ does), the parts are
 $\ln(|\mathcal M|^2/F_R)$, the antenna part $[n_g=0]\ln R$, the
-propagator part $-\ln X_P$ and the coupling part $\ln(F_P/F_g)$; they sum to $\ln(|\mathcal M|^2/F_g)$, and a part on
-$y=x$ carries its miss. The antenna part is zero on processes with an external gluon, so its purple points show the
+propagator part $-\ln X_P$ and the coupling part $\ln(F_P/F_g)$; they sum to $\ln(|\mathcal M|^2/F_g)$, since
+$\ln(|\mathcal M|^2/F_g)=\ln(|\mathcal M|^2/F_R)+\ln(F_R/F_P)+\ln(F_P/F_g)$ and $\ln(F_R/F_P)=[n_g=0]\ln R-\ln X_P$,
+and a part on $y=x$ carries its miss. The antenna part is zero on processes with an external gluon, so its purple points show the
 fit's own error: it carries over the antenna it learned on processes without a gluon, with the sign opposite to the
 miss of $\ln(|\mathcal M|^2/F_g)$. Processes without an external gluon have large misses in single parts that cancel
 in the sum.}
