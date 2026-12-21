@@ -77,6 +77,25 @@ def test_log_grid_bin_edge_passes_real_value_refused():
     assert kf.log_grid(edge) and not kf.log_grid(SECRET) and not kf.log_grid("0.1234567891234")
 
 
+def test_own_benchmark_value_in_kit_figure_not_listed():
+    """Misfire 2026-12-21: sqrt_s of our own one-loop benchmark points (ours_site.json) are the x axis of a KIT
+    figure's data, so 676 values of interf_read_v4_uux_hhvevex.json matched listed strings."""
+    d = tempfile.mkdtemp()
+    for sub in ("derived", "figs", "data/foundational/2-loop"):
+        os.makedirs(os.path.join(d, sub))
+    own, kit = 652.1263843363944, 0.123456789012345
+    json.dump({"p": {"sqrt_s": [own]}}, open(os.path.join(d, "derived", "ours_site.json"), "w"))
+    json.dump([{"xy": [[own, kit]]}], open(os.path.join(d, "figs", "f.data.json"), "w"))
+    open(os.path.join(d, "notes_kit_twoloop.txt"), "w").write("")
+    old = kf.DIR
+    kf.DIR = d
+    try:
+        vals = kf._strings(kf._cand())
+    finally:
+        kf.DIR = old
+    assert repr(own) not in vals and repr(kit) in vals
+
+
 def _hook(cmd, cwd):
     env = dict(os.environ, KIT_FORBIDDEN_LIST=kf.LIST)
     r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "kit_value_guard.py")], env=env,

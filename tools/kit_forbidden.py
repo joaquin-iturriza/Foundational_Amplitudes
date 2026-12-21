@@ -67,12 +67,14 @@ def _ours():
 def _cand():
     """(value, source file) of every float in the two-loop sources, unfiltered."""
     cand = []
+    with open(os.path.join(DIR, "derived", "ours_site.json")) as f:     # our own one-loop benchmark points: figs/*.data.json
+        own = set(_floats(json.load(f)))                                # carry them as axis values (sqrt_s), not KIT's (2026-12-21)
     for pat in ("derived/*.json", "data/foundational/2-loop/*.json", "figs/*.data.json"):
         for p in glob.glob(os.path.join(DIR, pat), recursive=True):
             if os.path.basename(p) == "ours_site.json":     # D808: KIT one-loop benchmark values, not confidential
                 continue
             with open(p) as f:
-                cand += [(x, os.path.relpath(p, DIR)) for x in _floats(json.load(f))]
+                cand += [(x, os.path.relpath(p, DIR)) for x in _floats(json.load(f)) if x not in own]
     with open(os.path.join(DIR, "notes_kit_twoloop.txt")) as f:
         cand += [(float(t), "notes_kit_twoloop.txt") for t in re.findall(r"(?<![\w.])(?<!arxiv:)\d+\.\d+(?:[eE][-+]?\d+)?", re.sub(r"(?m)^% allow:.*$", "", f.read()), re.I)]
     return cand
