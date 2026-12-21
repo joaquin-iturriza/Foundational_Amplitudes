@@ -13326,6 +13326,67 @@ $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the region's events, at the chec
 % figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @e953c140e
 \end{figure}
 
+\paragraph{What a fine-tune from the parent does along its training on one-loop $e^+e^-\to t\bar t$ (2026-12-21).}\label{par:ftedge_traj}
+We want to know where the fine-tune loses the rest of its accuracy once the parent's target standardization is
+accounted for (Sec.~\ref{par:ftedge_width}), so we follow five networks along their training in
+Fig.~\ref{fig:ftedge_s15_traj}. All learn $V/B$ from $D_{\rm train}=3162$ events over 8500 steps with a cosine
+learning rate after a warmup of 850 steps. Two train from scratch, with the target's own standardization and with
+the parent's. Three are fine-tuned from the parent at different batch sizes and learning rates: the fine-tune
+search's pick (batch 1339, learning rate 0.055), its runner-up on the validation loss (batch 285, 0.012) and the
+from-scratch network's settings (batch 385, 0.0018). Each is trained at three seeds.\par
+We find that the search's pick leaves the parent during the warmup. Its validation median rises from $0.113$ at
+step 92 to $1.73$ at step 885, its weights move to a relative distance of $10.1$ from the parent by step 1882, and the
+mean CKA of its block representations to the parent's falls to $0.257$. A linear head refit on its frozen
+representation reaches only $3.2\times10^{-2}$ at step 1882, against $1.1\times10^{-3}$ at step 92: the
+representation the parent provides is lost, and the network rebuilds one in the decaying part of the schedule. The two
+fine-tunes at smaller learning rates stay within $0.07$ after step 92 and keep a refit median between
+$1.9\times10^{-4}$ and $3.9\times10^{-4}$. All four networks at the parent's standardization stay near
+$10^{-2}$ until step 5830 and gain most of their accuracy in the last 2670 steps, while the network at the target's
+own standardization is at $6.11\times10^{-4}$ at step 5830.\par
+At the selected checkpoint the runner-up's three seeds give test medians of $2.78\times10^{-4}$,
+$7.09\times10^{-4}$ and $2.68\times10^{-5}$, a spread of $26.5$, so its geometric mean of $1.74\times10^{-4}$
+separates from neither the search's pick ($5.53\times10^{-4}$) nor the from-scratch network at the parent's
+standardization ($5.53\times10^{-5}$). Its seed 42 repeats the search trial's configuration and GPU model and ends at
+the same validation MSE, $2.1\times10^{-8}$ against $2.2\times10^{-8}$, yet at a median ten times larger; for its seed
+43 the checkpoint of lowest validation loss is $21.9$ times worse on the median than its final weights. Finally, at
+the parent's standardization the validation loss used for selection does not resolve the median, and the
+fine-tune's loss beyond the standardization comes with the batch size and learning rate the search picks on that
+loss, at which the fine-tune destroys the parent's representation before the schedule decays.
+% src: python3 analysis/ft_edge/s15_traj.py --claims @6204617d2
+% claim: F.val_92=0.113
+% claim: F.val_885=1.73
+% claim: F.dist_1882=10.1
+% claim: F.cka_1882=0.257
+% claim: F.refit_1882=3.2e-2
+% claim: F.refit_92=1.1e-3
+% claim: S.val_5830=6.11e-4
+% claim: F655.test_spread=26.5
+% claim: F655.test_gmean=1.74e-4
+% claim: F.test_gmean=5.53e-4
+% claim: SP.test_gmean=5.53e-5
+% claim: F655.best_over_final_s43=21.9
+% allow: 3162 8500 850 1339 0.055 285 0.012 385 0.0018 92 885 1882 5830 2670 0.07 1.9 3.9 2.78 7.09 2.68 42 43 2.1 2.2 ten 10^{-2} because they are the training size, the schedule, the arms' batch sizes and learning rates, the plotted checkpoints, a read bound of the plotted curves (0.07, $10^{-2}$), the refit range of the two arms (plotted), the seeds' test medians (data/step15r_read.json per_run), the seeds, the val MSE of trial 655 and its rerun (their RESULT_JSON) and their median ratio
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s15_traj.pdf}
+\caption{The fine-tune at the search's pick leaves the parent's representation during the warmup and rebuilds one
+only as the learning rate decays, while fine-tunes at smaller learning rates keep it. One-loop $e^+e^-\to t\bar t$,
+$D_{\rm train}=3162$ training events, the target $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a
+cosine learning rate after an 850-step warmup. Blue circles: trained from scratch with the target's own $\mu$ and
+$\sigma$; orange squares: from scratch with the parent's $\mu$ and $\sigma$; green diamonds, purple down triangles and
+black triangles: fine-tuned from the parent (with its $\mu$ and $\sigma$) at batch 385 and learning rate 0.0018, batch
+285 and 0.012, and batch 1339 and 0.055. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the
+lowest and highest seed; the black arm's seed 42 diverged at step 879 and is drawn to its last checkpoint. Upper
+left: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; upper middle: the same for a ridge-regression head
+refit on the frozen last representation; upper right: linear CKA of each of the eight blocks' representation
+against the start (the parent for a fine-tune, the initialization from scratch), averaged over the blocks; lower
+left: relative distance of the weights from the start, summed in quadrature over parameter groups $g$.}
+\label{fig:ftedge_s15_traj}
+% allow: 3162 8500 850 385 0.0018 285 0.012 1339 0.055 42 879 because they are the training size, the schedule, the arms' batch sizes and learning rates and the blown run's seed and step
+% figure: analysis/ft_edge/data/s15_traj_spec.json drawn by tools/plot.py @6204617d2
+\end{figure}
+
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
 
 The question (D831, D837, D840): at the small training sets, does the heteroscedastic loss cost the one-loop
