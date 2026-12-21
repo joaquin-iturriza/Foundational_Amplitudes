@@ -1236,7 +1236,7 @@ def local_predictions(name, sqrts=1e3, check=True):
                     aG = None if isinstance(Gs[0][0], str) else \
                         combine([(l, g[0] - dl(u)) for l, g, u in zip(lams, Gs, Us)])
                     aU = {k: combine([(l, u[1][tag][k]) for l, u in zip(lams, Us)]) for k in Us[0][1][tag] if k != "dl"}
-                    rec[tag] = {"P": round(r[0][0], 4), "dP": round(r[0][1] + (top["d"] if top else 0.0), 4),
+                    rec[tag] = {"P": round(r[0][0], 4), "dP": round(r[0][1] + (top["d_top"] if top else 0.0), 4),
                                 **({"P_b": round(r[1][0], 3), "dP_b": round(r[1][1], 3)} if Gs[0][1] else {}),
                                 "aG": [round(v, 4) for v in aG[0]] if aG else None,
                                 "aU": {k: [round(v, 4) for v in x[0]] for k, x in aU.items() if x}}
