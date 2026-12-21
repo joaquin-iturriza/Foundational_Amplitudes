@@ -3,32 +3,113 @@
  "out": "analysis/ft_edge/figs/ft_edge_s14_dose",
  "arms": {
   "own": {
-   "label": "own mean, 3-seed\ngeometric mean",
+   "label": "target's own mean",
    "color": "blue",
    "marker": "o"
   },
+  "par": {
+   "label": "parent's mean and width",
+   "color": "vermillion",
+   "marker": "s",
+   "line": ""
+  },
+  "ft": {
+   "label": "fine-tuned from the parent",
+   "color": "black",
+   "marker": "^",
+   "line": ""
+  },
+  "band": {
+   "label": "noise band around the\ntarget's own standardization",
+   "color": "grey",
+   "marker": null,
+   "line": "--"
+  },
+  "seed": {
+   "label": "each seed (open)",
+   "color": "grey",
+   "marker": "o",
+   "line": "",
+   "open": true,
+   "key": true
+  },
+  "band2": {
+   "label": null,
+   "color": "grey",
+   "marker": null,
+   "line": "--"
+  },
   "own_s": {
-   "label": "own mean, each seed",
+   "label": null,
    "color": "blue",
    "marker": "o",
    "line": "",
    "open": true
   },
-  "par": {
-   "label": "parent's mean, 3-seed\ngeometric mean",
-   "color": "vermillion",
-   "marker": "s",
-   "line": ""
-  },
   "par_s": {
-   "label": "parent's mean, each seed",
+   "label": null,
    "color": "vermillion",
    "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "ft_s": {
+   "label": null,
+   "color": "black",
+   "marker": "^",
    "line": "",
    "open": true
   }
  },
  "records": [
+  {
+   "panel": 0,
+   "arm": "band",
+   "x": 0.12,
+   "y": 2.1337786509071913e-05
+  },
+  {
+   "panel": 0,
+   "arm": "band",
+   "x": 7.5,
+   "y": 2.1337786509071913e-05
+  },
+  {
+   "panel": 0,
+   "arm": "band2",
+   "x": 0.12,
+   "y": 3.7532563744467634e-06
+  },
+  {
+   "panel": 0,
+   "arm": "band2",
+   "x": 7.5,
+   "y": 3.7532563744467634e-06
+  },
+  {
+   "panel": 1,
+   "arm": "band",
+   "x": 0.12,
+   "y": 8.967337932010042e-08
+  },
+  {
+   "panel": 1,
+   "arm": "band",
+   "x": 7.5,
+   "y": 8.967337932010042e-08
+  },
+  {
+   "panel": 1,
+   "arm": "band2",
+   "x": 0.12,
+   "y": 1.5773294123467565e-08
+  },
+  {
+   "panel": 1,
+   "arm": "band2",
+   "x": 7.5,
+   "y": 1.5773294123467565e-08
+  },
   {
    "panel": 0,
    "arm": "own",
@@ -58,6 +139,18 @@
    "arm": "own",
    "x": 5.474,
    "y": 5.2599588313880985e-05
+  },
+  {
+   "panel": 0,
+   "arm": "par",
+   "x": 6.130880000000001,
+   "y": 5.5325857956642596e-05
+  },
+  {
+   "panel": 0,
+   "arm": "ft",
+   "x": 6.8425,
+   "y": 0.0005528128279047033
   },
   {
    "panel": 0,
@@ -151,27 +244,33 @@
   },
   {
    "panel": 0,
-   "arm": "par",
-   "x": 5.474,
-   "y": 5.5325857956642596e-05
-  },
-  {
-   "panel": 0,
    "arm": "par_s",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 6.357813253998756e-05
   },
   {
    "panel": 0,
    "arm": "par_s",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 3.0855113436700776e-05
   },
   {
    "panel": 0,
    "arm": "par_s",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 8.632757817395031e-05
+  },
+  {
+   "panel": 0,
+   "arm": "ft_s",
+   "x": 6.8425,
+   "y": 0.0013362409081310034
+  },
+  {
+   "panel": 0,
+   "arm": "ft_s",
+   "x": 6.8425,
+   "y": 0.00022870278917253017
   },
   {
    "panel": 1,
@@ -202,6 +301,18 @@
    "arm": "own",
    "x": 5.474,
    "y": 8.56992638151901e-08
+  },
+  {
+   "panel": 1,
+   "arm": "par",
+   "x": 6.130880000000001,
+   "y": 8.99256818318492e-08
+  },
+  {
+   "panel": 1,
+   "arm": "ft",
+   "x": 6.8425,
+   "y": 1.0520893017454221e-06
   },
   {
    "panel": 1,
@@ -295,27 +406,33 @@
   },
   {
    "panel": 1,
-   "arm": "par",
-   "x": 5.474,
-   "y": 8.99256818318492e-08
-  },
-  {
-   "panel": 1,
    "arm": "par_s",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 1.409243139960381e-07
   },
   {
    "panel": 1,
    "arm": "par_s",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 1.3566415191235137e-07
   },
   {
    "panel": 1,
    "arm": "par_s",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 3.8036468197333306e-08
+  },
+  {
+   "panel": 1,
+   "arm": "ft_s",
+   "x": 6.8425,
+   "y": 3.398676653887378e-06
+  },
+  {
+   "panel": 1,
+   "arm": "ft_s",
+   "x": 6.8425,
+   "y": 3.256832030729129e-07
   }
  ],
  "sharey": false,

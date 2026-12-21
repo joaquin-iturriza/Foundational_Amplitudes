@@ -7,50 +7,55 @@
    "color": "vermillion",
    "marker": "o"
   },
-  "top10_M2_p": {
-   "label": null,
-   "color": "vermillion",
-   "marker": "s",
-   "line": ""
-  },
   "bottom50_M2": {
    "label": "50% smallest $V/B$",
    "color": "green",
    "marker": "o"
-  },
-  "bottom50_M2_p": {
-   "label": null,
-   "color": "green",
-   "marker": "s",
-   "line": ""
   },
   "singular10_ymin": {
    "label": "10% smallest $\\mathrm{min}_{ij}s_{ij}/\\hat s$",
    "color": "blue",
    "marker": "o"
   },
-  "singular10_ymin_p": {
-   "label": null,
-   "color": "blue",
-   "marker": "s",
-   "line": ""
-  },
   "rest": {
    "label": "all other events",
    "color": "purple",
    "marker": "o"
   },
+  "top10_M2_p": {
+   "label": null,
+   "color": "vermillion",
+   "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "bottom50_M2_p": {
+   "label": null,
+   "color": "green",
+   "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "singular10_ymin_p": {
+   "label": null,
+   "color": "blue",
+   "marker": "s",
+   "line": "",
+   "open": true
+  },
   "rest_p": {
    "label": null,
    "color": "purple",
    "marker": "s",
-   "line": ""
+   "line": "",
+   "open": true
   },
   "key_p": {
-   "label": "parent's mean",
+   "label": "parent's mean and width",
    "color": "black",
    "marker": "s",
    "line": "",
+   "open": true,
    "key": true
   }
  },
@@ -81,11 +86,6 @@
    "y": 6.937387647299423e-05
   },
   {
-   "arm": "top10_M2_p",
-   "x": 5.474,
-   "y": 6.359788662366887e-05
-  },
-  {
    "arm": "bottom50_M2",
    "x": 0.1459,
    "y": 7.946164244018197e-06
@@ -109,11 +109,6 @@
    "arm": "bottom50_M2",
    "x": 5.474,
    "y": 5.157777146020094e-05
-  },
-  {
-   "arm": "bottom50_M2_p",
-   "x": 5.474,
-   "y": 5.4191313309421217e-05
   },
   {
    "arm": "singular10_ymin",
@@ -141,11 +136,6 @@
    "y": 6.377915447069943e-05
   },
   {
-   "arm": "singular10_ymin_p",
-   "x": 5.474,
-   "y": 9.212674797654991e-05
-  },
-  {
    "arm": "rest",
    "x": 0.1459,
    "y": 7.950505174967218e-06
@@ -171,8 +161,23 @@
    "y": 5.015570558052978e-05
   },
   {
+   "arm": "top10_M2_p",
+   "x": 6.130880000000001,
+   "y": 6.359788662366887e-05
+  },
+  {
+   "arm": "bottom50_M2_p",
+   "x": 6.130880000000001,
+   "y": 5.4191313309421217e-05
+  },
+  {
+   "arm": "singular10_ymin_p",
+   "x": 6.130880000000001,
+   "y": 9.212674797654991e-05
+  },
+  {
    "arm": "rest_p",
-   "x": 5.474,
+   "x": 6.130880000000001,
    "y": 5.1993561014219775e-05
   }
  ],
@@ -182,7 +187,6 @@
  "ylabel": "$\\mathrm{med}_{\\rm test}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
  "process_loc": "lower right",
- "room": true,
  "xticks": [
   0.1459,
   0.3611,

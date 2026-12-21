@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 OWN_SD = 0.1459   # trial 1915's data_stats.json prepd_std (the design's prior field)
 WIDTH = {"S": OWN_SD, "sd0p3611": 0.3611, "sd0p8938": 0.8938, "sd2p212": 2.212, "sd5p474": 5.474}
 PARENT = "SP"     # the parent's mean 0.220 and sigma 5.474
+FT = "F"          # fine-tuned from the parent (its standardization), step 11
 REGS = {"top10_M2": ("10% largest $V/B$", "vermillion"), "bottom50_M2": ("50% smallest $V/B$", "green"),
         "singular10_ymin": (r"10% smallest $\mathrm{min}_{ij}s_{ij}/\hat s$", "blue"), "rest": ("all other events", "purple")}
 PROC = r"$e^{+}e^{-}\to t\bar t$, one loop"
@@ -36,57 +37,114 @@ def cells(read):
     return out
 
 
+def cls(G, band):
+    """the design's class of a ratio arm / reference (above 1: the arm worse) against readout.band(3162)"""
+    return "beyond, worse" if G > band else "beyond, better" if G < 1 / band else "within"
+
+
 def summary(c):
-    """per arm and measure: seeds, 3-seed geometric mean, G = arm / own standardization; M = parent's mean / own mean at
-    sigma 5.474 (the design's mean ratio)"""
+    """per arm and measure: seeds, 3-seed geometric mean, G = arm / own standardization and its class against the
+    design's band (readout.band(3162) = 2.38), beside it G_median_seed (median seed over S's median seed: one seed far
+    off moves the geometric mean, not the median; both kept, nothing dropped); M = parent's mean / own mean at sigma
+    5.474 (the design's mean ratio); the design's reading (a)-(f) on the all-events median"""
+    sys.path.insert(0, HERE)
+    import readout
+    band = readout.band(3162)
     s = {a: {k: {"per_seed": x, "gmean": g(x), "spread": max(x) / min(x)} for k, x in m.items()} for a, m in c.items()}
     for a in list(s):
         for k in s[a]:
             s[a][k]["G"] = s[a][k]["gmean"] / s["S"][k]["gmean"]
+            s[a][k]["G_median_seed"] = float(np.median(s[a][k]["per_seed"]) / np.median(s["S"][k]["per_seed"]))
+            s[a][k]["class"] = cls(s[a][k]["G"], band)
     s["M"] = {k: s[PARENT][k]["gmean"] / s["sd5p474"][k]["gmean"] for k in s[PARENT]}
+    s["M_class"] = {k: cls(v, band) for k, v in s["M"].items()}
+    s["band"] = band
+    s["reading"] = reading(s, band)
     return s
+
+
+def reading(s, band):
+    """the design's outcome field (plan ft_edge step 14), on the all-events median at 3 seeds"""
+    w = [a for a in WIDTH if a != "S"]
+    beyond = [s[a]["all"]["G"] > band for a in w]
+    m_in = s["M_class"]["all"] == "within"
+    first = beyond.index(True) if any(beyond) else None
+    monotone = first is None or all(beyond[first:])
+    if not monotone:
+        r = "(f) non-monotone: no width effect resolvable"
+    elif first == 0:
+        r = "(b) beyond already at the narrowest widening"
+    elif first is None:
+        r = "(c) the mean shift costs" if not m_in else "(e) only width and mean together cost"
+    elif m_in:
+        r = "(a) the width costs, the mean shift does not"
+    else:
+        r = "(d) width and mean both cost"
+    return {"outcome": r, "last_within": WIDTH[w[first - 1]] if first else None,
+            "first_beyond": WIDTH[w[first]] if first is not None else None}
 
 
 def specs(s):
     own = list(WIDTH)
-    arms = {"own": {"label": "own mean, 3-seed\ngeometric mean", "color": "blue", "marker": "o"},
-            "own_s": {"label": "own mean, each seed", "color": "blue", "marker": "o", "line": "", "open": True},
-            "par": {"label": "parent's mean, 3-seed\ngeometric mean", "color": "vermillion", "marker": "s", "line": ""},
-            "par_s": {"label": "parent's mean, each seed", "color": "vermillion", "marker": "s", "line": "", "open": True}}
+    arms = {"own": {"label": "target's own mean", "color": "blue", "marker": "o"},
+            "par": {"label": "parent's mean and width", "color": "vermillion", "marker": "s", "line": ""},
+            "ft": {"label": "fine-tuned from the parent", "color": "black", "marker": "^", "line": ""},
+            "band": {"label": "noise band around the\ntarget's own standardization", "color": "grey", "marker": None,
+                     "line": "--"},
+            "seed": {"label": "each seed (open)", "color": "grey", "marker": "o", "line": "", "open": True, "key": True},
+            "band2": {"label": None, "color": "grey", "marker": None, "line": "--"},
+            "own_s": {"label": None, "color": "blue", "marker": "o", "line": "", "open": True},
+            "par_s": {"label": None, "color": "vermillion", "marker": "s", "line": "", "open": True},
+            "ft_s": {"label": None, "color": "black", "marker": "^", "line": "", "open": True}}
     rec = []
+    xp, xf = 5.474 * 1.12, 5.474 * 1.25   # dodged right of sigma = 5.474 (both at it), so no marker hides another
     for p, k in enumerate(("all", "mse")):
+        rec += [{"panel": p, "arm": "band", "x": x, "y": s["S"][k]["gmean"] * f} for f in (s["band"],) for x in (0.12, 7.5)]
+        rec += [{"panel": p, "arm": "band2", "x": x, "y": s["S"][k]["gmean"] / s["band"]} for x in (0.12, 7.5)]
+    for p, k in enumerate(("all", "mse")):   # filled 3-seed geometric means first, the open seeds drawn over them
         rec += [{"panel": p, "arm": "own", "x": WIDTH[a], "y": s[a][k]["gmean"]} for a in own]
+        rec += [{"panel": p, "arm": "par", "x": xp, "y": s[PARENT][k]["gmean"]},
+                {"panel": p, "arm": "ft", "x": xf, "y": s[FT][k]["gmean"]}]
         rec += [{"panel": p, "arm": "own_s", "x": WIDTH[a], "y": y} for a in own for y in s[a][k]["per_seed"]]
-        rec += [{"panel": p, "arm": "par", "x": 5.474, "y": s[PARENT][k]["gmean"]}]
-        rec += [{"panel": p, "arm": "par_s", "x": 5.474, "y": y} for y in s[PARENT][k]["per_seed"]]
+        rec += [{"panel": p, "arm": "par_s", "x": xp, "y": y} for y in s[PARENT][k]["per_seed"]]
+        rec += [{"panel": p, "arm": "ft_s", "x": xf, "y": y} for y in s[FT][k]["per_seed"]]
     a = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_dose", "arms": arms, "records": rec,
          "sharey": False, "xscale": "log", "yscale": "log", "xlabel": XL, "process": PROC, "process_loc": "lower right",
          "panels": [{"label": "", "ylabel": MED, **XT}, {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm test}(\ln V/B)$", **XT}]}
     arms_r, rec_r = {}, []
     for k, (lab, col) in REGS.items():
         arms_r[k] = {"label": lab, "color": col, "marker": "o"}
-        arms_r[k + "_p"] = {"label": None, "color": col, "marker": "s", "line": ""}
         rec_r += [{"arm": k, "x": WIDTH[x], "y": s[x][k]["gmean"]} for x in own]
-        rec_r += [{"arm": k + "_p", "x": 5.474, "y": s[PARENT][k]["gmean"]}]
-    arms_r["key_p"] = {"label": "parent's mean", "color": "black", "marker": "s", "line": "", "key": True}
+    for k, (lab, col) in REGS.items():   # after every circle, so no square sits under one
+        arms_r[k + "_p"] = {"label": None, "color": col, "marker": "s", "line": "", "open": True}
+        rec_r += [{"arm": k + "_p", "x": 5.474 * 1.12, "y": s[PARENT][k]["gmean"]}]
+    arms_r["key_p"] = {"label": "parent's mean and width", "color": "black", "marker": "s", "line": "", "open": True,
+                       "key": True}
     b = {"kind": "metric", "out": "analysis/ft_edge/figs/ft_edge_s14_dose_regions", "arms": arms_r, "records": rec_r,
          "xscale": "log", "yscale": "log", "xlabel": XL, "ylabel": MED, "process": PROC, "process_loc": "lower right",
-         "room": True, **XT}
+         **XT}
     return a, b
 
 
 def main():
     read = json.load(open(os.path.join(HERE, "data", "step14r_read.json")))
-    s = summary(cells(read))
+    c = cells(read)
+    # the fine-tune from the parent at its own search's pick (step 11, data/step11_read.json): seed 42 blew up at step
+    # 879 (FA-jeanzay-5f288c64, listed apart), seeds 43 and 44 read
+    c[FT] = cells(json.load(open(os.path.join(HERE, "data", "step11_read.json"))))["F"]
+    s = summary(c)
     json.dump(s, open(os.path.join(HERE, "data", "step14_dose.json"), "w"), indent=1)
-    for name, sp in zip(("s14_dose_spec.json", "s14_dose_regions_spec.json"), specs(s)):
-        p = os.path.join(HERE, "data", name)
-        json.dump(sp, open(p, "w"), indent=1)
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
-    for a in list(WIDTH) + [PARENT]:
-        print(a, {k: "%.3g (G %.2f, spread %.2f)" % (s[a][k]["gmean"], s[a][k]["G"], s[a][k]["spread"])
-                  for k in ("all", "mse") + tuple(REGS)})
-    print("M", {k: round(v, 2) for k, v in s["M"].items()})
+    if "--claims" not in sys.argv:
+        for name, sp in zip(("s14_dose_spec.json", "s14_dose_regions_spec.json"), specs(s)):
+            p = os.path.join(HERE, "data", name)
+            json.dump(sp, open(p, "w"), indent=1)
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    r = lambda x: float("%.3g" % x)
+    print(json.dumps({a: {k: {"gmean": r(s[a][k]["gmean"]), "G": r(s[a][k]["G"]), "spread": r(s[a][k]["spread"]),
+                              "G_median_seed": r(s[a][k]["G_median_seed"]), "class": s[a][k]["class"],
+                              "seeds": [r(y) for y in s[a][k]["per_seed"]]} for k in s[a]}
+                      for a in list(WIDTH) + [PARENT, FT]} | {"M": {k: r(v) for k, v in s["M"].items()},
+                      "M_class": s["M_class"], "band": r(s["band"]), "reading": s["reading"]}))
 
 
 if __name__ == "__main__":
