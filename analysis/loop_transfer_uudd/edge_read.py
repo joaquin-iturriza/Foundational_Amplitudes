@@ -221,6 +221,8 @@ def trajsum():
              # the design's reference for refit0: S's own final refit and val (last checkpoint, per seed)
              "S_refit_final": [st("S", s)[max(st("S", s))]["refit_val"]["med_r"] for s in SEEDS],
              "S_val_final": [st("S", s)[max(st("S", s))]["val"]["med_r"] for s in SEEDS],
+             # the selected network (lowest val_loss_no_reg): trajectory.py's interpolation end, alpha = 1 (cold read A 2026-12-21)
+             "S_val_best": [next(x["val_med_r"] for x in T[f"d{D}_S_s{s}"]["interp"] if x["alpha"] == 1.0) for s in SEEDS],
              "S_val_step1": ms.get(1),
              "val0": {a: float(np.median([st(a, s)[0]["val"]["med_r"] for s in SEEDS])) for a in ("F", "S")}}
         if meet is not None:
@@ -263,6 +265,8 @@ def claims():
         q = Q[f"d{D}"]
         for a, v in q["refit0"].items():
             o[f"refit0_{a}_min"], o[f"refit0_{a}_max"] = f(min(v)), f(max(v))
+        o.update(S_val_final_min=f(min(q["S_val_final"])), S_val_final_max=f(max(q["S_val_final"])),
+                 S_val_best_min=f(min(q["S_val_best"])), S_val_best_max=f(max(q["S_val_best"])))
         o.update(S_refit_final_min=f(min(q["S_refit_final"])), S_refit_final_max=f(max(q["S_refit_final"])),
                  S_val_step1=f(q["S_val_step1"]), F_val0=f(q["val0"]["F"]), S_val0=f(q["val0"]["S"]), meet_step=q["meet_step"],
                  F_val_meet=f(q["F_val_meet"]), S_val_meet=f(q["S_val_meet"]))
@@ -572,6 +576,7 @@ def pt_refit(rid="FA-ccin2p3-deee37d3"):
     {d<k>_PT_s<seed>: {step0: {val, refit}, best: {val, refit}}} (val: the model's own val med|ln|; refit: the ridge
     refit of the frozen trunk on the run's training rows, read on val)."""
     import re, subprocess
+    _saved_job_after(rid, [r["rid"] for r in json.load(open(PT_RUNS)) if r["arm"] == "PT" and r["k"] in (4, 6) and r.get("rid")])   # repo-reviewer item 4 at 71c011555
     log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True, check=True).stdout
     out, cur = {}, {}
     for l in log.splitlines():
@@ -628,7 +633,7 @@ def figs4():
     TR = {"S": ("fresh weights", "blue", "o"), "NatS": ("fresh weights, the five-process\nparent's input preprocessing", "green", "^"),
           "F": ("the parent on five one-loop\n$2\\to2$ processes", "vermillion", "s"),
           "PT": ("that parent with tree $u\\bar u\\to d\\bar dg$ added", "purple", "D")}
-    arms = {a: {"label": f"{j + 1}. {l}", "color": c, "marker": m, "ms": 5, "line": None} for j, (a, (l, c, m)) in enumerate(TR.items())}
+    arms = {a: {"label": l, "color": c, "marker": m, "ms": 5, "line": None} for a, (l, c, m) in TR.items()}
     arms["band"] = {"label": "from scratch after training\n(its final refit), 3-seed range", "color": "blue", "band": True}
     arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
     recs = []
@@ -640,8 +645,8 @@ def figs4():
         b = T[f"d{k}"]["S_refit_final"]
         recs += [{"panel": i, "arm": "band", "x": x, "lo": min(b), "hi": max(b)} for x in (0.5, len(TR) + 0.5)]
     specs.append({"kind": "panels", "out": os.path.join(FIG, "trunk_refit"), "records": recs, "arms": arms,
-                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3, 4], "xticklabels": ["1", "2", "3", "4"],
-                              "xlabel": "frozen trunk (legend)"} for lab in ("10^2", "10^3")],
+                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3, 4], "xticklabels": ["fresh", "fresh,\nparent's\ninputs", "five-\nprocess\nparent", "parent\n+ tree"],
+                              "xlabel": "network read, frozen"} for lab in ("10^2", "10^3")],
                   "sharey": False, "yscale": "log", "ylabel": r"ridge refit $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$",
                   "process": LAB, "legend_spare": True, "ncols": 3, "spare_h_mult": 1.3, "panel_loc": "upper left"})
     os.makedirs(SPECS, exist_ok=True)
