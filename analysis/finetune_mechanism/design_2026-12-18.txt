@@ -196,3 +196,84 @@ Repo-review notes (2026-12-21): F_ps at 1e4/b128 stays at 3 seeds: its reads are
 with S_seed and Fn_ps on seeds 42-44. v4's line 'zng4g_ftnoset_read.py's single k2 ... is replaced' is reversed: the
 per-run std goes into zng4g_ps_read.py, where the parent_shared runs need it; the own-statistics runs keep S's std,
 which is theirs (target_stats=own on the same Z+4g pool), and their run dirs are no longer on CC to read it.
+
+Step C (2026-12-21, STUDIES.md step [5]; D539 "But these input settings were decided for a reason? why are they
+causing a problem now? We need to understand this", plural; D529) -- the pair logarithms at their adoption setup
+-------------------------------------------------------------------------------------------
+The reason. model.input_pair_logs (log(2 p_i.p_j/s)/5 of every pair, extra scalars per particle; 06b9353aa) was adopted
+with the rescale as one "input verdict" (D374 "Try all of them", D392 "we incorporate anything that provides a gain";
+plan/plan.yaml:30174-30182): on e+e- -> u u~ g, 1e5, 8000 steps, batch 16384, cosine, ONE seed (42) per arm
+(analysis/kit_benchmark/data/kit_fig_A_inputs.json), deepest bins (1e-7..1e-6) MSE(log10|M|^2):
+  control / pair logs only / rescale only / both: soft 14180 / 19100 / 0.393 / 0.200; collinear 30.1 / 10.1 / 47.2 /
+  2.21; bulk_test 8.2e-4 / 5.1e-4 / 5.4e-4 / 1.09e-4. Verdict "pair logs or soft rescale alone: each loses a limit the
+  combination keeps". The pair logs' part of the adoption is then: over the rescale alone they gain collinear (47.2 ->
+  2.21, 1.3 decades) and bulk (5.4e-4 -> 1.09e-4, 5x); on their own, collinear 30.1 -> 10.1 and bulk 0.62x. One seed each;
+  never tested on Z+4g. Step A (par:ftm_d374rep) showed the rescale's one-seed bulk gain was not real (six seeds 1.26
+  [0.86,1.85]); this step asks the same of the pair logs. At the D539 setup (batch 2048, 1953 steps) pair logs alone cost
+  Z+4g scratch 1.11x, inside seed spread (fig:ftm_zng4g_onesetting).
+Design. Step A's runs give the rescale-off and rescale-on arms at D374's setup, today's code, pair logs off (trial_1262
+has no input_pair_logs key, default 0): d374rep_off and d374rep_soft, u u~ g seeds 42-47, Z+4g seeds 42-44. Two arms
+are added at the same setup, everything else identical (job_kit.sh mode A, 1e5, 8000 steps, float64, heterosc mu_mse +
+sigma stage, kit_predict), n = the event's particle count (u u~ g: 5, as c15b3337; Z+4g: 7, as the zng4g scrpair configs):
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2   100000 8000 A tag=d374rep_softpair seed=<s> ++model.input_soft_eps=1e-8 ++model.input_pair_logs=5
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2   100000 8000 A tag=d374rep_pair     seed=<s> ++model.input_soft_eps=0.0  ++model.input_pair_logs=5
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_uq_zgggg__me2 100000 8000 A tag=d374rep_softpair seed=<s> ++model.input_soft_eps=1e-8 ++model.input_pair_logs=7
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_uq_zgggg__me2 100000 8000 A tag=d374rep_pair     seed=<s> ++model.input_soft_eps=0.0  ++model.input_pair_logs=7
+Seeds 42-44 for all four (12 runs); u u~ g gets 45-47 on any arm whose read below is unresolved at 3 seeds (step A's
+practice). Reads, per process, r = geometric mean over seeds with its 2-sigma interval (d374rep_read.py's measure),
+paired by seed where both arms share seeds:
+  softpair/soft: what the pair logs add to the rescale, i.e. what the current setup carries over the rescale alone.
+    u u~ g: deepest collinear bin, bulk_test, deepest soft bin, best validation; Z+4g: best validation.
+  pair/off: the pair logs on their own, as the rescale was read (on vs off, the other setting off).
+  softpair/off: the adopted combination against nothing, beside the single-seed numbers above.
+Outcomes. u u~ g collinear and bulk: an interval below 1 that covers the one-seed ratio -> the adoption gain is real;
+an interval covering 1 (or excluding the one-seed ratio from below) -> the one-seed gain was noise, as the rescale's bulk
+gain was. Z+4g validation: above 1 -> the pair logs cost Z+4g at the adoption setup too (the process's, as the rescale);
+covering 1 -> they cost nothing there, consistent with 1.11x at the D539 setup, and the Z+4g cost of the current setup is
+the rescale's alone. Either way the answer goes into par:ftm_d374rep's figure as two more arms (seed means with bars).
+Commit pin: step A's runs ran at the 2026-12-18 checkout; training-path commits since (git log -- models/ wrappers.py
+experiment.py base_experiment.py run.py preprocessing.py dataset.py scripts/job_kit.sh losses.py optim/ config/): only
+loop_factor (loop targets) and cfg_check (a config-check stop, default off), neither on the me2 mode-A path; checked
+by Hydra --cfg job before submission against a d374rep_soft run's config.yaml, key by key, the two flags the only diff.
+Cost: step A's measured 6 runs of u u~ g seeds 45-47 took 10.2 GPU-h (1.7 per run); Z+4g taken at step A's 2.1 per run
+(estimate, its 7 particles): 6 x 1.7 + 6 x 2.1 = 22.8 GPU-h, +10.2 if u u~ g needs seeds 45-47 on both arms. Wall
+--time=03:00:00. Study total ~117 GPU-h (D520: past 30 h "send it anyway" once shrunk; this is the 3-seed first wave).
+
+Step D, design v6 (2026-12-21, STUDIES.md step [4]; D519 "get to the bottom of what's happening"; D529 "it's never a
+question then if you should send a run"; D520 "if ... still somehow more than 30h, send it anyway") -- own searches
+-------------------------------------------------------------------------------------------
+Why. v5 (paired by seed against S_seed, target standardized with the parent's statistics) left the fine-tunes above
+scratch at 1e4/b128 (Fn_ps/S_seed 1.47 [1.25,1.73], Fn_pre_ps/S_seed 1.57 [1.32,1.87], F_ps/S_seed 2.49 [1.79,3.46])
+and F_ps above it at b2048 (1.56 [1.55,1.58]); every _ps arm ran at the HPs its own-statistics twin's search chose, so
+v4's rule triggers searches of their own for these four. The question each answers: does the fine-tune still lose to
+scratch when both are searched the same way, best against best (CLAUDE.md: "the same sweep for the feature, best
+against best")?
+Arms (every other setting as the v5 run of the same name; data.train_draw=seed, training.allow_tf32=false,
+data.drop_properties=[], data.species_onehot=false, float64, heterosc mu_mse + sigma stage, Z+4g 1e4 events):
+  1e4/b128, 31250 steps: S_seed (scratch, base sweep_config_tp_zng_d1e4_muon_b128_zgggg.yaml), Fn_ps
+    (sweep_config_ftmech_zng4g_ftnosetps_b128.yaml's parent), Fn_pre_ps (ftnosetpreps_b128's step-56000 snapshot), F_ps
+    (ftps_b128's parent, with both settings);
+  1e4/b2048, 1953 steps: S_seed (tp_zng_d1e4_muon_b2048_zgggg.yaml), F_ps (ftps_b2048's parent).
+  Fn_ps at b2048 (0.36 of scratch) and Fg_ps (1.08 [0.82,1.41]) are not triggered.
+Search (D241, D244, D685, D711, D738; template sweep/sweep_config_jeanzay_template.yaml): DyHPO, 8 trials, waves 3, 3,
+2, seed 42, single fidelity at the run's steps; fixed at his defaults: CosineAnnealingLR, cosanneal_warmup_frac 0.10,
+regularization_lambda 1e-8, ema false, MuonAdamW, muon_weight_decay 0.01, cosanneal_eta_min 1e-8, fine_tune.layer_decay
+0.9 (fine-tunes), fine_tune.lr_scale 1.0; searched: training.lr only, the template's space. The earlier searches ran WSD
+and searched weight decay, eta_min, warm-up and EMA: v6 moves every arm, scratch included, to his defaults, so the
+comparison is the current setup's.
+lr window: sweep/lr_law.py gives scratch b128 [5.5e-4, 4.9e-3] and fine-tune b128 [1.1e-3, 1.0e-2] at 31250 steps, a
+step count outside the Muon factor's measured range (533-8500), and the earlier searches at this exact cell chose lr
+9.2e-3 (S), 7.3e-3 (Fn), 1.0e-2 (F): the law's scratch window would exclude scratch's known optimum. The window is then
+set by hand, [c/3, 3c] with c the arm's earlier chosen lr at this cell (S 9.24e-3, Fn_ps and Fn_pre_ps 7.26e-3, F_ps
+1.02e-2 at b128; S 2.03e-2, F_ps 3.23e-3 at b2048, the ftx24_b2048 chosen trial), lr_law dropped with this reason in the
+config; range_extension enabled (a best in the outer tenth of the window adds 3 trials past that edge).
+Then seeds 43 and 44 of each arm's best trial (run_fixed_hp.py chunks), read paired by seed against S_seed's best
+trial's seeds: r = X_best/S_best, 2-sigma interval from the 3 per-seed log ratios (as zng4g_ps_read.paired), and the
+same at the v5 HPs beside it.
+Outcomes. r covers 1 or falls below it -> the residual at that cell was the HPs (the v5 HPs were the own-statistics
+twin's), and the fine-tune's cost is what search fixes; r above 1 at its own best -> the cost is the start's, and the
+study answers D519 for that cell with "the parent's start, not its HPs". Both are a branch of the D519 answer.
+Cost (estimate: v5's measured 1.06 h per b128 run on A100/H100, 0.5 h per b2048 run): searches 4 x 8 x 1.06 +
+2 x 8 x 0.5 = 41.9 GPU-h; seeds 4 x 2 x 1.06 + 2 x 2 x 0.5 = 10.5; total ~52 GPU-h (range extensions up to +12.7).
+Shrunk from ~100 (16 trials per arm, the earlier searches' size) to D244's 8 trials and one searched HP; fewer steps
+would change the cell being explained. Over 30 h after shrinking: D520 says send.
