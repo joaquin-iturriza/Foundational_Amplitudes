@@ -552,8 +552,8 @@ Every number below is printed by analysis/loop_r/dks/top_chk.py (this commit) on
   are not forward and are not judged.
 (6) Null alternative "switch": U_amp's term for |u| > m_t^2, nothing below. On windows that do not straddle m_t^2 it
   equals U_amp or nothing. On those that do, its jump makes a meaningless (+5.6, -6.0, +17.9, -17.6). On the stored
-  points fwd_top has the smaller |a| than both U_amp and switch on every transition window except 1 TeV k3 (-0.09
-  against switch -0.19: still smaller) and 100 TeV k8 (+0.02 against -0.05).
+  points fwd_top has the smallest |a| of the three on every transition window (1 TeV k3, 10 TeV k3-k5, 100 TeV
+  k4-k8); its margin over switch is smallest at 1 TeV k3 (-0.09 against -0.19) and 100 TeV k8 (+0.02 against -0.05).
 (7) Bar: |a| <= max(3 d, 0.05) (the floor of revs 10/11). d is coeffs' fit misfit on deterministic values. The
   transition measure is each window's |a| under fwd_top against U_amp's and switch's on the same window.
 (4) Held-out job (one CC CPU job, --item loop_r; design-reviewer before submission):
