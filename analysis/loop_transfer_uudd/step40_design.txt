@@ -1,4 +1,4 @@
-loop_transfer_uudd step [40] rev 1 (2026-12-21): a config check at submission, for every study
+loop_transfer_uudd step [40] rev 2 (2026-12-21; rev 1 below): a config check at submission, for every study
 
 Purpose. A fine-tune and the run it is compared with (its parent, its from-scratch control) must see the same data and
 preprocessing except where the study means them to differ. 2026-12-14 (e5f25c1fb, D630) changed the default
@@ -16,6 +16,87 @@ run_trial.parse_hp + build_command, `run.py --cfg job --resolve`, BOOK keys left
 1e-6, exit 1 on an undeclared key; study-specific). restore_run_config.diff. .claude/hooks/submit_guard.py (fact
 checks on a site submit command; refuses only on a fact read for certain).
 
+REV 2 (2026-12-21, design-reviewer FIX on rev 1 applied). Rev 1's design is kept below for its history; it failed
+because (i) a PreToolUse hook sees only `python .../submit_edge.py`, never the site submit calls the four submitters
+(submit_edge, submit_pt, submit_fixed_batch, drive.py) make from Python, so step 35's batch would have passed it;
+(ii) `run.py --cfg job --resolve` is the config before AmplitudeExperiment's resolve_property_keys /
+resolve_target_keys / resolve_model_block, run.py's new_run_draws_by_seed and the recipe fill, so every correct F from
+a pre-D630 parent would have been refused; (iii) its opt-in pieces only fire when someone names the pair, the very
+thing nobody did on step 35 (as with tools/cfg_diff.py and the design-reviewer's confound item, both by hand).
+
+Design (rev 2).
+(1) Where: inside the run, base_experiment.full_run right after the second _save_config("config.yaml")
+    (base_experiment.py:290), before init_geometric_algebra and any step. The config there is the one the run trains
+    with; the parent's config.yaml is on the same filesystem (the run loads its checkpoint). No copy of
+    job_rerun_trial.sh's or experiment's resolution logic. Library: tools/cfg_check.py (flat, same, BOOK from
+    partb_cfgdiff.py, moved; partb_cfgdiff.py then imports them).
+(2) Two comparisons, by fact (present on both sides, values differ under `same`, key not declared):
+    - against the parent (fine_tune.pretrained_path's run): only the keys a fine-tune inherits: the property table
+      (experiment._PROP_KEYS, data.drop_properties, use_PIDs), tokenizer and input-stats parts (data.input_stats_*,
+      momentum/mass scale, offshell stats), the preprocessing/transform keys, the model block. A difference stops the run.
+    - against each named control (CFG_CONTROL): all keys minus BOOK (partb's list plus the run-time fills) minus the
+      run's declared keys and the control's declared keys. A difference stops the run.
+    - a key present on one side only (added to config/ after the reference ran; 112 config/ commits since 2026-11-01)
+      is listed in cfg_check.json as a note, never a stop.
+(3) Declared = this run's own arm: the trial's hp (--hp of trial_job.sh/run_trial, the searched keys), the overrides
+    after job_rerun_trial.sh's third argument, and CFG_DECLARED=<k>[,<k>]. Never a sweep config's fixed_params (they
+    are every run's setup, the place a changed default hides). Written into the run's config as cfg_check.declared by
+    the launch path (run_trial.build_command and job_rerun_trial.sh pass +cfg_check.declared=[...]).
+(4) A resumed DyHPO segment (config_<idx>.yaml recomposed from config/, experiment.py:252-256): compared with segment
+    0's config.yaml over all keys minus BOOK and the segment counters; a difference stops the segment.
+(5) Controls not yet there or on another site:
+    - each run writes cfg_check.json at start (references read, references not found, keys compared, result);
+    - the control comparison is repeated at the run's end, before its eval, for a control that has started since;
+    - tools/cfg_check.py --item <study>: for every run matching the item's --match globs on every site, its saved
+      config.yaml (one site run cat per site, batched) and each named pair compared there; reports every pair not
+      checked and every difference. This is the check that covers same-batch, cross-site and either start order; it
+      is a required line in the result checklist (CLAUDE.md How work runs: before a finding goes to him, beside
+      design reviewed / code reviewed) before a result enters docs/results.tex: the step-35 confound would have been
+      caught there before its paragraph, whatever the site or start order.
+(6) Naming the control: CFG_CONTROL=<run dir>[,...] through site submit --env, set by one helper in sweep/ used by
+    submit_edge.py, submit_pt.py and submit_fixed_batch.py, the pair taken from each script's arm table (submit_edge:
+    S<->F, SP/Sinp/SPT/Sb2 -> S, SatF -> S, NatS/FatS -> F; submit_pt: PT/noLD/CC -> the F control trial_<k>_rerunfbs<s>,
+    Scc -> its Jean Zay S control; submit_fixed_batch: F -> K of the same search). Run dirs are known before
+    submission, so a control not yet started can be named. drive.py sweeps name none: their trials are compared with
+    their parent only (a case, not a gap to paper over: a sweep's trials are compared with each other by the search).
+(7) Optional, only if (1)-(6) are accepted and it stays small: the same cfg_check.pair() in each submitter's --dry
+    and submit path, composing both arms with run.py --cfg job --resolve and then applying experiment's resolve_*
+    functions (imported, not copied), the parent's config.yaml fetched once per batch; it refuses in the submitter.
+    Not a hook.
+(8) Cost of a stop: CC's queue is ~50 h to first start (STUDIES.md [37]), so a run stopped at start loses days; that is
+    why (5)'s item check exists and why (7) is offered. A stop at start never trains, so it costs no GPU-h.
+
+Cases (rev 2).
+  - fine-tune from a parent on its own site: (1)/(2) parent scope at start; a default changed since the parent on an
+    inherited key stops it; keys the run restores from the parent compare equal (the config is post-resolution).
+  - from-scratch control named for a fine-tune (the drop_properties case): at start if the F's config exists, at end
+    otherwise, and by (5) in any case; S's six-dropped default against F's [] stops/reports on data.drop_properties.
+  - a key the parent or control never had: a note in cfg_check.json and in (5)'s report.
+  - an intended difference: declared by the arm (3); a fixed_params pin is not a declaration.
+  - parent on another site: the run cannot load it either (it would fail first); a copied parent is on this site.
+  - control on another site: (5).
+  - parent with no saved config (checkpoint-only copy): job_rerun_trial.sh already fails on its data_stats.json; for
+    other launch paths (1) records "parent config not found" and stops (a fine-tune with an unknown parent setup).
+  - a sweep's many trials: each checks itself at start (cheap: two YAML reads); no per-sweep cache needed.
+  - two runs of one batch at once (same-batch control): each finds the other's config.yaml or not; whichever is
+    later checks at start, the earlier at its end; (5) covers both missing.
+  - a resumed segment: (4).
+  - a check that errors (unreadable YAML): cfg_check.json records the error and the run goes on; (5) reports it. A
+    stop is only on a read fact.
+  - Joaquin present or away: no question; a stop lists the keys; the fix is a pin or a declaration in the arm.
+  - a misfire (a stop on a correct run): a mechanical-worker fixes it with a test replaying it.
+
+Tests (tests/test_cfg_check.py, .venv-cpu): replay step 35's S d4 and F d4 at 718f5dcd3 (S composed with the
+six-dropped default; F's saved config with L22's []; a fixture copy of L22's config.yaml as saved on Jean Zay):
+S against F stops on data.drop_properties only; with ++data.drop_properties=[] as S's arm override it passes; a
+fixed_params pin of another key is not counted as declared; F against L22 passes on the inherited scope; a resumed
+segment composed after a default change stops; a key missing in L22 is noted, not a stop; --item mode on a toy
+two-site registry reports an unchecked pair.
+
+Build: a mechanical-worker, after design-reviewer PASS on rev 2. The checklist line in (5) is a rules change: it goes
+through claudemd-keeper and to Joaquin as a diff before it binds.
+
+---- rev 1 (superseded) ----
 Design.
 (1) tools/cfg_check.py, one library + CLI, moved out of partb_cfgdiff.py's general parts: resolve(job) builds the
     launched config exactly as the job will (sweep: run_trial.parse_hp + build_command + `run.py --cfg job --resolve`;
