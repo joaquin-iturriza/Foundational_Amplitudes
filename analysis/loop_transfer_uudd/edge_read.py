@@ -35,7 +35,9 @@ def live():
     last = {}
     for r in json.load(open(RUNS)):
         if r.get("rid"):
-            last[(r["k"], r["arm"], r["seed"])] = r
+            # step 37's drift replay of F on CC (idx+200) stands beside its Jean Zay twin, never in its place
+            arm = "F_CC" if r["arm"] == "F" and r["idx"] >= 200 else r["arm"]
+            last[(r["k"], arm, r["seed"])] = dict(r, arm=arm)
     return last
 
 
@@ -51,9 +53,10 @@ def collect(site="jeanzay"):
     remote = T.REMOTE.replace(old, 'os.path.join(t, "sigma_stage", "preds_test.npz")')   # t: the run dir
     have = dict(np.load(NPZ)) if os.path.exists(NPZ) else {}
     runs = [r for r in live().values() if r["site"] == site]
-    for i in range(0, len(runs), 6):   # a login read under a minute per call (D544)
-        part = runs[i:i + 6]
-        got = site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site=site, timeout=600, job=False)
+    n = max(1, len(runs)) if site == "ccin2p3" else 6   # CC: one CPU job for all (call again to read); else a login read under a minute per call (D544)
+    for i in range(0, len(runs), n):
+        part = runs[i:i + n]
+        got = site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site=site, timeout=600, job=None, job_timeout=3600)   # None: a CPU job on CC (its login nodes take no scripts), a login read elsewhere
         for r in part:
             rec = got.get(r["run_dir"])
             if not rec or rec.get("pool") is None:
@@ -85,9 +88,10 @@ def traj(site="jeanzay"):
     from common.readers import site_python
     have = json.load(open(TRAJ)) if os.path.exists(TRAJ) else {}
     runs = [r for r in live().values() if r["site"] == site]
-    for i in range(0, len(runs), 9):
-        part = runs[i:i + 9]
-        got = site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site=site, timeout=600, job=False)
+    n = max(1, len(runs)) if site == "ccin2p3" else 9   # CC: one CPU job (call again to read)
+    for i in range(0, len(runs), n):
+        part = runs[i:i + n]
+        got = site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site=site, timeout=600, job=None, job_timeout=3600)
         for r in part:
             have[key(r)] = dict(got[r["run_dir"]], rid=r["rid"])
             print(key(r), "missing" if got[r["run_dir"]].get("missing") else "trajectory read")
