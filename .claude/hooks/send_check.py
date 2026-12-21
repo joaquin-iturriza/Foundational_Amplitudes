@@ -779,7 +779,9 @@ def said_minute(quote):
     site = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(site)
     ts = [x for x in site.user_said(quote, "FA") if x and x != "?"]
-    cache[k] = min(ts)[:16] if ts else None
+    if not ts:
+        return None
+    cache[k] = min(ts)[:16]
     try:
         tmp = TYPED_CACHE + ".tmp"
         with open(tmp, "w") as fh:
@@ -800,18 +802,19 @@ def _labels_quote_ok(tool_input):
     return False
 
 
-def _asked_again_ok(tool_input):
+def _asked_again_ok(tool_input, ev=None):
     """A caption line 'Asked again: "<his words>"' whose words Joaquin typed (said_minute, the search `site decide`
     uses) lets an unchanged figure be sent again (2026-12-06, D857)."""
     cap = " ".join(_captions(tool_input)).replace("\\n", "\n")
     for m in re.finditer(r'Asked again:\s*["\u201c]([^"\u201d]{12,})["\u201d]', cap, re.I):
-        if said_minute(m.group(1)):
+        q = re.sub(r"\s+", " ", m.group(1)).strip().lower()
+        if any(q in re.sub(r"\s+", " ", t).lower() for t in last_user_texts(ev or {}, 3)) or said_minute(m.group(1)):
             return True
     return False
 
 
-def last_user_text(ev, tail=4 << 20):
-    """The text of Joaquin's last typed message in the event's transcript ('' when unreadable); tool results are no message."""
+def last_user_texts(ev, n=3, tail=4 << 20):
+    """Joaquin's last n typed messages in the event's transcript, newest first ([] when unreadable); tool results are no message."""
     path = ev.get("transcript_path") or ""
     try:
         with open(path, "rb") as f:
@@ -819,7 +822,8 @@ def last_user_text(ev, tail=4 << 20):
             f.seek(max(0, f.tell() - tail))
             lines = f.read().decode("utf-8", "ignore").splitlines()
     except OSError:
-        return ""
+        return []
+    out = []
     for l in reversed(lines):
         try:
             r = json.loads(l)
@@ -830,13 +834,19 @@ def last_user_text(ev, tail=4 << 20):
             continue
         t = c if isinstance(c, str) else " ".join(b.get("text", "") for b in c or [] if isinstance(b, dict) and b.get("type") == "text")
         if t.strip():
-            return t
-    return ""
+            out.append(t)
+            if len(out) == n:
+                break
+    return out
+
+
+def last_user_text(ev):
+    return (last_user_texts(ev, 1) or [""])[0]
 
 
 def asked_in_last_message(ev, path):
     """His last message asks for this figure again: 'again' / 'resend', or 'send' with the figure's basename stem."""
-    t = last_user_text(ev).lower()
+    t = " ".join(last_user_texts(ev, 3)).lower()   # "????" after the ask still stands for it
     if re.search(r"show me|final version|\bfigures?\b|\bresults?\b", t):   # asks to see results again (2026-12-21)
         return True
     stem = re.sub(r"(_v\d+)?\.png$", "", os.path.basename(path), flags=re.I).lower()
@@ -1128,7 +1138,7 @@ def evaluate(ev, terms, cwd):
         bad += [] if already_sent(p) else check(p, terms)
     # D857: an unchanged resend (same bytes, legend, data) is refused unless his last message asks for it again or a caption
     # line 'Asked again: "<his words>"' he typed says so
-    rs = [] if _asked_again_ok(ti) else resend_findings(ti, cwd)
+    rs = [] if _asked_again_ok(ti, ev) else resend_findings(ti, cwd)
     resent = [l for l in rs if not asked_in_last_message(ev, l.split()[0])]
     NOTES.extend(l + " (his last message asks to see results; sent as a note)" for l in rs if l not in resent)
     NOTES.extend(table_note(ti))

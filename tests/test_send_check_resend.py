@@ -69,3 +69,22 @@ def test_show_me_results_makes_resend_a_note(tmp_path, monkeypatch):
     assert send_check.asked_in_last_message(ask("just show me the final version of each figure that is relevant"), f)
     assert not send_check.asked_in_last_message(ask("how is the sweep going?"), f)
     assert line
+
+
+def test_ask_then_question_marks_then_resend(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(send_check, "SENT_STATE", str(tmp_path / "sent"))
+    monkeypatch.setattr(send_check, "TYPED_CACHE", str(tmp_path / "typed.json"))
+    monkeypatch.setattr(send_check, "said_minute", lambda q: None)
+    f = fig(tmp_path, "core_bulk", "a")
+    lg = tmp_path / "core_bulk.legend.txt"
+    lg.write_text(lg.read_text() + "# data: h1\n")
+    send_check.record_sent([f], str(tmp_path))
+    tr = tmp_path / "t.jsonl"
+    msgs = ["just show me the final version of each figure that is relevant", "????"]
+    tr.write_text("".join(json.dumps({"type": "user", "message": {"content": m}}) + "\n" for m in msgs))
+    ev = {"transcript_path": str(tr)}
+    assert send_check.asked_in_last_message(ev, f)                      # "????" is the last message; the ask is two back
+    cap = 'Final.\nAsked again: "show me the final version of each figure"'
+    assert send_check._asked_again_ok({"files": [f], "caption": cap}, ev)   # quote found in his typed messages, no lookup
+    assert not send_check._asked_again_ok({"files": [f], "caption": cap}, {})

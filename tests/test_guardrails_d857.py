@@ -29,7 +29,7 @@ def transcript(tmp_path, text):
 
 def test_unchanged_resend_is_refused(tmp_path, monkeypatch):
     f = resent_fig(tmp_path, monkeypatch)
-    monkeypatch.setattr(send_check, "_asked_again_ok", lambda ti: False)
+    monkeypatch.setattr(send_check, "_asked_again_ok", lambda ti, ev=None: False)
     monkeypatch.setattr(send_check, "NOTES", [])
     ev = {"tool_input": {"files": [f], "caption": "Two-loop histograms."}, "transcript_path": transcript(tmp_path, "thanks")}
     assert send_check.evaluate(ev, [], str(tmp_path / "analysis")) == 2
@@ -37,7 +37,7 @@ def test_unchanged_resend_is_refused(tmp_path, monkeypatch):
 
 def test_resend_allowed_by_his_last_message(tmp_path, monkeypatch):
     f = resent_fig(tmp_path, monkeypatch)
-    monkeypatch.setattr(send_check, "_asked_again_ok", lambda ti: False)
+    monkeypatch.setattr(send_check, "_asked_again_ok", lambda ti, ev=None: False)
     for said in ("Can you also send again the figures about the PID vs Quantum numbers?", "please send h now"):
         monkeypatch.setattr(send_check, "NOTES", [])
         ev = {"tool_input": {"files": [f], "caption": "x"}, "transcript_path": transcript(tmp_path, said)}
