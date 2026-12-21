@@ -63,7 +63,10 @@ def level_data():
     grp = {n: F.group(x, L[n]["pdgs"]) for n, x in rows.items()}
     tr = [n for n, v in L.items() if "T_g" in v and "train" in v["sets"] and not n.endswith("_loop")]   # content_fit's set
     Y = {"T_R": lambda n: L[n]["T_R"][2], "T_g": lambda n: L[n]["T_g"][2],
-         "coup": lambda n: -Fa[n]["coup"][2], "prop": lambda n: -Fa[n]["prop"][2]}
+         "coup": lambda n: -Fa[n]["coup"][2], "prop": lambda n: -Fa[n]["prop"][2],
+         # the propagator part ln F_R - ln F_P split: ln F_R's antenna R where F_P lacks it (no external gluon), and
+         # -ln X_P, F_g's propagator sum with unit couplings (fails.py factors' "ant" = -[n_g=0] ln R, "xp" = ln X_P)
+         "ant": lambda n: -Fa[n]["ant"][2], "xp": lambda n: -Fa[n]["xp"][2]}
     out = {}
     for fk, feat in (("add", F.content_features), ("glu", feat_glu)):
         X = np.array([feat(L[n]["pdgs"]) for n in tr])
@@ -108,7 +111,7 @@ def level():
     from scipy.stats import spearmanr
     rows, grp, M, off = level_data()
     for fk in ("add", "glu"):
-        for k in ("T_R", "T_g", "coup", "prop"):
+        for k in ("T_R", "T_g", "coup", "prop", "ant", "xp"):
             r = M[(fk, k, "rms")]
             print(json.dumps({"fit": fk, "y": k, "rms": round(r["all"], 2), "rms_glu": round(r["glu"], 2),
                               "rms_nog": round(r["nog"], 2), "n": r["n"], "n_glu": r["n_glu"]}))
@@ -123,7 +126,7 @@ def level():
         print(json.dumps(d))
     for n in F.NAMED[:3]:
         print(json.dumps({"probe": n, **{f"{fk}_{k}": round(M[(fk, k, n)], 2) for fk in ("add", "glu")
-                                          for k in ("T_R", "T_g", "coup", "prop")},
+                                          for k in ("T_R", "T_g", "coup", "prop", "ant", "xp")},
                           "low_g": round(-off[n]["g"]["bias"], 2)}))
     # the three figures share one key: colour = an external gluon or none, open = no trained process with the same
     # final-state species (group 2), so every row reads the same way
@@ -187,24 +190,35 @@ def level():
                     "ylabel": r"$\hat T-\mathrm{med}\,T$, split fit"},
                    room=0.03, legend_panel=0, legend="upper left", panel_loc="lower right", top=0.2))
     # figure A3: per held-out tree probe, each part's particle-count-fit miss (y) against T_g's (x), one panel per part
-    # of T_g = T_R + (ln F_R - ln F_P) + (ln F_P - ln F_g): a part on y = x carries T_g's miss
-    pa = {"T_R": (r"$P=\ln(|\mathcal{M}|^2/F_R)$", None), "prop": ("$P=\\ln(F_R/F_P)$,\nthe propagator part", None),
-          "coup": ("$P=\\ln(F_P/F_g)$,\nthe coupling part", None)}
-    have = [n for n in tree if ("add", "prop", n) in M]
+    # of T_g = T_R + [n_g=0] ln R - ln X_P + (ln F_P - ln F_g): a part on y = x carries T_g's miss. The propagator
+    # part ln F_R - ln F_P is split, since it holds F_R's antenna R where no gluon is external (cold read 2026-12-21)
+    pa = {"T_R": r"$P=\ln(|\mathcal{M}|^2/F_R)$", "ant": "$P=[n_g=0]\\,\\ln R$,\nthe antenna part",
+          "xp": "$P=-\\ln X_P$,\nthe propagator part", "coup": "$P=\\ln(F_P/F_g)$,\nthe coupling part"}
+    have = [n for n in tree if ("add", "ant", n) in M]
     recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", "T_g", n)], 3), "y": round(-M[("add", k, n)], 3)}
             for i, k in enumerate(pa) for n in have]
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"), "arms": {"fp": {"label": "$F_P$: $F_R$'s coupling powers with\n$F_g$'s propagator denominators", "color": "white", "marker": None, "line": "", "key": True},
-                                                                          **{k: v for k, v in arms.items() if k != "sfit"}}, "records": recs, "ncols": 2,
+    keys = {"kr": "$R$: $F_R$'s colour antenna; $n_g$: the\nnumber of external gluons",
+            "kx": "$X_P$: $F_g$'s sum over diagrams with\nevery coupling set to 1",
+            "fp": "$F_P$: $F_g$ with $F_R$'s coupling\npowers in place of its couplings"}
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"),
+                    "arms": {**{k: {"label": v, "color": "white", "marker": None, "line": "", "key": True} for k, v in keys.items()},
+                             **{k: v for k, v in arms.items() if k != "sfit"}}, "records": recs, "ncols": 3,
                     "legend_spare": True,
-                    "panels": [{"label": v[0]} for v in pa.values()],
+                    "panels": [{"label": v} for v in pa.values()],
                     "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$",
                     "ylabel": r"$\hat P-\mathrm{med}\,P$, count fit"},
                    room=ROOM))
+    Fa = json.load(open(os.path.join(DATA, "fg_factors.json")))["processes"]
+    for g in (False, True):   # the parts' own size on the fit's trained processes, by gluon case
+        tr = [n for n, v in L.items() if "T_g" in v and "train" in v["sets"] and not n.endswith("_loop")
+              and (21 in v["pdgs"]) == g]
+        print(json.dumps({"partsize": "glu" if g else "nog", "n": len(tr),
+                          **{k: round(float(np.median([-Fa[n][k][2] for n in tr])), 2) for k in ("ant", "xp")}}))
     for gi in (1, 2):   # how much of T_g's miss each part carries: median |miss| and the least-squares slope on T_g's
-        ns = [n for n, g in grp.items() if g == gi and ("add", "prop", n) in M]
+        ns = [n for n, g in grp.items() if g == gi and ("add", "ant", n) in M]
         x = np.array([M[("add", "T_g", n)] for n in ns])
         print(json.dumps({"parts_group": gi, "n": len(ns), **{
-            f"{k}_slope": round(float(np.polyfit(x, [M[("add", k, n)] for n in ns], 1)[0]), 2) for k in pa}}))
+            f"{k}_slope": round(float(np.polyfit(x, [M[("add", k, n)] for n in ns], 1)[0]), 2) for k in (*pa, "prop")}}))
 
 
 def rest():
@@ -443,6 +457,8 @@ def claims():
             d = json.loads(line)
             if "net" in d:
                 out.setdefault("net", {})[d["net"]] = d
+            elif "partsize" in d:
+                out.setdefault("partsize", {})[d["partsize"]] = d
             elif "move" in d:
                 out.setdefault("move", {})[d["move"]] = d
             elif "rest" in d:

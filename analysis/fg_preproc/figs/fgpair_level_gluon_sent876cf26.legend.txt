@@ -1,0 +1,13 @@
+# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
+# data: e128b51534ccf21bba85f2b28f422261299efcbf
+ylabel: $\hat T-\mathrm{med}\,T$, split fit
+xlabel: $\hat T-\mathrm{med}\,T$, count fit
+xlabel: $\hat T-\mathrm{med}\,T$, count fit
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$, count fit", "y": "$\\hat T-\\mathrm{med}\\,T$, split fit"}
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$, count fit", "y": ""}
+count fit: linear in the particle\ncounts of the pretraining processes
+split fit: separate coefficients with\nand without an external gluon
+process with an external gluon
+process without an external gluon
+open marker: no pretraining process has\nthe same final-state particle counts
+$y=x$
