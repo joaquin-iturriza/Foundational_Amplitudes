@@ -87,7 +87,10 @@ FROZEN_FILES = ("analysis/loop_r/synth5.py", "analysis/loop_r/data/step28_pred.j
                 "analysis/loop_r/data/step28_directions.json", "analysis/loop_r/data/step28_step0.json",
                 *FROZEN_SOURCES)
 # results read on a freeze: once one is on disk P is never re-frozen (write_pred)
-READ_FILES = ("analysis/loop_r/data/step28_controls.json", "analysis/loop_r/data/step28_split_order.json")
+READ_FILES = ("analysis/loop_r/data/step28_controls.json",)
+# rev 5b: the split-order read is a calibration input of the next freeze (its release rule pre-registered in rev 5b):
+# a re-freeze after it requires it committed and records its sha256 in pred.json's calibration_inputs
+CALIBRATION_FILES = ("analysis/loop_r/data/step28_split_order.json",)
 JOB_LIMIT = 21600     # the controls job's wall limit (s); no item starts within WALL_MARGIN of it
 WALL_MARGIN = 3600    # no new item after 5 h (the design-reviewer's rev 4 ruling)
 
@@ -1876,69 +1879,108 @@ def _fit_vp(lv, D):
             "spread": float(np.ptp(D)), "n": len(lv)}
 
 
+ML_STAB = 1e-3   # MadLoop's default MLStabThres: the relative precision it accepts a point at (MadLoopParams.dat)
+
+
+def _order_b(o):
+    """b_k of a squared split order of the [virt=QCD] interference: (its QCD power - 2)/2, the g_s power the order's
+    squared Born carries per amplitude (QCD^4 -> 2, QCD^2 QED^2 -> 1, QED^4 -> 0 on 2 -> 2)"""
+    return (o.get("QCD", 0) - 2) / 2
+
+
 def mov_release(raw, ref=None):
-    """the split-order read and its release rule (design rev 5, item 5). Per 2 -> 2 side: D_k(v) = c0_k(100 TeV) -
-    c0_k(1 TeV) per squared split order k (c0 over the order's own Born; column 0 the sum), fitted as top_vp.py. Rule,
-    in order: the sum's fit must reproduce top_vp.json's (coef and const within 1e-3; else "inconsistent: not
-    read"); on a quark-quark gluon-exchange side (beam and final of one flavour) the pure-QCD order (QED = 0) follows
-    c* in {+4, 0, -4} when |coef - c*| <= MOV_TOL and its residual <= MOV_TOL: the quark-quark space-like case is set
-    to c* when every such side agrees (applied at the next freeze), and L1 on the 22 pools is read on the pure-QCD
-    order's c0 of this job; a residual of the sum beyond the pure-QCD order's share-weighted D (spread > MOV_TOL)
-    sits in the EW-mixed orders and is listed with them named; otherwise unexplained (listed)"""
-    ref = ref or json.load(open(os.path.join(DATA, "top_vp.json")))
-    sides, cases = {}, []
+    """the split-order read and its release rule (design rev 5b, pre-registered before the job). Per 2 -> 2 side and
+    squared split order k: c0_k over the order's own Born, D_k(v) = c0_k(100 TeV) - c0_k(1 TeV), fitted as top_vp.py.
+     1. Consistency: the sum column per point against the production labels at the same v (forward_synth_all.json):
+        |c0_job - c0_prod| <= ML_STAB |c0_prod| (identical builds at identical points agree to ~1e-9: the s-channel
+        check, const - 4 dRe P_T <= 4e-9 on six sides); else "inconsistent: not read", the per-point differences by
+        key recorded, next attempt named.
+     2. On a quark-quark gluon-exchange side the pure-QCD order is predicted +4 (rule (a): two quark ends; rule (b):
+        2 (b - n_g) = 4): following +4 (|coef - 4| and its residual <= MOV_TOL) confirms it; following 0 or -4
+        contradicts both rules and arXiv:1103.0621 (B.5, B.7): G then lists every case at the next freeze and the
+        cause is a next attempt; following none is unexplained (listed).
+     3. Each mixed order k is predicted 2 (b_k - n_g) (our derivation from B.5, B.7 and 1405.0301): followed or
+        listed with the order named.
+    Release: the quark-quark space-like case set to +4 when every such side confirms it"""
+    ref = ref or json.load(open(os.path.join(DATA, "forward_synth_all.json")))
+    sides, conf = {}, []
     for nm in FOUR_Q:
         e = raw["entries"].get(nm)
         if not e or not e.get("keys"):
             sides[nm] = {"verdict": "not run", "errors": (e or {}).get("errors")}
+            conf.append("not run")
             continue
         so = e["split_orders"] or []
         qcd = next((k + 1 for k, o in enumerate(so) if o.get("QED", 0) == 0), None)
-        c0, sh = np.array(e["c0"], float), np.array(e["share"], float)
+        c0 = np.array(e["c0"], float)
         idx = {tuple(k.split(":")): i for i, k in enumerate(e["keys"])}
         pdg = {"v4_ds_ds": [1, 3, 1, 3], "v4_dd_dd": [1, 1, 1, 1], "v4_bb_bb": [5, 5, 5, 5], "v4_db_bd": [1, 5, 5, 1]}[nm]
+        n_g = sum(x == 21 for x in pdg)
         for side, X in (("t", 2), ("u", 3)):
-            lv = sorted({float(k[2]) for k in idx if k[0] == side})
-            pair = [(idx.get((side, "1000", f"{x:.1f}")), idx.get((side, "100000", f"{x:.1f}"))) for x in lv]
-            ok = [(x, i, j) for x, (i, j) in zip(lv, pair) if i is not None and j is not None]
-            lvv = np.array([x for x, _, _ in ok])
-            Dk = lambda col, w=False: np.array([c0[j, col] * (sh[j, col] if w else 1) - c0[i, col] * (sh[i, col] if w
-                                                else 1) for _, i, j in ok])
-            rec = {"orders": so, "per_order": {}}
-            for col in range(c0.shape[1]):
-                lab = "sum" if col == 0 else " ".join(f"{o}^{v}" for o, v in so[col - 1].items()) if col - 1 < len(so) \
-                    else f"col {col}"
-                if np.all(np.isfinite(Dk(col))):
-                    rec["per_order"][lab] = _fit_vp(lvv, Dk(col))
-            s0, r0 = rec["per_order"].get("sum"), ref.get(f"{nm}_nlo:{side}")
             key = f"{nm}:{side}"
-            if not s0 or not r0 or abs(s0["coef"] - r0["coef"]) > 1e-3 or abs(s0["const"] - r0["const"]) > 1e-3:
-                rec["verdict"] = "inconsistent with top_vp.json: not read"
+            lv = sorted({float(k[2]) for k in idx if k[0] == side})
+            ok = [(x, idx[(side, "1000", f"{x:.1f}")], idx[(side, "100000", f"{x:.1f}")]) for x in lv
+                  if (side, "1000", f"{x:.1f}") in idx and (side, "100000", f"{x:.1f}") in idx]
+            rec = {"orders": so}
+            # 1. the sum column against the production labels, per point
+            R = ref.get(f"{nm}_nlo:{side}", {})
+            bad = []
+            for rs in ("1000", "100000"):
+                prod = dict(zip(np.round(np.log10(R.get(rs, {}).get("v", [])), 1), R.get(rs, {}).get("c0", [])))
+                for x in lv:
+                    i = idx.get((side, rs, f"{x:.1f}"))
+                    p = prod.get(round(x, 1))
+                    if i is None or p is None or not np.isfinite(p):
+                        continue
+                    if not abs(c0[i, 0] - p) <= ML_STAB * abs(p):
+                        bad.append({"key": f"{side}:{rs}:{x:.1f}", "job": float(c0[i, 0]), "production": float(p)})
+            if bad or not R:
+                rec.update(verdict="inconsistent with the production labels: not read", differences=bad,
+                           next_attempt="diff the job's Cards/param_card.dat and MadLoopParams.dat against the "
+                                        "production standalone's of this entry, then rerun the chunks")
                 sides[key] = rec
+                conf.append("inconsistent")
                 continue
-            gl = pdg[0] == pdg[X]
-            q = Dk(qcd, w=True) if qcd is not None and np.all(np.isfinite(Dk(qcd, w=True))) else None
-            fq = rec["per_order"].get(" ".join(f"{o}^{v}" for o, v in so[qcd - 1].items())) if qcd else None
-            follows = [c for c in (4.0, 0.0, -4.0) if fq and abs(fq["coef"] - c) <= MOV_TOL
-                       and fq["max_resid"] <= MOV_TOL]
-            resid = None if q is None else float(np.ptp(Dk(0) - q))
-            ew = [lab for lab in rec["per_order"] if lab not in ("sum",) and "QED^0" not in lab]
-            rec.update(gluon_exchange=gl, qcd_follows=follows[0] if follows else None, ew_residual_spread=resid)
-            v = [f"pure-QCD order follows {follows[0]:+g}"] if follows else []
-            if resid is not None and resid > MOV_TOL:
-                v.append(f"residual in the EW-mixed orders ({', '.join(ew)}): listed with them")
-            rec["verdict"] = "; ".join(v) or "unexplained: listed"
-            if gl:
-                cases.append(rec["qcd_follows"])
+            lvv = np.array([x for x, _, _ in ok])
+            rec["per_order"] = {}
+            for col in range(c0.shape[1]):
+                D = np.array([c0[j, col] - c0[i, col] for _, i, j in ok])
+                if not np.all(np.isfinite(D)):
+                    continue
+                o = so[col - 1] if 0 < col <= len(so) else None
+                lab = "sum" if col == 0 else " ".join(f"{a}^{v}" for a, v in o.items()) if o else f"col {col}"
+                f = _fit_vp(lvv, D)
+                if o is not None:
+                    c = 2 * (_order_b(o) - n_g)
+                    f["predicted"] = c
+                    f["follows"] = abs(f["coef"] - c) <= MOV_TOL and f["max_resid"] <= MOV_TOL
+                rec["per_order"][lab] = f
+            fq = rec["per_order"].get(" ".join(f"{a}^{v}" for a, v in so[qcd - 1].items())) if qcd else None
+            follows = next((c for c in (4.0, 0.0, -4.0) if fq and abs(fq["coef"] - c) <= MOV_TOL
+                            and fq["max_resid"] <= MOV_TOL), None)
+            mixed = [lab for lab, f in rec["per_order"].items() if lab != "sum" and "QED^0" not in lab]
+            rec["gluon_exchange"] = pdg[0] == pdg[X]
+            rec["qcd_follows"] = follows
+            v = ["pure-QCD order follows +4: confirmed" if follows == 4.0 else
+                 f"pure-QCD order follows {follows:+g}: contradicts both rules and arXiv:1103.0621 (B.5, B.7)"
+                 if follows is not None else "pure-QCD order unexplained: listed"]
+            v += [f"{lab} follows 2 (b_k - n_g) = {rec['per_order'][lab]['predicted']:+g}" if
+                  rec["per_order"][lab].get("follows") else f"{lab} listed (not 2 (b_k - n_g))" for lab in mixed]
+            rec["verdict"] = "; ".join(v)
+            if rec["gluon_exchange"]:
+                conf.append("+4" if follows == 4.0 else "contradicts" if follows is not None else "unexplained")
             sides[key] = rec
-    qq = cases[0] if cases and all(c is not None and c == cases[0] for c in cases) else None
+    every = "contradicts" in conf
+    released = bool(conf) and all(c == "+4" for c in conf)
     l1 = {nm: {"points": len(e.get("keys") or []), "errors": e.get("errors"),
                "qcd_order": next((o for o in (e.get("split_orders") or []) if o.get("QED", 0) == 0), None)}
           for nm, e in raw["entries"].items() if nm not in FOUR_Q}
-    return {"sides": sides, "quark_quark_spacelike": qq,
-            "release": ("the quark-quark space-like case is set to %+g at the next freeze; L1 on the 22 pools is read "
-                        "on the pure-QCD order's c0 of this job" % qq) if qq is not None else
-                       "not released: the quark-quark space-like case stays listed (sides above)",
+    return {"sides": sides, "quark_quark_spacelike": 4.0 if released else None, "list_every_case": every,
+            "release": "the quark-quark space-like case is set to +4 at the rev 6 freeze; L1 on the 22 pools is read "
+                       "on the pure-QCD order's c0 of this job" if released else
+                       "a side contradicts both rules: at the rev 6 freeze G lists every top case; the cause is a "
+                       "next attempt" if every else
+                       "nothing released: the quark-quark space-like case stays listed; the controls job goes on rev 5",
             "l1_entries": l1}
 
 
@@ -2015,15 +2057,17 @@ def _selftest_controls_fixes():
     assert m["K4"] == {"t": {"pass": True}} and m["skipped"] == ["b"] and m["pools"]["a"] == {"x": 2}
     assert merge_controls({"skipped": ["a"]}, {"only": [], "skipped": ["c"]})["skipped"] == ["c"]
     # the re-freeze path: refused without --refreeze, and after results were read on the freeze
-    global READ_FILES
-    rf = READ_FILES
+    global READ_FILES, CALIBRATION_FILES
+    rf, cf = READ_FILES, CALIBRATION_FILES
     try:
         assert _raises(SystemExit, write_pred)
         with tempfile.NamedTemporaryFile(dir=DATA) as t:
             READ_FILES = (os.path.relpath(t.name, ROOT),)
             assert _raises(SystemExit, write_pred, "rev test")
+            READ_FILES, CALIBRATION_FILES = (), (os.path.relpath(t.name, ROOT),)   # rev 5b: an uncommitted input
+            assert _raises(SystemExit, write_pred, "rev test")
     finally:
-        READ_FILES = rf
+        READ_FILES, CALIBRATION_FILES = rf, cf
 
 
 def _raises(exc, f, *a):
@@ -2115,34 +2159,34 @@ def selftest():
     assert _coll_props(Ph, 0, 2, [2, -2, 2, 23, 23], True)[0][1:] == (False, ("q", "q"))
     # the repo-reviewer's FIX at 58a899f6a, each finding replayed
     _selftest_controls_fixes()
-    # rev 5 item 5: the split-order read's release rule on made-up columns (pure-QCD order at -4 dP; then an EW residual)
+    # rev 5b item 3: the split-order read's pre-registered release rule on made-up columns
     from analysis.loop_r.top_vp import P as Psp, MT
     from analysis.loop_r.forward_synth import V
 
-    def raw_of(ew_slope):
+    def raw_of(cq, cw, shift=0.0):
         ent, ref = {}, {}
         for nm in FOUR_Q:
-            keys, c0, sh = [], [], []
+            keys, c0 = [], []
             for rs in MOV_SQRTS:
                 for side in "tu":
                     for v in V:
-                        q = -4 * Psp(v * rs ** 2 / MT ** 2) + 1.0
-                        w = ew_slope * np.log10(v) * (rs > 1e3)
+                        q, w = cq * Psp(v * rs ** 2 / MT ** 2) + 1.0, cw * Psp(v * rs ** 2 / MT ** 2) - 0.5
                         keys.append(f"{side}:{rs:g}:{np.log10(v):.1f}")
                         c0.append([0.9 * q + 0.1 * w, q, w])
-                        sh.append([1.0, 0.9, 0.1])
-            ent[nm] = {"keys": keys, "split_orders": [{"QCD": 6, "QED": 0}, {"QCD": 4, "QED": 2}], "c0": c0, "share": sh}
-            lv = np.round(np.log10(V), 1)
-            for side in "tu":
-                D = np.array([0.9 * (-4 * (Psp(10 ** x * 1e10 / MT ** 2) - Psp(10 ** x * 1e6 / MT ** 2))) + 0.1 * ew_slope * x
-                              for x in lv])
-                ref[f"{nm}_nlo:{side}"] = _fit_vp(lv, D)
+                        ref.setdefault(f"{nm}_nlo:{side}", {}).setdefault(f"{rs:g}", {"v": [], "c0": []})
+                        ref[f"{nm}_nlo:{side}"][f"{rs:g}"]["v"].append(v)
+                        ref[f"{nm}_nlo:{side}"][f"{rs:g}"]["c0"].append(0.9 * q + 0.1 * w + shift)
+            ent[nm] = {"keys": keys, "split_orders": [{"QCD": 6, "QED": 0}, {"QCD": 4, "QED": 2}], "c0": c0}
         return {"entries": ent}, ref
-    rel = mov_release(*raw_of(0.0))
-    assert rel["quark_quark_spacelike"] == -4.0 and rel["sides"]["v4_dd_dd:t"]["verdict"] == "pure-QCD order follows -4"
-    rel = mov_release(*raw_of(1.0))
-    assert rel["quark_quark_spacelike"] == -4.0 and "; residual in the EW" in rel["sides"]["v4_dd_dd:t"]["verdict"]
-    assert rel["sides"]["v4_dd_dd:t"]["verdict"].endswith("(QCD^4 QED^2): listed with them")
+    rel = mov_release(*raw_of(4.0, 2.0))
+    assert rel["quark_quark_spacelike"] == 4.0 and not rel["list_every_case"], rel["release"]
+    assert rel["sides"]["v4_dd_dd:t"]["verdict"] == ("pure-QCD order follows +4: confirmed; QCD^4 QED^2 follows "
+                                                     "2 (b_k - n_g) = +2")
+    rel = mov_release(*raw_of(-4.0, 0.7))
+    assert rel["quark_quark_spacelike"] is None and rel["list_every_case"]
+    assert rel["sides"]["v4_dd_dd:t"]["verdict"].endswith("QCD^4 QED^2 listed (not 2 (b_k - n_g))")
+    rel = mov_release(*raw_of(4.0, 2.0, shift=0.01))
+    assert rel["quark_quark_spacelike"] is None and rel["sides"]["v4_dd_dd:t"]["differences"]
     # the controls job's pieces: the sidecar resolver on a fake tree, the chunked reach, the merge, K4's placement
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -2222,17 +2266,19 @@ LIT = {
                             "ours (design C2): poles exact, remainder of weight <= 2, so at most L^2 along power-like "
                             "directions, and a growing term needs a degenerating ratio, a Born zero or a Landau singularity "
                             "(rev 4: or the ratio m_t^2/q^2 of an internal gluon's virtuality, the top VP below).",
-        "top_vp": "rev 4: the top-quark loop in an internal gluon propagator, renormalized in the decoupling scheme "
-                  "(subtracted at zero momentum, MadLoop's treatment of the top): a published universal one-loop term "
-                  "that U lacks. Form: P(x) = int_0^1 z(1-z) ln(1 + z(1-z) x) dz space-like, Re P_T(x) = int z(1-z) "
-                  "ln|1 - z(1-z) x| dz time-like (analysis/loop_r/top_vp.py; Collins-Wilczek-Zee 1978 is the "
-                  "reviewer's citation, not on arXiv, not read here). Measured coefficients (top_vp.py, m_t = 172.5 "
-                  "= mg5_pipeline_final.V4_MT): q q~ -> q' q~' (pure-QCD Born, the s-channel gluon's VP the only top "
-                  "loop) D = c0(100 TeV) - c0(1 TeV) = +4 dRe P_T(s/m_t^2) = +6.273886, to 4e-9 (the reviewer's -6.03 "
-                  "was the space-like P at s: 4 dP = 6.035); gg -> gg:t D = -3.994 dP(|t|/m_t^2) at every v. The two "
-                  "signs are opposite; why is not established (gg -> gg has top loops beyond the t-channel VP). G "
-                  "carries each where it is measured; a space-like gluon with a quark leg has no measured sign and is "
-                  "listed above 1.5 TeV (synth5.top_vp)."},
+        "top_vp": "rev 5b: the top quark in c0 at |q^2| >> m_t^2. Established: MadLoop subtracts massive modes at "
+                  "zero momentum (Hirschi et al. arXiv:1103.0621 sect. 3.2.2, App. B.2); its heavy-flavour UV "
+                  "counterterms carry b |A0|^2 (4/(3 eps)) T_F (mu_R^2/m_t^2)^eps in the alpha_s counterterm (eq. "
+                  "(B.5), b the g_s power of the Born amplitude) and -n_g |A0|^2 (4/(3 eps)) T_F (mu_R^2/m_t^2)^eps in "
+                  "the gluon wave function (eq. (B.7), n_g the external gluons), which cancel when b = n_g; so the "
+                  "per-process coefficient is 2 (b - n_g) in units of P: an evaluator scheme choice, not a new "
+                  "universal term; above m_t the top acts as a light flavour whose subtraction is not MS-bar (ours). "
+                  "Measured on 2 -> 2 (data/top_vp.json @22048cc60, D = c0(100 TeV) - c0(1 TeV)): q q~ -> q' q~' +4 "
+                  "dRe P_T(s/m_t^2) to 4e-9, q g 0, g q~ -> g q~ / g g -> q q~ 0, g g -> g g:t -3.994 dP(|t|/m_t^2): "
+                  "all 2 (b - n_g). Open: the propagator shape (which q^2 enters P) in 2 -> 3, the quark-quark "
+                  "space-like sides (Borns mixing QCD and EW: the split-order job), the legacy uubar_ddbar 12.414. "
+                  "Next reading: MG5_aMC arXiv:1405.0301 (near eq. (2.81), App. D). G sets the measured case where "
+                  "rule (b) agrees (synth5.top_vp)."},
     "per_limit": {
         "L1": {"one_loop": "Del Duca-Schmidt hep-ph/9810215 eq. (oneloop) (2 -> 3 MRK, gluon exchange, dispersive part; "
                            "impact factors eq. (vert), quark hep-ph/9711309 eq. (lqver), Lipatov vertex eq. (looplip)); "
@@ -2335,6 +2381,12 @@ LIT = {
                            "with Larin-van Ritbergen-Vermaseren (Nucl. Phys. B438 (1995) 278) and disagrees with "
                            "Bernreuther-Wetzel (Nucl. Phys. B197 (1982) 228), the reviewer's citation, not on arXiv, not "
                            "read here.",
+    "two_loop_field_decoupling": "rev 5b: Chetyrkin-Kniehl-Steinhauser hep-ph/9708255 App. B eq. (B.2), N_c = 3, "
+                                 "covariant gauge, a = alpha_s^(n_f)(mu)/pi, L = ln(mu^2/m_h^2): quark field zeta_2 "
+                                 "= 1 + a^2 (5/144 - L/12) + O(a^3) (no one-loop term), gluon field zeta_3 = 1 + a "
+                                 "L/6 + a^2 (91/1152 + (29/96) L + (3/32) L^2) + O(a^3); both gauge dependent ('Of "
+                                 "course, zeta_2 and zeta_3 are both gauge dependent'; the xi terms enter at a^3). "
+                                 "Text: analysis/loop_r/given/cks_hep-ph_9708255.txt:1524-1580.",
     "notes": "texts read from arXiv TeX sources (scratchpad p/src_*); equation names are the TeX \\label names; "
              "readings marked 'ours' are inferences, not quotes"}
 
@@ -2363,11 +2415,21 @@ def write_pred(refreeze=None):
             sys.exit(f"write_pred: {rel} differs from HEAD's: commit or restore it before a re-freeze")
         if refreeze == old.get("freeze_rev"):
             sys.exit(f"write_pred: the freeze {freeze_commit()} already carries the label {refreeze!r}")
+    calib = []
+    for f in CALIBRATION_FILES:
+        if os.path.exists(os.path.join(ROOT, f)):
+            tracked = subprocess.run(["git", "ls-files", "--error-unmatch", f], cwd=ROOT, capture_output=True)
+            if tracked.returncode or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", f], cwd=ROOT).returncode:
+                sys.exit(f"write_pred: the calibration input {f} must be committed before a freeze uses it")
+            calib.append({"file": f, "sha256": _sha(open(os.path.join(ROOT, f), "rb").read()),
+                          "commit": subprocess.run(["git", "log", "-1", "--format=%h", "--", f], cwd=ROOT,
+                                                   capture_output=True, text=True).stdout.strip(),
+                          "role": "calibration input: the split-order read's pre-registered release rule (rev 5b)"})
         sup.append({"commit": freeze_commit(), "freeze_rev": old.get("freeze_rev"), "design": old.get("design")})
     from analysis.loop_r.top_vp import a_bound
-    pred = {"design": "analysis/loop_r/design_step28.txt rev 5 (the design-reviewer's FIX of 2026-12-21 on rev 4 and "
-                      "the repo-reviewer's FIX at 58a899f6a applied; rev 5 to review)",
-            "freeze_rev": refreeze or "rev 5", "supersedes": sup,
+    pred = {"design": f"analysis/loop_r/design_step28.txt {refreeze or 'rev 5'} (rev 5: both FIXes of 2026-12-21 on rev "
+                      "4; rev 5b: the design-reviewer's FIX on rev 5; later revs as the file says)",
+            "freeze_rev": refreeze or "rev 5", "supersedes": sup, "calibration_inputs": calib,
             "frozen_with": "analysis/loop_r/synth5.py at the same commit, the functions of frozen_sha256 (sha256 of "
                            "inspect.getsource; check_frozen asserts them) and the files of FROZEN_SOURCES; P is never "
                            "edited after step 3",
@@ -2381,8 +2443,13 @@ def write_pred(refreeze=None):
                          "used": "a propagator's measured case where rule (b) is defined and agrees; else listed at "
                                  "100 TeV, d + a_bound(1e4) per propagator at 10 TeV, left out at 1 TeV",
                          "a_bound_10TeV": a_bound(1e4),
-                         "open": "the cause of the per-case signs is not established here; the published "
-                                 "decoupling VP alone has one sign both sides of q^2 = 0"},
+                         "established": "the per-process coefficient 2 (b - n_g) comes from MadLoop's zero-momentum "
+                                        "top subtraction (arXiv:1103.0621 eqs. (B.5), (B.7)): an evaluator scheme "
+                                        "choice, not a new universal term; at |q^2| >> m_t^2 the top acts as a light "
+                                        "flavour (ours)",
+                         "open": "the propagator shape (which q^2 enters P) in 2 -> 3; the quark-quark space-like "
+                                 "case (mixed-order Borns: the split-order job); the legacy uubar_ddbar 12.414",
+                         "next_reading": "MG5_aMC arXiv:1405.0301 (near eq. (2.81), App. D)"},
             "local": {n: local_predictions(n, check=False) for n in ("v4_bbx_aag_nlo", "v4_epem_ccxg_nlo")},
             "directions_file": os.path.relpath(DIRS, ROOT),
             "parent_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,

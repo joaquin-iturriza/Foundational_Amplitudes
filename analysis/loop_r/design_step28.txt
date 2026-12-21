@@ -738,3 +738,82 @@ arXiv:1103.0621 (eqs. (B.5), (B.7) and the paragraph citing them, sect. 4): see 
    Disk: 26 standalones at an assumed <= 0.5 GB each, <= 13 GB under $SCRATCH/zz_mixed_order_virt_step28 (an
    estimate; each standalone's du is logged), plus the chunk results (about 0.1 GB). 0 GPU.
  - The main read: rev 4's 7.9e5 points, with the deep share re-sized from timing_deep before its submission.
+
+==== rev 5b (2026-12-21) ====
+The design-reviewer's FIX on rev 5 (repo-reviewer PASS at 4b359138d). No frozen function changes. check_frozen still
+returns 133e86af6, so no re-freeze is needed before the split-order job. The text changes to pred.json's top_term
+and the two-loop record enter pred.json at the rev 6 freeze (write_pred's text, not hashed).
+
+== Item 1: C1/C2, what is established and what is open (replaces rev 5's "cause open") ==
+ Established:
+  - MadLoop subtracts massive modes at zero momentum (arXiv:1103.0621 sect. 3.2.2, App. B.2).
+  - Its heavy-flavour UV counterterms carry b (the g_s power of the Born amplitude) in the alpha_s counterterm, eq.
+    (B.5), and -n_g (external gluons) in the gluon wave function, eq. (B.7). They cancel when b = n_g.
+  - So the per-process coefficient is 2(b - n_g) in units of P. Every measured 2 -> 2 case is 2(b - n_g).
+  - This is an evaluator's scheme choice, not a new universal term. Our step: at |q^2| >> m_t^2 the top acts as a
+    light flavour whose subtraction is not MS-bar, so c0 runs with ln(q^2/m_t^2).
+  The term is called neither "the published term" nor "cause open".
+ Open: the propagator shape in 2 -> 3 (which q^2 enters P), the quark-quark space-like case (Borns that mix QCD and
+  EW), and the legacy uubar_ddbar 12.414.
+ Next reading: MG5_aMC arXiv:1405.0301 (near eq. (2.81), App. D). App. B of 1103.0621 has been read.
+ Why rule-(b) agreement is right on the strata G fixes: a soft or collinear gluon emission adds one to both b and
+  n_g, and g -> q q~ with a hard quark end has a reduced Born with b = n_g, so b - n_g is the reduced process's.
+ LIT["completeness"]["top_vp"] and write_pred's top_term ("established", "open", "next_reading") say the same.
+
+== Item 2: the order of the jobs ==
+ Option (a):
+  1. the split-order job goes now and is read (synth5.py mov_read -> data/step28_split_order.json, committed);
+  2. rev 6 is written and re-frozen (pred --refreeze "rev 6");
+  3. the controls job goes on rev 6.
+ The controls job goes on rev 5 only if the read releases nothing (mov_release's "nothing released").
+ The re-freeze is not blocked by the split-order output:
+  - READ_FILES (results that block any re-freeze) is now data/step28_controls.json alone;
+  - data/step28_split_order.json is a CALIBRATION_FILES entry. A freeze after it requires it committed, and records
+    it in pred.json's calibration_inputs (file, sha256, commit, role);
+  - its release rule (item 3) is written before the job runs, so using it changes P by a rule fixed in advance.
+
+== Item 3: the release rule, pre-registered (synth5.mov_release) ==
+ 1. Consistency, per point.
+    - Test: the job's sum column against the production labels at the same v and sqrt s (forward_synth_all.json):
+      |c0_job - c0_prod| <= ML_STAB |c0_prod|.
+    - ML_STAB = 1e-3 is MadLoop's default MLStabThres, the relative precision it accepts a point at. Identical builds
+      at identical points agree to about 1e-9 (the s-channel check: const - 4 dRe P_T <= 4e-9 on six sides).
+    - The job now evaluates placed points at the card's top width, as the production labels are made (no
+      _zero_top_width; this also removes the chunks' race on the card).
+    - On a failure: "inconsistent: not read", with the per-point differences by key. Next attempt: diff the job's
+      param_card and MadLoopParams against the production standalone's for that entry.
+ 2. Quark-quark gluon-exchange sides, the pure-QCD order: predicted +4 by both rules (two quark ends; 2(b - n_g),
+    b = 2, n_g = 0).
+    - Follows +4 (MOV_TOL): confirmed, and the case is set to +4 at rev 6.
+    - Follows 0 or -4: contradicts both rules and 1103.0621 (B.5, B.7). G lists every top case at rev 6, and the cause
+      is a next attempt.
+    - Follows none of them: unexplained, listed.
+ 3. Each mixed order k: predicted 2(b_k - n_g), with b_k = (the order's QCD power - 2)/2, the g_s power of its
+    squared Born per amplitude. On the four-quark 2 -> 2 entries that is +2 for QCD x EW and 0 for EW^2. This is our
+    derivation from B.5, B.7 and 1405.0301. Each order is followed or listed, with the order named.
+ Released: the quark-quark space-like case = +4 when every such side confirms it. L1 on the 22 pools is then read
+  on the pure-QCD order's c0 of this job.
+
+== Item 4: the timing standalones on CC, read before the controls job ==
+ The paths are datagen._virt_standalone_dir: ${MG5_WORK_DIR:-$WORK/mg5amcnlo}/<base>_virt_standalone, with base
+ v4_epem_ccxg, v4_bbx_zzz, v4_bbx_aag, v4_bg_abg, v4_bg_bgg.
+ Their presence is read with one site run listing .certified, .mg5_string and SubProcesses/P0_*/matrix2py*.so per
+ path.
+ Guard case list, "the read before the job" (result slot, filled when read):
+  - all five ready: nothing is built;
+  - absent: built by the job (its own);
+  - present but not ready: refused and listed, never rebuilt.
+  Result: (to be filled from that site run).
+
+== Item 5: the two-loop record ==
+ LIT["two_loop_field_decoupling"]: the field decoupling constants of hep-ph/9708255 App. B eq. (B.2)
+ (given/cks_hep-ph_9708255.txt:1524-1580), N_c = 3, covariant gauge:
+  - quark: zeta_2 = 1 + a^2 (5/144 - L/12), first at two loops;
+  - gluon: zeta_3 = 1 + a L/6 + a^2 (91/1152 + (29/96) L + (3/32) L^2);
+  - a = alpha_s/pi, L = ln(mu^2/m_h^2), both gauge dependent per the text.
+ It enters pred.json at the rev 6 freeze.
+
+== Item 6: the split-order job's memory ==
+ 16 CPUs, 16 workers, --hdr=--mem=64G: 4 GB per worker, above an MG5 + f2py build's peak (an estimate).
+ Optional "one worker per standalone": not needed. The _zero_top_width race is gone, since placed points do not
+ rewrite the card. MadLoop's filter files are written by each entry's first chunk, which runs alone.

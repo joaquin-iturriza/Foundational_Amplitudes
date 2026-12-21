@@ -318,7 +318,11 @@ def eval_one(sa, string, pdg, m_finals, n, seed, points=None):
     pts = [np.asarray(mom)[perm] for mom in pts]
     slot_pdgs = [pdg[j] for j in perm]
     slot_m = [masses[j] for j in perm]
-    with NV._zero_top_width(os.path.join(sa, "Cards", "param_card.dat")):
+    # placed points (loop_r step 28 rev 5b): at the card's top width, as the production labels are generated (and
+    # no card rewrite, so the chunks that share a standalone never race on it); the pole scan at zero width
+    import contextlib
+    ctx = contextlib.nullcontext() if points else NV._zero_top_width(os.path.join(sa, "Cards", "param_card.dat"))
+    with ctx:
         sys.path.insert(0, p0)
         os.chdir(p0)
         import matrix2py
