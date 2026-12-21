@@ -1343,7 +1343,7 @@ probes $\mathrm{med}\,T_g$ lies within the trained one-loop processes' range, an
 median $|\mathrm{med}\,\Delta|$ of $3.34$ for $T_g$ and $2.65$ for $T_R$, $T_g$ worse on $18$. This means that $T_g$ is a sound target only where a trained process shares the held-out process's
 final-state particle counts and gluon case; a catalogue for the $T_g$ target needs both gluon cases at every final-state
 content it is to reach.
-% src: python3 analysis/fg_preproc/pair_why.py claims @a05ee9622
+% src: python3 analysis/fg_preproc/pair_why.py claims @7edddb07b
 % claim: net.nog.n=208
 % claim: net.nog.g_med_abs_bias=0.15
 % claim: net.nog_none.n=2
@@ -1449,7 +1449,7 @@ content it is to reach.
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_fitnet.pdf}}\\
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_gluon.pdf}}\\
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_parts.pdf}}
-\caption{Why the zero-shot level of a held-out process holds for the network trained with $F_R$ and breaks for the
+\caption{Why the zero-shot level of a held-out process stays closer for the network trained with $F_R$ and breaks for the
 network trained with $F_g$. The answer the rows build: where no pretraining process has the same final-state particle
 counts, the level of the network trained with $F_g$ follows the guess of a fit linear in the particle counts of the
 pretraining processes at about half its size (second row, right: the black line, the least-squares fit on the open
@@ -1458,12 +1458,13 @@ with an external gluon, because $F_g$ changes form with one (third row): without
 over diagrams of Eq.~\eqref{eq:fg}, with one it is $F_R$'s colour antenna times the mean over diagrams of the factor
 for the lines the antenna does not describe. On those processes the miss sits in $F_g$'s propagator
 denominators, not in $F_R$'s colour antenna, whose part of the miss has the opposite sign (last two rows). The
-network trained with $F_R$ does not follow its own count fit (second row, left, flat about $y=0$), so a miss of that
-fit does not reach it; why it does not is not shown here, nor are its misses on processes without an external gluon
-(first row, left) or the processes without one where the network trained with $F_g$ is high (first row, left). The two catalog\_v4 pretrainings are identical but for the target,
+network trained with $F_R$ follows its own count fit less on the same open markers, slope $0.18$ (second row,
+left), and that fit misses $\ln(|\mathcal M|^2/F_R)$ less there, median $|\hat T-\mathrm{med}\,T|$ of $1.68$ against
+$2.72$, so it stays closer. Why its slope is smaller is not shown here, nor are, on processes without an external
+gluon (first row, left), its own large misses or those where the network trained with $F_g$ is high. The two catalog\_v4 pretrainings are identical but for the target,
 $\ln(|\mathcal M|^2/F_R)$, with $F_R$ the coupling powers times the colour antenna, or $\ln(|\mathcal M|^2/F_g)$, with
 $F_g$ the diagram factor, an incoherent sum over tree diagrams of couplings squared times propagator denominators (Eq.~\eqref{eq:fg});
-one seed each. The level is the median over a process's events of $\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$. Each point is one held-out tree process, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
+one seed each. Each point is one held-out tree process, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
 trained at, predicted zero-shot; green
 squares without and purple circles with an external gluon; an open marker means no pretraining process has the same final-state particle counts; the dashed line is
 $y=x$. Every axis is a guess minus the truth. First row: the network's level, the median over the process's events of
@@ -1492,8 +1493,11 @@ miss of $\ln(|\mathcal M|^2/F_g)$. Processes without an external gluon have larg
 in the sum.}
 \label{fig:fgpair_level}
 \end{figure}
-% src: python3 analysis/fg_preproc/pair_why.py claims @a05ee9622
+% src: python3 analysis/fg_preproc/pair_why.py claims @7edddb07b
 % claim: lgroup.2.add_slope_offg=0.51
+% claim: lgroup.2.add_slope_offR=0.18
+% claim: lgroup.2.add_T_R_med_abs=1.68
+% claim: lgroup.2.add_T_g_med_abs=2.72
 % allow: 0 because the line y = 0
 % allow: 2 because the square of |M|^2
 % allow: 1 because every coupling set to 1, a definition
