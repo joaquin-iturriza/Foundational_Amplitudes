@@ -191,3 +191,8 @@ Reader (reviewer FIX of v5): S_seed's MSE(log|M|^2) is its val mu-MSE x its own 
 draw (checked within 5% of the Z+4g pool's 1.120, each run's std recorded); v3's rule applied: an arm with two or more
 blown-up seeds marks every read it enters not resolved.
 Design reviewed 2026-12-21: PASS (v5, after three FIX rounds: seed sizing and the paired read, the draw confound, the property-table pins, the S_seed std check).
+Repo-review notes (2026-12-21): F_ps at 1e4/b128 stays at 3 seeds: its reads are resolved there (F_ps/S 2.89
+[2.57,3.24], F_ps/Fn_ps 1.66 [1.37,2.02], both excluding 1), so more seeds would not change a branch; it is paired
+with S_seed and Fn_ps on seeds 42-44. v4's line 'zng4g_ftnoset_read.py's single k2 ... is replaced' is reversed: the
+per-run std goes into zng4g_ps_read.py, where the parent_shared runs need it; the own-statistics runs keep S's std,
+which is theirs (target_stats=own on the same Z+4g pool), and their run dirs are no longer on CC to read it.

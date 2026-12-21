@@ -1,13 +1,15 @@
 """finetune_mechanism step [3], design_2026-12-18.txt v4 (D519 "get to the bottom of what's happening", D746 "fine-tunes
 never standardize the target with its own statistics"): the q q~ -> Z+4g fine-tunes rerun with
-fine_tune.target_stats=parent_shared, at their own-statistics twins' chosen trials, seeds 42-44:
+fine_tune.target_stats=parent_shared, at their own-statistics twins' chosen trials, seeds 42-44 (v5: 42-52 for
+1e4/b128's Fg, Fn, Fn_pre, and S_seed, the matched scratch control drawn by seed, paired by seed):
   1e4/b128: Fg_ps (9-process gluon/Z parent, best checkpoint), Fn_ps (28-process parent without the two settings,
             final), Fn_pre_ps (the same parent's step-56000 snapshot, at Fn's HPs), F_ps (28-process parent with both
             settings); 1e3/b128: Fg_ps, Fn_ps, Fn_pre_ps; 1e4/b2048: F_ps, Fn_ps.
 Measure: best val MSE(log|M|^2) = min val mu-MSE x each run's own data_stats.json prepd_std^2 (the parent's pooled
 sigma under parent_shared; asserted against the values read on CC 2026-12-21: 2.442 gluon parent, 2.497 both
 28-process parents). The own-statistics twins and scratch S come from the committed reads zng4g_ftnoset_b<B>.json and
-zng4g_d1e3.json. Ratios: three-seed geometric means with the 2-sigma seed interval (zng4g_d1e3_read.ratio).
+zng4g_d1e3.json. Ratios: paired by seed where both arms drew by seed (v5, deciding), the unpaired geometric-mean
+ratio with its 2-sigma interval (zng4g_d1e3_read.ratio) beside.
 Rules (v4): Fg_ps/Fn_pre_ps (1e4: covers 1 -> the Fg gain came from the stage; below 1 -> Fn_pre_ps's own search
 first; 1e3: above 1 -> breadth counts at 1e3 whatever the stage, else Fn_pre_ps's own search first); Fg_ps/Fn_ps
 (dilution: hi < 1 yes, lo > 1 gluon worse, lo > 0.65 no effect of the needed size); F_ps/Fn_ps (the settings' cost);
@@ -186,9 +188,9 @@ def plot(res):
                 continue
             twin = "S" if k == "S" else CELLS[c][k][2]
             if twin:
-                recs += [{"panel": i, "arm": k if k == "S" else k + "_own", "x": x - 0.15 + 0.05 * (j - 1), "y": y}
+                recs += [{"panel": i, "arm": k if k == "S" else k + "_own", "x": x - 0.15 + 0.03 * (j - (len(cell["best_own"][twin]) - 1) / 2), "y": y}
                          for j, y in enumerate(cell["best_own"][twin])]
-            recs += [{"panel": i, "arm": k, "x": x + 0.15 + 0.05 * (j - 1), "y": y}
+            recs += [{"panel": i, "arm": k, "x": x + 0.15 + 0.03 * (j - (len(cell["best_ps"].get(k, [])) - 1) / 2), "y": y}
                      for j, y in enumerate(cell["best_ps"].get(k, []))]
             x += 1
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "zng4g_ps"), "records": recs, "arms": arms,

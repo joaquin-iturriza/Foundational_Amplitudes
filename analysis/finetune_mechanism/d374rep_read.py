@@ -96,6 +96,9 @@ def main():
             cell[m]["soft_over_off"] = ratio(np.array(per["soft"]), np.array(per["off"]))
             for q in ("r", "lo", "hi"):   # decades
                 cell[m]["soft_over_off"][f"log10_{q}"] = float(np.log10(cell[m]["soft_over_off"][q]))
+        blown = [a for a in ARMS if sum(k.startswith(f"{p}|{a}|") for k in res["blowups"]) >= 2]
+        if blown:   # design v3: an arm with two or more blown-up seeds leaves the cell's reads not resolved
+            cell["not_resolved"] = f"two or more blown-up seeds in {blown}"
         res["cells"][p] = cell
     ad = adoption_runs()
     res["adoption"] = dict(ad, bulk_soft_over_off=ad["soft"]["bulk"] / ad["off"]["bulk"])   # D374's one-seed ratio
