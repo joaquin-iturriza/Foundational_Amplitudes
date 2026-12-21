@@ -299,7 +299,9 @@ def claims():
                                 "verdict": w.get("verdict"), "bar": w["band"] * v["G0"],
                                 "spread_A": max(ms["A"]) / min(ms["A"]), "spread_B": max(ms["B"]) / min(ms["B"]),
                                 "n_runs": len(ms["A"]) + len(ms["B"]), "nll_rise": len(w["nll_rise"]),
-                                "blowups": len(w["blowups"])}
+                                "blowups": len(w["blowups"]),
+                                **{f"mse_{a}": float(np.mean([x["mse"] for x in v["runs"][case][a].values() if "mse" in x]))
+                                   for a in ("A", "B")}}   # MSE(ln|M|^2) = mean r^2, its mean over seeds
         o["n_runs"] = sum(x["n_runs"] for x in o["cases"].values())
         o["nll_rise"] = sum(x["nll_rise"] for x in o["cases"].values())
         o["blowups"] = sum(x["blowups"] for x in o["cases"].values())
