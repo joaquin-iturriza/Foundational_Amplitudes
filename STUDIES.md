@@ -177,7 +177,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 - folder: analysis/ft_edge/
 - runs: ftedge_*
-- in flight: FA-ccin2p3-3f2a5ed5 (step 14 trajectories CPU job on CC; the worker that waited on it handed back 2026-12-21 at its budget)
+- in flight: study-worker a5352d6005819a239 (2026-12-21: step 15 checks, then the step 14 read); FA-ccin2p3-3f2a5ed5 (step 14 trajectories CPU job on CC)
 - status: running
 - question: Zero-shot matters as the fine-tune's starting point; why does a good pretraining not keep its edge through fine-tuning (D631)? First: is the loss of the edge an artefact of reading MSE(log|M|^2) (re-read the existing fine-tune-against-scratch cells in median |Delta|, per region, delta plots)? If the edge is really lost: what happens along the trajectory (validation and per-region error every few steps from step 0, the distance of the weights from the parent per layer, the update sizes, the loss landscape between parent and fine-tuned weights, the representations' drift (CKA per layer against the parent), the head's re-fit, the optimizer state, the learning-rate and warmup at the restart), with every explanation we can think of tested, not a few lr variations; and every result of this plan must hold for fine-tuning too.
 - his words:
