@@ -13817,8 +13817,8 @@ The medians compared so far could hide a fine-tune that is good on most events a
 therefore draw the distribution of $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events, at the
 checkpoint of lowest validation loss, together with the predicted and true distributions of $\ln(V/B)$. We find that
 the whole distribution moves with the median: the from-scratch network at the target's own standardization lies
-lowest (test median $8.95\times10^{-6}$), the one at the parent's standardization and the fine-tune at its batch size
-and learning rate lie about a decade higher ($5.53\times10^{-5}$ and $1.09\times10^{-4}$), and the fine-tune at
+lowest (geometric mean over the seeds of the test median $8.95\times10^{-6}$), the one at the parent's standardization and the fine-tune at the
+from-scratch network's batch size and learning rate ($385$ and $0.0018$) lie about a decade higher ($5.53\times10^{-5}$ and $1.09\times10^{-4}$), and the fine-tune at
 learning rate $0.055$ highest ($5.53\times10^{-4}$), with a second peak near $10^{-3}$
 (Fig.~\ref{fig:ftedge_s15r_delta}). Along the width of the standardization, again the whole distribution moves
 (Fig.~\ref{fig:ftedge_s14r_delta}); the one second peak, near $10^{-3.2}$ at width 0.894, is the seed whose selected
@@ -13834,7 +13834,7 @@ events between neighbouring bins and no network misses a part of the distributio
 % claim: F.gmed=5.53e-4
 % claim: S.bulk_ratio_dev_pct=0.847
 % claim: F.bulk_ratio_dev_pct=3.16
-% allow: 5000 50 0.055 0.894 3.2 3 because they are the test-set size, the bin threshold of the claim, the arms' learning rate and width, and the peak's position read off the figure
+% allow: 5000 50 385 0.0018 0.055 0.894 3.2 3 because they are the test-set size, the bin threshold of the claim, the arms' batch size, learning rates and width, and the peak's position read off the figure
 
 \begin{figure}[t]
 \centering
