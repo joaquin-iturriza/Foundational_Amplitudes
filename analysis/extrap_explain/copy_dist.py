@@ -280,10 +280,10 @@ def draw_zs():
 
 
 def draw():
-    """figs/copy_dist: one panel per (target group, input): rows the t t~ H + X family, the H H t t~ family and the
-    two targets with from-scratch networks; columns the six pretrainings; in each d(prediction,
+    """figs/copy_dist: one panel per (target group, input): rows the t t~ H + X family, the two targets with
+    from-scratch networks and the H H t t~ family; columns the six pretrainings; in each d(prediction,
     truth) and d(prediction, P*) against D (zero shot, fine-tuned at 10, 100, 1000), d(truth, P*) dotted, and in the
-    third row the from-scratch network with the same input"""
+    second row the from-scratch network with the same input"""
     from tools.plot import draw as pdraw
     s = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))["summary"]
     recs, panels = [], []
