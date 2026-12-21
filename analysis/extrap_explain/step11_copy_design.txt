@@ -429,3 +429,25 @@ Step 13 revision, FIX applied (design-reviewer 2026-12-21):
   d(pred, P*), the networks zero shot and at D = 10, 1000 (and from scratch at those D), each histogram at unit area.
 - repo-reviewer FIX at 22255d589 (open): the fine-tunes of the other four pretrainings (228 reads) restore the brief's
   "every pretraining s11c_c had"; the two linear PDG-id inputs lean toward P* zero shot and have no fine-tuned panel.
+Step 15 (2026-12-21): the fine-tunes of the four other pretrainings, so copy_dist covers every pretraining at every D
+(repo-reviewer FIX at 22255d589, restoring the 2026-12-21 brief's "every pretraining s11c_c had", which the step 13
+design-reviewer FIX had cut to two; the two linear PDG-id inputs lean toward P* zero shot, 11 and 10 of 15, and had no
+fine-tuned panel).
+- States: no_BL, no_BL_spin, species, species_mass at d10, d100, d1000 (s11c.FT_REST4), the 19 new targets: 228 reads
+  of step 10's best trials (s4bft_cells), nothing retrained.
+- Placement: 215 of the 228 checkpoints are on Jean Zay, 13 on CC-IN2P3. Jean Zay is not used this turn (not asked);
+  the 215 sigma_stage folders (129 MB) are site-copied to CC $SCRATCH/zz_s11c_ckpt/runs/<sweep>/<trial>/sigma_stage
+  (new folder, nothing overwritten; the runs/<sweep> part keeps ZS_SAVE_PER_PARENT's folder name); every pool (19
+  dsigma test pools and 19 own test pools) checked present on CC 2026-12-21. site pick FA --jobs 19: ccin2p3 19 jobs,
+  done in ~0.4 h. 19 jobs of scripts/job_zero_shot_parent.sh, one per target, 12 parents each, reads to
+  $SCRATCH/zz_s11c_ft/<sweep>/ (new subfolders); the own test pool added to a job for each arm's first cell (the
+  self-check: these four arms' fine-tunes were never read before).
+- Cost: step 14's CC jobs (1-3 parents, ~1 min setup + ~15-45 s a parent and pool); 12 parents x 1-2 pools: ~10-20
+  min; --hdr=--time=00:45:00; upper 19 x 0.75 = 14 GPU-h at the limit, expected ~4 GPU-h.
+- Then: copy_dist.py hist_fetch on the new states (CC CPU jobs), FT_ARMS = ARMS6 in copy_dist.py (from scratch only
+  beside all QN and PDG id, token, the two inputs that have one, said in the caption), redraw copy_dist with six
+  columns, cold read 2, repo-reviewer and notes-editor re-review, words-check. No verdict written (his open question).
+- Cases: a read job failing (triaged; reads per parent, idempotent, resubmitted); a copied checkpoint missing or
+  incomplete (zero_shot_parent fails on the missing parent, job_zero_shot_parent.sh exits on ZERO_SHOT_MISSING);
+  a self-check far from the fine-tune's own recorded test loss (the read path is wrong: stop, nothing drawn); a site
+  down (wait, said).

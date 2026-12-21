@@ -24,6 +24,8 @@ ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
 FT_STATES = (("qn", "d10"), ("pid", "d10"), ("qn", "d1000"))   # revision 1: all QN and PDG id, token at D = 10; all QN at 1000
 # step 13 (design-reviewer FIX 2026-12-21): D = 100 for the two inputs with from-scratch networks, PDG id, token at 1000
 FT_REST = (("qn", "d100"), ("pid", "d100"), ("pid", "d1000"))
+# step 15 (repo-reviewer FIX 22255d589): the four other pretrainings at every D, so copy_dist has every pretraining
+FT_REST4 = tuple((a, d) for a in ("no_BL", "no_BL_spin", "species", "species_mass") for d in ("d10", "d100", "d1000"))
 ZS_SAVE, FT_SAVE = "zz_s11c_zs", "zz_s11c_ft"
 READ_ARGS = "--split test --eval-subsample 10000"
 
@@ -60,6 +62,19 @@ def jobs(states=FT_STATES, zs=True, selfcheck=True):
     n = sum(len(j["parents"]) for j in ft.values())
     assert n == len(nt) * len(states), f"{n} fine-tune cells, expected {len(nt) * len(states)}"
     return out + list(ft.values())
+
+
+def jobs_on(states, site, ckpt_root):
+    """jobs(states) moved to one site: another site's parents read from ckpt_root/<sweep>/<trial>/sigma_stage (their
+    site copy, `runs/` kept in ckpt_root so ZS_SAVE_PER_PARENT names the folder as before), one job per target, each
+    arm's first cell's own test pool as its self-check"""
+    out = {}
+    for j in jobs(states, zs=False, selfcheck=True):
+        k = out.setdefault(j["name"], dict(j, site=site, parents=[], recipes=j["recipes"].split(",")[0]))
+        k["parents"] += [p if j["site"] == site else os.path.join(ckpt_root, p.split("/runs/", 1)[1]) for p in j["parents"]]
+        k["recipes"] = ",".join(dict.fromkeys(k["recipes"].split(",") + j["recipes"].split(",")))
+    assert all("/runs/" in p for k in out.values() for p in k["parents"]), "a parent outside a runs/ folder"
+    return list(out.values())
 
 
 def _register():
@@ -772,7 +787,9 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "jobs_rest", "selftest", "label_fetch", "v3diff", "step8_fetch", "step8_counts", "where", "read", "claims", "draw"])
+    ap.add_argument("cmd", choices=["pools", "jobs", "jobs_rest", "jobs_rest4", "selftest", "label_fetch", "v3diff", "step8_fetch", "step8_counts", "where", "read", "claims", "draw"])
     {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "step8_counts": step8_counts, "where": where, "read": read, "claims": claims, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs())),
      # step 13 (copy_dist): FT_REST; revision 1 already self-checked every (site, arm) of qn and pid
-     "jobs_rest": lambda: print(__import__("json").dumps(jobs(FT_REST, zs=False, selfcheck=False)))}[ap.parse_args().cmd]()
+     "jobs_rest": lambda: print(__import__("json").dumps(jobs(FT_REST, zs=False, selfcheck=False))),
+     # step 15: every parent on CC-IN2P3, Jean Zay's from their copy under $SCRATCH (CKPT_ROOT)
+     "jobs_rest4": lambda: print(__import__("json").dumps(jobs_on(FT_REST4, "ccin2p3", os.environ["CKPT_ROOT"])))}[ap.parse_args().cmd]()
