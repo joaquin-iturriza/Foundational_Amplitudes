@@ -12963,15 +12963,15 @@ We find that, at the hyperparameters searched under their own target statistics,
 28-process parents end above scratch at $10^4$ events and batch $128$, as the current setup's parent does at batch
 $2048$, while at $10^3$ events every fine-tune beats scratch (Fig.~\ref{fig:ftm_zng4g_ps}); whether those above it stay
 above under the parent's statistics waits on that search. At
-$10^3$ events every fine-tune beats scratch, the 28-process parent's by $r=0.43$ $[0.41,0.46]$. At $10^4$ events and
+$10^3$ events the 28-process parent's fine-tune beats scratch by $r=0.43$ $[0.41,0.46]$. At $10^4$ events and
 batch $2048$ the 28-process parent without the two input settings (log-rescaled momenta and pairwise invariant
 logarithms) beats scratch, $r=0.36$ $[0.34,0.37]$, and the
 current setup's parent, with both, ends above it, $r=1.56$ $[1.55,1.58]$. At batch $128$ the fine-tune from the 9-process
 parent is unresolved against scratch, $r=1.08$ $[0.82,1.41]$, an interval that covers $1$. The 28-process parent's ends above scratch, $r=1.47$ $[1.25,1.73]$, and
-so does its snapshot before the cooldown, $r=1.57$ $[1.32,1.87]$; the 9-process fine-tune, from a checkpoint before its
-own cooldown, is lower than both, $r=0.73$ $[0.60,0.90]$ and $0.69$ $[0.55,0.86]$. Two seeds of the snapshot's
-fine-tune blew up, so by the design's rule both of its reads are not resolved, and whether the checkpoint's stage
-causes the gap waits on the snapshot fine-tune's own search. The current setup's parent is highest, $r=2.49$ $[1.79,3.46]$. The seed-drawn scratch matches the
+the 9-process fine-tune, from a checkpoint before its own cooldown, is lower than it, $r=0.73$ $[0.60,0.90]$. The
+fine-tune from the 28-process parent's snapshot before its cooldown gives $r=1.57$ $[1.32,1.87]$ against scratch and
+$0.69$ $[0.55,0.86]$ for the 9-process fine-tune over it, both not resolved by the design's rule, since two of its
+seeds blew up; whether the checkpoint's stage causes the gap waits on its own search. The current setup's parent is highest, $r=2.49$ $[1.79,3.46]$. The seed-drawn scratch matches the
 earlier scratch that trained every seed on the same events, $1.04$ $[0.89,1.22]$ (the ratio of geometric means: the
 earlier scratch drew its events differently, so its seeds do not pair). Four runs blew up (validation above
 ten times its best so far) and are read at their best checkpoint: seed $49$ of the 28-process fine-tune at a fraction
