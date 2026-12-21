@@ -19,14 +19,14 @@ Derivation (ours; the inputs are Bogdan-Grabovsky hep-ph/0701144 eq. (5), given/
     m_t to |u|: A_LL - A_TT -> -6 C_F ln(|u|/m^2) + kappa (kappa = 2 C_F, derived in rev 17 below), so
       DA -> D[f_LL (-6 C_F ln(|u|/m^2) + kappa)],  f_LL -> r^2/(4 + r^2),
     and the single log's m_t dependence at fixed s, c = (dDc0/dL)/ln(m2^2/m1^2) -> 6 C_F D[r^2/(4 + r^2)] / ln(m2^2/m1^2).
-Rev 17 (below) closes DA at every |u| (zero width). Not in the closed form: the build's tree top width beyond the TT class (MadGraph's
-Breit-Wigner in a spacelike propagator), which breaks the universality of the poles at O((Gamma/m)^2 |u|/(|u| + m^2))
-and so puts extra ln s and ln^2 s terms into c0 at mu^2 = s (MadLoop's convention).
+Rev 17 (below) closes DA at every |u| (zero width); rev 17b closes the build's tree top width (MadGraph's Breit-Wigner in
+a spacelike propagator) in every class (lp_total_width). The width breaks the universality of the poles at
+O((Gamma/m)^2 |u|/(|u| + m^2)) and so puts extra ln s and ln^2 s terms into c0 at mu^2 = s (MadLoop's convention).
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py selftest
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py check      # closed form vs top_pv -> data/top_regge_check.txt
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py scanpred   # rev 16: top_pv on the m_t 100/500 scan's points
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py deep       # rev 14e's deep windows on top_pv's c0
-    .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py lp         # rev 17: the whole LP closed form -> data/top_regge_lp.txt
+    .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py lp         # rev 17/17b: the whole LP closed form -> data/top_regge_lp.txt
 """
 import io
 import json
@@ -219,6 +219,107 @@ def width_TT(x, w, g):
     return float(gam * 2 * mp.pi * CF_ * mp.log(1 + x) * (1 - x) / x - gam ** 2 / (1 + gam ** 2) * (s["se_v"] + s["ct_v"]))
 
 
+# ---------------------------------------------------------------- rev 17b: the width term of every class
+# Graphs grouped by their number n of tree top propagators (box + s-channel vertex: n = 0; the two vertex triangles: 1;
+# self-energy + mass counterterm: 2), b_n their zero-width shares per class Born, as Laurent series [eps^-2, eps^-1,
+# eps^0], each entry (A, B) with A at ln(s/m^2) = 0, B per ln(s/m^2), mu = m = 1. With the tree Breit-Wigner,
+# 1/(u - m^2) -> z/(u - m^2), z = 1/(1 + i gam), gam = -(Gamma/m)/(1 + x), the Born per class goes as z (TT) and as
+# (1 + x) - x z = (1 - i g) z (LL, S: the s channel carries 1 + x, the top exchange -x), g = Gamma/m. So
+#   c_k(Gamma) = Re[(b0 (1 + i gam) + b1 + b2 / (1 + i gam)) F] (+ r2 at eps^0),  F = 1 (TT), (1 + i g)/(1 + g^2) (LL, S),
+#   r2 = -3 C_F (TT), C_F (R_s - 3) with R_s = (1 + x)(1 - g gam)/(1 + g^2) (LL, S),
+# and the class Born weights become f_TT, f_L (1 + g^2) (a common 1/(1 + gam^2) drops).
+#  - b2 = (se_v + ct_v) (TT), -x (se_v + ct_v) (LL, S): self-energy and on-shell counterterm, closed (sect_L).
+#  - b1: the vertex triangles (tri_L). The W_L vertex inside the loop is eps_L = k/M_W + delta; its k/ part by the Ward
+#    identity k2/ = b/ - t/ (b, t the loop bottom and top): (t/ + m) k2/ P_L b/ = (t/ + m) P_R D_b - D_t P_L b/ - m (t/ + m) P_L b/,
+#    i.e. the Goldstone (Yukawa) triangle (tri 'TY' in the W-Born normalisation) + the top two-point piece
+#    C_F (-2 x (B0 + B1) - 4 B0) (its Dirac projections on the LL / S Born are t/ P_L -> x, P_L -> -1/m) + the
+#    4-dim-numerator rational -C_F (2 + x) (from b_4^2 = D_b - b~^2; read on top_pv as exactly -C_F (2 + x) at four x).
+#  - b0: c2 = -2 C_F all in b0; Re c1 = -3 C_F + 2 C_F ln(s/m^2) at zero width (universal), so Re b0[-1] = that - b1 - b2;
+#    Im b0 = -2 pi C_F at eps^-1 and -pi B_class at eps^0 (each from ln(-s) = ln s - i pi in the box and the s-channel
+#    vertex); Re b0[0] = the zero-width class value (classes_lp) - r2(0) - b1 - b2.
+def _B0B1(x):
+    u = -mp.mpf(x)
+    B0 = L(0, 1, 2 + (1 - u) / u * mp.log(1 - u))
+    return B0, lsc(1 / (2 * u), ladd(lsc(-1, L(0, 1, 1)), lsc(-(u - 1), B0)))
+
+
+def tri_L(x, w):
+    """vertex-triangle shares at the p1 end, Laurent: T vertex in the loop (TT: other end T; YT: other end Y), Y vertex
+    (YY, TY), kW (W_L vertex, its k/ part), cS (S class, T vertex in the loop, the outer L vertex's contact term), dl
+    (delta = eps_L - k/M_W in the loop)"""
+    P = pv_tri(x, w); u, pq, mw2, x = P["u"], P["pq"], mp.mpf(w), mp.mpf(x)
+    sumC = ladd(P["C12"], P["C1"], P["C2"], P["C0"]); out = {}
+    for c, rS4 in (("TT", mp.mpf(1) / 2), ("YT", u / 2)):
+        out[c] = lsc(CF_, ladd(lsc(-2, ladd(lsc(-2, P["C00"]), lsc(mw2, sumC))), lsc(4 * rS4, ladd(P["C1"], P["C2"], P["C0"]))))
+    l4 = ladd(P["B0w"], [0, 2 * P["C00"][0], 2 * P["C00"][1]])
+    for c, rY2 in (("YY", mp.mpf(1)), ("TY", u)):
+        out[c] = lsc(CF_, ladd(lsc(4, ladd(l4, lsc(pq, ladd(P["C1"], P["C2"], P["C0"])), lsc(u, P["C2"]))), lsc(-2 * rY2, P["C2"])))
+    B0, B1 = _B0B1(x)
+    out["kW"] = ladd(out["TY"], lsc(CF_, ladd(lsc(-2 * x, ladd(B0, B1)), lsc(-4, B0))), L(0, 0, -CF_ * (2 + x)))
+    out["cS"] = lsc(CF_ * (u - 1), ladd(lsc(4, P["C00"]), lsc(-2 * mw2, sumC)))
+    out["dl"] = lsc(4 * CF_ * mw2, ladd(lsc(-u, sumC), P["C1"], P["C0"]))
+    return out
+
+
+def sect_L(x):
+    """top self-energy (Dirac q/ projection, se_v) and on-shell mass counterterm (ct_v), Laurent, per TT Born"""
+    u = -mp.mpf(x)
+    B0, B1 = _B0B1(x)
+    a, b = lsc(-2, ladd(B0, B1)), lsc(4, B0)
+    return dict(se_v=lsc(CF_ / (u - 1), ladd(lsc(u + 1, a), lsc(2, b))), ct_v=lsc(-2 * CF_ / (u - 1), L(0, 3, 5)))
+
+
+def groups_lp(x, w):
+    """{class: [b0, b1, b2]}, each a Laurent list of (A, B), zero width, mu = m = 1 (see the block above)"""
+    x, w = mp.mpf(x), mp.mpf(w)
+    t, s, c0 = tri_L(x, w), sect_L(x), classes_lp(x, w)
+    se = ladd(s["se_v"], s["ct_v"])
+    b1 = {"TT": lsc(2, t["TT"]), "LL": lsc(2, ladd(t["kW"], t["dl"])), "S": ladd(t["kW"], t["YT"], t["cS"], t["dl"])}
+    b2 = {"TT": se, "LL": lsc(-x, se), "S": lsc(-x, se)}
+    out = {}
+    for c in ("TT", "LL", "S"):
+        r20 = -3 * CF_ if c == "TT" else CF_ * (x - 2)
+        A, B = c0[c]
+        b0 = [(-2 * CF_, 0), (-3 * CF_ - b1[c][1] - b2[c][1] - 2j * mp.pi * CF_, 2 * CF_),
+              (A - r20 - b1[c][2] - b2[c][2] - 1j * mp.pi * B, B)]
+        out[c] = [b0, [(v, 0) for v in b1[c]], [(v, 0) for v in b2[c]]]
+    return out
+
+
+def classes_width(x, w, g):
+    """{class: [(A, B) at eps^-2, eps^-1, eps^0]} at width g = Gamma/m, mu = m = 1, HV (r2 in eps^0)"""
+    x, g = mp.mpf(x), mp.mpf(g)
+    gam = -g / (1 + x)
+    out = {}
+    for c, (b0, b1, b2) in groups_lp(x, w).items():
+        F = 1 if c == "TT" else (1 + 1j * g) / (1 + g * g)
+        r2 = -3 * CF_ if c == "TT" else CF_ * ((1 + x) * (1 - g * gam) / (1 + g * g) - 3)
+        out[c] = [tuple(float(mp.re((b0[k][p] * (1 + 1j * gam) + b1[k][p] + b2[k][p] / (1 + 1j * gam)) * F))
+                        + (float(r2) if (k, p) == (2, 0) else 0) for p in (0, 1)) for k in range(3)]
+    return out
+
+
+def lp_total_width(u, mt, G):
+    """(A, B): c0 = A + B ln(s/GeV^2) at mu^2 = 1 GeV^2, HV, tree top width G, Born-weighted over the classes. The
+    mu^2 = m^2 -> 1 shift uses the width's own poles: c0(mu) = c0 + c1 l + c2 l^2/2, l = -ln m^2"""
+    m2 = float(mt) ** 2
+    g = float(G) / float(mt)
+    c = classes_width_mu1(u, mt, G)
+    f = weights(float(u), m2) * np.array([1.0, 1 + g * g, 1 + g * g])
+    f /= f.sum()
+    return tuple(sum(fi * c[k][p] for fi, k in zip(f, ("TT", "LL", "S"))) for p in (0, 1))
+
+
+def classes_width_mu1(u, mt, G):
+    """{class: (A, B)} per class Born, c = A + B ln(s/GeV^2) at mu^2 = 1 GeV^2, HV, tree top width G; |u| in GeV^2"""
+    m2 = float(mt) ** 2
+    lm = math.log(m2)
+    out = {}
+    for k, ((c2, _), (c1A, c1B), (c0A, c0B)) in classes_width(u / m2, MW2 / m2, float(G) / float(mt)).items():
+        out[k] = (c0A - c0B * lm - c1A * lm + c1B * lm * lm + c2 * lm * lm / 2, c0B - c1B * lm)
+    return out
+
+
 def lp_check(m1=172.5, m2=300.0):
     """closed form against top_pv: per class at zero width (four masses); DA, DB on top_pv_forward.json's rows at zero
     width (read_AB) and at the build widths (the file); the TT width term at m_t 300"""
@@ -237,15 +338,18 @@ def lp_check(m1=172.5, m2=300.0):
     fw = json.load(open(os.path.join(DATA, "top_pv_forward.json")))
     us = [r["u"] for r in fw]
     z = read_AB(us, (m1, m2), 0.0)
-    lines.append(f"DA, DB (m_t {m1:g} -> {m2:g}, mu^2 = 1), |u|/m1^2 : closed form | top_pv zero width (residual) | "
-                 "build widths, top_pv_forward.json (residual = the width term)")
+    lines.append(f"DA, DB (m_t {m1:g} -> {m2:g}, mu^2 = 1), |u|/m1^2 : closed form zero width | top_pv zero width (residual) | "
+                 "top_pv build widths (top_pv_forward.json; minus zero width = the width term) | closed form at the build "
+                 f"widths {width(m1):g} / {width(m2):g} GeV (rev 17b; residual top_pv - closed)")
     for u, r in zip(us, fw):
         (a1, b1), (a2, b2) = lp_total(u, m1), lp_total(u, m2)
         da, db = a2 - a1, b2 - b1
+        (w1, v1), (w2, v2) = lp_total_width(u, m1, width(m1)), lp_total_width(u, m2, width(m2))
         za = z[("all", m2, u)][0] - z[("all", m1, u)][0]
         zb = z[("all", m2, u)][1] - z[("all", m1, u)][1]
         lines.append(f"  {u / m1 ** 2:9.3e}: DA {da:+.5f} DB {db:+.5f} | {za - da:+.1e} {zb - db:+.1e} | "
-                     f"DA {r['DA']:+.4f} ({r['DA'] - da:+.4f}) DB {r['DB']:+.4f} ({r['DB'] - db:+.4f})")
+                     f"DA {r['DA']:+.4f} ({r['DA'] - da:+.4f}) DB {r['DB']:+.4f} ({r['DB'] - db:+.4f}) | "
+                     f"DA {w2 - w1:+.5f} ({r['DA'] - w2 + w1:+.1e}) DB {v2 - v1:+.5f} ({r['DB'] - v2 + v1:+.1e})")
     return "\n".join(lines)
 
 # ---------------------------------------------------------------- top_pv per W-helicity class
@@ -513,6 +617,13 @@ def selftest():
         lg = [math.log(rs ** 2) for rs in (1e8, 1e9)]
         return y[0] - (y[1] - y[0]) / (lg[1] - lg[0]) * lg[0]
     assert abs(A_TT(width(mt)) - A_TT(0.0) - width_TT(x, MW2 / mt ** 2, g)) < 1e-6
+    # 6. rev 17b: every class at a large width (G = 0.2 m, where a wrong b1 of 0.1 shows at 1e-3), mu^2 = 1, against
+    #    top_pv; the W_L loop vertex's k/ part (Ward split) is what the wide check needs right
+    G = 0.2 * mt
+    z, cw = read_AB([u], (mt,), G, workers=2), classes_width_mu1(u, mt, G)
+    for k in ("TT", "LL", "S"):
+        assert abs(z[(k, mt, u)][0] - cw[k][0]) < 1e-5 and abs(z[(k, mt, u)][1] - cw[k][1]) < 1e-6, (k, z[(k, mt, u)], cw[k])
+    assert all(abs(a - b) < 1e-12 for a, b in zip(lp_total_width(u, mt, 0.0), lp_total(u, mt)))
     print("selftest ok")
 
 

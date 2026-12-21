@@ -897,3 +897,36 @@ Outcomes and next steps:
   (D) Only (2) fails: a reader artefact, because (2) follows from (1). Fix the reader and re-read.
   The scan's original question (c's m_t dependence) is answered by the derivation (c_inf). What the scan adds is the check
   that top_pv, the closed form's reference, is MadLoop at masses it was not built on.
+
+== rev 17b (2026-12-21): the tree top width closed in every class (dks/top_regge.py: tri_L, sect_L, groups_lp, classes_width, lp_total_width) ==
+What was open after rev 17: the width term of the LL and S classes; it needed b1 (the vertex triangles) per class, whose
+W_L-vertex triangle (k/ inside the loop) disagreed with top_pv (closed 0.456 against 0.085 at x = 0.01, m_t 172.5).
+  - Graph by graph against top_pv (eps_L = k/M_W + delta split in the loop vertex, mu^2 = m^2, zero width): delta's part was
+    right (+0.378119 both); the k/ part was wrong. By the Ward identity k2/ = b/ - t/ (loop bottom and top):
+    (t/ + m) k2/ P_L b/ = (t/ + m) P_R D_b - D_t P_L b/ - m (t/ + m) P_L b/. The D_t term is scaleless. The m term is the
+    Goldstone triangle (equal to tri 'TY' to 1e-9 at four x). The D_b term is the top two-point piece
+    [-2 (B0 + B1) t/ + 4 m B0] P_L. Its projections on the LL Born are t/ P_L -> x and P_L -> -1/m (read on top_pv's
+    tree, exact), giving C_F (-2 x (B0 + B1) - 4 B0). What remains is the 4-dim-numerator rational, read as exactly
+    -C_F (2 + x) at x = 0.01, 1, 7, 100 (from b_4^2 = D_b - b~^2; read, not derived).
+      kW = tri_TY + C_F (-2 x (B0 + B1) - 4 B0) - C_F (2 + x)   (B0, B1 = B0, B1(u; 0, m) at mu = m)
+    With it, b1 per class (TT 2 tri_TT; LL 2 (kW + dl); S kW + tri_YT + cS + dl) equals top_pv at eps^0 and eps^-1 to the
+    print precision (<= 1e-6) at x = 0.01, 1, 7, 100 and m_t 172.5, 500, every class.
+  - b2 = (se_v + ct_v) (TT), -x (se_v + ct_v) (LL, S), Laurent. b0: c2 = -2 C_F (all in b0). Re b0[-1] = -3 C_F + 2 C_F ln(s/m^2)
+    - b1 - b2. Im b0 = -2 pi C_F at eps^-1, and at eps^0 Im b0 = -pi B_class (its ln s coefficient 0), read on top_pv at
+    8 points x 3 classes to 1e-5. Re b0[0] = the rev 17 class value - r2(0) - b1 - b2.
+  - The width formula (rev 17's structure, now with every b closed):
+      c_k(Gamma) = Re[(b0 (1 + i gam) + b1 + b2/(1 + i gam)) F] (+ r2 at eps^0), gam = -g/(1 + x), g = Gamma/m.
+    Here F = 1 (TT) and (1 + i g)/(1 + g^2) (LL, S). The L classes' Born goes as (1 + x) - x z = (1 - i g) z, z = 1/(1 + i gam),
+    because their s channel carries 1 + x and the top exchange -x. r2 = C_F (R_s - 3) with R_s = (1 + x)(1 - g gam)/(1 + g^2).
+    The class weights are f_TT and f_L (1 + g^2). For mu^2 = m^2 -> 1 the width's own poles are used:
+    c0(mu) = c0 + c1 l + c2 l^2/2, l = -ln m^2.
+Check (data/top_regge_lp.txt, last column; selftest 6 at G = 0.2 m_t, where the old kW is off by 0.017 in LL): the closed form
+at the build widths 1.4915 / 8.729709 GeV against top_pv_forward.json, m_t 172.5 -> 300, mu^2 = 1:
+  residual DA from +8.7e-08 (|u| = 1e-3 m1^2) to -5.9e-06 (1e3 m1^2); DB from -2.1e-09 to +1.4e-07. These are the
+  zero-width residuals, i.e. top_pv's power corrections. Rev 17's -0.032 ... -3.370 (DA) and up to +0.035 (DB) are the width
+  term, now closed.
+Not derived yet: the box "rest" Yukawa terms, 4 C_F (1 + x) C2 and -4 C_F w (1 + x)(C2 + C12). They are integer fits
+(rev 17), and every Re b0 above inherits them. Next attempt: in the Goldstone language the box numerator is
+-2 b/ t/ a/ P_L. Take b/ t/ a/ = (b.t) a/ - (a.b) t/ + (t.a) b/ + the epsilon term. Then rest = -2 (b.t) a/ - 2 (t.a) b/ - 2 (a.b) t/
++ eps, and each dot product cancels a propagator into the (0,1,2) / (0,2,3) triangles. Reduce, project on the LL Born, and
+compare per term with top_pv's b_rest (scratch split of gs.graphs). The same for delta.
