@@ -414,7 +414,7 @@ DRIFT = 1.12   # source: step37_design.txt rev 3.3, |ln(med_CC/med_JZ)| < ln 1.1
 def collect_b2(site="ccin2p3"):
     """collect_b2: step 37's scripts/job_rerun_trial.sh runs (data/pt_runs.json, the last submission per cell), test
     preds from $SCRATCH/zz_delta/<sweep>__<run dir> (transfer_read's REMOTE as the B2 controls were read) -> NPZ as
-    d<k>_<PT|noLD|Fb2CC>_s<seed>. CC: one CPU job (call again to read)."""
+    d<k>_<PT|noLD|Fb2CC|Sb2>_s<seed>. CC: one CPU job (call again to read)."""
     from common.readers import site_python
     import transfer_read as T
     last = {}
@@ -456,8 +456,8 @@ def b2_controls():
 def read_b2():
     """read_b2: step 37's read (step37_design.txt rev 3.3) -> data/edge_b2_read.json. The drift gate failed (CC over its
     Jean Zay twin 0.866 and 0.865, same seed and rows), so every ratio is read on CC (design (4)): Sb2 = from scratch at
-    B2 (submit_edge.py arm Sb2, d4/d6), Fb2 = the L22 fine-tune at B2 (submit_pt.py --arm CC, d4-d8). From scratch at d5,
-    d7, d8 has no CC twin: there PT/Sb2JZ is a cross-site ratio, flagged. Drift: each CC twin over its Jean Zay control,
+    B2 (submit_edge.py arm Sb2 at d4/d6, submit_pt.py --arm Scc at d5/d7/d8), Fb2 = the L22 fine-tune at B2 (submit_pt.py
+    --arm CC, d4-d8). A size with no 3-seed CC twin of from scratch would read PT/Sb2JZ, cross-site, flagged. Drift: each CC twin over its Jean Zay control,
     per seed. Pairs, edge_read's band rule, on med|ln| ('all') and MSE(ln|V|) ('mse'): PT/Sb2, PT/Fb2 (d4-d8), PT/SPT,
     SPT/Sb2 (P_T's mu,sigma alone), noLD/Fb2 (layer decay at F's lr and batch), Sinp/Sb2 (the parent's inputs alone)."""
     import re
@@ -625,7 +625,7 @@ def figs4():
     recs = []
     for k in range(4, 9):
         for a in ("Sb2", "SPT", "Fb2", "PT"):
-            jz = a == "Sb2" and f"d{k}_Sb2" not in R["cells"]   # from scratch at d5, d7, d8 has no CC twin
+            jz = a == "Sb2" and f"d{k}_Sb2" not in R["cells"]   # a size without a CC twin of from scratch (none since [39])
             c = R["cells"].get(f"d{k}_Sb2JZ" if jz else f"d{k}_{a}")
             if not c:
                 assert a == "SPT" and k not in (4, 6), (k, a)
