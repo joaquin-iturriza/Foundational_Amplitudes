@@ -589,3 +589,18 @@ Every number below is printed by analysis/loop_r/dks/top_chk.py (this commit) on
     rerun), and b is listed as open.
   - Deep a fails: (C). Deep passes but the transition is not reduced: (D). In either case U_amp's top gate is kept
     as it is.
+
+== rev 14c (2026-12-21): design-reviewer FIX on rev 14b, text only ==
+1. Adoption margin: on each transition window fwd_top's |a| must be below U_amp's by more than 3 hypot(d_fwd, d_Uamp)
+   (stored points: 100 TeV k5 -0.88 against -3.68, k6 -0.62 against -4.32).
+2. The switch null is a diagnostic only: a discontinuous term is not a loop_factor candidate. Rev 14b item (4)'s
+   prediction drops "beats the switch"; the rule (8) names U_amp only.
+3. "Every deep window" in the adoption rule covers both builds on the new momenta: m_t = 300 (100 TeV k8, 300 TeV k9,
+   1000 TeV k10) and m_t = 172.5 (100 TeV k9 and the deep windows at 300 and 1000 TeV), each |a| <= max(3 d, 0.05).
+4. The b readout: c = (b(300) - b(172.5)) / ln(300^2/172.5^2) = Delta b / 1.107, with its error; leading-power
+   prediction c = 0 (m_t only in constants). A quasi-collinear c ln(m_t^2) L in the impact factors gives c != 0
+   (c = C_F would read Delta b = 1.48). Nonzero c beyond 3 errors points to (B1)'s vertex search (the b-W-top vertex
+   with the exchanged top), not to the Goldstone or mass-counterterm readings; c within 3 errors of 0 leaves b to the
+   constants' readings in order.
+Site check before submission: whether the v4_bbx_wpwm_nlo standalone exists on CC-IN2P3 (read by `site run`); if not,
+the job builds both standalones and its build time doubles (the job measures both).
