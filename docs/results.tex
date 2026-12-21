@@ -13249,6 +13249,71 @@ Finale parents trained before this change carry the full rescale, so a compariso
   \label{fig:selres_support}
 % allow: 10^4 10^5 2 0.009 because they are the training sizes, the square of |M| and the threshold
 \end{figure}
+\paragraph{Why a fine-tune from the pretrained parent loses its edge on one-loop $e^+e^-\to t\bar t$: the width of the parent's target standardization (2026-12-21).}\label{par:ftedge_width}
+On one-loop $e^+e^-\to t\bar t$ with $D_{\rm train}=3162$ events of $V/B$, the network fine-tuned from the pretrained
+parent ends at a test median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ of $5.53\times10^{-4}$, $61.8$ times the network
+trained from scratch at $8.95\times10^{-6}$. A fine-tune standardizes its target as $y=(\ln(V/B)-\mu)/\sigma$ with the
+parent's pooled $\mu=0.220$ and $\sigma=5.474$ (D746), while the target's own spread is $\sigma=0.146$. To learn whether
+this standardization alone costs accuracy, we train from scratch with $\mu$ at the target's own mean and $\sigma$ from
+$0.146$ to $5.474$ in geometric steps, and once with the parent's $\mu$ and $\sigma$. Each standardization runs at the
+best learning rate and batch size of its own search, at three seeds, read at the checkpoint of lowest validation loss.
+We find that the width costs and the mean does not, the design's outcome (a). In Fig.~\ref{fig:ftedge_s14_dose} the
+error grows with $\sigma$, leaves the noise band of $2.38$ from $\sigma=0.894$ on and reaches $5.88$ times the
+own-standardization error at $\sigma=5.474$; at that width the parent's mean changes the error by a factor $1.05$,
+inside the band. The point at $\sigma=0.894$ rests on one seed: its three seeds spread by a factor $53.6$, and the ratio
+of its median seed to the own-standardization median seed is $1.77$, inside the band, against $5.80$ for the geometric
+mean. The width at which the cost sets in therefore lies between $\sigma=0.361$ and $2.21$. Every region of phase space
+loses, the events with the largest $V/B$ least (Fig.~\ref{fig:ftedge_s14_dose_regions}). Finally, the parent's
+standardization accounts for a factor $6.18$ of the fine-tune's $61.8$, less than half of it on a logarithmic scale: the
+rest of the fine-tune's loss lies in its other parts.
+% src: python3 analysis/ft_edge/s14_dose.py --claims @22ef7aad9
+% claim: F.all.gmean=5.53e-4
+% claim: F.all.G=61.8
+% claim: S.all.gmean=8.95e-6
+% claim: band=2.38
+% claim: sd5p474.all.G=5.88
+% claim: M.all=1.05
+% claim: sd0p8938.all.spread=53.6
+% claim: sd0p8938.all.G_median_seed=1.77
+% claim: sd0p8938.all.G=5.80
+% claim: SP.all.G=6.18
+% allow: 3162 0.220 5.474 0.146 0.894 0.361 2.21 because they are the training size and the design's standardization widths and means
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s14_dose.pdf}
+\caption{Widening the target standardization costs a network trained from scratch accuracy; the parent's mean does
+not. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ (the one-loop virtual over its
+Born) standardized as $y=(\ln(V/B)-\mu)/\sigma$. Blue circles: trained from scratch with $\mu$ at the target's own mean
+and $\sigma$ from the target's own spread ($0.146$) to the parent's pooled width ($5.474$); orange squares: trained
+from scratch with the parent's $\mu$ and $\sigma$, the standardization a fine-tune from that parent uses; black
+triangles: fine-tuned from the parent. The orange and black markers sit at $\sigma=5.474$, drawn right of it so no
+marker hides another. Each standardization at its own searched best learning rate and batch size; test error at the
+checkpoint with the lowest validation loss. Filled markers: geometric mean over seeds (three; two for the fine-tune,
+whose third run diverged); open markers: each seed. Dashed lines: the noise band, the own-standardization network's
+error times and over $2.38$. Left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the test events; right:
+$\mathrm{MSE}(\ln V/B)$.}
+\label{fig:ftedge_s14_dose}
+% allow: 3162 0.146 5.474 2.38 because they are the training size, the design's widths and the noise band
+% figure: analysis/ft_edge/data/s14_dose_spec.json drawn by tools/plot.py @22ef7aad9
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s14_dose_regions.pdf}
+\caption{Every region of phase space loses as the target standardization widens, the events with the largest $V/B$
+least. One-loop $e^+e^-\to t\bar t$,
+$D_{\rm train}=3162$ training events, networks trained from scratch on $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$,
+each at its own searched best learning rate and batch size. The geometric mean over three seeds of the test median
+$|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ in four regions of the test events: the 10\% with the largest $V/B$, the 50\%
+with the smallest $V/B$, the 10\% with the smallest $\min_{ij}s_{ij}/\hat s$, and all events in none of these three.
+Filled circles and lines: $\mu$ at the target's own mean; open squares: the parent's $\mu$ and $\sigma$, at
+$\sigma=5.474$, drawn right of it.}
+\label{fig:ftedge_s14_dose_regions}
+% allow: 3162 10 50 5.474 because they are the training size, the region shares and the parent's width
+% figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @22ef7aad9
+\end{figure}
+
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
 
 The question (D831, D837, D840): at the small training sets, does the heteroscedastic loss cost the one-loop
