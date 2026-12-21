@@ -329,6 +329,7 @@ def wgscan(rs=10000.0, n=10, rep=32):
     lo, mid, hi = out[3 * n:]
     bars["X_jump_v0"] = abs(mid["X"] - (lo["X"] + hi["X"]) / 2) / np.hypot(mid["dX"], (lo["dX"] + hi["dX"]) / 2)
     W = json.load(open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_dks_wg32.json")))
+    offsets = {}
     # R - K on the placed points over the same |t|/M^2 window: W gamma at 10 TeV; the Z gamma u control at every energy,
     # v scaled by (10 TeV / sqrt s)^2 M_Z^2/M_W^2
     for key, e in [(k, rs) for k in WG] + [("v4_bbx_az_nlo:u", e) for e in (1000.0, 10000.0, 100000.0)]:
@@ -337,9 +338,14 @@ def wgscan(rs=10000.0, n=10, rep=32):
         f = (rs / e) ** 2 * (MZ ** 2 / MW ** 2 if "az" in key else 1.0)
         m = (v >= 1e-5 * f * 0.9999) & (v <= 3e-4 * f * 1.0001)
         bars[f"RK_smooth.{key}@{int(e)}"] = loo(v[m], R[m] - r["K"], sg[m])
+        w = 1 / sg[m] ** 2   # rev 13: the offset branch is read on the window's weighted mean of R - K
+        offsets[f"{key}@{int(e)}"] = {"n": int(m.sum()), "mean": float((w * (R[m] - r["K"])).sum() / w.sum()),
+                                      "err": float(w.sum() ** -0.5)}
     for k, x in bars.items():
         print(f"{k:28s} {x:6.2f} sigma -> {'beyond 4' if x > 4 else 'within 4'}")
-    json.dump({"points": out, "bars_sigma": bars}, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
+    for k, o in offsets.items():
+        print(f"RK_offset.{k:28s} n {o['n']} weighted mean {o['mean']:+.4f} +- {o['err']:.4f}")
+    json.dump({"points": out, "bars_sigma": bars, "RK_offsets": offsets}, open(os.path.join(ROOT, "analysis", "loop_r", "data", "a4_wgscan.json"), "w"), indent=1)
 
 
 def facts():

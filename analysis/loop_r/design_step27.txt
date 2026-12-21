@@ -442,6 +442,15 @@ rev 12 (B): no spike at the outlier, R smooth, outlier gone at 32 replicas = the
 the repo-reviewer foresaw: a quadratic in ln v is not X's form across |t| ~ M^2 at X's 32-replica errors. No branch of
 (B)'s reading uses it once R - K is smooth (it only located a spike in X or in the truth), so rev 13 retires the bar
 with that reason; no rerun follows from it.
+Design-reviewer FIX on rev 13 (2026-12-21), applied: (1) under rev 12's rule as first run (745c895cc) RK_smooth on
+W gamma u read 5.25 sigma (beyond 4); under the corrected rule it reads 2.78. The correction brings the quantity back
+to rev 12's own definition ("4 combined sigma" = the residual's own sigma, the fit's prediction error included), so
+it is a fix, said here. (2) The offset branch is read on a printed number: wgscan now prints the weighted mean of
+R - K over each window (data/a4_wgscan.json RK_offsets): W gamma t +0.0065 +- 0.0035, W gamma u -0.0013 +- 0.0033,
+Z gamma u +0.0019 +- 0.0016 / +0.0028 +- 0.0030 / -0.0009 +- 0.0026 at 1 / 10 / 100 TeV; no offset of the ~0.02 the
+offset branch names (largest 1.9 sigma, on W gamma t), so the reading is "the 8-replica sigma understated it", not a
+bounded offset. (3) The Z gamma control windows hold 7 placed points (10 TeV: v 1.585e-5 to 2.512e-4), so each
+leave-one-out fit runs on 6; the W gamma windows hold 8.
 
 == rev 14 (2026-12-21): the top-exchange side of b b~ -> W+W- (words-check 2026-12-21 on par:loopr_forward_amp: no next attempt) ==
 Honest order: the local check at the end was read BEFORE the bar below was written (by the literature agent, same
