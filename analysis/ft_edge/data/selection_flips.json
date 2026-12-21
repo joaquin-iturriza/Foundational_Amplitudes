@@ -1,0 +1,1327 @@
+{
+ "2": [
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "NatS/S",
+   "what": "the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.04,
+    "s": 2.6,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.788,
+    "s": 3.2,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/S",
+   "what": "the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.17,
+    "s": 29.8,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.816,
+    "s": 3.68,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "FatS/NatS",
+   "what": "the parent's weights",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.344,
+    "s": 1.92,
+    "class": "A better"
+   },
+   "final_val_med": {
+    "ratio": 0.454,
+    "s": 3.2,
+    "class": "within"
+   },
+   "flip": true
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/NatS",
+   "what": "the parent's weights",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.25,
+    "s": 32.2,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.28,
+    "s": 1.53,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "F/FatS",
+   "what": "the fine-tune's HPs given the parent",
+   "n": [
+    1,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 443.0,
+    "s": 1.05,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 204.0,
+    "s": 1.04,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/FatS",
+   "what": "the fine-tune's HPs given the parent",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.276,
+    "s": 32.2,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.47,
+    "s": 1.52,
+    "class": "A worse"
+   },
+   "flip": true
+  },
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "SatF/S",
+   "what": "the fine-tune's HPs given scratch's init",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 57.9,
+    "s": 32.8,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 38.0,
+    "s": 9.19,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "SatF/S",
+   "what": "the fine-tune's HPs given scratch's init",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.744,
+    "s": 2.84,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.6,
+    "s": 3.68,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "F/SatF",
+   "what": "the init and path at F's HPs",
+   "n": [
+    1,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.74,
+    "s": 32.8,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.92,
+    "s": 9.19,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/SatF",
+   "what": "the init and path at F's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.01,
+    "s": 1.81,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.994,
+    "s": 1.76,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "FatS/S",
+   "what": "path and weights together at S's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.358,
+    "s": 2.6,
+    "class": "A better"
+   },
+   "final_val_med": {
+    "ratio": 0.358,
+    "s": 2.59,
+    "class": "A better"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/S",
+   "what": "path and weights together at S's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.72,
+    "s": 32.2,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.05,
+    "s": 3.68,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "bbx_zz",
+   "pair": "F/S",
+   "what": "the fine-tune against scratch, each at its search pick",
+   "n": [
+    1,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 158.0,
+    "s": 2.6,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 73.1,
+    "s": 2.59,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "2",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/S",
+   "what": "the fine-tune against scratch, each at its search pick",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.751,
+    "s": 2.84,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.59,
+    "s": 3.68,
+    "class": "within"
+   },
+   "flip": false
+  }
+ ],
+ "2_dropped": 5,
+ "6": [
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "NatS/S",
+   "what": "the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.24,
+    "s": 1.78,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.09,
+    "s": 1.84,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/S",
+   "what": "the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 13.7,
+    "s": 2.36,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 17.0,
+    "s": 1.99,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "FatS/NatS",
+   "what": "the parent's weights",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.754,
+    "s": 1.93,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.709,
+    "s": 1.92,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/NatS",
+   "what": "the parent's weights",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.519,
+    "s": 4.9,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.562,
+    "s": 4.85,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "F/FatS",
+   "what": "the fine-tune's HPs given the parent",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 66.5,
+    "s": 30.5,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 589.0,
+    "s": 357.0,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/FatS",
+   "what": "the fine-tune's HPs given the parent",
+   "n": [
+    2,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 6.16,
+    "s": 4.9,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 5.87,
+    "s": 4.85,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "SatF/S",
+   "what": "the fine-tune's HPs given scratch's init",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 22.8,
+    "s": 9.6,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 16.9,
+    "s": 10.5,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SatF/S",
+   "what": "the fine-tune's HPs given scratch's init",
+   "n": [
+    1,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 9.73,
+    "s": 2.36,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 12.5,
+    "s": 1.69,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "F/SatF",
+   "what": "the init and path at F's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.73,
+    "s": 30.5,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 27.1,
+    "s": 357.0,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/SatF",
+   "what": "the init and path at F's HPs",
+   "n": [
+    2,
+    1
+   ],
+   "best_val_med": {
+    "ratio": 4.49,
+    "s": 2.13,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 4.51,
+    "s": 2.1,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "FatS/S",
+   "what": "path and weights together at S's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.936,
+    "s": 1.93,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.775,
+    "s": 1.92,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/S",
+   "what": "path and weights together at S's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 7.09,
+    "s": 4.9,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 9.57,
+    "s": 4.85,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "SP/S",
+   "what": "the parent's target standardization alone",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.823,
+    "s": 1.86,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.821,
+    "s": 1.86,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP/S",
+   "what": "the parent's target standardization alone",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 4.87,
+    "s": 2.36,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 6.31,
+    "s": 2.01,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "NatS/SP",
+   "what": "the rest of the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.51,
+    "s": 1.86,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.33,
+    "s": 1.86,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/SP",
+   "what": "the rest of the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.81,
+    "s": 2.02,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 2.7,
+    "s": 2.01,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP+tok/SP",
+   "what": "the parent's tokenizer",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.57,
+    "s": 3.39,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.58,
+    "s": 3.3,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP+mom/SP",
+   "what": "the parent's momentum scale",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.37,
+    "s": 2.02,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.37,
+    "s": 2.01,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP+mass/SP",
+   "what": "the parent's mass-column statistics",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.21,
+    "s": 2.02,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 2.13,
+    "s": 2.01,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP+osh/SP",
+   "what": "the fine-tune path's off-shellness statistics",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.996,
+    "s": 2.02,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.01,
+    "s": 2.01,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP+all/SP",
+   "what": "the four input parts together",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.51,
+    "s": 2.31,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.54,
+    "s": 2.24,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/SP+all",
+   "what": "the head map and the init through the loaded parent",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.85,
+    "s": 2.31,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.76,
+    "s": 2.24,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "FatS/SP",
+   "what": "the fine-tune at scratch's HPs against scratch at the parent's standardization",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.14,
+    "s": 1.93,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.945,
+    "s": 1.92,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/SP",
+   "what": "the fine-tune at scratch's HPs against scratch at the parent's standardization",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.46,
+    "s": 4.9,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.52,
+    "s": 4.85,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "bbx_zz",
+   "pair": "F/S",
+   "what": "the fine-tune against scratch, each at its search pick",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 62.2,
+    "s": 30.5,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 457.0,
+    "s": 357.0,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "6",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/S",
+   "what": "the fine-tune against scratch, each at its search pick",
+   "n": [
+    2,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 43.7,
+    "s": 2.36,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 56.2,
+    "s": 2.1,
+    "class": "A worse"
+   },
+   "flip": false
+  }
+ ],
+ "6_dropped": 3,
+ "10": [
+  {
+   "set": "10",
+   "target": "bbx_zz",
+   "pair": "F/S",
+   "what": "the fine-tune against scratch, each at its search pick",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.557,
+    "s": 2.07,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.555,
+    "s": 2.08,
+    "class": "within"
+   },
+   "flip": false
+  }
+ ],
+ "10_dropped": 0,
+ "11": [
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/S",
+   "what": "the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 6.95,
+    "s": 1.53,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 7.51,
+    "s": 1.53,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/NatS",
+   "what": "the parent's weights",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.76,
+    "s": 5.66,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.62,
+    "s": 1.53,
+    "class": "A better"
+   },
+   "flip": true
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/FatS",
+   "what": "the fine-tune's HPs given the parent",
+   "n": [
+    2,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 5.06,
+    "s": 5.9,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 6.28,
+    "s": 1.39,
+    "class": "A worse"
+   },
+   "flip": true
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "SatF/S",
+   "what": "the fine-tune's HPs given scratch's init",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 6.65,
+    "s": 1.26,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 7.13,
+    "s": 1.28,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/SatF",
+   "what": "the init and path at F's HPs",
+   "n": [
+    2,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 9.34,
+    "s": 5.9,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 4.11,
+    "s": 1.28,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/S",
+   "what": "path and weights together at S's HPs",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 12.3,
+    "s": 5.66,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 4.66,
+    "s": 1.39,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP/S",
+   "what": "the parent's target standardization alone",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 7.61,
+    "s": 2.91,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 7.45,
+    "s": 2.54,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/SP",
+   "what": "the rest of the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.913,
+    "s": 2.91,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.01,
+    "s": 2.54,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/SP",
+   "what": "the fine-tune at scratch's HPs against scratch at the parent's standardization",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.61,
+    "s": 5.66,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.626,
+    "s": 2.54,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "11",
+   "target": "ee_ttbar_nlo",
+   "pair": "F/S",
+   "what": "the fine-tune against scratch, each at its search pick",
+   "n": [
+    2,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 62.1,
+    "s": 5.9,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 29.2,
+    "s": 1.17,
+    "class": "A worse"
+   },
+   "flip": false
+  }
+ ],
+ "11_dropped": 1,
+ "13r": [
+  {
+   "set": "13r",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP/S",
+   "what": "the parent's target standardization alone",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 6.33,
+    "s": 2.81,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 6.84,
+    "s": 2.81,
+    "class": "A worse"
+   },
+   "flip": false
+  }
+ ],
+ "13r_dropped": 0,
+ "14r": [
+  {
+   "set": "14r",
+   "target": "ee_ttbar_nlo",
+   "pair": "sd0p3611/S",
+   "what": "the target's width sd0p3611",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.85,
+    "s": 1.3,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 1.96,
+    "s": 1.28,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "14r",
+   "target": "ee_ttbar_nlo",
+   "pair": "sd0p8938/S",
+   "what": "the target's width sd0p8938",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 5.86,
+    "s": 55.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.53,
+    "s": 1.68,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "14r",
+   "target": "ee_ttbar_nlo",
+   "pair": "sd2p212/S",
+   "what": "the target's width sd2p212",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 4.97,
+    "s": 1.87,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 5.36,
+    "s": 1.87,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "14r",
+   "target": "ee_ttbar_nlo",
+   "pair": "sd5p474/S",
+   "what": "the target's width sd5p474",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 5.96,
+    "s": 3.01,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 6.43,
+    "s": 3.01,
+    "class": "A worse"
+   },
+   "flip": false
+  },
+  {
+   "set": "14r",
+   "target": "ee_ttbar_nlo",
+   "pair": "SP/sd5p474",
+   "what": "the parent's mean shift at the parent's width",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.06,
+    "s": 3.01,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.06,
+    "s": 3.01,
+    "class": "within"
+   },
+   "flip": false
+  }
+ ],
+ "14r_dropped": 0,
+ "15r": [
+  {
+   "set": "15r",
+   "target": "ee_ttbar_nlo",
+   "pair": "NatS/SP",
+   "what": "the rest of the fine-tune path",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.1,
+    "s": 2.81,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.1,
+    "s": 2.81,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "15r",
+   "target": "ee_ttbar_nlo",
+   "pair": "F655/F",
+   "what": "trial 655's HPs against trial 1877's, given the parent",
+   "n": [
+    3,
+    2
+   ],
+   "best_val_med": {
+    "ratio": 0.317,
+    "s": 26.8,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.259,
+    "s": 10.6,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "15r",
+   "target": "ee_ttbar_nlo",
+   "pair": "F655/SP",
+   "what": "the fine-tune at trial 655's HPs against scratch at the parent's standardization",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 3.11,
+    "s": 26.8,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.11,
+    "s": 10.6,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "15r",
+   "target": "ee_ttbar_nlo",
+   "pair": "F655/S",
+   "what": "the fine-tune at trial 655's HPs against scratch",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 19.7,
+    "s": 26.8,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 7.58,
+    "s": 10.6,
+    "class": "within"
+   },
+   "flip": false
+  },
+  {
+   "set": "15r",
+   "target": "ee_ttbar_nlo",
+   "pair": "FatS/SP",
+   "what": "the fine-tune at scratch's HPs against scratch at the parent's standardization",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.94,
+    "s": 5.66,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.681,
+    "s": 2.81,
+    "class": "within"
+   },
+   "flip": false
+  }
+ ],
+ "15r_dropped": 1,
+ "n_pairs": 62,
+ "n_flips": 4
+}
