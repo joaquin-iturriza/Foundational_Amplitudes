@@ -1286,33 +1286,56 @@ $\ln F_R-\ln F_g$.}
 \end{figure}
 % allow: 2 because half the 16-84% range
 
-\paragraph{Why a level guessed from particle content holds for $T_R$ and breaks for $T_g$ (2026-12-21).} A guess
-additive in the species counts holds when $\ln F$ changes with content as $\ln|\mathcal M|^2$ does, by an amount per
-particle. $F_R$ does: its coupling powers count coupling orders and its antenna depends on the momenta alone. $F_g$
-changes form with the gluons (Eq.~\eqref{eq:fg}): without an external gluon every internal line enters with its
-propagator factor, with one the antenna $R$ takes the lines between quark lines and $F_g$ keeps only the rest. A $Z$,
-$W$, $H$ or photon line then moves $\ln F_g$ by its propagator factor where no gluon is external and by nothing where
-one is, and an additive guess carries the first into the second. Two checks follow. Refitting the trained processes'
-median $T$ with every species count also multiplied by $[n_g>0]$, the indicator of an external gluon, must remove
-$T_g$'s miss and leave $T_R$'s; and of the three parts of $T_g=T_R+(\ln F_P-\ln F_g)+(\ln F_R-\ln F_P)$, each
-fitted on content in the same way, the propagator part must carry the miss. $T_R$ missing as much, or the coupling part
-carrying the miss, would refute it (\code{analysis/fg\_preproc/pair\_why.py}). On the $1137$ trained processes the
-additive fit leaves an rms of $2.56$ in median $T_g$ on the $388$ with an external gluon against $1.55$ on the others,
-and $1.73$ and $1.77$ in $T_R$; with the gluon terms $T_g$'s falls to $1.32$ and $1.29$, $T_R$'s stays at $1.67$ and
-$1.76$. On held-out probes the median $|\mathrm{med}\,T-\hat T|$ of $T_g$ falls from $2.05$ to $1.02$ on the $116$
-with external gluons and a trained neighbour, while $T_R$'s stays at $1.03$ and $1.05$, and from $2.72$ to $0.89$ on
-the $29$ tree probes without a neighbour, where $T_R$'s grows from $1.68$ to $2.11$ (Fig.~\ref{fig:fgpair_level}).
-Of $T_g$'s additive miss the propagator part carries most: the least-squares slope of its miss on $T_g$'s is $0.63$
-and $0.82$ on these two groups, against $0.22$ and $0.00$ for the coupling part and $0.16$ and $0.18$ for $T_R$. On
-$us\to\gamma cdgH$, $u\bar u\to\gamma d\bar dgZ$ and $u\bar d\to\bar dguZZ$ the propagator part misses by $7.22$,
-$7.92$ and $7.19$ of $T_g$'s $7.79$, $8.48$ and $9.04$, the coupling part by $0.12$, $0.45$ and $1.49$: content
-predicts the large coupling part of $T_g-T_R$ found above and mispredicts the propagator part. Without a trained
-neighbour the $T_g$ run's level follows the additive guess, Spearman $-0.64$ between its $\mathrm{med}\,\Delta$ and the
+\paragraph{Why a level guessed from particle content holds for $T_R$ and breaks for $T_g$, short of the worst probes (2026-12-21).}
+The question (2026-12-14): ``It's not clear to me why F\_R's guess would be close but break on F\_g.'' The account
+below explains the break on most held-out probes and falls short on the three worst. The guess is the network's
+zero-shot level on a held-out tree probe, the median over its events of
+$\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, for the two catalog\_v4 pretrainings identical
+but for the target, $T_R=\ln(|\mathcal M|^2/F_R)$ or $T_g=\ln(|\mathcal M|^2/F_g)$. The $T_g$ run's level is the
+closer one on the $208$ probes without an external gluon, median $|\mathrm{med}\,\Delta|$ of $0.15$ against $0.34$, and
+on the $116$ with external gluons and a trained process of the same final-state species, $0.205$ against $0.259$. It
+breaks on the $27$ with external gluons and no such trained process: $1.218$ against $0.428$, worse on $21$ of them
+(Fig.~\ref{fig:fgpair_level}, top). As a stand-in for the network's guess we fit the trained processes' median $T$
+linearly on their species counts. A guess additive in the counts holds when $\ln F$ changes with content as
+$\ln|\mathcal M|^2$ does, by an amount per particle. $F_R$ does: its coupling powers count coupling orders and its
+antenna depends on the momenta alone. $F_g$ changes form with the gluons (Eq.~\eqref{eq:fg}): without an external
+gluon every internal line enters with its propagator factor, with one the antenna $R$ takes the lines between quark
+lines and $F_g$ keeps only the rest. A $Z$, $W$, $H$ or photon line then moves $\ln F_g$ by its propagator factor
+where no gluon is external and by nothing where one is, and an additive guess carries the first into the second. Two
+checks follow. Refitting with every species count also multiplied by $[n_g>0]$, the indicator of an external gluon,
+must remove $T_g$'s miss and leave $T_R$'s; and of the three parts of $T_g=T_R+(\ln F_R-\ln F_P)+(\ln F_P-\ln F_g)$,
+with $F_P$ the factor with $F_R$'s coupling powers and $F_g$'s propagators, each fitted in the same way, the
+propagator part $\ln F_R-\ln F_P$ must carry the miss. $T_R$ missing as much, or the coupling part
+$\ln F_P-\ln F_g$ carrying the miss, would refute it (\code{analysis/fg\_preproc/pair\_why.py}). On the $1137$
+trained processes the additive fit leaves an rms of $2.56$ in median $T_g$ on the $388$ with an external gluon
+against $1.55$ on the others, and $1.73$ and $1.77$ in $T_R$; with the gluon terms $T_g$'s falls to $1.32$ and
+$1.29$, $T_R$'s stays at $1.67$ and $1.76$. On held-out probes the median $|\mathrm{med}\,T-\hat T|$ of $T_g$ falls
+from $2.05$ to $1.02$ on the $116$ with external gluons and a trained neighbour, while $T_R$'s stays at $1.03$ and
+$1.05$, and from $2.72$ to $0.89$ on the $29$ tree probes without a neighbour, where $T_R$'s grows from $1.68$ to
+$2.11$ (Fig.~\ref{fig:fgpair_level}, middle). Of $T_g$'s additive miss the propagator part carries most: the
+least-squares slope of its miss on $T_g$'s is $0.63$ and $0.82$ on these two groups, against $0.22$ and $0.00$ for
+the coupling part and $0.16$ and $0.18$ for $T_R$ (Fig.~\ref{fig:fgpair_level}, bottom). Without a trained neighbour
+the $T_g$ run's level follows the additive guess, Spearman $-0.64$ between its $\mathrm{med}\,\Delta$ and the
 additive miss against $-0.38$ with the gluon terms; on the $116$ with external gluons and a trained neighbour it does
-not, $-0.02$. The account falls
-short on the worst probes: with the gluon terms $T_g$ still misses these three by $3.89$, $3.33$ and $4.03$, against
-$1.48$, $0.92$ and $1.08$ for $T_R$, and it leaves the losses of $gg\to ZH$ and of the one-loop probes unexplained.
-% src: python3 analysis/fg_preproc/pair_why.py claims @e97d8074c
+not, $-0.02$. The account falls short on the three worst probes, $us\to\gamma cdgH$, $u\bar u\to\gamma d\bar dgZ$
+and $u\bar d\to\bar dguZZ$, $2\to5$ processes where training stops at $2\to4$. There the network misses by
+$-\mathrm{med}\,\Delta=6.14$, $5.33$ and $5.74$; the additive fit misses by $7.79$, $8.48$ and $9.04$, the propagator
+part by $7.22$, $7.92$ and $7.19$ of it; with the gluon terms the fit still misses by $3.89$, $3.33$ and $4.03$,
+against $1.48$, $0.92$ and $1.08$ for $T_R$. The account leaves the losses of $gg\to ZH$ and of the one-loop probes
+unexplained. This means that $T_g$ is a sound target only where a trained process shares the held-out process's
+final-state species and gluon case; a catalogue for the $T_g$ target needs both gluon cases at every final-state
+content it is to reach.
+% src: python3 analysis/fg_preproc/pair_why.py claims @daf8aea3c
+% claim: net.nog.n=208
+% claim: net.nog.g_med_abs_bias=0.15
+% claim: net.nog.R_med_abs_bias=0.34
+% claim: net.glu.n=116
+% claim: net.glu.g_med_abs_bias=0.205
+% claim: net.glu.R_med_abs_bias=0.259
+% claim: net.glu_none.n=27
+% claim: net.glu_none.g_med_abs_bias=1.218
+% claim: net.glu_none.R_med_abs_bias=0.428
+% claim: net.glu_none.n_g_worse=21
 % claim: rms.add_T_g.n=1137
 % claim: rms.add_T_g.n_glu=388
 % claim: rms.add_T_g.rms_glu=2.56
@@ -1339,18 +1362,18 @@ $1.48$, $0.92$ and $1.08$ for $T_R$, and it leaves the losses of $gg\to ZH$ and 
 % claim: parts.2.coup_slope=0.00
 % claim: parts.1.T_R_slope=0.16
 % claim: parts.2.T_R_slope=0.18
-% claim: probe.v4_us_acdgh.add_prop=7.22
-% claim: probe.v4_uux_addxgz.add_prop=7.92
-% claim: probe.v4_udx_dxguzz.add_prop=7.19
-% claim: probe.v4_us_acdgh.add_T_g=7.79
-% claim: probe.v4_uux_addxgz.add_T_g=8.48
-% claim: probe.v4_udx_dxguzz.add_T_g=9.04
-% claim: probe.v4_us_acdgh.add_coup=0.12
-% claim: probe.v4_uux_addxgz.add_coup=0.45
-% claim: probe.v4_udx_dxguzz.add_coup=1.49
 % claim: lgroup.2.add_rho_offg=-0.64
 % claim: lgroup.2.glu_rho_offg=-0.38
 % claim: lgroup.1.add_rho_offg=-0.02
+% claim: probe.v4_us_acdgh.low_g=6.14
+% claim: probe.v4_uux_addxgz.low_g=5.33
+% claim: probe.v4_udx_dxguzz.low_g=5.74
+% claim: probe.v4_us_acdgh.add_T_g=7.79
+% claim: probe.v4_uux_addxgz.add_T_g=8.48
+% claim: probe.v4_udx_dxguzz.add_T_g=9.04
+% claim: probe.v4_us_acdgh.add_prop=7.22
+% claim: probe.v4_uux_addxgz.add_prop=7.92
+% claim: probe.v4_udx_dxguzz.add_prop=7.19
 % claim: probe.v4_us_acdgh.glu_T_g=3.89
 % claim: probe.v4_uux_addxgz.glu_T_g=3.33
 % claim: probe.v4_udx_dxguzz.glu_T_g=4.03
@@ -1359,18 +1382,28 @@ $1.48$, $0.92$ and $1.08$ for $T_R$, and it leaves the losses of $gg\to ZH$ and 
 % claim: probe.v4_udx_dxguzz.glu_T_R=1.08
 % allow: 0 because the value of the indicator [n_g>0]
 % allow: 2 because the square of |M|^2
+% allow: 3 because the three worst probes named in the same sentence
+% allow: 5 because the 2->5 multiplicity
+% allow: 4 because the 2->4 multiplicity
 
 \begin{figure}[t]
 \centering
-\includegraphics{../analysis/fg_preproc/figs/fgpair_level_gluon.pdf}\\
-\includegraphics{../analysis/fg_preproc/figs/fgpair_level_parts.pdf}
-\caption{Why particle content guesses the level of $T_R$ and not of $T_g$, catalog\_v4 pretrainings on each target.
-Top: per held-out tree probe, the miss $\mathrm{med}\,T-\hat T$ of a linear fit of the trained processes' median $T$
-on their species counts (x) against the same fit with every count also multiplied by the indicator of an external
-gluon (y), one panel per target; points pulled from $y=x$ to $y=0$ are levels that depend on content only through
-the gluon. Bottom: per held-out probe with external gluons (left) or without a trained process of its particle counts
-(right), the miss of each part of $T_g=T_R+(\ln F_P-\ln F_g)+(\ln F_R-\ln F_P)$ against the miss of $T_g$, each
-fitted on species counts alone; a part on $y=x$ carries $T_g$'s miss.}
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_net.pdf}}\\
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_gluon.pdf}}\\
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_parts.pdf}}
+\caption{Why the zero-shot level holds for the target $T_R=\ln(|\mathcal M|^2/F_R)$ and breaks for
+$T_g=\ln(|\mathcal M|^2/F_g)$ on held-out tree probes, catalog\_v4 pretrainings identical but for the target. Each point
+is one held-out process, green without and purple with external gluons; open markers have no trained process of the
+same final-state species. Top: the network's level, $\mathrm{med}\,\Delta$ over the process's events with
+$\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, of the run trained on $T_R$ (x) against the run
+trained on $T_g$ (y). Middle: a stand-in for the network's guess where no trained process shares the final-state
+species, a linear fit of the trained processes' median $T$ on their species counts; its miss
+$\mathrm{med}\,T-\hat T$ (x) against the miss of the same fit with every count also multiplied by the indicator
+$[n_g>0]$ of an external gluon (y), for each target. The fit stands in for the difference between the targets, not
+for the size of the network's miss, which is smaller where a trained process of the same final-state species exists.
+Bottom: the species-count fit's miss of each part $P$ of $T_g=T_R+(\ln F_R-\ln F_P)+(\ln F_P-\ln F_g)$ (y) against
+that of $T_g$ (x), with $F_P$ the factor with $F_R$'s coupling powers and $F_g$'s propagators; a part on $y=x$ carries
+$T_g$'s miss.}
 \label{fig:fgpair_level}
 \end{figure}
 % allow: 0 because the line y = 0
