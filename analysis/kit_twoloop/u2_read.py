@@ -226,7 +226,7 @@ def hard(procs, R=None, base=None, runs=None):
                 y = np.array([C[(proc, arm, Ds[-1], s)][st]["med_abs_ln"] for s in (42, 43, 44)
                               if (proc, arm, Ds[-1], s) in C])
                 assert y.size == 3, (proc, arm, st, y.size)   # mean and std need all three seeds
-                m, sd = float(y.mean()), float(y.std(ddof=1))   # his D254 (2026-11-03): mean with an error bar, never per-seed markers
+                m, sd = float(y.mean()), float(y.std(ddof=1))   # his D254 (error bars, not per-seed markers) and 2026-12-21 "Why show the seeds like that instead of a result with an error bar?"
                 i = next(j for j, (q, pre, _) in enumerate(pans) if q == proc and st.startswith(pre))
                 recs.append({"panel": i, "arm": arm, "x": _centre(st), "y": m, "yerr": [sd, sd]})
         n = {st: C[(proc, "scrU2", Ds[-1], 42)][st]["n"] for st in sts}

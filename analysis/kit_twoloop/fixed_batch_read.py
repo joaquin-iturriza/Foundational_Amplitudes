@@ -469,7 +469,7 @@ def u2_b2(procs, key="med_abs_ln"):
             for a, w in v.items():
                 assert sorted(w) == [42, 43, 44], (proc, a, D, sorted(w))
                 y = np.array(list(w.values()))
-                m, sd = float(np.mean(y)), float(np.std(y, ddof=1))   # his D254 (2026-11-03): mean with an error bar
+                m, sd = float(np.mean(y)), float(np.std(y, ddof=1))   # his D254 (error bars, not per-seed markers) and 2026-12-21 "instead of a result with an error bar?"
                 cellsD[proc, a, D] = w
                 recs.append({"panel": i, "arm": a, "x": D, "y": m, "yerr": [sd, sd]})
             for sd in (42, 43, 44):   # both runs of a pair scored as many test rows, against the exact truth;

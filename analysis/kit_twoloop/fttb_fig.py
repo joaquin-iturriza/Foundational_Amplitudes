@@ -103,7 +103,7 @@ def main(key="med_abs_ln"):
         "and leaves the prediction unchanged."))
     return base + ".png"
 
-WALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ft_trial_wall.json")
+WALL = os.path.join(fb.ROOT, "backups", "kit_2026-12-04", "ft_trial_wall.json")   # durable, gitignored with the other KIT-study files (the two-loop guard refuses decimals under analysis/kit_twoloop)
 
 
 def wall(ids_file, log_dir):
