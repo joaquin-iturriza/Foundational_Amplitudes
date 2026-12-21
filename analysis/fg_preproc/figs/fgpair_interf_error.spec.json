@@ -572,13 +572,13 @@
  "panel_loc": "upper left",
  "panels": [
   {
-   "label": "$d\\bar d\\to\\gamma\\gamma HZ$, the $F_g$ network is worse"
+   "label": "$d\\bar d\\to\\gamma\\gamma HZ$, $F_g$ worse"
   },
   {
-   "label": "$d\\bar u\\to W^+W^-W^-$, the $F_g$ network is worse"
+   "label": "$d\\bar u\\to W^+W^-W^-$, $F_g$ worse"
   },
   {
-   "label": "$u\\bar u\\to W^+W^-$, the $F_g$ network is worse"
+   "label": "$u\\bar u\\to W^+W^-$, $F_g$ worse"
   },
   {
    "label": "$d\\bar d\\to ZZZ$"

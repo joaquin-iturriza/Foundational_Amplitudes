@@ -1,10 +1,10 @@
 # producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
-# data: d3f61d78380bad978cbc22a4b80e3f26dc66f84d
+# data: 7b172c87f87a16f7e6db7f084d2c05725b88bf3b
 ylabel: $\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$
-xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit
 xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit
-axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$, count fit", "y": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$"}
-axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_R)$, count fit", "y": ""}
+xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_R)$, count fit", "y": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$"}
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$, count fit", "y": ""}
 count fit: linear in the particle\ncounts of the pretraining processes
 process with an external gluon
 process without an external gluon

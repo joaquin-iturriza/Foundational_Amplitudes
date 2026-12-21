@@ -158,13 +158,13 @@ def level():
     # figure A1b: each network's level against the count fit's guess of it, T_hat - med T (guess minus truth, as
     # med Delta is): a network that guessed the count fit's level would lie on y = x
     recs = [{"panel": j, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(off[n][a]["bias"], 3)}
-            for j, (k, a) in enumerate((("T_g", "g"), ("T_R", "R"))) for n in tree]
+            for j, (k, a) in enumerate((("T_R", "R"), ("T_g", "g"))) for n in tree]
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_fitnet"), "records": recs, "ncols": 3, "legend_spare": True,
                     "arms": {k: v for k, v in arms.items() if k != "sfit"},
-                    "panels": [{"label": "network trained with $F_g$",
-                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit"},
-                               {"label": "network trained with $F_R$",
-                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit"}],
+                    "panels": [{"label": "network trained with $F_R$",
+                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit"},
+                               {"label": "network trained with $F_g$",
+                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit"}],
                     "xlabel": "", "ylabel": r"$\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$"},
                    room=0.03, panel_loc="upper left"))
     # figure A2, the stand-in: per held-out tree probe, the miss med T - T_hat of the particle-count fit (x) against
@@ -372,7 +372,7 @@ def interf():
                          {"panel": i, "arm": f"{a}{k}", "x": r["sd_CI"], "y": r["m_" + a]}]
     draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_error"), "records": recs, "ncols": 2,
           "sharey": False, "arms": arms, "legend": "lower right", "legend_panel": 3, "panel_loc": "upper left",
-          "panels": [{"label": D[p]["label"] + ("" if p == "dc_ddx_zzz" else r", the $F_g$ network is worse")} for p in show],
+          "panels": [{"label": D[p]["label"] + ("" if p == "dc_ddx_zzz" else r", $F_g$ worse")} for p in show],
           "xlabel": r"$(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile",
           "ylabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$", "yscale": "log"})
     return per
