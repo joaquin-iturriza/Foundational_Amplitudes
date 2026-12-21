@@ -13260,7 +13260,8 @@ $0.146$ to $5.474$ in geometric steps, and once with the parent's $\mu$ and $\si
 best learning rate and batch size of its own search, at three seeds, read at the checkpoint of lowest validation loss.
 We find that, on the median measure, the width raises the error and the mean does not. In Fig.~\ref{fig:ftedge_s14_dose} the error grows
 with $\sigma$, lies beyond the noise band of $2.38$ (the seed-and-search spread of Sec.~\ref{sec:fg-ft}) from
-$\sigma=2.21$ on and reaches $5.88$ times the
+$\sigma=0.894$ on in the three-seed geometric mean and from $\sigma=2.21$ on in the median seed (the design's outcome
+(a)), and reaches $5.88$ times the
 own-standardization error at $\sigma=5.474$; at that width the parent's mean changes the error by a factor $1.05$,
 inside the band. The excess at $\sigma=0.894$ rests on one seed: its three seeds spread by a factor $53.6$, and the ratio
 of its median seed to the own-standardization median seed is $1.77$, inside the band, against $5.80$ for the geometric
@@ -13272,6 +13273,7 @@ standardization accounts for a factor $6.18$ of the fine-tune's $61.8$, a share 
 rest of the fine-tune's loss lies in its other parts.
 % src: python3 analysis/ft_edge/s14_dose.py --claims @7a2c80e5f
 % claim: F.all.spread=5.84
+% claim: reading.first_beyond=0.894
 % claim: sd5p474.mse.G=2.28
 % claim: SP.mse.G=2.39
 % claim: log_share=0.442
@@ -13290,8 +13292,8 @@ rest of the fine-tune's loss lies in its other parts.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_dose.pdf}
-\caption{A network trained from scratch loses accuracy as its target standardization widens and the parent's mean adds
-nothing, while the fine-tune from the parent lies about ten times above both. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ (the one-loop virtual over its
+\caption{A network trained from scratch loses accuracy on the median as its target standardization widens and the
+parent's mean adds nothing (on MSE the rise lies within the seeds' scatter), while the fine-tune from the parent lies about ten times above both. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ (the one-loop virtual over its
 Born) standardized as $y=(\ln(V/B)-\mu)/\sigma$. Blue circles: trained from scratch with $\mu$ at the target's own mean
 and $\sigma$ from the target's own spread ($0.146$) to the parent's pooled width ($5.474$); orange squares: trained
 from scratch with the parent's $\mu$ and $\sigma$, the standardization a fine-tune from that parent uses; black
@@ -13304,7 +13306,7 @@ over $2.38$, the seed-and-search spread of Sec.~\ref{sec:fg-ft} (none was measur
 $\mathrm{MSE}(\ln V/B)$.}
 \label{fig:ftedge_s14_dose}
 % allow: 3162 0.146 5.474 2.38 0.894 42 879 8500 ten because they are the training size, the design's widths, the noise band, the blown run's seed and step and the run's steps, and a rounded reading of the plotted 61.8 / 6.18
-% figure: analysis/ft_edge/data/s14_dose_spec.json drawn by tools/plot.py @7a2c80e5f
+% figure: analysis/ft_edge/data/s14_dose_spec.json drawn by tools/plot.py @9b04adbeb
 \end{figure}
 
 \begin{figure}[t]
@@ -13319,10 +13321,12 @@ with the smallest $V/B$, the 10\% with the smallest $\min_{ij}s_{ij}/\hat s$, an
 Filled circles and lines, trained from scratch with $\mu$ at the target's own mean; open squares, trained from scratch
 with the parent's $\mu$ and $\sigma$; open triangles, fine-tuned from the parent (two seeds); squares and triangles in
 their region's colour, at $\sigma=5.474$, drawn right of it and staggered so none hides another. The rise at
-$\sigma=0.894$ rests on one of its three seeds.}
+$\sigma=0.894$ rests on one of its three seeds (each seed is drawn in the left panel of
+Fig.~\ref{fig:ftedge_s14_dose}); the 50\% with the smallest $V/B$ are dashed, as their curve runs on that of all
+other events.}
 \label{fig:ftedge_s14_dose_regions}
 % allow: 3162 10 50 5.474 0.894 because they are the training size, the region shares and the design's widths
-% figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @ebd51a72a
+% figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @9b04adbeb
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
