@@ -10,7 +10,10 @@ head map, shrink_perturb, or the muP init), which gives the step-0 model theta_0
                EMA when ema is on, D63, and is what every error reads)
   cka          linear CKA of each block's per-event mean-pooled output against the parent's (runs with a parent;
                else against the run's own step 0) on the first N_CKA val events
-  refit        val median |r| of a ridge head refit on the frozen trunk (linear_readout.ridge_loo on the D events)
+  refit        val median |r| of a ridge head refit on the frozen trunk (linear_readout.ridge_loo on the D events);
+               refit_blocks: the same on each block's per-event mean-pooled output (b0..b7, the CKA's features)
+  swap         val median |r| of the head of the first step checkpoint k1 on the body at k (head_k1_body_k) and of
+               the head at k on the body at k1 (head_k_body_k1): whether the head or the body moved off the start
   optimizer    global norms of each optimizer state tensor kind (Muon momentum_buffer, AdamW exp_avg, exp_avg_sq)
   lr           the scheduled learning rate of each param group at that step (the checkpoint's scheduler state)
 and once: val median |r| along theta(a) = (1 - a) theta_0 + a theta_best, N_ALPHA alphas.
@@ -88,6 +91,11 @@ def group_of(name):
     if m:
         return f"block{int(m.group(1))}"
     return "head" if "linear_out" in name else "embedding_frames"
+
+
+def swap(head_state, body_state):
+    """a state dict with the head's tensors (group_of 'head') from head_state and every other from body_state"""
+    return {k: (head_state if group_of(k) == "head" else body_state)[k] for k in body_state}
 
 
 def ymin_of(particles, ptr):
@@ -243,6 +251,8 @@ def main():
         w, b, lam, _ = ridge_loo(Ft["head"], yt)
         row = {"step": step, "val": errs(rv, regions(yv, ymv)), "train": errs(rt),
                "refit_val": errs((Fv["head"] @ w + b - yv) * std), "ridge_lambda": lam,
+               "refit_blocks": {k: errs((Fv[k] @ wb + bb - yv) * std)["med_r"]
+                                for k in sorted(Ft) if k.startswith("b") for wb, bb, _, _ in [ridge_loo(Ft[k], yt)]},
                "ymin_known": float(np.isfinite(ymv).mean()),
                "cka": {k: cka(Fv[k][:N_CKA], Fref[k]) for k in sorted(Fref) if k.startswith("b")}}
         g0, gd, gs, gp = {}, {}, {}, {}
@@ -262,12 +272,22 @@ def main():
             row["optimizer_norm"] = {kk: v ** 0.5 for kk, v in kinds.items()}
         if sched and sched.get("_last_lr") is not None:
             row["lr"] = [float(x) for x in sched["_last_lr"]]      # the scheduled lr per param group at this step
+        if first is not None:   # the head / body swap against the first step checkpoint's scored weights
+            row["swap"] = {}
+            for name, (hd, bd) in {"head_k1_body_k": (first, state), "head_k_body_k1": (state, first)}.items():
+                model.load_state_dict(swap(hd, bd))
+                zs, ys, _, _ = forward(exp, exp.val_loader, N_VAL, False)
+                row["swap"][name] = float(np.median(np.abs((zs - ys) * std)))
         prev_live = {k: v.detach().clone().cpu() for k, v in live.items()}
         rec["steps"].append(row)
         print(f"TRAJ step {step} val {row['val']['med_r']:.3g} train {row['train']['med_r']:.3g} "
               f"refit {row['refit_val']['med_r']:.3g}", flush=True)
 
+    first = None
     read(0, theta0, theta0, None)
+    if ck:
+        first = load(ck[0])["model"]
+        rec["swap_ref_step"] = int(re.search(r"_step(\d+)\.pt", ck[0]).group(1))
     for p in ck:
         c, k = load(p), int(re.search(r"_step(\d+)\.pt", p).group(1))
         live = c.get("model_live", c["model"])

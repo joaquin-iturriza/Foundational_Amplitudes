@@ -11,6 +11,12 @@ every fine-tune; C = the fine-tune at batch 385, lr 0.0018, layer_decay 1.0, 850
   lies within its band by 5830; every one is behind the from-scratch network at the target's own standardization (S)
   from 1882 on (C/S 4.45). Test medians at theta_sel: S 8.95e-6, SP 5.53e-5, C 1.52e-4, SR 3.12e-5.
 - the head as a whole is ruled out: HR (head zeroed) and SR (sigma row zeroed) within C at every read.
+- LP's numbers at theta_sel in step 16 are not its network (design review 2026-12-21): its sigma stage re-ran
+  fine_tune.linear_probe on the trained trunk and replaced the trained mu row by the ridge read-out
+  (FA-ccin2p3-6ed409e2 log l.614; fixed at 3753205c0), and promote_final_model put that model in models/ as the best.
+  Its test medians, MSE, regions, delta and true-against-predicted plots, and its theta_sel val median (best_vs_final
+  reads models/<best>) are invalid; its step checkpoints (the trajectory, theta_8500) were saved in training and stand.
+  LP at theta_sel is read from step 17's LP only.
 - LP (head fitted by ridge on the frozen parent) starts at val 8.38e-4 (S reaches 6.11e-4 only at 5830); by step 416
   of the warmup it is at 0.124 (C 0.0507), within C from 885 on.
 - FZ (blocks 0-7 frozen): beyond C from 1882; its refit falls 6.69e-4 -> 4.00e-4 over 885-1882 while C's stays
@@ -20,17 +26,28 @@ every fine-tune; C = the fine-tune at batch 385, lr 0.0018, layer_decay 1.0, 850
 
 Question: (a) what undoes the fitted head's start during the warmup: the head's own updates, or the body moving
 under it? (b) in which blocks does C's representation stall over 885-1882 while S's improves? (c) why does the
-selection with the parent's sigma row pick checkpoints worse on the median than the final weights (C 12.2, 1.75,
-1.61x; LP 2.98, 5.07, 3.97x) while SR, HR, FZ select their final weights?
+selection on the validation MSE of the mean (training.heterosc_select mu_mse, base_experiment.py:1294-1318) pick
+checkpoints worse on the median than the final weights in C (12.2, 1.75, 1.61x) while SR, HR, FZ select their final
+weights? (LP's 2.98, 5.07, 3.97x of step 16 read the sigma stage's re-fit model: dropped.)
 
 Part A, GPU: the head's learning rate after the probe (H5).
- Code: fine_tune.head_lr_scale (default 1.0, inert): a multiplier on the readout group's lr (depth 0 of
- build_ft_param_groups, linear_out; AdamW under MuonAdamW since it is not matrix-like), and the LLRD path taken when
- it differs from 1.0. A test in tests/test_slim_heterosc.py beside test_llrd_param_groups_on_slim.
- Arms, at C's settings exactly plus fine_tune.linear_probe=true (as LP), seeds 42, 43, 44:
+ Code (design review FIX (3), 86fb1e455): fine_tune.head_lr_scale s (default 1.0, inert) acts on the mu row only,
+ row 0 of linear_out's weight and bias (the row the probe writes): after optimizer.step the row is set back to
+ old + s x (new - old) (BaseExperiment._optimizer_step). For AdamW without weight decay this is exactly lr x s on that
+ row (elementwise update; the moments do not see the lr); the readout is AdamW under MuonAdamW (not matrix-like) and
+ its group's weight decay is 0 in these runs (step 16's config: training.weight_decay 0), asserted at start. The sigma
+ row and the body train as without the key; the parameter groups are unchanged (bb5235994's group path reverted).
+ Test tests/test_slim_heterosc.py::test_head_lr_scale_mu_row: s = 1 bit-identical to no key, s = 0 leaves row 0, the
+ sigma row moves as without the key, s = 0.1 a tenth of the update, a weight-decayed group refused.
+ Arms, seeds 42, 43, 44, at C's settings exactly (batch 385, lr 0.0018, layer_decay 1.0) unless said:
+   LP     fine_tune.linear_probe=true: step 16's LP again, the reference for LPH0, LPH01 and the only valid LP theta_sel.
    LPH0   head_lr_scale 0.0: the fitted head never moves; the body trains as in LP.
    LPH01  head_lr_scale 0.1: the head moves at a tenth of the body's lr.
- Read against LP and C (step 16's runs, same launch path) and SP, S: val median, refit and gap at steps 92, 416, 885,
+ and, at the same commit and launch path (design review FIX (5)): C (FatS unchanged), S (from scratch, the target's
+ own standardization, trial 1915's batch 385 and lr 0.00183) and SP (from scratch, the parent's standardization, step
+ 13's search pick trial 1099: batch 290, lr 0.00283), each through a step-17 copy of the config it ran under
+ (sweep_config_ftedge_s17_{ft,scr,sp}_ee_ttbar_nlo.yaml, sweep_name changed only), 18 runs.
+ Read against LP and C of step 17, and SP, S of step 17 (step 16's runs as a reproducibility check): val median, refit and gap at steps 92, 416, 885,
  1882, 5830 and the final weights; test median, MSE(ln V/B) and the four regions at theta_sel and val at theta_8500;
  band max(s, 2.38).
  Outcomes, pre-stated:
@@ -45,34 +62,41 @@ Part A, GPU: the head's learning rate after the probe (H5).
  Expected (prior): the body moves first (step 16: C's middle blocks move further from the parent by 1882 than S's from
  init), so LPH0 rises; the prior from par:lowd_ft / lowd_dyhpo (D120: LP-FT -0.19 to +0.08 decades on 60 cells) says
  the probe alone does not keep a lead.
- Cost: 6 runs, CC (no Jean Zay), --time=00:40:00 (step 16's slowest job about 24 min); 6 x 0.4 = 2.4 GPU-h, at most
- 4 GPU-h at the wall limit. Config sweep/sweep_config_ftedge_s17_ft_ee_ttbar_nlo.yaml = the step-16 copy with
- sweep_name only changed; submit_step2.py --picks s17 (arms S17 = LPH0, LPH01, FatS's HPs + the flags), run names
- ftedge_s17_* (under the study's ftedge_* glob). Trajectory and reread CPU jobs as step 16; a set s17r = C, LP of
- step 16 + LPH0, LPH01 + S, SP.
+ Reported only together with Part B, Part D and the swap read (design review FIX (9)): a head-lr arm alone would be
+ "a few tests varying the lr" (D631).
+ Cost: 18 runs, CC only (no Jean Zay), --time=00:40:00 (step 16's slowest job about 24 min); 18 x 0.4 = 7.2 GPU-h, at
+ most 12 GPU-h at the wall limit. submit_step2.py --picks s17 (arms S17), trial indices 11300-11352, run names
+ ftedge_s17_* (under the study's ftedge_* glob); job_traj.sh --keep-steps keeps every step checkpoint gzipped in
+ <run_dir>/models (design review FIX (6)): 24 x 14 MB (step 16's kept step1/step8500 .pt.gz) ~ 0.34 GB per run,
+ ~6-7 GB for 18; CC /sps/lpnhe free 89 GB of 512 GB (df, 2026-12-21). Reread CPU job as step 16; a set s17r of the
+ 18 runs.
 
-Part B, CPU only: where C's refit stalls (H4).
- Code: trajectory.py gets the ridge refit (the same leave-one-out ridge as the last representation's) on each block's
- output, the per-event mean over particles that the CKA already extracts (b0..b7), at every checkpoint: refit_blocks
- {b0..b7: val med_r}.
- Runs: step 16's C, FZ, LP and S, SP (15 runs), one CPU job on CC as step 16's trajectory job.
+Part B, in the step-17 jobs themselves: where C's refit stalls (H4), and the swap read.
+ Step 16's step checkpoints are gone (job_traj.sh removed them; trajectory.py needs a GPU), so Part B reads the
+ step-17 runs in their own jobs (design review FIX (5)).
+ Code (trajectory.py): refit_blocks {b0..b7: val med_r}, the same leave-one-out ridge as the last representation's on
+ each block's per-event mean over particles (the CKA's features), at every checkpoint 1-8500; swap {head_k1_body_k,
+ head_k_body_k1}: the val median with the head (linear_out) of the first step checkpoint k1 = 1 on the body at k, and
+ the head at k on the body at k1, at every checkpoint (design review FIX (4)). k1 rather than theta_0: for LP the
+ run's start is the fitted head, which theta_0 rebuilt without the probe is not; k1 is one warmup step (lr/850) off it.
+ Test tests/test_trajectory_slim.py::test_swap_takes_only_the_head.
  Outcome: the blocks where C's refit flattens over 885-1882 while S's falls (beyond max(s, 2.38) in the ratio of
  refits at 1882 over 885); next: a fine-tune acting on those blocks (their lr, or their re-initialization from
  scratch's init), its own design. If every block stalls together, the stall is not local and the next attempt is the
  lr schedule after the warmup (the update size, 0.263 against S's 0.344, is the read for it).
 
-Part C, zero GPU: the selection (c).
+Part C, zero GPU: the selection (c), on the selection's own loss (design review FIX (7)).
  Read already done: on the test events at theta_sel the 5 largest squared errors carry 7-94% of the MSE in every arm,
  SR included (SR 81-92%, C 7-81%), so the tail alone does not tell C from SR.
- Read next: each run's eval history (val_loss_no_reg and the val median at every evaluation, from `site logs`) for C,
- LP, SR, HR (12 runs): where the selected evaluation sits and by how much its val_loss_no_reg undercuts the final
+ Read next: each run's eval history (the validation MSE of the mean, the selection loss, and the val median at every
+ evaluation, from `site logs`) for C, SR, HR of step 16 and LP of step 17 (12 runs): where the selected evaluation sits and by how much its val_loss_no_reg undercuts the final
  one. Outcome: if C and LP select an evaluation in the cosine tail whose loss is below the final one by less than the
  evaluation-to-evaluation noise, the selection is noise among near-equal losses dominated by a few events, and the
  parent's sigma row matters only by making the final steps noisier (read off the eval histories of SR, HR, which
  select the last); otherwise the per-event weights of the selection loss are read at those evaluations.
 
-Part D, zero GPU: the figure of what the weights do (item (f)): per-group relative distance from theta_0, update size
- and momentum norm along k for S, SP, C, SR, FZ, LP (groups: input embedding, blocks 0-7, head), seed geometric mean
- with min-max bands (D254), from data/step16r_traj.json.
+Part D, done (step [9] (f), fig:ftedge_s16_weights, s16_weights.py): per-group relative distance from theta_0, update
+ size and momentum norm along k for S, SP, C, SR, FZ, LP; the momentum is one global norm over all groups
+ (trajectory.py optimizer_norm), labelled so (design review FIX (8)). Redrawn for step 17's runs with Part B.
 
 Not done here: a narrower standardization in the fine-tune (waits on Joaquin, the D746 question).

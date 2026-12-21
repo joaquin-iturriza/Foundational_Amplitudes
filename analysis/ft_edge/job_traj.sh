@@ -7,19 +7,21 @@
 #SBATCH --error=%x_%j.err
 # Plan ft_edge step 2: one run (sweep/run_trial.py --detached, its arguments after the run dir), then the
 # per-checkpoint read of that run (analysis/ft_edge/trajectory.py) in the same job, on the same GPU.
-#   job_traj.sh <run_dir relative to the checkout> [--source <trial dir>] [--also <finished run dir>]... -- <run_trial.py arguments>
+#   job_traj.sh <run_dir relative to the checkout> [--keep-steps] [--source <trial dir>] [--also <finished run dir>]... -- <run_trial.py arguments>
 # The step checkpoints go to the job's transient scratch (training.save_model_at_steps_dir), read there; the reader
 # keeps the first and the last in <run_dir>/models. --also: the step-0 and best CKA of a finished run (the design's
-# range check), written to <run_dir>/cka_<its name>.json.
+# range check), written to <run_dir>/cka_<its name>.json. --keep-steps: every step checkpoint is kept gzipped in
+# <run_dir>/models (ft_edge step 17: later reads of the same run need them; trajectory.py reads .pt.gz).
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 RUN_DIR="$1"; shift
-SOURCE=(); ALSO=()
+SOURCE=(); ALSO=(); KEEP=0
 while [ "$1" != "--" ] && [ $# -gt 0 ]; do
     case "$1" in
         --source) SOURCE=(--source "$2"); shift 2 ;;
         --also) ALSO+=("$2"); shift 2 ;;
+        --keep-steps) KEEP=1; shift ;;
         *) echo "job_traj.sh: unknown argument $1"; exit 2 ;;
     esac
 done
@@ -31,9 +33,17 @@ echo "site=${CCORCH_SITE:-?} host=$(hostname) run_dir=$RUN_DIR stepdir=$STEPDIR 
 python sweep/run_trial.py "$@" --hp "training.save_model_at_steps_dir=$STEPDIR"; RC=$?
 # a run that blows up is still read on the checkpoints it saved before the blow-up (listed apart, never dropped)
 python analysis/ft_edge/trajectory.py "$RUN_DIR" --ckpt-dir "$STEPDIR" "${SOURCE[@]}"; TRC=$?
+if [ "$KEEP" -eq 1 ]; then
+    for f in "$STEPDIR"/model_run*_step*.pt; do
+        [ -e "$f" ] || continue
+        g="$RUN_DIR/models/$(basename "$f").gz"
+        [ -e "$g" ] || gzip -c "$f" > "$g" || { echo "job_traj.sh: keeping $f failed"; rm -f "$g"; KEEPFAIL=1; }
+    done
+fi
 rm -rf "$STEPDIR"     # transient reader inputs of this job only; the read and the kept steps are in the run dir
 [ "$TRC" -eq 0 ] || exit "$TRC"
 [ "$RC" -eq 0 ] || exit "$RC"   # the training failure stays the job's state
+[ -z "$KEEPFAIL" ] || exit 3    # the step checkpoints asked for were not all kept
 for d in "${ALSO[@]}"; do
     python analysis/ft_edge/trajectory.py "$d" --best-only --out "$RUN_DIR/cka_$(basename "$d").json" || exit $?
 done

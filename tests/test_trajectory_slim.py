@@ -46,3 +46,13 @@ if __name__ == "__main__":
     test_head_is_the_nets_own_linear_out()
     test_slim_features_one_row_per_particle()
     print("ok")
+
+
+def test_swap_takes_only_the_head():
+    """ft_edge step 17's swap read: the head of one checkpoint on the body of another"""
+    a, b = _net().state_dict(), {k: v + 1 for k, v in _net().state_dict().items()}
+    st = TJ.swap(a, b)
+    for k, v in st.items():
+        src = a if k.startswith("linear_out.") else b
+        assert torch.equal(v, src[k]), k
+    assert any(k.startswith("linear_out.") for k in st) and any(k.startswith("blocks.") for k in st)
