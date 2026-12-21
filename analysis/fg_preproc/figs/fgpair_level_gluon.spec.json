@@ -11,25 +11,39 @@
  "fixed_y": true,
  "panel_loc": "lower right",
  "legend": "upper left",
- "legend_panel": 1,
+ "legend_panel": 0,
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgpair_level_gluon",
  "arms": {
+  "cfit": {
+   "label": "count fit: linear in the particle\ncounts of the pretraining processes",
+   "color": "white",
+   "marker": null,
+   "line": "",
+   "key": true
+  },
+  "sfit": {
+   "label": "split fit: separate counts with\nand without an external gluon",
+   "color": "white",
+   "marker": null,
+   "line": "",
+   "key": true
+  },
   "glu": {
-   "label": "external gluons",
+   "label": "process with an external gluon",
    "color": "purple",
    "marker": "o",
    "line": "",
    "ms": 3
   },
   "nog": {
-   "label": "no external gluon",
+   "label": "process without an external gluon",
    "color": "green",
    "marker": "s",
    "line": "",
    "ms": 3
   },
   "open": {
-   "label": "open: no trained process with\nthe same final-state species",
+   "label": "open marker: no pretraining process\nhas the same final-state particles",
    "color": "grey",
    "marker": "o",
    "line": "",
@@ -4320,14 +4334,16 @@
    "y": 12.5596
   }
  ],
+ "ncols": 3,
+ "legend_spare": true,
  "panels": [
   {
-   "label": "$T=T_R$"
+   "label": "$T=\\ln(|\\mathcal{M}|^2/F_R)$"
   },
   {
-   "label": "$T=T_g$"
+   "label": "$T=\\ln(|\\mathcal{M}|^2/F_g)$"
   }
  ],
- "xlabel": "$\\mathrm{med}\\,T-\\hat T$, species counts",
- "ylabel": "$\\mathrm{med}\\,T-\\hat T$, with $\\times[n_g>0]$ terms"
+ "xlabel": "$\\mathrm{med}\\,T-\\hat T$, count fit",
+ "ylabel": "$\\mathrm{med}\\,T-\\hat T$, split fit"
 }

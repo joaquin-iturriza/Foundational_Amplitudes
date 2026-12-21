@@ -14,22 +14,29 @@
  "legend_panel": 2,
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgpair_level_parts",
  "arms": {
+  "cfit": {
+   "label": "count fit: linear in the particle\ncounts of the pretraining processes",
+   "color": "white",
+   "marker": null,
+   "line": "",
+   "key": true
+  },
   "glu": {
-   "label": "external gluons",
+   "label": "process with an external gluon",
    "color": "purple",
    "marker": "o",
    "line": "",
    "ms": 3
   },
   "nog": {
-   "label": "no external gluon",
+   "label": "process without an external gluon",
    "color": "green",
    "marker": "s",
    "line": "",
    "ms": 3
   },
   "open": {
-   "label": "open: no trained process with\nthe same final-state species",
+   "label": "open marker: no pretraining process\nhas the same final-state particles",
    "color": "grey",
    "marker": "o",
    "line": "",
@@ -6454,15 +6461,15 @@
  "legend_spare": true,
  "panels": [
   {
-   "label": "$P=T_R$"
+   "label": "$P=\\ln(|\\mathcal{M}|^2/F_R)$"
   },
   {
-   "label": "$P=\\ln F_R-\\ln F_P$, propagators"
+   "label": "$P=\\ln(F_R/F_g)$,\nfrom the propagators alone"
   },
   {
-   "label": "$P=\\ln F_P-\\ln F_g$, couplings"
+   "label": "$P=\\ln(F_R/F_g)$,\nfrom the couplings alone"
   }
  ],
- "xlabel": "$\\mathrm{med}\\,T_g-\\hat T_g$, species counts",
- "ylabel": "$\\mathrm{med}\\,P-\\hat P$, species counts"
+ "xlabel": "$\\mathrm{med}\\,T-\\hat T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$",
+ "ylabel": "$\\mathrm{med}\\,P-\\hat P$, count fit"
 }

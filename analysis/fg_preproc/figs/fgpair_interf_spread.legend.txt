@@ -1,20 +1,20 @@
-# producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
+# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
 # data: cfd5044e3476ba758a9260e4204ceba478d16078
 ylabel: $(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$
-ylabel: $\mathrm{med}\,|\Delta|$
+ylabel: $\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$
 ylabel: MSE$(\ln|\mathcal{M}|^2)$
-ylabel: $\mathrm{med}\,|\Delta|_{F_g}/\mathrm{med}\,|\Delta|_{F_R}$
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$", "y": "$(q_{84}-q_{16})/2$ of $\\ln(|\\mathcal{M}|^2/F_g)$"}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$", "y": "$\\mathrm{med}\\,|\\Delta|$"}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$", "y": "MSE$(\\ln|\\mathcal{M}|^2)$"}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$", "y": "$\\mathrm{med}\\,|\\Delta|_{F_g}/\\mathrm{med}\\,|\\Delta|_{F_R}$"}
-one held-out process
-one where the run trained\non $T_g$ loses
+ylabel: $\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$(q_{84}-q_{16})/2$ of $\\ln(|\\mathcal{M}|^2/F_g)$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$\\mathrm{med}\\,|\\Delta|,\\ \\Delta=\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "MSE$(\\ln|\\mathcal{M}|^2)$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$\\mathrm{med}\\,|\\Delta_{F_g}|\\,/\\,\\mathrm{med}\\,|\\Delta_{F_R}|$"}
+held-out process
+held-out process where the $F_g$\nnetwork is worse beyond seed spread
 $y=x$
-trained on $T_g=\ln(|\mathcal{M}|^2/F_g)$
-trained on $T_R=\ln(|\mathcal{M}|^2/F_R)$
+network trained on $\ln(|\mathcal{M}|^2/F_g)$
+network trained on $\ln(|\mathcal{M}|^2/F_R)$
 equal errors

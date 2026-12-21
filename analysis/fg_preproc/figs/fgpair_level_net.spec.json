@@ -29,7 +29,7 @@
    "ms": 3
   },
   "open": {
-   "label": "open: no trained process with\nthe same final-state species",
+   "label": "open marker: no pretraining process\nhas the same final-state particles",
    "color": "grey",
    "marker": "o",
    "line": "",
@@ -2204,12 +2204,12 @@
  ],
  "panels": [
   {
-   "label": "no external gluon"
+   "label": "without an external gluon"
   },
   {
-   "label": "external gluons"
+   "label": "with external gluons"
   }
  ],
- "xlabel": "$\\mathrm{med}\\,\\Delta$, trained on $T_R$",
- "ylabel": "$\\mathrm{med}\\,\\Delta$, trained on $T_g$"
+ "xlabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_R$",
+ "ylabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_g$"
 }

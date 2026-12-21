@@ -1,15 +1,15 @@
-# producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
+# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
 # data: 24319d6f1b231b9cb796cb68574c6a1f7bed914c
-ylabel: $\mathrm{med}\,|\Delta|$
-ylabel: $\mathrm{med}\,|\Delta|$
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
-xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": "$\\mathrm{med}\\,|\\Delta|$"}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": ""}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": "$\\mathrm{med}\\,|\\Delta|$"}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": ""}
-trained on $T_g=\ln(|\mathcal{M}|^2/F_g)$
-trained on $T_R=\ln(|\mathcal{M}|^2/F_R)$
+ylabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
+ylabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(|\\Sigma_d A_d|^2/\\Sigma_d|A_d|^2)$ in the quintile", "y": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(|\\Sigma_d A_d|^2/\\Sigma_d|A_d|^2)$ in the quintile", "y": ""}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(|\\Sigma_d A_d|^2/\\Sigma_d|A_d|^2)$ in the quintile", "y": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(|\\Sigma_d A_d|^2/\\Sigma_d|A_d|^2)$ in the quintile", "y": ""}
+network trained on $\ln(|\mathcal{M}|^2/F_g)$
+network trained on $\ln(|\mathcal{M}|^2/F_R)$
 $\sqrt{\hat s}$ quintile, 1 the lowest

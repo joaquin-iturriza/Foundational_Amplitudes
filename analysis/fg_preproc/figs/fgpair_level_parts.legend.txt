@@ -1,14 +1,15 @@
-# producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
+# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
 # data: ea3ce4e4c716b97986c79844275303fd1f3451a7
-ylabel: $\mathrm{med}\,P-\hat P$, species counts
-ylabel: $\mathrm{med}\,P-\hat P$, species counts
-xlabel: $\mathrm{med}\,T_g-\hat T_g$, species counts
-xlabel: $\mathrm{med}\,T_g-\hat T_g$, species counts
-xlabel: $\mathrm{med}\,T_g-\hat T_g$, species counts
-axes: {"x": "$\\mathrm{med}\\,T_g-\\hat T_g$, species counts", "y": "$\\mathrm{med}\\,P-\\hat P$, species counts"}
-axes: {"x": "$\\mathrm{med}\\,T_g-\\hat T_g$, species counts", "y": ""}
-axes: {"x": "$\\mathrm{med}\\,T_g-\\hat T_g$, species counts", "y": "$\\mathrm{med}\\,P-\\hat P$, species counts"}
-external gluons
-no external gluon
-open: no trained process with\nthe same final-state species
+ylabel: $\mathrm{med}\,P-\hat P$, count fit
+ylabel: $\mathrm{med}\,P-\hat P$, count fit
+xlabel: $\mathrm{med}\,T-\hat T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+xlabel: $\mathrm{med}\,T-\hat T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+xlabel: $\mathrm{med}\,T-\hat T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+axes: {"x": "$\\mathrm{med}\\,T-\\hat T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\mathrm{med}\\,P-\\hat P$, count fit"}
+axes: {"x": "$\\mathrm{med}\\,T-\\hat T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": ""}
+axes: {"x": "$\\mathrm{med}\\,T-\\hat T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\mathrm{med}\\,P-\\hat P$, count fit"}
+count fit: linear in the particle\ncounts of the pretraining processes
+process with an external gluon
+process without an external gluon
+open marker: no pretraining process\nhas the same final-state particles
 $y=x$

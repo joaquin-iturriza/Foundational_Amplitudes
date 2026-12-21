@@ -2515,7 +2515,7 @@
  "sharey": false,
  "legend": "upper left",
  "panel_loc": "lower right",
- "xlabel": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$",
+ "xlabel": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$",
  "legend_each": true,
  "xlim": [
   -0.3,
@@ -2532,7 +2532,7 @@
   },
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}\\,|\\Delta|$",
+   "ylabel": "$\\mathrm{med}\\,|\\Delta|,\\ \\Delta=\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$",
    "yscale": "log"
   },
   {
@@ -2542,35 +2542,35 @@
   },
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}\\,|\\Delta|_{F_g}/\\mathrm{med}\\,|\\Delta|_{F_R}$",
+   "ylabel": "$\\mathrm{med}\\,|\\Delta_{F_g}|\\,/\\,\\mathrm{med}\\,|\\Delta_{F_R}|$",
    "yscale": "log"
   }
  ],
  "arms": {
   "probe": {
-   "label": "one held-out process",
+   "label": "held-out process",
    "color": "black",
    "marker": "o",
    "line": "",
    "ms": 3
   },
   "lose": {
-   "label": "one where the run trained\non $T_g$ loses",
+   "label": "held-out process where the $F_g$\nnetwork is worse beyond seed spread",
    "color": "black",
    "marker": "o",
    "line": "",
-   "ms": 4,
+   "ms": 6,
    "open": true
   },
   "g": {
-   "label": "trained on $T_g=\\ln(|\\mathcal{M}|^2/F_g)$",
+   "label": "network trained on $\\ln(|\\mathcal{M}|^2/F_g)$",
    "color": "C0",
    "marker": "o",
    "line": "",
    "ms": 3
   },
   "R": {
-   "label": "trained on $T_R=\\ln(|\\mathcal{M}|^2/F_R)$",
+   "label": "network trained on $\\ln(|\\mathcal{M}|^2/F_R)$",
    "color": "C1",
    "marker": "s",
    "line": "",

@@ -1,11 +1,13 @@
-# producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
+# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
 # data: f43b5b3563287c3bff0a013ac474439443804510
-ylabel: $\mathrm{med}\,T-\hat T$, with $\times[n_g>0]$ terms
-xlabel: $\mathrm{med}\,T-\hat T$, species counts
-xlabel: $\mathrm{med}\,T-\hat T$, species counts
-axes: {"x": "$\\mathrm{med}\\,T-\\hat T$, species counts", "y": "$\\mathrm{med}\\,T-\\hat T$, with $\\times[n_g>0]$ terms"}
-axes: {"x": "$\\mathrm{med}\\,T-\\hat T$, species counts", "y": ""}
-external gluons
-no external gluon
-open: no trained process with\nthe same final-state species
+ylabel: $\mathrm{med}\,T-\hat T$, split fit
+xlabel: $\mathrm{med}\,T-\hat T$, count fit
+xlabel: $\mathrm{med}\,T-\hat T$, count fit
+axes: {"x": "$\\mathrm{med}\\,T-\\hat T$, count fit", "y": "$\\mathrm{med}\\,T-\\hat T$, split fit"}
+axes: {"x": "$\\mathrm{med}\\,T-\\hat T$, count fit", "y": ""}
+count fit: linear in the particle\ncounts of the pretraining processes
+split fit: separate counts with\nand without an external gluon
+process with an external gluon
+process without an external gluon
+open marker: no pretraining process\nhas the same final-state particles
 $y=x$
