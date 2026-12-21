@@ -1296,48 +1296,50 @@ zero-shot behaviour there: $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ (colourless, where 
 (loop-induced, where $T_g$ lost). In (ii) the two large-width pretrainings with the quantum-number embedding of
 Sec.~\ref{par:catcase_design}, on Daniel's catalogue and on ours, are fine-tuned on the same three processes on our
 pools, and on Daniel's 13\,TeV pools on $gg\to gt\bar t$, a new process of his held-out split, and $\bar s\bar s\to\bar s\bar sH$,
-a relabel of a process he trained; $d\bar d\to ZZZ$ is left out (D947). Every fine-tune trains all weights for $8500$
-steps on $3162$ events of one process, with the target standardized by the parent's statistics. The heteroscedastic network
-is selected, and searched, on the validation MSE of its predicted mean of the standardized $\ln|\mathcal M|^2$
-(\code{training.heterosc\_select mu\_mse}, under which \code{val\_loss\_no\_reg} is that MSE), as in the
-fine-tune searches this setup copies (\code{sweep/sweep\_config\_ftedge\_s7\_ft\_bbx\_zz.yaml}), and not on the
+a relabel of a process he trained; neither process itself is in either catalogue's training recipe (\code{recipes/catalog\_v4\_train.yaml} and \code{recipes/catalog\_daniel\_train\_nob.yaml}); $d\bar d\to ZZZ$ is left out (D947). Every fine-tune trains all weights for $8500$
+steps on $3162$ events of one process, with the target standardized by the parent's statistics. The heteroscedastic
+network is selected, and searched, on the validation MSE of its predicted mean of the standardized
+$\ln|\mathcal M|^2$ (\code{training.heterosc\_select mu\_mse}, under which \code{val\_loss\_no\_reg} is that MSE), as in
+the fine-tune searches this setup copies (\code{sweep/sweep\_config\_ftedge\_s7\_ft\_bbx\_zz.yaml}), and not on the
 Gaussian NLL of the default (D62), which rises after its minimum in most of these runs (last paragraph). Its
 learning-rate scale and batch size are the best of an $8$-trial DyHPO search, separate for each pretraining and
-process, and that best setting is rerun at seeds $42$, $43$ and $44$. Each rerun is read at its best checkpoint
-(\code{training.es\_load\_best\_model} true) on the process's test events (\code{analysis/fg\_preproc/ft\_read.py}),
-by $m$ and beside it by $\mathrm{MSE}(\ln|\mathcal M|^2)$, the mean of $(\ln|\mathcal M|^2_{\rm pred}-\ln|\mathcal M|^2_{\rm true})^2$ averaged over the seeds; the two
-measure different things, and the verdicts below are on $m$. With $m$ as in Sec.~\ref{sec:fg-pair} and $\bar m$ its geometric mean over
-the three seeds, $G=\bar m_A/\bar m_B$, with $A$ the $T_R$ or Daniel's pretraining and $B$ the $T_g$ or ours, counts as a
-difference only outside the band $\max(2.38,s)$, where $2.38$ is the seed-and-search spread of best-against-best fine-tunes at
-$3162$ training events measured in an earlier fine-tune study (\code{analysis/ft\_edge/readout.py}, \code{band(3162)}) and $s$ the larger of the two arms' max/min of $m$ over seeds. In (ii)
-each pool set carries a floor $G_0$, the same $G$ on a process both catalogues trained, the one nearest the medians of
-the $125$ of Sec.~\ref{par:catcase_floors}: $u\bar d\to\bar dHu$ on our pools and $u\bar d\to W^+\nu_e\bar\nu_e$ on
-Daniel's. A catalogue fine-tunes better on a new process only beyond the band times $G_0$; a process both catalogues
-trained is read, like the floor itself, against the band alone, where a $G$ outside it says the catalogue gap on that
-process survives fine-tuning.
-% src: python3 analysis/fg_preproc/ft_read.py claims @65dd217ec
+process, and that best setting is rerun at seeds $42$, $43$ and $44$. Each test read is the network after its $\sigma$
+fit, the final part of its training, with the predicted mean of its best checkpoint (lowest validation MSE of the
+mean, \code{training.es\_load\_best\_model} true) held fixed through that fit (D276), on the process's test events
+(\code{analysis/fg\_preproc/ft\_read.py}). With $m$ as in Sec.~\ref{sec:fg-pair} and $\bar m$ its geometric mean over
+the three seeds, $G=\bar m_A/\bar m_B$, with $A$ the $T_R$ or Daniel's pretraining and $B$ the $T_g$ or ours, counts
+as a difference only outside the band $\max(2.38,s)$, where $2.38$ is the seed-and-search spread of best-against-best
+fine-tunes at $3162$ training events measured in an earlier fine-tune study (\code{analysis/ft\_edge/readout.py},
+\code{band(3162)}) and $s$ the larger of the two arms' max/min of $m$ over seeds. In (ii) each pool set carries a floor
+$G_0$, the same $G$ on a process both catalogues trained, the one nearest the medians of the $125$ of
+Sec.~\ref{par:catcase_floors}: $u\bar d\to\bar dHu$ on our pools and $u\bar d\to W^+\nu_e\bar\nu_e$ on Daniel's. A
+catalogue fine-tunes better on a new process only beyond the band times $G_0$; a process both catalogues trained is
+read, like the floor itself, against the band alone, where a $G$ outside it says the catalogue gap on that process
+survives fine-tuning. Beside $m$ we read $\mathrm{MSE}(\ln|\mathcal M|^2)$, the mean over the test events of
+$\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$, its geometric mean over the seeds and the same ratio
+$G_{\rm MSE}$; the two measure different things, and no band was measured for $G_{\rm MSE}$, so in (ii) it is read
+against the floor's $G_{\rm MSE}$ alone. Per region, $G_q$ is $G$ on each of five equal-count quintiles of
+$\sqrt{\hat s}$ of the test events.
+% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
 % claim: target.cases.v4_epem_hvmvmxz.band=2.38
 % allow: 8500 3162 8 42 43 44 13 because set values of the fine-tune design and the pools' collider energy in TeV
 % allow: 2 because the square of |M|^2
 % allow: 125 because the processes both catalogues trained of par:catcase_floors
 
-\paragraph{The target: level on every case.} Neither target fine-tunes better (Fig.~\ref{fig:fgft_target}). For
-$e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $\bar m$ is $0.0577$ under $T_g$ against $0.0803$ under $T_R$, $G=1.39$; for
-$u\bar u\to\gamma d\bar dgZ$ $0.164$ against $0.159$, $G=0.97$; for $gg\to ZH$ $3.82\times10^{-4}$ against
-$3.66\times10^{-4}$, $G=0.96$; all three inside the band $2.38$ (largest seed spread $1.93$). Zero-shot, on the
-$2000$ test events of Sec.~\ref{sec:fg-pair}, the same pair differs by more: $m_R/m_g=3.56$ ($m_g=0.441$, $m_R=1.57$),
-$0.11$ ($5.33$ against $0.599$) and $0.28$ ($6.85$ against $1.91$). So
-$T_g$'s zero-shot losses on $u\bar u\to\gamma d\bar dgZ$ and $gg\to ZH$ are levels that fine-tuning corrects, and its
-zero-shot win on $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ does not survive fine-tuning: the target changes where the network starts, not where fine-tuning ends. In
-$\mathrm{MSE}(\ln|\mathcal M|^2)$ the pair is $0.0759$ under $T_g$ against $0.107$ under $T_R$, $0.188$ against
-$0.165$, and $6.47\times10^{-6}$ against $1.22\times10^{-5}$.
-% src: python3 analysis/fg_preproc/ft_read.py claims @65dd217ec
-% claim: target.cases.v4_epem_hvmvmxz.mse_B=0.0759
-% claim: target.cases.v4_epem_hvmvmxz.mse_A=0.107
-% claim: target.cases.v4_uux_addxgz.mse_B=0.188
-% claim: target.cases.v4_uux_addxgz.mse_A=0.165
-% claim: target.cases.v4_gg_zh_loop.mse_B=6.47e-6
-% claim: target.cases.v4_gg_zh_loop.mse_A=1.22e-5
+\paragraph{The target: level on every case and in every region.} Neither target fine-tunes better
+(Fig.~\ref{fig:fgft_target}). For $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $\bar m$ is $0.0577$ under $T_g$ against
+$0.0803$ under $T_R$, $G=1.39$; for $u\bar u\to\gamma d\bar dgZ$, $0.164$ against $0.159$, $G=0.97$; for $gg\to ZH$,
+$3.82\times10^{-4}$ against $3.66\times10^{-4}$, $G=0.96$; all three inside the band $2.38$ (largest seed spread
+$1.93$). $G_{\rm MSE}$ is $1.40$, $0.88$ and $1.81$; with no floor in (i) and no band measured for it, it carries no verdict. Every quintile of $\sqrt{\hat s}$ agrees
+(Fig.~\ref{fig:fgft_target_region}): $G_q$ runs from $1.09$ to $1.78$ on $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, larger at
+low $\sqrt{\hat s}$, from $0.93$ to $0.99$ on $u\bar u\to\gamma d\bar dgZ$ and from $0.76$ to $1.09$ on $gg\to ZH$, and
+the two targets' error distributions and predicted $\ln|\mathcal M|^2$ distributions lie on top of each other
+(Fig.~\ref{fig:fgft_target_events}). Zero-shot, on the $2000$ test events of Sec.~\ref{sec:fg-pair}, the same pair
+differs by more: $m_R/m_g=3.56$ ($m_g=0.441$, $m_R=1.57$), $0.11$ ($5.33$ against $0.599$) and $0.28$ ($6.85$ against
+$1.91$). So $T_g$'s zero-shot losses on $u\bar u\to\gamma d\bar dgZ$ and $gg\to ZH$ are levels that fine-tuning
+corrects, and its zero-shot win on $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ does not survive fine-tuning: the target changes
+where the network starts, not where fine-tuning ends.
+% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
 % claim: target.cases.v4_epem_hvmvmxz.gmean_m_B=0.0577
 % claim: target.cases.v4_epem_hvmvmxz.gmean_m_A=0.0803
 % claim: target.cases.v4_epem_hvmvmxz.G=1.39
@@ -1349,6 +1351,15 @@ $0.165$, and $6.47\times10^{-6}$ against $1.22\times10^{-5}$.
 % claim: target.cases.v4_gg_zh_loop.G=0.96
 % claim: target.cases.v4_gg_zh_loop.band=2.38
 % claim: target.cases.v4_gg_zh_loop.spread_B=1.93
+% claim: target.cases.v4_epem_hvmvmxz.G_mse=1.40
+% claim: target.cases.v4_uux_addxgz.G_mse=0.88
+% claim: target.cases.v4_gg_zh_loop.G_mse=1.81
+% claim: target.cases.v4_epem_hvmvmxz.G_q_min=1.09
+% claim: target.cases.v4_epem_hvmvmxz.G_q_max=1.78
+% claim: target.cases.v4_uux_addxgz.G_q_min=0.93
+% claim: target.cases.v4_uux_addxgz.G_q_max=0.99
+% claim: target.cases.v4_gg_zh_loop.G_q_min=0.76
+% claim: target.cases.v4_gg_zh_loop.G_q_max=1.09
 % claim: zero_shot.v4_epem_hvmvmxz.G=3.56
 % claim: zero_shot.v4_epem_hvmvmxz.m_g=0.441
 % claim: zero_shot.v4_epem_hvmvmxz.m_R=1.57
@@ -1361,31 +1372,65 @@ $0.165$, and $6.47\times10^{-6}$ against $1.22\times10^{-5}$.
 % allow: 2000 because the number of test events of the zero-shot read, a set value
 % allow: 2 because the square of |M|^2
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_m.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_mse.pdf}
+\caption{Fine-tuning error of two catalog\_v4 pretraining networks ($\mu$P L-GATr slim) that differ only in their target, $\ln(|\mathcal M|^2/F_g)$ (blue, filled circles, solid) or $\ln(|\mathcal M|^2/F_R)$ (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. Left: $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$; right: $\mathrm{MSE}(\ln|\mathcal M|^2)$, the mean over the test events of $\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$; both log scale, one marker per seed. Rows, top to bottom: $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$ and loop-induced $gg\to ZH$, all three trained by neither pretraining.}
+\label{fig:fgft_target}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_m.spec.json @d821ab74f
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_mse.spec.json @9563231f9
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{../analysis/fg_preproc/figs/fgft_target_region.pdf}
+\caption{Fine-tuning error per region of two catalog\_v4 pretraining networks ($\mu$P L-GATr slim) that differ only in their target, $\ln(|\mathcal M|^2/F_g)$ (blue, filled circles, solid) or $\ln(|\mathcal M|^2/F_R)$ (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One panel per process ($e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$, loop-induced $gg\to ZH$): the test events split into five equal-count quintiles of the partonic centre-of-mass energy $\sqrt{\hat s}$; $y$ the $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ of each quintile, log scale, the geometric mean over the three seeds with its bar from the smallest to the largest seed; $x$ the quintile's median $\sqrt{\hat s}$.}
+\label{fig:fgft_target_region}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_region.spec.json @c9ff88188
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_delta_v4_epem_hvmvmxz.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_truepred_v4_epem_hvmvmxz.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_delta_v4_uux_addxgz.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_truepred_v4_uux_addxgz.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_delta_v4_gg_zh_loop.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_target_truepred_v4_gg_zh_loop.pdf}
+\caption{Per-event errors of two catalog\_v4 pretraining networks ($\mu$P L-GATr slim) that differ only in their target, $\ln(|\mathcal M|^2/F_g)$ (blue, filled circles, solid) or $\ln(|\mathcal M|^2/F_R)$ (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One row per process, top to bottom $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$, loop-induced $gg\to ZH$ (trained by neither pretraining), the three seeds pooled. Left: the distribution of $|\Delta|=|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$, the fraction of events per unit $\log_{10}|\Delta|$ on $60$ log-spaced bins. Right: the distribution of $\ln|\mathcal M|^2$, true (black) against predicted by each pretraining, on $60$ bins, and below it the ratio of predicted to true events per bin, on an axis linear around $1$ and logarithmic beyond; a dot marks a ratio bin with no ratio bin on either side.}
+\label{fig:fgft_target_events}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_delta_v4_epem_hvmvmxz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_truepred_v4_epem_hvmvmxz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_delta_v4_uux_addxgz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_truepred_v4_uux_addxgz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_delta_v4_gg_zh_loop.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_truepred_v4_gg_zh_loop.spec.json @c9ff88188
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+% allow: 60 1 because the bin count and the ratio axis's linear centre
+\end{figure}
 \paragraph{The catalogue on our pools: level against the floor.} On our pools the catalogue gap on the floor process
-does not survive fine-tuning beyond the band: the floor $u\bar d\to\bar dHu$ gives $\bar m=0.00586$ from
-Daniel's catalogue against $0.00327$ from ours, $G_0=1.79$. The three new processes sit at the same factor
+does not survive fine-tuning beyond the band: the floor $u\bar d\to\bar dHu$ gives $\bar m=0.00586$ from Daniel's
+catalogue against $0.00327$ from ours, $G_0=1.79$. The three new processes sit at the same factor
 (Fig.~\ref{fig:fgft_catalogue_ours}): $G=1.89$ for $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ ($0.0856$ against $0.0454$),
 $1.82$ for $u\bar u\to\gamma d\bar dgZ$ ($0.138$ against $0.0760$) and $0.98$ for $gg\to ZH$ ($1.23\times10^{-4}$
-against $1.26\times10^{-4}$), all below the bar $2.38\,G_0=4.27$ and above $G_0/2.38$, so level. Read beside the floor,
-$u\bar u\to d\bar dZ$, trained by both catalogues and one of the processes whose diagram files' Born coupling orders
-differ between them (Sec.~\ref{par:catcase_cause}), keeps a gap after fine-tuning: $\bar m=0.0189$ from Daniel's
-catalogue against $0.00555$ from ours, $G=3.40$, outside its band $2.38$ (Daniel's seed spread $2.09$) though inside
-the bar $4.27$ that a new process must pass. On this process, where the two catalogues' conventions differ, the gap
-survives fine-tuning; on the floor it does not. In $\mathrm{MSE}(\ln|\mathcal M|^2)$ our catalogue is lower on every
-process of this pool set, the floor $3.78\times10^{-3}$ against $4.18\times10^{-4}$, and $0.132$ against $0.0588$,
-$0.158$ against $0.0385$, $6.41\times10^{-6}$ against $2.72\times10^{-6}$ on the three new processes and $0.0236$
-against $0.00273$ on $u\bar u\to d\bar dZ$, Daniel's first.
-% src: python3 analysis/fg_preproc/ft_read.py claims @65dd217ec
-% claim: catalogue_our_pools.cases.v4_udx_dxhu.mse_A=3.78e-3
-% claim: catalogue_our_pools.cases.v4_udx_dxhu.mse_B=4.18e-4
-% claim: catalogue_our_pools.cases.v4_epem_hvmvmxz.mse_A=0.132
-% claim: catalogue_our_pools.cases.v4_epem_hvmvmxz.mse_B=0.0588
-% claim: catalogue_our_pools.cases.v4_uux_addxgz.mse_A=0.158
-% claim: catalogue_our_pools.cases.v4_uux_addxgz.mse_B=0.0385
-% claim: catalogue_our_pools.cases.v4_gg_zh_loop.mse_A=6.41e-6
-% claim: catalogue_our_pools.cases.v4_gg_zh_loop.mse_B=2.72e-6
-% claim: catalogue_our_pools.cases.v4_uux_ddxz.mse_A=0.0236
-% claim: catalogue_our_pools.cases.v4_uux_ddxz.mse_B=0.00273
+against $1.26\times10^{-4}$), all below the bar $2.38\,G_0=4.27$ and above $G_0/2.38$, so level. Read beside the
+floor, $u\bar u\to d\bar dZ$, trained by both catalogues and one of the processes whose diagram files' Born coupling
+orders differ between them (Sec.~\ref{par:catcase_cause}), keeps a gap after fine-tuning: $\bar m=0.0189$ from
+Daniel's catalogue against $0.00555$ from ours, $G=3.40$, outside its band $2.38$ (Daniel's seed spread $2.09$) though
+inside the bar $4.27$ that a new process must pass. The quintiles of $\sqrt{\hat s}$ give the same verdicts
+(Fig.~\ref{fig:fgft_catalogue_ours_region}): on the floor $G_q$ rises with $\sqrt{\hat s}$ from $1.54$ to $2.21$, on
+$u\bar u\to d\bar dZ$ every quintile lies outside the band, $G_q$ from $2.93$ to $3.88$, and on the new processes
+$G_q$ runs from $1.73$ to $1.85$, from $1.68$ to $1.96$ and from $0.74$ to $1.41$, the one quintile below $G_0/2.38$
+being the third of $gg\to ZH$, at $0.74$ against the whole-process floor. On $\mathrm{MSE}(\ln|\mathcal M|^2)$ no
+process stands beyond the floor: the floor's $G_{\rm MSE}$ is $9.05$ ($3.77\times10^{-3}$ against
+$4.17\times10^{-4}$), the new processes' $2.30$, $4.11$ and $2.29$, all below it, and $u\bar u\to d\bar dZ$'s $8.60$,
+level with it. On the floor Daniel's distribution of $|\Delta|$ sits higher and carries more events above
+$|\Delta|\approx0.1$ (Fig.~\ref{fig:fgft_catalogue_ours_events_both}), and the MSE weights those events most. On the two new tree processes Daniel's distribution of $|\Delta|$ is shifted up as a whole, and on $gg\to ZH$ the two distributions coincide (Fig.~\ref{fig:fgft_catalogue_ours_events_new}). So on
+the median, overall and per quintile, the $u\bar u\to d\bar dZ$ gap survives fine-tuning and the floor's does not; on
+the MSE, the floor's gap is as large as that on $u\bar u\to d\bar dZ$ and larger than on any new process.
+% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
 % claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_m_A=0.00586
 % claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_m_B=0.00327
 % claim: catalogue_our_pools.G0=1.79
@@ -1402,29 +1447,98 @@ against $0.00273$ on $u\bar u\to d\bar dZ$, Daniel's first.
 % claim: catalogue_our_pools.cases.v4_uux_ddxz.gmean_m_A=0.0189
 % claim: catalogue_our_pools.cases.v4_uux_ddxz.gmean_m_B=0.00555
 % claim: catalogue_our_pools.cases.v4_uux_ddxz.G=3.40
-% claim: catalogue_our_pools.cases.v4_uux_ddxz.verdict=beside: gap survives
 % claim: catalogue_our_pools.cases.v4_uux_ddxz.band=2.38
 % claim: catalogue_our_pools.cases.v4_uux_ddxz.spread_A=2.09
+% claim: catalogue_our_pools.cases.v4_udx_dxhu.G_q_min=1.54
+% claim: catalogue_our_pools.cases.v4_udx_dxhu.G_q_max=2.21
+% claim: catalogue_our_pools.cases.v4_uux_ddxz.G_q_min=2.93
+% claim: catalogue_our_pools.cases.v4_uux_ddxz.G_q_max=3.88
+% claim: catalogue_our_pools.cases.v4_epem_hvmvmxz.G_q_min=1.73
+% claim: catalogue_our_pools.cases.v4_epem_hvmvmxz.G_q_max=1.85
+% claim: catalogue_our_pools.cases.v4_uux_addxgz.G_q_min=1.68
+% claim: catalogue_our_pools.cases.v4_uux_addxgz.G_q_max=1.96
+% claim: catalogue_our_pools.cases.v4_gg_zh_loop.G_q_min=0.74
+% claim: catalogue_our_pools.cases.v4_gg_zh_loop.G_q_max=1.41
+% claim: catalogue_our_pools.cases.v4_udx_dxhu.G_mse=9.05
+% claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_mse_A=3.77e-3
+% claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_mse_B=4.17e-4
+% claim: catalogue_our_pools.cases.v4_epem_hvmvmxz.G_mse=2.30
+% claim: catalogue_our_pools.cases.v4_uux_addxgz.G_mse=4.11
+% claim: catalogue_our_pools.cases.v4_gg_zh_loop.G_mse=2.29
+% claim: catalogue_our_pools.cases.v4_uux_ddxz.G_mse=8.60
+% allow: 0.1 because a value read off the |Delta| axis of the figure, no result
 % allow: 2 because the square of |M|^2
 
-\paragraph{The catalogue on Daniel's pools: ours better on the relabel.} On Daniel's 13\,TeV pools the floor
-$u\bar d\to W^+\nu_e\bar\nu_e$ is level, $\bar m=0.00765$ from his catalogue against $0.00657$ from ours, $G_0=1.16$
-(Fig.~\ref{fig:fgft_catalogue_daniel}). For his new process $gg\to gt\bar t$ the two are level, $8.59\times10^{-4}$
-against $6.54\times10^{-4}$, $G=1.31$. For the relabel $\bar s\bar s\to\bar s\bar sH$ ours fine-tunes better,
-$1.25\times10^{-3}$ against $4.94\times10^{-3}$, $G=3.95$ beyond the bar $2.38\,G_0=2.77$. Read together with our
-pools, no lead of either catalogue holds beyond its floor on both pool sets: the one lead, ours on one of the two
-processes of Daniel's pools, is on his own pools. In
-$\mathrm{MSE}(\ln|\mathcal M|^2)$ ours is lower on all three, $0.0120$ against $0.00154$ on the floor,
-$2.73\times10^{-4}$ against $5.11\times10^{-5}$ on $gg\to gt\bar t$ and $2.26\times10^{-4}$ against
-$6.16\times10^{-5}$ on $\bar s\bar s\to\bar s\bar sH$, Daniel's first. On both pool sets, then, ours has the lower MSE on all eight processes, also where $m$ is level;
-no band was measured for the MSE, so it carries no verdict here.
-% src: python3 analysis/fg_preproc/ft_read.py claims @65dd217ec
-% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.mse_A=0.0120
-% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.mse_B=0.00154
-% claim: catalogue_daniel_pools.cases.dc_gg_gttx.mse_A=2.73e-4
-% claim: catalogue_daniel_pools.cases.dc_gg_gttx.mse_B=5.11e-5
-% claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.mse_A=2.26e-4
-% claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.mse_B=6.16e-5
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_m.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_mse.pdf}
+\caption{Fine-tuning error of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. Left: $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$; right: $\mathrm{MSE}(\ln|\mathcal M|^2)$, the mean over the test events of $\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$; both log scale, one marker per seed. Rows, top to bottom: above the line $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$ and loop-induced $gg\to ZH$, trained by neither catalogue; below it $u\bar d\to\bar dHu$, trained by both, the floor the rows above are read against, and $u\bar u\to d\bar dZ$, trained by both and read beside the floor, whose Born coupling orders differ between the two catalogues' diagram files.}
+\label{fig:fgft_catalogue_ours}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_m.spec.json @d821ab74f
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_mse.spec.json @9563231f9
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_region.pdf}
+\caption{Fine-tuning error per region of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One panel per process ($e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$, loop-induced $gg\to ZH$, $u\bar d\to\bar dHu$, $u\bar u\to d\bar dZ$): the test events split into five equal-count quintiles of the partonic centre-of-mass energy $\sqrt{\hat s}$; $y$ the $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ of each quintile, log scale, the geometric mean over the three seeds with its bar from the smallest to the largest seed; $x$ the quintile's median $\sqrt{\hat s}$.}
+\label{fig:fgft_catalogue_ours_region}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_region.spec.json @9563231f9
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_epem_hvmvmxz.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_epem_hvmvmxz.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_uux_addxgz.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_uux_addxgz.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_gg_zh_loop.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_gg_zh_loop.pdf}
+\caption{Per-event errors of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One row per process, top to bottom $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$, loop-induced $gg\to ZH$ (trained by neither catalogue), the three seeds pooled. Left: the distribution of $|\Delta|=|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$, the fraction of events per unit $\log_{10}|\Delta|$ on $60$ log-spaced bins. Right: the distribution of $\ln|\mathcal M|^2$, true (black) against predicted by each pretraining, on $60$ bins, and below it the ratio of predicted to true events per bin, on an axis linear around $1$ and logarithmic beyond; a dot marks a ratio bin with no ratio bin on either side.}
+\label{fig:fgft_catalogue_ours_events_new}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_epem_hvmvmxz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_epem_hvmvmxz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_uux_addxgz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_uux_addxgz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_gg_zh_loop.spec.json @a850e47a3
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_gg_zh_loop.spec.json @c9ff88188
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+% allow: 60 1 because the bin count and the ratio axis's linear centre
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_udx_dxhu.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_udx_dxhu.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_uux_ddxz.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_uux_ddxz.pdf}
+\caption{Per-event errors of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on our test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One row per process, top to bottom $u\bar d\to\bar dHu$, $u\bar u\to d\bar dZ$ (trained by both catalogues: the floor and the process read beside it), the three seeds pooled. Left: the distribution of $|\Delta|=|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$, the fraction of events per unit $\log_{10}|\Delta|$ on $60$ log-spaced bins. Right: the distribution of $\ln|\mathcal M|^2$, true (black) against predicted by each pretraining, on $60$ bins, and below it the ratio of predicted to true events per bin, on an axis linear around $1$ and logarithmic beyond; a dot marks a ratio bin with no ratio bin on either side.}
+\label{fig:fgft_catalogue_ours_events_both}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_udx_dxhu.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_udx_dxhu.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_delta_v4_uux_ddxz.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_truepred_v4_uux_ddxz.spec.json @c9ff88188
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+% allow: 60 1 because the bin count and the ratio axis's linear centre
+\end{figure}
+\paragraph{The catalogue on Daniel's pools: ours better on the relabel, on the median.} On Daniel's 13\,TeV pools the
+floor $u\bar d\to W^+\nu_e\bar\nu_e$ is level, $\bar m=0.00765$ from his catalogue against $0.00657$ from ours,
+$G_0=1.16$ (Fig.~\ref{fig:fgft_catalogue_daniel}). For his new process $gg\to gt\bar t$ the two are level,
+$8.59\times10^{-4}$ against $6.54\times10^{-4}$, $G=1.31$. For the relabel $\bar s\bar s\to\bar s\bar sH$ ours
+fine-tunes better, $1.25\times10^{-3}$ against $4.94\times10^{-3}$, $G=3.95$ beyond the bar $2.38\,G_0=2.77$, and so
+does every quintile of $\sqrt{\hat s}$, $G_q$ falling from $4.75$ to $2.85$ as $\sqrt{\hat s}$ grows
+(Fig.~\ref{fig:fgft_catalogue_daniel_region}); on $gg\to gt\bar t$, $G_q$ runs from $1.22$ to $1.61$ and on the floor
+from $1.08$ to $1.39$. On $\mathrm{MSE}(\ln|\mathcal M|^2)$ neither new process stands beyond the floor: the floor's
+$G_{\rm MSE}$ is $7.63$ ($0.0115$ against $1.51\times10^{-3}$), $gg\to gt\bar t$'s $5.06$ and $\bar s\bar s\to\bar
+s\bar sH$'s $3.43$. On the floor both catalogues' distributions of $|\Delta|$ peak at the same place, and Daniel's
+carries more events in the tail above $|\Delta|\approx0.1$ (Fig.~\ref{fig:fgft_catalogue_daniel_events}): the floor's
+MSE gap comes from Daniel's tails. So the $\bar s\bar s\to\bar s\bar sH$ lead holds on the median, overall and per
+quintile, and not on the MSE. Read together with our pools, no lead of either catalogue holds beyond its floor on both
+pool sets: on the median the one lead, ours on $\bar s\bar s\to\bar s\bar sH$, is on Daniel's pools only, and on
+the MSE there is none. On these cases, then, $T_g$ gives fine-tuning no gain over $T_R$, and fine-tuning gives the
+switch to our catalogue no support beyond what the processes both catalogues trained already show: these fine-tunes settle neither the choice of target nor that of catalogue.
+% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
 % claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.gmean_m_A=0.00765
 % claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.gmean_m_B=0.00657
 % claim: catalogue_daniel_pools.G0=1.16
@@ -1436,16 +1550,69 @@ no band was measured for the MSE, so it carries no verdict here.
 % claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.G=3.95
 % claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.bar=2.77
 % claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.band=2.38
+% claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.G_q_max=4.75
+% claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.G_q_min=2.85
+% claim: catalogue_daniel_pools.cases.dc_gg_gttx.G_q_min=1.22
+% claim: catalogue_daniel_pools.cases.dc_gg_gttx.G_q_max=1.61
+% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.G_q_min=1.08
+% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.G_q_max=1.39
+% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.G_mse=7.63
+% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.gmean_mse_A=0.0115
+% claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.gmean_mse_B=1.51e-3
+% claim: catalogue_daniel_pools.cases.dc_gg_gttx.G_mse=5.06
+% claim: catalogue_daniel_pools.cases.dc_sxsx_sxsxh.G_mse=3.43
 % allow: 13 because the pools' collider energy in TeV
+% allow: 0.1 because a value read off the |Delta| axis of the figure, no result
 % allow: 2 because the square of |M|^2
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_m.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_mse.pdf}
+\caption{Fine-tuning error of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on Daniel's 13\,TeV test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. Left: $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$; right: $\mathrm{MSE}(\ln|\mathcal M|^2)$, the mean over the test events of $\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$; both log scale, one marker per seed. Rows, top to bottom: $gg\to gt\bar t$, a new process of Daniel's held-out split, trained by neither catalogue; $\bar s\bar s\to\bar s\bar sH$, a relabel of a process Daniel's catalogue trained, held out of it; below the line $u\bar d\to W^+\nu_e\bar\nu_e$, trained by both, the floor the rows above are read against.}
+\label{fig:fgft_catalogue_daniel}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_m.spec.json @ba9f847cc
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_mse.spec.json @9563231f9
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+% allow: 13 because the pools' collider energy in TeV
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_region.pdf}
+\caption{Fine-tuning error per region of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on Daniel's 13\,TeV test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One panel per process ($gg\to gt\bar t$, $\bar s\bar s\to\bar s\bar sH$, $u\bar d\to W^+\nu_e\bar\nu_e$): the test events split into five equal-count quintiles of the partonic centre-of-mass energy $\sqrt{\hat s}$; $y$ the $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ of each quintile, log scale, the geometric mean over the three seeds with its bar from the smallest to the largest seed; $x$ the quintile's median $\sqrt{\hat s}$.}
+\label{fig:fgft_catalogue_daniel_region}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_region.spec.json @c9ff88188
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+% allow: 13 because the pools' collider energy in TeV
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_delta_dc_gg_gttx.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_truepred_dc_gg_gttx.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_delta_dc_sxsx_sxsxh.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_truepred_dc_sxsx_sxsxh.pdf}
+\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_delta_dc_udx_wpvevex.pdf} \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_truepred_dc_udx_wpvevex.pdf}
+\caption{Per-event errors of two pretraining networks ($\mu$P L-GATr slim at the large width, quantum-number embedding) that differ only in their pretraining catalogue, ours (blue, filled circles, solid) or Daniel's (vermillion, open squares, dashed), on Daniel's 13\,TeV test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process at a time, at the learning-rate scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$, and read on the process's test events as the network after its $\sigma$ fit, its predicted mean that of the checkpoint with the lowest validation MSE of the predicted mean of $\ln|\mathcal M|^2$. One row per process, top to bottom $gg\to gt\bar t$, $\bar s\bar s\to\bar s\bar sH$, $u\bar d\to W^+\nu_e\bar\nu_e$ (a new process and a relabel of Daniel's held-out split, and the floor trained by both), the three seeds pooled. Left: the distribution of $|\Delta|=|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$, the fraction of events per unit $\log_{10}|\Delta|$ on $60$ log-spaced bins. Right: the distribution of $\ln|\mathcal M|^2$, true (black) against predicted by each pretraining, on $60$ bins, and below it the ratio of predicted to true events per bin, on an axis linear around $1$ and logarithmic beyond; a dot marks a ratio bin with no ratio bin on either side.}
+\label{fig:fgft_catalogue_daniel_events}
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_delta_dc_gg_gttx.spec.json @a850e47a3
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_truepred_dc_gg_gttx.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_delta_dc_sxsx_sxsxh.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_truepred_dc_sxsx_sxsxh.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_delta_dc_udx_wpvevex.spec.json @c9ff88188
+% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_truepred_dc_udx_wpvevex.spec.json @c9ff88188
+% allow: 2 because the square of |M|^2
+% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
+% allow: 13 because the pools' collider energy in TeV
+% allow: 60 1 because the bin count and the ratio axis's linear centre
+\end{figure}
 \paragraph{The validation NLL rises while the selection curve does not.} In $12$ of the $18$ fine-tunes of (i), $24$
 of the $30$ of (ii) on our pools and $17$ of the $18$ on Daniel's pools, the validation Gaussian NLL climbs more than
 $\tfrac12\ln10$ above its step-$500$ value after its minimum. The validation MSE of the predicted mean, on which the
 checkpoint is chosen, never exceeds $10$ times its step-$500$ value in any of them ($0$ blow-ups in each comparison),
-so no run is set apart. The runs without the rise
-are the $12$ fine-tunes on $gg\to ZH$ and one seed of ours on $\bar s\bar s\to\bar s\bar sH$.
-% src: python3 analysis/fg_preproc/ft_read.py claims @65dd217ec
+so no run is set apart. The runs without the rise are the $12$ fine-tunes on $gg\to ZH$ and one seed of ours on
+$\bar s\bar s\to\bar s\bar sH$.
+% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
 % claim: target.nll_rise=12
 % claim: target.n_runs=18
 % claim: catalogue_our_pools.nll_rise=24
@@ -1458,59 +1625,6 @@ are the $12$ fine-tunes on $gg\to ZH$ and one seed of ours on $\bar s\bar s\to\b
 % allow: 500 because the reference step of the blow-up rule, a set value
 % allow: 10 because the mu-MSE blow-up factor, a set value
 % allow: 12 because the 6 runs of gg->ZH in each of (i) and (ii)
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\linewidth]{../analysis/fg_preproc/figs/fgft_target_m.pdf}
-\caption{Fine-tuning error of two catalog\_v4 pretrainings that differ only in their target, $\ln(|\mathcal M|^2/F_g)$
-(filled circles) or $\ln(|\mathcal M|^2/F_R)$ (open squares), $\mu$P L-GATr slim, one pretraining each. Each is fully
-fine-tuned for $8500$ steps on $3162$ events of one process neither pretraining saw, at the learning-rate scale and
-batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$: one marker per seed. The axis
-is $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ on the process's test events, log scale,
-at the checkpoint with the lowest validation mean squared error of the predicted mean of $\ln|\mathcal M|^2$. Rows:
-$e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ (colourless), $u\bar u\to\gamma d\bar dgZ$ (an external gluon) and loop-induced
-$gg\to ZH$.}
-\label{fig:fgft_target}
-% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_target_m.spec.json @ba9f847cc
-% allow: 2 because the square of |M|^2
-% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_our_pools_m.pdf}
-\caption{Fine-tuning error of two pretrainings that differ only in their pretraining catalogue, ours (filled circles)
-and Daniel's (open squares), both with the quantum-number embedding, $\mu$P L-GATr slim at the large width, on our
-test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process, at the learning-rate scale and
-batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$: one marker per seed. The axis
-is $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ on the process's test events, log scale,
-at the checkpoint with the lowest validation mean squared error of the predicted mean of $\ln|\mathcal M|^2$. Above the
-line, processes neither catalogue trained: $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $u\bar u\to\gamma d\bar dgZ$ and
-loop-induced $gg\to ZH$. Below it, processes both trained: $u\bar d\to\bar dHu$, the floor against which the rows above
-are read, and $u\bar u\to d\bar dZ$, whose Born coupling orders differ between the two catalogues' diagram files.}
-\label{fig:fgft_catalogue_ours}
-% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_our_pools_m.spec.json @ba9f847cc
-% allow: 2 because the square of |M|^2
-% allow: 8500 3162 8 42 43 44 because set values of the fine-tune design
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\linewidth]{../analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_m.pdf}
-\caption{Fine-tuning error of two pretrainings that differ only in their pretraining catalogue, ours (filled circles)
-and Daniel's (open squares), both with the quantum-number embedding, $\mu$P L-GATr slim at the large width, on Daniel's
-13\,TeV test pools. Each is fully fine-tuned for $8500$ steps on $3162$ events of one process, at the learning-rate
-scale and batch size of an $8$-trial DyHPO search of its own, rerun at seeds $42$, $43$ and $44$: one marker per seed.
-The axis is $\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ on the process's test events,
-log scale, at the checkpoint with the lowest validation mean squared error of the predicted mean of $\ln|\mathcal M|^2$.
-Rows: $gg\to gt\bar t$, a new process of Daniel's held-out split, trained by neither catalogue; $\bar s\bar s\to\bar
-s\bar sH$, a relabel of a process Daniel's catalogue trained, held out of it; below the line, $u\bar d\to
-W^+\nu_e\bar\nu_e$, a process both catalogues trained, the floor against which the rows above are read.}
-\label{fig:fgft_catalogue_daniel}
-% src: python3 tools/plot.py analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_m.spec.json @ba9f847cc
-% allow: 2 because the square of |M|^2
-% allow: 8500 3162 8 42 43 44 13 because set values of the fine-tune design and the pools' collider energy in TeV
-\end{figure}
 
 \section{The process catalog}\label{sec:catalog}
 The joint pretraining sets so far were hand-picked: the $8$- and $25$-process sets, and the
