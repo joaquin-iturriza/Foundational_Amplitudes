@@ -50,6 +50,8 @@ def s_slope(A, B, lo, hi, vmax=1e-3):
     d1 = np.array(B[lo]["c0"], float) - np.array(A[lo]["c0"], float)
     d2 = np.array(B[hi]["c0"], float) - np.array(A[hi]["c0"], float)
     ok = np.isfinite(d2)
+    if not ok.any():   # no finite point at the higher energy: no slope to read
+        return out
     x = np.log(v2[ok] * s2)
     o = np.argsort(x)
     xs, ys, ix = x[o], d2[ok][o], np.flatnonzero(ok)[o]   # ix: each finite point's index in the stored grid

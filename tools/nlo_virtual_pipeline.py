@@ -606,6 +606,9 @@ def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=F
         """(value, usable). MadLoop's return code hundreds digit 4 marks an
         exceptional point (stability rescue failed): its number is garbage, so
         the event is redrawn rather than stored."""
+        # MadLoop's raw poles and return code, for label_events; every path that returns before a QCD-virtual call
+        # leaves them at nan / -1
+        last.update(c1=float("nan"), c2=float("nan"), rc=-1)
         if loopind:
             # |M_1|^2 directly, at the running coupling like a tree (exact in alpha_s);
             # no born, no stripping, no mass-scheme shift.
@@ -630,7 +633,8 @@ def virt_evaluator(process, mass_shift=True, alphas_mz=0.118, alphas_prefactor=F
         asrun = mg.compute_alphas(sq, alphas_mz=alphas_mz) if alphas_prefactor else alphas_mz
         r = ML.evaluate(get_me_full, mom[swap], alphas=asrun)
         born, c0, s = r["born"], r.get("c0"), r["s"]
-        last.update(born=born, c0=float("nan") if c0 is None else c0, shift=0.0)
+        last.update(born=born, c0=float("nan") if c0 is None else c0, shift=0.0, rc=int(r["rc"]),
+                    c1=r.get("c1", float("nan")), c2=r.get("c2", float("nan")))
         if c0 is None or r["rc"] // 100 == 4:
             return 0.0, False
         # Per-event pole guard: the double pole is universal (-sum C_i over the massless
@@ -852,7 +856,8 @@ def label_events(process, mom_file, out, mass_shift=True, alphas_mz=0.118, alpha
     label rule 'virt'): each row of mom_file (n x npart*4, the entry's stored row order) evaluated by virt_evaluator,
     the evaluator the catalog's own one-loop pools are generated with, at the same settings datagen.gen_virt_chunk
     passes (the stripped virtual at alpha_s(M_Z) 0.118 unless alphas_prefactor). Writes an npz (out): value (the stored
-    target, signed), ok (False: a MadLoop-unusable point, an exceptional return code or a wrong double pole, which the
+    target, signed), c0_ml / c1 / c2 / rc (MadLoop's raw c0, poles and return code, kept also where ok is False; nan /
+    -1 where no QCD-virtual call was made), ok (False: a MadLoop-unusable point, an exceptional return code or a wrong double pole, which the
     catalog's generator redraws), born (MadLoop's Born |M0|^2), alphas (each event's alpha_s as the catalog's pools
     record it, tools/write_own_alphas.py: the constant alpha_s(M_Z) for a stripped virtual, whose Born MadLoop evaluates
     there; the running alpha_s(sqrt(s_hat)) for a loop-induced entry or with alphas_prefactor). An electroweak one-loop
@@ -866,7 +871,7 @@ def label_events(process, mom_file, out, mass_shift=True, alphas_mz=0.118, alpha
     out = os.path.abspath(out)
     evaluate_point, balanced, last, info = virt_evaluator(process, mass_shift, alphas_mz, alphas_prefactor)
     n = len(rows)
-    rec = {k: np.empty(n) for k in ("value", "born", "sqrts")}
+    rec = {k: np.empty(n) for k in ("value", "born", "sqrts", "c0_ml", "c1", "c2", "rc")}
     ok = np.zeros(n, bool)
     for i in range(n):
         mom = rows[i].reshape(npart, 4)
@@ -874,6 +879,10 @@ def label_events(process, mom_file, out, mass_shift=True, alphas_mz=0.118, alpha
         sq = float(np.sqrt(max(q[0] ** 2 - (q[1:] ** 2).sum(), 0.0)))
         rec["value"][i], ok[i] = evaluate_point(balanced(mom), sq)
         rec["born"][i], rec["sqrts"][i] = last["born"], sq
+        # MadLoop's own c0 / poles / return code whatever the guard decided (a fake evaluator may not set them)
+        for k, src in (("c0_ml", "c0"), ("c1", "c1"), ("c2", "c2")):
+            rec[k][i] = last.get(src, float("nan"))
+        rec["rc"][i] = last.get("rc", -1)
     running = bool(info["loopind"] or alphas_prefactor)
     alphas = mg.compute_alphas(rec["sqrts"], alphas_mz=alphas_mz) if running else np.full(n, float(alphas_mz))
     np.savez(out, ok=ok, alphas=np.asarray(alphas, dtype=np.float64), **rec)

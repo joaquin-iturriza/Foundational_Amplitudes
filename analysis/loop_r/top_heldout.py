@@ -12,6 +12,8 @@
     python3 analysis/loop_r/top_heldout.py collect    # SITE_PYTHON_ITEM=loop_r: submits, then (again) reads -> data/top_heldout.json
     python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --out analysis/loop_r/data/top_scan.json --timeout 900
                                                       # rev 16b's held-out scan (read by dks/top_scan.py compare)
+    python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --arms 16e --out analysis/loop_r/data/top_scan_16e.json --timeout 2700
+                                                      # rev 16e: the same scan with raw MadLoop fields, plus the arms
     python3 analysis/loop_r/top_heldout.py read       # rev 14c's rule via dks/top_chk.py on data/top_heldout.json
     python3 analysis/loop_r/top_heldout.py selftest   # placement, the rule on synthetic input
 """
@@ -44,9 +46,32 @@ def _paths():
             sys.path.insert(0, d)
 
 
-def name(mt):
-    """the in-memory build of v4_bbx_wpwm at top mass mt (300 -> v4_bbx_wpwm_mt300, rev 14's)"""
-    return f"{OLD}_mt{mt:g}"
+def name(mt, tag=""):
+    """the in-memory build of v4_bbx_wpwm at top mass mt (300 -> v4_bbx_wpwm_mt300, rev 14's); a MadLoopParams arm
+    (rev 16e, ARM_PARAMS) gets its own build, v4_bbx_wpwm_mt172p5_qp ('.' written 'p')"""
+    return f"{OLD}_mt{mt:g}".replace(".", "p") + (f"_{tag}" if tag else "")
+
+
+def parse(nm):
+    """name()'s inverse: (m_t, tag)"""
+    m, _, tag = nm[len(OLD) + 3:].partition("_")
+    return float(m.replace("p", ".")), tag
+
+
+# rev 16e's arms: MadLoopParams.dat values written into a held-out build's own card (mixed_order_virt_check.STAB's
+# entries; "thr" lowers the zero / on-shell thresholds, which MW^2 / s = 7e-10 at 3000 TeV crosses)
+ARM_PARAMS = {"qp": "quad", "redct": "red_cuttools", "redcol": "red_collier",
+              "thr": {"#ZeroThres": "1.000000d-15", "#OSThres": "1.000000d-15"}}
+# rev 16e's job: (m_t, arm, energies)
+ARMS_16E = ((100.0, "qp", (1e6, 3e6)), (172.5, "qp", (1e6, 3e6)), (500.0, "qp", (3e6,)),
+            (172.5, "redct", (3e6,)), (172.5, "redcol", (3e6,)), (172.5, "thr", (3e6,)))
+
+
+def arm_params(tag):
+    _paths()
+    import mixed_order_virt_check as M
+    p = ARM_PARAMS[tag]
+    return dict(M.STAB[p]) if isinstance(p, str) else dict(p)
 
 
 def new_entry(mt=MT_NEW):
@@ -54,8 +79,9 @@ def new_entry(mt=MT_NEW):
     import mg5_pipeline_final as mg
     import nlo_virtual_pipeline as Vp
     e = dict(Vp.VIRT_PROCESSES[OLD])
-    e["param_card_patches"] = {**e.get("param_card_patches", {}), "MT": mt, "ymt": mt,
-                               "WT": round(mg.top_width_lo(mt), 6)}
+    # at the catalog's mass the width is the shared build's V4_WT (1.4915), not top_width_lo's 1.480327 (rev 16e)
+    wt = mg.V4_WT if float(mt) == mg.V4_MT else round(mg.top_width_lo(mt), 6)
+    e["param_card_patches"] = {**e.get("param_card_patches", {}), "MT": mt, "ymt": mt, "WT": wt}
     e["why"] = f"loop_r step 27 rev 14 / 15b: held-out m_t = {mt:g} build, in memory only"
     return e
 
@@ -66,7 +92,7 @@ def shim(argv):
     import nlo_virtual_pipeline as Vp
     if argv and argv[0].startswith(OLD + "_mt"):   # a held-out build: register it (never a catalog entry)
         assert argv[0] not in Vp.VIRT_PROCESSES, f"{argv[0]} is already a catalog entry"
-        Vp.VIRT_PROCESSES[argv[0]] = new_entry(float(argv[0][len(OLD) + 3:]))
+        Vp.VIRT_PROCESSES[argv[0]] = new_entry(parse(argv[0])[0])
     sys.argv = [Vp.__file__] + argv
     Vp.main()
 
@@ -102,13 +128,33 @@ def label(base, p, workers=None):
         res = list(ex.map(run, range(len(chunks))))
     import shutil
     shutil.rmtree(tmp, ignore_errors=True)
-    cat = {k: np.concatenate([r[k] for r in res]) for k in ("value", "ok", "born")}
-    return cat["value"], cat["ok"].astype(bool), cat["born"]
+    cat = {k: np.concatenate([r[k] for r in res]) for k in ("value", "ok", "born", "c0_ml", "c1", "c2", "rc")}
+    return cat["value"], cat["ok"].astype(bool), cat["born"], {k: cat[k] for k in ("c0_ml", "c1", "c2", "rc")}, W
 
 
-def job(mts=(MT_NEW,), sqrts=SQRTS):
+def _card_wt(sa):
+    """the DECAY 6 width the built standalone's param card holds (the line MadGraph reads: DECAY from column 1)"""
+    for l in open(os.path.join(sa, "Cards", "param_card.dat")):
+        if l[:5].upper() == "DECAY" and l.split()[1] == "6":
+            return float(l.split()[2])
+    return None
+
+
+def _ml_params(sa, keys):
+    """{key: value} of the MadLoopParams.dat MadLoop reads (P0's MadLoop5_resources, symlinks resolved), with its path"""
+    _paths()
+    import nlo_virtual_pipeline as Vp
+    f = os.path.realpath(os.path.join(Vp.find_p0(sa), "MadLoop5_resources", "MadLoopParams.dat"))
+    L = [l.strip() for l in open(f).read().split("\n")]
+    return f, {k: L[L.index(k) + 1] for k in keys if k in L[:-1]}
+
+
+def job(mts=(MT_NEW,), sqrts=SQRTS, arms=()):
     """the CC CPU job: guard, build one new standalone per top mass in mts, label the existing build and each new one
-    on the same momenta at every sqrt s in sqrts, print HELDOUT <json>. Default: rev 14's job (m_t = 300 only)"""
+    on the same momenta at every sqrt s in sqrts, print HELDOUT <json>. Default: rev 14's job (m_t = 300 only).
+    arms (rev 16e): (m_t, tag, energies) -> a held-out build name(m_t, tag) with ARM_PARAMS[tag] written into its own
+    MadLoopParams.dat after its pole check, read back from the file MadLoop reads (job stops if it differs), labelled
+    at its energies. Every label set keeps MadLoop's raw c0_ml, c2, rc per point; every new build its card's WT."""
     _paths()
     import datagen
     import mg5_pipeline_final as mg
@@ -123,8 +169,10 @@ def job(mts=(MT_NEW,), sqrts=SQRTS):
         out["stop"] = f"existing {OLD} standalone not ready on this site: {why}"
         return out
     out["build"]["existing_du_kb"] = _du_kb(Vp.virt_standalone_dir(OLD))
-    for mt in mts:   # one build per mass; keys stay rev 14's for m_t = 300 (new_*), mt<m>_* for the others
-        nm, pre = name(mt), ("new_" if mt == MT_NEW else f"mt{mt:g}_")
+    builds = [(mt, "") for mt in mts] + [(mt, tag) for mt, tag, _ in arms]
+    for mt, tag in builds:   # one build per mass / arm; keys stay rev 14's for m_t = 300 (new_*), mt<m>_* for the others
+        nm = name(mt, tag)
+        pre = "new_" if (mt, tag) == (MT_NEW, "") else nm[len(OLD) + 1:] + "_"
         sa = Vp.virt_standalone_dir(nm)
         assert sa != Vp.virt_standalone_dir(OLD)
         out["build"][pre + "preexisting"] = os.path.isdir(sa)
@@ -134,19 +182,46 @@ def job(mts=(MT_NEW,), sqrts=SQRTS):
         out["build"][pre + "exit"] = r.returncode
         out["build"][pre + "log_tail"] = (r.stdout + r.stderr)[-1500:]
         out["build"][pre + "du_kb"] = _du_kb(sa)
-        out["build"][pre + "param_card_patches"] = new_entry(mt)["param_card_patches"]
+        want = new_entry(mt)["param_card_patches"]
+        out["build"][pre + "param_card_patches"] = want
         if r.returncode != 0:
             out["stop"] = f"build of {nm} or its pole check failed"
             return out
+        wt = out["build"][pre + "card_WT"] = _card_wt(sa)
+        if wt is None or abs(wt - want["WT"]) > 1e-6 * want["WT"]:
+            out["stop"] = f"{nm}: card WT {wt} is not the entry's {want['WT']}"
+            return out
+        if tag:
+            import mixed_order_virt_check as M
+            want_p = arm_params(tag)
+            M.set_params(sa, want_p)
+            f, got = _ml_params(sa, want_p)
+            out["build"][pre + "ml_params"] = {"file": f, "read_back": got}
+            if got != want_p:
+                out["stop"] = f"{nm}: MadLoopParams.dat MadLoop reads ({f}) holds {got}, not {want_p}"
+                return out
     pdg = [5, -5, 24, -24]
-    for base, key in [(OLD, OLD_NLO + ":u")] + [(name(mt), name(mt) + "_nlo:u") for mt in mts]:
+    sets = [(OLD, OLD_NLO + ":u", sqrts)] + [(name(mt), name(mt) + "_nlo:u", sqrts) for mt in mts] \
+        + [(name(mt, tag), name(mt, tag) + "_nlo:u", sq) for mt, tag, sq in arms]
+    n_main = 1 + len(mts)
+    for i_set, (base, key, sq) in enumerate(sets):
         e = out[key] = {"pdg": pdg, "masses": [MW, MW], "build": base}
-        for rs in sqrts:
+        for rs in sq:
             p, v = events(rs, "u", MW, MW, V)
             t0 = time.time()
-            val, ok, born = label(base, p)
+            try:
+                val, ok, born, raw, W = label(base, p)
+            except RuntimeError as err:   # an arm that MadLoop refuses (e.g. a library without quad) loses only itself
+                if i_set < n_main:
+                    raise
+                e[str(int(rs))] = {"error": str(err)[-3000:], "label_s": round(time.time() - t0, 1)}
+                continue
+            dt = time.time() - t0
             c0 = np.where(ok, val / born, np.nan)
-            rec = {"v": v.tolist(), "c0": c0.tolist(), "n_bad": int((~ok).sum()), "label_s": round(time.time() - t0, 1)}
+            rec = {"v": v.tolist(), "c0": c0.tolist(), "n_bad": int((~ok).sum()), "label_s": round(dt, 1),
+                   "cpu_s_per_point": round(dt * W / len(p), 3),
+                   **{k: raw[k].tolist() for k in ("c0_ml", "c2")},
+                   "rc": [int(x) for x in raw["rc"]]}
             bc = lambda x: np.broadcast_to(np.asarray(x, np.float64), (len(p),))
             for tag, kw in US_STEP26:   # U as forward_synth.label_points (no cc: two coloured legs, closed form)
                 parts = {}
@@ -309,6 +384,34 @@ def selftest():
             continue
         raise AssertionError(f"a scan's --out {bad} would overwrite {OUT}")
     compile(SITE.replace("*ARGS", f"{(100.0, 500.0)!r}, {SCAN_SQ!r}"), "site", "exec")
+    # rev 16e: arm names round-trip, the 172.5 copy carries the shared build's width, the arms' params land in the file
+    # MadLoop reads through the standalone's symlinks, and the card's WT is read from the DECAY line MadGraph reads
+    import mg5_pipeline_final as mg
+    compile(SITE.replace("*ARGS", f"{(100.0, 500.0)!r}, {SCAN_SQ!r}, {ARMS_16E!r}"), "site", "exec")
+    check_out(os.path.join(HERE, "data", "top_scan_16e.json"), (100.0, 500.0), SCAN_SQ)
+    for mt, tag, _ in ARMS_16E:
+        assert parse(name(mt, tag)) == (mt, tag) and "." not in name(mt, tag), (mt, tag)
+    assert name(172.5, "qp") == OLD + "_mt172p5_qp" and parse(name(100.0)) == (100.0, "")
+    assert new_entry(172.5)["param_card_patches"]["WT"] == mg.V4_WT == 1.4915
+    assert arm_params("qp") == {"#CTModeRun": "4"} and arm_params("redct") == {"#MLReductionLib": "1"}
+    assert arm_params("redcol") == {"#MLReductionLib": "7"} and set(arm_params("thr")) == {"#ZeroThres", "#OSThres"}
+    _paths()
+    import mixed_order_virt_check as M
+    with tempfile.TemporaryDirectory() as sa:
+        os.makedirs(os.path.join(sa, "Cards")); os.makedirs(os.path.join(sa, "SubProcesses", "MadLoop5_resources"))
+        os.makedirs(os.path.join(sa, "SubProcesses", "P0_bbx_wpwm"))
+        open(os.path.join(sa, "Cards", "MadLoopParams.dat"), "w").write(
+            "#MLReductionLib\n6|7|1\n#CTModeRun\n-1\n#ZeroThres\n1.000000d-09\n#OSThres\n1.000000d-08\n")
+        os.symlink("../../Cards/MadLoopParams.dat", os.path.join(sa, "SubProcesses", "MadLoop5_resources", "MadLoopParams.dat"))
+        os.symlink("../MadLoop5_resources", os.path.join(sa, "SubProcesses", "P0_bbx_wpwm", "MadLoop5_resources"))
+        for tag in ARM_PARAMS:
+            M.set_params(sa, arm_params(tag))
+            f, got = _ml_params(sa, arm_params(tag))
+            assert got == arm_params(tag) and f == os.path.realpath(os.path.join(sa, "Cards", "MadLoopParams.dat")), (tag, got)
+            assert _ml_params(sa, ["#CTModeRun"])[1]["#CTModeRun"] == ("4" if tag == "qp" else "-1"), tag   # one arm at a time
+        open(os.path.join(sa, "Cards", "param_card.dat"), "w").write(
+            " DECAY 6 9.9 # WT indented: not read\nDECAY   6 1.491500e+00 # WT\n")
+        assert _card_wt(sa) == 1.4915
     for rs in SCAN_SQ:   # the scan's momenta at every energy match dks/top_scan.py's prediction grid
         assert len(events(rs, "u", MW, MW, V)[1]) == len(V), rs
     print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
@@ -323,13 +426,14 @@ if __name__ == "__main__":
         _paths()
         from analysis.common.readers import site_python
         # collect [--mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --out <path> --timeout <s>]: rev 16b's held-out scan;
-        # bare: rev 14's job as it ran (time limit 7200 s)
+        # bare: rev 14's job as it ran (time limit 7200 s); --arms 16e adds rev 16e's MadLoopParams arms (ARMS_16E)
         a = dict(zip(sys.argv[2::2], sys.argv[3::2]))
         mts = tuple(float(x) for x in a.get("--mt", str(MT_NEW)).split(","))
         sq = tuple(float(x) for x in a.get("--sqrts", ",".join(map(str, SQRTS))).split(","))
         out = a.get("--out", OUT)
         check_out(out, mts, sq)
-        d = site_python(SITE.replace("*ARGS", f"{mts!r}, {sq!r}"), [], "HELDOUT",
+        arms = ARMS_16E if a.get("--arms") == "16e" else ()
+        d = site_python(SITE.replace("*ARGS", f"{mts!r}, {sq!r}, {arms!r}"), [], "HELDOUT",
                         job=True, timeout=600, job_timeout=int(a.get("--timeout", 7200)))
         json.dump(d, open(out, "w"), indent=1)
         print(json.dumps({k: d[k] for k in ("build", "stop", "error") if k in d}))

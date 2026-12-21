@@ -352,8 +352,31 @@ def _c0(a):
     return T.compute(mt, rs, v, dps=dps)[0]
 
 
+def _c0_double(a):
+    """top_pv's c0 at (m_t, sqrt s, v) on forward_synth.events' double-precision momenta (s, t, u and the W masses as
+    the job's rows carry them) instead of the exact kinematics; returns (c0, s rel, u rel, m_W^2 rel)"""
+    import mpmath as mp
+    import top_pv as T
+    from analysis.loop_r.forward_synth import events
+    mt, rs, v = a
+    p = events(rs, "u", float(T.MW), float(T.MW), np.array([v]))[0][0]
+    m = [[mp.mpf(float(x)) for x in row] for row in p]
+    d = lambda x, y: x[0] * y[0] - x[1] * y[1] - x[2] * y[2] - x[3] * y[3]
+    s = d([m[0][i] + m[1][i] for i in range(4)], [m[0][i] + m[1][i] for i in range(4)])
+    u = d([m[0][i] - m[3][i] for i in range(4)], [m[0][i] - m[3][i] for i in range(4)])
+    s0, p1, p2, k1, k2 = T.kinematics(rs, v)
+    u0 = d([p1[i] - k2[i] for i in range(4)], [p1[i] - k2[i] for i in range(4)])
+    keep = T.kinematics
+    T.kinematics = lambda *_: (s, m[0], m[1], m[2], m[3])
+    try:
+        c = T.compute(mt, rs, v)[0]
+    finally:
+        T.kinematics = keep
+    return c, float(s / s0 - 1), float(u / u0 - 1), float(d(m[3], m[3]) / T.MW ** 2 - 1)
+
+
 def triage(scan=SCAN, pred=PRED):
-    """rev 16d: (i) the scan's labels of the existing build against rev 14's (top_heldout.json, same momenta);
+    """rev 16d (+ (vi), rev 16e): (i) the scan's labels of the existing build against rev 14's (top_heldout.json, same momenta);
     (ii) top_pv at dps 60 / 100 on 3000 TeV (1a) failures; (iii) the 3000 TeV residual c0_ML - c0_pv - dhv per v;
     (iv) the m_t 500 drops against MadLoop's per-point double-pole guard |c2 - c2_pred| <= 1e-3 |c2_pred| evaluated
     with top_pv's c2 at the build width; (v) the 100 -> 172.5 DB excess against the 3000 TeV offsets / ln 9"""
@@ -396,7 +419,160 @@ def triage(scan=SCAN, pred=PRED):
     sel = (v3 >= 1e-5) & (v3 <= 1.2e-4)
     L.append(f"(v) (res_172.5 - res_100) at 3000 TeV, v 1e-5 .. 1.1e-4 (the DB rows' |u| = 1e8 .. 1e9), / ln 9: "
              + " ".join(f"{x / math.log(9):+.3f}" for x in d[sel]) + " (the reported DB excess: +0.065 .. +0.067)")
+    # (vi) rev 16e: the job's double-precision momenta instead of the exact kinematics
+    pts = [(172.5, 3e6, 1e-3), (172.5, 3e6, 1e-4), (100.0, 3e6, 1e-3), (172.5, 1e6, 1e-3)]
+    for (mt, rs, v), (c, ds, du, dm) in zip(pts, _pool(_c0_double, pts)):
+        c_ex = _c0((mt, rs, v, None))
+        L.append(f"(vi) m_t {mt:g} {int(rs) // 1000} TeV v {v:.0e}: top_pv on the double momenta {c:+.6f}, exact {c_ex:+.6f} "
+                 f"(diff {c - c_ex:+.1e}); momenta's s rel {ds:+.1e}, u rel {du:+.1e}, m_W^2 rel {dm:+.1e}")
     return "\n".join(L)
+
+
+# ---------------------------------------------------------------- rev 16e: the build-width guard, the arms, the read
+C2_TOL = 1e-3 * 8 / 3     # label_events' per-point double-pole guard, 1e-3 |c2_pred|
+C2_VALID = C2_TOL / 10    # the guard is validated when MadLoop's c2 scatters about top_pv's by less than this
+TOL_Q = 5e-4              # the 1000 TeV quad / double control: the 1000 TeV residual the double labels already reach
+STEP_V = (1e-4, 6e-3)     # the v window where the 3000 TeV double-precision step is flat (rev 16d triage (iii))
+PRED_C2 = os.path.join(DATA, "top_scan_pred4_c2.json")
+SCAN16E = os.path.join(DATA, "top_scan_16e.json")
+
+
+def c2pred(out=PRED_C2, pred=PRED):
+    """top_pv's double-pole coefficient at the build width on every point of the prediction grid (dps 30: equal to the
+    dps-60 c2 in double on two points, 500 GeV 100 TeV v 1e-5 and 172.5 GeV 3000 TeV v 1e-3, rev 16e)"""
+    P = json.load(open(pred))
+    tasks = [(P[key(mt)]["m_t"], float(rs), float(v), 30) for mt in MTS for rs in SQ for v in P[key(mt)][rs]["v"]]
+    r = dict(zip(tasks, _pool(_c2, tasks)))
+    o = {key(mt): {rs: [r[(P[key(mt)]["m_t"], float(rs), float(v), 30)] for v in P[key(mt)][rs]["v"]] for rs in SQ}
+         for mt in MTS}
+    json.dump(o, open(out, "w"), indent=1)
+    return o
+
+
+def _arm_keys(S):
+    """{(m_t, tag): key} of the job's arm sets"""
+    from analysis.loop_r.top_heldout import parse, OLD
+    out = {}
+    for k in S:
+        if k.startswith(OLD + "_mt") and k.endswith("_nlo:u"):
+            mt, tag = parse(k[:-len("_nlo:u")])
+            if tag:
+                out[(mt, tag)] = k
+    return out
+
+
+def guard(rec, c2pv):
+    """(new keep, old keep) per point of one label set: new = MadLoop returned c0 and c2 within C2_TOL of top_pv's
+    build-width c2 and its rc is not 4xx; old = label_events' ok (c0 finite in the job's output)"""
+    c0m, c2m = np.array(rec["c0_ml"], float), np.array(rec["c2"], float)
+    rc = np.array(rec["rc"])
+    new = np.isfinite(c0m) & np.isfinite(c2m) & (np.abs(c2m - np.array(c2pv)) <= C2_TOL) & (rc // 100 != 4)
+    return new, np.isfinite(np.array(rec["c0"], float))
+
+
+def _step(res, v):
+    m = (v >= STEP_V[0] / 1.0001) & (v <= STEP_V[1] * 1.0001) & np.isfinite(res)
+    return float(np.median(res[m])) if m.any() else float("nan")
+
+
+def read16e(scan=SCAN16E, pred=PRED, c2=PRED_C2, verbose=True):
+    """rev 16e's read: (1) the guard about top_pv's build-width c2 on every set, against label_events' guard;
+    (2) the arms at 1000 / 3000 TeV; (3) the outcome (Q0 .. Q3, libraries, thresholds) as pre-stated in rev 16e;
+    (4) rev 16c's bars on the guarded labels, with 3000 TeV on quad labels only under Q1. Returns (outcome, lines)"""
+    S = scan if isinstance(scan, dict) else json.load(open(scan))
+    P = pred if isinstance(pred, dict) else json.load(open(pred))
+    C2 = c2 if isinstance(c2, dict) else json.load(open(c2))
+    if "stop" in S or "error" in S:
+        return "no read", [f"the job did not label: {S.get('stop') or S.get('error')}"]
+    L = []
+    arms = _arm_keys(S)
+    sets = [(mt, "", key(mt)) for mt in MTS] + [(mt, tag, k) for (mt, tag), k in arms.items()]
+    keep, spread_j, spread_all = {}, [], []
+    L.append(f"(1) guard: |c2_ML - c2_pv(build width)| <= {C2_TOL:.3e}, rc not 4xx; validated if max over judged "
+             f"points both guards keep < {C2_VALID:.2e}")
+    for mt, tag, k in sets:
+        for rs, rec in S[k].items():
+            if not rs.isdigit() or "error" in rec:
+                if rs.isdigit():
+                    L.append(f"  {k} {int(rs) // 1000} TeV: label error: {rec['error'][-200:]}")
+                continue
+            v = np.array(rec["v"])
+            new, old = guard(rec, C2[key(mt)][rs])
+            keep[(mt, tag, rs)] = new
+            both = new & old
+            d = np.abs(np.array(rec["c2"], float) - np.array(C2[key(mt)][rs]))
+            J = both & (v >= VMIN[rs] / 1.0001)
+            spread_j += d[J].tolist()
+            spread_all += d[both].tolist()
+            H = {h: int((np.array(rec["rc"]) // 100 == h).sum()) for h in (1, 2, 3, 4)}
+            L.append(f"  {k} {int(rs) // 1000} TeV: kept new {int(new.sum())} old {int(old.sum())}; dropped by old only at v "
+                     + (" ".join(f"{x:.1e}" for x in v[old & ~new]) or "-") + "; by new only at v "
+                     + (" ".join(f"{x:.1e}" for x in v[new & ~old]) or "-")
+                     + f"; max |dc2| judged {max(d[J], default=float('nan')):.1e}; rc hundreds (1 no test, 2 DP passed, "
+                     f"3 quad passed, 4 unstable) {H}; cpu s/point {rec.get('cpu_s_per_point')}")
+    sj = max(spread_j, default=float("inf"))
+    valid = sj < C2_VALID
+    L.append(f"  max |c2_ML - c2_pv| over judged points both keep {sj:.2e} (all points both keep "
+             f"{max(spread_all, default=float('nan')):.2e}): guard {'VALIDATED' if valid else 'NOT validated: m_t 500 keeps label_events guard'}")
+
+    def res(mt, tag, rs):
+        k = arms[(mt, tag)] if tag else key(mt)
+        rec, p = S[k][rs], P[key(mt)][rs]
+        c = np.where(keep[(mt, tag, rs)], np.array(rec["c0_ml"], float), np.nan)
+        return np.array(rec["v"]), c, c - np.array(p["c0"]) - np.array(p["dhv"])
+
+    # (2) the arms
+    L.append(f"(2) arms: step = median of c0 - c0_pv - dhv over v {STEP_V[0]:g} .. {STEP_V[1]:g}; max |r| over judged "
+             "points about the base build's (o_m - dhv_m) is not used: the step itself is the reading")
+    st, ctl = {}, {}
+    for mt, tag, k in [(mt, "", key(mt)) for mt in MTS] + sorted((m, t, k) for (m, t), k in arms.items()):
+        for rs in ("1000000", "3000000"):
+            if (mt, tag, rs) not in keep:
+                continue
+            v, c, r = res(mt, tag, rs)
+            st[(mt, tag, rs)] = _step(r, v)
+            J = v >= VMIN[rs] / 1.0001
+            line = f"  m_t {mt:g} {tag or 'DP default'} {int(rs) // 1000} TeV: step {st[(mt, tag, rs)]:+.4f}"
+            if tag and (mt, "", rs) in keep:
+                _, c0, _ = res(mt, "", rs)
+                dd = np.abs(c - c0)[J & np.isfinite(c - c0)]
+                ctl[(mt, tag, rs)] = float(dd.max()) if dd.size else float("nan")
+                line += f"; max |arm - DP default| judged {ctl[(mt, tag, rs)]:.1e}"
+            L.append(line)
+    # (3) the outcome, pre-stated in rev 16e
+    g = lambda mt, tag, rs: st.get((mt, tag, rs), float("nan"))
+    q0 = all(ctl.get((mt, "qp", "1000000"), float("inf")) <= TOL_Q for mt in (100.0, 172.5))
+    q = {mt: g(mt, "qp", "3000000") for mt in (100.0, 172.5)}
+    d = {mt: g(mt, "", "3000000") for mt in (100.0, 172.5)}
+    if not q0:
+        out = "Q0: the 1000 TeV quad control differs from double beyond 5e-4: the double 1000 TeV labels (rev 14, 16b) are suspect"
+    elif all(abs(q[m]) <= TOL_1A for m in q):
+        out = "Q1: quad removes the 3000 TeV step: MadLoop's double precision is wrong there; 3000 TeV is judged on quad labels"
+    elif all(abs(q[m] - d[m]) <= TOL_1A for m in q):
+        out = "Q3: quad keeps the step: not precision"
+    else:
+        out = "Q2: quad moves the step only partway: precision is part of it; 3000 TeV is not judged"
+    lib = {t: g(172.5, t, "3000000") for t in ("redct", "redcol", "thr")}
+    out += "; libraries (172.5, 3000 TeV, double): " + ", ".join(
+        f"{t} step {x:+.4f} ({'removes it' if abs(x) <= TOL_1A else 'keeps it'})" for t, x in lib.items())
+    L.append("(3) " + out)
+    # (4) rev 16c's bars on the guarded labels
+    G = {"build": S["build"]}
+    for mt in MTS:
+        G[key(mt)] = {}
+        for rs in SQ:
+            src = (mt, "qp") if (out.startswith("Q1") and rs == "3000000" and (mt, "qp", rs) in keep) else (mt, "")
+            rec = S[arms[src] if src[1] else key(mt)][rs]
+            use_new = valid or mt != 500.0
+            c = np.where(keep[(*src, rs)], np.array(rec["c0_ml"], float), np.nan) if use_new else np.array(rec["c0"], float)
+            G[key(mt)][rs] = dict(S[key(mt)][rs], c0=c.tolist(), n_bad=int((~np.isfinite(c)).sum()))
+        if out.startswith("Q1") and (mt, "qp", "3000000") not in keep:
+            L.append(f"(4) m_t {mt:g}: no quad set at 3000 TeV; its 3000 TeV stays on double labels")
+    row, lines, _ = scan_compare(G, P, False)
+    L += ["(4) " + x for x in lines]
+    if verbose:
+        print("\n".join(L))
+    return out.split(":")[0] + " / ROW " + row, L
 
 
 # ---------------------------------------------------------------- selftest
@@ -431,7 +607,54 @@ def _fake(P, f):
     return S
 
 
+def _fake16e(P, step=0.186, qp=0.0, ctl=0.0, noise=1e-6, libs=None):
+    """rev 16e's job stand-in on _synth's grid: raw fields, c2 shifted at 500 by a build-width term the old guard
+    drops; the double sets carry `step` at 3000 TeV, the quad arms `qp` (and `ctl` at 1000 TeV); libs: {tag: step}"""
+    from analysis.loop_r.top_heldout import V, name, ARMS_16E
+    rng = np.random.default_rng(3)
+    C2 = {}
+    for mt in MTS:
+        C2[key(mt)] = {rs: (-8 / 3 - (1.8e-2 if mt == 500.0 else 1e-5) * (V * float(rs) ** 2 / mt ** 2)
+                            / (1 + V * float(rs) ** 2 / mt ** 2)).tolist() for rs in SQ}
+    def rec(mt, rs, f):
+        r = P[key(mt)][rs]
+        c = np.array(r["c0"]) + np.array(r["dhv"]) + f
+        c2 = np.array(C2[key(mt)][rs]) + rng.normal(0, noise, len(V))
+        old = np.abs(c2 + 8 / 3) <= C2_TOL
+        return dict(r, c0=np.where(old, c, np.nan).tolist(), c0_ml=c.tolist(), c2=c2.tolist(), rc=[211] * len(V),
+                    n_bad=int((~old).sum()))
+    S = {"build": {}}
+    for mt in MTS:
+        S[key(mt)] = {rs: rec(mt, rs, step if rs == "3000000" else 0.0) for rs in SQ}
+    libs = libs or {}
+    for mt, tag, sq in ARMS_16E:
+        f = {"qp": lambda rs: qp if rs == "3000000" else ctl}.get(tag, lambda rs: libs.get(tag, step))
+        S[name(mt, tag) + "_nlo:u"] = {str(int(rs)): rec(mt, str(int(rs)), f(str(int(rs)))) for rs in sq}
+    return S, C2
+
+
+def selftest16e():
+    P = _synth()
+    S, C2 = _fake16e(P)
+    o, L = read16e(S, P, C2, False)
+    assert o == "Q1 / ROW A", (o, [x for x in L if "ROW" in x or x.startswith("(3)")])
+    assert any("VALIDATED" in x for x in L) and any("by new only at v" in x and "by new only at v -" not in x for x in L)
+    assert read16e(*_fake16e(P, qp=0.186)[:1], P, C2, False)[0].startswith("Q3 / ROW E")
+    assert read16e(_fake16e(P, ctl=1e-3)[0], P, C2, False)[0].startswith("Q0")
+    assert read16e(_fake16e(P, qp=0.09)[0], P, C2, False)[0].startswith("Q2 / ROW E")
+    S, C2n = _fake16e(P, noise=1e-3)
+    o, L = read16e(S, P, C2n, False)
+    assert any("NOT validated" in x for x in L), L[:3]
+    o, L = read16e(_fake16e(P, libs={"redcol": 0.0})[0], P, C2, False)
+    assert "redcol step +0.0000 (removes it)" in L[[x.startswith("(3)") for x in L].index(True)], L
+    S, _ = _fake16e(P)
+    S[_arm_keys(S)[(172.5, "redct")]]["3000000"] = {"error": "STOP Only CutTools and Ninja", "label_s": 1.0}
+    assert read16e(S, P, C2, False)[0] == "Q1 / ROW A"   # an arm's label error loses only that arm
+    print("selftest16e ok")
+
+
 def selftest():
+    selftest16e()
     P = _synth()
     z = lambda mt, rs, v: 0 * v
     assert scan_compare(_fake(P, z), P, False)[0] == "A"
@@ -501,6 +724,12 @@ if __name__ == "__main__":
         print(t)
     elif cmd == "compare":
         print("\n".join(scan_compare(verbose=False)[1]))   # every return path, the early "no read" ones too
+    elif cmd == "c2pred":
+        c2pred()
+    elif cmd == "read16e":
+        t = "\n".join(read16e(verbose=False)[1])
+        open(os.path.join(DATA, "top_scan_16e_read.txt"), "w").write(t + "\n")
+        print(t)
     elif cmd == "triage":
         t = triage()
         open(os.path.join(DATA, "top_scan_triage.txt"), "w").write(t + "\n")
