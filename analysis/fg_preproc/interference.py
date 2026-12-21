@@ -11,7 +11,8 @@ polarisations). Single colour flow only (q q~ -> electroweak bosons): C / I is t
     python analysis/fg_preproc/interference.py fetch [--procs a,b] [--n N]   CPU job on CC (call again once ended)
     python analysis/fg_preproc/interference.py fetch --read --n 0 --procs a,b  the same on the pair's zero-shot pools,
                                               every row -> data/interf_read_<proc>.json (matched by pool row in
-                                              interf_read.py)
+                                              pair_why.py interf_data); a decorated probe (<base>__E20, __c30: the
+                                              base's process on another energy window or cut) is built from its base
     python analysis/fg_preproc/interference.py selftest
 """
 import argparse
@@ -77,7 +78,8 @@ base = os.path.join(os.environ["SCRATCH"], "fg_interf")
 os.makedirs(base, exist_ok=True)
 
 def one(name):
-    pc = mg.PROCESSES[name]
+    b = name.split("__")[0]   # a decorated probe: its base's process, card and diagrams (only the window or cut differ)
+    pc = mg.PROCESSES[b]
     d = os.path.join(base, name)
     if not glob.glob(f"{d}/SubProcesses/P*/matrix.f"):
         model = [] if "lhe" in pc else [f"import model {pc.get('model', 'sm')}"]   # a catalog_v4 entry's own model
@@ -105,8 +107,8 @@ def one(name):
     r = subprocess.run(["./check"], cwd=sub, text=True, capture_output=True)
     out = np.loadtxt(os.path.join(sub, "out.txt")).reshape(-1, 3)
     assert len(out) == len(amp), (len(out), len(amp), r.stdout[-500:], r.stderr[-500:])
-    lf = tf.log_factors(name, mom, a)
-    proc = tf.load_process(name, registry_pdgs=tuple(int(x) for x in pc["pdg_ids"]))
+    lf = tf.log_factors(b, mom, a)
+    proc = tf.load_process(b, registry_pdgs=tuple(int(x) for x in pc["pdg_ids"]))
     lX = tf.log_X(mom, a, proc)
     tot = mom[:, 0] + mom[:, 1]
     ncol = open(mf).read().upper().count("JAMP(1) =") + 0

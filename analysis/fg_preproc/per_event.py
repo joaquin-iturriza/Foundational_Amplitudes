@@ -2,6 +2,9 @@
 why"): per-event reads of the catalog_v4 F_g / F_R pair on the probes where F_g loses, and controls where it wins.
 
     python analysis/fg_preproc/per_event.py fetch      a login read on Jean Zay (both runs' catcase_read npz) -> data/per_event.json
+    python analysis/fg_preproc/per_event.py fetch --single-flow --chunk K/N   the same on chunk K of N of the held-out
+                                                   probes with quark beams and colourless finals (pair_why.single_flow),
+                                                   merged into data/per_event.json (each chunk a login read under a minute)
     python analysis/fg_preproc/per_event.py selftest
 
 Per probe and arm, from the read's own npz (tools/zero_shot_parent.py: t and q are ln(|M|^2 F_store) with logF its
@@ -64,10 +67,17 @@ print("PEREVENT " + json.dumps(out))
 def fetch(a):
     from analysis.common.readers import site_python
     import subprocess
-    r = site_python(REMOTE, [f"'{json.dumps(x)}'" for x in (RUNS, PROBES)], "PEREVENT", site="jeanzay", job=False,
+    probes = PROBES
+    if a.single_flow:
+        from pair_why import single_flow
+        k, n = (int(x) for x in a.chunk.split("/"))
+        probes = [list(x) for x in single_flow()[k::n]]
+    r = site_python(REMOTE, [f"'{json.dumps(x)}'" for x in (RUNS, probes)], "PEREVENT", site="jeanzay", job=False,
                     timeout=60)   # a login read under a minute (D544): the npz and their pool rows
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    json.dump({"runs": RUNS, "commit": commit, "probes": r}, open(OUT, "w"))
+    old = json.load(open(OUT)) if os.path.exists(OUT) else {"probes": {}}
+    assert old.get("runs", RUNS) == RUNS
+    json.dump({"runs": RUNS, "commit": commit, "probes": {**old["probes"], **r}}, open(OUT, "w"))   # merged by probe
     for k, v in r.items():
         print(k, len(v["ln_shat"]), "med|e| g %.3f R %.3f" % tuple(
             np.median(np.abs(np.subtract(v["pred_" + x], v["lnM2"]))) for x in ("g", "R")))
@@ -83,5 +93,7 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["fetch", "selftest"])
+    ap.add_argument("--single-flow", action="store_true")
+    ap.add_argument("--chunk", default="0/1")
     a = ap.parse_args()
     fetch(a) if a.cmd == "fetch" else selftest()

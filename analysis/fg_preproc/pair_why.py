@@ -163,6 +163,21 @@ IPROCS = [("v4_uux_wpwm", r"$u\bar u\to W^+W^-$"), ("dc_dux_wpwmwm", r"$d\bar u\
           ("dc_ccx_zhh", r"$c\bar c\to ZHH$"), ("dc_ssx_wpemvex", r"$s\bar s\to W^+e^-\bar\nu_e$")]
 
 
+def single_flow():
+    """[(axis, probe)] of every held-out design-set probe of groups 0-2 with quark or antiquark beams and only
+    colourless finals (no quark, top or gluon): one colour flow, so C / I is free of colour factors"""
+    _, S, L = F.load()
+    col = lambda q: 1 <= abs(q) <= 6 or q == 21
+    out = []
+    for x in S["rows"]:
+        if x["lr"] is None or x["axis"] not in S["design_sets"]:
+            continue
+        pd = L[x["name"]]["pdgs"]
+        if F.group(x, pd) in (0, 1, 2) and all(1 <= abs(q) <= 5 for q in pd[:2]) and not any(col(q) for q in pd[2:]):
+            out.append((x["axis"], x["name"]))
+    return out
+
+
 def interf_data():
     pe = json.load(open(os.path.join(DATA, "per_event.json")))["probes"]
     _, S, _ = F.load()
