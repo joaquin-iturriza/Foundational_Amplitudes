@@ -13844,8 +13844,8 @@ the widths (Fig.~\ref{fig:ftedge_s14r_truepred}).
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15r_delta.pdf}
 \caption{The fine-tunes' error distributions lie to the right of the from-scratch network's at the target's own
 standardization, as a whole and not through a tail. Each seed's distribution is narrow and the seeds of one
-fine-tune sit at different places (the narrow peaks of the bands near $10^{-3.6}$ and $10^{-3.1}$ are one seed each),
-so the mean is wider than any seed. One-loop $e^+e^-\to t\bar t$, the target $V/B$,
+fine-tune sit at different places (the narrow peaks of the bands near $10^{-3.6}$ and $10^{-3.1}$, and the fine-tune at learning rate $0.055$'s near $10^{-2.8}$, are one seed each),
+so the mean is wider than any seed. One-loop $e^+e^-\to t\bar t$, the target $V/B$, standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune,
 $D_{\rm train}=3162$ training events, 8500 steps, the $5000$ test events at the checkpoint of lowest validation loss.
 Each line is the mean over three seeds (two for the fine-tune at learning rate $0.055$, whose seed 42 blew up at step 879) of the
 fraction of events per unit $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$, the shaded band the lowest and
@@ -13856,7 +13856,8 @@ the parent at batch size $385$ and learning rate $0.0018$, at $285$ and $0.012$,
 % src: python3 analysis/ft_edge/s8_dist.py s15r --claims @b0db0abd8
 % claim: FatS.mode_seeds.s43.mode=-3.6
 % claim: F655.mode_seeds.s43.mode=-3.1
-% allow: 3162 8500 5000 40 385 0.0018 285 0.012 1339 0.055 42 879 10 because they are the training size, the schedule, the test-set size, the display bins, the arms' batch sizes and learning rates, the blown seed and its step, and the base of the peaks' positions
+% claim: F.mode_seeds.s43.mode=-2.8
+% allow: 0.220 5.474 3162 8500 5000 40 385 0.0018 285 0.012 1339 0.055 42 879 10 because they are the training size, the schedule, the test-set size, the display bins, the arms' batch sizes and learning rates, the blown seed and its step, and the base of the peaks' positions
 % figure: analysis/ft_edge/data/s15r_delta_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
@@ -13917,15 +13918,18 @@ $\sigma=5.474$.}
 The mean squared logarithm and the median in four regions of phase space order the fine-tunes and the from-scratch
 networks as the median does (Fig.~\ref{fig:ftedge_s15r_measures}): the from-scratch network at the target's own
 standardization lies lowest in every measure, its mean squared logarithm at $3.76\times10^{-8}$, and the fine-tune at
-learning rate $0.055$ highest, at $1.05\times10^{-6}$. Along the width of the standardization, every width from
-$0.894$ on lies near the from-scratch network at the parent's standardization in every region, while width $0.361$ stays near the target's own width,
-at a test median of $1.64\times10^{-5}$ (Fig.~\ref{fig:ftedge_s14r_measures}).
+learning rate $0.055$ highest, at $1.05\times10^{-6}$. Along the width of the standardization, from width $2.21$ on all three
+seeds lie at the level of the from-scratch network at the parent's standardization in every region; at width $0.894$
+two seeds lie with the narrower widths and one seed, at a test median of $6.88\times10^{-4}$, carries the geometric mean
+up to that level, while width $0.361$ stays near the target's own width, at a test median of $1.64\times10^{-5}$
+(Fig.~\ref{fig:ftedge_s14r_measures}).
 % src: python3 analysis/ft_edge/s8_dist.py s15r --claims @6157f6461
 % claim: measures.S.mse=3.76e-8
 % claim: measures.F.mse=1.05e-6
-% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @6157f6461
+% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @de227393e
 % claim: measures.sd0p3611.all=1.64e-5
-% allow: 0.055 0.894 0.361 because they are an arm's learning rate and the standardization widths
+% claim: seeds.sd0p8938.all.s43=6.88e-4
+% allow: 0.055 0.894 0.361 2.21 because they are an arm's learning rate and the standardization widths
 
 \begin{figure}[t]
 \centering
@@ -13933,8 +13937,8 @@ at a test median of $1.64\times10^{-5}$ (Fig.~\ref{fig:ftedge_s14r_measures}).
 \caption{The mean squared logarithm and the median in every region order the networks as the median over all test
 events does. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, 8500 steps, three seeds each; the
 fine-tunes and the from-scratch network at the parent's standardization use the parent's $\mu=0.220$ and
-$\sigma=5.474$. Upper left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events at the checkpoint of lowest
-validation loss; upper middle: their mean $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the other four: the median on the
+$\sigma=5.474$. From left to right: the median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events at the checkpoint of lowest
+validation loss; their mean $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the median on the
 $10\%$ of events with the largest $V/B$, the $50\%$ with the smallest $V/B$, the $10\%$ with the smallest
 $\min_{ij}|s_{ij}|/\hat s$, and all other events. Markers: geometric mean over the seeds; bars: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and
 width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green, pink and black: fine-tuned from
@@ -13942,25 +13946,28 @@ the parent at batch size $385$ and learning rate $0.0018$, at $285$ and $0.012$,
 its three seeds blew up at step 879 and is left out).}
 \label{fig:ftedge_s15r_measures}
 % allow: 3162 8500 0.220 5.474 5000 10 50 2 385 0.0018 285 0.012 1339 0.055 879 because they are the training size, the schedule, the standardization, the test-set size, the regions' shares, the arms' batch sizes and learning rates and the blown seed's step
-% figure: analysis/ft_edge/data/s15r_measures_spec.json drawn by tools/plot.py @6157f6461
+% figure: analysis/ft_edge/data/s15r_measures_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14r_measures.pdf}
 \caption{Along the width of the target's standardization, the mean squared logarithm and the median in every region
-follow the median over all test events: from width $0.894$ on the network trained from scratch lies near the parent's
-standardization. One-loop $e^+e^-\to t\bar t$, the target standardized as $y=(\ln(V/B)-\mu)/\sigma$,
-$D_{\rm train}=3162$ training events, 8500 steps, each width at its own searched batch size and learning rate, three
-seeds each. Upper left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events at the checkpoint of lowest
-validation loss; upper middle: their mean $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the other four: the median on the
+follow the median over all test events: from width $2.21$ on every seed of the network trained from scratch lies at the
+level of the parent's standardization, and at width $0.894$ one seed alone carries the mean there, its bars spanning
+from the narrow widths' level to above the parent's. One-loop $e^+e^-\to t\bar t$, the target standardized as $y=(\ln(V/B)-\mu)/\sigma$,
+$D_{\rm train}=3162$ training events, 8500 steps, each width at its own searched batch size and learning rate
+($\sigma=0.146$: $385$ and $0.0018$; $0.361$: $2639$ and $0.0140$; $0.894$: $536$ and $0.00170$; $2.21$: $166$ and
+$0.00116$; $5.474$ at the own $\mu$: $316$ and $0.00223$; the parent's $\mu$ and $\sigma$: $290$ and $0.00283$), three
+seeds each. From left to right: the median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events at the checkpoint of lowest
+validation loss; their mean $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the median on the
 $10\%$ of events with the largest $V/B$, the $50\%$ with the smallest $V/B$, the $10\%$ with the smallest
 $\min_{ij}|s_{ij}|/\hat s$, and all other events. Markers: geometric mean over the seeds; bars: lowest and highest seed. Blue: the target's own $\mu=3.256$ and $\sigma=0.146$; sky blue, green, orange and pink:
 the target's own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and $5.474$; vermillion: the parent's $\mu=0.220$ and
 $\sigma=5.474$.}
 \label{fig:ftedge_s14r_measures}
-% allow: 3162 8500 5000 10 50 2 3.256 0.146 0.361 0.894 2.21 5.474 0.220 because they are the training size, the schedule, the test-set size, the regions' shares and the standardizations
-% figure: analysis/ft_edge/data/s14r_measures_spec.json drawn by tools/plot.py @6157f6461
+% allow: 385 0.0018 2639 0.0140 536 0.00170 166 0.00116 316 0.00223 290 0.00283 3162 8500 5000 10 50 2 3.256 0.146 0.361 0.894 2.21 5.474 0.220 because they are each width's searched batch size and learning rate, the training size, the schedule, the test-set size, the regions' shares and the standardizations
+% figure: analysis/ft_edge/data/s14r_measures_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 \paragraph{What the parent's head and blocks do to the fine-tune's lead on one-loop $e^+e^-\to t\bar t$ (2026-12-21).}\label{par:ftedge_headbody}
@@ -13969,9 +13976,9 @@ using the parent's features (at step 885 it lies an order of magnitude below the
 standardization, by step 5830 within its band; Fig.~\ref{fig:ftedge_s15_traj}), we restart it from the parent with one part changed at a time: the head fitted by ridge
 regression on the frozen parent, the head zeroed, the head's $\sigma$ row zeroed, or blocks 0 to 7 frozen, beside a
 rerun of the unchanged fine-tune (Fig.~\ref{fig:ftedge_s16_traj}). The rerun stays within the seed band of the
-earlier fine-tune at steps 885, 1882, 5830 and 8500, so each change is read against it. Against the from-scratch
+earlier fine-tune at steps 885, 1882, 5830 and 8500, so each change is read against it, a difference counting only beyond $\max(s, 2.38)$, $s$ the larger of the two arms' seed spreads (highest over lowest seed) and $2.38$ the seed-and-search spread of best-against-best fine-tunes at this training size. Against the from-scratch
 network at the parent's standardization, the rerun and every changed fine-tune lead at step 885, the rerun by a
-factor $0.0991$ in validation median, and all lie within its band at step 5830; against the from-scratch network at
+factor $0.0991$ in validation median, and all lie within its band at step 5830, but the frozen blocks end behind it, by a factor $10.0$ at step 8500; against the from-scratch network at
 the target's own standardization every one lies behind from step 1882 on, the rerun by a factor $4.45$. The head fitted on the frozen
 parent starts at a validation median of $8.38\times10^{-4}$, near the from-scratch network's $6.11\times10^{-4}$ at step
 5830, and the warmup undoes it: at step 416 it lies at $0.124$, above the rerun's $0.0507$, and from step 885 on within
@@ -13993,7 +14000,9 @@ $3.12\times10^{-5}$, the rerun $1.52\times10^{-4}$ and the frozen blocks the hig
 $5.53\times10^{-5}$ and $8.95\times10^{-6}$ from scratch at the parent's and the target's own standardization. Every
 fine-tune lies within the rerun's seed band in the median (spread $8.44$), in MSE$(\ln(V/B))$ and in the four regions, but
 for the frozen blocks' MSE, $82$ times the rerun's, and the zeroed $\sigma$ row's median on the $10\%$ largest $V/B$,
-$0.23$ times the rerun's. With the $\sigma$ row zeroed, as with the head zeroed or the blocks frozen, the checkpoint of lowest
+$0.23$ times the rerun's. In the mean squared logarithm the fitted head, the zeroed head and the zeroed $\sigma$ row lie
+within the band of the from-scratch network at the target's own standardization (ratios $2.1$, $8.7$ and $2.66$, its
+spread $12.4$), in the median and every region none does. With the $\sigma$ row zeroed, as with the head zeroed or the blocks frozen, the checkpoint of lowest
 validation loss is the final one in every seed ($3.13\times10^{-5}$ in validation median with the $\sigma$ row
 zeroed), while the rerun selects $1.5\times10^{-4}$
 against $4.62\times10^{-5}$ at its final weights and the fitted head $8.64\times10^{-5}$ against $2.21\times10^{-5}$
@@ -14002,9 +14011,14 @@ every network reproduces the distribution of $\ln(V/B)$, within $2.89$ standard 
 error in every bin for the frozen blocks (Fig.~\ref{fig:ftedge_s16r_truepred}). Neither the parent's head nor the
 blocks' change taken alone explains the lost lead, so its cause is still open; the next attempt acts on the head's
 learning rate after the fit and locates the refit stall among the blocks.
-% src: python3 analysis/ft_edge/s16_read.py --claims @6157f6461
+% src: python3 analysis/ft_edge/s16_read.py --claims @4da7b2cad
 % claim: pairs.C/SP.val_885.ratio=0.0991
 % claim: pairs.C/S.val_1882.ratio=4.45
+% claim: pairs.FZ/SP.val_8500.ratio=10.0
+% claim: test_pairs.LP/S.mse.ratio=2.1
+% claim: test_pairs.HR/S.mse.ratio=8.7
+% claim: test_pairs.SR/S.mse.ratio=2.66
+% claim: test.S.mse.s=12.4
 % claim: early.LP.1=8.38e-4
 % claim: arms.S.val_5830=6.11e-4
 % claim: early.LP.416=0.124
@@ -14044,32 +14058,31 @@ learning rate after the fit and locates the refit stall among the blocks.
 % claim: selection.LP.final=2.21e-5
 % src: python3 analysis/ft_edge/s8_dist.py s16r --claims @6157f6461
 % claim: FZ.pull=2.89
-% allow: 385 0.0018 0 7 885 1882 5830 8500 416 4 10 because they are the arm's batch size and learning rate, the frozen blocks, the read steps, the block named and the region's share of events
+% allow: 385 0.0018 0 7 885 1882 5830 8500 416 4 10 2.38 because the band readout.band(3162) is no result, and they are the arm's batch size and learning rate, the frozen blocks, the read steps, the block named and the region's share of events
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s16_traj.pdf}
 \caption{Fitting the head on the frozen parent gives the fine-tune a start near the from-scratch network's
-validation median at step 5830, which the warmup undoes; the head zeroed or its $\sigma$ row zeroed stay within $\max(s, 2.38)$ of the rerun at steps 885, 1882, 5830 and 8500 ($s$ the larger seed spread), and freezing
+validation median at step 5830, which the warmup undoes; the head zeroed or its $\sigma$ row zeroed stay within $\max(s, 2.38)$, $s$ the larger of the two arms' seed spreads (highest over lowest seed) and $2.38$ the seed-and-search spread of best-against-best fine-tunes at this training size of the rerun at steps 885, 1882, 5830 and 8500, and freezing
 blocks 0 to 7 leaves the fine-tune behind from step 1882 on. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. Lines: geometric mean over the seeds;
-bands: lowest and highest seed. Upper row: the head's changes; lower row: the blocks frozen and the earlier runs; both
-rows with both from-scratch networks and the rerun. From left to right: validation median
-$|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; the same for a ridge-regression head refit on the frozen last
-representation; their ratio; relative distance of the weights $\theta_k$ at step $k$ from the start $\theta_0$,
+bands: lowest and highest seed; dotted: the warmup's end. Upper row: the head's changes; lower row: the blocks frozen and the earlier runs; both
+rows with both from-scratch networks and the rerun. From left to right: validation median of $|r|$, $r=\ln((V/B)_{\rm pred}/(V/B)_{\rm true})$; the same for a
+ridge-regression head refit on the frozen last representation, $|r_{\rm ridge}|$; their ratio; relative distance of the weights $\theta_k$ at step $k$ from the start $\theta_0$,
 $\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$ (for the
 fitted head, $\theta_0$ is the parent before the fit, so its curve shows mainly the fit's jump; the zeroed head starts
 at zero norm, so its sum runs over the other nine groups; with the blocks frozen it runs over the two groups that
 train, the input embedding and the head; the distance is zero at $k=1$ and not drawn). Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, the earlier runs; grey: the same, rerun; sky blue, orange, pink and yellow: the rerun with the head fitted by ridge regression on the frozen parent, with the head zeroed, with the head's $\sigma$ row zeroed, and with blocks 0 to 7 frozen.}
 \label{fig:ftedge_s16_traj}
 % allow: 0 7 1882 0.220 5.474 3162 8500 850 385 0.0018 2 1 5830 885 2.38 nine two because the band readout.band(3162) and the read steps are no results; they are the frozen blocks, a read step, the standardization, the training size, the schedule, the arms' batch size and learning rate, and the exponents of the distance formula
-% figure: analysis/ft_edge/data/s16_traj_spec.json drawn by tools/plot.py @6157f6461
+% figure: analysis/ft_edge/data/s16_traj_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s16_arms.pdf}
 \caption{With the head's $\sigma$ row zeroed, as with the head zeroed or the blocks frozen, the fine-tune selects its
-final weights; the fine-tunes' differences lie within $\max(s, 2.38)$ of the rerun but for the frozen blocks on the
+final weights; the fine-tunes' differences lie within $\max(s, 2.38)$, $s$ the larger of the two arms' seed spreads (highest over lowest seed) and $2.38$ the seed-and-search spread of best-against-best fine-tunes at this training size of the rerun but for the frozen blocks on the
 final weights, and none reaches the from-scratch network at the target's own standardization. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. Validation median
 $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ at the checkpoint of lowest validation loss $\theta_{\rm sel}$ (left) and at
 the final weights $\theta_{8500}$ (right), on the validation events, since the test events are predicted only at
@@ -14077,48 +14090,53 @@ $\theta_{\rm sel}$ (their medians in Fig.~\ref{fig:ftedge_s16r_measures}); marke
 Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, the earlier runs; grey: the same, rerun; sky blue, orange, pink and yellow: the rerun with the head fitted by ridge regression on the frozen parent, with the head zeroed, with the head's $\sigma$ row zeroed, and with blocks 0 to 7 frozen.}
 \label{fig:ftedge_s16_arms}
 % allow: 0 7 0.220 5.474 3162 8500 850 385 0.0018 2.38 because they are the frozen blocks, the standardization, the training size, the schedule, the arms' batch size and learning rate and the band readout.band(3162)
-% figure: analysis/ft_edge/data/s16_arms_spec.json drawn by tools/plot.py @6157f6461
+% figure: analysis/ft_edge/data/s16_arms_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s16r_delta.pdf}
 \caption{The error distributions of the fine-tunes with the head or the blocks changed move as a whole, as their
-medians; the rerun's narrow peak near $10^{-3.2}$ is one seed, so its mean is wider than any seed. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. The $5000$ test events at the checkpoint of lowest validation loss; each line is the mean over
+medians; the rerun's narrow peak near $10^{-3.2}$ and the earlier fine-tune's near $10^{-3.5}$ are one seed each, so
+their means are wider than any seed. Left: the from-scratch networks, the earlier fine-tune and its rerun; right: the
+rerun and the four changed fine-tunes. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. The $5000$ test events at the checkpoint of lowest validation loss; each line is the mean over
 the seeds of the fraction of events per unit $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$, the shaded band the
 lowest and highest seed, in $40$ bins. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, the earlier runs; grey: the same, rerun; sky blue, orange, pink and yellow: the rerun with the head fitted by ridge regression on the frozen parent, with the head zeroed, with the head's $\sigma$ row zeroed, and with blocks 0 to 7 frozen.}
 \label{fig:ftedge_s16r_delta}
 % allow: 0 7 0.220 5.474 3162 8500 850 385 0.0018 5000 40 10 because they are the frozen blocks, the standardization, the training size, the schedule, the arms' batch size and learning rate, the test-set size, the display bins and the base of the peak's position
-% src: python3 analysis/ft_edge/s8_dist.py s16r --claims @429173f9e
+% src: python3 analysis/ft_edge/s8_dist.py s16r --claims @de227393e
 % claim: C.mode_seeds.s42.mode=-3.2
-% figure: analysis/ft_edge/data/s16r_delta_spec.json drawn by tools/plot.py @6157f6461
+% claim: FatS.mode_seeds.s43.mode=-3.5
+% figure: analysis/ft_edge/data/s16r_delta_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s16r_truepred.pdf}
-\caption{Every fine-tune with the head or the blocks changed reproduces the distribution of the target within the
+\caption{Every network reproduces the distribution of the target within the
 true counts' Poisson error; the frozen blocks deviate most, below the lowest true bin and in the sparse tail bins. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each.
 The $5000$ test events at the checkpoint of lowest validation loss. Upper panel: events per bin of $\ln(V/B)$, true
-(black) and predicted, the mean over the seeds; lower panel: predicted over true counts per bin, the shaded band the
-lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, the earlier runs; grey: the same, rerun; sky blue, orange, pink and yellow: the rerun with the head fitted by ridge regression on the frozen parent, with the head zeroed, with the head's $\sigma$ row zeroed, and with blocks 0 to 7 frozen.}
+(black) and predicted, the mean over the seeds; lower panel: predicted over true counts per bin, the coloured bands the
+lowest and highest seed, the grey band $1\pm1/\sqrt{N_{\rm true}}$, the true counts' Poisson error. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, the earlier runs; grey: the same, rerun; sky blue, orange, pink and yellow: the rerun with the head fitted by ridge regression on the frozen parent, with the head zeroed, with the head's $\sigma$ row zeroed, and with blocks 0 to 7 frozen.}
 \label{fig:ftedge_s16r_truepred}
-% allow: 0 7 0.220 5.474 3162 8500 850 385 0.0018 5000 because they are the frozen blocks, the standardization, the training size, the schedule, the arms' batch size and learning rate and the test-set size
-% figure: analysis/ft_edge/data/s16r_truepred_spec.json drawn by tools/plot.py @6157f6461
+% allow: 0 7 0.220 5.474 3162 8500 850 385 0.0018 5000 1 because they are the frozen blocks, the standardization, the training size, the schedule, the arms' batch size and learning rate, the test-set size and the ratio's reference
+% figure: analysis/ft_edge/data/s16r_truepred_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s16r_measures.pdf}
-\caption{On the test events the fine-tunes with the head or the blocks changed lie within the rerun's seed spread in
-the median, in the mean squared logarithm and in every region, but for the frozen blocks' mean squared logarithm; none
-reaches the from-scratch network at the target's own standardization. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. Upper left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events at the checkpoint of lowest
-validation loss; upper middle: their mean $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the other four: the median on the
+\caption{On the test events the fine-tunes with the head or the blocks changed lie within $\max(s, 2.38)$, $s$ the larger of the two arms' seed spreads (highest over lowest seed) and $2.38$ the seed-and-search spread of best-against-best fine-tunes at this training size of the rerun in
+the median, in the mean squared logarithm and in every region, but for the frozen blocks' mean squared logarithm, which
+is higher, and the zeroed $\sigma$ row on the $10\%$ largest $V/B$, which is lower; in the median and in every region
+none reaches the from-scratch network at the target's own standardization, while in the mean squared logarithm three
+lie within its band. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. From left to right: the median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the $5000$ test events at the checkpoint of lowest
+validation loss; their mean $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the median on the
 $10\%$ of events with the largest $V/B$, the $50\%$ with the smallest $V/B$, the $10\%$ with the smallest
 $\min_{ij}|s_{ij}|/\hat s$, and all other events. Markers: geometric mean over the seeds; bars: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, the earlier runs; grey: the same, rerun; sky blue, orange, pink and yellow: the rerun with the head fitted by ridge regression on the frozen parent, with the head zeroed, with the head's $\sigma$ row zeroed, and with blocks 0 to 7 frozen.}
 \label{fig:ftedge_s16r_measures}
-% allow: 0 7 0.220 5.474 3162 8500 850 385 0.0018 5000 10 50 2 because they are the frozen blocks, the standardization, the training size, the schedule, the arms' batch size and learning rate, the test-set size and the regions' shares of events
-% figure: analysis/ft_edge/data/s16r_measures_spec.json drawn by tools/plot.py @6157f6461
+% allow: 0 7 0.220 5.474 3162 8500 850 385 0.0018 5000 10 50 2 2.38 three because they are the band readout.band(3162), the count of arms read off the figure, the frozen blocks, the standardization, the training size, the schedule, the arms' batch size and learning rate, the test-set size and the regions' shares of events
+% figure: analysis/ft_edge/data/s16r_measures_spec.json drawn by tools/plot.py @4da7b2cad
 \end{figure}
 
 
