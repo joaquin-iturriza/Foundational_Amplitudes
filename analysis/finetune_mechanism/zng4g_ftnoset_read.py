@@ -138,7 +138,7 @@ def plot(res, curves):
             ("Fg", "fine-tuned, 9-process parent\nwithout log-rescaled momenta and pair logs")]
     rows = [(lab, res["best"][k], len(res["blowups"].get(k, []))) for k, lab in arms if k in res["best"]]
     ranked_means(os.path.join(HERE, "figs", f"zng4g_ftnoset_b{b}"),
-                 [(None, rows)], xlabel=XLABEL + f", batch {b}",
+                 [(None, rows)], xlabel=r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$, " + f"batch {b}",
                  xticks=[0.01, 0.02, 0.03] if b == "128" else [0.02, 0.05, 0.1])
     curves_fig(os.path.join(HERE, "figs", f"zng4g_ftnoset_curves_b{b}"),
                [(lab, curves[k]) for k, lab in arms if k in curves])

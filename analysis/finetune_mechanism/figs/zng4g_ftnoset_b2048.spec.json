@@ -55,7 +55,7 @@
  "headings": [],
  "xscale": "log",
  "h_mult": 2.2,
- "xlabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$ on $q\\bar q\\to Z+4g$, batch 2048",
+ "xlabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$, batch 2048",
  "xticks": [
   0.02,
   0.05,

@@ -54,7 +54,7 @@ def curves_fig(out, arms, ylabel=r"$\mathrm{MSE}_{\rm val}(\ln|\mathcal{M}|^2)$ 
             g = float(np.exp(m[j]))
             recs.append({"arm": f"a{i}", "x": (j + 1) / a.shape[1], "y": g,
                          "yerr": [g - float(np.exp(m[j] - sd[j])), float(np.exp(m[j] + sd[j])) - g]})
-    spec = {"kind": "metric", "out": out, "records": recs, "arms": spec_arms, "yscale": "log", "legend_cell": True,
+    spec = {"kind": "metric", "out": out, "records": recs, "arms": spec_arms, "yscale": "log", "legend_cell": True, "legend_pt": "min",
             "xlabel": r"fraction of the run, $t/T$", "ylabel": ylabel}
     json.dump(spec, open(out + ".spec.json", "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), out + ".spec.json"], check=True)

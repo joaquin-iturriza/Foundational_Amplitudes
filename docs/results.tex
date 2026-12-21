@@ -12796,14 +12796,20 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
   \centering
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ftnoset_curves_b2048.pdf}
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ftnoset_curves_b128.pdf}
-  \caption{\textbf{At batch 128 the starts reach their best at $94$--$100\%$ of the run, except one blown-up seed; at
-  batch 2048 the fine-tunes peak by $16\%$ and scratch with both settings blows up.} Validation MSE$(\ln|\mathcal M|^2)$ against the fraction of the run, $q\bar q\to Z+4g$,
+  \caption{\textbf{At batch 128 the starts reach their best at fractions $0.94$ to $1$ of the run, except one seed
+  that blew up (at $0.56$); at batch 2048 the fine-tunes peak by $0.16$ and scratch with both settings blows up.}
+  Validation MSE$(\ln|\mathcal M|^2)$ against the fraction of the run, $q\bar q\to Z+4g$,
   $D_{\rm train}=10^4$, batch $2048$ (first figure, $1953$ steps) and $128$ (second, $31250$ steps), the runs of
   Fig.~\ref{fig:ftm_zng4g_ftnoset}: each line is the geometric mean over seeds $42$--$44$ at each validation, the bar one
   standard deviation of its logarithm over the seeds; the starts are those of Fig.~\ref{fig:ftm_zng4g_ftnoset}. The
   spike near the end of the 28-process fine-tune without the settings at batch $128$ is its seed $43$ blowing up.}
   \label{fig:ftm_zng4g_ftnoset_curves}
-% allow: 4g 2048 128 1953 31250 42 44 2 10^4 9 28 43 94 100 16 because they are the batch sizes, the steps, the seeds, the square of |M|, the training size, the parents' process counts, the blown-up seed and the best checkpoints' places (best_at of zng4g_ftnoset_read.py --cached)
+% src: python3 analysis/finetune_mechanism/zng4g_ftnoset_read.py 128 --cached @9ba6014e8
+% claim: best_at.Sf.0=0.94
+% claim: best_at.Fn.1=0.56
+% src: python3 analysis/finetune_mechanism/zng4g_ftnoset_read.py 2048 --cached @9ba6014e8
+% claim: best_at.Fn.0=0.16
+% allow: 4g 2048 128 1953 31250 42 44 2 10^4 9 28 43 1 because they are the batch sizes, the steps, the seeds, the square of |M|, the training size, the parents' process counts, the blown-up seed and the run's end
 \end{figure}
 
 

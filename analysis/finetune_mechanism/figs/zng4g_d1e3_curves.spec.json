@@ -1375,6 +1375,7 @@
  },
  "yscale": "log",
  "legend_cell": true,
+ "legend_pt": "min",
  "xlabel": "fraction of the run, $t/T$",
  "ylabel": "$\\mathrm{MSE}_{\\rm val}(\\ln|\\mathcal{M}|^2)$ on $q\\bar q\\to Z+4g$"
 }
