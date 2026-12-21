@@ -57,6 +57,8 @@ Figures
   - each arm named by what differs between the arms (its inputs, data, model), never a run nickname or procedure word;
   - each axis a quantity written as its formula, never a bare index or ordering;
   - one figure per result, with all its arms;
+  - an arm's seeds as one mark: their mean (or median) with the spread as an error bar (a band on a curve), the
+    caption naming both; never a mark or curve per seed unless he asks for one (the best seed, D256) [D254];
   - the layout of the figure he sent as the model, when he sent one: read that file itself, our arm beside it;
   - one arm set per comparison, in the same order, names, colours and markers in every figure of it;
   - ordered so the comparison reads (best to worst, or a grouping that means something), absolute values on a log
