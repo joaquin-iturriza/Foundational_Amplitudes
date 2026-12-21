@@ -85,48 +85,27 @@ def reading(s, band):
 
 
 def specs(s):
+    """the dose and its regions: each arm its 3-seed geometric mean with a min-max bar over the seeds (D254; the
+    fine-tune 2 seeds, seed 42 listed apart), no per-seed markers; one panel per measure, then one per region"""
     own = list(WIDTH)
-    arms = {"own": {"label": "target's own mean", "color": "blue", "marker": "o"},
-            "par": {"label": "parent's mean and width", "color": "vermillion", "marker": "s", "line": ""},
-            "ft": {"label": "fine-tuned from the parent", "color": "black", "marker": "^", "line": ""},
-            "band": {"label": r"noise band at $\sigma=0.146$", "color": "grey", "marker": None,
-                     "line": "--"},
-            "seed": {"label": "each seed (open)", "color": "grey", "marker": "o", "line": "", "open": True, "key": True},
-            "band2": {"label": None, "color": "grey", "marker": None, "line": "--"},
-            "own_s": {"label": None, "color": "blue", "marker": "o", "line": "", "open": True},
-            "par_s": {"label": None, "color": "vermillion", "marker": "s", "line": "", "open": True},
-            "ft_s": {"label": None, "color": "black", "marker": "^", "line": "", "open": True}}
-    rec = []
-    xp, xf = 5.474 * 1.12, 5.474 * 1.25   # dodged right of sigma = 5.474 (both at it), so no marker hides another
-    for p, k in enumerate(("all",)):   # the band is measured for the median only (sec:fg-ft: none for MSE)
-        rec += [{"panel": p, "arm": "band", "x": x, "y": s["S"][k]["gmean"] * f} for f in (s["band"],) for x in (0.12, 7.5)]
-        rec += [{"panel": p, "arm": "band2", "x": x, "y": s["S"][k]["gmean"] / s["band"]} for x in (0.12, 7.5)]
-    for p, k in enumerate(("all", "mse")):   # filled 3-seed geometric means first, the open seeds drawn over them
-        rec += [{"panel": p, "arm": "own", "x": WIDTH[a], "y": s[a][k]["gmean"]} for a in own]
-        rec += [{"panel": p, "arm": "par", "x": xp, "y": s[PARENT][k]["gmean"]},
-                {"panel": p, "arm": "ft", "x": xf, "y": s[FT][k]["gmean"]}]
-        rec += [{"panel": p, "arm": "own_s", "x": WIDTH[a], "y": y} for a in own for y in s[a][k]["per_seed"]]
-        rec += [{"panel": p, "arm": "par_s", "x": xp, "y": y} for y in s[PARENT][k]["per_seed"]]
-        rec += [{"panel": p, "arm": "ft_s", "x": xf, "y": y} for y in s[FT][k]["per_seed"]]
-    a = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_dose", "arms": arms, "records": rec,
-         "sharey": False, "xscale": "log", "yscale": "log", "xlabel": XL, "process": PROC, "process_loc": "lower right",
-         "panels": [{"label": "", "ylabel": MED, "ylim": [None, 1.0], **XT}, {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm test}(\ln V/B)$", **XT}]}
-    arms_r, rec_r = {}, []
-    for k, (lab, col) in REGS.items():
-        arms_r[k] = {"label": lab, "color": col, "marker": "o", **({"line": "--"} if k == "bottom50_M2" else {})}   # dashed: it runs on "rest"
-        rec_r += [{"arm": k, "x": WIDTH[x], "y": s[x][k]["gmean"]} for x in own]
-    for i, (k, (lab, col)) in enumerate(REGS.items()):   # after every circle; staggered in x so no two coincide
-        arms_r[k + "_p"] = {"label": None, "color": col, "marker": "s", "line": "", "open": True}
-        arms_r[k + "_f"] = {"label": None, "color": col, "marker": "^", "line": "", "open": True}
-        rec_r += [{"arm": k + "_p", "x": 5.474 * (1.10 + 0.06 * i), "y": s[PARENT][k]["gmean"]},
-                  {"arm": k + "_f", "x": 5.474 * (1.40 + 0.14 * i), "y": s[FT][k]["gmean"]}]
-    arms_r["key_p"] = {"label": "parent's mean and width", "color": "black", "marker": "s", "line": "", "open": True,
-                       "key": True}
-    arms_r["key_f"] = {"label": "fine-tuned from the parent", "color": "black", "marker": "^", "line": "", "open": True,
-                       "key": True}
-    b = {"kind": "metric", "out": "analysis/ft_edge/figs/ft_edge_s14_dose_regions", "arms": arms_r, "records": rec_r,
-         "xscale": "log", "yscale": "log", "xlabel": XL, "ylabel": MED, "process": PROC, "process_loc": "lower right",
-         **XT}
+    arms = {"own": {"label": r"from scratch, target's own $\mu$", "color": "blue", "marker": "o"},
+            "par": {"label": r"from scratch, parent's $\mu$", "color": "vermillion", "marker": "s", "line": ""},
+            "ft": {"label": r"fine-tuned from the parent (parent's $\mu$, $\sigma$)", "color": "black", "marker": "^",
+                   "line": ""}}
+    xp, xf = 5.474 * 1.15, 5.474 * 1.32   # dodged right of sigma = 5.474 (all three at it), so no bar hides another
+    bar = lambda c: {"y": c["gmean"], "yerr": [c["gmean"] - min(c["per_seed"]), max(c["per_seed"]) - c["gmean"]]}
+    def rec(p, k):
+        return ([{"panel": p, "arm": "own", "x": WIDTH[a], **bar(s[a][k])} for a in own]
+                + [{"panel": p, "arm": "par", "x": xp, **bar(s[PARENT][k])},
+                   {"panel": p, "arm": "ft", "x": xf, **bar(s[FT][k])}])
+    a = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_dose", "arms": arms,
+         "records": rec(0, "all") + rec(1, "mse"), "sharey": False, "xscale": "log", "yscale": "log", "xlabel": XL,
+         "process": PROC, "process_loc": "lower right",
+         "panels": [{"label": "", "ylabel": MED, **XT}, {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm test}(\ln V/B)$", **XT}]}
+    b = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_dose_regions", "arms": arms,
+         "records": [r for i, k in enumerate(REGS) for r in rec(i, k)], "xscale": "log", "yscale": "log", "xlabel": XL,
+         "ylabel": MED, "process": PROC, "process_loc": "lower right", "ncols": 3, "legend_spare": True,
+         "panels": [{"label": lab, **XT} for lab, _ in REGS.values()]}
     return a, b
 
 

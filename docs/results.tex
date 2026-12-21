@@ -13295,17 +13295,16 @@ rest of the fine-tune's loss lies in its other parts.
 \caption{A network trained from scratch loses accuracy on the median as its target standardization widens and the
 parent's mean adds nothing (on MSE the rise lies within the seeds' scatter), while the fine-tune from the parent lies about ten times above both. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ (the one-loop virtual over its
 Born) standardized as $y=(\ln(V/B)-\mu)/\sigma$. Blue circles: trained from scratch with $\mu$ at the target's own mean
-and $\sigma$ from the target's own spread ($0.146$) to the parent's pooled width ($5.474$); orange squares: trained
-from scratch with the parent's $\mu$ and $\sigma$, the standardization a fine-tune from that parent uses; black
-triangles: fine-tuned from the parent. The orange and black markers sit at $\sigma=5.474$, drawn right of it so no
-marker hides another. Each standardization at its own searched best learning rate and batch size; test error at the
-checkpoint with the lowest validation loss. Filled markers: geometric mean over seeds (three; two for the fine-tune,
-whose seed 42 blew up at step 879 of 8500 and is not drawn); open markers: each seed; at $\sigma=0.894$ one seed lies far
-above the other two. Dashed lines, left panel only: the noise band, the own-standardization network's error times and
-over $2.38$, the seed-and-search spread of Sec.~\ref{sec:fg-ft} (none was measured for MSE). Left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the test events; right:
+and $\sigma$ from the target's own spread ($0.146$) to the parent's pooled width ($5.474$); orange square: trained
+from scratch with the parent's $\mu$ at $\sigma=5.474$, the standardization a fine-tune from that parent uses; black
+triangle: fine-tuned from the parent. The orange and black markers belong at $\sigma=5.474$ and are drawn right of it so
+no bar hides another. Each standardization at its own searched best learning rate and batch size; test error at the
+checkpoint with the lowest validation loss. Markers: geometric mean over three seeds (two for the fine-tune, whose seed
+42 blew up at step 879 of 8500 and is not drawn); bars: the lowest and highest seed. At $\sigma=0.894$ one seed lies far
+above the other two. Left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the test events; right:
 $\mathrm{MSE}(\ln V/B)$.}
 \label{fig:ftedge_s14_dose}
-% allow: 3162 0.146 5.474 2.38 0.894 42 879 8500 ten because they are the training size, the design's widths, the noise band, the blown run's seed and step and the run's steps, and a rounded reading of the plotted 61.8 / 6.18
+% allow: 3162 0.146 5.474 0.894 42 879 8500 ten because they are the training size, the design's widths, the blown run's seed and step and the run's steps, and a rounded reading of the plotted 61.8 / 6.18
 % figure: analysis/ft_edge/data/s14_dose_spec.json drawn by tools/plot.py @9b04adbeb
 \end{figure}
 
@@ -13313,17 +13312,14 @@ $\mathrm{MSE}(\ln V/B)$.}
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_dose_regions.pdf}
 \caption{Every region of phase space loses as the target standardization widens, and the fine-tune lies above every
-region's from-scratch error. One-loop $e^+e^-\to t\bar t$,
-$D_{\rm train}=3162$ training events, networks trained from scratch on $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$,
-each at its own searched best learning rate and batch size. The geometric mean over three seeds of the test median
-$|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ in four regions of the test events: the 10\% with the largest $V/B$, the 50\%
-with the smallest $V/B$, the 10\% with the smallest $\min_{ij}s_{ij}/\hat s$, and all events in none of these three.
-Filled circles and lines, trained from scratch with $\mu$ at the target's own mean; open squares, trained from scratch
-with the parent's $\mu$ and $\sigma$; open triangles, fine-tuned from the parent (two seeds); squares and triangles in
-their region's colour, at $\sigma=5.474$, drawn right of it and staggered so none hides another. The rise at
-$\sigma=0.894$ rests on one of its three seeds (each seed is drawn in the left panel of
-Fig.~\ref{fig:ftedge_s14_dose}); the 50\% with the smallest $V/B$ are dashed, as their curve runs on that of all
-other events.}
+region's from-scratch error. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
+standardized as $y=(\ln(V/B)-\mu)/\sigma$, each arm at its own searched best learning rate and batch size. One panel
+per region of the test events: the 10\% with the largest $V/B$, the 50\% with the smallest $V/B$, the 10\% with the
+smallest $\min_{ij}s_{ij}/\hat s$, and all events in none of these three. Blue circles: trained from scratch with $\mu$
+at the target's own mean; orange square: trained from scratch with the parent's $\mu$ at $\sigma=5.474$; black
+triangle: fine-tuned from the parent (its $\mu$ and $\sigma$). The orange and black markers belong at $\sigma=5.474$ and
+are drawn right of it. Markers: geometric mean over three seeds (two for the fine-tune); bars: the lowest and highest
+seed; the rise at $\sigma=0.894$ rests on one of its three seeds.}
 \label{fig:ftedge_s14_dose_regions}
 % allow: 3162 10 50 5.474 0.894 because they are the training size, the region shares and the design's widths
 % figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @9b04adbeb
