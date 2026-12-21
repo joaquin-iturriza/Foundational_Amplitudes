@@ -13706,28 +13706,15 @@ Jean Zay: $0.813$ to $1.42$, $0.815$ to $1.16$, $0.803$ to $1.03$). The new pare
 make it worse: from scratch with them reads $1.00$ and $0.723$ of from scratch at $10^2$ and $10^3$ (bands $1.14$,
 $1.51$). At $10^3$ that arm and the fine-tune sit at opposite ends of from scratch's spread, so the fine-tune reads
 $1.62$ of it (band $1.12$) while within its band of from scratch; at $10^2$ it reads $1.60$ (band $1.40$). Before
-any training on the target (Fig.~\ref{fig:uuddg_trunk_refit}), a ridge refit on the new parent's frozen trunk at
-$10^2$ reads $0.606$ to $0.643$, below the five-process parent's $0.683$ to $0.747$ and the fresh trunks' ($0.690$ to
-$0.761$, and $0.699$ to $0.764$ with the parent's inputs), and far above from scratch's final refit, $0.434$ to
-$0.458$; the new parent's refits use each seed's own draw of training rows, the others the first rows of the pool. At
-$10^3$ it reads $0.660$ to $0.665$, at the fresh level ($0.660$ to $0.666$, and $0.645$ to $0.671$). Its own head
-starts the fine-tune at $1.87$ to $1.88$ at both sizes. At $10^2$ the trunk of the new parent reads the target slightly
-better than the others, and the fine-tune from it still ends above from scratch.
+any training on the target (Fig.~\ref{fig:uuddg_trunk_refit}), a ridge refit on a frozen trunk, each on the same
+seed-drawn training rows, reads alike for every trunk: at $10^2$ $0.606$ to $0.643$ for the new parent, $0.621$ to
+$0.746$ for the five-process parent and $0.621$ to $0.667$ for fresh weights, where from scratch after training reaches
+$0.606$ to $0.691$; at $10^3$ $0.660$ to $0.665$, $0.615$ to $0.647$ and $0.649$ to $0.669$, against $0.134$ to $0.193$
+after training. The new parent's own head starts the fine-tune at $1.87$ to $1.88$, the five-process parent's at
+$1.39$, at both sizes. The tree process thus adds nothing to the trunk that a linear fit can read, and the fine-tune
+from it ends above from scratch at $10^2$.
 Errors and bands are as in the previous paragraph.
-% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @1c5f63af7
-% claim: d4.refit0_F_min=0.683
-% claim: d4.refit0_F_max=0.747
-% claim: d4.refit0_S_min=0.69
-% claim: d4.refit0_S_max=0.761
-% claim: d6.refit0_S_min=0.66
-% claim: d6.refit0_S_max=0.666
-% claim: d4.S_refit_final_min=0.434
-% claim: d4.S_refit_final_max=0.458
-% claim: d4.refit0_NatS_min=0.699
-% claim: d4.refit0_NatS_max=0.764
-% claim: d6.refit0_NatS_min=0.645
-% claim: d6.refit0_NatS_max=0.671
-% src: python3 analysis/loop_transfer_uudd/edge_read.py claims_b2 @b435a9d74
+% src: python3 analysis/loop_transfer_uudd/edge_read.py claims_b2 @b439eec8c
 % claim: d4.PT/Sb2=1.6
 % claim: d4.PT/Sb2_band=1.4
 % claim: d5.PT/Sb2JZ=1.53
@@ -13768,6 +13755,19 @@ Errors and bands are as in the previous paragraph.
 % claim: d7.drift_Fb2_max=1.16
 % claim: d8.drift_Fb2_min=0.803
 % claim: d8.drift_Fb2_max=1.03
+% claim: d4.refit0_Fb2_min=0.621
+% claim: d4.refit0_Fb2_max=0.746
+% claim: d4.refit0_Sb2_min=0.621
+% claim: d4.refit0_Sb2_max=0.667
+% claim: d4.refitbest_Sb2_min=0.606
+% claim: d4.refitbest_Sb2_max=0.691
+% claim: d6.refit0_Fb2_min=0.615
+% claim: d6.refit0_Fb2_max=0.647
+% claim: d6.refit0_Sb2_min=0.649
+% claim: d6.refit0_Sb2_max=0.669
+% claim: d6.refitbest_Sb2_min=0.134
+% claim: d6.refitbest_Sb2_max=0.193
+% claim: d4.val0_Fb2_min=1.39
 % allow: 10^2 10^{2.5} 10^{3.5} 10^3 10^4 42 44 50k 0 2 3 because they are the training sizes, seeds, the pool size, the step and the process multiplicities
 
 \begin{figure}[t]
@@ -13881,10 +13881,10 @@ Errors and bands are as in the previous paragraph.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/trunk_refit.pdf}
-\caption{Before any training on the target, a linear fit on a frozen pretrained network reads the target barely better than one on fresh weights, and far worse than the network from scratch after training. How much of one-loop $u\bar u\to d\bar dg$ a linear read-out of a frozen network finds before any training on it: a ridge regression fitted at step 0 on the features that enter the network's output layer, over the run's own $D_{\rm train}=10^2$ (left) or $10^3$ (right) training events, its validation median $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$. Each marker is the median of three seeds (42, 43, 44), its bar their lowest to highest. Frozen networks, named on the axis and in the legend: fresh weights; fresh weights with the five-process parent's input features and their preprocessing; the parent pretrained on five one-loop $2\to2$ processes ($e^+e^-\to u\bar u$, $u\bar u\to d\bar d$, $u\bar u\to ZZ$, $u\bar u\to t\bar t$, $gg\to t\bar t$, 50k events each); that parent with tree-level $u\bar u\to d\bar dg$ (50k events) added to its pretraining. The shaded band is the same refit on the from-scratch network after its training, the range of its three seeds. $V$ is the one-loop virtual matrix element.}
+\caption{Before any training on the target, a linear fit on a frozen pretrained network reads one-loop $u\bar u\to d\bar dg$ no better than one on fresh weights. The fit is a ridge regression at step 0 on the features that enter the network's output layer, over the run's own $D_{\rm train}=10^2$ (left) or $10^3$ (right) training events, the same seed-drawn rows for every network; the y axis is its validation median $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$. Each marker is the median of three seeds (42, 43, 44), its bar their lowest to highest. Frozen networks, named on the axis and in the legend: fresh weights; the parent pretrained on five one-loop $2\to2$ processes ($e^+e^-\to u\bar u$, $u\bar u\to d\bar d$, $u\bar u\to ZZ$, $u\bar u\to t\bar t$, $gg\to t\bar t$, 50k events each); that parent with tree-level $u\bar u\to d\bar dg$ (50k events) added to its pretraining. The shaded band is the same fit on the from-scratch network at its selected checkpoint after training, the range of its three seeds. All runs are at the fixed batch on CC-IN2P3. $V$ is the one-loop virtual matrix element.}
 \label{fig:uuddg_trunk_refit}
 % allow: 10^2 10^3 0 42 43 44 50k 1 2 3 4 because they are the training sizes, the step, seeds, the pool size and the legend numbers
-% figure: analysis/loop_transfer_uudd/data/uuddg_specs/trunk_refit.json drawn by tools/plot.py @3b1ef2e01
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/trunk_refit.json drawn by tools/plot.py @b439eec8c
 \end{figure}\clearpage
 
 % ==========================================================================
