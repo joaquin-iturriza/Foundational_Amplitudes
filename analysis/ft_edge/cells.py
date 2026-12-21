@@ -119,7 +119,7 @@ def latest(runs_file, dedup=True):
 
 def s2(runs_file="step2_runs.json", name="s2"):
     rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
-    for r in latest(runs_file, dedup=name in ("s6", "s10", "s11", "s13r", "s14r", "s15r", "s16r")):
+    for r in latest(runs_file, dedup=name in ("s6", "s10", "s11", "s13r", "s14r", "s15r", "s16r", "s17r")):
         v = own_val(r["rid"], r["idx"])
         src = {"S": "scr", "F": "ft"}.get(r["arm"])
         # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
@@ -251,8 +251,14 @@ def s16r():
     yield from s2("step16r_runs.json", "s16r")
 
 
+def s17r():
+    """step 17 (step17_design.txt): LP, LPH0, LPH01, C, S, SP at seeds 42-44, all at one commit on CC; data/step17r_runs.json
+    = the submitted rows of step17_runs.json"""
+    yield from s2("step17r_runs.json", "s17r")
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
