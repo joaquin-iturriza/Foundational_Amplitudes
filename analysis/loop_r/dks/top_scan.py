@@ -550,6 +550,15 @@ def read16e(scan=SCAN16E, pred=PRED, c2=PRED_C2, verbose=True):
             L.append(line)
     # (3) the outcome, pre-stated in rev 16e
     g = lambda mt, tag, rs: st.get((mt, tag, rs), float("nan"))
+    # an outcome needs every one of these sets; an absent or unreadable one is no read, never an outcome
+    need = [(f"m_t {mt:g} qp 1000 TeV control", ctl.get((mt, "qp", "1000000"), float("nan"))) for mt in (100.0, 172.5)] \
+        + [(f"m_t {mt:g} {t or 'DP default'} 3000 TeV step", g(mt, t, "3000000")) for mt in (100.0, 172.5) for t in ("qp", "")]
+    miss = [n for n, x in need if not np.isfinite(x)]
+    if miss:
+        L.append("(3) no read: " + ", ".join(miss) + " missing")
+        if verbose:
+            print("\n".join(L))
+        return "no read: " + ", ".join(miss) + " missing", L
     q0 = all(ctl.get((mt, "qp", "1000000"), float("inf")) <= TOL_Q for mt in (100.0, 172.5))
     q = {mt: g(mt, "qp", "3000000") for mt in (100.0, 172.5)}
     d = {mt: g(mt, "", "3000000") for mt in (100.0, 172.5)}
@@ -563,7 +572,8 @@ def read16e(scan=SCAN16E, pred=PRED, c2=PRED_C2, verbose=True):
         out = "Q2: quad moves the step only partway: precision is part of it; 3000 TeV is not judged"
     lib = {t: g(172.5, t, "3000000") for t in ("redct", "redcol", "thr")}
     out += "; libraries (172.5, 3000 TeV, double): " + ", ".join(
-        f"{t} step {x:+.4f} ({'removes it' if abs(x) <= TOL_1A else 'keeps it'})" for t, x in lib.items())
+        f"{t} not labelled" if not np.isfinite(x) else f"{t} step {x:+.4f} ({'removes it' if abs(x) <= TOL_1A else 'keeps it'})"
+        for t, x in lib.items())
     L.append("(3) " + out)
     # (4) rev 16c's bars on the guarded labels
     G = {"build": S["build"]}
@@ -666,6 +676,18 @@ def selftest16e():
     S, _ = _fake16e(P)
     S[_arm_keys(S)[(172.5, "redct")]]["3000000"] = {"error": "STOP Only CutTools and Ninja", "label_s": 1.0}
     assert read16e(S, P, C2, False)[0] == "Q1 / ROW A"   # an arm's label error loses only that arm
+    o, L = read16e(S, P, C2, False)
+    assert "redct not labelled" in L[[x.startswith("(3)") for x in L].index(True)], L
+    # a quad set an outcome needs, dropped or errored: no read, never Q0 / Q2
+    for mt, rs in ((172.5, "1000000"), (100.0, "3000000")):
+        S, _ = _fake16e(P)
+        S[_arm_keys(S)[(mt, "qp")]][rs] = {"error": "STOP Only CutTools and Ninja", "label_s": 1.0}
+        o = read16e(S, P, C2, False)[0]
+        assert o.startswith("no read:") and f"m_t {mt:g} qp" in o, o
+        S, _ = _fake16e(P)
+        del S[_arm_keys(S)[(mt, "qp")]][rs]
+        o = read16e(S, P, C2, False)[0]
+        assert o.startswith("no read:") and f"m_t {mt:g} qp" in o, o
     print("selftest16e ok")
 
 

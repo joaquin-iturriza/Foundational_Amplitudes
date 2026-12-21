@@ -149,6 +149,13 @@ def _ml_params(sa, keys):
     return f, {k: L[L.index(k) + 1] for k in keys if k in L[:-1]}
 
 
+def _cards_inside(sa):
+    """(both MadLoopParams.dat paths set_params writes resolve inside sa, those paths)"""
+    root = os.path.realpath(sa) + os.sep
+    cards = [os.path.realpath(os.path.join(sa, *q, "MadLoopParams.dat")) for q in (("Cards",), ("SubProcesses", "MadLoop5_resources"))]
+    return all(c.startswith(root) for c in cards), cards
+
+
 def job(mts=(MT_NEW,), sqrts=SQRTS, arms=()):
     """the CC CPU job: guard, build one new standalone per top mass in mts, label the existing build and each new one
     on the same momenta at every sqrt s in sqrts, print HELDOUT <json>. Default: rev 14's job (m_t = 300 only).
@@ -194,6 +201,12 @@ def job(mts=(MT_NEW,), sqrts=SQRTS, arms=()):
         if tag:
             import mixed_order_virt_check as M
             want_p = arm_params(tag)
+            # both MadLoopParams.dat set_params writes must resolve inside this held-out build: a symlink out of it
+            # (to a shared standalone's card) stops the job before anything is written
+            ok_in, cards = _cards_inside(sa)
+            if not ok_in:
+                out["stop"] = f"{nm}: MadLoopParams.dat resolves outside the build ({cards}); nothing patched"
+                return out
             M.set_params(sa, want_p)
             f, got = _ml_params(sa, want_p)
             out["build"][pre + "ml_params"] = {"file": f, "read_back": got}
@@ -412,6 +425,12 @@ def selftest():
         open(os.path.join(sa, "Cards", "param_card.dat"), "w").write(
             " DECAY 6 9.9 # WT indented: not read\nDECAY   6 1.491500e+00 # WT\n")
         assert _card_wt(sa) == 1.4915
+        assert _cards_inside(sa)[0]   # the build's own symlinks stay inside it
+        with tempfile.TemporaryDirectory() as shared:   # a card linked out to another standalone's file: refused
+            open(os.path.join(shared, "MadLoopParams.dat"), "w").write("#CTModeRun\n-1\n")
+            os.remove(os.path.join(sa, "Cards", "MadLoopParams.dat"))
+            os.symlink(os.path.join(shared, "MadLoopParams.dat"), os.path.join(sa, "Cards", "MadLoopParams.dat"))
+            assert not _cards_inside(sa)[0]
     for rs in SCAN_SQ:   # the scan's momenta at every energy match dks/top_scan.py's prediction grid
         assert len(events(rs, "u", MW, MW, V)[1]) == len(V), rs
     print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
