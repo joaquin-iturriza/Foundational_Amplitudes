@@ -1144,3 +1144,66 @@ Next attempt (not run; one CC CPU job after the design-reviewer):
     3000 TeV label source change.
  Time: quad's cost per point on this build is not measured; the job records it. The 900 s limit is raised to
  3600 s as room for quad at about 20x double (an estimate).
+
+== rev 16e (2026-12-21): rev 16d's next attempt after the design-reviewer FIX (top_heldout.py arms, label_events raw fields, top_scan.py read16e / c2pred, triage (vi)) ==
+1. Free local checks before the job (triage (vi); site read).
+   - top_pv on forward_synth.events' double-precision momenta (s, u and m_W^2 as the job's rows carry them, m_W^2
+     off by -6.6e-8 relative at 3000 TeV, -8.7e-10 at 1000 TeV) instead of the exact kinematics: c0 moves by
+     <= 3.1e-7 at 3000 TeV (data/top_scan_triage.txt (vi)). The momenta's rounding does not make the +0.186 / +0.044 step
+     in top_pv. MadLoop re-projects the point on shell (ImprovePSPoint 2) onto its card's m_W = 80.41900 (derived from
+     Gf, aEW, MZ), so it does not see these momenta either.
+   - MadLoopParams.dat of v4_bbx_wpwm, _mt100 and _mt500 (`site run` read, 2026-12-21): identical; ZeroThres 1e-9,
+     OSThres 1e-8, MLStabThres 1e-3, CTModeRun -1, NRotations_DP 0 / _QP 0, MLReductionLib 6|7|1, ImprovePSPoint 2,
+     COLLIERRequiredAccuracy 1e-8, COLLIERUseInternalStabilityTest true, HelicityFilterLevel 2. P0's
+     MadLoop5_resources is a symlink to SubProcesses/MadLoop5_resources, whose MadLoopParams.dat resolves to Cards/
+     (one file). MW^2 / s = 7.2e-10 at 3000 TeV is below ZeroThres; at 1000 TeV it is 6.5e-9. The step appears
+     between those two energies, so a threshold arm ("thr": ZeroThres = OSThres = 1e-15) is added (item 2).
+   - The return code (MG5 3.7.0, template loop_matrix_standalone.inc): rc = 100 H + 10 T + U. H: 1 no stability test
+     (a fixed CTModeRun, as in the quad arm), 2 the double-precision test passed, 3 quad evaluated and passed, 4 quad
+     unstable. T: 1 no quad evaluation, 2 quad used (+2 in MadLoop's check phase). U: 0 unstable, 1 otherwise. With
+     NRotations_DP 0, the double-precision test compares two CT modes only.
+2. The job (one CC CPU job): rev 16b's scan relabelled whole (m_t 100, 172.5, 500 at 100 / 300 / 1000 / 3000 TeV, the
+   same momenta), each set with MadLoop's raw c0, c2 and rc per point; and the arms (top_heldout.ARMS_16E), each a
+   held-out build of its own name (v4_bbx_wpwm_mt<m>_<arm>, '.' written 'p'), its MadLoopParams.dat values written
+   after its pole check with mixed_order_virt_check.set_params (STAB's entries) and read back from the file MadLoop
+   reads (the job stops if they differ):
+     qp (CTModeRun 4): m_t 100 and 172.5 at 1000 and 3000 TeV, m_t 500 at 3000 TeV;
+     redct (MLReductionLib 1, CutTools alone, double), redcol (7, COLLIER alone, double), thr (item 1): 172.5 at 3000 TeV.
+   The m_t 500 quad arm goes beyond the FIX: if double is wrong at 3000 TeV, 500's 1000 -> 3000 TeV DB needs quad there.
+   The existing m_t 100 and 500 builds are reused as they are (build is idempotent) and never patched. The 172.5
+   held-out builds carry WT = V4_WT = 1.4915 (new_entry special-cases m_t = V4_MT; top_width_lo gives 1.480327), and
+   every new build's card WT is read back and checked (job stops otherwise). An arm whose labelling fails (e.g. a
+   library MadLoop refuses in quad) records its error and loses only itself.
+   Command (submission is the main session's, after the reviewers):
+     SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 \
+       --arms 16e --out analysis/loop_r/data/top_scan_16e.json --timeout 1800
+   then `.venv-cpu/bin/python analysis/loop_r/dks/top_scan.py read16e` (-> data/top_scan_16e_read.txt).
+3. The guard (read16e (1)). On every set: keep a point when MadLoop returned c0 and c2, |c2_ML - c2_pv,i| <= 1e-3 x 8/3
+   with c2_pv,i top_pv's double pole at the build width (data/top_scan_pred4_c2.json, top_scan.c2pred), and rc is
+   not 4xx. Listed per set: the points the old guard (label_events' ok) drops and the new keeps, and the reverse;
+   max |c2_ML - c2_pv| over judged points both keep. top_pv's c2 departs from -8/3 by up to 3.2e-6 / 1.9e-4 /
+   1.78e-2 at m_t 100 / 172.5 / 500 (top_scan_pred4_c2.json). The guard is validated if that is below 2.67e-4 (1/10 of the
+   tolerance); otherwise m_t 500 is judged on label_events' guard as before (its transition and plateau stay out).
+4. Outcomes, in order (read16e (3)); step = median of c0 - c0_pv - dhv over v = 1e-4 .. 6e-3 at 3000 TeV:
+   (Q0) the 1000 TeV quad control differs from double by more than 5e-4 on a judged point (100 or 172.5): the double
+        1000 TeV labels (rev 14, rev 16b) are in doubt; their readouts are marked suspect, row E stands, and the next
+        attempt reruns the 1000 TeV pairs on quad.
+   (Q1) quad's step within 0.01 at 100 and 172.5: MadLoop's double precision is wrong at 3000 TeV. rev 16c's bars are
+        read with 3000 TeV on the quad labels of all three masses.
+   (Q2) quad moves the step, but not within 0.01 and not within 0.01 of double's: precision is part of it; 3000 TeV is
+        not judged; the library and threshold arms say what else.
+   (Q3) quad's step within 0.01 of double's: not precision. The next read is the arms.
+   Arms at 172.5, 3000 TeV, double: if CutTools alone or COLLIER alone removes the step (|step| <= 0.01), the cause
+   is the library the default order (6|7|1: Ninja first) picks, not precision; if thr removes it, the cause is
+   MadLoop's zero / on-shell thresholds. The rc per point is a reading in its own right: H = 2 (double passed its
+   test) against 3 (quad triggered) on the step points, per set.
+   The 0.01: about 1/4 of the smallest step (0.044, m_t 100) and 20x the 1000 TeV residual (5e-4). It is also rev
+   15e's onset criterion and rev 16c's (1a) bar.
+5. Time: about 850 s (6 new builds at the measured 35 s, two idempotent re-certifies, 20 label sets at the measured
+   9 s each, quad assumed 20x double per point on top of its ~9 s start-up). Limit 1800 s. The job records the
+   measured CPU seconds per point of every set (cpu_s_per_point).
+6. Shared code: nlo_virtual_pipeline.evaluate_point sets last's c1, c2, rc to nan / -1 before any path returns, and
+   the QCD-virtual path fills them from MadLoop; label_events saves c0_ml, c1, c2, rc with last.get. Callers keep
+   what they had (lhe_label_virt: value / ok / born / alphas; born_of_pool: born / c0 / shift). Tests:
+   tests/test_label_events_raw.py (new, fake evaluator with and without the fields), tests/test_virt_mixture.py,
+   test_lhe_virt_label.py, test_label_alphas_mz.py.

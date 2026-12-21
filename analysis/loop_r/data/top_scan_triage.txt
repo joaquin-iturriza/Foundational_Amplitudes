@@ -14,3 +14,7 @@ row E triage (design_step27.txt rev 16d)
 (iv) m_t 500 1000 TeV: dropped 39, large-|u| block v >= 6.3e-08 (|u| >= 0.25 m^2); top_pv |c2 + 8/3| at the edge: v 1.0e-07 dropped 5.06e-03 v 6.3e-08 dropped 3.57e-03 v 4.0e-08 kept 2.44e-03 v 2.5e-08 kept 1.62e-03 (guard 2.67e-03)
 (iv) m_t 500 3000 TeV: dropped 49, large-|u| block v >= 6.3e-09 (|u| >= 0.23 m^2); top_pv |c2 + 8/3| at the edge: v 1.0e-08 dropped 4.69e-03 v 6.3e-09 dropped 3.28e-03 v 4.0e-09 kept 2.22e-03 v 2.5e-09 kept 1.47e-03 (guard 2.67e-03)
 (v) (res_172.5 - res_100) at 3000 TeV, v 1e-5 .. 1.1e-4 (the DB rows' |u| = 1e8 .. 1e9), / ln 9: +0.065 +0.065 +0.065 +0.066 +0.066 +0.067 (the reported DB excess: +0.065 .. +0.067)
+(vi) m_t 172.5 3000 TeV v 1e-03: top_pv on the double momenta -42.436472, exact -42.436472 (diff +2.1e-07); momenta's s rel +0.0e+00, u rel +1.3e-14, m_W^2 rel -6.6e-08
+(vi) m_t 172.5 3000 TeV v 1e-04: top_pv on the double momenta +13.479375, exact +13.479375 (diff +1.2e-07); momenta's s rel +0.0e+00, u rel -1.8e-14, m_W^2 rel -4.5e-08
+(vi) m_t 100 3000 TeV v 1e-03: top_pv on the double momenta -0.141239, exact -0.141240 (diff +3.1e-07); momenta's s rel +0.0e+00, u rel +1.3e-14, m_W^2 rel -6.6e-08
+(vi) m_t 172.5 1000 TeV v 1e-03: top_pv on the double momenta -27.645256, exact -27.645256 (diff +2.3e-09); momenta's s rel +0.0e+00, u rel -1.3e-14, m_W^2 rel -8.7e-10
