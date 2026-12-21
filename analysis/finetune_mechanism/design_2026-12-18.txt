@@ -211,33 +211,44 @@ plan/plan.yaml:30174-30182): on e+e- -> u u~ g, 1e5, 8000 steps, batch 16384, co
   never tested on Z+4g. Step A (par:ftm_d374rep) showed the rescale's one-seed bulk gain was not real (six seeds 1.26
   [0.86,1.85]); this step asks the same of the pair logs. At the D539 setup (batch 2048, 1953 steps) pair logs alone cost
   Z+4g scratch 1.11x, inside seed spread (fig:ftm_zng4g_onesetting).
-Design. Step A's runs give the rescale-off and rescale-on arms at D374's setup, today's code, pair logs off (trial_1262
-has no input_pair_logs key, default 0): d374rep_off and d374rep_soft, u u~ g seeds 42-47, Z+4g seeds 42-44. Two arms
-are added at the same setup, everything else identical (job_kit.sh mode A, 1e5, 8000 steps, float64, heterosc mu_mse +
-sigma stage, kit_predict), n = the event's particle count (u u~ g: 5, as c15b3337; Z+4g: 7, as the zng4g scrpair configs):
-  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2   100000 8000 A tag=d374rep_softpair seed=<s> ++model.input_soft_eps=1e-8 ++model.input_pair_logs=5
-  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2   100000 8000 A tag=d374rep_pair     seed=<s> ++model.input_soft_eps=0.0  ++model.input_pair_logs=5
-  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_uq_zgggg__me2 100000 8000 A tag=d374rep_softpair seed=<s> ++model.input_soft_eps=1e-8 ++model.input_pair_logs=7
-  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_uq_zgggg__me2 100000 8000 A tag=d374rep_pair     seed=<s> ++model.input_soft_eps=0.0  ++model.input_pair_logs=7
-Seeds 42-44 for all four (12 runs); u u~ g gets 45-47 on any arm whose read below is unresolved at 3 seeds (step A's
-practice). Reads, per process, r = geometric mean over seeds with its 2-sigma interval (d374rep_read.py's measure),
-paired by seed where both arms share seeds:
-  softpair/soft: what the pair logs add to the rescale, i.e. what the current setup carries over the rescale alone.
-    u u~ g: deepest collinear bin, bulk_test, deepest soft bin, best validation; Z+4g: best validation.
-  pair/off: the pair logs on their own, as the rescale was read (on vs off, the other setting off).
+Design (v2, after the design-reviewer's FIX 2026-12-21). Step A's runs give the rescale-off and rescale-on arms at
+D374's setup, pair logs off (trial_1262 has no input_pair_logs key, default 0): d374rep_off and d374rep_soft, u u~ g
+seeds 42-47 (42-44 at step A's checkout of 2026-12-18 19:01, 7a9fa4331; 45-47 at their later one, named in the read).
+Two u u~ g arms are added at the same setup, everything else identical (job_kit.sh mode A, 1e5, 8000 steps, float64,
+heterosc mu_mse + sigma stage, kit_predict), n = 5 (the event's particle count; checked equal to c15b3337's
+config.yaml input_pair_logs before submission):
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2 100000 8000 A tag=d374rep_pair     seed=<s> ++model.input_soft_eps=0.0  ++model.input_pair_logs=5   (seeds 42-47)
+  site submit <site> FA scripts/job_kit.sh --item finetune_mechanism -- kit_ee_uug__me2 100000 8000 A tag=d374rep_softpair seed=<s> ++model.input_soft_eps=1e-8 ++model.input_pair_logs=5   (seeds 42-44; 45-47 if unresolved)
+Pair at six seeds at once: from step A's per-arm sd of ln (bulk 0.36/0.30) the 3-seed 2SE is ~0.54 against the
+one-seed target ln 0.62 = -0.48, so three would be unresolved. Softpair/soft resolves at three if the one-seed ratio
+holds (bulk ln 0.2 = -1.6, collinear ln 0.047 = -3.1, 2SE ~0.6-0.8).
+Z+4g is not run: the pair logs cost Z+4g nothing resolved at the current setup (zng4g_onesetting_b2048.json, unpaired
+2-sigma: pair alone over scratch 1.10 [0.89,1.36], both settings over the rescale alone 1.08 [0.88,1.33]; their share
+of the settings' excess 0.13, q10-q90 -0.10 to 0.39), so there is no "why now" cost for them to trace to the adoption
+setup; that existing read is stated as the Z+4g answer.
+Reads (step A's measure, unpaired: d374rep_read's zng4g_d1e3_read.ratio, the 2-sigma interval from each arm's own seed
+log-sd; no paired read: mode A fixes the data across seeds and the pair arm's input width changes the init, and step A's
+per-seed correlations of the two arms are negative, -0.60 bulk); the t(2)/t(5) interval reported beside; a branch that
+differs between the two widths gets more seeds. Measures: deepest collinear bin, bulk_test, deepest soft bin, best
+validation.
+  softpair/soft: what the pair logs add to the rescale (what the current setup carries over the rescale alone).
+  pair/off: the pair logs on their own, as the rescale was read.
   softpair/off: the adopted combination against nothing, beside the single-seed numbers above.
-Outcomes. u u~ g collinear and bulk: an interval below 1 that covers the one-seed ratio -> the adoption gain is real;
-an interval covering 1 (or excluding the one-seed ratio from below) -> the one-seed gain was noise, as the rescale's bulk
-gain was. Z+4g validation: above 1 -> the pair logs cost Z+4g at the adoption setup too (the process's, as the rescale);
-covering 1 -> they cost nothing there, consistent with 1.11x at the D539 setup, and the Z+4g cost of the current setup is
-the rescale's alone. Either way the answer goes into par:ftm_d374rep's figure as two more arms (seed means with bars).
-Commit pin: step A's runs ran at the 2026-12-18 checkout; training-path commits since (git log -- models/ wrappers.py
-experiment.py base_experiment.py run.py preprocessing.py dataset.py scripts/job_kit.sh losses.py optim/ config/): only
-loop_factor (loop targets) and cfg_check (a config-check stop, default off), neither on the me2 mode-A path; checked
-by Hydra --cfg job before submission against a d374rep_soft run's config.yaml, key by key, the two flags the only diff.
-Cost: step A's measured 6 runs of u u~ g seeds 45-47 took 10.2 GPU-h (1.7 per run); Z+4g taken at step A's 2.1 per run
-(estimate, its 7 particles): 6 x 1.7 + 6 x 2.1 = 22.8 GPU-h, +10.2 if u u~ g needs seeds 45-47 on both arms. Wall
---time=03:00:00. Study total ~117 GPU-h (D520: past 30 h "send it anyway" once shrunk; this is the 3-seed first wave).
+Outcomes, for collinear and bulk of softpair/soft and pair/off each:
+  interval below 1 and covering the one-seed ratio -> reproduced: the pair logs stay justified for that limit;
+  below 1 but above the one-seed ratio -> a real gain, smaller than the one seed showed (reported with its size);
+  covering 1 -> not reproduced: the current setup's pair logs have no measured gain there;
+  above 1 -> a cost.
+Next step: "not reproduced" or "cost" on both collinear and bulk of softpair/soft means the pair logs in today's parents
+(set by ++ flags, config default 0) carry no measured gain: that goes to Joaquin as a finding with that implication
+(par:ftm_d374rep extended, the figure gains the two arms); "reproduced" keeps them, justified for the collinear limit.
+Commit pin: training-path commits after 7a9fa4331: 5ec0609af and b01b01830 (loop_factor, loop targets only) and
+5a04a3f50, 57a33dedb (cfg_check: a run-time config check in full_run, stop default false, it writes cfg_check.json and
+changes no training key); checked by Hydra --cfg job before submission against a d374rep_soft run's config.yaml, key by
+key, expected diffs: the two flags and cfg_check.*.
+Cost: step A's u u~ g seeds 45-47 measured 10.2 GPU-h for 6 runs (1.7 per run): 9 runs x 1.7 = 15.3 GPU-h, + 5.1 if
+softpair needs seeds 45-47. Wall --time=03:00:00 (1.76x the measured 1.7 h). Disk: kit run dirs tens of MB each,
+read against CC's free disk at submission. Study total ~110 GPU-h (step A 35.2, step B 58.3, step C 15.3; v6 not counted).
 
 Step D, design v6 (2026-12-21, STUDIES.md step [4]; D519 "get to the bottom of what's happening"; D529 "it's never a
 question then if you should send a run"; D520 "if ... still somehow more than 30h, send it anyway") -- own searches
