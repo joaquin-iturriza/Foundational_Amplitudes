@@ -323,16 +323,26 @@ def claims():
                                 "blowups": len(w["blowups"]),
                                 **{f"mse_{a}": float(np.mean([x["mse"] for x in v["runs"][case][a].values() if "mse" in x]))
                                    for a in ("A", "B")}}   # MSE(ln|M|^2) = mean r^2, its mean over seeds
-            qg = [float(np.exp(np.mean(np.log([x["q"][i]["m"] for x in v["runs"][case]["A"].values() if "q" in x]))
-                                - np.mean(np.log([x["q"][i]["m"] for x in v["runs"][case]["B"].values() if "q" in x]))))
-                  for i in range(NQ)]   # per sqrt(s_hat) quintile, gmean over seeds of m_A over that of m_B (the region figure)
-            o["cases"][case].update({"G_q": qg, "G_q_min": min(qg), "G_q_max": max(qg)})
+            # per sqrt(s_hat) quintile, gmean over seeds of m_A over that of m_B (the region figure); gm: every seed or None
+            qm = [[gm({s: {"m": x["q"][i]["m"]} if "q" in x else {} for s, x in v["runs"][case][a].items()})[0]
+                   for a in ("A", "B")] for i in range(NQ)]
+            qg = None if any(None in p for p in qm) else [a / b for a, b in qm]
+            o["cases"][case].update({"G_q": qg, "G_q_min": qg and min(qg), "G_q_max": qg and max(qg)})
         o["n_runs"] = sum(x["n_runs"] for x in o["cases"].values())
         o["nll_rise"] = sum(x["nll_rise"] for x in o["cases"].values())
         o["blowups"] = sum(x["blowups"] for x in o["cases"].values())
     rows = {r["name"]: r for r in json.load(open(os.path.join(DATA, "pair_fgpre_v4_summary.json")))["rows"]}
     out["zero_shot"] = {c: {"m_g": rows[c]["m_g"], "m_R": rows[c]["m_R"], "G": rows[c]["m_R"] / rows[c]["m_g"]}
                         for c in COMP["target"]["cases"] if c in rows}
+    # comparison (ii)'s zero-shot m of the same two pretrainings, from their catalogue-case read (sec:catcase)
+    pp = json.load(open(os.path.join(ROOT, "analysis", "catalog_case", "data", "interp_read.json")))["per_probe"]
+    zs = {p: {a: g[a][p] for a in ("dan_qn", "v4_qn")} for g in pp.values() for p in g.get("v4_qn", {})
+          if p in g.get("dan_qn", {})}
+    for name in ("catalogue_our_pools", "catalogue_daniel_pools"):
+        c = COMP[name]
+        assert all(x in zs for x in c["cases"] + [c["floor"]] + [c.get("beside")] if x), name
+        out["zero_shot_" + name] = {x: {"m_A": zs[x]["dan_qn"], "m_B": zs[x]["v4_qn"], "G": zs[x]["dan_qn"] / zs[x]["v4_qn"]}
+                                    for x in c["cases"] + [c["floor"], c.get("beside")] if x}
     print(json.dumps(out))
 
 
