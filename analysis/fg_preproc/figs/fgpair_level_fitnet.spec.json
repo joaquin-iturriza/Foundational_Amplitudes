@@ -4251,6 +4251,18 @@
    "y": -0.014
   },
   {
+   "panel": 0,
+   "arm": "lsq",
+   "x": -5.26,
+   "y": -1.343
+  },
+  {
+   "panel": 0,
+   "arm": "lsq",
+   "x": 3.152,
+   "y": 0.193
+  },
+  {
    "panel": 1,
    "arm": "lsq",
    "x": -9.041,
@@ -4335,7 +4347,7 @@
    "open": true
   },
   "lsq": {
-   "label": "least-squares line on the open markers,\nslope 0.51",
+   "label": "least-squares line on the open markers,\nslope 0.18 ($F_R$), 0.51 ($F_g$)",
    "color": "black",
    "marker": null,
    "line": "-"

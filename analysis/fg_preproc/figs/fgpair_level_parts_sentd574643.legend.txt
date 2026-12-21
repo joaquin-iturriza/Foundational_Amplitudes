@@ -1,0 +1,20 @@
+# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
+# data: be12215a46a0f41697ff507fb1a0f01783b326c0
+ylabel: $\hat P-\mathrm{med}\,P$, count fit
+ylabel: $\hat P-\mathrm{med}\,P$, count fit
+xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\hat P-\\mathrm{med}\\,P$, count fit"}
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": ""}
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": ""}
+axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\hat P-\\mathrm{med}\\,P$, count fit"}
+$R$: $F_R$'s colour antenna; $n_g$: the\nnumber of external gluons
+$X_P$: $F_g$'s propagator factor with\nevery coupling set to 1
+$F_P$: $F_g$ with $F_R$'s coupling\npowers in place of its couplings
+count fit: linear in the particle\ncounts of the pretraining processes
+process with an external gluon
+process without an external gluon
+open marker: no pretraining process has\nthe same final-state particle counts
+$y=x$

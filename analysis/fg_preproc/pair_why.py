@@ -171,13 +171,16 @@ def level():
     # med Delta is): a network that guessed the count fit's level would lie on y = x
     recs = [{"panel": j, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(off[n][a]["bias"], 3)}
             for j, (k, a) in enumerate((("T_R", "R"), ("T_g", "g"))) for n in tree]
-    ns2 = [n for n in tree if grp[n] == 2]   # the least-squares line of the F_g network's level on the guess, open markers
-    sl, ic = np.polyfit([-M[("add", "T_g", n)] for n in ns2], [off[n]["g"]["bias"] for n in ns2], 1)
-    x2 = [min(-M[("add", "T_g", n)] for n in ns2), max(-M[("add", "T_g", n)] for n in ns2)]
-    recs += [{"panel": 1, "arm": "lsq", "x": round(x, 3), "y": round(float(ic + sl * x), 3)} for x in x2]
+    ns2 = [n for n in tree if grp[n] == 2]   # each network's least-squares line of its level on the guess, open markers
+    sls = {}
+    for j, (k, a) in enumerate((("T_R", "R"), ("T_g", "g"))):
+        xs = [-M[("add", k, n)] for n in ns2]
+        sl, ic = np.polyfit(xs, [off[n][a]["bias"] for n in ns2], 1)
+        sls[j] = sl
+        recs += [{"panel": j, "arm": "lsq", "x": round(x, 3), "y": round(float(ic + sl * x), 3)} for x in (min(xs), max(xs))]
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_fitnet"), "records": recs, "ncols": 3, "legend_spare": True,
                     "arms": {**{k: v for k, v in arms.items() if k != "sfit"},
-                             "lsq": {"label": f"least-squares line on the open markers,\nslope {sl:.2f}", "color": "black",
+                             "lsq": {"label": f"least-squares line on the open markers,\nslope {sls[0]:.2f} ($F_R$), {sls[1]:.2f} ($F_g$)", "color": "black",
                                      "marker": None, "line": "-"}},
                     "panels": [{"label": "network trained with $F_R$",
                                 "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit"},
