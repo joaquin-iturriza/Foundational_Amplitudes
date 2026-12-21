@@ -13305,7 +13305,7 @@ above the other two. Left: median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ ove
 $\mathrm{MSE}(\ln V/B)$.}
 \label{fig:ftedge_s14_dose}
 % allow: 3162 0.146 5.474 0.894 42 879 8500 ten because they are the training size, the design's widths, the blown run's seed and step and the run's steps, and a rounded reading of the plotted 61.8 / 6.18
-% figure: analysis/ft_edge/data/s14_dose_spec.json drawn by tools/plot.py @9b04adbeb
+% figure: analysis/ft_edge/data/s14_dose_spec.json drawn by tools/plot.py @e953c140e
 \end{figure}
 
 \begin{figure}[t]
@@ -13319,10 +13319,11 @@ smallest $\min_{ij}s_{ij}/\hat s$, and all events in none of these three. Blue c
 at the target's own mean; orange square: trained from scratch with the parent's $\mu$ at $\sigma=5.474$; black
 triangle: fine-tuned from the parent (its $\mu$ and $\sigma$). The orange and black markers belong at $\sigma=5.474$ and
 are drawn right of it. Markers: geometric mean over three seeds (two for the fine-tune); bars: the lowest and highest
-seed; the rise at $\sigma=0.894$ rests on one of its three seeds.}
+seed; the rise at $\sigma=0.894$ rests on one of its three seeds. Each panel: the test median
+$|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the region's events, at the checkpoint with the lowest validation loss.}
 \label{fig:ftedge_s14_dose_regions}
 % allow: 3162 10 50 5.474 0.894 because they are the training size, the region shares and the design's widths
-% figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @9b04adbeb
+% figure: analysis/ft_edge/data/s14_dose_regions_spec.json drawn by tools/plot.py @e953c140e
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
