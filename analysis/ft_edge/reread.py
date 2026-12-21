@@ -53,6 +53,10 @@ def candidates(rd, split):
     procs = yaml.safe_load(open(pf))["processes"] if os.path.exists(pf) else []
     # the entry's pools and, for a load-time default-share mixture (mix_compose.py), its default_source's
     names = [p["name"] for p in procs] + [p.get("sampling", {}).get("default_source") for p in procs]
+    # and the pool a default source reuses (mg.default_share_pools reads it first: dsh_udx_dxhu's first 1998 test
+    # rows are pp13_udx_dxhu's, unmatched without it)
+    import mg5_pipeline_final as mg
+    names += [mg.PROCESSES.get(n, {}).get("reuse") for n in names[len(procs):] if n]
     dd = os.environ["DATA_DIR"]
     return sorted({f for n in names if n for f in glob.glob(os.path.join(dd, "**", f"*{n}_*{split}*.npy"),
                                                                recursive=True)})

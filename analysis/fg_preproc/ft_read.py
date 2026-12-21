@@ -19,7 +19,7 @@ comparisons): the reruns of each fgft_full_ search's pick at seeds 42-44 (ft_rer
 
 Per run, r = ln(|M|^2_pred/|M|^2_true) per test event: m = med|r|, b = med r, MSE(ln|M|^2) = mean r^2, m per
 sqrt(s_hat) quintile (the five equal-count quintiles of the case's test events). Per comparison and case:
-G = gmean_seeds(m_A) / gmean_seeds(m_B) (A = F_R or Daniel's, B = F_g or ours), band B = max(2.38, s), s the larger
+G = gmean_seeds(m_A) / gmean_seeds(m_B) (A = F_R or Daniel's, B = F_g or ours; G_mse the same on MSE), band B = max(2.38, s), s the larger
 3-seed max/min of m of the two arms; (ii) per pool set against its floor G_0 (the design's outcome).
 """
 import base64, glob, hashlib, io, json, os, subprocess, sys
@@ -243,8 +243,8 @@ def cell(meta, runs, arm, case, seeds=SEEDS, cv=None):
     return out
 
 
-def gm(c):
-    v = [x["m"] for x in c.values() if "m" in x]
+def gm(c, key="m"):
+    v = [x[key] for x in c.values() if key in x]
     return (float(np.exp(np.mean(np.log(v)))), float(max(v) / min(v))) if v and len(v) == len(c) else (None, None)
 
 
@@ -267,7 +267,9 @@ def analyse(best=False):
             (mA, sA), (mB, sB) = gm(R[case]["A"]), gm(R[case]["B"])
             bad = [f"{c[a]} seed {s}: {v['blowup']}" for a in ("A", "B") for s, v in R[case][a].items() if v.get("blowup")]
             nll = [f"{c[a]} seed {s}: {v['nll_rise']}" for a in ("A", "B") for s, v in R[case][a].items() if v.get("nll_rise")]
+            (eA, _), (eB, _) = gm(R[case]["A"], "mse"), gm(R[case]["B"], "mse")   # MSE(ln|M|^2), as G on m
             rows[case] = {"gmean_m_A": mA, "gmean_m_B": mB, "G": mA / mB if mA and mB else None,
+                          "gmean_mse_A": eA, "gmean_mse_B": eB, "G_mse": eA / eB if eA and eB else None,
                           "band": max(BAND, sA, sB) if sA and sB else None, "blowups": bad, "nll_rise": nll}
         G0 = rows[c["floor"]]["G"] if c.get("floor") else 1.0
         for case in c["cases"]:
@@ -292,6 +294,7 @@ def analyse(best=False):
         print(name, f"A={v['A']} B={v['B']} G0={v['G0']}")
         for case, w in v["cases"].items():
             print(f"  {case:18s} m_A {w['gmean_m_A']} m_B {w['gmean_m_B']} G {w['G']} band {w['band']} {w.get('verdict', '')}"
+                  f"  G_mse {w['G_mse']}"
                   f"  [NLL rise in {len(w['nll_rise'])} runs]")
     return res
 
@@ -304,7 +307,7 @@ def claims():
         o = out[name] = {"G0": v["G0"], "cases": {}}
         for case, w in v["cases"].items():
             ms = {a: [x["m"] for x in v["runs"][case][a].values() if "m" in x] for a in ("A", "B")}
-            o["cases"][case] = {**{k: w[k] for k in ("gmean_m_A", "gmean_m_B", "G", "band")},
+            o["cases"][case] = {**{k: w[k] for k in ("gmean_m_A", "gmean_m_B", "G", "band", "gmean_mse_A", "gmean_mse_B", "G_mse")},
                                 "verdict": w.get("verdict"), "bar": w["band"] * v["G0"],
                                 "spread_A": max(ms["A"]) / min(ms["A"]), "spread_B": max(ms["B"]) / min(ms["B"]),
                                 "n_runs": len(ms["A"]) + len(ms["B"]), "nll_rise": len(w["nll_rise"]),
@@ -418,6 +421,8 @@ def selftest():
     sq[:500] = np.nan   # unmatched events: in no quintile, still in m
     m = measures(rng.normal(0, 0.1, 5000), sq, np.nanquantile(sq, np.linspace(0, 1, NQ + 1)))
     assert sum(q["n"] for q in m["q"]) == 4500 and m["n"] == 5000 and all(np.isfinite(q["x"]) for q in m["q"]), m
+    c3 = {42: {"m": 1.0, "mse": 2.0}, 43: {"m": 4.0, "mse": 8.0}}
+    assert gm(c3) == (2.0, 4.0) and gm(c3, "mse") == (4.0, 4.0)
     assert verdict(3.0, 2.38) == "B better" and verdict(0.3, 2.38) == "A better" and verdict(1.5, 2.38) == "level"
     assert verdict(5.0, 2.38, G0=3.0) == "level" and verdict(8.0, 2.38, G0=3.0) == "B better"
     assert blew_up(np.array([0.1, np.nan]), None)
