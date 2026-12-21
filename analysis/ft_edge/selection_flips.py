@@ -36,12 +36,9 @@ def pairs():
     return ns["PAIRS"]
 
 
-BAND = 2.38   # readout.band(3162) = 2.384 (every set here trains on D_train 3162); the study's criterion is max(s, band)
-
-
-def cls(q, s):
-    t = max(s, BAND)
-    return "A worse" if q > t else "A better" if q < 1 / t else "within"
+import readout as R  # noqa: E402
+BAND = R.band(3162)   # 2.384: every set here trains on D_train 3162; the study's criterion is max(s, band)
+cls = R.pair_class   # the one class rule step2_read uses too
 
 
 def main():

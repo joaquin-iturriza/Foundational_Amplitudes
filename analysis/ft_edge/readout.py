@@ -111,6 +111,13 @@ def band(D):
     return float(max(np.median(pooled), rel["search_spread"][f"d{k}"]))
 
 
+def pair_class(q, s, D=3162.0):
+    """A pair's class, the study's criterion: ratio q = A / B of a measure (above 1: A worse) against t = max(s, band(D)),
+    s the larger of the two arms' seed spreads (max/min)"""
+    t = max(s, band(D))
+    return "A worse" if q > t else "A better" if q < 1 / t else "within"
+
+
 def cls(G, S):
     """G = scratch / fine-tune of a measure (above 1: the fine-tune better), S its band."""
     return "gain" if G > S else "loss" if G < 1 / S else "within"

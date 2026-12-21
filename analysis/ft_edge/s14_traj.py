@@ -63,7 +63,7 @@ def main():
     BANDED = ("refit", "cka")
     rec = [{"panel": p, "arm": a, "x": k, "y": m, **({} if q in BANDED else {"yerr": [m - lo, hi - m]})}
            for p, q in enumerate(Q) for a in ARMS for k, m, lo, hi in s[a][q]]
-    rec += [{"panel": p, "arm": a + "_b", "x": k, "lo": lo, "hi": hi}
+    rec += [{"panel": p, "arm": a + "_b", "x": k * dx[a], "lo": lo, "hi": hi}
             for p, q in enumerate(Q) if q in BANDED for a in ARMS for k, m, lo, hi in s[a][q]]
     arms.update({a + "_b": {"label": None, "color": c, "band": True} for a, (_, _, _, c, _) in ARMS.items()})
     # one row, the legend in a fifth box (a 2x3 grid left a blank box; inside a panel it covered the data)
