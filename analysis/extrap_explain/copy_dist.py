@@ -23,10 +23,10 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis"), HERE]
 # the two t t~ H targets of step 10 with from-scratch networks (storyline4b draw; s4bft_scr_* sweeps), read on the
 # same MadEvent events as the fine-tunes (storyline4b FT_DSIGMA)
 SCR_TARGETS = ("v4_ddx_httx", "v4_gg_httx")
-# step 13: every pretraining of s11c_c zero shot; fine-tuned at D = 10, 100, 1000 the two inputs with from-scratch
-# networks (all QN, PDG id token: s11c_c's fine-tuned arms; design-reviewer FIX 2026-12-21), from scratch where it exists
+# every pretraining of s11c_c zero shot and fine-tuned at D = 10, 100, 1000 (step 15, repo-reviewer FIX 22255d589);
+# from scratch where it exists: the all-QN and PDG id, token inputs on SCR_TARGETS
 ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
-FT_ARMS = ("qn", "pid")
+FT_ARMS = ARMS6
 DS = ("zs", "d10", "d100", "d1000")
 ALL = [f"{a}_zs" for a in ARMS6] + [f"{a}_{d}" for a in FT_ARMS for d in DS[1:]]   # qn_zs first: the events come from it
 SCR_ALL = [f"scr_{a}_{d}" for a in ("qn", "pid") for d in DS[1:]]
@@ -35,6 +35,7 @@ import json, sys
 sys.path.insert(0, "analysis/extrap_explain")
 import copy_dist
 print("CHIST " + json.dumps(copy_dist.hist(sys.argv[1:])))
+# FT_ARMS = ARMS6 (step 15)
 """
 
 
@@ -280,7 +281,7 @@ def draw_zs():
 
 def draw():
     """figs/copy_dist: one panel per (target group, input): rows the t t~ H + X family, the H H t t~ family and the
-    two targets with from-scratch networks; columns the all-QN and PDG id, token pretrainings; in each d(prediction,
+    two targets with from-scratch networks; columns the six pretrainings; in each d(prediction,
     truth) and d(prediction, P*) against D (zero shot, fine-tuned at 10, 100, 1000), d(truth, P*) dotted, and in the
     third row the from-scratch network with the same input"""
     from tools.plot import draw as pdraw
@@ -302,7 +303,7 @@ def draw():
             recs += [{"panel": i, "arm": "ref", "x": x, "y": s[g]["d_truth_P"][0]} for x in (-0.3, 3.3)]
     base = os.path.join(HERE, "figs", "copy_dist")
     pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
-           "ncols": 7, "panel_loc": "lower left", "xlabel": r"$D$, events of the target in training",
+           "ncols": len(FT_ARMS), "panel_loc": "lower left", "xlabel": r"$D$, events of the target in training",
            "ylabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$", "arms": ARMS})
     return base
 
