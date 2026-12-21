@@ -9,7 +9,7 @@ cluster:
   request_gpus: 1
   mem: 32G
   cpus_per_task: 4
-  time: "01:30:00"   # v5 scratch b128 runs: 0.97 h submit-to-end on V100 (FA-ccin2p3-3cb5c886 and 15 more)
+  time: "01:00:00"   # v5 scratch b128 runs: 0.90-0.97 h on CC V100s (registry first-seen-running to end 0.90, submit to end 0.97; FA-ccin2p3-3cb5c886 and 10 more); drive.py limit 1.5x + 0.1 h = 1.6 h
 paths: null
 sweep_name: ftmech_zng4g_deflr_scrseed_b128
 base_config: ${PROJECT_DIR}/runs/kit/kit_A_uq_zgggg_me2_n500000_t12500

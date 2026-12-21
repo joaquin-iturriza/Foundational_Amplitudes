@@ -372,3 +372,54 @@ auto-mode check's 30 GPU-h, so the command and this estimate go to Joaquin befor
     --config sweep/sweep_config_ftmech_zng4g_deflr_ftps_b128.yaml --config sweep/sweep_config_ftmech_zng4g_deflr_scrseed_b2048.yaml \
     --config sweep/sweep_config_ftmech_zng4g_deflr_ftps_b2048.yaml --item finetune_mechanism --sites ccin2p3 --disk-gb 3 --yes
   (the 48 search trials, ~50 GPU-h; the seed chunks, ~43 GPU-h, are submitted from the searches' bests afterwards)
+
+Step D, design v6.2 (2026-12-21, after the design-reviewer's FIX on v6.1, agent aef91d6c569d41d13; v6.1 above is kept
+as the record and stands except where this section changes it)
+-------------------------------------------------------------------------------------------
+F_ps dropped (FIX 1). The F_ps arms carry both input settings (input_soft_eps 1e-8, input_pair_logs 7) and v6.1 read
+them against scratch with neither, so their outcome (a) would put the settings' cost down to the start. Scratch with
+both settings already ran (Sf, data/zng4g_ps.json best_own, 3 seeds): F_ps over Sf, geometric means, 0.0271/0.0277 =
+0.98 at 1e4/b128 and 0.0978/0.1412 = 0.69 at 1e4/b2048. Sf used its own statistics on the first rows, which v5 measured
+as costing nothing (S_seed/S 1.04 [0.89,1.22]; every X_ps/X_own interval covers 1). F_ps's answer is therefore the
+existing read: the fine-tune from the parent with the settings matches or beats scratch with the same inputs; its loss
+to plain scratch is the settings' cost (par:ftm_d539). Dropped: ftps_b128, ftps_b2048 and scrseed_b2048 (b2048's
+only remaining fine-tune, Fn_ps, is 0.36 of scratch, not triggered), with their seeds.
+Arms: S_seed, Fn_ps, Fn_pre_ps at 1e4/b128 (sweep/sweep_config_ftmech_zng4g_deflr_{scrseed,ftnosetps,ftnosetpreps}_b128.yaml).
+Measure (FIX 4). Selection and the HPO objective: aggregate val_loss_no_reg at the best checkpoint (D613, D614, D636).
+Read: best validation MSE(log|M|^2) = min validation mu-MSE x prepd_std^2 (zng4g_ps_read.py, as v5), and beside it
+med|log(|M|^2_pred/|M|^2_true)| over the validation events at the same checkpoint, from each run's
+sigma_stage/preds_val.npz (the sigma stage fits sigma only, mu is the best checkpoint's). Each outcome is given for
+both measures; where they differ, both are reported and the cell is called by neither alone.
+Fg_ps trigger (FIX 4). Replaced: the paired read Fg_ps(v5)/S_seed(v6 best) by seed at 42-52 (zng4g_ps_read.paired;
+both draw the same events per seed). Lower bound above 1: Fg_ps gets the same search and seeds (~26 GPU-h, sized then);
+otherwise Fg_ps is read from v5 only.
+Seed 42 (FIX 5). v5 S_seed seed 42 did not blow up (data/zng4g_ps_raw.json: largest rise over its running minimum
+1.4x, best at the last validation) but its drawn events train worse: 0.0152 against 0.0082-0.0122 for seeds 43-52,
+and 0.020 against 0.014-0.020 at half the run. Every search runs on seed 42, so each arm's objective sits on that draw;
+the read without seed 42 (seeds 43-52) is the deciding one, the read with it shown beside.
+Walls and limits (FIX 6). Measured on CC V100s, registry first-seen-running to end (supervisor polls, so an
+upper bound on the start) and submit to end: scratch b128 0.90 / 0.97 h (FA-ccin2p3-3cb5c886 and 10 more), fine-tune
+b128 1.05 / 1.38 h (FA-ccin2p3-4a85f889 and more). cluster.time 01:00 (scratch) and 01:20 (fine-tune); drive.py's
+limit is 1.5x + 0.1 h (sweep/drive.py:218): 1.6 h (1.8x of 0.90) and 2.1 h (2.0x of 1.05, 1.5x of 1.38). Seed chunks:
+one run per chunk through scripts/job_seed_batch.sh (as v5) with --hdr=--time=01:45:00 (scratch, 1.9x of 0.90) and
+--hdr=--time=02:05:00 (fine-tune, 2.0x of 1.05).
+Extension (FIX 7), exact commands, for an arm whose best lies in the outer tenth of its log lr window, before its
+seeds run:
+  python3 sweep/extend_sweep.py sweeps_local/ftmech_zng4g_deflr_<arm> --param training.lr --low <low/3>   (or --high <high x 3>)
+  .venv-driver/bin/python sweep/drive.py --config sweep/sweep_config_ftmech_zng4g_deflr_<arm>.yaml --n-trials 11 \
+      --wave-sizes 3,3,2,3 --item finetune_mechanism --sites ccin2p3 --disk-gb 1 --yes
+Launch check: analysis/finetune_mechanism/v6_launch_check.py <dir> <CC project dir>, output committed as
+data/v6_launch_check.txt (the three arms: only his defaults, lr and seed differ from each v5 run; in scratch also
+fine_tune.lr_scale and target_stats, inert without a parent; skipped fields named in the script).
+Cost: searches 8 x 1.0 + 16 x 1.4 = 30.4 GPU-h; seeds 10 x 1.0 + 20 x 1.4 = 38.0; total ~68 GPU-h expected, ~80 if all
+three extend (3 x 1.0 + 6 x 1.4 = 11.4). Under D511's 100 h in every case; above 30 h after shrinking, which D520 says
+to send; above the auto-mode check's 30 GPU-h, so the command and the estimate go to Joaquin first. (Step [7] told
+him about 52 GPU-h for v6; this is the number that replaces it.)
+Launch (the 24 search trials, ~30 GPU-h expected, 29.3 GPU-h declared by drive.py from cluster.time; the seed chunks, ~38 GPU-h, are
+submitted from the bests afterwards):
+  python3 tools/detach.py --entry finetune_mechanism --name ftmech_deflr \
+    --sweep sweeps_local/ftmech_zng4g_deflr_scrseed_b128 --sweep sweeps_local/ftmech_zng4g_deflr_ftnosetps_b128 \
+    --sweep sweeps_local/ftmech_zng4g_deflr_ftnosetpreps_b128 -- \
+    .venv-driver/bin/python sweep/drive.py --config sweep/sweep_config_ftmech_zng4g_deflr_scrseed_b128.yaml \
+    --config sweep/sweep_config_ftmech_zng4g_deflr_ftnosetps_b128.yaml \
+    --config sweep/sweep_config_ftmech_zng4g_deflr_ftnosetpreps_b128.yaml --item finetune_mechanism --sites ccin2p3 --disk-gb 2 --yes

@@ -1,0 +1,32 @@
+=== scrseed_b128 vs v5 scrseed_b128_s42
+   ema : True -> False
+   fine_tune.layer_decay : 1.0 -> 0.9
+   fine_tune.lr_scale : 0.1 -> 1.0
+   fine_tune.target_stats : parent -> parent_shared
+   training.cosanneal_eta_min : 7.136164e-08 -> 1e-08
+   training.cosanneal_warmup_frac : 0.05507703 -> 0.1
+   training.ema_decay : 0.9024062 -> 0.9597525
+   training.lr : 0.009236722 -> 0.01
+   training.muon_weight_decay : 0.08833722 -> 0.01
+   training.regularization_lambda : 9.373106e-10 -> 1e-08
+   training.scheduler : WSD -> CosineAnnealingLR
+=== ftnosetps_b128 vs v5 ftnosetps_b128_s48
+   fine_tune.layer_decay : 1.0 -> 0.9
+   seed : 48 -> 42
+   training.cosanneal_eta_min : 1.13953e-08 -> 1e-08
+   training.cosanneal_warmup_frac : 0.1488406 -> 0.1
+   training.ema_decay : 0.9805811 -> 0.9597525
+   training.lr : 0.007257166 -> 0.01
+   training.muon_weight_decay : 0.01122899 -> 0.01
+   training.regularization_lambda : 8.243626e-08 -> 1e-08
+   training.scheduler : WSD -> CosineAnnealingLR
+=== ftnosetpreps_b128 vs v5 ftnosetpreps_b128_s45
+   fine_tune.layer_decay : 1.0 -> 0.9
+   seed : 45 -> 42
+   training.cosanneal_eta_min : 1.13953e-08 -> 1e-08
+   training.cosanneal_warmup_frac : 0.1488406 -> 0.1
+   training.ema_decay : 0.9805811 -> 0.9597525
+   training.lr : 0.007257166 -> 0.01
+   training.muon_weight_decay : 0.01122899 -> 0.01
+   training.regularization_lambda : 8.243626e-08 -> 1e-08
+   training.scheduler : WSD -> CosineAnnealingLR

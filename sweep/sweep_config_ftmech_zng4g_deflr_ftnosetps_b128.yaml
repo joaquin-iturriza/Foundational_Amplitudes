@@ -9,7 +9,7 @@ cluster:
   request_gpus: 1
   mem: 12G
   cpus_per_task: 4
-  time: "02:00:00"   # v5 fine-tune b128 runs: 1.38 h submit-to-end on V100 (FA-ccin2p3-4a85f889 and 6 more; 1.89 h with queue)
+  time: "01:20:00"   # v5 fine-tune b128 runs: 1.05-1.38 h on CC V100s (registry first-seen-running to end 1.05, submit to end 1.38; FA-ccin2p3-4a85f889 and more); drive.py limit 1.5x + 0.1 h = 2.1 h
 paths: null
 sweep_name: ftmech_zng4g_deflr_ftnosetps_b128
 base_config: ${PROJECT_DIR}/runs/kit/kit_A_uq_zgggg_me2_n500000_t12500
