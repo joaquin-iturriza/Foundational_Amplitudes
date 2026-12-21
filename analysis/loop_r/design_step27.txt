@@ -604,3 +604,11 @@ Every number below is printed by analysis/loop_r/dks/top_chk.py (this commit) on
    constants' readings in order.
 Site check before submission: whether the v4_bbx_wpwm_nlo standalone exists on CC-IN2P3 (read by `site run`); if not,
 the job builds both standalones and its build time doubles (the job measures both).
+
+== rev 14d (2026-12-21): the c readout's floor (found building analysis/loop_r/top_heldout.py, c8c555851) ==
+On a synthetic truth equal to fwd_top with c = 0, the light windows read |c| up to 0.033 from the m_t^2/|u| <= 1/30
+power terms, which the fit misfit d does not cover, so rev 14c's bare 3-error test reads every c as nonzero. Change:
+c counts as nonzero only beyond max(3 errors, 0.1) (C_FLOOR in the code; 0.1 = 3x the synthetic power-term reach,
+ours); c = C_F still reads 1.34-1.47 on the synthetic injection, far above it. Everything else in 14c unchanged.
+Job: `top_heldout.py collect` (site run --job on CC, one CPU, 2 h timeout; new standalone v4_bbx_wpwm_mt300 in its
+own directory; refuses to label if datagen.virt_backend_ready("v4_bbx_wpwm_nlo") fails, never rebuilds it).
