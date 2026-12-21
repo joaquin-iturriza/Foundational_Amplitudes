@@ -1292,7 +1292,9 @@ below explains the break on most held-out probes and falls short on the three wo
 zero-shot level on a held-out tree probe, the median over its events of
 $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, for the two catalog\_v4 pretrainings identical
 but for the target, $T_R=\ln(|\mathcal M|^2/F_R)$ or $T_g=\ln(|\mathcal M|^2/F_g)$. The $T_g$ run's level is the
-closer one on the $208$ probes without an external gluon, median $|\mathrm{med}\,\Delta|$ of $0.15$ against $0.34$, and
+closer one on the $208$ probes without an external gluon and with a trained process of the same final-state species,
+median $|\mathrm{med}\,\Delta|$ of $0.15$ against $0.34$, and on the $2$ without an external gluon and without such a
+trained process, $0.693$ against $1.787$, and
 on the $116$ with external gluons and a trained process of the same final-state species, $0.205$ against $0.259$. It
 breaks on the $27$ with external gluons and no such trained process: $1.218$ against $0.428$, worse on $21$ of them
 (Fig.~\ref{fig:fgpair_level}, top). As a stand-in for the network's guess we fit the trained processes' median $T$
@@ -1328,6 +1330,9 @@ content it is to reach.
 % src: python3 analysis/fg_preproc/pair_why.py claims @daf8aea3c
 % claim: net.nog.n=208
 % claim: net.nog.g_med_abs_bias=0.15
+% claim: net.nog_none.n=2
+% claim: net.nog_none.g_med_abs_bias=0.693
+% claim: net.nog_none.R_med_abs_bias=1.787
 % claim: net.nog.R_med_abs_bias=0.34
 % claim: net.glu.n=116
 % claim: net.glu.g_med_abs_bias=0.205
