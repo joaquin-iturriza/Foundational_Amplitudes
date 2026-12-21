@@ -1757,5 +1757,5 @@
   1,
   2
  ],
- "truth_band": "true counts $\\pm\\sqrt{N_{\\rm true}}$"
+ "truth_band": "ratio $1\\pm1/\\sqrt{N_{\\rm true}}$"
 }
