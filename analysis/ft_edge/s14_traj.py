@@ -58,14 +58,20 @@ def main():
     # their seed bars do not cover each other
     dx = dict(zip(ARMS, np.exp(np.linspace(-0.16, 0.16, len(ARMS)))))
     arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3, "dx": float(dx[a])} for a, (_, _, lab, c, m) in ARMS.items()}
-    rec = [{"panel": p, "arm": a, "x": k, "y": m, "yerr": [m - lo, hi - m]}
+    # refit and CKA: six arms' seed ranges lie on each other there, so the range is a faint band behind each arm's line
+    # (D254: a band on a curve), not bars; the val median and the distance keep their bars
+    BANDED = ("refit", "cka")
+    rec = [{"panel": p, "arm": a, "x": k, "y": m, **({} if q in BANDED else {"yerr": [m - lo, hi - m]})}
            for p, q in enumerate(Q) for a in ARMS for k, m, lo, hi in s[a][q]]
+    rec += [{"panel": p, "arm": a + "_b", "x": k, "lo": lo, "hi": hi}
+            for p, q in enumerate(Q) if q in BANDED for a in ARMS for k, m, lo, hi in s[a][q]]
+    arms.update({a + "_b": {"label": None, "color": c, "band": True} for a, (_, _, _, c, _) in ARMS.items()})
     # one row, the legend in a fifth box (a 2x3 grid left a blank box; inside a panel it covered the data)
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_traj", "arms": arms, "records": rec,
             "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
             "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log",
-                        **({"err_light": True, "ylim": [0.3, 1.03]} if q == "cka" else {})} for q in Q]}   # every seed bar inside; six arms' CKA bars overlap
+                        **({"ylim": [0.3, 1.03]} if q == "cka" else {})} for q in Q]}   # every seed range inside
     # figure 2: sigma 0.894 per seed
     pre, idx = ARMS["sd0p8938"][:2]
     seeds = {42 + n: next(v for k, v in d.items() if k.endswith(pre + i)) for n, i in enumerate(idx)}
