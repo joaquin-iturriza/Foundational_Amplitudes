@@ -23,7 +23,7 @@
    "band": true
   },
   "FatS": {
-   "label": "fine-tuned, lr 0.0018, step 11",
+   "label": "fine-tuned, lr 0.0018, earlier runs",
    "color": "green",
    "marker": null
   },

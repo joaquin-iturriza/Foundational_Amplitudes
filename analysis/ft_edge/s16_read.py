@@ -23,7 +23,7 @@ FT = "fine-tuned, batch 385, lr 0.0018"
 # arm: (legend, colour, marker); from scratch first, then the control and the four arms
 ARMS = {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
         "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion", "s"),
-        "FatS": ("fine-tuned, lr 0.0018, step 11", "green", "D"),
+        "FatS": ("fine-tuned, lr 0.0018, earlier runs", "green", "D"),
         "C": ("fine-tuned, lr 0.0018, rerun", "grey", "P"),
         "LP": ("rerun, head fitted on frozen parent", "sky", "v"),
         "HR": ("rerun, head zeroed", "orange", "^"),
@@ -49,6 +49,9 @@ def runs_by_arm():
     return by
 
 
+APART = []   # (arm, quantity, step, seed values left out of a geometric mean: zero, NaN or no start norm)
+
+
 def series(by):   # dup-ok: s15_traj.series finds runs by run-dir prefix and keeps no seed count; this takes step16r_runs.json's arms
     """{arm: {q: [(step, gmean, min, max, n)]}} over the seeds present at each step (step 0 left out of the log x)"""
     out = {}
@@ -59,6 +62,8 @@ def series(by):   # dup-ok: s15_traj.series finds runs by run-dir prefix and kee
             rows = []
             for k in steps:
                 v = [f(s) for x in runs for s in x["steps"] if s["step"] == k]
+                if any(not y > 0 for y in v):
+                    APART.append({"arm": a, "q": q, "step": k, "values": [y if y == y else "nan" for y in v if not y > 0]})
                 v = [y for y in v if y > 0]
                 if v:
                     rows.append((k, g(v), min(v), max(v), len(v)))
@@ -98,20 +103,53 @@ def read(s, bvf):
                 q = out["selection"][A][w] / out["selection"][B][w]
                 sp = max(out["selection"][A][w + "_spread"], out["selection"][B][w + "_spread"])
                 o[w] = {"ratio": r3(q), "s": r3(sp), "class": R.pair_class(q, sp)}
-            out["pairs"][f"{A}/{B}"]["test_side"] = o
+            out["pairs"][f"{A}/{B}"]["val_sel_final"] = o   # validation median at theta_sel and theta_8500
+    return out
+
+
+def test_measures():
+    """per arm at theta_sel, the test median |r| (all, the four regions) and MSE(ln V/B): gmean and seed spread, from
+    data/step16r_read.json (readout.py collect s16r); the design's measure (step16_design.txt)"""
+    import s8_dist
+    out = {}
+    for a, d in s8_dist.measures("s16r").items():
+        out[a] = {m: {"g": r3(g(v)), "s": r3(max(v) / min(v)), "n": len(v)} for m, v in d.items()}
+    return out
+
+
+def updates(by):
+    """per arm and read, the gmean over seeds of the update size (sum_g step_rel_g^2)^(1/2) (the change since the previous
+    checkpoint over that checkpoint's norm, trajectory.py) and of the Muon momentum buffer's norm"""
+    out = {}
+    for a, rs in by.items():
+        for k in READS:
+            st = [s for _, x in rs for s in x.get("steps", []) if s["step"] == k]
+            u = [float(np.sqrt(sum(v ** 2 for v in s["step_rel"].values() if v))) for s in st]
+            mo = [s["optimizer_norm"]["momentum_buffer"] for s in st if s.get("optimizer_norm")]
+            out.setdefault(a, {})[str(k)] = {"step_rel": r3(g(u)) if u else None, "momentum": r3(g(mo)) if mo else None}
     return out
 
 
 def figs(s, res, by):
-    arms_t = {a: {"label": lab, "color": c, "marker": m, "ms": 3,
-                  "dx": float(dx)} for (a, (lab, c, m)), dx in zip(ARMS.items(), np.exp(np.linspace(-0.2, 0.2, len(ARMS))))}
-    rec = [{"panel": p, "arm": a, "x": k, "y": m, "yerr": [max(m - lo, 0.0), max(hi - m, 0.0)]}   # one seed: rounding
-           for p, q in enumerate(Q) for a in ARMS if a in s for k, m, lo, hi, _ in s[a][q]]
+    # two rows (cold read: eight arms crowd one row): the head's changes, then the frozen blocks and the earlier runs,
+    # each beside both from-scratch networks and the rerun; curves with the seeds' min-max as a band (D254)
+    rows = (("S", "SP", "C", "LP", "HR", "SR"), ("S", "SP", "FatS", "C", "FZ"))
+    arms_t = {}
+    for a, (lab, c, m) in ARMS.items():
+        arms_t[a] = {"label": lab, "color": c, "marker": m, "ms": 2.5}
+        arms_t[a + "_b"] = {"label": None, "color": c, "band": True}
+    rec = []
+    for r, keep in enumerate(rows):
+        for p, q in enumerate(Q):
+            for a in keep:
+                for k, m, lo, hi, _ in s.get(a, {}).get(q, []):
+                    rec += [{"panel": 4 * r + p, "arm": a, "x": k, "y": m},
+                            {"panel": 4 * r + p, "arm": a + "_b", "x": k, "lo": lo, "hi": hi}]
     proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
     t = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_traj", "arms": arms_t, "records": rec,
-         "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
-         "process": proc, "process_loc": "lower left",
-         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "err_light": True} for q in Q]}
+         "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log",
+         "xlabel": "training step $k$", "process": proc, "process_loc": "lower left",
+         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log"} for _ in rows for q in Q]}
     arms_a = {a: {"label": lab, "color": c, "marker": m, "ms": 4, "line": ""} for a, (lab, c, m) in ARMS.items()}
     rec2 = []
     for i, a in enumerate(a for a in ARMS if a in res["selection"]):
@@ -145,6 +183,11 @@ def main():
         if x["best_over_final"] is not None and x["last_step"] == 8500:
             res["_sel_raw"].setdefault(rd[x["run"]], []).append((x["best_val_med"], x["final_val_med"]))
     # the start and the warmup: val median per arm at steps 1, 92, 416 (inside the 850-step warmup) and 885
+    res["test"] = test_measures()
+    res["update"] = updates(by)
+    res["apart_points"] = APART
+    res["dist_groups"] = {a: sorted({gg for _, x in by[a] for st in x.get("steps", []) for gg, v in st["dist_rel"].items() if v})
+                          for a in by}   # HR's head starts at norm 0: its distance sums the other groups
     res["early"] = {a: {str(k): r3(m) for k, m, *_ in s[a]["val"] if k in (1, 92, 416, 885)} for a in s}
     # per parameter group, the geometric mean over seeds of the relative distance from the start at the stall's ends
     res["groups"] = {a: {k: {gg: r3(g([st["dist_rel"][gg] for _, x in by[a] for st in x["steps"] if st["step"] == k]))

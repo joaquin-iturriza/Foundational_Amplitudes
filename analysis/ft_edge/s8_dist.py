@@ -5,7 +5,11 @@ every run). Per arm: each seed's histogram, then the arithmetic mean over seeds 
 band (D254). Two figures: the density of log10|r| (delta plot); the counts of ln(V/B), true and predicted, with their ratio
 (true against predicted).
 
-    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r     -> figs/ft_edge_<set>_{delta,truepred}.png/.pdf, data/<set>_{delta,truepred}_spec.json
+A third figure (D613: MSE and per-region errors beside them): per arm at the selected checkpoint, the test median |r|,
+MSE(ln V/B) = mean r^2 and the median |r| in the four regions of readout.REG, from data/step<set>_read.json (readout.py
+collect), each the geometric mean over seeds with the lowest-highest seed as a bar (D254).
+
+    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
 """
 import json, os, subprocess, sys
 
@@ -82,6 +86,43 @@ def spec(s):
     return delta, truep
 
 
+MEAS = (("all", r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$", "all test events"),
+        ("mse", r"$\langle \ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})\rangle_{\rm test}$", "all test events"),
+        ("top10_M2", None, r"10% largest $V/B$"), ("bottom50_M2", None, r"50% smallest $V/B$"),
+        ("singular10_ymin", None, R.REG["singular10_ymin"]), ("rest", None, R.REG["rest"]))
+
+
+def measures(s):
+    """{arm: {measure: [per-seed values]}} at the selected checkpoint, from data/step<set>_read.json"""
+    pr = json.load(open(os.path.join(HERE, "data", f"step{s[1:]}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
+    out = {}
+    for key, v in sorted(pr.items()):
+        a = key.split("|")[3].rsplit("_t", 1)[0]
+        for m, *_ in MEAS:
+            out.setdefault(a, {}).setdefault(m, []).append(v[m])
+    return out
+
+
+def measures_spec(s):
+    arms_of, by = SETS[s], measures(s)
+    mk = {a: v[2] for a, v in s16_read.ARMS.items()} if s == "s16r" else {}   # step 16's markers as in its trajectory figure
+    arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
+            for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
+    rec = []
+    for p, (m, *_) in enumerate(MEAS):
+        for i, a in enumerate(arms):
+            ys = [y for y in by[a][m] if y > 0 and np.isfinite(y)]
+            assert len(ys) == len(by[a][m]), f"{s} {a} {m}: a seed without a positive value"
+            g = float(np.exp(np.mean(np.log(ys))))
+            rec.append({"panel": p, "arm": a, "x": i, "y": g, "yerr": [max(g - min(ys), 0.0), max(max(ys) - g, 0.0)]})
+    return {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_measures", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 3, "legend_spare": True, "spare_h_mult": 0.6, "xscale": "linear",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",
+            "panels": [{"label": lab, "xticks": [], "yscale": "log",
+                        "ylabel": yl or r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"}
+                       for m, yl, lab in MEAS]}
+
+
 def claims(s):
     """per arm, a property of that arm alone (the bins fixed by the true test events, not by the set's other arms):
     gmed      the geometric mean over seeds of the test median |r|
@@ -116,9 +157,10 @@ def claims(s):
 if __name__ == "__main__":
     s = sys.argv[1]
     if "--claims" in sys.argv:
-        print(json.dumps(claims(s)))
+        print(json.dumps(claims(s) | {"measures": {a: {m: float("%.3g" % np.exp(np.mean(np.log(v))))
+                                                            for m, v in d.items()} for a, d in measures(s).items()}}))
         sys.exit()
-    for sp, kind in zip(spec(s), ("delta", "truepred")):
+    for sp, kind in zip((*spec(s), measures_spec(s)), ("delta", "truepred", "measures")):
         p = os.path.join(HERE, "data", f"{s}_{kind}_spec.json")
         json.dump(sp, open(p, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
