@@ -43,6 +43,7 @@ def main():
                 if v:
                     rec.append({"panel": p, "arm": a, "x": j, "y": v[0], "yerr": [v[0] - v[1], v[2] - v[0]]})
                     out.setdefault(a, {})[f"dist_{grp}_{k}"] = float("%.3g" % v[0])
+        rs = [r for r in rs if r["steps"][-1]["step"] == STEPS[-1]]   # the line of a run that blew up is left out
         al = sorted({p["alpha"] for r in rs for p in r.get("interp") or []})
         for x in al:
             v = stat([p["val_med_r"] for r in rs for p in r.get("interp") or [] if p["alpha"] == x])
@@ -57,6 +58,11 @@ def main():
         out[a]["line_09"] = float("%.3g" % next(v for x, v in line.items() if abs(x - 0.9) < 1e-9))
         out[a]["line_09_over_end"] = float("%.3g" % (out[a]["line_09"] / out[a]["line_end"]))
         out[a]["line_rise"] = float("%.3g" % (max(line.values()) / line[min(line)]))
+        rise = [max(p["val_med_r"] for p in r["interp"]) / min(r["interp"], key=lambda p: p["alpha"])["val_med_r"]
+                for r in rs if r.get("interp")]   # per seed: the line's highest point over its start
+        out[a]["line_rise_seed_max"] = float("%.3g" % max(rise))
+        out[a]["line_rise_seed_min"] = float("%.3g" % min(rise))
+        out[a]["n_line"] = len(rise)
         for k in STEPS:   # every group's distance, to state ranges
             v = [out[a].get(f"dist_{grp}_{k}") for grp in GROUPS]
             v = [x for x in v if x]

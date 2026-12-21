@@ -1,0 +1,162 @@
+{
+ "kind": "panels",
+ "out": "analysis/ft_edge/figs/ft_edge_selection_arms",
+ "arms": {
+  "S": {
+   "label": "from scratch, target's own $\\mu$, $\\sigma$",
+   "color": "blue",
+   "marker": "o",
+   "ms": 4,
+   "line": ""
+  },
+  "SP": {
+   "label": "from scratch, parent's $\\mu$, $\\sigma$",
+   "color": "vermillion",
+   "marker": "s",
+   "ms": 4,
+   "line": ""
+  },
+  "FatS": {
+   "label": "fine-tuned, batch 385, lr 0.0018",
+   "color": "green",
+   "marker": "D",
+   "ms": 4,
+   "line": ""
+  },
+  "F655": {
+   "label": "fine-tuned, batch 285, lr 0.012",
+   "color": "purple",
+   "marker": "v",
+   "ms": 4,
+   "line": ""
+  },
+  "F": {
+   "label": "fine-tuned, batch 1339, lr 0.055",
+   "color": "black",
+   "marker": "^",
+   "ms": 4,
+   "line": ""
+  }
+ },
+ "records": [
+  {
+   "panel": 0,
+   "arm": "S",
+   "x": 0,
+   "y": 8.841087598597764e-06,
+   "yerr": [
+    1.299887964725809e-07,
+    2.0359808919005408e-07
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "S",
+   "x": 0,
+   "y": 8.190467103719502e-06,
+   "yerr": [
+    8.007005543882849e-07,
+    4.6584944671101455e-07
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "SP",
+   "x": 1,
+   "y": 5.599100767765673e-05,
+   "yerr": [
+    2.4670198003688003e-05,
+    3.209876953038031e-05
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "SP",
+   "x": 1,
+   "y": 5.599100767765673e-05,
+   "yerr": [
+    2.4670198003688003e-05,
+    3.209876953038031e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "FatS",
+   "x": 2,
+   "y": 0.00010850546863795318,
+   "yerr": [
+    6.119799569289625e-05,
+    0.0001593527057613002
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "FatS",
+   "x": 2,
+   "y": 3.814733029820313e-05,
+   "yerr": [
+    4.2164531514036775e-06,
+    9.160142646853802e-06
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "F655",
+   "x": 3,
+   "y": 0.00017425396064914744,
+   "yerr": [
+    0.00014782702748673634,
+    0.000534379358224395
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "F655",
+   "x": 3,
+   "y": 6.210138733313935e-05,
+   "yerr": [
+    3.567445417072824e-05,
+    0.00021848086599616379
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "F",
+   "x": 4,
+   "y": 0.0005490401649605012,
+   "yerr": [
+    0.00032294307012653946,
+    0.0007842149260048445
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "F",
+   "x": 4,
+   "y": 0.00023957112607142294,
+   "yerr": [
+    8.253896291799762e-06,
+    8.548413064548047e-06
+   ]
+  }
+ ],
+ "sharey": true,
+ "ncols": 3,
+ "legend_spare": true,
+ "yscale": "log",
+ "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
+ "xscale": "linear",
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "upper left",
+ "panel_loc": "lower right",
+ "panels": [
+  {
+   "label": "$\\theta_{\\rm sel}$",
+   "xticks": []
+  },
+  {
+   "label": "$\\theta_{8500}$",
+   "xticks": []
+  }
+ ]
+}
