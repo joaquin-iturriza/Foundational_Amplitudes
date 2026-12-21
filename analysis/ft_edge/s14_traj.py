@@ -64,7 +64,8 @@ def main():
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_traj", "arms": arms, "records": rec,
             "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
-            "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log"} for q in Q]}
+            "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log",
+                        **({"err_light": True, "ylim": [0.3, 1.03]} if q == "cka" else {})} for q in Q]}   # every seed bar inside; six arms' CKA bars overlap
     # figure 2: sigma 0.894 per seed
     pre, idx = ARMS["sd0p8938"][:2]
     seeds = {42 + n: next(v for k, v in d.items() if k.endswith(pre + i)) for n, i in enumerate(idx)}

@@ -72,9 +72,10 @@ def main():
                         "ylim": [2e-2, 2e1],   # room above the search pick's line for the panel's label
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
                        {"label": f"$k={STEPS[1]}$ (last step)", "ylabel": dl, "yscale": "log", "xscale": "linear",
+                        "ylim": [2e-2, 2e1],   # the same range as k = 885, so the two snapshots compare by eye
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
                        {"label": "", "yscale": "log", "xscale": "linear",
-                        "ylabel": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ at $\theta(\alpha)$",
+                        "ylabel": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",   # at theta(alpha): in the caption
                         "xlabel": r"$\alpha$, $\theta(\alpha)=\theta_0+\alpha(\theta_{\rm best}-\theta_0)$"}]}
     if "--claims" not in sys.argv:
         p = os.path.join(HERE, "data", "s15_weights_spec.json")

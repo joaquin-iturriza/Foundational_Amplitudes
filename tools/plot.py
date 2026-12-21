@@ -53,7 +53,7 @@ share it, dodged in y), arms best (smallest x) at the top, each named by its
   grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller; "headings" [[row, label]] (records with
   "row") a bold heading on its own row above that row, naming the group below it.
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?} (an arm's "dx" dodges its
-  error-bar points in x by that factor); keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
+  error-bar points in x by that factor; a panel's "err_light" draws its bars thin and faint); keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -398,8 +398,8 @@ def panels(ps, spec, recs):
                     xe = np.array([v if isinstance(v, (list, tuple)) else [v, v] for v in (d.get("xerr", 0) for d in r)], float).T
                     eb = ax.errorbar([d["x"] * a.get("dx", 1) for d in r], [d["y"] for d in r], yerr=e,   # dx: as in metric
                                      xerr=xe if any("xerr" in d for d in r) else None,
-                                     capsize=0 if a.get("err_light") else 2, **kw)
-                    if a.get("err_light"):   # many points: thin faint bars, so the markers carry the reading
+                                     capsize=0 if a.get("err_light") or pn.get("err_light") else 2, **kw)
+                    if a.get("err_light") or pn.get("err_light"):   # many points: thin faint bars, so the markers carry the reading (an arm's, or a whole panel's)
                         for c in eb[2]:
                             c.set_alpha(0.3), c.set_linewidth(0.5)
                 elif a.get("step"):   # a histogram: x the left bin edges plus the last right edge (its y repeated)

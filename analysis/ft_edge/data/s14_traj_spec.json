@@ -5768,7 +5768,12 @@
   {
    "label": "",
    "ylabel": "$\\frac{1}{8}\\sum_b \\mathrm{CKA}(h_b^{(k)}, h_b^{(0)})$",
-   "yscale": "linear"
+   "yscale": "linear",
+   "err_light": true,
+   "ylim": [
+    0.3,
+    1.03
+   ]
   },
   {
    "label": "",

@@ -2131,6 +2131,10 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "xscale": "linear",
+   "ylim": [
+    0.02,
+    20.0
+   ],
    "xlabel": "parameter group $g$ (embedding, block, head)",
    "xticks": [
     0,
@@ -2161,7 +2165,7 @@
    "label": "",
    "yscale": "log",
    "xscale": "linear",
-   "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$ at $\\theta(\\alpha)$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
    "xlabel": "$\\alpha$, $\\theta(\\alpha)=\\theta_0+\\alpha(\\theta_{\\rm best}-\\theta_0)$"
   }
  ]
