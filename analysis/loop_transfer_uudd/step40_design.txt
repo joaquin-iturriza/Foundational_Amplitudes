@@ -1,0 +1,83 @@
+loop_transfer_uudd step [40] rev 1 (2026-12-21): a config check at submission, for every study
+
+Purpose. A fine-tune and the run it is compared with (its parent, its from-scratch control) must see the same data and
+preprocessing except where the study means them to differ. 2026-12-14 (e5f25c1fb, D630) changed the default
+data.drop_properties from [] to six dropped properties. Step 35's from-scratch arms (S, SP, SatF) took the new default;
+its fine-tune arms took L22's [] (restored from the parent's run); every ratio across the two groups changed the input
+table as well as the arm. It was found only by a design-reviewer reading config.yaml on Jean Zay a week later, after 36
+runs and a paragraph were built on it (18 reruns, ~4 GPU-h, plus the text). partb_cfgdiff.py then did this check for
+one study by hand, and it missed one failure (a --hp value whose ${PROJECT_DIR} was never expanded: Hydra --cfg job
+without --resolve), fixed in b725faa75. The class: a launched run inherits a key (a default changed after the run it
+is compared with, a value restored from a parent, a value its config never had) that no one named.
+
+What exists. tools/cfg_diff.py (a sweep trial's or a rerun's composed config against one run's config.yaml, prints the
+keys that differ; no exit status, no key scope, run by hand). partb_cfgdiff.py (the launched command through
+run_trial.parse_hp + build_command, `run.py --cfg job --resolve`, BOOK keys left out, path roots normalised, lr to
+1e-6, exit 1 on an undeclared key; study-specific). restore_run_config.diff. .claude/hooks/submit_guard.py (fact
+checks on a site submit command; refuses only on a fact read for certain).
+
+Design.
+(1) tools/cfg_check.py, one library + CLI, moved out of partb_cfgdiff.py's general parts: resolve(job) builds the
+    launched config exactly as the job will (sweep: run_trial.parse_hp + build_command + `run.py --cfg job --resolve`;
+    rerun: run.py --config-path <trial> --config-name config + the overrides job_rerun_trial.sh adds, including its own
+    re-pointing and D746/map_head/train_draw insertions, taken from one shared function both use, not copied).
+    compare(launched, ref, declared) -> the keys in SCOPE that differ and are not declared.
+    SCOPE: data.* (minus run-time fills: data.dataset, data.amp_orders, data.memmap_in_ram, data.seed when the seed
+    is declared), preprocessing/tokenizer/input-property keys, target-stats keys (fine_tune.target_stats,
+    data.target_stats_from, data.input_stats_*), model input keys (use_PIDs, the input embedding's property table).
+    Not in scope: training.* (the arms differ there by design), bookkeeping (partb's BOOK).
+    `same`: partb's rules (path root, lr tolerance, train_draw None == prefix), plus list order kept.
+(2) References, per launched run:
+    - parent: fine_tune.pretrained_path's run config.yaml (when the job has one);
+    - control: named by the submitter, `--env CFG_CONTROL=<run dir>[,<run dir>]` on site submit (an F's S, an arm's
+      F/S), or a control config spec (sweep config + hp) when the control is launched in the same batch;
+    - declared: `--env CFG_DECLARED=<key>[,<key>]`, the keys the study means to differ; the command line's own
+      overrides on keys in SCOPE count as declared (they are the arm).
+    A from-scratch control in a transfer study (the drop_properties case: S had no parent and nothing to diff) is
+    compared against the parent of the fine-tune it controls: CFG_CONTROL is symmetric, so naming the pair once on
+    either side checks both.
+(3) Where it runs: twice, one function.
+    (a) at submission, in submit_guard.py as check `cfgdiff`: for an FA training submission (job_rerun_trial.sh,
+        trial_job.sh, job_traj.sh, sweep drive.py's trial submission) it resolves the job locally (.venv-cpu, < 30 s,
+        cached per sweep config + hp keys so a sweep's 2000 trials resolve once per distinct key set) and reads the
+        parent's and control's config.yaml from the registry's site by one `site run <site> FA -- cat` (read, < 1 min;
+        cached locally by run dir + mtime). Refuses (exit 2, the keys and both values listed) on an undeclared
+        in-scope difference. When a reference config cannot be read (site down, file absent) it refuses only if the
+        job's own start would also fail without it (no parent run: the job fails anyway); otherwise a note, and (b)
+        decides.
+    (b) at job start, in run.py before training (the parent is on the same site, the control's config.yaml too when
+        it is there): the same compare; an undeclared difference stops the run with the list before any step (costs
+        only the queue). This covers what (a) could not read and any launch path not parsed by the hook.
+(4) Record: each run writes cfg_check.json (references read, declared keys, result) into its run dir, so a later read
+    or review sees what was checked.
+
+Cases.
+  - fine-tune from a parent, parent config on the submit site: (a) diffs launched vs parent; the keys the fine-tune
+    restores from the parent (input stats) compare equal; a default changed since the parent is caught.
+  - from-scratch control: compared with its named fine-tune's parent and with the fine-tune; the drop_properties case
+    (S default six-dropped vs L22 []) is refused. TEST: replay step 35's S d4 submission (submit_edge.py --dry's
+    command at 718f5dcd3 config) with CFG_CONTROL=L22's config (fixture copy of runs/ltu_pre_vb_L22/trial_0000/
+    config.yaml as saved) -> refused on data.drop_properties; the same with ++data.drop_properties=[] -> passes; with
+    CFG_DECLARED=data.drop_properties -> passes.
+  - a key the parent never had (added to config/ after it): missing on one side is a difference unless the new key's
+    default reproduces the parent's old behaviour, which only a human can say: refused, listed, declared to pass.
+  - an intended difference on the command line (SP's data.target_stats_from, Sinp's input keys): declared by being
+    on the command line, or by CFG_DECLARED.
+  - a parent on another site (copied, or the job runs where the parent is not): (a) reads it where the registry
+    places it; job_rerun_trial.sh's re-rooting of paths is in the shared resolve, so the copied path compares equal.
+  - a parent with no saved config (checkpoint-only copy): the job fails at start anyway (job_rerun_trial.sh's
+    data_stats check); (a) refuses with that reason.
+  - a sweep's many trials: one resolve per (sweep config, set of hp keys, control); the hp values do not enter SCOPE
+    except data.* searched keys, which are declared by being searched.
+  - two submissions at once: the cache is per file with atomic write; no shared state else.
+  - Joaquin present or away: no question; a refusal names the keys, the fix is to pin or declare them.
+  - a check that errors (Hydra cannot compose locally, a site read times out): note, not refusal (submit_guard's rule:
+    an error refuses only a command that submits AND whose fact is certain); (b) at job start is the backstop.
+  - a hook misfire: the fix goes to a mechanical-worker with a test replaying it (CLAUDE.md).
+
+Build. A mechanical-worker: tools/cfg_check.py (from partb_cfgdiff.py's resolved/same/flat/report, cfg_diff.py's
+build_command path), submit_guard check `cfgdiff` with SUBMIT_TEST fixtures, run.py's start check, job_rerun_trial.sh
+overrides moved into one function the check calls (or the check calls the script with a dry flag), tests:
+tests/test_cfg_check.py (the drop_properties replay above; a declared key; a parent with a key it never had; path
+roots; lr tolerance), .claude/hooks/test_guards.py case. partb_cfgdiff.py then calls cfg_check.
+Cost: no GPU; one site read per distinct reference per submission batch.

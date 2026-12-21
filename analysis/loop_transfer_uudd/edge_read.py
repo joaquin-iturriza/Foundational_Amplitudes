@@ -403,7 +403,7 @@ def figs2():
 
 PT_RUNS = os.path.join(DATA, "pt_runs.json")
 B2_OUT = os.path.join(DATA, "edge_b2_read.json")
-PTARM = {"PT": "PT", "noLD": "noLD", "CC": "Fb2CC"}   # submit_pt.py's arms; CC: the B2 F control replayed on CC
+PTARM = {"PT": "PT", "noLD": "noLD", "CC": "Fb2CC", "Scc": "Sb2"}   # submit_pt.py's arms; CC: the B2 F control replayed on CC; Scc: the B2 S control replayed on CC (d5, d7, d8)
 DRIFT = 1.12   # source: step37_design.txt rev 3.3, |ln(med_CC/med_JZ)| < ln 1.12 per same-seed pair
 
 
@@ -473,7 +473,7 @@ def read_b2():
     for c, d in per.items():
         out["cells"][c] = {g: {"median": float(np.median([v[g] for v in d.values()])), "n": len(d),
                                "seeds": {s: v[g] for s, v in d.items()}} for g in next(iter(d.values()))}
-    pairs = [(f"d{k}", "PT", "Sb2" if k in (4, 6) else "Sb2JZ") for k in range(4, 9)] + [(f"d{k}", "PT", "Fb2") for k in range(4, 9)]
+    pairs = [(f"d{k}", "PT", "Sb2" if len(per.get(f"d{k}_Sb2", {})) == 3 else "Sb2JZ") for k in range(4, 9)]   # Sb2JZ (cross-site) only where no CC twin + [(f"d{k}", "PT", "Fb2") for k in range(4, 9)]
     pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("noLD", "Sb2"), ("Sinp", "Sb2"), ("Fb2", "Sb2"))]
     for D, a, b in pairs:
         A, B = per.get(f"{D}_{a}", {}), per.get(f"{D}_{b}", {})
