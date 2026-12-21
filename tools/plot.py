@@ -632,8 +632,12 @@ def ranked(ps, spec, recs):
     ax.set_yticks(list(Y[:n]) + [y for y, _ in H])
     tex = __import__("matplotlib").rcParams["text.usetex"]   # usetex ignores fontweight: a heading is \\textbf there
     ax.set_yticklabels(labs + [rf"\textbf{{{t}}}" if tex else t for _, t in H])
-    for t in ax.get_yticklabels()[n:]:   # a group heading: bold, its own row
+    for t in ax.get_yticklabels()[n:]:   # a group heading: bold and grey on its own row (grey shows where bold does not)
         t.set_fontweight("bold")
+        t.set_color(ps.C.grey)
+    for y, _ in H:
+        if y > 0:   # a grey rule above every heading but the top one, closing the group above
+            ax.axhline(y - 0.5, color=ps.C.grey, lw=0.8, zorder=0)
     ax.set_ylim(n + len(H) - 0.5, -0.5)
     ax.tick_params(axis="y", which="both", length=0)
     for i in spec.get("rule_before", []):   # a grey rule above row i, setting groups of rows apart

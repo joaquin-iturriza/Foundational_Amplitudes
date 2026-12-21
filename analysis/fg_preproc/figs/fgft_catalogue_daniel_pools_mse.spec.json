@@ -39,7 +39,7 @@
   },
   {
    "arm": "v4qn",
-   "row": "$\\bar s\\bar s\\to\\bar s\\bar s H$",
+   "row": "$\\bar s\\bar s\\to\\bar s\\bar s H$ (relabel)",
    "x": 6.134532063781227e-05,
    "xerr": [
     5.253875440414224e-06,
@@ -48,7 +48,7 @@
   },
   {
    "arm": "danqn",
-   "row": "$\\bar s\\bar s\\to\\bar s\\bar s H$",
+   "row": "$\\bar s\\bar s\\to\\bar s\\bar s H$ (relabel)",
    "x": 0.00021032881493413745,
    "xerr": [
     9.176363775300047e-05,

@@ -352,21 +352,25 @@ def figure(name, c, R, cases, key="m"):
     the rows grouped under headings by which pretrainings trained the process; log x"""
     arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": ARMS[c[a]][2], **({"open": True} if a == "A" else {})}
             for a in ("B", "A")}
+    lab = lambda x: CASES[x] + (" (relabel)" if x == "dc_sxsx_sxsxh" else "")   # a relabel of a process Daniel's catalogue trained
     recs = []
     for case in cases:
         for a in ("B", "A"):
             g, _ = gm(R[case][a], key)
             if g is not None:
                 v = [x[key] for x in R[case][a].values()]
-                recs.append({"arm": c[a], "row": CASES[case], "x": g, "xerr": [g - min(v), max(v) - g]})
+                recs.append({"arm": c[a], "row": lab(case), "x": g, "xerr": [g - min(v), max(v) - g]})
     if not recs:
         return
     who = "pretraining" if name.startswith("target") else "catalogue"
-    both = next((x for x in cases if x in (c.get("floor"), c.get("beside"))), None)
-    heads = [[CASES[cases[0]], f"trained by neither {who}"]] + ([[CASES[both], "trained by both catalogues"]] if both else [])
+    trained = {c.get("floor"), c.get("beside")}   # trained by both; every other case by neither
+    drawn = list(dict.fromkeys(d["row"] for d in recs))
+    heads = [[r, h] for h, grp in ((f"trained by neither {who}", [x for x in cases if x not in trained]),
+                                   ("trained by both catalogues", [x for x in cases if x in trained]))
+             for r in [next((lab(x) for x in grp if lab(x) in drawn), None)] if r]   # on the group's first drawn row
     _plot({"kind": "ranked", "out": os.path.join(FIGS, f"fgft_{name}_{key}"), "arms": arms, "legend": "upper left",
            "order": "given", "xscale": "log", "xlabel": {"m": YM, "mse": YMSELN}[key], "records": recs,
-           "headings": [h for h in heads if any(d["row"] == h[0] for d in recs)]})
+           "headings": heads})
 
 
 def _arm_styles(c, mark=True):
