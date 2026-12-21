@@ -117,7 +117,7 @@ def main():
 ORDER = ("off", "pair", "soft", "softpair")
 NAMES = ["momenta\nas given", "pair\nlogs", "log-\nrescaled", "both\nsettings"]
 XPOS = (0, 1, 2.6, 3.8)   # two pairs: without and with the pair logs, on the momenta as given and on the rescaled ones
-PANELS = [("coll", "$e^+e^-\\to u\\bar u g$, collinear quarks\n$10^{-7}<s_{qg}/s<10^{-6}$"),
+PANELS = [("coll", "$e^+e^-\\to u\\bar u g$, collinear quark and gluon\n$10^{-7}<s_{qg}/s<10^{-6}$"),
           ("soft", "$e^+e^-\\to u\\bar u g$, soft gluon\n$10^{-7}<2E_g/\\sqrt{s}<10^{-6}$"),
           ("bulk", "$e^+e^-\\to u\\bar u g$, flat phase space\nwith $s_{ij}/s>0.01$"),
           ("val", r"$e^+e^-\to u\bar u g$, best validation")]
@@ -128,7 +128,7 @@ def plot(res):   # dup-ok: four arms and their own panels; folding into d374rep_
     (D254: means with error bars, never one marker per seed), and the single run of each arm the settings were adopted
     on (2026-11-11) beside, as fig:ftm_d374rep."""
     arms = {"seeds": {"label": "geometric mean over seeds,\nbar: one seed s.d. in log", "color": "black", "marker": "o", "line": ""},
-            "adopt": {"label": "the single run of each arm\nthe settings were adopted on", "color": "grey", "marker": "*",
+            "adopt": {"label": "the single run of each arm the\nsettings were adopted on (set right)", "color": "grey", "marker": "*",
                       "line": "", "ms": 9}}
     recs = []
     for i, (m, _) in enumerate(PANELS):

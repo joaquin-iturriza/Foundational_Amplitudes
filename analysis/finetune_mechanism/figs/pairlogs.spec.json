@@ -243,7 +243,7 @@
    "line": ""
   },
   "adopt": {
-   "label": "the single run of each arm\nthe settings were adopted on",
+   "label": "the single run of each arm the\nsettings were adopted on (set right)",
    "color": "grey",
    "marker": "*",
    "line": "",
@@ -252,7 +252,7 @@
  },
  "panels": [
   {
-   "label": "$e^+e^-\\to u\\bar u g$, collinear quarks\n$10^{-7}<s_{qg}/s<10^{-6}$",
+   "label": "$e^+e^-\\to u\\bar u g$, collinear quark and gluon\n$10^{-7}<s_{qg}/s<10^{-6}$",
    "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
    "xticks": [
     0,
