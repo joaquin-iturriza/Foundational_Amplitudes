@@ -501,13 +501,13 @@ def read_b2():
     print("missing cells:", sorted({f"{D}_{x}" for D, a, b in pairs for x in (a, b) if len(per.get(f"{D}_{x}", {})) < 3}))
 
 
-PARTS = ("S", "SP", "SatF", "NatS", "FatS", "F")   # from scratch, then what each arm takes from the fine-tune
-PLAIN = {"S": "from scratch",
-         "SP": "from scratch, target scaled\nby the parent's $\\mu,\\sigma$",
-         "SatF": "from scratch at the fine-tune's\nlearning rate and batch",
-         "NatS": "fresh weights, the parent's\ninputs and $\\mu,\\sigma$",
-         "FatS": "parent's weights, inputs, $\\mu,\\sigma$;\nfrom scratch's lr and batch",
-         "F": "full fine-tune (parent's weights,\ninputs, $\\mu,\\sigma$, lr, batch, layer decay)"}
+PARTS = ("S", "SP", "NatS", "FatS", "F", "SatF")   # cold read 1: a cumulative ladder from scratch to the full fine-tune, then the side arm
+PLAIN = {"S": "1. trained from scratch",
+         "SP": "2. = 1, target normalised by the\npretrained model's mean and width",
+         "NatS": "3. = 2, with the pretrained model's\ninput preprocessing",
+         "FatS": "4. = 3, starting from the pretrained\nmodel's weights",
+         "F": "5. = 4, at the fine-tune's learning rate,\nbatch and per-layer rate decay:\nthe full fine-tune",
+         "SatF": "6. = 1, at the fine-tune's learning\nrate and batch only"}
 
 
 def figs3():
@@ -524,11 +524,12 @@ def figs3():
         for j, a in enumerate(PARTS):
             v = [R["runs"][f"d{D}_{a}_s{s}"]["all"] for s in SEEDS]
             m = float(np.mean(v))
-            recs.append({"panel": i, "arm": a, "x": j, "y": m, "yerr": [m - min(v), max(v) - m]})
+            recs.append({"panel": i, "arm": a, "x": j + 1, "y": m, "yerr": [m - min(v), max(v) - m]})
             if a == "S":
-                recs += [{"panel": i, "arm": "band", "x": x, "lo": min(v), "hi": max(v)} for x in (-0.5, len(PARTS) - 0.5)]
+                recs += [{"panel": i, "arm": "band", "x": x, "lo": min(v), "hi": max(v)} for x in (0.5, len(PARTS) + 0.5)]
     sp = {"kind": "panels", "out": os.path.join(FIG, "edge_parts"), "records": recs, "arms": arms,
-          "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": []} for lab in ("10^2", "10^3")],
+          "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": list(range(1, len(PARTS) + 1)),
+                      "xticklabels": [str(j) for j in range(1, len(PARTS) + 1)], "xlabel": "arm (legend)"} for lab in ("10^2", "10^3")],
           "sharey": False, "yscale": "log", "ylabel": YLAB + r" (test)", "process": LAB, "legend_spare": True, "spare_h_mult": 1.3,
           "panel_loc": "upper left"}
     os.makedirs(SPECS, exist_ok=True)

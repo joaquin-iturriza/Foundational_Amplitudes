@@ -5,7 +5,7 @@
 {
 "panel": 0,
 "arm": "S",
-"x": 0,
+"x": 1,
 "y": 0.6566081587279178,
 "yerr": [
 0.13037901029754195,
@@ -15,35 +15,25 @@
 {
 "panel": 0,
 "arm": "band",
-"x": -0.5,
+"x": 0.5,
 "lo": 0.5262291484303758,
 "hi": 0.7502556723347502
 },
 {
 "panel": 0,
 "arm": "band",
-"x": 5.5,
+"x": 6.5,
 "lo": 0.5262291484303758,
 "hi": 0.7502556723347502
 },
 {
 "panel": 0,
 "arm": "SP",
-"x": 1,
+"x": 2,
 "y": 0.6218008940425868,
 "yerr": [
 0.016971597051247844,
 0.03392454902583175
-]
-},
-{
-"panel": 0,
-"arm": "SatF",
-"x": 2,
-"y": 0.5376589457385017,
-"yerr": [
-0.07786617400911744,
-0.1364916115388748
 ]
 },
 {
@@ -77,9 +67,19 @@
 ]
 },
 {
+"panel": 0,
+"arm": "SatF",
+"x": 6,
+"y": 0.5376589457385017,
+"yerr": [
+0.07786617400911744,
+0.1364916115388748
+]
+},
+{
 "panel": 1,
 "arm": "S",
-"x": 0,
+"x": 1,
 "y": 0.0926105366945658,
 "yerr": [
 0.01889165339753933,
@@ -89,35 +89,25 @@
 {
 "panel": 1,
 "arm": "band",
-"x": -0.5,
+"x": 0.5,
 "lo": 0.07371888329702647,
 "hi": 0.10705462385529779
 },
 {
 "panel": 1,
 "arm": "band",
-"x": 5.5,
+"x": 6.5,
 "lo": 0.07371888329702647,
 "hi": 0.10705462385529779
 },
 {
 "panel": 1,
 "arm": "SP",
-"x": 1,
+"x": 2,
 "y": 0.08338531655996771,
 "yerr": [
 0.008458721025422583,
 0.010878160853045202
-]
-},
-{
-"panel": 1,
-"arm": "SatF",
-"x": 2,
-"y": 0.0800740902293861,
-"yerr": [
-0.004836922351514894,
-0.00784189644819
 ]
 },
 {
@@ -149,48 +139,58 @@
 0.012706301763928785,
 0.008209194487358393
 ]
+},
+{
+"panel": 1,
+"arm": "SatF",
+"x": 6,
+"y": 0.0800740902293861,
+"yerr": [
+0.004836922351514894,
+0.00784189644819
+]
 }
 ],
 "arms": {
 "S": {
-"label": "from scratch",
+"label": "1. trained from scratch",
 "color": "blue",
 "marker": "o",
 "ms": 5,
 "line": null
 },
 "SP": {
-"label": "from scratch, target scaled\nby the parent's $\\mu,\\sigma$",
+"label": "2. = 1, target normalised by the\npretrained model's mean and width",
 "color": "grey",
 "marker": "v",
 "ms": 5,
 "line": null
 },
-"SatF": {
-"label": "from scratch at the fine-tune's\nlearning rate and batch",
-"color": "orange",
-"marker": "P",
-"ms": 5,
-"line": null
-},
 "NatS": {
-"label": "fresh weights, the parent's\ninputs and $\\mu,\\sigma$",
+"label": "3. = 2, with the pretrained model's\ninput preprocessing",
 "color": "green",
 "marker": "^",
 "ms": 5,
 "line": null
 },
 "FatS": {
-"label": "parent's weights, inputs, $\\mu,\\sigma$;\nfrom scratch's lr and batch",
+"label": "4. = 3, starting from the pretrained\nmodel's weights",
 "color": "purple",
 "marker": "D",
 "ms": 5,
 "line": null
 },
 "F": {
-"label": "full fine-tune (parent's weights,\ninputs, $\\mu,\\sigma$, lr, batch, layer decay)",
+"label": "5. = 4, at the fine-tune's learning rate,\nbatch and per-layer rate decay:\nthe full fine-tune",
 "color": "vermillion",
 "marker": "s",
+"ms": 5,
+"line": null
+},
+"SatF": {
+"label": "6. = 1, at the fine-tune's learning\nrate and batch only",
+"color": "orange",
+"marker": "P",
 "ms": 5,
 "line": null
 },
@@ -211,11 +211,43 @@
 "panels": [
 {
 "label": "$D_{\\rm train}=10^2$",
-"xticks": []
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)"
 },
 {
 "label": "$D_{\\rm train}=10^3$",
-"xticks": []
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)"
 }
 ],
 "sharey": false,
