@@ -12711,16 +12711,17 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_d1e3.pdf}
   \caption{\textbf{At $10^3$ events both fine-tunes beat scratch, the 28-process parent's by a factor of two.} $q\bar
   q\to Z+4g$, $D_{\rm train}=10^3$ training events, $3125$ steps at batch $128$. Each row is one start, trained at its
-  own searched learning rate and then at seeds $42$, $43$, $44$; the dot is the geometric mean over the seeds of the best validation
-  MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar
-  narrower than the dot is hidden by it). From scratch: random initialisation.
-  Fine-tuned: started from a pretrained parent, the target standardized with the fine-tune's own statistics;
-  28-process parent: \code{FA-ccin2p3-9a73698a}, trained on the whole catalog; 9-process parent:
-  \code{FA-ccin2p3-1f2d9ad5}, trained on its 9 gluon and $Z$ processes only; both parents without the log-rescaled momenta and the pair logs (log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
-  $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair invariant as an input
-  (\code{input\_pair\_logs})). No
-  fine-tune from the parent with both settings ran at $10^3$ events. Blew up: seeds whose
-  validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
+  own searched learning rate and then at seeds $42$, $43$, $44$; the dot is the geometric mean over the seeds of the
+  best validation MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over
+  the seeds (a bar narrower than the dot is hidden by it). From scratch: random initialisation. Fine-tuned: started
+  from a pretrained parent, the target standardized with the fine-tune's own statistics; 28-process parent:
+  \code{FA-ccin2p3-9a73698a}, trained on the whole catalog; 9-process parent: \code{FA-ccin2p3-1f2d9ad5}, trained on
+  its 9 gluon and $Z$ processes only; both parents without the log-rescaled momenta and the pair logs (log-rescaled
+  momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the
+  total incoming momentum, $\epsilon=10^{-8}$, \code{input\_soft\_eps}; pair logs: the logarithm of every pair
+  invariant as an input, \code{input\_pair\_logs}). No fine-tune from the parent with both settings ran at $10^3$
+  events. Blew up: seeds whose validation rose above ten times its best so far, kept in the mean at their best
+  checkpoint.}
   \label{fig:ftm_zng4g_d1e3}
   % allow: 10^3 128 16 3125 42 43 44 4g 8 2 9 28 1 10^{-8} because they are the design's size, batch, steps, trial counts, seeds, the process name, the parents' process counts and the rescale's formula and epsilon
 \end{figure}
@@ -12740,16 +12741,16 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
   \centering
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_onesetting_b2048.pdf}
   \caption{\textbf{The momentum rescale alone raises scratch's validation nearly as much as both settings.} $q\bar
-  q\to Z+4g$, $D_{\rm train}=10^4$ training events, batch $2048$, $1953$ steps. Each row is one start, trained at its own searched
-  learning rate and then at seeds $42$--$44$; the dot is the geometric mean over the seeds of the best validation
-  MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar
-  narrower than the dot is hidden by it). From scratch: random initialisation, with the input
-  settings the row names; log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
-  $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair invariant as an input
-  (\code{input\_pair\_logs}). Fine-tuned: started from a 28-process parent, the target standardized with the
-  fine-tune's own statistics; current setup: the parent \code{FA-ccin2p3-47e14eae}, which carries both settings;
-  without them: \code{FA-ccin2p3-9a73698a}. Blew up: seeds whose
-  validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
+  q\to Z+4g$, $D_{\rm train}=10^4$ training events, batch $2048$, $1953$ steps. Each row is one start, trained at its
+  own searched learning rate and then at seeds $42$--$44$; the dot is the geometric mean over the seeds of the best
+  validation MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the
+  seeds (a bar narrower than the dot is hidden by it). From scratch: random initialisation, with the input settings
+  the row names; log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$,
+  $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum, $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs:
+  the logarithm of every pair invariant as an input (\code{input\_pair\_logs}). Fine-tuned: started from a 28-process
+  parent, the target standardized with the fine-tune's own statistics; current setup: the parent
+  \code{FA-ccin2p3-47e14eae}, which carries both settings; without them: \code{FA-ccin2p3-9a73698a}. Blew up: seeds
+  whose validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
   \label{fig:ftm_zng4g_onesetting}
 % allow: 4g 2048 1953 42 44 2 10^4 28 1 10^{-8} because they are the batch size, the steps, the seeds, the square of |M|, the training size, the parent's process count and the rescale's formula and epsilon
 \end{figure}
@@ -12759,18 +12760,19 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ftnoset_b2048.pdf}
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ftnoset_b128.pdf}
   \caption{\textbf{Without the settings in the parent the fine-tune beats scratch at batch 2048, not at batch 128.}
-  $q\bar q\to Z+4g$, $D_{\rm train}=10^4$ training events, $400$ epochs; batch $2048$ (first figure, $1953$ steps) and $128$ (second, $31250$ steps). Each row is
-  one start, trained at its own searched learning rate and then at seeds $42$--$44$; the dot is the geometric mean over the seeds of the best validation
-  MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar
-  narrower than the dot is hidden by it). From scratch:
-  random initialisation, with the input settings where the row names them; log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
-  $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair invariant as an input
-  (\code{input\_pair\_logs}). Fine-tuned: started from a
-  pretrained parent, the target standardized with the fine-tune's own statistics; current setup: the 28-process parent
-  \code{FA-ccin2p3-47e14eae}, with both settings; 28-process parent without them: \code{FA-ccin2p3-9a73698a};
-  9-process parent: \code{FA-ccin2p3-1f2d9ad5}, trained on the 9 gluon and $Z$ processes only, without the settings,
-  run at batch $128$ only. Blew up: seeds whose
-  validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
+  $q\bar q\to Z+4g$, $D_{\rm train}=10^4$ training events, $400$ epochs; batch $2048$ (first figure, $1953$ steps) and
+  $128$ (second, $31250$ steps). Each row is one start, trained at its own searched learning rate and then at seeds
+  $42$--$44$; the dot is the geometric mean over the seeds of the best validation MSE$(\ln|\mathcal M|^2)$ on a
+  logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar narrower than the dot is
+  hidden by it). From scratch: random initialisation, with the input settings where the row names them; log-rescaled
+  momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the
+  total incoming momentum, $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair
+  invariant as an input (\code{input\_pair\_logs}). Fine-tuned: started from a pretrained parent, the target
+  standardized with the fine-tune's own statistics; current setup: the 28-process parent \code{FA-ccin2p3-47e14eae},
+  with both settings; 28-process parent without them: \code{FA-ccin2p3-9a73698a}; 9-process parent:
+  \code{FA-ccin2p3-1f2d9ad5}, trained on the 9 gluon and $Z$ processes only, without the settings, run at batch $128$
+  only. Blew up: seeds whose validation rose above ten times its best so far, kept in the mean at their best
+  checkpoint.}
   \label{fig:ftm_zng4g_ftnoset}
 % allow: 4g 2048 128 400 1953 31250 42 44 8 9 28 2 10^4 1 10^{-8} because they are the batch sizes, the epochs and steps, the seeds, the parents' process counts, the square of |M|, the training size and the rescale's formula and epsilon
 \end{figure}
