@@ -7,7 +7,8 @@ and at the fixed batch B2 of D904 (right), mean over seeds 42-44 with bar = thei
 Same runs as step34fig.
 
     python3 analysis/kit_twoloop/fttb_fig.py [med_abs_ln|mse_ln]   # figure under OUT/fixed_batch; KIT values, gitignored
-    python3 analysis/kit_twoloop/fttb_fig.py cost   # upper bound on the GPU-h of re-tuning every fine-tune, from the registry
+    python3 analysis/kit_twoloop/fttb_fig.py wall <ids.txt> <log dir>   # the fine-tune searches' trial walls from their logs
+    python3 analysis/kit_twoloop/fttb_fig.py cost   # GPU-h of re-tuning every fine-tune, from those walls
 """
 import os, sys
 
@@ -63,21 +64,24 @@ def main(key="med_abs_ln"):
     assert all(srch(a, D)["choices"] == orig[D] for a in ("scr", "ftT", "ftTLL") for D in Ds[a]), "one first-search grid per D_train"
     assert all(srch("ftTb", D)["choices"] == orig[D][:2] for D in Ds["ftTb"]), "the re-search offered the first grid's two smallest"
     V = lambda p, a, b, D: fb.verdict(vals[p, a, D], vals[p, b, D])   # the seed-range rule (all three seeds of one arm beyond the other's)
-    ans = "; ".join(f"D_train = {D}: original {mean[0, 'ftT', D]:.3g}, re-tuned {mean[0, 'ftTb', D]:.3g}, from scratch "
-                    f"{mean[0, 'scr', D]:.3g}" for D in Ds["ftTb"])
+    ans = lambda p: "; ".join(f"D_train = {D}: original {mean[p, 'ftT', D]:.3g}, re-tuned {mean[p, 'ftTb', D]:.3g}, "
+                              f"from scratch {mean[p, 'scr', D]:.3g}" for D in Ds["ftTb"])
     hi = [D for D in Ds["ftTb"] if V(0, "ftT", "scr", D) == "HIGHER"]
     level = [D for D in Ds["ftTb"] if V(0, "ftTb", "scr", D) != "HIGHER"]
     stays = [D for D in Ds["ftTb"] if V(1, "ftT", "ftTb", D) == "HIGHER"]
+    assert stays == Ds["ftTb"], (key, stays)   # the caption's "bad hyperparameters" answer rests on every re-tuned D_train
     word = lambda L: " and ".join(map(str, L)) if L else "neither"
     untested = [f"{ARMS[a]['label'].rsplit(', original HPs', 1)[0]} at D_train = {D} ({'left' if p == 0 else 'right'})"
                 for p in (0, 1) for a in ("ftT", "ftTLL") for D in Ds[a]
                 if V(p, a, "scr", D) == "HIGHER" and not (a == "ftT" and D in Ds["ftTb"])]
     grid = "; ".join(f"{D}: {orig[D]}" for D in Ds["scr"])
     s._draw(spec, base, (
-        f"Re-tuning the tree-pretrained model: by the seed-range rule (all three seeds of one arm beyond the other's), "
-        f"its original-HP error is above from scratch at D_train = {word(hi)}, and re-tuned it is level with or below "
-        f"from scratch at D_train = {word(level)} (left, {ans}); on the right, at one batch, the original-HP model stays "
-        f"above the re-tuned one at D_train = {word(stays)}, so there the learning rate the search found is the cause. "
+        "Answer to \"might be bad HPs? bad luck in the sampling?\": bad hyperparameters. At the fixed batch (right, "
+        f"{ans(1)}) the original-HP tree-pretrained model stays above the re-tuned one at D_train = {word(stays)} with "
+        "every seed (all three seeds of one beyond all three of the other), and there the two differ only in learning "
+        "rate; each seed is its own draw of training events, so the gap is not the sample. At each search's own batch "
+        f"(left, {ans(0)}) the original-HP model is above from scratch with every seed at D_train = {word(hi)}, and "
+        f"re-tuned it is level with or below from scratch at D_train = {word(level)}. "
         f"It was re-tuned only at D_train = {word(Ds['ftTb'])}, where its ratio to from scratch on the left was largest "
         "(read on the median measure), hence the two re-tuned points; no other model was re-tuned. Gaps above from "
         "scratch by the same rule that were not re-tuned: " + ("; ".join(untested) or "none") + ". "
@@ -99,34 +103,55 @@ def main(key="med_abs_ln"):
         "and leaves the prediction unchanged."))
     return base + ".png"
 
+WALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ft_trial_wall.json")
+
+
+def wall(ids_file, log_dir):
+    """WALL: {trial job id: {sweep, total_s}} from tools/job_wall_split.py on each trial's site log
+    (`site logs <id> -n 3000000 > <log_dir>/<id>.log`), ids_file lines "<id> <sweep>". Timings only, no KIT value."""
+    import subprocess
+    ids = dict(ln.split() for ln in open(ids_file) if ln.strip())
+    out = os.path.join(log_dir, "split.json")
+    subprocess.run([sys.executable, os.path.join(fb.ROOT, "tools", "job_wall_split.py"),
+                    *[os.path.join(log_dir, f"{i}.log") for i in ids], "--json", out], check=True, stdout=subprocess.DEVNULL)
+    W = {os.path.basename(r["log"])[:-4]: {"sweep": ids[os.path.basename(r["log"])[:-4]], "total_s": r["total_s"]}
+         for r in fb.json.load(open(out))}
+    assert len(W) == len(ids) and all(isinstance(w["total_s"], (int, float)) for w in W.values()), "a log without its timing"
+    os.makedirs(os.path.dirname(WALL), exist_ok=True)
+    fb.json.dump(W, open(WALL, "w"), indent=0)
+    print("WALL", len(W), "->", WALL)
+
+
 def cost(runs_per_cell=14):
-    """Upper bound on GPU-h to re-tune every two-loop fine-tune (ftT, ftTL, ftTLL of each target, at each D_train of its
-    grid) as ftTb was: a search of 8 trials plus 3 seeds at the kept batch and 3 at B2 (runs_per_cell = 8 + 3 + 3; 3
-    fewer where the search keeps B2, which is not known before it runs). Hours per cell are the cell's own first
-    search, same setup: each COMPLETED trial job's submitted-to-finished time in the run registry (~/.local/share/
-    ccorch/runs.db, as b2_partb.py reads it), which includes queue time, so an upper bound; the 6 reruns at that
-    search's median trial time. The two cells ftTb already re-tuned are left out."""
-    import sqlite3, statistics
-    db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
+    """GPU-h to re-tune every two-loop fine-tune (ftT, ftTL, ftTLL of each target, at each D_train of its grid) as ftTb
+    was: a search of 8 trials plus 3 seeds at the kept batch and 3 at B2 (runs_per_cell = 8 + 3 + 3; 3 fewer where
+    the search keeps B2, not known before it runs, so the B2 reruns are counted). Hours per cell are its own first
+    search's 8 trials' job wall (WALL, read from their logs: start to last line, data, training, evaluation; one GPU
+    each), the 6 reruns at that search's median trial. The two cells ftTb already re-tuned are left out."""
+    import statistics
+    W = fb.json.load(open(WALL))
     S = fb.json.load(open(os.path.join(fb.ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]
     done = {x["sweep"].replace("ftTb", "ftT") for x in S if x["family"].startswith("ho2_ftTb_")}
-    tot, per, n = 0, {}, 0
+    tot, per, n, lo = 0, {}, 0, 0
     for x in S:
         f = x["family"]
         if not any(f == f"ho2_{a}_{f.rsplit('_', 1)[1]}" for a in ("ftT", "ftTL", "ftTLL")) or x["sweep"] in done:
             continue
-        h = [(b - a) / 3600 for a, b in db.execute("select submitted, finished from runs where job = 'sweep/trial_job.sh' "
-                                                     "and state = 'COMPLETED' and note like ?", (x["sweep"] + " hp%",))]
+        h = [w["total_s"] / 3600 for w in W.values() if w["sweep"] == x["sweep"]]
         assert len(h) == x["n_trials"] == 8, (x["sweep"], len(h))
         c = sum(h) + (runs_per_cell - len(h)) * statistics.median(h)
+        lo += sum(h) + 3 * statistics.median(h)
         tgt = f.rsplit("_", 1)[1]
         per[tgt] = per.get(tgt, 0) + c
         tot, n = tot + c, n + 1
-    print("COST upper bound per target GPU-h:", {k: round(v, 1) for k, v in sorted(per.items())}, f"total {tot:.1f} GPU-h over {n} cells")
+    print("COST per target GPU-h:", {k: round(v, 1) for k, v in sorted(per.items())},
+          f"total {tot:.1f} GPU-h over {n} cells ({lo:.1f} if every new search kept B2)")
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["cost"]:
         cost()
+    elif sys.argv[1:2] == ["wall"]:
+        wall(*sys.argv[2:4])
     else:
         print("FIG", main(*(sys.argv[1:] or ["med_abs_ln"])))

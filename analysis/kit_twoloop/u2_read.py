@@ -225,9 +225,10 @@ def hard(procs, R=None, base=None, runs=None):
             for arm in ARMS:
                 y = np.array([C[(proc, arm, Ds[-1], s)][st]["med_abs_ln"] for s in (42, 43, 44)
                               if (proc, arm, Ds[-1], s) in C])
-                med = float(np.median(y))
+                assert y.size == 3, (proc, arm, st, y.size)   # mean and std need all three seeds
+                m, sd = float(y.mean()), float(y.std(ddof=1))   # his D254 (2026-11-03): mean with an error bar, never per-seed markers
                 i = next(j for j, (q, pre, _) in enumerate(pans) if q == proc and st.startswith(pre))
-                recs.append({"panel": i, "arm": arm, "x": _centre(st), "y": med, "yerr": [med - y.min(), y.max() - med]})
+                recs.append({"panel": i, "arm": arm, "x": _centre(st), "y": m, "yerr": [sd, sd]})
         n = {st: C[(proc, "scrU2", Ds[-1], 42)][st]["n"] for st in sts}
         facts[proc] = {"D": Ds[-1], "strata": n}
     lab = dict(PROC)
@@ -242,8 +243,8 @@ def hard(procs, R=None, base=None, runs=None):
           "against the stratum's singular variable at the largest D_train, panels row by row: " + "; ".join(
               f"{PLAIN[p]} against {HARD_PLAIN[pre]}" for p, pre, _ in pans) + " (" + per + "). Each stratum "
           "sits at the geometric centre of its bin (or its one value); every stratum lies outside the training "
-          "rows. Each marker is the median over seeds 42, 43, 44 " + (runs or "of the 8-trial search's best hyperparameters") + ", its bar "
-          "the seeds' [min, max]. |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both arms are "
+          "rows. Each marker is the mean over seeds 42, 43, 44 " + (runs or "of the 8-trial search's best hyperparameters") + ", its bar "
+          "the seeds' standard deviation. |M|^2 is KIT's two-loop target V_2 (its ratio V_2/B times the Born B); both arms are "
           "scored on it, the V_2/B - U_2 arm with U_2 added back. " + legend(procs))
 
 

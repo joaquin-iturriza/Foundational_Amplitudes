@@ -469,9 +469,9 @@ def u2_b2(procs, key="med_abs_ln"):
             for a, w in v.items():
                 assert sorted(w) == [42, 43, 44], (proc, a, D, sorted(w))
                 y = np.array(list(w.values()))
-                m = float(np.median(y))
+                m, sd = float(np.mean(y)), float(np.std(y, ddof=1))   # his D254 (2026-11-03): mean with an error bar
                 cellsD[proc, a, D] = w
-                recs.append({"panel": i, "arm": a, "x": D, "y": m, "yerr": [m - float(y.min()), float(y.max()) - m]})
+                recs.append({"panel": i, "arm": a, "x": D, "y": m, "yerr": [sd, sd]})
             for sd in (42, 43, 44):   # both runs of a pair scored as many test rows, against the exact truth;
                 ra, rc = (R[at_b2(Cd, proc, a, D)[sd]] for a in ("scrU2", "scr"))   # rows and truth event by event
                 assert ra["n"] == rc["n"] and ra["truth_kind"] == rc["truth_kind"] == "exact", (proc, D, sd)
@@ -509,8 +509,8 @@ def u2_b2(procs, key="med_abs_ln"):
         f"at a batch size N_2 set by one fixed rule: for each process, arm and D_train one {trials}-trial search chose "
         "learning rate and batch size together, and N_2 is the second-smallest batch size that search offered; the run "
         "at N_2 uses the learning rate of that search's best trial, whatever batch size that trial had. N_2 differs "
-        f"between D_train values; per D_train (V_2/B arm / V_2/B - U_2 arm): {bt}. Each point is the median over seeds 42, 43, 44 (each its own "
-        "draw of training events), its bar the smallest to the largest seed; the two runs of each seed scored the same "
+        f"between D_train values; per D_train (V_2/B arm / V_2/B - U_2 arm): {bt}. Each point is the mean over seeds 42, 43, 44 (each its own "
+        "draw of training events), its bar their standard deviation; the two runs of each seed scored the same "
         "number of test events against KIT's exact values; each arm's points joined by a line; a "
         "point hidden under the other arm's marker lies within one marker of it"
         + ("; each panel has its own y range. " if len(procs) > 1 else ". ") +
