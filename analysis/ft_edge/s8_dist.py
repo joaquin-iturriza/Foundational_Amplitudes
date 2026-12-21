@@ -91,6 +91,7 @@ def claims(s):
         t, q = np.asarray(d["truth"], float), np.asarray(d["pred"], float)
         k = t >= 50
         out[d["arm"]]["bulk_ratio_dev"] = float("%.3g" % np.abs(q[k] / t[k] - 1).max())
+        out[d["arm"]]["bulk_ratio_dev_pct"] = float("%.3g" % (100 * np.abs(q[k] / t[k] - 1).max()))
     return out
 
 
