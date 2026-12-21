@@ -383,16 +383,23 @@ def summarise(tag, res):
     return out
 
 
+EVAL_TIMEOUT = 5400   # s per eval subprocess
+
+
 def run_eval(st, name, cfg, params_tag, n, seed, points=None):
     if points is None:   # placed chunks run side by side on one standalone at its default MadLoopParams
         set_params(st["dir"], STAB[params_tag])
     cmd = [sys.executable, __file__, "eval", "--dir", st["dir"], "--mg5", st["mg5"], "--n", str(n), "--seed", str(seed),
            "--pdg", *map(str, cfg["pdg_ids"]), "--m", *map(str, cfg["m_finals"])] + (["--points", points] if points else [])
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=5400,
-                       env=dict(os.environ, SETUPTOOLS_USE_DISTUTILS="stdlib"))
+    try:   # a timed-out chunk is recorded as an error (.err), so the rest is still assembled and written
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=EVAL_TIMEOUT,
+                           env=dict(os.environ, SETUPTOOLS_USE_DISTUTILS="stdlib"))
+    except subprocess.TimeoutExpired:
+        return {"error": f"timeout after {EVAL_TIMEOUT} s"}
+    finally:
+        if points is None:
+            set_params(st["dir"], {})
     js = [l for l in r.stdout.splitlines() if l.startswith("EVALJSON ")]
-    if points is None:
-        set_params(st["dir"], {})
     if not js:
         return {"error": (r.stdout[-1500:] + r.stderr[-2500:])}
     return json.loads(js[-1][9:])

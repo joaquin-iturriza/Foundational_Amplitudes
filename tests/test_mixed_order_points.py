@@ -48,3 +48,13 @@ def test_eval_points_chunks_resume(tmp_path, monkeypatch):
     out = M.eval_points(builds, {"e": {}}, str(pdir), 2)
     assert len(calls) == 4 and calls[-1].endswith("c001.npz")          # only the failed chunk ran again
     assert out["e"]["keys"] == [f"k{i}" for i in range(n)] and not out["e"]["errors"]
+
+
+def test_run_eval_timeout_is_an_error(monkeypatch):
+    import subprocess
+
+    def boom(*a, **k):
+        raise subprocess.TimeoutExpired(a[0], k.get("timeout"))
+    monkeypatch.setattr(M.subprocess, "run", boom)
+    res = M.run_eval({"dir": "x", "mg5": "y"}, "e", {"pdg_ids": [1, -1], "m_finals": [0.0]}, "default", 0, 0, points="p.npz")
+    assert res == {"error": f"timeout after {M.EVAL_TIMEOUT} s"}
