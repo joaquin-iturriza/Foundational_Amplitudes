@@ -137,7 +137,11 @@ def curves(site_name, reruns=False):
                   if t.endswith("|best") != reruns)
     os.environ.setdefault("SITE_PYTHON_ITEM", "fg_preproc")
     d = site_python(CURVES_SITE, toks, "FGCV", site=site_name)
-    json.dump(d, open(os.path.join(DATA, f"ft_curves_{'reruns' if reruns else 'best'}.json"), "w"), indent=1)
+    out = os.path.join(DATA, f"ft_curves_{'reruns' if reruns else 'best'}.json")
+    # a site that does not hold a run reads it as None: keep the curves an earlier read got from the site that does
+    old = json.load(open(out)) if os.path.exists(out) else {}
+    d = {k: (old[k] if not v.get("val_steps") and old.get(k, {}).get("val_steps") else v) for k, v in d.items()}
+    json.dump(d, open(out, "w"), indent=1)
     print(f"{sum(1 for v in d.values() if v.get('val_mse_curve'))} of {len(d)} trials with both curves")
 
 

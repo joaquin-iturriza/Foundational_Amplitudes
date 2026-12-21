@@ -1868,14 +1868,7 @@
     "gmean_m_B": 0.0006544202034843243,
     "G": 1.3130975800540339,
     "band": 2.38,
-    "blowups": [
-     "danqn seed 42: mu-MSE curve not read",
-     "danqn seed 43: mu-MSE curve not read",
-     "danqn seed 44: mu-MSE curve not read",
-     "v4qn seed 42: mu-MSE curve not read",
-     "v4qn seed 43: mu-MSE curve not read",
-     "v4qn seed 44: mu-MSE curve not read"
-    ],
+    "blowups": [],
     "nll_rise": [
      "danqn seed 42: validation blew up at step 7310 (best at step 5950)",
      "danqn seed 43: validation blew up at step 7140 (best at step 5950)",
@@ -1884,21 +1877,14 @@
      "v4qn seed 43: validation blew up at step 7480 (best at step 5950)",
      "v4qn seed 44: validation blew up at step 7310 (best at step 5950)"
     ],
-    "verdict": "unresolved: danqn seed 42: mu-MSE curve not read; danqn seed 43: mu-MSE curve not read; danqn seed 44: mu-MSE curve not read; v4qn seed 42: mu-MSE curve not read; v4qn seed 43: mu-MSE curve not read; v4qn seed 44: mu-MSE curve not read"
+    "verdict": "level"
    },
    "dc_sxsx_sxsxh": {
     "gmean_m_A": 0.004943033836349445,
     "gmean_m_B": 0.0012525396492796316,
     "G": 3.9464090731118278,
     "band": 2.38,
-    "blowups": [
-     "danqn seed 42: mu-MSE curve not read",
-     "danqn seed 43: mu-MSE curve not read",
-     "danqn seed 44: mu-MSE curve not read",
-     "v4qn seed 42: mu-MSE curve not read",
-     "v4qn seed 43: mu-MSE curve not read",
-     "v4qn seed 44: mu-MSE curve not read"
-    ],
+    "blowups": [],
     "nll_rise": [
      "danqn seed 42: validation blew up at step 4080 (best at step 170)",
      "danqn seed 43: validation blew up at step 4250 (best at step 340)",
@@ -1906,7 +1892,7 @@
      "v4qn seed 42: validation blew up at step 7990 (best at step 6460)",
      "v4qn seed 44: validation blew up at step 7480 (best at step 5610)"
     ],
-    "verdict": "unresolved: danqn seed 42: mu-MSE curve not read; danqn seed 43: mu-MSE curve not read; danqn seed 44: mu-MSE curve not read; v4qn seed 42: mu-MSE curve not read; v4qn seed 43: mu-MSE curve not read; v4qn seed 44: mu-MSE curve not read"
+    "verdict": "B better"
    },
    "dc_udx_wpvevex": {
     "gmean_m_A": 0.0076489203758587105,
@@ -1960,7 +1946,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7310 (best at step 5950)"
      },
      "43": {
@@ -1995,7 +1981,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7140 (best at step 5950)"
      },
      "44": {
@@ -2030,7 +2016,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 6630 (best at step 4930)"
      }
     },
@@ -2067,7 +2053,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7650 (best at step 5950)"
      },
      "43": {
@@ -2102,7 +2088,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7480 (best at step 5950)"
      },
      "44": {
@@ -2137,7 +2123,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7310 (best at step 5950)"
      }
     }
@@ -2176,7 +2162,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 4080 (best at step 170)"
      },
      "43": {
@@ -2211,7 +2197,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 4250 (best at step 340)"
      },
      "44": {
@@ -2246,7 +2232,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 4420 (best at step 510)"
      }
     },
@@ -2283,7 +2269,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7990 (best at step 6460)"
      },
      "43": {
@@ -2318,7 +2304,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": null
      },
      "44": {
@@ -2353,7 +2339,7 @@
         "n": 2000
        }
       ],
-      "blowup": "mu-MSE curve not read",
+      "blowup": null,
       "nll_rise": "validation blew up at step 7480 (best at step 5610)"
      }
     }
