@@ -557,7 +557,20 @@ def u2_b2_hard(procs):
     assert all(t in lines for t in runs.values()), sorted(t for t in runs.values() if t not in lines)[:3]
     R = {k: lines[t] for k, t in runs.items()}
     os.makedirs(FIG, exist_ok=True)
-    u.hard(list(procs), R=R, base=os.path.join(FIG, f"u2_B2_hard_{'_'.join(procs)}"), runs="of " + B2_RUNS)
+    S = {x["sweep"]: x for x in json.load(open(os.path.join(ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
+    Dl = {p: max(k[2] for k in runs if k[0] == p) for p in procs}
+    nb = {p: {a: (S.get(f"ho2_{a}_{p}_n{Dl[p]}_perm") if p in s.PERM else None) or S[f"ho2_{a}_{p}_n{Dl[p]}"]
+              for a in ("scr", "scrU2")} for p in procs}
+    for p in procs:
+        assert nb[p]["scr"]["choices"][1] == nb[p]["scrU2"]["choices"][1], p
+    txt = ("each run trained at one batch size N_2 = "
+           + "; ".join(f"{u.PLAIN[p]} {nb[p]['scr']['choices'][1]}" for p in procs)
+           + " at this D_train (D_train = the number of two-loop training events), the second-smallest batch size "
+           "offered by its own 8-trial search (one search per arm and D_train, learning rate and batch size chosen "
+           "together), the same N_2 in both arms, at the learning rate of that search's best trial whatever batch size "
+           "that trial had; hard_test = KIT's test events near the phase-space edges, binned in the singular variable "
+           "and never used in training; a marker hidden under the other arm's lies within one marker of it")
+    u.hard(list(procs), R=R, base=os.path.join(FIG, f"u2_B2_hard_{'_'.join(procs)}"), runs="(" + txt + ")")
     return os.path.join(FIG, f"u2_B2_hard_{'_'.join(procs)}.png")
 
 
