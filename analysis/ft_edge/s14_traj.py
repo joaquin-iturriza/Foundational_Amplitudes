@@ -1,0 +1,99 @@
+"""ft_edge step 14 (design 2026-12-15): the training trajectories of the width dose on e+e- -> t t~ one loop (V/B),
+D_train 3162, from data/step14r_traj.json (trajectory.py, 24 log-spaced checkpoints; readout.py traj, CPU job
+FA-ccin2p3-3f2a5ed5). All arms train from scratch: the target y = (ln(V/B) - mu)/sigma at its own mean with sigma in
+{0.146 (its own), 0.361, 0.894, 2.21, 5.474}, and at the parent's mean and sigma (0.220, 5.474), each at its search's
+pick, seeds 42-44.
+
+Figure 1 (ft_edge_s14_traj): as s15_traj, per arm the 3-seed geometric mean with a min-max bar (D254) of the val median,
+the ridge refit's val median, the mean CKA to the initialization and the relative weight distance from it.
+Figure 2 (ft_edge_s14_s43): sigma 0.894, the one arm whose seeds part: per seed the val median and the val MSE(ln V/B)
+at each checkpoint, and at the checkpoint of lowest validation loss (the straight line's alpha = 1 point for the
+median; the job log's `MSE (prepd) val` times sigma^2 for the MSE), drawn at x = 8500 * 1.15 as its own marker.
+    python3 analysis/ft_edge/s14_traj.py [--claims]
+"""
+import glob, json, os, re, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+from s15_traj import Q, YL, series   # noqa: E402
+
+# arm: (run dir prefix, trial indices, legend, colour, marker), ordered by the standardized width
+ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"own $\mu$, $\sigma=0.146$ (own)", "blue", "o"),
+        "sd0p3611": ("ftedge_s14_wsd0p3611_ee_ttbar_nlo/trial_107", ("00", "01", "02"), r"own $\mu$, $\sigma=0.361$", "sky", "D"),
+        "sd0p8938": ("ftedge_s14_wsd0p8938_ee_ttbar_nlo/trial_107", ("10", "11", "12"), r"own $\mu$, $\sigma=0.894$", "green", "v"),
+        "sd2p212": ("ftedge_s14_wsd2p212_ee_ttbar_nlo/trial_107", ("20", "21", "22"), r"own $\mu$, $\sigma=2.21$", "orange", "^"),
+        "sd5p474": ("ftedge_s14_wsd5p474_ee_ttbar_nlo/trial_107", ("30", "31", "32"), r"own $\mu$, $\sigma=5.474$", "purple", "<"),
+        "SP": ("ftedge_s13_spsrch_ee_ttbar_nlo/trial_105", ("50", "51", "52"), r"parent's $\mu=0.220$, $\sigma=5.474$", "vermillion", "s")}
+SIG = 0.8938
+sys.path.insert(0, ROOT)
+from tools.cache_guard import ARTIFACTS   # noqa: E402   site fetch's store
+RIDS = {42: ("FA-ccin2p3-a0576d62", "trial_10710"), 43: ("FA-ccin2p3-7ed93f34", "trial_10711"),
+        44: ("FA-ccin2p3-4d06f907", "trial_10712")}   # sigma 0.894's runs, their job logs from `site fetch <rid>`
+LOG = lambda sd: next(iter(glob.glob(os.path.join(ARTIFACTS, RIDS[sd][0], "**", RIDS[sd][1], "out_0.log"), recursive=True)))
+r3 = lambda x: float("%.3g" % x)
+
+
+def best_val_mse(log):
+    """MSE(ln V/B) on val at the checkpoint of lowest validation loss: the job log's first `MSE (prepd) val` (the
+    mean stage's best model) times sigma^2"""
+    m = re.search(r"MSE \(prepd\) val \S+: ([0-9.e+-]+)", open(log).read())
+    return float(m.group(1)) * SIG ** 2
+
+
+def main():
+    d = json.load(open(os.path.join(HERE, "data", "step14r_traj.json")))
+    s = series(d, ARMS)
+    arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3} for a, (_, _, lab, c, m) in ARMS.items()}
+    rec = [{"panel": p, "arm": a, "x": k, "y": m, "yerr": [m - lo, hi - m]}
+           for p, q in enumerate(Q) for a in ARMS for k, m, lo, hi in s[a][q]]
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_traj", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
+            "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log"} for q in Q]}
+    # figure 2: sigma 0.894 per seed
+    pre, idx = ARMS["sd0p8938"][:2]
+    seeds = {42 + n: next(v for k, v in d.items() if k.endswith(pre + i)) for n, i in enumerate(idx)}
+    xb = 8500 * 1.15
+    cols = {42: "blue", 43: "vermillion", 44: "green"}
+    arms2, rec2 = {}, []
+    for sd, x in seeds.items():
+        arms2[f"s{sd}"] = {"label": f"seed {sd}", "color": cols[sd], "marker": "o", "ms": 3}
+        arms2[f"b{sd}"] = {"label": None, "color": cols[sd],
+                           "marker": "*", "line": "", "ms": 8}
+        for st in x["steps"]:
+            if st["step"] > 0:
+                rec2 += [{"panel": 0, "arm": f"s{sd}", "x": st["step"], "y": st["val"]["med_r"]},
+                         {"panel": 1, "arm": f"s{sd}", "x": st["step"], "y": st["val"]["mse"]}]
+        b = next(p["val_med_r"] for p in x["interp"] if abs(p["alpha"] - 1) < 1e-9)
+        rec2 += [{"panel": 0, "arm": f"b{sd}", "x": xb, "y": b},
+                 {"panel": 1, "arm": f"b{sd}", "x": xb, "y": best_val_mse(LOG(sd))}]
+    spec2 = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_s43", "arms": arms2, "records": rec2,
+             "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+             "process": r"$e^{+}e^{-}\to t\bar t$, one loop, $\sigma=0.894$", "process_loc": "lower left",
+             "panels": [{"label": "", "ylabel": YL["val"], "yscale": "log"},
+                        {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm val}(\ln V/B)$", "yscale": "log"}]}
+    if "--claims" not in sys.argv:
+        for sp, name in ((spec, "s14_traj_spec.json"), (spec2, "s14_s43_spec.json")):
+            p = os.path.join(HERE, "data", name)
+            json.dump(sp, open(p, "w"), indent=1)
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    out = {a: {f"{q}_{k}": r3(m) for q, v in s[a].items() for k, m, *_ in v if k in (92, 885, 1882, 5830, 8500)}
+           for a in ARMS}
+    for a in ARMS:
+        v = {k: m for k, m, *_ in s[a]["val"]}
+        out[a]["val_gain_5830_8500"] = r3(v[5830] / v[8500])
+    for sd, x in seeds.items():
+        fin = x["steps"][-1]["val"]
+        b = next(p["val_med_r"] for p in x["interp"] if abs(p["alpha"] - 1) < 1e-9)
+        out[f"s{sd}"] = {"final_med": r3(fin["med_r"]), "best_med": r3(b), "final_mse": r3(fin["mse"]),
+                         "min_mse_ckpt": r3(min(st["val"]["mse"] for st in x["steps"])),
+                         "best_over_final": r3(b / fin["med_r"])}
+        out[f"s{sd}"]["best_mse"] = r3(best_val_mse(LOG(sd)))
+    print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main()

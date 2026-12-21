@@ -29,10 +29,10 @@ YL = {"val": MED, "refit": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge}/(V/
 g = lambda x: float(np.exp(np.mean(np.log(x))))
 
 
-def series(d):
+def series(d, arms=ARMS):
     """{arm: {quantity: [(step, gmean, min, max)]}} over the seeds present at each step (step 0 left out of the log x)"""
     out = {}
-    for a, (pre, idx, *_) in ARMS.items():
+    for a, (pre, idx, *_) in arms.items():
         runs = [next(v for k, v in d.items() if k.endswith(pre + i)) for i in idx]
         steps = sorted({s["step"] for r in runs for s in r["steps"] if s["step"] > 0})
         for q, f in Q.items():
