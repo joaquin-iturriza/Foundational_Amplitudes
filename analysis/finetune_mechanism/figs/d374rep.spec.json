@@ -374,7 +374,7 @@
  },
  "panels": [
   {
-   "label": "$q\\bar q\\to Z+4g$, this setup",
+   "label": "$q\\bar q\\to Z+4g$, batch 16384, cosine",
    "xticks": [],
    "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$"
   },

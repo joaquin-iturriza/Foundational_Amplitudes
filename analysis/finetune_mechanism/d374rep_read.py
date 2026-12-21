@@ -109,7 +109,7 @@ def main():
 
 VAL = r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$"
 LOG10 = r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"
-PANELS = [("zng", "val", r"$q\bar q\to Z+4g$, this setup", VAL),
+PANELS = [("zng", "val", r"$q\bar q\to Z+4g$, batch 16384, cosine", VAL),
           ("zng_d539", "val", r"$q\bar q\to Z+4g$, batch 2048, WSD", VAL),
           ("uug", "soft", r"$e^+e^-\to u\bar u g$, deepest soft bin", LOG10),
           ("uug", "bulk", r"$e^+e^-\to u\bar u g$, bulk test events", LOG10),
