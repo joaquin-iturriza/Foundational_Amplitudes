@@ -784,8 +784,11 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     zero = log_ratio and (pos <= 0).any()
     if zero:
         auto, ratio = True, "auto"
+    # a model's "pred_lo"/"pred_hi" (e.g. the lowest and highest seed's counts, D254): a shaded ratio band under its line
+    bands = [(np.where(np.asarray(m["truth"], float) > 0, np.asarray(m[k], float) / np.asarray(m["truth"], float), np.nan))
+             for m in models if "pred_lo" in m for k in ("pred_lo", "pred_hi")]
     if auto:
-        ratio = ratio_range(shared_ratios or rats)            # every bin with true events inside the frame
+        ratio = ratio_range(shared_ratios or rats + bands)    # every bin with true events inside the frame
         if log_ratio:   # the positive ratios and 1, no mirrored half (cold read 2026-12-14: an empty 1e-5..1 band)
             p = np.concatenate([x[np.isfinite(x) & (x > 0)] for x in (shared_ratios or rats)] + [np.ones(1)])
             # out to the enclosing powers of ten, so every panel carries a tick per decade on each side of 1 its data
@@ -817,6 +820,12 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
         # beyond explicit limits: drawn at the edge ("edge"), or left out ("hide": the caller names those bins)
         rr = np.where(rat > 0, rat, np.nan) if zero else rat if auto else np.clip(rat, *ratio) if beyond == "edge" else np.where((rat < ratio[0]) | (rat > ratio[1]), np.nan, rat)
         r.stairs(rr, np.asarray(m["edges"], float), baseline=None, **st)
+        if "pred_lo" in m:   # the band in the line's colour, behind the lines
+            tt = np.asarray(m["truth"], float)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                blo, bhi = (np.where(tt > 0, np.asarray(m[k], float) / tt, np.nan) for k in ("pred_lo", "pred_hi"))
+            r.stairs(bhi, np.asarray(m["edges"], float), baseline=blo, fill=True, alpha=0.25, lw=0,
+                     color=st.get("color", "k"), zorder=0)
         e = np.asarray(m["edges"], float)
         f = np.isfinite(rr) & ((rr > 0) if log_ratio else True)
         lone = f & ~np.r_[False, f[:-1]] & ~np.r_[f[1:], False]   # a bin with no ratio either side: a marker, so a lone

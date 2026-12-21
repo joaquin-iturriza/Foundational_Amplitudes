@@ -414,3 +414,19 @@ def test_ratio_labels_missing_bulk_warns(tmp_path):
     labs, warns, _ = _bulk_below_one(str(tmp_path), None, 1.0)
     assert not any(0.44 <= v <= 0.75 for v in labs), labs   # the case this replays
     assert any("miss the middle half" in w for w in warns), (labs, warns)
+
+
+def test_pred_band_in_ratio_panel():
+    """pred_lo/pred_hi (the seed range, D254): a filled ratio band from lo/truth to hi/truth, inside the auto range"""
+    e = np.arange(5.0)
+    t = np.array([10, 20, 20, 10])
+    m = dict(label="m", edges=e, truth=t, pred=np.array([10, 20, 20, 10]),
+             pred_lo=np.array([5, 18, 20, 9]), pred_hi=np.array([30, 22, 20, 11]))
+    fig, ax = ps.figure()
+    r = ps.true_pred_hist(ax, [m])
+    band = [p for p in r.patches if p.get_fill()]
+    assert len(band) == 1
+    d = band[0].get_data()
+    assert np.allclose(d.values, [3, 1.1, 1, 1.1]) and np.allclose(d.baseline, [0.5, 0.9, 1, 0.9])
+    lo, hi = r.get_ylim()
+    assert lo < 0.5 and hi > 3

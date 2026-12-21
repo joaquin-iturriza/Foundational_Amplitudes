@@ -61,7 +61,7 @@ kind "bubble": markers whose area and colour carry two more quantities (e.g. a s
   stacked one per row, each with the same colour bar; records {panel, x, y, s, c, open, marker?}; keys panels, cbar
   {label, log, vmin, vmax}, keys [{label, s, open, marker?}] (legend keys of marker area and style); see bubble().
 kind "truepred": true against predicted histograms with the ratio panel (plot_style.true_pred_hist). Records {arm,
-  edges, pred, truth}; keys xlabel, xscale (+ xscale_kw, e.g. {"linear_width": c} for "asinh"), log_ratio, ylabel and ratio_label (for weighted histograms), ratio_h (the ratio panel's height over the plot box), ratio_lim [lo, hi] (a linear ratio axis in place of the auto asinh one; ratio_ticks its labelled ticks).
+  edges, pred, truth, pred_lo?, pred_hi? (a range of predicted counts, e.g. lowest and highest seed: a ratio band)}; keys xlabel, xscale (+ xscale_kw, e.g. {"linear_width": c} for "asinh"), log_ratio, ylabel and ratio_label (for weighted histograms), ratio_h (the ratio panel's height over the plot box), ratio_lim [lo, hi] (a linear ratio axis in place of the auto asinh one; ratio_ticks its labelled ticks).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
 kind "truepred": the ratio panel is an asinh axis centred on 1, linear within the bulk of the bins' |pred/true - 1|
@@ -282,6 +282,7 @@ def _truepred_body(ps, spec, recs, fig, ax):
     by = {d["arm"]: d for d in recs}
     models = [{"label": s.get("label"), "edges": by[k]["edges"], "pred": by[k]["pred"], "truth": by[k]["truth"],
                "truth_label": s.get("truth_label"),
+               **{x: by[k][x] for x in ("pred_lo", "pred_hi") if x in by[k]},
                "style": {"color": _style(ps, s)["color"], "linestyle": s.get("line", "-") or "-",
                          **{x: s[x] for x in ("zorder", "lw") if x in s}}} for k, s in spec["arms"].items() if k in by]
     rng = tuple(spec["ratio_lim"]) if spec.get("ratio_lim") else "auto"   # auto: asinh over every bin's ratio (plot_style.true_pred_hist); ratio_lim a linear [lo, hi], beyond it at the edge
