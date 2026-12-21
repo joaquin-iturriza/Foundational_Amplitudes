@@ -90,7 +90,7 @@ def c_inf(m1, m2):
 #  - the box splits exactly by gamma^mu (l/-p2/) .. (l/+p1/) gamma_mu = 4(l-p2).(l+p1) + rest into an eikonal box (rank 1,
 #    reduced here with the 3x3 Gram of p1, p2, q at leading power: needs s C(0,1,3), s C(1,2,3) -> ln^2(-s/m^2)/2 + pi^2/3
 #    + 2 Li2(w), and the box8 limit) and two vertex triangles 2 X/(D0 D1 D2) (b_v); "rest" is nonzero only Yukawa-Yukawa
-#    (= 4 C_F (1+x) C2, identified) and for delta (-4 C_F w (1+x)(C2 + C12), identified on 24 points, 3 masses).
+#    (= 4 C_F (1+x) C2) and for delta (-4 C_F w (1+x)(C2 + C12)), both derived in rev 17c (box_rest below).
 #  - triangles (rank-2 PV on p1, q), self-energy and mass counterterm in closed form; the Dirac projections per class are
 #    rational: TT: q/, p1/ -> (u - 1), p2/ -> -(u - 1); YY: q/ -> (u - 1); TY: 1 -> (u - 1)/m.
 #  - delta's pieces sum to Phi_k = -4 C_F w (C2 + C12) (LL, each end) and Phi_T = 4 C_F w x (C2 + C12) (S).
@@ -183,14 +183,33 @@ def delta(x,w):
     tri=4*CF_*w*(x*e0(ladd(P["C12"],P["C1"],P["C2"],P["C0"]))+e0(ladd(P["C1"],P["C0"])))
     return dict(b_eik=beik,b_v1=bv1,tri_a=tri)
 
+def box_rest(x, w):
+    """rev 17c: the box's non-eikonal remainder per class Born, derived, term by term (t0 = p1 - k2; D0..D3 the gluon,
+    b(p1), top, b(p2) propagators; a = q - p2, b = q + p1, t = q + t0; C_i = the (0,1,2) triangle's PV coefficients on
+    (p1, t0), the (0,2,3) one equal by p1 <-> -p2; only the t0/ component survives between vbar(p2) .. u(p1)).
+    Rest = gamma^mu a/ V/ b/ gamma_mu - 4 (a.b) V/ = -2 (b.V) a/ - 2 (V.a) b/ - 2 (a.b) V/ + eps(b, V, a), and an
+    eps(b, V, a) term with coefficient c of eps(p1, k2, p2) projects to -s c (Gram(p1, k2, p2) / Born trace = s/4, exact).
+    YY (V = t): 2 b.t = D1 + D2 + m^2 - M_W^2, 2 t.a = D2 + D3 + m^2 - M_W^2, 2 a.b = D1 + D3 - s. The triangles give
+      -2 (2 C2 + C0); s t/ on the box gives s (D0 + D2); eps gives -s (D0 + D1 + D2 + D3); the (0,1,3) pieces have no t0
+      part; the (m^2 - M_W^2) box pieces are O(1/s). The 3x3 Gram at leading power: s D1 = s D3 = -C0, so the box adds
+      2 C0, and rest = C_F (u - 1) (-4 C2) = 4 C_F (1 + x) C2.
+    delta (V2 = delta2 -> -(2 M_W/s) k1, the other end k1/ M_W): the inner string is -(2/s) k1/ t/ k1/ = -(2/s)(2 (k1.t) k1/
+      - M_W^2 t/); the t/ part is O(1/s) x the YY rest; 2 k1.t = D2 - D3 + m^2 + M_W^2, and only the D3 cancellation
+      (the (0,1,2) triangle) survives: (2/s) [-2 (b.k1) a/ -> -s (C2 + C12); -2 (k1.a) b/ -> -s C12; -2 (a.b) k1/ ->
+      s (C0 + C1); eps -> -s (C0 + C1 + C2)] = -4 (C2 + C12); per the LL Born (= minus the Goldstone Born) that is
+      -4 C_F w (1 + x)(C2 + C12) at each end.  Each term is checked on top_pv's tensor engine (selftest 7)."""
+    P = pv_tri(x, w); e = lambda k: P[k][2]; u, w = -mp.mpf(x), mp.mpf(w)
+    yy = -2 * (2 * e("C2") + e("C0")) + 2 * e("C0")
+    dl = 2 * (-(e("C2") + e("C12")) - e("C12") + (e("C0") + e("C1")) - (e("C0") + e("C1") + e("C2")))
+    return {"YY": CF_ * (u - 1) * yy, "dk": -CF_ * w * (u - 1) * dl}
+
 def classes_lp(x,w):
     """LP (A, B) per W-helicity class at mu^2 = m^2, m = 1, c0 = A + B ln(s/m^2); TT, LL, S (= TL + LT)"""
     x,w=mp.mpf(x),mp.mpf(w)
-    be,bv,tr,se,P,d=beik(x,w),bv_(x,w),tri(x,w),sect(x),pv_tri(x,w),delta(x,w)
-    e0=lambda k:P[k][2]
+    be,bv,tr,se,d,rb=beik(x,w),bv_(x,w),tri(x,w),sect(x),delta(x,w),box_rest(x,w)
     TT=be["TT"][0]+2*bv["TT"]+2*tr["TT"]+se["se_v"]+se["ct_v"]-3*CF_
-    YY=be["YY"][0]+2*bv["YY"]+4*CF_*(1+x)*e0("C2")+2*tr["YY"]+se["se_v"]+se["ct_v"]
-    dk=d["b_eik"]+d["b_v1"]+d["tri_a"]-4*CF_*w*(1+x)*(e0("C2")+e0("C12"))
+    YY=be["YY"][0]+2*bv["YY"]+rb["YY"]+2*tr["YY"]+se["se_v"]+se["ct_v"]
+    dk=d["b_eik"]+d["b_v1"]+d["tri_a"]+rb["dk"]
     dT=d["b_eik"]+d["b_v1"]+d["tri_a"]
     LL=YY-15*CF_+2*dk
     S=be["TY"][0]+2*bv["TY"]+tr["TY"]+tr["YT"]+se["se_s"]+se["ct_s"]-9*CF_+dT
@@ -233,7 +252,10 @@ def width_TT(x, w, g):
 #    identity k2/ = b/ - t/ (b, t the loop bottom and top): (t/ + m) k2/ P_L b/ = (t/ + m) P_R D_b - D_t P_L b/ - m (t/ + m) P_L b/,
 #    i.e. the Goldstone (Yukawa) triangle (tri 'TY' in the W-Born normalisation) + the top two-point piece
 #    C_F (-2 x (B0 + B1) - 4 B0) (its Dirac projections on the LL / S Born are t/ P_L -> x, P_L -> -1/m) + the
-#    4-dim-numerator rational -C_F (2 + x) (from b_4^2 = D_b - b~^2; read on top_pv as exactly -C_F (2 + x) at four x).
+#    4-dim-numerator rational, derived in rev 17c: in the 4-dim numerator b_4^2 = D_b - q~^2 and t_4^2 = D_t + m^2 - q~^2,
+#    so the split leaves q~^2 (k2/ - m) P_R; gamma^mu .. gamma_mu makes it q~^2 (-2 k2/ - 4 m) P_L, and
+#    int q~^2 / (D0 D1 D2) = -1/2 (top_pv's selftest 4), so the rational is (k2/ + 2 m) P_L exactly (any kinematics,
+#    any mu; selftest 7); k2/ = p1/ - t0/ next to u(p1), so it projects to C_F (-x - 2).
 #  - b0: c2 = -2 C_F all in b0; Re c1 = -3 C_F + 2 C_F ln(s/m^2) at zero width (universal), so Re b0[-1] = that - b1 - b2;
 #    Im b0 = -2 pi C_F at eps^-1 and -pi B_class at eps^0 (each from ln(-s) = ln s - i pi in the box and the s-channel
 #    vertex); Re b0[0] = the zero-width class value (classes_lp) - r2(0) - b1 - b2.
@@ -255,7 +277,7 @@ def tri_L(x, w):
     for c, rY2 in (("YY", mp.mpf(1)), ("TY", u)):
         out[c] = lsc(CF_, ladd(lsc(4, ladd(l4, lsc(pq, ladd(P["C1"], P["C2"], P["C0"])), lsc(u, P["C2"]))), lsc(-2 * rY2, P["C2"])))
     B0, B1 = _B0B1(x)
-    out["kW"] = ladd(out["TY"], lsc(CF_, ladd(lsc(-2 * x, ladd(B0, B1)), lsc(-4, B0))), L(0, 0, -CF_ * (2 + x)))
+    out["kW"] = ladd(out["TY"], lsc(CF_, ladd(lsc(-2 * x, ladd(B0, B1)), lsc(-4, B0))), L(0, 0, CF_ * (-x - 2)))   # (k2/ + 2 m) P_L
     out["cS"] = lsc(CF_ * (u - 1), ladd(lsc(4, P["C00"]), lsc(-2 * mw2, sumC)))
     out["dl"] = lsc(4 * CF_ * mw2, ladd(lsc(-u, sumC), P["C1"], P["C0"]))
     return out
@@ -624,7 +646,47 @@ def selftest():
     for k in ("TT", "LL", "S"):
         assert abs(z[(k, mt, u)][0] - cw[k][0]) < 1e-5 and abs(z[(k, mt, u)][1] - cw[k][1]) < 1e-6, (k, z[(k, mt, u)], cw[k])
     assert all(abs(a - b) < 1e-12 for a, b in zip(lp_total_width(u, mt, 0.0), lp_total(u, mt)))
+    # 7. rev 17c: the derived pieces on top_pv's tensor engine (mu = m, sqrt s 1e8, x = 3, m_t 300)
+    _check_17c(T, mt, x)
     print("selftest ok")
+
+
+def _check_17c(T, mt, x, rs=1e8):
+    """box_rest (YY, delta) against the box minus its eikonal part, and s (D1 + D3) = -2 C0, on top_pv's tensors; the
+    kW rational: the W_L-vertex triangle minus its Ward pieces = (k2/ + 2 m) P_L as a matrix, at a non-forward point"""
+    import mpmath as mp
+    pt = T.Point(rs, x * mt ** 2 / rs ** 2, mt, mu2=mt ** 2)
+    r, m, L, M = pt.r, pt.mt, pt.loops, T.MW
+    q1, q2, q3 = ("q", T.slash(r[1])), ("q", T.slash(r[2]) + m * T.ONE), ("q", T.slash(r[3]))
+    X0 = T.slash(r[2]).dot(T.PL)                     # the Goldstone Born's Dirac structure
+    B, p1s, p2s = T.bar(X0), T.slash(pt.p1), T.slash(pt.p2)
+    proj = lambda I: mp.re(np.trace(I[2].dot(p1s).dot(B).dot(p2s)) / np.trace(X0.dot(p1s).dot(B).dot(p2s)))
+    g = np.diag([mp.mpf(v) for v in T.METRIC]).astype(object)
+    Tb = L((0, 1, 2, 3), 3)
+    def rest(V1, V2):                                # box - 4 (a.b) x inner string
+        tp = T.string([V1, q2, V2])
+        s13 = np.array([(r[1][i] + r[3][i]) * T.METRIC[i] for i in range(4)], dtype=object)
+        ab = [np.tensordot(Tb[j + 2], g, axes=([1, 2], [0, 1])) + np.tensordot(Tb[j + 1], s13, axes=([1], [0]))
+              + T.dot(r[1], r[3]) * Tb[j] for j in (0, 1)]
+        eik = 4 * (np.multiply.outer(ab[0], tp[0]) + np.tensordot(ab[1], tp[1], axes=([1], [0])))
+        return T.integrate(T.gluon_sandwich([q3, V1, q2, V2, q1]), Tb) - eik
+    m2, wq = mp.mpf(mt) ** 2, MW2 / mt ** 2
+    rb = box_rest(x, wq)
+    yy = T.CF * (pt.u - m2) * proj(rest(T.PR, T.PL))
+    d2 = [a - b / M for a, b in zip(T.polvecs(pt.k2)[2], pt.k2)]
+    dk = -T.CF * (pt.u - m2) * M / m2 * proj(rest(T.slash(pt.k1).dot(T.PL), T.slash(d2).dot(T.PL)))   # per LL Born
+    assert abs(yy - rb["YY"]) < 1e-7 and abs(dk - rb["dk"]) < 1e-7, (yy, rb["YY"], dk, rb["dk"])
+    G = mp.matrix([[T.dot(a, b) for b in r[1:]] for a in r[1:]])
+    D = mp.lu_solve(G, mp.matrix([T.dot(a, list(Tb[1][2])) for a in r[1:]]))
+    assert abs(pt.s * (D[0] + D[2]) * m2 + 2 * pv_tri(x, wq)["C0"][2]) < 1e-7
+    pt = T.Point(1e4, 0.3 * mt ** 2 / 1e8, mt, mu2=1.7 * mt ** 2)
+    r, m, L = pt.r, pt.mt, pt.loops
+    q1, q2 = ("q", T.slash(r[1])), ("q", T.slash(r[2]) + m * T.ONE)
+    K2 = T.slash(pt.k2).dot(T.PL)
+    rem = (T.integrate(T.gluon_sandwich([q2, K2, q1]), L((0, 1, 2), 2))
+           - T.integrate(T.gluon_sandwich([q2, -m * T.PL, q1]), L((0, 1, 2), 2))
+           - T.integrate(T.gluon_sandwich([q2, T.PR]), L((0, 2), 1)))
+    assert max(abs(v) for v in np.concatenate([rem[0].ravel(), rem[1].ravel(), (rem[2] - K2 - 2 * m * T.PL).ravel()])) < 1e-25
 
 
 if __name__ == "__main__":
