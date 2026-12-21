@@ -1,0 +1,20 @@
+MadLoop m_t 172.5  100 TeV k9: a -0.0204 d 0.0097 ok
+MadLoop m_t 172.5  100 TeV k10: a +0.1757 d 0.1829 ok
+MadLoop m_t 172.5  300 TeV k9: a +0.3057 d 0.2456 no verdict
+MadLoop m_t 172.5  300 TeV k10: a -1.4990 d 2.1000 no verdict
+MadLoop m_t   300  100 TeV k8: a +0.0529 d 0.0069 FAIL
+MadLoop m_t   300  100 TeV k9: a -0.0093 d 0.0088 ok
+MadLoop m_t   300  100 TeV k10: a +0.1729 d 0.1833 ok
+MadLoop m_t   300  300 TeV k9: a +0.4036 d 0.2409 no verdict
+MadLoop m_t   300  300 TeV k10: a -1.5358 d 2.0981 no verdict
+MadLoop m_t   300 1000 TeV k10: a +108.6190 d 105.4449 no verdict
+top_pv  m_t 172.5  100 TeV k9: a +0.0017 d 0.0002 ok
+top_pv  m_t 172.5  100 TeV k10: a +0.0002 d 0.0000 ok
+top_pv  m_t 172.5  300 TeV k9: a +0.0191 d 0.0024 ok
+top_pv  m_t 172.5  300 TeV k10: a +0.0021 d 0.0003 ok
+top_pv  m_t   300  100 TeV k8: a +0.0527 d 0.0070 FAIL
+top_pv  m_t   300  100 TeV k9: a +0.0055 d 0.0008 ok
+top_pv  m_t   300  100 TeV k10: a +0.0006 d 0.0001 ok
+top_pv  m_t   300  300 TeV k9: a +0.0589 d 0.0078 FAIL
+top_pv  m_t   300  300 TeV k10: a +0.0062 d 0.0008 ok
+top_pv  m_t   300 1000 TeV k10: a +0.0787 d 0.0104 FAIL
