@@ -165,7 +165,13 @@ def claims(s):
 if __name__ == "__main__":
     s = sys.argv[1]
     if "--claims" in sys.argv:
-        print(json.dumps(claims(s) | {"measures": {a: {m: float("%.3g" % np.exp(np.mean(np.log(v))))
+        pr = json.load(open(os.path.join(HERE, "data", f"step{s[1:]}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
+        seeds = {}   # each seed's value per measure, for a claim about one seed
+        for key, v in pr.items():
+            seeds.setdefault(key.split("|")[3].rsplit("_t", 1)[0], {}).update(
+                {m: {**seeds.get(key.split("|")[3].rsplit("_t", 1)[0], {}).get(m, {}), key.rsplit("|", 1)[1]: float("%.3g" % v[m])}
+                 for m, *_ in MEAS})
+        print(json.dumps(claims(s) | {"seeds": seeds, "measures": {a: {m: float("%.3g" % np.exp(np.mean(np.log(v))))
                                                             for m, v in d.items()} for a, d in measures(s).items()}}))
         sys.exit()
     for sp, kind in zip((*spec(s), measures_spec(s)), ("delta", "truepred", "measures")):
