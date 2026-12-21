@@ -500,6 +500,11 @@ def claims_b2():
     for c, v in R["drift"].items():
         D, a = c.split("_", 1)
         out[D].update({f"drift_{a}_min": f(min(v.values())), f"drift_{a}_max": f(max(v.values()))})
+    P = json.load(open(PT_REFIT))   # P_T's step-0 refit (pt_refit) and its own head's step-0 val, per seed
+    for D in ("d4", "d6"):
+        for k, (st, m) in {"refit0_PT": ("step0", "refit"), "val0_PT": ("step0", "val")}.items():
+            v = [P[f"{D}_PT_s{s}"][st][m] for s in SEEDS]
+            out[D].update({f"{k}_min": f(min(v)), f"{k}_max": f(max(v))})
     print(json.dumps(out))
 
 
