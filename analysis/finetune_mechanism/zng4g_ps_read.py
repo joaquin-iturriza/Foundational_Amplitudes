@@ -190,7 +190,8 @@ def plot(res):
             row = f"{c}|{k}"
             if not any(h[0].startswith(c + "|") for h in heads):
                 heads.append([row, lab])
-            recs.append({"arm": "mean", "row": row, "label": f"{name}, {len(v)} seeds", "x": g,
+            nb = sum(b.startswith(f"{c}|{k}|") for b in res["blowups"])   # blown-up seeds, read at their best checkpoint
+            recs.append({"arm": "mean", "row": row, "label": f"{name}, {len(v)} seeds" + (f" ({nb} blew up)" if nb else ""), "x": g,
                          "xerr": [g - g * np.exp(-sd), g * np.exp(sd) - g]})
     spec = {"kind": "ranked", "out": os.path.join(HERE, "figs", "zng4g_ps"), "records": recs, "arms": arms,
             "order": "given", "headings": heads, "xscale": "log", "h_mult": 2.2,

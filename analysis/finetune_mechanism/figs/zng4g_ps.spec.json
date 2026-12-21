@@ -5,7 +5,7 @@
   {
    "arm": "mean",
    "row": "1e3_b128|S_seed",
-   "label": "from scratch, 3 seeds",
+   "label": "from scratch, 3 seeds (1 blew up)",
    "x": 0.1441516028017759,
    "xerr": [
     0.0072148311384993835,
@@ -65,7 +65,7 @@
   {
    "arm": "mean",
    "row": "1e4_b128|Fn",
-   "label": "fine-tuned, 28-process parent, 11 seeds",
+   "label": "fine-tuned, 28-process parent, 11 seeds (1 blew up)",
    "x": 0.014339821056814266,
    "xerr": [
     0.0026204030216661414,
@@ -75,7 +75,7 @@
   {
    "arm": "mean",
    "row": "1e4_b128|Fn_pre",
-   "label": "fine-tuned, 28-process parent before cooldown, 11 seeds",
+   "label": "fine-tuned, 28-process parent before cooldown, 11 seeds (2 blew up)",
    "x": 0.015356468529256956,
    "xerr": [
     0.002667302374927502,
