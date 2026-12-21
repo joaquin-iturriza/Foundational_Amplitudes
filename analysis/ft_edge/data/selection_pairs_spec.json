@@ -32,6 +32,14 @@
    "line": "",
    "open": true
   },
+  "fs": {
+   "label": "search's pick, fine-tune against scratch",
+   "color": "black",
+   "marker": "o",
+   "ms": 9,
+   "line": "",
+   "open": true
+  },
   "diag": {
    "label": "equal ratios",
    "color": "grey",
@@ -120,7 +128,19 @@
   },
   {
    "panel": 0,
+   "arm": "fs",
+   "x": 158.0,
+   "y": 73.1
+  },
+  {
+   "panel": 0,
    "arm": "same_ee_ttbar_nlo",
+   "x": 0.751,
+   "y": 2.59
+  },
+  {
+   "panel": 0,
+   "arm": "fs",
    "x": 0.751,
    "y": 2.59
   },
@@ -276,13 +296,31 @@
   },
   {
    "panel": 0,
+   "arm": "fs",
+   "x": 62.2,
+   "y": 457.0
+  },
+  {
+   "panel": 0,
    "arm": "same_ee_ttbar_nlo",
    "x": 43.7,
    "y": 56.2
   },
   {
    "panel": 0,
+   "arm": "fs",
+   "x": 43.7,
+   "y": 56.2
+  },
+  {
+   "panel": 0,
    "arm": "same_bbx_zz",
+   "x": 0.557,
+   "y": 0.555
+  },
+  {
+   "panel": 0,
+   "arm": "fs",
    "x": 0.557,
    "y": 0.555
   },
@@ -343,6 +381,12 @@
   {
    "panel": 0,
    "arm": "same_ee_ttbar_nlo",
+   "x": 62.1,
+   "y": 29.2
+  },
+  {
+   "panel": 0,
+   "arm": "fs",
    "x": 62.1,
    "y": 29.2
   },

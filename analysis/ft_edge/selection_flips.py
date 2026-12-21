@@ -140,12 +140,15 @@ def figs(bvf, out):
         for r in out.get(S, []):
             x, y = r["best_val_med"]["ratio"], r["final_val_med"]["ratio"]
             pts.append({"panel": 0, "arm": ("flip" if r["flip"] else "same") + "_" + r["target"], "x": x, "y": y})
+            if r["pair"] == "F/S":   # the fine-tune at its search's pick against scratch at its own: ringed
+                pts.append({"panel": 0, "arm": "fs", "x": x, "y": y})
             lo, hi = min(lo, x, y), max(hi, x, y)
     pts += [{"panel": 0, "arm": "diag", "x": v, "y": v} for v in (lo / 1.5, hi * 1.5)]
     arms2 = {"same_ee_ttbar_nlo": {"label": r"$e^+e^-\to t\bar t$ one loop, verdict unchanged", "color": "blue", "marker": "o", "ms": 4, "line": ""},
              "same_bbx_zz": {"label": r"$b\bar b\to ZZ$ tree level, verdict unchanged", "color": "blue", "marker": "^", "ms": 4, "line": "", "open": True},
              "flip_ee_ttbar_nlo": {"label": r"$e^+e^-\to t\bar t$ one loop, verdict changed", "color": "vermillion", "marker": "s", "ms": 5, "line": ""},
              "flip_bbx_zz": {"label": r"$b\bar b\to ZZ$ tree level, verdict changed", "color": "vermillion", "marker": "D", "ms": 5, "line": "", "open": True},
+             "fs": {"label": "search's pick, fine-tune against scratch", "color": "black", "marker": "o", "ms": 9, "line": "", "open": True},
              "diag": {"label": "equal ratios", "color": "grey", "marker": "", "line": ":"}}
     spec2 = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_selection_pairs", "arms": arms2, "records": pts,
              "sharey": False, "ncols": 2, "legend_spare": True, "xscale": "log",
