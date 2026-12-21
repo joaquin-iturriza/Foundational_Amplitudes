@@ -13651,8 +13651,9 @@ over fresh weights on the $71$ soft events at $10^3$ ($1.76$, band $1.52$).
 The trajectories say why (Fig.~\ref{fig:uuddg_edge_val}). A ridge regression refit on the parent's frozen trunk at
 step 0 reaches a validation median of $0.683$ to $0.747$ at $10^2$ and $0.635$ to $0.645$ at $10^3$, at the level of the
 same refit on the fresh trunks of the from-scratch arm ($0.690$ to $0.761$, $0.660$ to $0.666$) and of fresh weights with
-the parent's inputs ($0.699$ to $0.764$, $0.645$ to $0.671$), and far above from scratch's final refit ($0.434$ to
-$0.458$, $0.0466$ to $0.0567$). The parent's trunk holds the target linearly no better than a fresh one with the parent's inputs, and trained as
+the parent's inputs ($0.699$ to $0.764$, $0.645$ to $0.671$), and above the same refit on from scratch's trunk at its
+selected checkpoint ($0.572$ to $0.658$ at $10^2$, $0.0757$ to $0.107$ at $10^3$; at its last checkpoint $0.434$ to
+$0.458$ and $0.0466$ to $0.0567$). The parent's trunk holds the target linearly no better than a fresh one with the parent's inputs, and trained as
 a whole from the parent's weights the network ends no lower than from fresh weights in the same setup (the $1.03$ and
 $1.17$ above): neither a linear read-out nor training finds anything of the target in the parent that a fresh network lacks. At step 0 (not drawn)
 the parent's own head reads $1.38$ at $10^2$ and $1.39$ at $10^3$, against $0.605$ and $0.606$ for from scratch
@@ -13672,7 +13673,7 @@ Test errors are the median over the $5000$ test events of $|\ln(|V_{\rm pred}|/|
 MSE$(\ln|V|)$ their mean square, of each run's final model (the mean at its best $\mathrm{val\_loss\_no\_reg}$
 checkpoint, then the $\sigma$ fit), the median of the three seeds; a ratio is of two such medians and its band the
 larger of the two cells' seed max over min, at least $1.12$.
-% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @245ed4481
+% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @b8e1df007
 % claim: d4.SatF=0.479
 % claim: d4.S_min=0.526
 % claim: d4.SatF_max=0.674
@@ -13737,6 +13738,10 @@ larger of the two cells' seed max over min, at least $1.12$.
 % claim: d4.S_refit_final_max=0.458
 % claim: d6.S_refit_final_min=0.0466
 % claim: d6.S_refit_final_max=0.0567
+% claim: d4.S_refit_best_min=0.572
+% claim: d4.S_refit_best_max=0.658
+% claim: d6.S_refit_best_min=0.0757
+% claim: d6.S_refit_best_max=0.107
 % claim: d4.F_val0=1.38
 % claim: d6.F_val0=1.39
 % claim: d4.S_val0=0.605
