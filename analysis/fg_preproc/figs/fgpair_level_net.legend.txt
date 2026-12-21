@@ -1,14 +1,9 @@
 # producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
-# data: bb51ad952a7077e8dc3cd3f1d1ac20068fa5507a
-ylabel: $\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$,\ntrained with $F_g$
+# data: 2cc4ca72b9e415f7aca054667591221e0e1bb3df
 ylabel: $\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$,\ntrained with $F_g$
 xlabel: $\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$,\ntrained with $F_R$
 xlabel: $\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$,\ntrained with $F_R$
-xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit
 axes: {"x": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_R$", "y": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_g$"}
 axes: {"x": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_R$", "y": ""}
-axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$, count fit", "y": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_g$"}
-process with an external gluon
-process without an external gluon
-open marker: no pretraining process\nhas the same final-state particles
+open marker: no pretraining process has\nthe same final-state particle counts
 $y=x$

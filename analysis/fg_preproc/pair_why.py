@@ -130,10 +130,10 @@ def level():
     key = lambda n: ("glu" if gl[n] else "nog") + ("_none" if grp[n] == 2 else "")
     # glu first, so the green points are drawn over the purple ones
     arms = {"cfit": {"label": "count fit: linear in the particle\ncounts of the pretraining processes", "color": "white", "marker": None, "line": "", "key": True},
-            "sfit": {"label": "split fit: separate counts with\nand without an external gluon", "color": "white", "marker": None, "line": "", "key": True},
+            "sfit": {"label": "split fit: separate coefficients with\nand without an external gluon", "color": "white", "marker": None, "line": "", "key": True},
             "glu": {"label": "process with an external gluon", "color": "purple", "marker": "o", "line": "", "ms": 3},
             "nog": {"label": "process without an external gluon", "color": "green", "marker": "s", "line": "", "ms": 3},
-            "open": {"label": "open marker: no pretraining process\nhas the same final-state particles", "color": "grey",
+            "open": {"label": "open marker: no pretraining process has\nthe same final-state particle counts", "color": "grey",
                      "marker": "o", "line": "", "ms": 3, "open": True, "key": True},   # a legend key, no data
             "nog_none": {"color": "green", "marker": "s", "line": "", "ms": 3, "open": True},
             "glu_none": {"color": "purple", "marker": "o", "line": "", "ms": 3, "open": True}}
@@ -149,19 +149,24 @@ def level():
     # F_g-target run (y), one panel without and one with external gluons
     recs = [{"panel": int(gl[n]), "arm": key(n), "x": round(off[n]["R"]["bias"], 3), "y": round(off[n]["g"]["bias"], 3)}
             for n in tree]
-    # third panel: the F_g network's level against the count fit's guess of it, T_hat - med T (guess minus truth, as
-    # med Delta is), so the fit's miss is read against the network's on each probe
-    recs += [{"panel": 2, "arm": key(n), "x": round(-M[("add", "T_g", n)], 3), "y": round(off[n]["g"]["bias"], 3)}
-             for n in tree]
-    net = {k: v for k, v in arms.items() if k not in ("cfit", "sfit")}
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_net"), "arms": net, "records": recs, "ncols": 2,
-                    "legend_spare": True,
-                    "panels": [{"label": "without an external gluon"}, {"label": "with external gluons"},
-                               {"label": "network trained with $F_g$,\nagainst the count fit's guess",
-                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit"}],
+    net = {k: (dict(v, label=None) if k in ("glu", "nog") else v) for k, v in arms.items() if k not in ("cfit", "sfit")}
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_net"), "arms": net, "records": recs,
+                    "panels": [{"label": "without an external gluon"}, {"label": "with external gluons"}],
                     "xlabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_R$",
                     "ylabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_g$"},
                    room=ROOM, legend_panel=1, panel_loc="upper left"))
+    # figure A1b: each network's level against the count fit's guess of it, T_hat - med T (guess minus truth, as
+    # med Delta is): a network that guessed the count fit's level would lie on y = x
+    recs = [{"panel": j, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(off[n][a]["bias"], 3)}
+            for j, (k, a) in enumerate((("T_g", "g"), ("T_R", "R"))) for n in tree]
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_fitnet"), "records": recs, "ncols": 3, "legend_spare": True,
+                    "arms": {k: v for k, v in arms.items() if k != "sfit"},
+                    "panels": [{"label": "network trained with $F_g$",
+                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit"},
+                               {"label": "network trained with $F_R$",
+                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit"}],
+                    "xlabel": "", "ylabel": r"$\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$"},
+                   room=0.03, panel_loc="upper left"))
     # figure A2, the stand-in: per held-out tree probe, the miss med T - T_hat of the particle-count fit (x) against
     # the same fit with gluon-dependent terms (y), one panel per target
     recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(-M[("glu", k, n)], 3)}
@@ -173,12 +178,13 @@ def level():
                    room=0.03, legend_panel=0, legend="upper left", panel_loc="lower right", top=0.2))
     # figure A3: per held-out tree probe, each part's particle-count-fit miss (y) against T_g's (x), one panel per part
     # of T_g = T_R + (ln F_R - ln F_P) + (ln F_P - ln F_g): a part on y = x carries T_g's miss
-    pa = {"T_R": (r"$P=\ln(|\mathcal{M}|^2/F_R)$", None), "prop": ("$P=\\ln(F_R/F_g)$,\nfrom the propagators alone", None),
-          "coup": ("$P=\\ln(F_R/F_g)$,\nfrom the couplings alone", None)}
+    pa = {"T_R": (r"$P=\ln(|\mathcal{M}|^2/F_R)$", None), "prop": ("$P=\\ln(F_R/F_P)$,\nthe propagator part", None),
+          "coup": ("$P=\\ln(F_P/F_g)$,\nthe coupling part", None)}
     have = [n for n in tree if ("add", "prop", n) in M]
     recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", "T_g", n)], 3), "y": round(-M[("add", k, n)], 3)}
             for i, k in enumerate(pa) for n in have]
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"), "arms": {k: v for k, v in arms.items() if k != "sfit"}, "records": recs, "ncols": 2,
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"), "arms": {"fp": {"label": "$F_P$: $F_R$'s coupling powers with\n$F_g$'s propagator denominators", "color": "white", "marker": None, "line": "", "key": True},
+                                                                          **{k: v for k, v in arms.items() if k != "sfit"}}, "records": recs, "ncols": 2,
                     "legend_spare": True,
                     "panels": [{"label": v[0]} for v in pa.values()],
                     "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$",

@@ -8,8 +8,9 @@ xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$
 axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\hat P-\\mathrm{med}\\,P$, count fit"}
 axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": ""}
 axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\hat P-\\mathrm{med}\\,P$, count fit"}
+$F_P$: $F_R$'s coupling powers with\n$F_g$'s propagator denominators
 count fit: linear in the particle\ncounts of the pretraining processes
 process with an external gluon
 process without an external gluon
-open marker: no pretraining process\nhas the same final-state particles
+open marker: no pretraining process has\nthe same final-state particle counts
 $y=x$

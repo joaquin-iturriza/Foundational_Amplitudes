@@ -14,6 +14,13 @@
  "legend_panel": 2,
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgpair_level_parts",
  "arms": {
+  "fp": {
+   "label": "$F_P$: $F_R$'s coupling powers with\n$F_g$'s propagator denominators",
+   "color": "white",
+   "marker": null,
+   "line": "",
+   "key": true
+  },
   "cfit": {
    "label": "count fit: linear in the particle\ncounts of the pretraining processes",
    "color": "white",
@@ -36,7 +43,7 @@
    "ms": 3
   },
   "open": {
-   "label": "open marker: no pretraining process\nhas the same final-state particles",
+   "label": "open marker: no pretraining process has\nthe same final-state particle counts",
    "color": "grey",
    "marker": "o",
    "line": "",
@@ -6464,10 +6471,10 @@
    "label": "$P=\\ln(|\\mathcal{M}|^2/F_R)$"
   },
   {
-   "label": "$P=\\ln(F_R/F_g)$,\nfrom the propagators alone"
+   "label": "$P=\\ln(F_R/F_P)$,\nthe propagator part"
   },
   {
-   "label": "$P=\\ln(F_R/F_g)$,\nfrom the couplings alone"
+   "label": "$P=\\ln(F_P/F_g)$,\nthe coupling part"
   }
  ],
  "xlabel": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$",

@@ -22,7 +22,7 @@
    "key": true
   },
   "sfit": {
-   "label": "split fit: separate counts with\nand without an external gluon",
+   "label": "split fit: separate coefficients with\nand without an external gluon",
    "color": "white",
    "marker": null,
    "line": "",
@@ -43,7 +43,7 @@
    "ms": 3
   },
   "open": {
-   "label": "open marker: no pretraining process\nhas the same final-state particles",
+   "label": "open marker: no pretraining process has\nthe same final-state particle counts",
    "color": "grey",
    "marker": "o",
    "line": "",
