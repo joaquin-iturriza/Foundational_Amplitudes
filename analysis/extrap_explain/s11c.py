@@ -93,7 +93,7 @@ def own_check(states=FT_REST4):
     """(local; a CC CPU job, call again) the self-check of step 15's reads, s4bft_dsigma's rule: every own-test-pool
     read in $SCRATCH/FT_SAVE/<cell>/<t>.npz reproduces the cell's recorded m = med|ln|M|^2_pred - ln|M|^2_true| on its
     own test pool (data/s4bft_m_*.json) within 1e-4; refuses if an arm has none"""
-    import re
+    import json, re
     from analysis.common.readers import site_python
     os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
     ref = {}
