@@ -1,0 +1,266 @@
+"""loop_r step 27 rev 14 / 14b / 14c (design_step27.txt): the held-out test of fwd_top on b b~ -> W+W-'s top-exchange
+(u) side. One CC CPU job (forward_synth's path, readers.site_python as `site run --job`):
+  - builds ONE new MadLoop standalone, v4_bbx_wpwm_mt300 = v4_bbx_wpwm with param_card_patches MT = ymt = 300,
+    WT = top_width_lo(300) (as recipes/gen_catalog_v4.py:152 patches MT / ymt / WT). It is registered in memory only
+    (nlo_virtual_pipeline.VIRT_PROCESSES, through this file's `_v` shim), so no catalog entry changes;
+  - refuses to build, re-certify or rmtree the existing v4_bbx_wpwm standalone: datagen.virt_backend_ready must
+    pass, else the job stops and reports. Both builds are labelled through the shim's --label-events, never through
+    datagen.ensure_virt_backend;
+  - places the u-side points of forward_synth.events at sqrt s = 100, 300, 1000 TeV, |u|/s = 1e-1 .. 1e-11 (5 per
+    decade), labels them on both builds (c0 = value/born, n_bad) with U as forward_synth.label_points (US_STEP26),
+    and records the new build's wall time (generate + compile + pole check) and the disk of both standalones.
+    python3 analysis/loop_r/top_heldout.py collect    # SITE_PYTHON_ITEM=loop_r: submits, then (again) reads -> data/top_heldout.json
+    python3 analysis/loop_r/top_heldout.py read       # rev 14c's rule via dks/top_chk.py on data/top_heldout.json
+    python3 analysis/loop_r/top_heldout.py selftest   # placement, the rule on synthetic input
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(HERE, "data", "top_heldout.json")
+OLD, OLD_NLO, NEW = "v4_bbx_wpwm", "v4_bbx_wpwm_nlo", "v4_bbx_wpwm_mt300"
+MT_OLD, MT_NEW, MW = 172.5, 300.0, 80.419
+SQRTS = (1e5, 3e5, 1e6)
+V = 10.0 ** -np.arange(1, 11.0001, 0.2)
+FLOOR = 0.05
+# c's floor: on an exact-L_m truth with c = 0 the light windows read |c| <= 0.033 (selftest), the m_t^2/|u| <= 1/30
+# power terms the fit's misfit d does not cover; 3x that. A proposed addition to rev 14c's rule, not reviewed.
+C_FLOOR = 0.1
+
+
+def _paths():
+    for d in (ROOT, os.path.join(ROOT, "tools")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+
+
+def new_entry():
+    _paths()
+    import mg5_pipeline_final as mg
+    import nlo_virtual_pipeline as Vp
+    e = dict(Vp.VIRT_PROCESSES[OLD])
+    e["param_card_patches"] = {**e.get("param_card_patches", {}), "MT": MT_NEW, "ymt": MT_NEW,
+                               "WT": round(mg.top_width_lo(MT_NEW), 6)}
+    e["why"] = "loop_r step 27 rev 14: held-out m_t = 300 build, in memory only"
+    return e
+
+
+def shim(argv):
+    """`top_heldout.py _v <process> ...`: nlo_virtual_pipeline's own main with the new entry registered first"""
+    _paths()
+    import nlo_virtual_pipeline as Vp
+    assert NEW not in Vp.VIRT_PROCESSES, f"{NEW} is already a catalog entry"
+    Vp.VIRT_PROCESSES[NEW] = new_entry()
+    sys.argv = [Vp.__file__] + argv
+    Vp.main()
+
+
+def _run_shim(args):
+    env = dict(os.environ, SETUPTOOLS_USE_DISTUTILS="stdlib", PYTHONDONTWRITEBYTECODE="1")
+    return subprocess.run([sys.executable, os.path.abspath(__file__), "_v"] + args, env=env, capture_output=True,
+                          text=True)
+
+
+def _du_kb(d):
+    r = subprocess.run(["du", "-sk", d], capture_output=True, text=True)
+    return int(r.stdout.split()[0]) if r.returncode == 0 and r.stdout else None
+
+
+def label(base, p, workers=None):
+    """(value, ok, born) of momenta p (n, 4, 4) on `base`'s standalone through the shim, chunks in parallel"""
+    import tempfile
+    from concurrent.futures import ThreadPoolExecutor
+    n = len(p)
+    W = max(1, min(n, workers or len(os.sched_getaffinity(0))))
+    tmp = tempfile.mkdtemp(prefix=f"zz_probe_topheld_{base}_", dir=os.environ.get("TMPDIR") or os.environ.get("SCRATCH"))
+    chunks = [c for c in np.array_split(np.arange(n), W) if len(c)]
+
+    def run(k):
+        f, o = os.path.join(tmp, f"mom_{k}.npy"), os.path.join(tmp, f"lab_{k}.npz")
+        np.save(f, np.asarray(p[chunks[k]], np.float64).reshape(len(chunks[k]), -1))
+        r = _run_shim([base, "--label-events", f, "--out", o, "--alphas-mz", "0.118"])
+        if r.returncode != 0 or not os.path.exists(o):
+            raise RuntimeError(f"label {base} chunk {k}: exit {r.returncode}\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+        return np.load(o)
+    with ThreadPoolExecutor(W) as ex:
+        res = list(ex.map(run, range(len(chunks))))
+    import shutil
+    shutil.rmtree(tmp, ignore_errors=True)
+    cat = {k: np.concatenate([r[k] for r in res]) for k in ("value", "ok", "born")}
+    return cat["value"], cat["ok"].astype(bool), cat["born"]
+
+
+def job():
+    """the CC CPU job: guard, build the new standalone, label both, print HELDOUT <json>"""
+    _paths()
+    import datagen
+    import mg5_pipeline_final as mg
+    import nlo_virtual_pipeline as Vp
+    from loop_factor import loop_factor
+    from analysis.loop_r.forward_synth import events, US_STEP26
+    assert mg.PROCESSES[OLD_NLO]["virt_base"] == OLD and not mg.PROCESSES[OLD_NLO].get("alphas_prefactor")
+    out = {"build": {}}
+    ok_old, why = datagen.virt_backend_ready(OLD_NLO)
+    out["build"]["existing_ready"] = [ok_old, why]
+    if not ok_old:   # never build, re-certify or rmtree the shared standalone: stop and report
+        out["stop"] = f"existing {OLD} standalone not ready on this site: {why}"
+        return out
+    out["build"]["existing_du_kb"] = _du_kb(Vp.virt_standalone_dir(OLD))
+    sa = Vp.virt_standalone_dir(NEW)
+    assert sa != Vp.virt_standalone_dir(OLD)
+    out["build"]["new_preexisting"] = os.path.isdir(sa)
+    t0 = time.time()
+    r = _run_shim([NEW, "--build", "--certify"])
+    out["build"]["new_wall_s"] = round(time.time() - t0, 1)
+    out["build"]["new_exit"] = r.returncode
+    out["build"]["new_log_tail"] = (r.stdout + r.stderr)[-1500:]
+    out["build"]["new_du_kb"] = _du_kb(sa)
+    out["build"]["new_param_card_patches"] = new_entry()["param_card_patches"]
+    if r.returncode != 0:
+        out["stop"] = "new build or its pole check failed"
+        return out
+    pdg = [5, -5, 24, -24]
+    for base, key in ((OLD, OLD_NLO + ":u"), (NEW, NEW + "_nlo:u")):
+        e = out[key] = {"pdg": pdg, "masses": [MW, MW], "build": base}
+        for rs in SQRTS:
+            p, v = events(rs, "u", MW, MW, V)
+            t0 = time.time()
+            val, ok, born = label(base, p)
+            c0 = np.where(ok, val / born, np.nan)
+            rec = {"v": v.tolist(), "c0": c0.tolist(), "n_bad": int((~ok).sum()), "label_s": round(time.time() - t0, 1)}
+            bc = lambda x: np.broadcast_to(np.asarray(x, np.float64), (len(p),))
+            for tag, kw in US_STEP26:   # U as forward_synth.label_points (no cc: two coloured legs, closed form)
+                parts = {}
+                loop_factor(p, np.broadcast_to(np.asarray(pdg), (len(p), 4)), parts=parts, **kw)
+                rec[tag] = sum(bc(x) for x in parts.values()).tolist() if parts else [0.0] * len(p)
+                for k, x in parts.items():
+                    rec[f"{tag}.{k}"] = bc(x).tolist()
+            e[str(int(rs))] = rec
+    return out
+
+
+SITE = r'''
+import json, traceback
+from analysis.loop_r.top_heldout import job
+try:
+    out = job()
+except Exception:
+    out = {"error": traceback.format_exc()[-3000:]}
+print("HELDOUT " + json.dumps(out))
+'''
+
+
+def verdict(res):
+    """rev 14c's rule. res: {build: (m_t, top_chk.main's output)}. Deep: fwd_top |a| <= max(3 d, FLOOR) on every deep
+    window of both builds; transition: fwd_top |a| below U_amp's by more than 3 hypot(d_fwd, d_Uamp) on every one;
+    b readout c = (b(300) - b(172.5)) / ln(300^2/172.5^2) per light window both builds hold"""
+    deep, trans = [], []
+    for name, (mt, o) in res.items():
+        for rs, ws in o.items():
+            for k, w in ws.items():
+                a, d = w["fwd_top"][:2]
+                au, du = w["U_amp"][:2]
+                if w["regime"] == "deep":
+                    deep.append((name, rs, k, a, d, abs(a) <= max(3 * d, FLOOR)))
+                elif w["regime"] == "transition":
+                    trans.append((name, rs, k, a, au, abs(a) < abs(au) - 3 * np.hypot(d, du)))
+    lnr = np.log(MT_NEW ** 2 / MT_OLD ** 2)
+    (n0, (_, o0)), (n1, (_, o1)) = sorted(res.items(), key=lambda x: x[1][0])
+    cs = []
+    for rs in o1:
+        for k, w in o1[rs].items():
+            w0 = o0.get(rs, {}).get(k)
+            if w["regime"] == "light" and w0 and w0["regime"] == "light":
+                b1, db1 = w["fwd_top"][2:]
+                b0, db0 = w0["fwd_top"][2:]
+                c, dc = (b1 - b0) / lnr, np.hypot(db1, db0) / lnr
+                cs.append((rs, k, c, dc, abs(c) > max(3 * dc, C_FLOOR)))
+    dp, tp = bool(deep) and all(x[-1] for x in deep), bool(trans) and all(x[-1] for x in trans)
+    v = "adopt (amp v+1, b open)" if dp and tp else ("C" if not dp else "D")
+    return {"deep": deep, "transition": trans, "c": cs, "verdict": v,
+            "c_reading": ("c != 0 beyond max(3 errors, C_FLOOR) on a light window: (B1) vertex search" if any(x[-1] for x in cs)
+                          else "c within max(3 errors, C_FLOOR) of 0: b to the constants' readings in order") if cs else "no light window"}
+
+
+def read(path=OUT):
+    _paths()
+    from analysis.loop_r.dks.top_chk import main as chk
+    d = json.load(open(path))
+    if "stop" in d or "error" in d:
+        sys.exit(f"top_heldout: the job did not label: {d.get('stop') or d.get('error')}")
+    print("build:", json.dumps({k: v for k, v in d["build"].items() if k != "new_log_tail"}))
+    res = {}
+    for key, mt in ((OLD_NLO + ":u", MT_OLD), (NEW + "_nlo:u", MT_NEW)):
+        print(f"== {key} (m_t {mt}), n_bad per energy:", {rs: d[key][rs]["n_bad"] for rs in d[key] if rs.isdigit()})
+        res[key] = (mt, chk(path, key, mt))
+    r = verdict(res)
+    for x in r["deep"]:
+        print("deep  %-26s %7s k%s fwd_top a %+.3f d %.3f %s" % (*x[:5], "ok" if x[5] else "FAIL"))
+    for x in r["transition"]:
+        print("trans %-26s %7s k%s fwd_top a %+.3f U_amp a %+.3f %s" % (*x[:5], "reduced" if x[5] else "NOT reduced"))
+    for x in r["c"]:
+        print("light %7s k%s c = Delta b / %.3f = %+.3f +- %.3f %s" % (x[0], x[1], np.log(MT_NEW ** 2 / MT_OLD ** 2),
+                                                                      x[2], x[3], "(beyond max(3 err, C_FLOOR))" if x[4] else ""))
+    print("VERDICT:", r["verdict"], "|", r["c_reading"])
+    return r
+
+
+def selftest():
+    import tempfile
+    _paths()
+    from analysis.loop_r.forward_synth import events
+    CF = 4 / 3
+    # placement: |u|/s = v at every energy down to 1e-11, on shell, momentum conserved
+    for rs in SQRTS:
+        p, v = events(rs, "u", MW, MW, V)
+        assert len(v) == len(V), (rs, len(v))
+        q = p[:, 0] - p[:, 3]
+        assert np.allclose(-(q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1)) / rs ** 2, v, rtol=1e-4), rs
+        assert np.allclose(p[:, 0] + p[:, 1], p[:, 2] + p[:, 3])
+        assert np.allclose(p[:, 3, 0] ** 2 - (p[:, 3, 1:] ** 2).sum(1), MW ** 2, rtol=1e-6)
+    # the rule on synthetic truths: c0 - U_dl = fwd_top(m_t) + c ln(m_t^2) L + smooth, U_dl = 0
+    def fake(cq, massless=False):
+        d = {"build": {}}
+        for key, mt in ((OLD_NLO + ":u", MT_OLD), (NEW + "_nlo:u", MT_NEW)):
+            e = d[key] = {}
+            for rs in SQRTS:
+                s, L = rs ** 2, np.log(1 / V)
+                Lm = np.log(s / (V * s + mt ** 2))
+                c0 = CF * Lm ** 2 - 3 * CF * Lm + 5.0 * Lm + cq * np.log(mt ** 2) * Lm + 0.3
+                if massless:   # the light-quark double log everywhere: the deep windows must fail -> (C)
+                    c0 = CF * L ** 2 - 3 * CF * L
+                e[str(int(rs))] = {"v": V.tolist(), "c0": c0.tolist(), "Urun.dl": [0.0] * len(V), "n_bad": 0}
+        f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+        json.dump(d, f)
+        f.close()
+        return f.name
+    r = read(fake(0.0))
+    assert r["verdict"].startswith("adopt") and r["c"] and not any(x[4] for x in r["c"]), r["c"]
+    r = read(fake(CF))   # a quasi-collinear c ln(m_t^2) L: c = C_F read back on the light windows
+    assert r["c"] and all(abs(x[2] - CF) < 0.15 and x[4] for x in r["c"]), r["c"]
+    assert read(fake(0.0, massless=True))["verdict"] == "C"
+    print("SELFTEST DONE")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "_v":
+        shim(sys.argv[2:])
+    elif cmd == "collect":
+        _paths()
+        from analysis.common.readers import site_python
+        d = site_python(SITE, [], "HELDOUT", job=True, timeout=600, job_timeout=7200)
+        json.dump(d, open(OUT, "w"), indent=1)
+        print(json.dumps({k: d[k] for k in ("build", "stop", "error") if k in d}))
+    elif cmd == "read":
+        read()
+    elif cmd == "selftest":
+        selftest()
+    else:
+        sys.exit(__doc__)
