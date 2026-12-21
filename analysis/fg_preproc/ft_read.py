@@ -271,9 +271,10 @@ def analyse(best=False):
             w = rows[case]
             w["verdict"] = ("unresolved: " + "; ".join(w["blowups"]) if w["blowups"] else
                             verdict(w["G"], w["band"], G0 or 1.0) if w["G"] else "not read")
-        if c.get("floor") and rows[c["floor"]]["G"]:
-            f = rows[c["floor"]]
-            f["verdict"] = "floor: " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
+        for role in ("floor", "beside"):   # both trained by both catalogues: read against the band alone
+            if c.get(role) and rows[c[role]]["G"]:
+                f = rows[c[role]]
+                f["verdict"] = role + ": " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
         figure(name + sfx, c, R, cases)
         if best and cv:
