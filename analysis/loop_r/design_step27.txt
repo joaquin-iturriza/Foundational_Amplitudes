@@ -847,3 +847,53 @@ enters loop_factor); (ii) verdict C's k8 failure re-read on the tool's values (i
    round(mg.top_width_lo(mt), 6) as top_heldout.new_entry does (selftest: 1.4915, 8.729709, 0.093931), so compute(100,
    ...) and compute(500, ...) run; forward()'s docstring states v ~ 3e-9 at its largest |u| and check_3e9 up to 3e-7;
    born_LL reuses Point.tree.
+
+== rev 16 (2026-12-21): the m_t = 100 / 500 scan's bar, from top_pv's prediction (dks/top_regge.py, 4e235f40c) ==
+What is derived first (rev 15d (i); top_regge.py docstring, data/top_regge_check.txt). The massive-quark trajectory is
+a Dirac matrix (Bogdan-Grabovsky eq. 5). Between the b-W-t vertices it has two projections. TT and LL (Goldstone-
+Goldstone) keep the q/ part, omega_V = ln(m^2 + |u|) - (m^2/|u|) ln(1 + |u|/m^2). TL / LT flip chirality and keep the
+scalar part, omega_S = 2 ln(m^2 + |u|) - ln m^2 (KLPV eq. 1.3). The leading-power Born weights are
+TT : LL : TL+LT = 1 : r^2/4 : r/x (r = m^2/M_W^2, x = |u|/m^2). Then DB = -2 C_F D[f_V omega_V + f_S omega_S].
+  - At zero width and mu^2 = 1 this equals top_pv to 1.4e-7 on every row of top_pv_forward.json's grid, per class.
+  - Light regime: DA -> D[f_LL (-6 C_F ln(|u|/m^2) + kappa)], from the Yukawa (LL) running from m_t to |u|. kappa = 2.665
+    is read, not derived. So c -> c_inf = 6 C_F D[r^2/(4 + r^2)] / ln(m2^2/m1^2): 1.002 for 172.5 -> 300; top_pv at zero
+    width reads 0.98-1.06 on rev 15's v range.
+  - Not closed: DA at |u| <~ m^2, and the tree top width. The width breaks the poles' universality: c2 = -2.66446, not -8/3,
+    at m_t 300, |u| = 1e3 m(172.5)^2. So at mu^2 = s (MadLoop's convention) c0 gets extra ln s and ln^2 s terms. That is
+    the residual against top_pv_forward.json (up to +0.035 at mu^2 = 1), the +0.15 on rev 15's c_loc (1.17 against 1.00
+    at zero width), and the +0.1 on the MadLoop-read DB rows at large |u|.
+Prediction (data/top_scan_pred.json, top_scan_pred_read.txt): top_pv's c0 (HV, mu^2 = s, build widths 0.093931 /
+  1.4915 / 40.939379 GeV) on exactly the scan's momenta (forward_synth.events, top_heldout.V, 1000 and 3000 TeV), laid out
+  as top_heldout.json so that top_chk.py and top_dmt.py read the job's output and the prediction by the same code.
+  Per pair (top_dmt readers):
+  - c_loc plateau (v <= 1e-3, |u| >= 1e3 m2^2), 1000 / 3000 TeV:
+      100 -> 172.5: 3.496 (3.493..3.512) / 3.489 (3.485..3.510); c_inf 3.426.
+      172.5 -> 500: 0.830 (0.822..0.841) / 0.808 (0.804..0.836); c_inf 0.587, the gap being the 500 GeV width.
+    Rev 15's single-log hypotheses predicted H1 0.964 / 1.226, H2 1.333, H0 1.17: all are off the prediction by > 0.4.
+  - DB(u), 1000 -> 3000 TeV (s_slope), deep to light:
+      100 -> 172.5: -2.884 at |u| = 0.01 m(100)^2, through 0 near 24 m^2, peaks +0.070 near 160 m^2, +0.061..+0.080 beyond.
+      172.5 -> 500: -5.660 at 3.4e-3 m(172.5)^2, through 0 near 10 m^2, +0.648 at 84 m^2, +0.49..+0.51 beyond, where the
+      zero-width closed form gives +0.004..+0.08 (the width term).
+  - Per build, fwd_top's a per window (rev 14e's reader). At 100: light |a| <= 0.022; transition k7-k9 down to -0.395.
+    At 172.5: light <= 0.055; transition down to -1.106. At 500: light up to +0.173; transition from -2.773 to +0.704;
+    one deep window (1000 TeV k10, a +0.093), which lies below MadLoop's stable range.
+Bar (fixed before the job):
+  (1) Pointwise: |c0_MadLoop - c0_top_pv| <= 0.01 at every point MadLoop returns (n_bad = 0) with v >= 2.5e-7 at 1000 TeV
+      and v >= 1e-6 at 3000 TeV. 0.01 is rev 15e's onset criterion. Above the onset the 1-10 TeV deviations are <= 1e-4.
+      The v limits: 1000 TeV is the measured onset (1.6e-7 at both masses, top_pv_read.txt). 3000 TeV is an estimate:
+      the onset grew x10 and x4 per energy step, so x4-10 here. Below the limits each mass's onset is recorded, not judged.
+  (2) Readouts, on judged points only: each DB row within 0.05 of top_pv's, and each c_loc slope and plateau median within
+      0.05 of top_pv's (rev 15b's tolerance). Each window's a within max(3 d, 0.05) of top_pv's (rev 14b's floor); windows
+      with 3 d >= 7/12 get no verdict (rev 15b item 4).
+Outcomes and next steps:
+  (A) Everything passes at both masses. top_pv holds against MadLoop from r = 1.55 to 38.7 and from Gamma_t = 0.094 to
+      40.9 GeV, so the closed form's m_t dependence (weights, projections, the Yukawa log) is validated through it. Next:
+      derive the two impact factors (DA at |u| <~ m^2) and the width term in closed form. Only then does a form go into
+      loop_factor's top gate, with m_t and Gamma_t from the entry.
+  (B) (1) fails only at 500 GeV, and the failures grow with |u| (where the width term is large): top_pv's width
+      treatment (Breit-Wigner tree propagator, real loop masses) is not MadLoop's at large Gamma_t. Next: read MadLoop's
+      top-width scheme in the standalone (complex mass or not) and match it. No fit.
+  (C) (1) fails at 100 GeV: suspect the build (the ymt / WT patch), checked from its param card before any physics reading.
+  (D) Only (2) fails: a reader artefact, because (2) follows from (1). Fix the reader and re-read.
+  The scan's original question (c's m_t dependence) is answered by the derivation (c_inf). What the scan adds is the check
+  that top_pv, the closed form's reference, is MadLoop at masses it was not built on.
