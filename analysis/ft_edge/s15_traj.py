@@ -64,6 +64,12 @@ def main():
     r = lambda x: float("%.3g" % x)
     out = {a: {f"{q}_{k}": r(m) for q, v in s[a].items() for k, m, *_ in v if k in (92, 885, 1882, 5830, 8500)}
            for a in ARMS}
+    for a in ARMS:   # the paragraph's bounds over every plotted checkpoint, not only the five above
+        v = {k: m for k, m, *_ in s[a]["val"]}
+        out[a]["val_max_after92"] = r(max(m for k, m in v.items() if k > 92))
+        out[a]["val_gain_5830_8500"] = r(v[5830] / v[8500])
+        rf = [m for k, m, *_ in s[a]["refit"] if k in (885, 1882)]
+        out[a]["refit_885_1882_min"], out[a]["refit_885_1882_max"] = r(min(rf)), r(max(rf))
     # the test median at the best checkpoint (step2_read, data/step15r_read.json) and the final weights' val median
     rd = json.load(open(os.path.join(HERE, "data", "step15r_read.json")))["ee_ttbar_nlo"]["arms"]
     for a in ARMS:
