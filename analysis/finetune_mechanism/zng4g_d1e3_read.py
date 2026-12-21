@@ -6,7 +6,7 @@ batch-128 arms on q q~ -> Z+4g. S1k from scratch, Fn1k fine-tuned from the 28-pr
 Measure: best val MSE(log|M|^2) = min val mu-MSE x prepd_std^2 (each run's own data_stats.json). The chosen trial is
 the search's lowest val_loss; a seed run belongs to the trial whose lr its config.yaml carries, and an arm is read
 from the seeds of its current chosen trial only. Ratio r = three-seed geometric means, log noise
-sigma_r = sqrt((s_a^2 + s_b^2) / 3), s = an arm's log sd over its seeds; 2-sigma interval exp(log r +- 2 sigma_r);
+sigma_r = sqrt(s_a^2/n_a + s_b^2/n_b), s = an arm's log sd over its seeds; 2-sigma interval exp(log r +- 2 sigma_r);
 the 9-pairing 10-90% range beside. Fn1k/S1k: hi < 1 gain, lo > 1 cost, else unresolved. Fg1k/Fn1k: hi < 1 dilution
 yes, lo > 0.65 and hi >= 1 no effect of the needed size, lo > 1 gluon worse, else unresolved.
 
@@ -62,7 +62,7 @@ def q(xs):
 def ratio(a, b):
     la, lb = np.log(a), np.log(b)
     lr = la.mean() - lb.mean()
-    sig = np.sqrt((la.std(ddof=1) ** 2 + lb.std(ddof=1) ** 2) / 3)
+    sig = np.sqrt(la.var(ddof=1) / len(la) + lb.var(ddof=1) / len(lb))   # the standard error of each mean
     return {"r": float(np.exp(lr)), "lo": float(np.exp(lr - 2 * sig)), "hi": float(np.exp(lr + 2 * sig)),
             "sigma_r": float(sig), "q10_50_90": q([x / y for x, y in itertools.product(a, b)])}
 

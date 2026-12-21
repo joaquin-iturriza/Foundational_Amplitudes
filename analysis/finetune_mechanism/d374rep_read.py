@@ -23,7 +23,7 @@ from zng4g_d1e3_read import ratio  # noqa: E402
 
 PROCS = {"uug": "ee_uug", "zng": "uq_zgggg"}
 ARMS = ("off", "soft")
-SEEDS = (42, 43, 44)
+SEEDS = {"uug": (42, 43, 44, 45, 46, 47), "zng": (42, 43, 44)}   # u u~ g 45-47: outcome (c) of its 42-44 read
 
 REMOTE = r'''
 import json, os, sys
@@ -64,7 +64,7 @@ def main():
     if "--cached" in sys.argv:
         raw = json.load(open(cache))
     else:
-        args = [f"'{p}|{a}|{s}#{run_dir(p, a, s)}'" for p in PROCS for a in ARMS for s in SEEDS]
+        args = [f"'{p}|{a}|{s}#{run_dir(p, a, s)}'" for p in PROCS for a in ARMS for s in SEEDS[p]]
         raw = site_python(REMOTE, args, "D374REP")
         json.dump(raw, open(cache, "w"))
     res = {"missing": [], "blowups": [], "cells": {}}
@@ -86,7 +86,7 @@ def main():
     for p in PROCS:
         cell = {}
         for m in ("bulk", "val", "soft"):
-            per = {a: [vals.get(p, {}).get(a, {}).get(s, {}).get(m) for s in SEEDS] for a in ARMS}
+            per = {a: [vals.get(p, {}).get(a, {}).get(s, {}).get(m) for s in SEEDS[p]] for a in ARMS}
             if any(x is None for a in ARMS for x in per[a]):
                 continue
             cell[m] = {a: per[a] for a in ARMS}
