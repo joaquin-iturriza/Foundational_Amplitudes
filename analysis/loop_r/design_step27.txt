@@ -1096,3 +1096,51 @@ eikonal on the engine (<= 3e-8), s (D1 + D3) = -2 C0, and the kW rational matrix
 What remains: no integer fit is left in the zero-width LP closed form or in its width term. kappa = 2 C_F was already
 derived (rev 17). Two pieces are still not derived: the scheme constants -15 / -9 / -3 C_F in classes_lp (rev 17
 names them as the on-shell Yukawa counterterm's) and Im b0 at eps^0 = -pi B_class (rev 17b, read on 8 points x 3 classes).
+
+== rev 16d (2026-12-21): row E's triage of FA-ccin2p3-a8016291 and the next attempt (dks/top_scan.py triage; data/top_scan_triage.txt) ==
+The lab LLM's triage did not answer (opencode returned no model step), so the log was read directly: the job ended
+COMPLETED, exit 0; both new builds passed their pole check (top width zeroed, max rel 2.3e-6 / 3.9e-7, MadLoop rc
+stable 100/100); the param cards carry MT = ymt = 100 / 500, WT = 0.093931 / 40.939379. No error, no stop.
+1. The 172.5 control at 3000 TeV: the MadLoop side is the one that moves (inferred: its per-point codes were not kept).
+   - top_pv is precision-stable: stored, dps 60 and dps 100 agree to 6 decimals on 5 failing points (triage (ii)).
+   - The job path is sound where it was checked before: the scan's labels of the existing build reproduce rev 14's
+     (top_heldout.json, same momenta) to 1.5e-5 / 2.4e-7 / 0 at 100 / 300 / 1000 TeV, same NaN pattern (triage (i)).
+     forward_synth.events and top_pv.kinematics are the same formula, no random draw.
+   - The 3000 TeV residual c0_ML - c0_pv - dhv is flat in v: +0.186 for 172.5 and +0.044 for 100 over v = 6e-3 .. 1e-4,
+     erratic at v >= 2.5e-2, rolling into the low-v onset below 1e-5 (triage (iii)). At 1000 TeV it is <= 5e-4 over
+     the same v. A flat, m_t-dependent step that appears between 1000 and 3000 TeV is not a mu or scheme mismatch
+     (those are m_t-independent or already present at 1000 TeV).
+   - No MadLoop or other label of these points exists at 3000 TeV: data/*.json and *.txt hold 3000000 only in
+     top_scan.json and the two prediction files. MadLoop's return codes cannot be read: label_events keeps only
+     ok / value / born / alphas, the job only c0 and n_bad.
+   - The build's MadLoopParams.dat (site run read): CTModeRun -1 (double precision first, quad only on a failed
+     check), MLStabThres 1e-3, NRotations_DP 0, MLReductionLib 6|7|1, ImprovePSPoint 2. A double-precision point that
+     passes MadLoop's own 1e-3 check is returned without quad; the reading is that this happens here, not shown.
+2. n_bad at 500 is MadLoop's per-point double-pole guard, not instability. label_events drops a point when
+   |c2_ML - c2_pred| > 1e-3 |c2_pred| (= 2.67e-3) with c2_pred = -8/3 at zero width; the labels run at the card width.
+   top_pv's own c2 at the build width crosses 2.67e-3 exactly between the last dropped and the first kept point at all
+   four energies, at |u| = 0.23 .. 0.25 m^2 (triage (iv)). The width shifts c2 at O((Gamma/m)^2) with |u|: 8e-5
+   relative at 172.5, 6.7e-3 at 500, so only 500 crosses. The guard thus removes the whole transition and plateau at
+   500 (every |u| >= 0.25 m^2); what is judged there (11 + 1 points) is the deep regime, and the 172.5 -> 500 pair
+   has 0 readouts. (1b)'s 2.877e-4 against 3.478e-4 is read on those 12 deep points only. The small-v drops at
+   1000 / 3000 TeV (v <= 1.6e-9) are below the judged limits.
+3. The DB excess is item 1's points: the 1000 -> 3000 TeV DB rows at |u| = 1e8 .. 1e9 use 3000 TeV v = 1.1e-5 .. 1.1e-4,
+   and (res_172.5 - res_100) / ln 9 there is +0.065 .. +0.067, the reported excess (triage (v)). No separate cause.
+Next attempt (not run; one CC CPU job after the design-reviewer):
+ a. Code. nlo_virtual_pipeline.label_events also saves per point MadLoop's c0, c1, c2 and rc, whatever the guard
+    says (new npz keys; the catalog's callers read only ok / value / born / alphas). top_heldout.label and job carry
+    them into the output. top_scan.pred stores top_pv's c2 per point (Point.c0 already returns it). The reader
+    applies the guard about top_pv's c2_i at the build width, |c2_ML - c2_pv,i| <= 1e-3 x 8/3: the same guard brought
+    to the double pole MadLoop computes with a Breit-Wigner tree. c2_rel_tol is not loosened (it would also pass real
+    failures).
+ b. The 3000 TeV discriminator. The same 51 points at 1000 and 3000 TeV labelled on held-out builds of m_t 100 and
+    172.5 (172.5 with WT = V4_WT, so it equals the shared build) with MadLoopParams CTModeRun = 4 (quad only),
+    patched in the held-out builds only; the shared v4_bbx_wpwm standalone stays untouched. Read: 1000 TeV quad
+    equals double (control); 3000 TeV quad within 0.01 of top_pv + dhv -> MadLoop's double precision is wrong there
+    and 3000 TeV is judged on quad labels; quad keeps the +0.186 / +0.044 -> not precision, and the next read is the
+    momenta MadLoop evaluates after ImprovePSPoint and the rc per point.
+ c. m_t 500 relabelled at all four energies with (a)'s fields, so the transition and plateau come back under the
+    corrected guard. The bars (1a), (1b), (2) and the rows stay rev 16c's; only the guard and, if (b) says so, the
+    3000 TeV label source change.
+ Time: quad's cost per point on this build is not measured; the job records it. The 900 s limit is raised to
+ 3600 s as room for quad at about 20x double (an estimate).

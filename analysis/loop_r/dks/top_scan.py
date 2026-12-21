@@ -13,6 +13,7 @@ the prediction; top_pv.to_hv itself is left unchanged here (other files are buil
     .venv-cpu/bin/python analysis/loop_r/dks/top_scan.py regge     # zero-width closed form vs top_pv, 100/172.5, 172.5/500
     .venv-cpu/bin/python analysis/loop_r/dks/top_scan.py predread  # the prediction's readouts -> data/top_scan_pred4_read.txt
     .venv-cpu/bin/python analysis/loop_r/dks/top_scan.py compare   # data/top_scan.json (the job) against the prediction
+    .venv-cpu/bin/python analysis/loop_r/dks/top_scan.py triage    # row E's triage (rev 16d) -> data/top_scan_triage.txt
 """
 import contextlib
 import io
@@ -335,6 +336,69 @@ def scan_compare(scan=SCAN, pred=PRED, verbose=True):
     return row, lines, status
 
 
+# ---------------------------------------------------------------- row E's triage (rev 16d)
+def _c2(a):
+    """(m_t, sqrt s, v, dps) -> top_pv's double-pole coefficient at the build width"""
+    import mpmath as mp
+    import top_pv as T
+    mt, rs, v, dps = a
+    with mp.workdps(dps):
+        return float(T.Point(rs, v, mt, width_tree=T.width(mt)).c0()[0][0])
+
+
+def _c0(a):
+    import top_pv as T
+    mt, rs, v, dps = a
+    return T.compute(mt, rs, v, dps=dps)[0]
+
+
+def triage(scan=SCAN, pred=PRED):
+    """rev 16d: (i) the scan's labels of the existing build against rev 14's (top_heldout.json, same momenta);
+    (ii) top_pv at dps 60 / 100 on 3000 TeV (1a) failures; (iii) the 3000 TeV residual c0_ML - c0_pv - dhv per v;
+    (iv) the m_t 500 drops against MadLoop's per-point double-pole guard |c2 - c2_pred| <= 1e-3 |c2_pred| evaluated
+    with top_pv's c2 at the build width; (v) the 100 -> 172.5 DB excess against the 3000 TeV offsets / ln 9"""
+    S, P = json.load(open(scan)), json.load(open(pred))
+    H = json.load(open(os.path.join(DATA, "top_heldout.json")))
+    L = ["row E triage (design_step27.txt rev 16d)"]
+    k = key(172.5)
+    for rs in SQ[:3]:
+        a, b = np.array(S[k][rs]["c0"], float), np.array(H[k][rs]["c0"], float)
+        assert np.allclose(S[k][rs]["v"], H[k][rs]["v"])
+        L.append(f"(i) 172.5 {int(rs) // 1000} TeV: scan vs top_heldout.json max |dc0| {np.nanmax(np.abs(a - b)):.1e}, "
+                 f"NaN pattern differs at {int((np.isnan(a) != np.isnan(b)).sum())} points")
+    res = {}
+    for mt in (100.0, 172.5):
+        r, p = S[key(mt)]["3000000"], P[key(mt)]["3000000"]
+        res[mt] = np.array(r["c0"], float) - np.array(p["c0"]) - np.array(p["dhv"])
+    v3 = np.array(S[k]["3000000"]["v"])
+    pts = [(172.5, 0), (172.5, 5), (172.5, 10), (100.0, 0), (100.0, 10)]
+    lo = _pool(_c0, [(mt, 3e6, float(v3[j]), 60) for mt, j in pts])
+    hi = _pool(_c0, [(mt, 3e6, float(v3[j]), 100) for mt, j in pts])
+    for (mt, j), x, y in zip(pts, lo, hi):
+        c = P[key(mt)]["3000000"]["c0"][j]
+        L.append(f"(ii) m_t {mt:g} 3000 TeV v {v3[j]:.1e}: top_pv stored {c:+.6f}, dps 60 {x:+.6f}, dps 100 {y:+.6f}")
+    for mt in (100.0, 172.5):
+        L.append(f"(iii) m_t {mt:g} 3000 TeV residual by v: " + " ".join(
+            f"{x:.0e}:{y:+.3f}" for x, y in zip(v3, res[mt]) if x >= 1e-6 and np.isfinite(y)))
+    for rs in SQ:
+        r = S[key(500.0)][rs]
+        v, bad = np.array(r["v"]), np.isnan(np.array(r["c0"], float))
+        if not bad[0]:
+            continue
+        i = int(np.argmin(bad)) - 1   # the end of the contiguous large-|u| block from v = 0.1 down
+        js = [i - 1, i, i + 1, i + 2]
+        c2 = _pool(_c2, [(500.0, float(rs), float(v[j]), 30) for j in js])
+        L.append(f"(iv) m_t 500 {int(rs) // 1000} TeV: dropped {int(bad.sum())}, large-|u| block v >= {v[i]:.1e} "
+                 f"(|u| >= {v[i] * float(rs) ** 2 / 500 ** 2:.2f} m^2); top_pv |c2 + 8/3| at the edge: "
+                 + " ".join(f"v {v[j]:.1e} {'dropped' if bad[j] else 'kept'} {abs(c + 8 / 3):.2e}" for j, c in zip(js, c2))
+                 + f" (guard {1e-3 * 8 / 3:.2e})")
+    d = res[172.5] - res[100.0]
+    sel = (v3 >= 1e-5) & (v3 <= 1.2e-4)
+    L.append(f"(v) (res_172.5 - res_100) at 3000 TeV, v 1e-5 .. 1.1e-4 (the DB rows' |u| = 1e8 .. 1e9), / ln 9: "
+             + " ".join(f"{x / math.log(9):+.3f}" for x in d[sel]) + " (the reported DB excess: +0.065 .. +0.067)")
+    return "\n".join(L)
+
+
 # ---------------------------------------------------------------- selftest
 def _synth():
     """a prediction layout on the scan's grid without top_pv: c0 = fwd_top's form, dhv = C_F (Gamma/m)^2 x/(1+x)"""
@@ -437,5 +501,9 @@ if __name__ == "__main__":
         print(t)
     elif cmd == "compare":
         print("\n".join(scan_compare(verbose=False)[1]))   # every return path, the early "no read" ones too
+    elif cmd == "triage":
+        t = triage()
+        open(os.path.join(DATA, "top_scan_triage.txt"), "w").write(t + "\n")
+        print(t)
     else:
         sys.exit(__doc__)
