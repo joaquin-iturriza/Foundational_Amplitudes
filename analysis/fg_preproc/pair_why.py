@@ -13,6 +13,7 @@ MadGraph on every row of the read's own pools, data/interf_read_<p>.json), match
 predictions (per_event.py, data/per_event.json); Delta = ln(|M|^2_pred/|M|^2_true).
 
     python analysis/fg_preproc/pair_why.py level      figs/fgpair_level_gluon, figs/fgpair_level_parts; prints numbers
+    python analysis/fg_preproc/pair_why.py rest       what the account leaves: the worst three refitted, the loop probes; prints
     python analysis/fg_preproc/pair_why.py interf     figs/fgpair_interf_spread, figs/fgpair_interf_error; prints numbers
     python analysis/fg_preproc/pair_why.py claims     the numbers of docs/results.tex, one JSON line
     python analysis/fg_preproc/pair_why.py selftest
@@ -20,6 +21,7 @@ predictions (per_event.py, data/per_event.json); Delta = ln(|M|^2_pred/|M|^2_tru
 import contextlib
 import io
 import json
+import math
 import os
 import subprocess
 import sys
@@ -171,6 +173,14 @@ def level():
     # the same fit with gluon-dependent terms (y), one panel per target
     recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(-M[("glu", k, n)], 3)}
             for i, k in enumerate(("T_R", "T_g")) for n in tree]
+    for k in ("T_R", "T_g"):   # how far each gluon case moves off y = x: the split fit also refits the no-gluon terms
+        for g in (False, True):
+            a = np.array([-M[("add", k, n)] for n in tree if gl[n] == g])
+            b = np.array([-M[("glu", k, n)] for n in tree if gl[n] == g])
+            print(json.dumps({"move": f"{k}_{'glu' if g else 'nog'}", "n": len(a),
+                              "rms_shift": round(float(np.sqrt(np.mean((b - a) ** 2))), 2),
+                              "med_abs_add": round(float(np.median(np.abs(a))), 2),
+                              "med_abs_glu": round(float(np.median(np.abs(b))), 2)}))
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_gluon"), "arms": dict(arms), "records": recs, "ncols": 3, "legend_spare": True,
                     "panels": [{"label": r"$T=\ln(|\mathcal{M}|^2/F_R)$"}, {"label": r"$T=\ln(|\mathcal{M}|^2/F_g)$"}],
                     "xlabel": r"$\hat T-\mathrm{med}\,T$, count fit",
@@ -195,6 +205,49 @@ def level():
         x = np.array([M[("add", "T_g", n)] for n in ns])
         print(json.dumps({"parts_group": gi, "n": len(ns), **{
             f"{k}_slope": round(float(np.polyfit(x, [M[("add", k, n)] for n in ns], 1)[0]), 2) for k in pa}}))
+
+
+def rest():
+    """[3i], what the account leaves. (a) The three worst 2->5 probes refitted with terms the split fit lacks: ln of
+    the diagram count (data/fg_diagrams.json; with an external gluon F_g averages over diagrams, without it sums) and
+    the squared multiplicity, each alone and times [external gluon]. (b) g g -> Z H and the one-loop probes: their
+    med T against the trained loop-induced and one-loop processes' (fg_levels.json), beside the networks' levels."""
+    pair, S, L = F.load()
+    D = json.load(open(os.path.join(DATA, "fg_diagrams.json")))["processes"]
+    tr = [n for n, v in L.items() if "T_g" in v and "train" in v["sets"] and not n.endswith("_loop")]
+    lnN = lambda n: math.log(D[n]["n_diag"])
+    extra = {"lnN": lambda p, n: [lnN(n), float(21 in p) * lnN(n)],
+             "mult2": lambda p, n: [len(p) ** 2, float(21 in p) * len(p) ** 2]}
+    for xk, fx in extra.items():
+        feat = lambda n: np.concatenate([feat_glu(L[n]["pdgs"]), fx(L[n]["pdgs"], n)])
+        X = np.array([feat(n) for n in tr])
+        d = {"rest": "fit_" + xk}
+        for k in ("T_R", "T_g"):
+            w = ridge(X, np.array([L[n][k][2] for n in tr]))
+            for n in F.NAMED[:3]:
+                d[f"{n}_{k}"] = round(float(L[n][k][2] - feat(n) @ w), 2)
+        print(json.dumps(d))
+    rows = {x["name"]: x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]}
+    for gi, suf, lab in ((4, "_loop", "loop"), (3, "_nlo", "nlo")):
+        ns = [n for n, x in rows.items() if F.group(x, L[n]["pdgs"]) == gi]
+        trn = [n for n, v in L.items() if "train" in v["sets"] and n.endswith(suf) and "T_g" in v]
+        off = {n: F.read(pair, rows[n]) for n in ns}
+        d = {"rest": lab, "n": len(ns), "n_train": len(trn)}
+        for k in ("T_g", "T_R"):
+            t = [L[n][k][2] for n in trn]
+            d[f"train_{k}_q16"], d[f"train_{k}_q84"] = (round(float(np.quantile(t, q)), 2) for q in (0.16, 0.84))
+            d[f"{k}_in_range"] = sum(min(t) <= L[n][k][2] <= max(t) for n in ns)
+        for a in "gR":
+            d[f"{a}_med_abs_bias"] = round(float(np.median([abs(off[n][a]["bias"]) for n in ns])), 2)
+        d["n_g_worse"] = sum(abs(off[n]["g"]["bias"]) > abs(off[n]["R"]["bias"]) for n in ns)
+        if gi == 4:   # g g -> Z H beside the trained g g -> two colourless bosons through a loop
+            gg = [n for n in trn if L[n]["pdgs"][:2] == [21, 21] and len(L[n]["pdgs"]) == 4 and 21 not in L[n]["pdgs"][2:]]
+            d["gg2_T_g_min"], d["gg2_T_g_max"] = (round(min(L[n]["T_g"][2] for n in gg), 2),
+                                                  round(max(L[n]["T_g"][2] for n in gg), 2))
+            d["gg2_n"] = len(gg)
+            for n in ns:
+                d[f"{n}_T_g"], d[f"{n}_low_g"] = round(L[n]["T_g"][2], 2), round(-off[n]["g"]["bias"], 2)
+        print(json.dumps(d))
 
 
 # ---------------------------------------------------------------- Q2: the interference term
@@ -382,7 +435,7 @@ def claims():
     global DRAW
     DRAW = False
     out = {}
-    for name, fn in (("level", level), ("interf", interf)):
+    for name, fn in (("level", level), ("rest", rest), ("interf", interf)):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             fn()
@@ -390,6 +443,10 @@ def claims():
             d = json.loads(line)
             if "net" in d:
                 out.setdefault("net", {})[d["net"]] = d
+            elif "move" in d:
+                out.setdefault("move", {})[d["move"]] = d
+            elif "rest" in d:
+                out.setdefault("rest", {})[d["rest"]] = d
             elif "fit" in d:
                 out.setdefault("rms", {})[f"{d['fit']}_{d['y']}"] = d
             elif "group" in d:
@@ -416,4 +473,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"level": level, "interf": interf, "claims": claims, "selftest": selftest}[sys.argv[1]]()
+    {"level": level, "rest": rest, "interf": interf, "claims": claims, "selftest": selftest}[sys.argv[1]]()

@@ -5,6 +5,9 @@ why"): per-event reads of the catalog_v4 F_g / F_R pair on the probes where F_g 
     python analysis/fg_preproc/per_event.py fetch --single-flow --chunk K/N   the same on chunk K of N of the held-out
                                                    probes with quark beams and colourless finals (pair_why.single_flow),
                                                    merged into data/per_event.json (each chunk a login read under a minute)
+    python analysis/fg_preproc/per_event.py logf       [3j] a login read on Jean Zay: per window/cut probe (__E20, __c30), the
+                                                   run's own stored factor (-logF = ln F) and target t, both arms ->
+                                                   data/logf_check.json; checked against fg_levels' T and interference.py's lnFg
     python analysis/fg_preproc/per_event.py selftest
 
 Per probe and arm, from the read's own npz (tools/zero_shot_parent.py: t and q are ln(|M|^2 F_store) with logF its
@@ -83,6 +86,66 @@ def fetch(a):
             np.median(np.abs(np.subtract(v["pred_" + x], v["lnM2"]))) for x in ("g", "R")))
 
 
+LOGF = r'''
+import json, os, sys
+import numpy as np
+runs, probes, full = json.loads(sys.argv[1]), json.loads(sys.argv[2]), set(json.loads(sys.argv[3]))
+Q = [0.16, 0.5, 0.84]
+out = {}
+for ax, p in probes:
+    rec = {}
+    for arm, run in runs.items():
+        f = os.path.join(os.environ["SCRATCH"], "zz_catcase_read_" + run.replace("/", "_"), ax, p + ".npz")
+        with np.load(f) as z:
+            t, lf, rows = z["t"].astype(np.float64), z["logF"].astype(np.float64), z["pool_row"].astype(np.int64)
+        rec[arm] = {"n": int(len(t)), "T": np.quantile(t, Q).round(4).tolist(), "lnF": np.quantile(-lf, Q).round(4).tolist()}
+        if p in full:
+            rec[arm].update({"rows": rows.tolist(), "lnF_ev": (-lf).round(4).tolist()})
+    out[f"{ax}/{p}"] = rec
+print("LOGFCHK " + json.dumps(out))
+'''
+
+
+def logf(a):
+    """[3j]: does the F of a window/cut probe in fg_levels / interference.py (taken from the base process's entry) equal
+    the F the run itself used? Per probe and arm, the median target T and ln F from the read's npz, against fg_levels'
+    med T (500 other events of the same pool, so equal within sampling) and, where interference.py read the same pool
+    rows, row by row against its lnFg / lnFR"""
+    from analysis.common.readers import site_python
+    import fails as F
+    _, S, L = F.load()
+    probes = [[x["axis"], x["name"]] for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"] and "__" in x["name"]]
+    ctrl = [[x["axis"], x["name"]] for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]
+            and "__" not in x["name"] and x["name"].startswith("v4_") and not x["name"].endswith(("_loop", "_nlo"))][:20]
+    full = [p for _, p in probes if os.path.exists(os.path.join(HERE, "data", f"interf_read_{p}.json"))]
+    out = {}
+    for i in range(0, len(probes + ctrl), 20):   # login reads under a minute each (D544)
+        out.update(site_python(LOGF, [f"'{json.dumps(x)}'" for x in (RUNS, (probes + ctrl)[i:i + 20], full)], "LOGFCHK",
+                               site="jeanzay", job=False, timeout=60))
+    json.dump({"runs": RUNS, "probes": out}, open(os.path.join(HERE, "data", "logf_check.json"), "w"))
+    analyse_logf()
+
+
+def analyse_logf():
+    import fails as F
+    L = F.load()[2]
+    d = json.load(open(os.path.join(HERE, "data", "logf_check.json")))["probes"]
+    res = {}
+    for grp, sel in (("window_cut", lambda k: "__" in k), ("control", lambda k: "__" not in k)):
+        for arm, tk, fk in (("g", "T_g", "lnFg"), ("R", "T_R", "lnFR")):
+            dif = [d[k][arm]["T"][1] - L[k.split("/")[1]][tk][2] for k in d if sel(k)]
+            row = []
+            for k in d:
+                if sel(k) and "lnF_ev" in d[k][arm]:
+                    ii = json.load(open(os.path.join(HERE, "data", f"interf_read_{k.split('/')[1]}.json")))
+                    row.append(float(np.max(np.abs(np.asarray(ii[fk], float)[d[k][arm]["rows"]] - np.array(d[k][arm]["lnF_ev"])))))
+            res[f"{grp}_{arm}"] = {"n": len(dif), "med_abs_dT": round(float(np.median(np.abs(dif))), 3),
+                                  "max_abs_dT": round(float(np.max(np.abs(dif))), 3),
+                                  "n_rowwise": len(row), "max_rowwise": round(max(row), 4) if row else None}
+            print(json.dumps({"logf": f"{grp}_{arm}", **res[f"{grp}_{arm}"]}))
+    return res
+
+
 def selftest():
     # T - That is ln|M|^2_true - ln|M|^2_pred whatever logF is: the read's m is recovered from the per-event file
     t, q, lf = np.array([1.0, 2.0]), np.array([1.5, 1.0]), np.array([3.0, -1.0])
@@ -92,8 +155,8 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "logf", "selftest"])
     ap.add_argument("--single-flow", action="store_true")
     ap.add_argument("--chunk", default="0/1")
     a = ap.parse_args()
-    fetch(a) if a.cmd == "fetch" else selftest()
+    {"fetch": fetch, "logf": logf, "selftest": lambda a: selftest()}[a.cmd](a)
