@@ -13,10 +13,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-# arm: (run dir prefix, trial indices, legend, colour, marker), best to worst on the final test median
+# arm: (run dir prefix, trial indices, legend, colour, marker): from scratch first, then the fine-tunes by learning rate
 ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
-        "FatS": ("ftedge_s11_ft_ee_ttbar_nlo/trial_103", ("30", "31", "32"), "fine-tuned, batch 385, lr 0.0018", "green", "D"),
         "SP": ("ftedge_s13_spsrch_ee_ttbar_nlo/trial_105", ("50", "51", "52"), r"from scratch, parent's $\mu$, $\sigma$", "vermillion", "s"),
+        "FatS": ("ftedge_s11_ft_ee_ttbar_nlo/trial_103", ("30", "31", "32"), "fine-tuned, batch 385, lr 0.0018", "green", "D"),
         "F655": ("ftedge_s15_ft_ee_ttbar_nlo/trial_109", ("00", "01", "02"), "fine-tuned, batch 285, lr 0.012", "purple", "v"),
         "F": ("ftedge_s11_ft_ee_ttbar_nlo/trial_103", ("10", "11", "12"), "fine-tuned, batch 1339, lr 0.055", "black", "^")}
 Q = {"val": lambda s: s["val"]["med_r"], "refit": lambda s: s["refit_val"]["med_r"],
