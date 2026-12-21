@@ -167,8 +167,14 @@ def level():
     # med Delta is): a network that guessed the count fit's level would lie on y = x
     recs = [{"panel": j, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(off[n][a]["bias"], 3)}
             for j, (k, a) in enumerate((("T_R", "R"), ("T_g", "g"))) for n in tree]
+    ns2 = [n for n in tree if grp[n] == 2]   # the least-squares line of the F_g network's level on the guess, open markers
+    sl, ic = np.polyfit([-M[("add", "T_g", n)] for n in ns2], [off[n]["g"]["bias"] for n in ns2], 1)
+    x2 = [min(-M[("add", "T_g", n)] for n in ns2), max(-M[("add", "T_g", n)] for n in ns2)]
+    recs += [{"panel": 1, "arm": "lsq", "x": round(x, 3), "y": round(float(ic + sl * x), 3)} for x in x2]
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_fitnet"), "records": recs, "ncols": 3, "legend_spare": True,
-                    "arms": {k: v for k, v in arms.items() if k != "sfit"},
+                    "arms": {**{k: v for k, v in arms.items() if k != "sfit"},
+                             "lsq": {"label": f"least-squares line on the open markers,\nslope {sl:.2f}", "color": "black",
+                                     "marker": None, "line": "-"}},
                     "panels": [{"label": "network trained with $F_R$",
                                 "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit"},
                                {"label": "network trained with $F_g$",
@@ -201,7 +207,7 @@ def level():
     recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", "T_g", n)], 3), "y": round(-M[("add", k, n)], 3)}
             for i, k in enumerate(pa) for n in have]
     keys = {"kr": "$R$: $F_R$'s colour antenna; $n_g$: the\nnumber of external gluons",
-            "kx": "$X_P$: $F_g$'s sum over diagrams with\nevery coupling set to 1",
+            "kx": "$X_P$: $F_g$'s propagator factor with\nevery coupling set to 1",
             "fp": "$F_P$: $F_g$ with $F_R$'s coupling\npowers in place of its couplings"}
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"),
                     "arms": {**{k: {"label": v, "color": "white", "marker": None, "line": "", "key": True} for k, v in keys.items()},

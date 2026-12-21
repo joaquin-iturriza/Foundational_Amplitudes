@@ -22,7 +22,7 @@
    "key": true
   },
   "kx": {
-   "label": "$X_P$: $F_g$'s sum over diagrams with\nevery coupling set to 1",
+   "label": "$X_P$: $F_g$'s propagator factor with\nevery coupling set to 1",
    "color": "white",
    "marker": null,
    "line": "",

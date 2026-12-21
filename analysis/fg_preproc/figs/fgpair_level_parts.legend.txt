@@ -11,7 +11,7 @@ axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y"
 axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": ""}
 axes: {"x": "$\\hat T-\\mathrm{med}\\,T$ of $T=\\ln(|\\mathcal{M}|^2/F_g)$", "y": "$\\hat P-\\mathrm{med}\\,P$, count fit"}
 $R$: $F_R$'s colour antenna; $n_g$: the\nnumber of external gluons
-$X_P$: $F_g$'s sum over diagrams with\nevery coupling set to 1
+$X_P$: $F_g$'s propagator factor with\nevery coupling set to 1
 $F_P$: $F_g$ with $F_R$'s coupling\npowers in place of its couplings
 count fit: linear in the particle\ncounts of the pretraining processes
 process with an external gluon

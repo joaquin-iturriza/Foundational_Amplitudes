@@ -1,5 +1,5 @@
 # producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
-# data: 7b172c87f87a16f7e6db7f084d2c05725b88bf3b
+# data: 8746679835065c7ba72220b466eba9724a88e775
 ylabel: $\mathrm{med}\,\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$
 xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_R)$, count fit
 xlabel: $\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit
@@ -9,4 +9,5 @@ count fit: linear in the particle\ncounts of the pretraining processes
 process with an external gluon
 process without an external gluon
 open marker: no pretraining process has\nthe same final-state particle counts
+least-squares line on the open markers,\nslope 0.51
 $y=x$
