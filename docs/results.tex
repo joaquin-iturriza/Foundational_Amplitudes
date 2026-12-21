@@ -12523,6 +12523,60 @@ deepest collinear bin moves by $0.18$ and $0.21$, inside its seed spread.
 % allow: 2048 1953 42 44 2 10^4 10^5 because they are the batch size, steps, seeds, the square of |M| and the training sizes
 \end{figure}
 
+\paragraph{Why the rescale was adopted although it costs $Z+4g$ (D539, 2026-12-21)}\label{par:ftm_d374rep} The question
+(D539) is why a setting adopted for a reason costs $q\bar q\to Z+4g$ now. It was adopted at a different setup: LLoCa
+from scratch on $10^5$ events, batch $16384$, $8000$ steps, cosine schedule, where on $e^+e^-\to u\bar ug$ it gained in
+the soft limit and, on one seed, in the bulk. If the $Z+4g$ cost belongs to the later setup, it vanishes at that one; if
+it belongs to the process, it is there too. We rerun both processes at that setup with and without the rescale
+($\epsilon=10^{-8}$), seeds $42$--$47$ for $u\bar ug$ and $42$--$44$ for $Z+4g$; $r$ is the geometric mean over seeds of
+the rescaled arm over the arm without, with its two-sigma interval. For $Z+4g$, which has no benchmark scorer, the measure
+is the best validation MSE$(\log|\mathcal M|^2)$.
+% allow: 4g 5 16384 8000 8 42 47 44 2 because they are the process, the training size, D374's batch and steps, the rescale's epsilon, the seeds and the square of |M|
+
+We find that the $Z+4g$ cost belongs to the process (Fig.~\ref{fig:ftm_d374rep}): at the setup the rescale was adopted
+at, it raises the $Z+4g$ validation by a factor $r=1.68$ $[1.31,2.16]$, an interval that contains the $2.07$
+$[1.57,2.71]$ read at batch $2048$, $1953$ steps and $10^5$ events (par.~\ref{par:ftm_d539}). For $u\bar ug$ the
+soft-limit gain holds, $-4.37$ $[-4.87,-3.88]$ decades in the deepest soft bin, while the bulk gain does not: the
+single run it was read on gave $0.65$, six seeds give $r=1.26$ $[0.86,1.85]$ on the bulk test events, an interval that
+excludes $0.65$. On validation the rescale costs $u\bar ug$ too, $r=1.55$ $[1.05,2.28]$. One run without the rescale,
+seed $45$, blew up at a fraction $0.40$ of its steps (validation above ten times its best so far) and is read at its best
+checkpoint. The rescale was adopted for the soft limit of $u\bar ug$, the one place it pays, on a bulk gain that was a
+single seed's, and was never tested on $Z+4g$.
+% src: python3 analysis/finetune_mechanism/d374rep_read.py --cached @7139edc3a
+% claim: cells.zng.val.soft_over_off.r=1.68
+% claim: cells.zng.val.soft_over_off.lo=1.31
+% claim: cells.zng.val.soft_over_off.hi=2.16
+% claim: cells.uug.soft.soft_over_off.log10_r=-4.37
+% claim: cells.uug.soft.soft_over_off.log10_lo=-4.87
+% claim: cells.uug.soft.soft_over_off.log10_hi=-3.88
+% claim: adoption.bulk_soft_over_off=0.65
+% claim: cells.uug.bulk.soft_over_off.r=1.26
+% claim: cells.uug.bulk.soft_over_off.lo=0.86
+% claim: cells.uug.bulk.soft_over_off.hi=1.85
+% claim: cells.uug.val.soft_over_off.r=1.55
+% claim: cells.uug.val.soft_over_off.lo=1.05
+% claim: cells.uug.val.soft_over_off.hi=2.28
+% claim: blowup_at.uug|off|45=0.40
+% allow: 2.07 1.57 2.71 because they are the ratio claimed in par:ftm_d539 (d539_read.py --set s @c3c6f9516, cells.zng_1e5)
+% allow: 4g 2048 1953 10^5 2 10 45 because they are the process, the later setup's batch and steps, the training size, the square of |M|, the blow-up threshold and the seed
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/finetune_mechanism/figs/d374rep.pdf}
+  \caption{\textbf{At the setup it was adopted at, the rescale already costs $Z+4g$.} Scratch training, LLoCa, $10^5$
+  events, float64; in each panel the arm with the momenta as given (circles) and with the momenta log-rescaled,
+  $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$, $\epsilon=10^{-8}$ (squares), one
+  marker per seed. Upper row: best validation MSE$(\ln|\mathcal M|^2)$ of $q\bar q\to Z+4g$ at the setup the rescale was
+  adopted at (batch $16384$, $8000$ steps, cosine schedule, seeds $42$--$44$; left) and at the later one (batch $2048$,
+  $1953$ steps, warm-up, stable and decay schedule, the no-rescale search's optimum, seeds $42$--$44$; right). Middle
+  row and lower left: $e^+e^-\to u\bar ug$ at the adoption setup, seeds $42$--$47$: MSE of $\log_{10}|\mathcal M|^2$ in
+  the benchmark's deepest soft bin (left) and on its bulk test events (right), and the best validation
+  MSE$(\ln|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on. Open marker: a run
+  whose validation rose above ten times its best so far, read at its best checkpoint.}
+  \label{fig:ftm_d374rep}
+% allow: 4g 5 16384 8000 2048 1953 64 10 8 42 47 44 2 1 because they are the process, training size, batches, steps, float64, the log base, the rescale's epsilon, the seeds, the square of |M| and the rescale's formula
+\end{figure}
+
 % plan selective_rescale (Event-dependent momentum rescale: the soft-limit gain without the bulk cost), stage 1
 \paragraph{The rescale applied only where it helps (D552, 2026-11-25)}\label{par:selres_stage1} The momentum rescale buys
 $e^+e^-\to u\bar ug$ its soft limit and costs $q\bar q\to Z+4g$ its bulk (par.~\ref{par:ftm_d539}). Three rules apply it
