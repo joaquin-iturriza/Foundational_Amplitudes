@@ -13918,7 +13918,7 @@ The mean squared logarithm and the median in four regions of phase space order t
 networks as the median does (Fig.~\ref{fig:ftedge_s15r_measures}): the from-scratch network at the target's own
 standardization lies lowest in every measure, its mean squared logarithm at $3.76\times10^{-8}$, and the fine-tune at
 learning rate $0.055$ highest, at $1.05\times10^{-6}$. Along the width of the standardization, every width from
-$0.894$ on lies near the parent's standardization in every region, while width $0.361$ stays near the target's own,
+$0.894$ on lies near the from-scratch network at the parent's standardization in every region, while width $0.361$ stays near the target's own width,
 at a test median of $1.64\times10^{-5}$ (Fig.~\ref{fig:ftedge_s14r_measures}).
 % src: python3 analysis/ft_edge/s8_dist.py s15r --claims @6157f6461
 % claim: measures.S.mse=3.76e-8
@@ -13991,7 +13991,7 @@ buffer $0.228$ against $1.50$ and $1.51$. On the test events at the checkpoint o
 (Fig.~\ref{fig:ftedge_s16r_measures}), the zeroed $\sigma$ row gives the lowest test median of the fine-tunes,
 $3.12\times10^{-5}$, the rerun $1.52\times10^{-4}$ and the frozen blocks the highest, $5.57\times10^{-4}$, against
 $5.53\times10^{-5}$ and $8.95\times10^{-6}$ from scratch at the parent's and the target's own standardization. Every
-fine-tune lies within the rerun's seed band (spread $8.44$) in the median, in MSE$(\ln(V/B))$ and in the four regions, but
+fine-tune lies within the rerun's seed band in the median (spread $8.44$), in MSE$(\ln(V/B))$ and in the four regions, but
 for the frozen blocks' MSE, $82$ times the rerun's, and the zeroed $\sigma$ row's median on the $10\%$ largest $V/B$,
 $0.23$ times the rerun's. With the $\sigma$ row zeroed, as with the head zeroed or the blocks frozen, the checkpoint of lowest
 validation loss is the final one in every seed ($3.13\times10^{-5}$ in validation median with the $\sigma$ row
