@@ -95,8 +95,12 @@ def own_val(rid, idx):
     """the run's own best val_loss_no_reg (standardised mu MSE) from its RESULT_JSON log line, None for a failed run;
     only the line of its own trial index (site logs brings other runs' logs whose job id contains this one's, 2026-12-15)"""
     import re, subprocess
-    log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True).stdout
-    own = [d for d in map(json.loads, re.findall(r"^RESULT_JSON (\{.*\})$", log, re.M)) if d.get("hp_idx") == idx]
+    p = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True)
+    log = p.stdout
+    # a log that could not be read is no failed run: raise, so the cell never loses its rebuild check silently
+    if p.returncode != 0 or not log.strip():
+        raise RuntimeError(f"site logs {rid}: exit {p.returncode}, {len(log)} chars: {p.stderr[-300:]}")
+    own =[d for d in map(json.loads, re.findall(r"^RESULT_JSON (\{.*\})$", log, re.M)) if d.get("hp_idx") == idx]
     return own[0].get("val_loss") if own else None
 
 
