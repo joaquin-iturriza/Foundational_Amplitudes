@@ -1271,3 +1271,11 @@ read16h` (data/top_scan_16h_read.txt). m_t 500 has no quad set at 1000 TeV; its 
 v <= 1e-2, where the controls' |quad - double| is <= 1.3e-3 (m_t 100) and 1.0e-3 (172.5), under the 0.01 bar; above
 1e-2 the m_t 100 control reaches 1.9e-2, so 500's points there are left out. The bar change (5e-4 -> 0.01) was made
 after the read and is stated as such; it goes to the design-reviewer with this amendment.
+Rev 16h, second amendment (design-reviewer FIX 2026-12-21): a double label is suspect where |r_double - median| + the
+controls' |quad - double| over its v range > 0.01; the 5e-4 was the measured residual, corrected after the read.
+m_t 500's double 1000 TeV labels are judged on every judged v (the v <= 1e-2 cut is withdrawn): they agree with
+top_pv + dhv to 1.5e-4 (v <= 1e-2) and 9e-5 (above), read16h; a flip would need MadLoop's double error to cancel a
+real deviation to about 1e-4, an inference (no quad set at 500 / 1000 TeV). The row on 100 / 300 / 1000 TeV is NOT
+yet read: a committed read must run bars (1a), (1b) (o_m, dhv_m over the three energies) and (2) (without the
+1000 -> 3000 TeV DB readouts; for 172.5 -> 500 only the 100 -> 300 TeV DB rows and the 1000 TeV c_loc plateau are
+left) with 1000 TeV on the _qp sets for 100 and 172.5, and print each mass's status and the row. Next follows that row.

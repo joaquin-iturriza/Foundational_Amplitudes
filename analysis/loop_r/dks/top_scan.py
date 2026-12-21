@@ -616,6 +616,15 @@ def read16h(scan=SCAN16E, pred=PRED):
         for lo, hi in ((VMIN[rs], 1e-2), (1e-2, 0.1001)):
             K = J & (v >= lo / 1.0001) & (v <= hi)
             L.append(f"  m_t {mt:g} |quad - double| over v {lo:.1e} .. {min(hi, 0.1):.1e}: max {dd[K].max():.2e}")
+    p = P[key(500.0)][rs]   # m_t 500 has no quad set at 1000 TeV: its double residual per v range, beside the bounds above
+    v = np.array(p["v"])
+    J = v >= VMIN[rs] / 1.0001
+    r = np.array(S[key(500.0)][rs]["c0_ml"], float) - np.array(p["c0"]) - np.array(p["dhv"])
+    m = float(np.nanmedian(r[J]))
+    for lo, hi in ((VMIN[rs], 1e-2), (1e-2, 0.1001)):
+        K = J & (v >= lo / 1.0001) & (v <= hi) & np.isfinite(r)
+        L.append(f"  m_t 500 double |r - median| over v {lo:.1e} .. {min(hi, 0.1):.1e}: max {np.abs(r[K] - m).max():.2e} "
+                 f"({int(K.sum())} points)")
     return L
 
 
