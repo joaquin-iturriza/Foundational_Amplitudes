@@ -57,12 +57,23 @@ def main():
             "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
             "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log"} for q in Q]}
-    p = os.path.join(HERE, "data", "s15_traj_spec.json")
-    json.dump(spec, open(p, "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
-    print(json.dumps({a: {q: [(k, float("%.3g" % m)) for k, m, *_ in v if k in (92, 416, 885, 1882, 5830, 8500)]
-                          for q, v in s[a].items()} for a in ARMS}))
-
+    if "--claims" not in sys.argv:
+        p = os.path.join(HERE, "data", "s15_traj_spec.json")
+        json.dump(spec, open(p, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    r = lambda x: float("%.3g" % x)
+    out = {a: {f"{q}_{k}": r(m) for q, v in s[a].items() for k, m, *_ in v if k in (92, 885, 1882, 5830, 8500)}
+           for a in ARMS}
+    # the test median at the best checkpoint (step2_read, data/step15r_read.json) and the final weights' val median
+    rd = json.load(open(os.path.join(HERE, "data", "step15r_read.json")))["ee_ttbar_nlo"]["arms"]
+    for a in ARMS:
+        out[a]["test_gmean"] = r(rd["arm"][a]["all"]["gmean"])
+        out[a]["test_spread"] = r(rd["arm"][a]["all"]["spread"])
+    out["F655"]["test_seeds"] = [r(v["all"]) for t, v in sorted(rd["per_run"].items()) if "|F655_" in t]
+    bf = {x["run"].split("/")[-1]: x for x in json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["15r"]}
+    out["F655"]["best_over_final_s43"] = r(bf["trial_10901"]["best_over_final"])
+    out["F655"]["final_val_seeds"] = [r(bf[f"trial_1090{i}"]["final_val_med"]) for i in range(3)]
+    print(json.dumps(out))
 
 if __name__ == "__main__":
     main()
