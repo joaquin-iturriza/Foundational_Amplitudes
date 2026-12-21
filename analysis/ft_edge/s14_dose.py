@@ -98,7 +98,7 @@ def specs(s):
             "ft_s": {"label": None, "color": "black", "marker": "^", "line": "", "open": True}}
     rec = []
     xp, xf = 5.474 * 1.12, 5.474 * 1.25   # dodged right of sigma = 5.474 (both at it), so no marker hides another
-    for p, k in enumerate(("all", "mse")):
+    for p, k in enumerate(("all",)):   # the band is measured for the median only (sec:fg-ft: none for MSE)
         rec += [{"panel": p, "arm": "band", "x": x, "y": s["S"][k]["gmean"] * f} for f in (s["band"],) for x in (0.12, 7.5)]
         rec += [{"panel": p, "arm": "band2", "x": x, "y": s["S"][k]["gmean"] / s["band"]} for x in (0.12, 7.5)]
     for p, k in enumerate(("all", "mse")):   # filled 3-seed geometric means first, the open seeds drawn over them
