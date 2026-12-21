@@ -20,7 +20,7 @@
    "line": ""
   },
   "band": {
-   "label": "noise band around the\ntarget's own standardization",
+   "label": "noise band at $\\sigma=0.146$",
    "color": "grey",
    "marker": null,
    "line": "--"

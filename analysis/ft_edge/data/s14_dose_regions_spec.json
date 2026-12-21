@@ -29,10 +29,24 @@
    "line": "",
    "open": true
   },
+  "top10_M2_f": {
+   "label": null,
+   "color": "vermillion",
+   "marker": "^",
+   "line": "",
+   "open": true
+  },
   "bottom50_M2_p": {
    "label": null,
    "color": "green",
    "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "bottom50_M2_f": {
+   "label": null,
+   "color": "green",
+   "marker": "^",
    "line": "",
    "open": true
   },
@@ -43,6 +57,13 @@
    "line": "",
    "open": true
   },
+  "singular10_ymin_f": {
+   "label": null,
+   "color": "blue",
+   "marker": "^",
+   "line": "",
+   "open": true
+  },
   "rest_p": {
    "label": null,
    "color": "purple",
@@ -50,10 +71,25 @@
    "line": "",
    "open": true
   },
+  "rest_f": {
+   "label": null,
+   "color": "purple",
+   "marker": "^",
+   "line": "",
+   "open": true
+  },
   "key_p": {
    "label": "parent's mean and width",
    "color": "black",
    "marker": "s",
+   "line": "",
+   "open": true,
+   "key": true
+  },
+  "key_f": {
+   "label": "fine-tuned from the parent",
+   "color": "black",
+   "marker": "^",
    "line": "",
    "open": true,
    "key": true
@@ -162,23 +198,43 @@
   },
   {
    "arm": "top10_M2_p",
-   "x": 6.130880000000001,
+   "x": 6.021400000000001,
    "y": 6.359788662366887e-05
   },
   {
+   "arm": "top10_M2_f",
+   "x": 7.6636,
+   "y": 0.0006850973472871771
+  },
+  {
    "arm": "bottom50_M2_p",
-   "x": 6.130880000000001,
+   "x": 6.349840000000001,
    "y": 5.4191313309421217e-05
   },
   {
+   "arm": "bottom50_M2_f",
+   "x": 7.99204,
+   "y": 0.0005586400954125306
+  },
+  {
    "arm": "singular10_ymin_p",
-   "x": 6.130880000000001,
+   "x": 6.678280000000001,
    "y": 9.212674797654991e-05
   },
   {
+   "arm": "singular10_ymin_f",
+   "x": 8.32048,
+   "y": 0.0007086339836209668
+  },
+  {
    "arm": "rest_p",
-   "x": 6.130880000000001,
+   "x": 7.0067200000000005,
    "y": 5.1993561014219775e-05
+  },
+  {
+   "arm": "rest_f",
+   "x": 8.648919999999999,
+   "y": 0.0005298695767072653
   }
  ],
  "xscale": "log",

@@ -89,7 +89,7 @@ def specs(s):
     arms = {"own": {"label": "target's own mean", "color": "blue", "marker": "o"},
             "par": {"label": "parent's mean and width", "color": "vermillion", "marker": "s", "line": ""},
             "ft": {"label": "fine-tuned from the parent", "color": "black", "marker": "^", "line": ""},
-            "band": {"label": "noise band around the\ntarget's own standardization", "color": "grey", "marker": None,
+            "band": {"label": r"noise band at $\sigma=0.146$", "color": "grey", "marker": None,
                      "line": "--"},
             "seed": {"label": "each seed (open)", "color": "grey", "marker": "o", "line": "", "open": True, "key": True},
             "band2": {"label": None, "color": "grey", "marker": None, "line": "--"},
@@ -115,10 +115,14 @@ def specs(s):
     for k, (lab, col) in REGS.items():
         arms_r[k] = {"label": lab, "color": col, "marker": "o"}
         rec_r += [{"arm": k, "x": WIDTH[x], "y": s[x][k]["gmean"]} for x in own]
-    for k, (lab, col) in REGS.items():   # after every circle, so no square sits under one
+    for i, (k, (lab, col)) in enumerate(REGS.items()):   # after every circle; staggered in x so no two coincide
         arms_r[k + "_p"] = {"label": None, "color": col, "marker": "s", "line": "", "open": True}
-        rec_r += [{"arm": k + "_p", "x": 5.474 * 1.12, "y": s[PARENT][k]["gmean"]}]
+        arms_r[k + "_f"] = {"label": None, "color": col, "marker": "^", "line": "", "open": True}
+        rec_r += [{"arm": k + "_p", "x": 5.474 * (1.10 + 0.06 * i), "y": s[PARENT][k]["gmean"]},
+                  {"arm": k + "_f", "x": 5.474 * (1.40 + 0.06 * i), "y": s[FT][k]["gmean"]}]
     arms_r["key_p"] = {"label": "parent's mean and width", "color": "black", "marker": "s", "line": "", "open": True,
+                       "key": True}
+    arms_r["key_f"] = {"label": "fine-tuned from the parent", "color": "black", "marker": "^", "line": "", "open": True,
                        "key": True}
     b = {"kind": "metric", "out": "analysis/ft_edge/figs/ft_edge_s14_dose_regions", "arms": arms_r, "records": rec_r,
          "xscale": "log", "yscale": "log", "xlabel": XL, "ylabel": MED, "process": PROC, "process_loc": "lower right",
