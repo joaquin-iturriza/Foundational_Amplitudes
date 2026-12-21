@@ -12709,14 +12709,20 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
 \begin{figure}[H]
   \centering
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_d1e3.pdf}
-  \caption{\textbf{At $10^3$ events the fine-tune gains a factor of two.} $q\bar q\to Z+4g$, $D_{\rm train}=10^3$, $3125$
-  steps, batch $128$. Top left: best validation MSE$(\log|\mathcal M|^2)$ of each arm's chosen trial at seeds $42$, $43$,
-  $44$. Top right: best validation MSE$(\log|\mathcal M|^2)$ against learning rate, one open marker per search trial;
-  narrow and wide window: the first $16$ trials' and the $8$ added trials' learning-rate bounds. Bottom left: validation
-  MSE$(\log|\mathcal M|^2)$ against the fraction of the run, the chosen trials' three seeds. 28-process parent:
-  \code{FA-ccin2p3-9a73698a}; 9-process parent: \code{FA-ccin2p3-1f2d9ad5}, the 9 gluon and $Z$ processes only.}
+  \caption{\textbf{At $10^3$ events both fine-tunes beat scratch, the 28-process parent's by a factor of two.} $q\bar
+  q\to Z+4g$, $D_{\rm train}=10^3$ training events, $3125$ steps at batch $128$. Each row is one start, trained at its
+  own searched learning rate and then at seeds $42$, $43$, $44$; the dot is the geometric mean over the seeds of the best validation
+  MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar
+  narrower than the dot is hidden by it). From scratch: random initialisation.
+  Fine-tuned: started from a pretrained parent, the target standardized with the fine-tune's own statistics;
+  28-process parent: \code{FA-ccin2p3-9a73698a}, trained on the whole catalog; 9-process parent:
+  \code{FA-ccin2p3-1f2d9ad5}, trained on its 9 gluon and $Z$ processes only; both parents without the log-rescaled momenta and the pair logs (log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
+  $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair invariant as an input
+  (\code{input\_pair\_logs})). No
+  fine-tune from the parent with both settings ran at $10^3$ events. Blew up: seeds whose
+  validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
   \label{fig:ftm_zng4g_d1e3}
-  % allow: 10^3 128 16 3125 42 43 44 4g 8 2 9 28 because they are the design's size, batch, steps, trial counts, seeds and the process name
+  % allow: 10^3 128 16 3125 42 43 44 4g 8 2 9 28 1 10^{-8} because they are the design's size, batch, steps, trial counts, seeds, the process name, the parents' process counts and the rescale's formula and epsilon
 \end{figure}
 
 \begin{figure}[H]
@@ -12733,13 +12739,19 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
 \begin{figure}[H]
   \centering
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_onesetting_b2048.pdf}
-  \caption{\textbf{The momentum rescale alone raises scratch's validation nearly as much as both settings.} $q\bar q\to Z+4g$, $10^4$ events, batch $2048$.
-  Top left: best validation MSE$(\log|\mathcal M|^2)$ of each arm's chosen trial, seeds $42$--$44$. Top right: best
-  validation MSE against learning rate of every search trial. Bottom: validation MSE against the fraction of the run,
-  per seed. Momentum log-rescale: \code{input\_soft\_eps}; pair logs: \code{input\_pair\_logs}; both: the two together;
-  fine-tuned: from the parent that carries both.}
+  \caption{\textbf{The momentum rescale alone raises scratch's validation nearly as much as both settings.} $q\bar
+  q\to Z+4g$, $D_{\rm train}=10^4$ training events, batch $2048$, $1953$ steps. Each row is one start, trained at its own searched
+  learning rate and then at seeds $42$--$44$; the dot is the geometric mean over the seeds of the best validation
+  MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar
+  narrower than the dot is hidden by it). From scratch: random initialisation, with the input
+  settings the row names; log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
+  $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair invariant as an input
+  (\code{input\_pair\_logs}). Fine-tuned: started from a 28-process parent, the target standardized with the
+  fine-tune's own statistics; current setup: the parent \code{FA-ccin2p3-47e14eae}, which carries both settings;
+  without them: \code{FA-ccin2p3-9a73698a}. Blew up: seeds whose
+  validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
   \label{fig:ftm_zng4g_onesetting}
-% allow: 4g 2048 42 44 2 10^4 because they are the batch size, the seeds, the square of |M| and the training size
+% allow: 4g 2048 1953 42 44 2 10^4 28 1 10^{-8} because they are the batch size, the steps, the seeds, the square of |M|, the training size, the parent's process count and the rescale's formula and epsilon
 \end{figure}
 
 \begin{figure}[H]
@@ -12747,15 +12759,20 @@ Where data is scarce the breadth of the parent counts, and where data is plentif
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ftnoset_b2048.pdf}
   \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ftnoset_b128.pdf}
   \caption{\textbf{Without the settings in the parent the fine-tune beats scratch at batch 2048, not at batch 128.}
-  $q\bar q\to Z+4g$, $10^4$ events; batch $2048$ (first figure) and $128$ (second). In each: top left, best validation
-  MSE$(\log|\mathcal M|^2)$ of each arm's chosen trial, seeds $42$--$44$; top right, best validation MSE against learning
-  rate of each fine-tune search trial; bottom, validation MSE against the fraction of the run, per seed. Both settings:
-  \code{input\_soft\_eps} and \code{input\_pair\_logs}; parent with settings: \code{FA-ccin2p3-47e14eae}; parent without
-  settings: \code{FA-ccin2p3-9a73698a}; 9-process parent: \code{FA-ccin2p3-1f2d9ad5}, trained on the 9 gluon and $Z$
-  processes only, without the settings; 8-trial search: the batch-128 scratch reference used before the extended
-  search.}
+  $q\bar q\to Z+4g$, $D_{\rm train}=10^4$ training events, $400$ epochs; batch $2048$ (first figure, $1953$ steps) and $128$ (second, $31250$ steps). Each row is
+  one start, trained at its own searched learning rate and then at seeds $42$--$44$; the dot is the geometric mean over the seeds of the best validation
+  MSE$(\ln|\mathcal M|^2)$ on a logarithmic axis, the bar one standard deviation of its logarithm over the seeds (a bar
+  narrower than the dot is hidden by it). From scratch:
+  random initialisation, with the input settings where the row names them; log-rescaled momenta: every momentum $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
+  $\epsilon=10^{-8}$ (\code{input\_soft\_eps}); pair logs: the logarithm of every pair invariant as an input
+  (\code{input\_pair\_logs}). Fine-tuned: started from a
+  pretrained parent, the target standardized with the fine-tune's own statistics; current setup: the 28-process parent
+  \code{FA-ccin2p3-47e14eae}, with both settings; 28-process parent without them: \code{FA-ccin2p3-9a73698a};
+  9-process parent: \code{FA-ccin2p3-1f2d9ad5}, trained on the 9 gluon and $Z$ processes only, without the settings,
+  run at batch $128$ only. Blew up: seeds whose
+  validation rose above ten times its best so far, kept in the mean at their best checkpoint.}
   \label{fig:ftm_zng4g_ftnoset}
-% allow: 4g 2048 128 42 44 8 9 2 10^4 because they are the batch sizes, the seeds, the trial count, the parent's process count, the square of |M| and the training size
+% allow: 4g 2048 128 400 1953 31250 42 44 8 9 28 2 10^4 1 10^{-8} because they are the batch sizes, the epochs and steps, the seeds, the parents' process counts, the square of |M|, the training size and the rescale's formula and epsilon
 \end{figure}
 
 
@@ -12935,7 +12952,7 @@ compression of the massless momenta (par.~\ref{par:ftm_d539}).
   \includegraphics{../analysis/finetune_mechanism/figs/d374rep.pdf}
   \caption{\textbf{At the setup it was adopted at, the rescale already costs $Z+4g$.} Scratch training, LLoCa, $10^5$
   events, float64. Each panel compares the momenta as given with the momenta log-rescaled,
-  $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$, $\epsilon=10^{-8}$: circles are the
+  $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum, $\epsilon=10^{-8}$: circles are the
   geometric mean over seeds, bars one seed standard deviation in log. Every panel is in $\log_{10}$ units (the validation MSE$(\ln|\mathcal M|^2)$ divided by $(\ln 10)^2$).
   Upper row: best validation MSE$(\log_{10}|\mathcal M|^2)$ of $q\bar q\to Z+4g$ at the setup the rescale was adopted at (batch $16384$, $8000$ steps, cosine schedule, seeds
   $42$--$44$; left) and at the current one (batch $2048$, $1953$ steps, warm-up, stable and decay schedule, the
@@ -13426,9 +13443,10 @@ mean CKA of its block representations to the parent's falls to $0.257$. A linear
 representation reaches only $3.2\times10^{-2}$ at step 1882, against $1.1\times10^{-3}$ at step 92, about what every network's
 representation gives at its start: the network loses the parent's representation and rebuilds one in the decaying
 part of the schedule. The two
-fine-tunes at smaller batch sizes and learning rates stay below a validation median of $0.07$ after step 92 and
-keep a refit median between $1.9\times10^{-4}$ and $3.9\times10^{-4}$ at steps 885 and 1882. All four networks at
-the parent's standardization are still near $10^{-2}$ at step 5830 and gain most of their accuracy in the last 2670 steps, while the network at the target's
+fine-tunes at smaller batch sizes and learning rates stay at or below a validation median of $0.0947$ after step 92 and
+keep a refit median between $1.89\times10^{-4}$ and $3.88\times10^{-4}$ at steps 885 and 1882. All four networks at
+the parent's standardization are between $5.11\times10^{-3}$ and $1.46\times10^{-2}$ at step 5830 and fall by a
+further factor of 61.1 to 138 in the last 2670 steps, while the network at the target's
 own standardization is at $6.11\times10^{-4}$ at step 5830.\par
 At the checkpoint of lowest validation loss the runner-up's three seeds give test medians of $2.78\times10^{-4}$,
 $7.09\times10^{-4}$ and $2.68\times10^{-5}$, highest over lowest $26.5$, so its geometric mean of $1.74\times10^{-4}$
@@ -13441,7 +13459,7 @@ $11.3$ times larger; for its seed
 the parent's standardization the validation loss used for selection does not resolve the median, and the
 fine-tune's shortfall beyond the standardization comes with the batch size and learning rate the search picks on that
 loss, at which the fine-tune destroys the parent's representation before the schedule decays.
-% src: python3 analysis/ft_edge/s15_traj.py --claims @b49e0daed
+% src: python3 analysis/ft_edge/s15_traj.py --claims @7e0510340
 % claim: F.val_92=0.113
 % claim: F.val_885=1.73
 % claim: F.dist_1882=10.1
@@ -13460,18 +13478,28 @@ loss, at which the fine-tune destroys the parent's representation before the sch
 % claim: T655.val=2.21e-8
 % claim: T655.rerun_val=2.12e-8
 % claim: T655.rerun_over_trial=11.3
-% allow: 3162 8500 850 1339 0.055 285 0.012 385 0.0018 92 885 1882 5830 2670 0.07 1.9 3.9 2.78 7.09 2.68 42 43 44 879 10^{-2} because they are the training size, the schedule, the arms' batch sizes and learning rates, the plotted checkpoints, a read bound of the plotted curves (0.07, $10^{-2}$), the refit range of the two arms (plotted), the seeds' test medians (data/step15r_read.json per_run), the seeds
+% claim: F655.val_max_after92=0.0947
+% claim: FatS.refit_885_1882_min=1.89e-4
+% claim: F655.refit_885_1882_max=3.88e-4
+% claim: FatS.val_5830=5.11e-3
+% claim: F.val_5830=1.46e-2
+% claim: F.val_gain_5830_8500=61.1
+% claim: F655.val_gain_5830_8500=138
+% allow: 3162 8500 850 1339 0.055 285 0.012 385 0.0018 92 885 1882 5830 2670 2.78 7.09 2.68 42 43 44 879 because they are the training size, the schedule, the arms' batch sizes and learning rates, the plotted checkpoints, the seeds' test medians (data/step15r_read.json per_run), the seeds
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15_traj.pdf}
-\caption{Every network trained at the parent's standardization ($\mu=0.220$, $\sigma=5.474$) ends above the one at
-the target's own ($\mu=3.256$, $\sigma=0.146$), the from-scratch one among them, and the fine-tune at the search's
-pick in addition loses the parent's representation during the warmup (its ridge-refit error rises above any
-network's at its start) and recovers only as the learning rate decays. One-loop $e^+e^-\to t\bar t$,
+\caption{Every network trained at the parent's standardization ($\mu=0.220$, $\sigma=5.474$), the from-scratch one
+included, ends above the one at the target's own ($\mu=3.256$, $\sigma=0.146$), and the fine-tune at the fine-tune
+search's pick (black) in addition loses the parent's representation during the warmup (in both its surviving seeds
+its ridge-refit error rises between steps 416 and 607 above any network's at its start) and recovers only as the
+learning rate decays. Against the from-scratch network at the same, parent's, standardization, the two fine-tunes
+at smaller learning rates end at a validation median of $3.81\times10^{-5}$ and $6.21\times10^{-5}$ against its
+$5.6\times10^{-5}$, the search's pick at $2.4\times10^{-4}$. One-loop $e^+e^-\to t\bar t$,
 $D_{\rm train}=3162$ training events, the target $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a
 cosine learning rate after an 850-step warmup. Blue circles: trained from scratch with the target's own $\mu$ and
-$\sigma$; orange squares: from scratch with the parent's $\mu$ and $\sigma$; green diamonds, purple down triangles and
+$\sigma$; orange squares: from scratch with the parent's $\mu$ and $\sigma$; green diamonds, pink down triangles and
 black triangles: fine-tuned from the parent (with its $\mu$ and $\sigma$) at batch 385 and learning rate 0.0018, batch
 285 and 0.012, and batch 1339 and 0.055. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the
 lowest and highest seed; the black arm's seed 42 diverged at step 879 and is drawn to its last checkpoint, so its markers from step 885 on, the rise there included, are over seeds 43 and 44. The checkpoints are log-spaced, the last two at steps 5830 and 8500, which spans the end of the cosine
@@ -13482,7 +13510,12 @@ against the start (the parent for a fine-tune, the initialization from scratch),
 left: relative distance of the weights $\theta$ from the start $\theta_0$,
 $\left(\sum_g \|\theta_g-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$, its seed bars smaller than the markers.}
 \label{fig:ftedge_s15_traj}
-% allow: 3162 8500 850 385 0.0018 285 0.012 1339 0.055 42 879 1 2 5830 0.220 5.474 3.256 0.146 43 44 885 because they are the training size, the schedule, the arms' batch sizes and learning rates and the blown run's seed and step, and the exponents of the distance formula
+% allow: 3162 8500 850 385 0.0018 285 0.012 1339 0.055 42 879 1 2 5830 0.220 5.474 3.256 0.146 43 44 885 416 607 because they are the training size, the schedule, the arms' batch sizes and learning rates and the blown run's seed and step, the exponents of the distance formula, and the checkpoints between which the refit rises (data/step15r_traj.json, seeds 43 and 44)
+% src: python3 analysis/ft_edge/s15_traj.py --claims @7e0510340
+% claim: FatS.val_8500=3.81e-5
+% claim: F655.val_8500=6.21e-5
+% claim: SP.val_8500=5.6e-5
+% claim: F.val_8500=2.4e-4
 % figure: analysis/ft_edge/data/s15_traj_spec.json drawn by tools/plot.py @6204617d2
 \end{figure}
 
