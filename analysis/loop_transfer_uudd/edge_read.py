@@ -477,7 +477,8 @@ def read_b2():
     for c, d in per.items():
         out["cells"][c] = {g: {"median": float(np.median([v[g] for v in d.values()])), "n": len(d),
                                "seeds": {s: v[g] for s, v in d.items()}} for g in next(iter(d.values()))}
-    pairs = [(f"d{k}", "PT", "Sb2" if len(per.get(f"d{k}_Sb2", {})) == 3 else "Sb2JZ") for k in range(4, 9)]   # Sb2JZ (cross-site) only where no CC twin + [(f"d{k}", "PT", "Fb2") for k in range(4, 9)]
+    # Sb2JZ (cross-site) only where no CC twin
+    pairs = [(f"d{k}", "PT", "Sb2" if len(per.get(f"d{k}_Sb2", {})) == 3 else "Sb2JZ") for k in range(4, 9)] + [(f"d{k}", "PT", "Fb2") for k in range(4, 9)]
     pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("noLD", "Sb2"), ("Sinp", "Sb2"), ("Fb2", "Sb2"))]
     for D, a, b in pairs:
         A, B = per.get(f"{D}_{a}", {}), per.get(f"{D}_{b}", {})
