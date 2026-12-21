@@ -31,8 +31,9 @@ ARMS = ARMS + tuple(f"SP+{x}" for x in S9)
 S14 = ("sd0p3611", "sd0p8938", "sd2p212", "sd5p474")
 F655 = 655   # step 15: the step-7 fine-tune search's second-lowest val_loss_no_reg trial
 # step 16 (design 2026-12-21): FatS's settings with one head or body flag each (linear probe, zeroed head, frozen blocks)
-S16 = {"LP": {"fine_tune.linear_probe": "true"}, "HR": {"fine_tune.reset_output_head": "true"},
-       "FZ": {"fine_tune.freeze_blocks": "[0,1,2,3,4,5,6,7]"}}
+# (C: FatS unchanged at the launch commit, the control; SR: the parent's sigma row of linear_out reset, mu row kept)
+S16 = {"C": {}, "LP": {"fine_tune.linear_probe": "true"}, "HR": {"fine_tune.reset_output_head": "true"},
+       "SR": {"fine_tune.reset_sigma_head": "true"}, "FZ": {"fine_tune.freeze_blocks": "[0,1,2,3,4,5,6,7]"}}
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
 
@@ -140,7 +141,7 @@ def jobs(smoke, only_t=()):
             name = name.replace("ftedge_s3_", "ftedge_s6_").replace("ftedge_s7_", "ftedge_s11_" if PICKS == "s11" else "ftedge_s10_").replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800, "s13": 1000, "s14": 1200, "s15": 1400, "s16": 1600}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
-                                t_steps=T, ckpt=CKPT, also=[], limit="00:40:00" if PICKS == "s15" else "00:50:00",   # s15: slowest step-11 job 1464 s
+                                t_steps=T, ckpt=CKPT, also=[], limit="00:40:00" if PICKS in ("s15", "s16") else "00:50:00",   # s15, s16: slowest step-11 job 1464 s
                                 source=f"runs/{sweep(t, 'ft')}/trial_{F655:04d}" if arm == "F655" else trial_dir(t, "ft" if arm in ("F", "NatS", "FatS", *S16) else "scr")))
     if smoke:
         j = next(x for x in out if x["target"] == "ee_ttbar_nlo" and x["arm"] == "NatS" and x["seed"] == 43)

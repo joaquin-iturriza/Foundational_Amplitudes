@@ -50,14 +50,17 @@ def main():
             continue
         rows = {r["run"]: r for r in bvf[S]}
         runs = cells.latest(f"step{S}_runs.json", dedup=S != "2")
-        by, dropped = {}, 0
+        by, dropped = {}, []
         for r in runs:
             x = rows.get(r.get("run_dir"))
+            why = None
             if not x or x["last_step"] is None or not x["best_val_med"]:
-                dropped += 1
-                continue
-            if x["last_step"] != max(r.get("ckpt") or [x["last_step"]]):   # blew up before the end
-                dropped += 1
+                why = "no trajectory"
+            elif x["last_step"] != max(r.get("ckpt") or [x["last_step"]]):
+                why = "blew up"   # its last finite checkpoint is before the end
+            if why:
+                dropped.append({"run": r.get("run_dir"), "target": r["target"], "arm": r["arm"], "seed": r.get("seed"),
+                                "why": why, "last_step": x["last_step"] if x else None})
                 continue
             by.setdefault((r["target"], r["arm"]), []).append(x)
         for (A, B, what) in P:
@@ -79,7 +82,8 @@ def main():
                 n += 1
                 flips += [row] if row["flip"] else []
         out.setdefault(S, [])
-        out[f"{S}_dropped"] = dropped
+        out[f"{S}_dropped"] = len(dropped)
+        out[f"{S}_dropped_runs"] = dropped
     out["n_pairs"], out["n_flips"] = n, len(flips)
     json.dump(out, open(os.path.join(HERE, "data", "selection_flips.json"), "w"), indent=1)
     for S in SETS:
@@ -90,7 +94,18 @@ def main():
     c = {"n_pairs": n, "n_flips": len(flips), "dropped": {S: out.get(f"{S}_dropped") for S in SETS},
          "n_fs": sum(1 for S in SETS for r in out.get(S, []) if r["pair"] == "F/S"),
          "n_fs_flips": sum(1 for r in flips if r["pair"] == "F/S"),
-         "n_dropped": sum(out.get(f"{S}_dropped") or 0 for S in SETS)}
+         "n_dropped": sum(out.get(f"{S}_dropped") or 0 for S in SETS),
+         "n_dropped_distinct": len({d["run"] for S in SETS for d in out.get(f"{S}_dropped_runs", [])}),   # 15r reuses step 11's F
+         "n_fs_fewer": sum(1 for S in SETS for r in out.get(S, []) if r["pair"] == "F/S" and min(r["n"]) < 3),
+         "n_flips_fewer": sum(1 for r in flips if min(r["n"]) < 3),
+         "n_seeds": {k: sum(1 for S in SETS for r in out.get(S, []) if min(r["n"]) == k) for k in (1, 2, 3)}}
+    for S in SETS:
+        for d in out.get(f"{S}_dropped_runs", []):
+            print("DROPPED", S, d["target"], d["arm"], d["seed"], d["why"], "last step", d["last_step"], d["run"])
+    for S in SETS:
+        for r in out.get(S, []):
+            if min(r["n"]) < 3:
+                print("FEWER_SEEDS", S, r["target"], r["pair"], r["n"])
     for S in SETS:   # every pair by name, for the notes' claims: <set>_<target>_<A>_over_<B>.{best,final,s_best,s_final}
         for r in out.get(S, []):
             A, B = r["pair"].split("/")

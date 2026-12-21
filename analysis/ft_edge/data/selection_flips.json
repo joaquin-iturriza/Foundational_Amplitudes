@@ -296,6 +296,48 @@
   }
  ],
  "2_dropped": 5,
+ "2_dropped_runs": [
+  {
+   "run": "runs/ftedge_s2_ft_bbx_zz/trial_9410",
+   "target": "bbx_zz",
+   "arm": "F",
+   "seed": 42,
+   "why": "no trajectory",
+   "last_step": null
+  },
+  {
+   "run": "runs/ftedge_s2_ft_bbx_zz/trial_9411",
+   "target": "bbx_zz",
+   "arm": "F",
+   "seed": 43,
+   "why": "no trajectory",
+   "last_step": null
+  },
+  {
+   "run": "runs/ftedge_s2_ft_bbx_zz/trial_9412",
+   "target": "bbx_zz",
+   "arm": "F",
+   "seed": 44,
+   "why": "no trajectory",
+   "last_step": null
+  },
+  {
+   "run": "runs/ftedge_s2_ft_bbx_zz/trial_9415",
+   "target": "bbx_zz",
+   "arm": "F",
+   "seed": 42,
+   "why": "blew up",
+   "last_step": 607
+  },
+  {
+   "run": "runs/ftedge_s2_ft_bbx_zz/trial_9416",
+   "target": "bbx_zz",
+   "arm": "F",
+   "seed": 43,
+   "why": "blew up",
+   "last_step": 607
+  }
+ ],
  "6": [
   {
    "set": "6",
@@ -845,6 +887,32 @@
   }
  ],
  "6_dropped": 3,
+ "6_dropped_runs": [
+  {
+   "run": "runs/ftedge_s6_scr_ee_ttbar_nlo/trial_9740",
+   "target": "ee_ttbar_nlo",
+   "arm": "SatF",
+   "seed": 42,
+   "why": "blew up",
+   "last_step": 1882
+  },
+  {
+   "run": "runs/ftedge_s6_scr_ee_ttbar_nlo/trial_9741",
+   "target": "ee_ttbar_nlo",
+   "arm": "SatF",
+   "seed": 43,
+   "why": "blew up",
+   "last_step": 885
+  },
+  {
+   "run": "runs/ftedge_s6_ft_ee_ttbar_nlo/trial_9714",
+   "target": "ee_ttbar_nlo",
+   "arm": "F",
+   "seed": 43,
+   "why": "blew up",
+   "last_step": 1291
+  }
+ ],
  "10": [
   {
    "set": "10",
@@ -869,6 +937,7 @@
   }
  ],
  "10_dropped": 0,
+ "10_dropped_runs": [],
  "11": [
   {
    "set": "11",
@@ -1082,6 +1151,16 @@
   }
  ],
  "11_dropped": 1,
+ "11_dropped_runs": [
+  {
+   "run": "runs/ftedge_s11_ft_ee_ttbar_nlo/trial_10310",
+   "target": "ee_ttbar_nlo",
+   "arm": "F",
+   "seed": 42,
+   "why": "blew up",
+   "last_step": 607
+  }
+ ],
  "13r": [
   {
    "set": "13r",
@@ -1106,6 +1185,7 @@
   }
  ],
  "13r_dropped": 0,
+ "13r_dropped_runs": [],
  "14r": [
   {
    "set": "14r",
@@ -1214,6 +1294,7 @@
   }
  ],
  "14r_dropped": 0,
+ "14r_dropped_runs": [],
  "15r": [
   {
    "set": "15r",
@@ -1322,6 +1403,16 @@
   }
  ],
  "15r_dropped": 1,
+ "15r_dropped_runs": [
+  {
+   "run": "runs/ftedge_s11_ft_ee_ttbar_nlo/trial_10310",
+   "target": "ee_ttbar_nlo",
+   "arm": "F",
+   "seed": 42,
+   "why": "blew up",
+   "last_step": 607
+  }
+ ],
  "n_pairs": 62,
  "n_flips": 4
 }
