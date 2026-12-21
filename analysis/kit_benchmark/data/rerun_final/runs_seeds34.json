@@ -1,0 +1,78 @@
+{
+ "ee_uug_me2": {
+  "slimR_A": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim_seeds_seed42",
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim_seeds_seed43",
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim_seeds_seed44"
+  ],
+  "factor_A": [
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont_seeds_seed42",
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont_seeds_seed43",
+   "runs/kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont_seeds_seed44"
+  ],
+  "slimR_B": [
+   "runs/kit/kit_B_ee_uug_me2_n100000_t3000_final_slimB_seeds_seed42",
+   "runs/kit/kit_B_ee_uug_me2_n100000_t3000_final_slimB_seeds_seed43",
+   "runs/kit/kit_B_ee_uug_me2_n100000_t3000_final_slimB_seeds_seed44"
+  ],
+  "factor_B": [
+   "runs/kit/kit_B_ee_uug_me2_n100000_t3000_a2B_seeds_seed42",
+   "runs/kit/kit_B_ee_uug_me2_n100000_t3000_a2B_seeds_seed43",
+   "runs/kit/kit_B_ee_uug_me2_n100000_t3000_a2B_seeds_seed44"
+  ],
+  "slim_ft": [
+   "runs/kit/kit_A_ft_ee_uug_me2_n100000_t1831_final_slim_heldoutqqg",
+   "runs/kit/kit_A_ft_ee_uug_me2_n100000_t1831_final_slim_heldoutqqg_seed43",
+   "runs/kit/kit_A_ft_ee_uug_me2_n100000_t1831_final_slim_heldoutqqg_seed44"
+  ]
+ },
+ "ee_uugg_me2": {
+  "slimR_A": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim_seeds_seed42",
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim_seeds_seed43",
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim_seeds_seed44"
+  ],
+  "factor_A": [
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont_seeds_seed42",
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont_seeds_seed43",
+   "runs/kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont_seeds_seed44"
+  ],
+  "slimR_B": [
+   "runs/kit/kit_B_ee_uugg_me2_n100000_t3000_final_slimB_seeds_seed42",
+   "runs/kit/kit_B_ee_uugg_me2_n100000_t3000_final_slimB_seeds_seed43",
+   "runs/kit/kit_B_ee_uugg_me2_n100000_t3000_final_slimB_seeds_seed44"
+  ],
+  "factor_B": [
+   "runs/kit/kit_B_ee_uugg_me2_n100000_t3000_a2B_seeds_seed42",
+   "runs/kit/kit_B_ee_uugg_me2_n100000_t3000_a2B_seeds_seed43",
+   "runs/kit/kit_B_ee_uugg_me2_n100000_t3000_a2B_seeds_seed44"
+  ]
+ },
+ "ee_tt_virt_finite": {
+  "VBU_A": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed44"
+  ],
+  "factor_A": [
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed42",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed43",
+   "runs/kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed44"
+  ],
+  "VBU_B": [
+   "runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu_seeds_seed42",
+   "runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu_seeds_seed43",
+   "runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu_seeds_seed44"
+  ],
+  "factor_B": [
+   "runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed42",
+   "runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed43",
+   "runs/kit/kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed44"
+  ],
+  "VBU_ft": [
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n100000_t1831_final_slim_heldouttt_vbsu",
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n100000_t1831_final_slim_heldouttt_vbsu_seed43",
+   "runs/kit/kit_A_ft_ee_tt_virt_finite_n100000_t1831_final_slim_heldouttt_vbsu_seed44"
+  ]
+ }
+}
