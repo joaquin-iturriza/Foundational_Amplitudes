@@ -16,6 +16,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, R)
 sys.path.insert(0, HERE)
 import submit_edge as E  # noqa: E402
 
@@ -29,8 +30,8 @@ PT_OWN = {"data.processes_file", "data.require_cache", "sweep_name"}
 # the run's bookkeeping: where it writes, its names and indices, its checkpoint steps, the step count it is told twice
 BOOK = ("run_dir", "base_dir", "exp_name", "run_name", "warm_start_idx", "training.result_path", "training.is_dyhpo_run",
         "training.increment_steps", "training.save_model_at_steps", "training.save_model_at_steps_dir", "plot",
-        "data.processes_file", "fine_tune.pretrained_path",
-        "data.dataset", "data.amp_orders", "data.memmap_in_ram", "run_idx")   # filled at run time (first run of this script)
+        "data.dataset", "data.amp_orders", "data.memmap_in_ram", "run_idx",   # filled at run time (first run of this script)
+        "mlflow.")   # paths under base_dir/exp_name (resolved here, interpolations in a saved config)
 
 
 def same(k, a, b):
@@ -53,9 +54,15 @@ def flat(d, p=""):
 def resolved(j):
     c = yaml.safe_load(open(f"{R}/sweep/sweep_config_{j['sweep']}.yaml"))
     hp = {**j["hp"], "seed": j["seed"], **({} if j.get("arm") in E.B2_ARMS + (None,) else {"data.train_draw": "prefix"})}
-    cmd = [sys.executable, "run.py", "local=none"] + [f"{k}={v}" for k, v in c["fixed_params"].items()
-                                                      if k != "training.iterations"]
-    cmd += [f"{k}={v}" for k, v in hp.items()] + [f"training.iterations={j['t_steps']}", "--cfg", "job"]
+    # the launched command itself (repo-reviewer FIX at 6fbd7b4fa): run_trial's own parse_hp (YAML, ${PROJECT_DIR}
+    # expansion) and build_command (fixed_params, format_value, ++), so a value the launch changes is diffed as launched
+    sys.path.insert(0, os.path.join(R, "sweep"))
+    from run_trial import build_command, parse_hp, load_config
+    cfg = load_config(f"{R}/sweep/sweep_config_{j['sweep']}.yaml")
+    cfg["paths"] = {**(cfg.get("paths") or {}), "project_dir": R}
+    hp = parse_hp([f"{k}={v}" for k, v in hp.items()])
+    run = build_command(cfg, hp, "RUN_DIR", 0, "RESULT", j["t_steps"], increment_steps=j["t_steps"])
+    cmd = [sys.executable, "run.py", *run[2:], "--cfg", "job", "--resolve"]   # --resolve: an unresolvable interpolation fails here
     env = dict(os.environ, PROJECT_DIR=R, DATA_DIR=os.environ.get("DATA_DIR", f"{R}/data"))
     r = subprocess.run(cmd, cwd=R, capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stderr[-2000:]

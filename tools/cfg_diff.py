@@ -15,7 +15,7 @@ from omegaconf import OmegaConf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "sweep"))
 sys.path.insert(0, ROOT)
-from run_trial import build_command  # noqa: E402
+from run_trial import build_command, parse_hp  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from restore_run_config import diff  # noqa: E402
 
@@ -39,7 +39,7 @@ def main():
     cfg = yaml.safe_load(open(a.sweep_config))
     cfg["paths"] = {**(cfg.get("paths") or {}), "project_dir": ROOT}
     assert not cfg.get("base_config"), "base_config sweeps: compare against the base run directly"
-    hp = dict(kv.split("=", 1) for kv in a.hp)
+    hp = parse_hp(a.hp)   # as run_trial --detached reads them (YAML values, ${PROJECT_DIR} expanded)
     cmd = build_command(cfg, hp, "RUN_DIR", 0, "RESULT", a.t_steps, increment_steps=a.t_steps)
     overrides = [c for c in cmd[2:]]
     with initialize_config_dir(config_dir=os.path.join(ROOT, "config"), version_base=None):
