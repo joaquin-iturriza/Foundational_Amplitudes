@@ -2497,6 +2497,18 @@
    "arm": "diag",
    "x": 11.429000000000002,
    "y": 11.429000000000002
+  },
+  {
+   "panel": 3,
+   "arm": "one",
+   "x": 0,
+   "y": 1
+  },
+  {
+   "panel": 3,
+   "arm": "one",
+   "x": 11.429000000000002,
+   "y": 1
   }
  ],
  "ncols": 2,
@@ -2504,13 +2516,18 @@
  "legend": "upper left",
  "panel_loc": "lower right",
  "xlabel": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$",
+ "legend_each": true,
+ "xlim": [
+  -0.3,
+  11.429000000000002
+ ],
  "panels": [
   {
    "label": "",
    "ylabel": "$(q_{84}-q_{16})/2$ of $\\ln(|\\mathcal{M}|^2/F_g)$",
    "ylim": [
     0,
-    11.429000000000002
+    6.5920000000000005
    ]
   },
   {
@@ -2546,21 +2563,25 @@
    "open": true
   },
   "g": {
-   "label": "trained on $\\ln(|\\mathcal{M}|^2/F_g)$",
+   "label": "trained on $T_g=\\ln(|\\mathcal{M}|^2/F_g)$",
    "color": "C0",
    "marker": "o",
    "line": "",
-   "ms": 3,
-   "key": true
+   "ms": 3
   },
   "R": {
-   "label": "trained on $\\ln(|\\mathcal{M}|^2/F_R)$",
+   "label": "trained on $T_R=\\ln(|\\mathcal{M}|^2/F_R)$",
    "color": "C1",
    "marker": "s",
    "line": "",
    "ms": 3,
-   "open": true,
-   "key": true
+   "open": true
+  },
+  "one": {
+   "label": "equal errors",
+   "color": "grey",
+   "marker": null,
+   "line": ":"
   },
   "diag": {
    "label": "$y=x$",

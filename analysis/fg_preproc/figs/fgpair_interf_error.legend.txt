@@ -10,6 +10,6 @@ axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": "$\\mathr
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": ""}
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": "$\\mathrm{med}\\,|\\Delta|$"}
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": ""}
-trained on $\ln(|\mathcal{M}|^2/F_g)$
-trained on $\ln(|\mathcal{M}|^2/F_R)$
+trained on $T_g=\ln(|\mathcal{M}|^2/F_g)$
+trained on $T_R=\ln(|\mathcal{M}|^2/F_R)$
 $\sqrt{\hat s}$ quintile, 1 the lowest

@@ -487,7 +487,7 @@
  "sharey": false,
  "arms": {
   "g": {
-   "label": "trained on $\\ln(|\\mathcal{M}|^2/F_g)$",
+   "label": "trained on $T_g=\\ln(|\\mathcal{M}|^2/F_g)$",
    "color": "C0",
    "marker": null,
    "line": "-"
@@ -523,7 +523,7 @@
    "ms": 7
   },
   "R": {
-   "label": "trained on $\\ln(|\\mathcal{M}|^2/F_R)$",
+   "label": "trained on $T_R=\\ln(|\\mathcal{M}|^2/F_R)$",
    "color": "C1",
    "marker": null,
    "line": "--"

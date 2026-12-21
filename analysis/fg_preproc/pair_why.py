@@ -308,27 +308,30 @@ def interf():
             recs += [{"panel": 1, "arm": a, "x": x["sd_CI"], "y": x["m_" + a]},
                      {"panel": 2, "arm": a, "x": x["sd_CI"], "y": x["mse_" + a]}]
     hi = max(max(x["sd_CI"], x["sd_Tg"]) for x in per) * 1.1
-    recs += [{"panel": 0, "arm": "diag", "x": 0, "y": 0}, {"panel": 0, "arm": "diag", "x": hi, "y": hi}]
+    recs += [{"panel": 0, "arm": "diag", "x": 0, "y": 0}, {"panel": 0, "arm": "diag", "x": hi, "y": hi},
+             {"panel": 3, "arm": "one", "x": 0, "y": 1}, {"panel": 3, "arm": "one", "x": hi, "y": 1}]
+    ytop = 1.6 * max(x["sd_Tg"] for x in per)   # the data's range, with room for the legend
     sp = r"$(q_{84}-q_{16})/2$ of $\ln(C/I)$"
     draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_spread"), "records": recs, "ncols": 2,
-          "sharey": False, "legend": "upper left", "panel_loc": "lower right", "xlabel": sp,
-          "panels": [{"label": "", "ylabel": r"$(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$", "ylim": [0, hi]},
+          "sharey": False, "legend": "upper left", "panel_loc": "lower right", "xlabel": sp, "legend_each": True,
+          "xlim": [-0.3, hi],
+          "panels": [{"label": "", "ylabel": r"$(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$", "ylim": [0, ytop]},
                      {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"},
                      {"label": "", "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"},
                      {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|_{F_g}/\mathrm{med}\,|\Delta|_{F_R}$", "yscale": "log"}],
           "arms": {"probe": {"label": "one held-out process", "color": "black", "marker": "o", "line": "", "ms": 3},
                    "lose": {"label": "one where the run trained\non $T_g$ loses", "color": "black", "marker": "o",
                             "line": "", "ms": 4, "open": True},
-                   "g": {"label": r"trained on $\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "ms": 3,
-                         "key": True},
-                   "R": {"label": r"trained on $\ln(|\mathcal{M}|^2/F_R)$", "color": "C1", "marker": "s", "line": "",
-                         "ms": 3, "open": True, "key": True},
+                   "g": {"label": r"trained on $T_g=\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "ms": 3},
+                   "R": {"label": r"trained on $T_R=\ln(|\mathcal{M}|^2/F_R)$", "color": "C1", "marker": "s", "line": "",
+                         "ms": 3, "open": True},
+                   "one": {"label": "equal errors", "color": "grey", "marker": None, "line": ":"},
                    "diag": {"label": "$y=x$", "color": "grey", "marker": None, "line": "--"}}})
     # figure B2: per sqrt(s_hat) quintile (the digit, 1 the lowest), med|Delta| of each run against the spread of
     # ln(C/I) there; the three probes where the F_g target loses, then d d~ -> ZZZ for contrast
     show = [x["proc"] for x in lose] + ["dc_ddx_zzz"]
     recs, arms = [], {}
-    for a, c, lab in (("g", "C0", r"trained on $\ln(|\mathcal{M}|^2/F_g)$"), ("R", "C1", r"trained on $\ln(|\mathcal{M}|^2/F_R)$")):
+    for a, c, lab in (("g", "C0", r"trained on $T_g=\ln(|\mathcal{M}|^2/F_g)$"), ("R", "C1", r"trained on $T_R=\ln(|\mathcal{M}|^2/F_R)$")):
         arms[a] = {"label": lab, "color": c, "marker": None, "line": "-" if a == "g" else "--"}
         for k in range(5):
             arms[f"{a}{k}"] = {"color": c, "marker": f"${k + 1}$", "line": "", "ms": 7}

@@ -1,5 +1,5 @@
 # producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
-# data: fb21f29bb2d07a0a4ec8d3b3bf82ece70cbb6e09
+# data: cfd5044e3476ba758a9260e4204ceba478d16078
 ylabel: $(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$
 ylabel: $\mathrm{med}\,|\Delta|$
 ylabel: MSE$(\ln|\mathcal{M}|^2)$
@@ -14,6 +14,7 @@ axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$", "y": "MSE$(\\ln|\\mathcal{M}|^
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$", "y": "$\\mathrm{med}\\,|\\Delta|_{F_g}/\\mathrm{med}\\,|\\Delta|_{F_R}$"}
 one held-out process
 one where the run trained\non $T_g$ loses
-trained on $\ln(|\mathcal{M}|^2/F_g)$
-trained on $\ln(|\mathcal{M}|^2/F_R)$
 $y=x$
+trained on $T_g=\ln(|\mathcal{M}|^2/F_g)$
+trained on $T_R=\ln(|\mathcal{M}|^2/F_R)$
+equal errors
