@@ -127,6 +127,37 @@ def _virt_standalone_dir(process):
     return f"{mg.WORK_DIR}/{base}_virt_standalone"
 
 
+def virt_backend_ready(process):
+    """(ready, why): read-only — the [virt=QCD] MadLoop standalone ensure_virt_backend would reuse as is, so a labeller
+    that calls it builds, re-certifies or rmtree's nothing (a shared standalone on a site is never rebuilt by a reader).
+    Ready: a module for this Python (tools/nlo_virtual_pipeline rebuilds one of another), built from the entry's own
+    generate string (.mg5_string, where written), pole-certified for that string (.certified, required for v4_*)."""
+    import glob
+    import sysconfig
+    if os.path.dirname(_NLO_PIPELINE) not in sys.path:
+        sys.path.insert(0, os.path.dirname(_NLO_PIPELINE))
+    from nlo_virtual_pipeline import VIRT_PROCESSES
+    base = mg.PROCESSES[process]["virt_base"]
+    sa = _virt_standalone_dir(process)
+    want = VIRT_PROCESSES[base]["mg5"].strip()
+    if not os.path.isdir(sa):
+        return False, f"absent: {sa}"
+    if not glob.glob(f"{sa}/SubProcesses/P0_*/matrix2py{sysconfig.get_config_var('EXT_SUFFIX')}"):
+        return False, f"no matrix2py module for this Python in {sa}"
+    rd = lambda f: open(os.path.join(sa, f)).read().strip() if os.path.exists(os.path.join(sa, f)) else None
+    if rd(".mg5_string") not in (None, want):
+        return False, f"built from {rd('.mg5_string')!r}, the entry is {want!r}"
+    if base.startswith("v4_") and rd(".certified") != want:
+        return False, ("not pole-certified" if rd(".certified") is None else
+                       f"certified for {rd('.certified')!r}, the entry is {want!r}")
+    tree = virt_steer_tree(process)
+    if tree:
+        kind, dirs, drv, _ = mg.detect_compiled_backend(f"{mg.WORK_DIR}/{mg.standalone_name(tree)}_standalone")
+        if not dirs or (kind == "cpp" and drv is None):   # ensure_backend's own test for a build
+            return False, f"the steering tree backend of {tree} is not built"
+    return True, ""
+
+
 def ensure_virt_backend(process):
     """Build the [virt=QCD] MadLoop standalone (matrix2py.so) for an NLO-virtual
     process if absent, then pole-certify it. Idempotent; run serially before the

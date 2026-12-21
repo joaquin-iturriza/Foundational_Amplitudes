@@ -157,10 +157,11 @@ def ratio_stats(num, den):
             "n_num_lower": int((lr < 0).sum()), "gap": float(np.median(np.abs(lr)))}
 
 
-def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None, job_timeout=None):
+def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None, job_timeout=None, partial=None):
     """Run a short read-only Python `script` on a site (site run, in the checkout, env active; on CC-IN2P3 as a CPU job,
     `site run --job`: the first call submits it and exits, a later one reads it) with `args`
-    and return the JSON after the first output line starting with `marker` + " " (the script prints it). The script
+    and return the JSON after the first output line starting with `marker` + " " (the script prints it); with none,
+    and `partial` given, {"partial_lines": [the JSON of each line starting with `partial` + " "]} if there are any. The script
     goes over as base64 into a $SCRATCH/zz_probe_ file, removed after the run."""
     import base64, subprocess, sys
     b64 = base64.b64encode(script.encode()).decode()
@@ -179,6 +180,10 @@ def site_python(script, args, marker, site="ccin2p3", timeout=900, job=None, job
         sys.exit(f"site_python: {marker} runs as a CPU job on {site} (its login nodes take no scripts); the same "
                  f"call again, once the job has ended, reads its result:\n" + r.stdout[-400:])
     line = next((l for l in r.stdout.splitlines() if l.startswith(marker + " ")), None)
+    if line is None and partial:   # a script killed before its marker: its per-item lines `partial` <json>
+        got = [json.loads(l.split(" ", 1)[1]) for l in r.stdout.splitlines() if l.startswith(partial + " ")]
+        if got:
+            return {"partial_lines": got}
     if line is None:
         sys.exit(f"site_python: no {marker} line: " + (r.stdout + r.stderr)[-800:])
     return json.loads(line.split(" ", 1)[1])
