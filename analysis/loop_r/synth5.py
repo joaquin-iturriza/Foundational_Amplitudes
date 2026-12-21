@@ -1884,7 +1884,7 @@ ML_STAB = 1e-3   # MadLoop's default MLStabThres: the relative precision it acce
 
 def _order_b(o):
     """b_k of a squared split order of the [virt=QCD] interference: (its QCD power - 2)/2, the g_s power the order's
-    squared Born carries per amplitude (QCD^4 -> 2, QCD^2 QED^2 -> 1, QED^4 -> 0 on 2 -> 2)"""
+    squared Born carries per amplitude (interference powers on 2 -> 2: QCD^6 -> 2, QCD^4 -> 1, QCD^2 -> 0)"""
     return (o.get("QCD", 0) - 2) / 2
 
 
