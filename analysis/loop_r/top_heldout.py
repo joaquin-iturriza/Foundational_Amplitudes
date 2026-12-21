@@ -10,6 +10,8 @@
     decade), labels them on both builds (c0 = value/born, n_bad) with U as forward_synth.label_points (US_STEP26),
     and records the new build's wall time (generate + compile + pole check) and the disk of both standalones.
     python3 analysis/loop_r/top_heldout.py collect    # SITE_PYTHON_ITEM=loop_r: submits, then (again) reads -> data/top_heldout.json
+    python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e6,3e6 --out analysis/loop_r/data/top_scan.json
+                                                      # rev 15b's held-out scan (written, not submitted)
     python3 analysis/loop_r/top_heldout.py read       # rev 14c's rule via dks/top_chk.py on data/top_heldout.json
     python3 analysis/loop_r/top_heldout.py selftest   # placement, the rule on synthetic input
 """
@@ -42,14 +44,19 @@ def _paths():
             sys.path.insert(0, d)
 
 
-def new_entry():
+def name(mt):
+    """the in-memory build of v4_bbx_wpwm at top mass mt (300 -> v4_bbx_wpwm_mt300, rev 14's)"""
+    return f"{OLD}_mt{mt:g}"
+
+
+def new_entry(mt=MT_NEW):
     _paths()
     import mg5_pipeline_final as mg
     import nlo_virtual_pipeline as Vp
     e = dict(Vp.VIRT_PROCESSES[OLD])
-    e["param_card_patches"] = {**e.get("param_card_patches", {}), "MT": MT_NEW, "ymt": MT_NEW,
-                               "WT": round(mg.top_width_lo(MT_NEW), 6)}
-    e["why"] = "loop_r step 27 rev 14: held-out m_t = 300 build, in memory only"
+    e["param_card_patches"] = {**e.get("param_card_patches", {}), "MT": mt, "ymt": mt,
+                               "WT": round(mg.top_width_lo(mt), 6)}
+    e["why"] = f"loop_r step 27 rev 14 / 15b: held-out m_t = {mt:g} build, in memory only"
     return e
 
 
@@ -57,8 +64,9 @@ def shim(argv):
     """`top_heldout.py _v <process> ...`: nlo_virtual_pipeline's own main with the new entry registered first"""
     _paths()
     import nlo_virtual_pipeline as Vp
-    assert NEW not in Vp.VIRT_PROCESSES, f"{NEW} is already a catalog entry"
-    Vp.VIRT_PROCESSES[NEW] = new_entry()
+    if argv and argv[0].startswith(OLD + "_mt"):   # a held-out build: register it (never a catalog entry)
+        assert argv[0] not in Vp.VIRT_PROCESSES, f"{argv[0]} is already a catalog entry"
+        Vp.VIRT_PROCESSES[argv[0]] = new_entry(float(argv[0][len(OLD) + 3:]))
     sys.argv = [Vp.__file__] + argv
     Vp.main()
 
@@ -98,8 +106,9 @@ def label(base, p, workers=None):
     return cat["value"], cat["ok"].astype(bool), cat["born"]
 
 
-def job():
-    """the CC CPU job: guard, build the new standalone, label both, print HELDOUT <json>"""
+def job(mts=(MT_NEW,), sqrts=SQRTS):
+    """the CC CPU job: guard, build one new standalone per top mass in mts, label the existing build and each new one
+    on the same momenta at every sqrt s in sqrts, print HELDOUT <json>. Default: rev 14's job (m_t = 300 only)"""
     _paths()
     import datagen
     import mg5_pipeline_final as mg
@@ -114,23 +123,25 @@ def job():
         out["stop"] = f"existing {OLD} standalone not ready on this site: {why}"
         return out
     out["build"]["existing_du_kb"] = _du_kb(Vp.virt_standalone_dir(OLD))
-    sa = Vp.virt_standalone_dir(NEW)
-    assert sa != Vp.virt_standalone_dir(OLD)
-    out["build"]["new_preexisting"] = os.path.isdir(sa)
-    t0 = time.time()
-    r = _run_shim([NEW, "--build", "--certify"])
-    out["build"]["new_wall_s"] = round(time.time() - t0, 1)
-    out["build"]["new_exit"] = r.returncode
-    out["build"]["new_log_tail"] = (r.stdout + r.stderr)[-1500:]
-    out["build"]["new_du_kb"] = _du_kb(sa)
-    out["build"]["new_param_card_patches"] = new_entry()["param_card_patches"]
-    if r.returncode != 0:
-        out["stop"] = "new build or its pole check failed"
-        return out
+    for mt in mts:   # one build per mass; keys stay rev 14's for m_t = 300 (new_*), mt<m>_* for the others
+        nm, pre = name(mt), ("new_" if mt == MT_NEW else f"mt{mt:g}_")
+        sa = Vp.virt_standalone_dir(nm)
+        assert sa != Vp.virt_standalone_dir(OLD)
+        out["build"][pre + "preexisting"] = os.path.isdir(sa)
+        t0 = time.time()
+        r = _run_shim([nm, "--build", "--certify"])
+        out["build"][pre + "wall_s"] = round(time.time() - t0, 1)
+        out["build"][pre + "exit"] = r.returncode
+        out["build"][pre + "log_tail"] = (r.stdout + r.stderr)[-1500:]
+        out["build"][pre + "du_kb"] = _du_kb(sa)
+        out["build"][pre + "param_card_patches"] = new_entry(mt)["param_card_patches"]
+        if r.returncode != 0:
+            out["stop"] = f"build of {nm} or its pole check failed"
+            return out
     pdg = [5, -5, 24, -24]
-    for base, key in ((OLD, OLD_NLO + ":u"), (NEW, NEW + "_nlo:u")):
+    for base, key in [(OLD, OLD_NLO + ":u")] + [(name(mt), name(mt) + "_nlo:u") for mt in mts]:
         e = out[key] = {"pdg": pdg, "masses": [MW, MW], "build": base}
-        for rs in SQRTS:
+        for rs in sqrts:
             p, v = events(rs, "u", MW, MW, V)
             t0 = time.time()
             val, ok, born = label(base, p)
@@ -151,7 +162,7 @@ SITE = r'''
 import json, traceback
 from analysis.loop_r.top_heldout import job
 try:
-    out = job()
+    out = job(*ARGS)
 except Exception:
     out = {"error": traceback.format_exc()[-3000:]}
 print("HELDOUT " + json.dumps(out))
@@ -277,6 +288,12 @@ def selftest():
     wd = {"regime": "deep", "fwd_top": [1.0, 0.3, 0.0, 0.1], "U_amp": [-1.3, 0.3, 0.0, 0.1]}   # 3 d = 0.9 >= 7/12
     assert verdict({"x": (MT_OLD, {"1": {"9": wd}}), "y": (MT_NEW, {"1": {"9": wd}})})["verdict"] \
         == "no verdict: no deep window"
+    # rev 15b scan: names, the in-memory entries' masses and widths, the job call the site runs
+    assert name(MT_NEW) == NEW and name(100.0) == OLD + "_mt100" and float(name(500.0)[len(OLD) + 3:]) == 500.0
+    for mt, wt in ((100.0, 0.0939), (500.0, None)):
+        pc = new_entry(mt)["param_card_patches"]
+        assert pc["MT"] == pc["ymt"] == mt and pc["WT"] > 0 and (wt is None or abs(pc["WT"] - wt) < 5e-4), pc
+    compile(SITE.replace("*ARGS", f"{(100.0, 500.0)!r}, {(1e6, 3e6)!r}"), "site", "exec")
     print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
     print("SELFTEST DONE")
 
@@ -288,8 +305,16 @@ if __name__ == "__main__":
     elif cmd == "collect":
         _paths()
         from analysis.common.readers import site_python
-        d = site_python(SITE, [], "HELDOUT", job=True, timeout=600, job_timeout=7200)
-        json.dump(d, open(OUT, "w"), indent=1)
+        # collect [--mt 100,500 --sqrts 1e6,3e6 --out <path>]: rev 15b's held-out scan (written, not submitted);
+        # bare: rev 14's job as it ran
+        a = dict(zip(sys.argv[2::2], sys.argv[3::2]))
+        mts = tuple(float(x) for x in a.get("--mt", str(MT_NEW)).split(","))
+        sq = tuple(float(x) for x in a.get("--sqrts", ",".join(map(str, SQRTS))).split(","))
+        out = a.get("--out", OUT)
+        assert out != OUT or (mts, sq) == ((MT_NEW,), SQRTS), "a scan writes its own --out, never over rev 14's data"
+        d = site_python(SITE.replace("*ARGS", f"{mts!r}, {sq!r}"), [], "HELDOUT",
+                        job=True, timeout=600, job_timeout=7200)
+        json.dump(d, open(out, "w"), indent=1)
         print(json.dumps({k: d[k] for k in ("build", "stop", "error") if k in d}))
     elif cmd == "read":
         read()

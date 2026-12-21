@@ -783,3 +783,21 @@ before any new point exists.
    172.5 -> 500 separates only H2 (1.333) from H1 (1.226), and from H0 by 0.06. The asymptote is defined by fitting Dc0 per
    pair with c L + p1 v L^2 + p2 (m_t^2/|u|) L^2 + const over the light points, not by the plateau median.
 6. m_t = 100: t -> bW is open (100 > M_W), WT = mg.top_width_lo(100) = 0.0939 GeV, not 0 (rev 15 (3) corrected).
+
+== rev 15c (2026-12-21): status of rev 15b's two remaining items ==
+1. Scan code written, not submitted: top_heldout.py job(mts, sqrts) builds one in-memory standalone per top mass
+   (name(mt) = v4_bbx_wpwm_mt<m>, WT = top_width_lo(mt), so 0.0939 GeV at 100). It labels the existing build and
+   each new one on the same momenta. Call: `collect --mt 100,500 --sqrts 1e6,3e6 --out analysis/loop_r/data/
+   top_scan.json`, which refuses to write over rev 14's top_heldout.json. Bare `collect` is rev 14's job unchanged,
+   and `read` reprints data/top_heldout_read.txt byte for byte. The selftest checks the names, masses and widths and
+   that the site call compiles.
+   Still missing: the scan's reader (DB and c_loc per pair, with the fitted asymptote of rev 15b item 5).
+   It is written together with the derived prediction.
+2. The reduction is not started. The plan is a committed tool that assembles the top-exchange one-loop amplitude
+   from scalar integrals by Passarino-Veltman on our momenta, compared with MadLoop's c0 point by point at both
+   masses:
+     - helicity amplitudes, both W helicity classes, interfered with the full Born (the s-channel gamma/Z included);
+     - Box 8, Triangle 3, the B0s, and the mass counterterm.
+   Precision requirement (an estimate): each tensor rank divides by a Gram determinant of order s |u| (s + u), so
+   rank 3 loses ~ (s/|u|)^3 relative digits. That is 1e12 at v = 1e-4 and 1e18 at v = 1e-6. The tool needs mpmath at
+   40 or more digits (installed in .venv-cpu), or the Regge expansion done by hand instead.
