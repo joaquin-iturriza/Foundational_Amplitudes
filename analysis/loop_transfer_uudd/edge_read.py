@@ -530,18 +530,18 @@ PLAIN = {"S": "1. trained from scratch",
 
 def figs3():
     """edge_parts (Joaquin 2026-12-21 on edge_path_test: "6. Okay? I have no idea what this is exactly"): per D_train
-    one panel, each arm's test med|ln| as the mean of its 3 seeds with a min-max error bar, from scratch first and its
+    one panel, each arm's test med|ln| as the median of its 3 seeds (the statistic of every ratio in the text) with a min-max error bar, from scratch first and its
     3-seed range shaded across the panel, so each part of the fine-tune reads against from scratch directly."""
     import subprocess
     R = json.load(open(OUT))
     arms = {a: {"label": PLAIN[a], "color": STY[a][0], "marker": STY[a][1], "ms": 5, "line": None} for a in PARTS}
     arms["band"] = {"label": "from scratch, 3-seed range", "color": "blue", "band": True}
-    arms["how"] = {"label": "marker: mean of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
+    arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
     recs = []
     for i, D in enumerate((4, 6)):
         for j, a in enumerate(PARTS):
             v = [R["runs"][f"d{D}_{a}_s{s}"]["all"] for s in SEEDS]
-            m = float(np.mean(v))
+            m = float(np.median(v))
             recs.append({"panel": i, "arm": a, "x": j + 1, "y": m, "yerr": [m - min(v), max(v) - m]})
             if a == "S":
                 recs += [{"panel": i, "arm": "band", "x": x, "lo": min(v), "hi": max(v)} for x in (0.5, len(PARTS) + 0.5)]
