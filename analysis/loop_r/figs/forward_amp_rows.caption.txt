@@ -1,4 +1,5 @@
-Does V/B - U still carry a large logarithm in the forward limit, and do the published forward limits remove it?
+Joaquin, 2026-12-05: "Why exactly wouldn't there be another one?" In the forward limit of every 2 -> 2 one-loop
+process: does V/B - U still carry a large logarithm, and do the published forward limits remove it?
 Each row is one 2 -> 2 one-loop process in one forward limit (|t| -> 0 or |u| -> 0; "|t| or |u|" where both give the
 same), grouped by what its Born exchanges in that channel. The x axis is the coefficient a of ln^2(s/|t|) in a fit
 a L^2 + b L + c to V/B - U at fixed sqrt s = 100 TeV, on exact one-loop values (MadLoop) at points placed at
@@ -7,7 +8,8 @@ and the fit's own error. 0 (dotted) means no double logarithm is left. Orange: U
 (soft and collinear double logs, Coulomb and Sudakov terms, and one forward term C_F ln^2). Blue: U with the published
 forward limits of each channel added (the exchanged particle's colour charge; the flavour-exchange double log,
 arXiv:2610.40823; the q q~ -> V V' and V gamma remainders, hep-ph/9803250, and q g -> q V, hep-ph/9708239). The 35
-sides where the published limits change nothing are not drawn; U as trained leaves |a| <= 1.3e-3 on them. Only the
-top-quark exchange of b b~ -> W+W- keeps its double log (-1.36): no published result covers it, and it is the one
-extra structure found. The 0.25 left on the four-quark gluon-exchange sides at 100 TeV is the top-quark loop in the
-exchanged gluon (absent at 1 TeV).
+sides where the published limits change nothing are not drawn; U as trained leaves |a| <= 1.3e-3 on them. Two things are
+left: the top-quark exchange of b b~ -> W+W- keeps its double log (-1.36), which none of the one-loop papers we read
+(those above and the ones in the study's folder) gives; and the six four-quark sides that exchange a gluon keep 0.25
+at 100 TeV, absent at 1 TeV (where they read 0.00), which comes with the top quark entering the loops above its mass
+(its cause is open). Only the forward limit of 2 -> 2 processes is tested here; other regions are not.
