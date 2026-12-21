@@ -32,19 +32,29 @@ from zng4g_readout import CC  # noqa: E402
 from zng4g_d1e3_read import REMOTE, ratio  # noqa: E402
 
 SEEDS = (42, 43, 44)
-# cell -> arm -> (run-name stem, parent's pooled sigma, own-statistics twin in the committed read or None)
+Z4G_STD = 1.11978   # the Z+4g pool's prefix std (zng4g_ftnoset_b128.json), the 5% check of S_seed's own
+SEEDS11 = tuple(range(42, 53))   # v5: 1e4/b128's Fg, Fn, Fn_pre and S_seed at 11 seeds (the paired read's sizing)
+# cell -> arm -> (run-name stem, expected prepd_std (the parent's pooled sigma under parent_shared; None for scratch,
+# whose std is fitted on the rows its seed draws), own-statistics twin in the committed read or None)
 CELLS = {
     "1e4_b128": {"Fg": ("ftmech_zng4g_ftglups_b128", 2.442, "Fg"), "Fn": ("ftmech_zng4g_ftnosetps_b128", 2.497, "Fn"),
-                 "Fn_pre": ("ftmech_zng4g_ftnosetpreps_b128", 2.497, None), "F": ("ftmech_zng4g_ftps_b128", 2.497, "F")},
+                 "Fn_pre": ("ftmech_zng4g_ftnosetpreps_b128", 2.497, None), "F": ("ftmech_zng4g_ftps_b128", 2.497, "F"),
+                 "S_seed": ("ftmech_zng4g_scrseed_b128", None, None)},
     "1e3_b128": {"Fg": ("ftmech_zng4g_d1e3_ftglups_b128", 2.442, "Fg1k"),
                  "Fn": ("ftmech_zng4g_d1e3_ftnosetps_b128", 2.497, "Fn1k"),
-                 "Fn_pre": ("ftmech_zng4g_d1e3_ftnosetpreps_b128", 2.497, None)},
-    "1e4_b2048": {"F": ("ftmech_zng4g_ftps_b2048", 2.497, "F"), "Fn": ("ftmech_zng4g_ftnosetps_b2048", 2.497, "Fn")},
+                 "Fn_pre": ("ftmech_zng4g_d1e3_ftnosetpreps_b128", 2.497, None),
+                 "S_seed": ("ftmech_zng4g_d1e3_scrseed_b128", None, None)},
+    "1e4_b2048": {"F": ("ftmech_zng4g_ftps_b2048", 2.497, "F"), "Fn": ("ftmech_zng4g_ftnosetps_b2048", 2.497, "Fn"),
+                  "S_seed": ("ftmech_zng4g_scrseed_b2048", None, None)},
 }
 
 
+def seeds(c, a):
+    return SEEDS11 if c == "1e4_b128" and a in ("Fg", "Fn", "Fn_pre", "S_seed") else SEEDS
+
+
 def own_reads():
-    """cell -> {twin name: [best per seed]}, with scratch under 'S'."""
+    """cell -> {twin name: [best per seed]}, with scratch (prefix draw, before D907) under 'S'."""
     d = json.load(open(os.path.join(HERE, "data", "zng4g_d1e3.json")))["arms"]
     out = {"1e3_b128": {k: v["best"] for k, v in d.items()}}
     out["1e3_b128"]["S"] = out["1e3_b128"].pop("S1k")
@@ -53,48 +63,78 @@ def own_reads():
     return out
 
 
+def paired(a, b):
+    """Seed s of two arms trains on the same drawn events (data.train_draw=seed): r = exp(mean ln(a_s/b_s)), 2-sigma
+    interval from the sd of the per-seed log ratios over sqrt(n) (v5, the deciding read)."""
+    common = sorted(set(a) & set(b))
+    lr = np.array([np.log(a[s] / b[s]) for s in common])
+    se = lr.std(ddof=1) / np.sqrt(len(lr))
+    return {"r": float(np.exp(lr.mean())), "lo": float(np.exp(lr.mean() - 2 * se)),
+            "hi": float(np.exp(lr.mean() + 2 * se)), "n": len(lr)}
+
+
 def read_cell(c, arms, raw, own, res):
-    best = {}
+    best, stds = {}, {}
     for a, (_, sig, _) in arms.items():
-        vals = []
-        for s in SEEDS:
+        vals = {}
+        for s in seeds(c, a):
             v = raw.get(f"{c}|{a}|{s}", {})
             if not v.get("val_mse_curve") or "std" not in v:
                 res["missing"].append(f"{c}|{a}|{s}")
                 continue
-            assert abs(v["std"] / sig - 1) < 1e-3, (c, a, s, v["std"], sig)   # parent_shared: the parent's sigma
+            if sig is None:   # scratch S_seed: its own statistics on its drawn rows (sd of a sample sd ~1/sqrt(2N))
+                assert abs(v["std"] / Z4G_STD - 1) < 0.05, (c, a, s, v["std"])
+            else:
+                assert abs(v["std"] / sig - 1) < 1e-3, (c, a, s, v["std"], sig)
+            stds.setdefault(a, {})[s] = v["std"]
             assert abs(min(v["val_mse_curve"]) / v["val_loss"] - 1) < 1e-6
             cv = np.array(v["val_mse_curve"], float) * v["std"] ** 2
             if np.any(cv > 10 * np.minimum.accumulate(cv)):
                 res["blowups"].append(f"{c}|{a}|{s}")
-            vals.append(float(cv.min()))
+            vals[s] = float(cv.min())
         best[a] = vals
-    full = {a: np.array(v) for a, v in best.items() if len(v) == 3}
+    full = {a: v for a, v in best.items() if len(v) == len(seeds(c, a))}   # an arm is read only with every seed
+    blown = {a for a in arms if sum(k.startswith(f"{c}|{a}|") for k in res["blowups"]) >= 2}   # v3: not resolved
+    arr = {a: np.array(list(v.values())) for a, v in full.items()}
     S = np.array(own[c]["S"])
     R, rd = {}, {}
+
+    def both(name, a, b):   # the paired read decides; the unpaired one beside
+        x = R[name] = paired(full[a], full[b])
+        x["unpaired"] = ratio(arr[a], arr[b])
+        return x
     if "Fg" in full and "Fn_pre" in full:
-        x = R["Fg_ps/Fn_pre_ps"] = ratio(full["Fg"], full["Fn_pre"])
+        x = both("Fg_ps/Fn_pre_ps", "Fg", "Fn_pre")
         if c == "1e4_b128":
-            rd["stage"] = ("the Fg gain came from the stage" if x["lo"] <= 1 <= x["hi"] else
-                           "below 1: Fn_pre_ps's own search first" if x["hi"] < 1 else "above 1")
+            rd["stage"] = ("unresolved at 11 seeds" if x["lo"] <= 0.65 and x["hi"] >= 1 else
+                           "the Fg gain came from the stage" if x["lo"] <= 1 <= x["hi"] else
+                           "below 1: Fn_pre_ps's own search" if x["hi"] < 1 else "above 1")
         else:
             rd["stage"] = "breadth counts at 1e3 whatever the stage" if x["lo"] > 1 else "Fn_pre_ps's own search first"
     if "Fg" in full and "Fn" in full:
-        x = R["Fg_ps/Fn_ps"] = ratio(full["Fg"], full["Fn"])
+        x = both("Fg_ps/Fn_ps", "Fg", "Fn")
         rd["dilution"] = ("dilution yes" if x["hi"] < 1 else "gluon worse" if x["lo"] > 1 else
                           "no effect of the needed size" if x["lo"] > 0.65 else "unresolved")
     if "F" in full and "Fn" in full:
-        R["F_ps/Fn_ps"] = ratio(full["F"], full["Fn"])
+        both("F_ps/Fn_ps", "F", "Fn")
+    if "S_seed" in full:
+        R["S_seed/S"] = ratio(arr["S_seed"], S)   # the draw's own effect on scratch (unpaired: S drew by prefix)
     for a, (_, _, twin) in arms.items():
-        if a not in full:
+        if a not in full or a == "S_seed":
             continue
-        if twin:
-            R[f"{a}_ps/{a}_own"] = ratio(full[a], np.array(own[c][twin]))
-        x = R[f"{a}_ps/S"] = ratio(full[a], S)
-        worse_own = bool(twin) and R[f"{a}_ps/{a}_own"]["lo"] > 1
-        rd[f"{a}_ps vs S"] = ("own search under parent_shared first" if x["lo"] > 1 or worse_own else
-                              "not worse than scratch under parent_shared" if x["hi"] <= 1 else "unresolved")
-    return {"best_ps": best, "best_own": own[c], "ratios": R, "reads": rd}
+        if twin:   # confounded by the draw (twin: prefix), said so (v5)
+            R[f"{a}_ps/{a}_own"] = ratio(arr[a], np.array(own[c][twin]))
+        R[f"{a}_ps/S"] = ratio(arr[a], S)
+        if "S_seed" in full:
+            x = both(f"{a}_ps/S_seed", a, "S_seed")
+            worse_own = bool(twin) and R[f"{a}_ps/{a}_own"]["lo"] > 1
+            rd[f"{a}_ps vs S_seed"] = ("own search under parent_shared first" if x["lo"] > 1 or worse_own else
+                                       "not worse than scratch under parent_shared" if x["hi"] <= 1 else "unresolved")
+    return {"best_ps": {a: list(v.values()) for a, v in best.items()}, "seeds": {a: list(v) for a, v in best.items()},
+            "best_own": own[c], "ratios": R, "std": stds,
+            "reads": {k: (v + " (not resolved: an arm has two or more blown-up seeds)"
+                          if any(a in blown for a in {"stage": "Fg/Fn_pre", "dilution": "Fg/Fn"}.get(k, k).replace(" vs ", "/").replace("_ps", "").split("/")) else v)
+                      for k, v in rd.items()}}
 
 
 def main():
@@ -103,7 +143,7 @@ def main():
         raw = json.load(open(cache))
     else:
         args = [f"'{c}|{a}|{s}#{CC}/runs/{n}_s{s}#{CC}/sweeps/{n}_s{s}/results/fixed.json'"
-                for c, arms in CELLS.items() for a, (n, _, _) in arms.items() for s in SEEDS]
+                for c, arms in CELLS.items() for a, (n, _, _) in arms.items() for s in seeds(c, a)]
         raw = site_python(REMOTE, args, "ZNG1K")
         json.dump(raw, open(cache, "w"))
     own = own_reads()
@@ -117,6 +157,7 @@ def main():
 
 ARMS = [  # (key, legend, colour, marker), by start; the own-statistics twin drawn open beside the parent_shared run
     ("S", "from scratch", "blue", "o"),
+    ("S_seed", "from scratch, each seed\nits own training events", "sky", "D"),
     ("Fg", "fine-tuned, 9-process parent", "purple", "v"),
     ("Fn", "fine-tuned, 28-process parent\nwithout settings, final", "green", "^"),
     ("Fn_pre", "fine-tuned, 28-process parent\nwithout settings, step 56000", "orange", "<"),
@@ -130,11 +171,12 @@ def plot(res):
     """The spec for tools/plot.py (kind panels): per cell each start's seeds, its own-statistics twin open on the left,
     the parent_shared run filled on the right."""
     arms = {k: {"label": lab, "color": col, "marker": m, "line": ""} for k, lab, col, m in ARMS}
+    arms["S"]["open"] = True   # scratch S: the Z+4g statistics, every seed the same events (prefix)
     arms.update({k + "_own": {"label": None, "color": col, "marker": m, "line": "", "open": True}
-                 for k, _, col, m in ARMS if k != "S"})
-    arms["key_own"] = {"label": "target standardized with the\ntarget process's own statistics", "color": "black", "marker": "o",
+                 for k, _, col, m in ARMS if k not in ("S", "S_seed")})
+    arms["key_own"] = {"label": "open: target standardized with the\ntarget process's own statistics,\nevery seed the same events", "color": "black", "marker": "o",
                        "line": "", "open": True, "key": True}
-    arms["key_ps"] = {"label": "target standardized with\nthe parent's statistics", "color": "black", "marker": "o",
+    arms["key_ps"] = {"label": "filled: each seed its own events;\nfine-tunes' target standardized\nwith the parent's statistics", "color": "black", "marker": "o",
                       "line": "", "key": True}
     recs = []
     for i, (c, _) in enumerate(PANELS):

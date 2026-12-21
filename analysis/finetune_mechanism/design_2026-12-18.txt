@@ -145,3 +145,49 @@ The sigma-stage start difference (v3: Fg from a post-sigma-stage best checkpoint
 excused by the sigma-head reset arm, which ran under own statistics: under parent_shared it is unmeasured, and said so.
 The 2026-11-24 numbers (under own) stay in the notes as read, with their target_stats named, until this read replaces
 or confirms them.
+
+v5 (2026-12-21): the v4 read and the reviewer's FIX of the seed extension
+--------------------------------------------------------------------------
+v4 read (zng4g_ps_read.py @5d30bbd7f): 1e4/b128 Fg_ps/Fn_ps 0.73 [0.42,1.28], Fg_ps/Fn_pre_ps 0.72 [0.40,1.30] (sd of ln
+over seeds: Fg_ps 0.45, Fn_pre_ps 0.24, Fn_ps 0.17); X_ps/S triggers own searches for Fn_ps, Fn_pre_ps, F_ps at 1e4/b128
+and F_ps at b2048 (~70 GPU-h, past D511's 100 h, and their space crosses D685/D711/D738).
+Confound named (reviewer): every _ps run has data.train_draw=seed (D907, 2026-12-08: each seed draws its own 10^4
+events); scratch S, S1k and the own-statistics twins ran before D907 with no train_draw key, i.e. prefix (every seed the
+same first rows; experiment.py:685-692). So X_ps/S and X_ps/X_own differ in the draw as well as in target_stats, and
+S's seed spread (sd of ln 0.10) lacks the draw variance the _ps arms carry. The own twins cannot be rerun (D746 refuses
+own), so X_ps/X_own stays confounded by the draw, said so. allow_tf32: false in the _ps runs; S's not checked (its
+config.yaml is gone from CC); the scratch reruns below pin it to the _ps value.
+Matched scratch controls (data.train_draw=seed, training.allow_tf32=false, data.drop_properties=[] and
+data.species_onehot=false (the fine-tunes take the parent's property table; the default changed on 2026-12-14, D630),
+model.input_soft_eps=0.0, model.input_pair_logs=0 (the fine-tunes' pins; also the code defaults), otherwise S's chosen
+trial and config; chunks analysis/finetune_mechanism/seed_chunks/zng4g{,_d1e3}_scrseed_b<B>_s<s>.txt):
+  S_seed 1e4/b128: sweep/sweep_config_tp_zng_d1e4_muon_b128_zgggg.yaml, hp0078's HPs, 31250 steps, seeds 42-52;
+  S_seed 1e4/b2048: sweep/sweep_config_tp_zng_d1e4_muon_b2048_zgggg.yaml, trial_1333's HPs, 1953 steps, seeds 42-44;
+  S_seed 1e3/b128: sweep/sweep_config_ftmech_zng4g_d1e3_scr_b128.yaml, hp1009's HPs, 3125 steps, seeds 42-44.
+More seeds at 1e4/b128: Fg_ps, Fn_ps, Fn_pre_ps seeds 45-52 (11 per arm), same chunks with only seed= changed.
+Sizing: at the measured sd, unpaired 2SE at n=6 is 0.42 against ln r -0.33 (still covering 1 and 0.65); n=11 resolves
+it. Seed s of every 1e4/b128 arm (S_seed included) trains on the same drawn events, so the deciding read, fixed now
+before the new seeds land, is PAIRED BY SEED: r = exp(mean_s ln(a_s/b_s)), 2-sigma interval from the sd of the 11
+per-seed log ratios / sqrt(11); the unpaired ratio (zng4g_d1e3_read.ratio) is reported beside. b2048 and 1e3 stay at
+3 seeds, paired by seed against S_seed in the same way.
+Outcomes (1e4/b128, paired, 11 seeds):
+  Fg_ps/Fn_pre_ps: covers 1 and excludes 0.65 -> the Fg gain came from the stage; below 1 -> Fn_pre_ps's own search
+    (goes with the others, below); covers both 1 and 0.65 -> unresolved at 11 seeds, reported so to Joaquin, no more seeds.
+  Fg_ps/Fn_ps: the dilution rule of v3 (hi < 1 yes, lo > 1 gluon worse, lo > 0.65 no effect of the needed size).
+  X_ps/S_seed (every cell): v4's rule against the matched control; the searches it then triggers go to Joaquin with
+    their cost and the D685/D711/D738 conflict (the drive.py refusal), since together they pass D511's 100 h.
+  S_seed/S: the draw's own effect on scratch.
+Launch check before submission: the resolved config (Hydra --cfg job, locally) of one new _ps run and of one S_seed
+run against runs/ftmech_zng4g_ftglups_b128_s42/config.yaml and the S trial's recorded HPs, key by key.
+Reader: zng4g_ps_read.py takes per-arm seed lists with asserted counts and reads S_seed.
+Cost: S_seed 11 x 1.06 + 3 x 0.5 + 3 x 0.33 (estimate: the fine-tunes' measured times at the same steps and batch) =
+14.2; _ps seeds 24 x 1.06 = 25.4; 39.6 GPU-h, study total ~94 GPU-h (step A 25 + 10.2, step B 18.7), under D511's 100.
+Wall --time=01:30:00 (1e4/b128), 01:00:00 (b2048), 00:30:00 (1e3).
+Launch check 2026-12-21 (Hydra --cfg job locally on CC's base config.yaml, S_seed s42 against Fg_ps s42): train_draw
+seed/seed, train_subsample 10000/10000, processes_file the same recipe, allow_tf32 false/false, dtype float64, batch
+128, 31250 steps, WSD, seed 42; drop_properties []/inherited from the parent ([] on CC, reviewer read), species_onehot
+false/unset (code default false), input_soft_eps 0.0/0.0, input_pair_logs 0/0.
+Reader (reviewer FIX of v5): S_seed's MSE(log|M|^2) is its val mu-MSE x its own run's prepd_std^2, which varies with the
+draw (checked within 5% of the Z+4g pool's 1.120, each run's std recorded); v3's rule applied: an arm with two or more
+blown-up seeds marks every read it enters not resolved.
+Design reviewed 2026-12-21: PASS (v5, after three FIX rounds: seed sizing and the paired read, the draw confound, the property-table pins, the S_seed std check).
