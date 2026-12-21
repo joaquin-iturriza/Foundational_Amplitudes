@@ -52,7 +52,8 @@ def spec(s):
     ed = np.linspace(allv.min(), allv.max(), NB + 1)
     lnt = next(iter(by.values()))[0]["lnt"].astype(float)
     assert all(np.array_equal(v["lnt"], by[a][0]["lnt"]) for a in by for v in by[a]), "test events differ between runs"
-    et = np.linspace(lnt.min(), lnt.max() + 1e-9, NB + 1)
+    pr = [lnt + v["r"].astype(float) for vs in by.values() for v in vs]   # the edges hold every true and predicted event
+    et = np.linspace(min(lnt.min(), min(x.min() for x in pr)), max(lnt.max(), max(x.max() for x in pr)) + 1e-9, NB + 1)
     truth = np.histogram(lnt, et)[0]
     arms, rec, tp = {}, [], []
     for a, (lab, c, *ls) in arms_of.items():   # ls: a line style, where the colour is the truth line's black
@@ -72,11 +73,13 @@ def spec(s):
     delta = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_delta", "arms": arms, "records": rec,
              "ncols": 2, "legend_spare": True, "process": proc, "process_loc": "upper right",
              "xlabel": r"$\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
+             "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
              "panels": [{"label": "", "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
                          "yscale": "linear"}]}
     truep = {"kind": "truepred", "out": f"analysis/ft_edge/figs/ft_edge_{s}_truepred", "records": tp,
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
-             "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True}
+             "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
+             "ratio_lim": [0.5, 1.5], "ratio_ticks": [0.5, 1, 1.5]}   # a scale on the ratio (cold read); the tail bins of 3-9 events reach it
     return delta, truep
 
 

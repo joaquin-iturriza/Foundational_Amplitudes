@@ -785,8 +785,9 @@ def true_pred_hist(ax, models, truth=None, ratio="auto", log_ratio=False, xlabel
     if zero:
         auto, ratio = True, "auto"
     # a model's "pred_lo"/"pred_hi" (e.g. the lowest and highest seed's counts, D254): a shaded ratio band under its line
-    bands = [(np.where(np.asarray(m["truth"], float) > 0, np.asarray(m[k], float) / np.asarray(m["truth"], float), np.nan))
-             for m in models if "pred_lo" in m for k in ("pred_lo", "pred_hi")]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        bands = [(np.where(np.asarray(m["truth"], float) > 0, np.asarray(m[k], float) / np.asarray(m["truth"], float), np.nan))
+                 for m in models if "pred_lo" in m for k in ("pred_lo", "pred_hi")]
     if auto:
         ratio = ratio_range(shared_ratios or rats + bands)    # every bin with true events inside the frame
         if log_ratio:   # the positive ratios and 1, no mirrored half (cold read 2026-12-14: an empty 1e-5..1 band)
