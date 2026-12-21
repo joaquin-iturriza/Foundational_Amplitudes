@@ -14,7 +14,7 @@
    "line": ""
   },
   "ft": {
-   "label": "fine-tuned from the parent (parent's $\\mu$, $\\sigma$)",
+   "label": "fine-tuned from the parent",
    "color": "black",
    "marker": "^",
    "line": ""

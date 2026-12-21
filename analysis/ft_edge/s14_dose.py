@@ -90,7 +90,7 @@ def specs(s):
     own = list(WIDTH)
     arms = {"own": {"label": r"from scratch, target's own $\mu$", "color": "blue", "marker": "o"},
             "par": {"label": r"from scratch, parent's $\mu$", "color": "vermillion", "marker": "s", "line": ""},
-            "ft": {"label": r"fine-tuned from the parent (parent's $\mu$, $\sigma$)", "color": "black", "marker": "^",
+            "ft": {"label": "fine-tuned from the parent", "color": "black", "marker": "^",
                    "line": ""}}
     xp, xf = 5.474 * 1.15, 5.474 * 1.32   # dodged right of sigma = 5.474 (all three at it), so no bar hides another
     bar = lambda c: {"y": c["gmean"], "yerr": [c["gmean"] - min(c["per_seed"]), max(c["per_seed"]) - c["gmean"]]}
