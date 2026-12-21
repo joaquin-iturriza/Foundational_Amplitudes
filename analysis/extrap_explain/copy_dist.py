@@ -271,7 +271,7 @@ def draw_zs():
             recs.append({"arm": "ref_pt", "row": row, "label": ARMN[a], "x": m, "xerr": [m - lo, hi - m]})
     base = os.path.join(HERE, "figs", "copy_dist_zs")
     pdraw({"kind": "ranked", "out": base, "order": "given", "legend": "lower right", "records": recs, "headings": heads,
-           "xscale": "log", "xticks": [0.05, 0.1, 0.2, 0.5], "h_mult": 1.2, "xlabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$, zero shot",
+           "xscale": "log", "xticks": [0.05, 0.1, 0.2, 0.5], "h_mult": 2.0, "xlabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$, zero shot",
            "arms": {"pt_truth": dict(ARMS["pt_truth"], label=r"$d$(prediction, truth)"),
                     "pt_P": dict(ARMS["pt_P"], label=r"$d$(prediction, $P^*$)"),
                     "ref_pt": {"label": r"$d$(truth, $P^*$)", "color": "grey", "marker": "x"}}})
@@ -322,8 +322,8 @@ def ex_targets(pt):
     g = lambda t: pt[t]["qn_zs"]["d_truth"] - pt[t]["qn_zs"]["d_P"]
     tth = sorted((t for t in pt if S.family(t) == "tth"), key=g)
     hh = sorted((t for t in pt if S.family(t) == "multih"), key=g)
-    out = [("median", tth[(len(tth) - 1) // 2]), ("most copy-like", tth[-1]), ("most copy-like", hh[-1])]
-    return out + [("from scratch", "v4_gg_httx")] if all(t != "v4_gg_httx" for _, t in out) else out
+    out = [("median target", tth[(len(tth) - 1) // 2]), ("target nearest $P^*$", tth[-1]), ("target nearest $P^*$", hh[-1])]
+    return out + [("with from scratch", "v4_gg_httx")] if all(t != "v4_gg_httx" for _, t in out) else out
 
 
 def draw_ex():
@@ -351,7 +351,7 @@ def draw_ex():
         msys = r"$m_{t\bar t}$ [GeV]" if S.family(t) == "tth" else r"$m_{HH}$ [GeV]"
         en = "" if E == "None" else f", $\\sqrt{{s}}={float(E):g}$ GeV"
         base = os.path.join(HERE, "figs", f"copy_dist_ex_{k}")
-        pdraw({"kind": "truepred", "out": base, "records": recs, "log_ratio": True, "pow_ticks": True, "legend_cell": True,
+        pdraw({"kind": "truepred", "out": base, "records": recs, "legend_cell": True,
                "xscale": "log" if o in S.LOGX and ed[0] > 0 else None,
                "xlabel": msys if o == "msys" else nm.get(o, o), "ylabel": r"$(1/N)\,dN/dx$",
                "ratio_label": r"$h/h_{\rm truth}$", "legend_title": f"{role}: {tex(t)}{en}",

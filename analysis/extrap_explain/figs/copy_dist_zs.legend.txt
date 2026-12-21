@@ -1,0 +1,7 @@
+# producer: <interactive> 
+# data: 80dcabff759976e53df2b47f540adb58173faac5
+xlabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$, zero shot
+axes: {"x": "$d(a,b)=\\sqrt{\\langle(\\ln h_a-\\ln h_b)^2\\rangle_{\\rm bins}}$, zero shot", "y": ""}
+$d$(prediction, truth)
+$d$(prediction, $P^*$)
+$d$(truth, $P^*$)

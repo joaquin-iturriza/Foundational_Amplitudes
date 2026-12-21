@@ -1,0 +1,11 @@
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 629d1a267e5713dc01f191dfecb4a15235449094
+# data: 1a3781075cb4a44fd8b0a95ff0fcdc9a495de001
+ylabel: $(1/N)\,dN/dx$
+xlabel: $\sqrt{\hat s}$ [GeV]
+axes: {"x": "$\\sqrt{\\hat s}$ [GeV]", "y": "$(1/N)\\,dN/dx$"}
+truth
+$P^*$ = $u \bar d \to H H H W^+$
+pretrained, zero shot
+pretrained, fine-tuned on $D=10$
+pretrained, fine-tuned on $D=100$
+pretrained, fine-tuned on $D=1000$

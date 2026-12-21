@@ -1,0 +1,1 @@
+[[], [{"label": "truth", "xy": []}, {"label": "$P^*$ = $d \\bar d \\to H W^+ W^- Z$", "xy": []}, {"label": "pretrained, zero shot", "xy": []}, {"label": "pretrained, fine-tuned on $D=10$", "xy": []}, {"label": "pretrained, fine-tuned on $D=100$", "xy": []}, {"label": "pretrained, fine-tuned on $D=1000$", "xy": []}]]

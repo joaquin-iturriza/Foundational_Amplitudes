@@ -1,0 +1,11 @@
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 629d1a267e5713dc01f191dfecb4a15235449094
+# data: 02c57eb83553c1ddcf6f9d4c191dc205586fe346
+ylabel: $(1/N)\,dN/dx$
+xlabel: $\ln y_{\min}$
+axes: {"x": "$\\ln y_{\\min}$", "y": "$(1/N)\\,dN/dx$"}
+truth
+$P^*$ = $b \bar b \to \gamma H H Z$
+pretrained, zero shot
+pretrained, fine-tuned on $D=10$
+pretrained, fine-tuned on $D=100$
+pretrained, fine-tuned on $D=1000$
