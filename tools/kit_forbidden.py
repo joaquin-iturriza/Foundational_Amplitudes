@@ -16,7 +16,7 @@ not listed. Only strings with at least 8 significant digits are listed (repr, %.
 never match. Used by .claude/hooks/kit_value_guard.py and tools/plan.py.
 shortcut: a value rounded to fewer than 5 digits is not caught; extend build() if KIT values are ever quoted so."""
 from fractions import Fraction
-import functools, glob, json, os, re, subprocess, sys
+import functools, glob, json, math, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "backups", "kit_2026-12-04")
@@ -117,10 +117,21 @@ def small_rational(tok, qmax=20):
     return f.denominator > 1 and float(f) == x
 
 
+def log_grid(tok, qmax=24):
+    """True for a float equal to 10**(p/q), integers p and q <= qmax (a log-spaced histogram bin edge such as 6.8129e-06
+    = 10**(-31/6)): a generated grid value that matched a listed string by coincidence (fg_preproc delta specs,
+    2026-12-21). A measured value lies within 1e-12 of such a power with probability ~1e-10."""
+    try:
+        x = float(tok)
+        return x > 0 and any(abs(10 ** (round(math.log10(x) * q) / q) / x - 1) < 1e-12 for q in range(1, qmax + 1))
+    except (ValueError, OverflowError):
+        return False
+
+
 def _has(rx, line):
     """The backups/ source file of the first listed value in the line, else ''."""
     for m in NUM.finditer(line) if rx else ():
-        if m.group(0).lstrip("+-") in rx and not small_rational(m.group(0)):
+        if m.group(0).lstrip("+-") in rx and not small_rational(m.group(0)) and not log_grid(m.group(0)):
             return rx[m.group(0).lstrip("+-")]
     return ""
 

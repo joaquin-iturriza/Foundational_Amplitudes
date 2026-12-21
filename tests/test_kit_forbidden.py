@@ -67,6 +67,16 @@ def test_small_rational_ratio_passes_real_value_refused():
     assert kf.small_rational(ratio) and not kf.small_rational(SECRET) and not kf.small_rational(repr(0.1234567891234))
 
 
+def test_log_grid_bin_edge_passes_real_value_refused():
+    """Misfire 2026-12-21: log-spaced bin edges of two fg_preproc delta specs matched listed strings by coincidence."""
+    edge = "6.8129206905796085e-06"      # 10**(-31/6)
+    rx = {edge: "figs/uugg_H2_over_H1sq.data.json", SECRET: "derived/x.json"}
+    d = "+++ b/analysis/fg_preproc/figs/a.spec.json\n@@ -0,0 +1 @@\n+    %s,\n"
+    assert kf.hits_in_diff(d % edge, rx=rx) == []
+    assert kf.hits_in_diff(d % SECRET, rx=rx) == ["analysis/fg_preproc/figs/a.spec.json:1 (listed from derived/x.json)"]
+    assert kf.log_grid(edge) and not kf.log_grid(SECRET) and not kf.log_grid("0.1234567891234")
+
+
 def _hook(cmd, cwd):
     env = dict(os.environ, KIT_FORBIDDEN_LIST=kf.LIST)
     r = subprocess.run([sys.executable, os.path.join(ROOT, ".claude", "hooks", "kit_value_guard.py")], env=env,
