@@ -265,6 +265,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - status: running
 - question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov logs), and does dividing it out of V/B, a la R, beat plain V/B on the bulk and in the limits?
 - his words:
+  - "3. Okay, but V/B vs V/B-U was already settled, so I don't understand why you did this, still good to have I guess 4. I honestly have no idea what you are talking about or what anything in this plot means" (2026-12-21; 3 = fig. m10_pools, the V/B - U against V/B catalogue pair; 4 = fig. forward_amp)
   - "2. You just said you were actively changing K, so what sense does it make to decide now to drop it or search." (2026-12-05T14:34, D838)
   - "4. the preprocessing is V/B-U now, not V/B" (2026-12-14T17:53, D946)
 - decisions: D805, D824, D838, D860, D946
