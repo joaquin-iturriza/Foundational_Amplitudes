@@ -104,7 +104,7 @@ def traj(site="jeanzay"):
     n = max(1, len(runs)) if site == "ccin2p3" else 9   # CC: one CPU job (call again to read)
     for i in range(0, len(runs), n):
         part = runs[i:i + n]
-        got = site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site=site, timeout=600, job=None, job_timeout=3600)
+        got = _site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site, timeout=600, job=None, job_timeout=3600)
         for r in part:
             have[key(r)] = dict(got[r["run_dir"]], rid=r["rid"])
             print(key(r), "missing" if got[r["run_dir"]].get("missing") else "trajectory read")
@@ -486,7 +486,7 @@ def read_b2():
         out["cells"][c] = {g: {"median": float(np.median([v[g] for v in d.values()])), "n": len(d),
                                "seeds": {s: v[g] for s, v in d.items()}} for g in next(iter(d.values()))}
     pairs = [(f"d{k}", "PT", "Sb2" if k in (4, 6) else "Sb2JZ") for k in range(4, 9)] + [(f"d{k}", "PT", "Fb2") for k in range(4, 9)]
-    pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("Sinp", "Sb2"), ("Fb2", "Sb2"))]
+    pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("noLD", "Sb2"), ("Sinp", "Sb2"), ("Fb2", "Sb2"))]
     for D, a, b in pairs:
         A, B = per.get(f"{D}_{a}", {}), per.get(f"{D}_{b}", {})
         if len(A) == 3 and len(B) == 3:
