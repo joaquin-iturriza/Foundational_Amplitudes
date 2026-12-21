@@ -13735,7 +13735,7 @@ validation loss for this seed has a slightly smaller MSE, $2.86\times10^{-6}$, a
 when a run's MSE is set by a tail far above its median, selection on the validation loss, here the standardized
 MSE of the mean ($3.58\times10^{-6}$ at this seed's selected checkpoint), picks a checkpoint that is worse on the
 bulk.
-% src: python3 analysis/ft_edge/s14_traj.py --claims @9c7d91b04
+% src: python3 analysis/ft_edge/s14_traj.py --claims @319416f28
 % claim: s43.best_val_loss=3.58e-6
 % claim: sd0p3611.refit_8500=2.02e-5
 % claim: S.refit_8500=2.01e-5
@@ -13755,9 +13755,13 @@ bulk.
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_traj.pdf}
 \caption{The wider the target's standardization at the target's own mean, each width at its own searched batch size
-and learning rate, the higher a network trained from scratch sits in its validation median at step 5830 and in the
-error of a head refit on its features at step 8500, where widths 0.146 and 0.361 tie; up to step 43 the refit
-errors' seed ranges overlap and their means lie within a factor of 1.2. One-loop
+and learning rate, the higher the validation median of a network trained from scratch at step 5830 (the last
+checkpoint before the low learning-rate tail) and the error of a head refit on its features at step 8500, where widths
+0.146 and 0.361 tie; up to step 43 the refit errors' seed ranges overlap and their means lie within a factor of 1.2.
+The narrowest width changes its representation most (mean CKA to the initialization 0.706 at step 8500, against
+0.817 to 0.853 at widths 0.894 to 5.474) without moving its weights further (distance 1.17, against 0.965 to 2.37);
+width 0.361 moves its weights furthest (6.91), at a learning rate 0.014 against the others' 0.0012 to 0.0028, so its distance
+and its excursions near step 1300 come with its learning rate as much as with its width. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup, every network trained
 from scratch at its own width's searched batch size and learning rate: 385 and 0.0018 at $\sigma=0.146$, 2639 and
@@ -13774,11 +13778,19 @@ $\theta_k$ at step $k$ from the initialization $\theta_0$,
 $\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$ (zero at
 step 1, so drawn from step 2). The checkpoints are log-spaced, the last two at steps 5830 and 8500.}
 \label{fig:ftedge_s14_traj}
-% src: python3 analysis/ft_edge/s14_traj.py --claims @9c7d91b04
+% src: python3 analysis/ft_edge/s14_traj.py --claims @319416f28
 % claim: refit_common_last=43
 % claim: refit_common_ratio=1.2
+% claim: S.cka_8500=0.706
+% claim: sd5p474.cka_8500=0.817
+% claim: sd2p212.cka_8500=0.853
+% claim: S.dist_8500=1.17
+% claim: sd2p212.dist_8500=0.965
+% claim: SP.dist_8500=2.37
+% claim: sd0p3611.dist_8500=6.91
+% allow: 1300 because it is the step read off the plotted excursions
 % allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 43 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
-% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @9c7d91b04
+% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @319416f28
 \end{figure}
 
 \begin{figure}[t]
