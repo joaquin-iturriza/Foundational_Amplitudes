@@ -13337,8 +13337,9 @@ from-scratch network's settings (batch 385, 0.0018). Each is trained at three se
 We find that the search's pick leaves the parent during the warmup. Its validation median rises from $0.113$ at
 step 92 to $1.73$ at step 885 (seeds 43 and 44; seed 42 blew up at step 879), its weights move to a relative distance of $10.1$ from the parent by step 1882, and the
 mean CKA of its block representations to the parent's falls to $0.257$. A linear head refit on its frozen
-representation reaches only $3.2\times10^{-2}$ at step 1882, against $1.1\times10^{-3}$ at step 92: the
-representation the parent provides is lost, and the network rebuilds one in the decaying part of the schedule. The two
+representation reaches only $3.2\times10^{-2}$ at step 1882, against $1.1\times10^{-3}$ at step 92, about what every network's
+representation gives at its start: the network loses the parent's representation and rebuilds one in the decaying
+part of the schedule. The two
 fine-tunes at smaller batch sizes and learning rates stay below a validation median of $0.07$ after step 92 and
 keep a refit median between $1.9\times10^{-4}$ and $3.9\times10^{-4}$ at steps 885 and 1882. All four networks at
 the parent's standardization are still near $10^{-2}$ at step 5830 and gain most of their accuracy in the last 2670 steps, while the network at the target's
@@ -13346,13 +13347,15 @@ own standardization is at $6.11\times10^{-4}$ at step 5830.\par
 At the checkpoint of lowest validation loss the runner-up's three seeds give test medians of $2.78\times10^{-4}$,
 $7.09\times10^{-4}$ and $2.68\times10^{-5}$, highest over lowest $26.5$, so its geometric mean of $1.74\times10^{-4}$
 separates from neither the search's pick ($5.53\times10^{-4}$, seeds 43 and 44) nor the from-scratch network at the parent's
-standardization ($5.53\times10^{-5}$). Its seed 42 repeats the search trial at that configuration, seed and GPU model, and ends at
-the same validation loss, $2.1\times10^{-8}$ against $2.2\times10^{-8}$, yet at a median ten times larger; for its seed
+standardization ($5.53\times10^{-5}$); on $\mathrm{MSE}(\ln V/B)$ the three lie at $2.52\times10^{-7}$,
+$1.05\times10^{-6}$ and $8.99\times10^{-8}$. Its seed 42 repeats the search trial at the same configuration and
+seed and ends at the same validation loss, $2.12\times10^{-8}$ against $2.21\times10^{-8}$, yet at a test median
+$11.3$ times larger; for its seed
 43 the checkpoint of lowest validation loss is $21.9$ times worse on the median than its final weights. Finally, at
 the parent's standardization the validation loss used for selection does not resolve the median, and the
 fine-tune's shortfall beyond the standardization comes with the batch size and learning rate the search picks on that
 loss, at which the fine-tune destroys the parent's representation before the schedule decays.
-% src: python3 analysis/ft_edge/s15_traj.py --claims @6204617d2
+% src: python3 analysis/ft_edge/s15_traj.py --claims @b49e0daed
 % claim: F.val_92=0.113
 % claim: F.val_885=1.73
 % claim: F.dist_1882=10.1
@@ -13365,26 +13368,35 @@ loss, at which the fine-tune destroys the parent's representation before the sch
 % claim: F.test_gmean=5.53e-4
 % claim: SP.test_gmean=5.53e-5
 % claim: F655.best_over_final_s43=21.9
-% allow: 3162 8500 850 1339 0.055 285 0.012 385 0.0018 92 885 1882 5830 2670 0.07 1.9 3.9 2.78 7.09 2.68 42 43 44 879 2.1 2.2 ten 10^{-2} because they are the training size, the schedule, the arms' batch sizes and learning rates, the plotted checkpoints, a read bound of the plotted curves (0.07, $10^{-2}$), the refit range of the two arms (plotted), the seeds' test medians (data/step15r_read.json per_run), the seeds, the val MSE of trial 655 and its rerun (their RESULT_JSON) and their median ratio
+% claim: F655.mse_gmean=2.52e-7
+% claim: F.mse_gmean=1.05e-6
+% claim: SP.mse_gmean=8.99e-8
+% claim: T655.val=2.21e-8
+% claim: T655.rerun_val=2.12e-8
+% claim: T655.rerun_over_trial=11.3
+% allow: 3162 8500 850 1339 0.055 285 0.012 385 0.0018 92 885 1882 5830 2670 0.07 1.9 3.9 2.78 7.09 2.68 42 43 44 879 10^{-2} because they are the training size, the schedule, the arms' batch sizes and learning rates, the plotted checkpoints, a read bound of the plotted curves (0.07, $10^{-2}$), the refit range of the two arms (plotted), the seeds' test medians (data/step15r_read.json per_run), the seeds
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15_traj.pdf}
-\caption{The fine-tune at the search's pick leaves the parent's representation during the warmup and rebuilds one
+\caption{Every network trained at the parent's standardization ends above the one at the target's own, and the
+fine-tune at the search's pick in addition leaves the parent's representation during the warmup and rebuilds one
 only as the learning rate decays, while fine-tunes at smaller batch sizes and learning rates keep it. One-loop $e^+e^-\to t\bar t$,
 $D_{\rm train}=3162$ training events, the target $V/B$ standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a
 cosine learning rate after an 850-step warmup. Blue circles: trained from scratch with the target's own $\mu$ and
 $\sigma$; orange squares: from scratch with the parent's $\mu$ and $\sigma$; green diamonds, purple down triangles and
 black triangles: fine-tuned from the parent (with its $\mu$ and $\sigma$) at batch 385 and learning rate 0.0018, batch
 285 and 0.012, and batch 1339 and 0.055. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the
-lowest and highest seed; the black arm's seed 42 diverged at step 879 and is drawn to its last checkpoint. Upper
+lowest and highest seed; the black arm's seed 42 diverged at step 879 and is drawn to its last checkpoint, so its later markers are over
+two seeds. The checkpoints are log-spaced, the last two at steps 5830 and 8500, which spans the end of the cosine
+decay. Upper
 left: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; upper middle: the same for a ridge-regression head
 refit on the frozen last representation; upper right: linear CKA of each of the eight blocks' representation
 against the start (the parent for a fine-tune, the initialization from scratch), averaged over the blocks; lower
 left: relative distance of the weights $\theta$ from the start $\theta_0$,
 $\left(\sum_g \|\theta_g-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$.}
 \label{fig:ftedge_s15_traj}
-% allow: 3162 8500 850 385 0.0018 285 0.012 1339 0.055 42 879 1 2 because they are the training size, the schedule, the arms' batch sizes and learning rates and the blown run's seed and step, and the exponents of the distance formula
+% allow: 3162 8500 850 385 0.0018 285 0.012 1339 0.055 42 879 1 2 5830 because they are the training size, the schedule, the arms' batch sizes and learning rates and the blown run's seed and step, and the exponents of the distance formula
 % figure: analysis/ft_edge/data/s15_traj_spec.json drawn by tools/plot.py @6204617d2
 \end{figure}
 
