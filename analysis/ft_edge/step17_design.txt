@@ -51,14 +51,19 @@ Part A, GPU: the head's learning rate after the probe (H5).
  1882, 5830 and the final weights; test median, MSE(ln V/B) and the four regions at theta_sel and val at theta_8500;
  band max(s, 2.38).
  Outcomes, pre-stated:
-   LPH0 stays at or below ~1e-3 in val median through step 416 (beyond LP's 0.124): the head's own updates undo the
+   Threshold (re-review FIX 4a): LPH0's own step-1 val median x max(s, 2.38), s the 3-seed max/min of LPH0 at that
+     step (~8.3e-4 x 2.38 ~ 2.0e-3); "keeps the start" for LPH01 is the same rule on LPH01's step-1 value.
+   LPH0 stays at or below that threshold in val median through step 416 (beyond LP's 0.124): the head's own updates undo the
      fit; next: LPH01 tells whether a slower head keeps the start and still refits late; if LPH01 also keeps it and
      ends within or below C on the final weights, it is the fine-tune candidate, read against S and put to Joaquin.
    LPH0 rises like LP by step 416 (within LP's band): the body moving under the head undoes it, and a slower head
      cannot help; next: the body's lr in the warmup (a body lr scale or a longer warmup on the blocks only, its own
      design), with Part B saying which blocks.
-   LPH0 rises less than LP but beyond ~1e-3: both; next as the second line, with LPH01 the head's part.
+   LPH0 rises less than LP but beyond the threshold: both; next as the second line, with LPH01 the head's part.
    LPH01 at the final weights beyond C (worse): a slow head costs the late refit; it is dropped.
+ Step 16's LP log (FA-ccin2p3-6ed409e2) already narrows (a): the last-layer refit stays 8.15e-4 -> 7.92e-4 from step 0
+ to 92 while LP's val median rises 8.29e-4 -> 0.038, so the body keeps the information the fitted head reads; "the body
+ undoes it" can only mean the body re-mixes its features under a fixed head, which the swap read tests (re-review FIX 2).
  Expected (prior): the body moves first (step 16: C's middle blocks move further from the parent by 1882 than S's from
  init), so LPH0 rises; the prior from par:lowd_ft / lowd_dyhpo (D120: LP-FT -0.19 to +0.08 decades on 60 cells) says
  the probe alone does not keep a lead.
@@ -80,20 +85,31 @@ Part B, in the step-17 jobs themselves: where C's refit stalls (H4), and the swa
  the head at k on the body at k1, at every checkpoint (design review FIX (4)). k1 rather than theta_0: for LP the
  run's start is the fitted head, which theta_0 rebuilt without the probe is not; k1 is one warmup step (lr/850) off it.
  Test tests/test_trajectory_slim.py::test_swap_takes_only_the_head.
- Outcome: the blocks where C's refit flattens over 885-1882 while S's falls (beyond max(s, 2.38) in the ratio of
- refits at 1882 over 885); next: a fine-tune acting on those blocks (their lr, or their re-initialization from
- scratch's init), its own design. If every block stalls together, the stall is not local and the next attempt is the
+ Outcome (re-review FIX 4b): per block and arm the ratio q = refit(1882)/refit(885), its spread s_q the 3-seed
+ max/min of q (2.38 is a spread of test medians between runs, not of a ratio inside one run, so it is not used here).
+ A block separates where C's q exceeds S's q, and also SP's q (the same-standardization comparison, re-review FIX 3),
+ by more than the larger of the two s_q: "C stalls where S and SP fall"; next: a fine-tune acting on those blocks (their lr, or their re-initialization from
+ scratch's init), its own design. If no block separates (every C/S ratio of q within its s_q), the read is undecided at 3 seeds and the block
+ refits are reported as such, with the seed count a longer read (more seeds of C and S) would need; this is not "every
+ block stalls". If every block stalls together (C's q beyond S's and SP's in every block), the stall is not local and the next attempt is the
  lr schedule after the warmup (the update size, 0.263 against S's 0.344, is the read for it).
 
 Part C, zero GPU: the selection (c), on the selection's own loss (design review FIX (7)).
  Read already done: on the test events at theta_sel the 5 largest squared errors carry 7-94% of the MSE in every arm,
  SR included (SR 81-92%, C 7-81%), so the tail alone does not tell C from SR.
- Read next: each run's eval history (the validation MSE of the mean, the selection loss, and the val median at every
- evaluation, from `site logs`) for C, SR, HR of step 16 and LP of step 17 (12 runs): where the selected evaluation sits and by how much its val_loss_no_reg undercuts the final
+ Read next (re-review FIX 4c): each run's result JSON (sweeps/<sweep>/results/hp<idx>_t8500_*.json, `site fetch`:
+ val_mse_curve, val_curve, val_steps, best_step; the log holds only the NLL every 170 steps and no val median per
+ evaluation) for C, SR, HR of step 16 and LP of step 17 (12 runs); the val median at the selected evaluation is read
+ for the step-17 runs only, from models/<best>: where the selected evaluation sits and by how much its val_loss_no_reg undercuts the final
  one. Outcome: if C and LP select an evaluation in the cosine tail whose loss is below the final one by less than the
  evaluation-to-evaluation noise, the selection is noise among near-equal losses dominated by a few events, and the
  parent's sigma row matters only by making the final steps noisier (read off the eval histories of SR, HR, which
  select the last); otherwise the per-event weights of the selection loss are read at those evaluations.
+
+Figures (re-review FIX 1, D254): every step-17 figure shows the 3-seed geometric mean with min-max bars (bands on
+ curves) and no per-seed markers.
+job_traj.sh (re-review FIX 7): the --keep-steps gzip runs right after run_trial.py, before trajectory.py, so a job
+ killed at the wall during the read keeps its step checkpoints.
 
 Part D, done (step [9] (f), fig:ftedge_s16_weights, s16_weights.py): per-group relative distance from theta_0, update
  size and momentum norm along k for S, SP, C, SR, FZ, LP; the momentum is one global norm over all groups

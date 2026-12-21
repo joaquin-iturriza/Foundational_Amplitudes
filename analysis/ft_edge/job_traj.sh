@@ -31,8 +31,7 @@ done
 STEPDIR="${JOBSCRATCH:-${TMPDIR:-$SCRATCH}}/ft_edge_steps_${SLURM_JOB_ID:-$$}"
 echo "site=${CCORCH_SITE:-?} host=$(hostname) run_dir=$RUN_DIR stepdir=$STEPDIR args: $*"
 python sweep/run_trial.py "$@" --hp "training.save_model_at_steps_dir=$STEPDIR"; RC=$?
-# a run that blows up is still read on the checkpoints it saved before the blow-up (listed apart, never dropped)
-python analysis/ft_edge/trajectory.py "$RUN_DIR" --ckpt-dir "$STEPDIR" "${SOURCE[@]}"; TRC=$?
+# kept before the read: a job killed at the wall during the read keeps the steps (design-reviewer 2026-12-21)
 if [ "$KEEP" -eq 1 ]; then
     for f in "$STEPDIR"/model_run*_step*.pt; do
         [ -e "$f" ] || continue
@@ -40,6 +39,8 @@ if [ "$KEEP" -eq 1 ]; then
         [ -e "$g" ] || gzip -c "$f" > "$g" || { echo "job_traj.sh: keeping $f failed"; rm -f "$g"; KEEPFAIL=1; }
     done
 fi
+# a run that blows up is still read on the checkpoints it saved before the blow-up (listed apart, never dropped)
+python analysis/ft_edge/trajectory.py "$RUN_DIR" --ckpt-dir "$STEPDIR" "${SOURCE[@]}"; TRC=$?
 rm -rf "$STEPDIR"     # transient reader inputs of this job only; the read and the kept steps are in the run dir
 [ "$TRC" -eq 0 ] || exit "$TRC"
 [ "$RC" -eq 0 ] || exit "$RC"   # the training failure stays the job's state
