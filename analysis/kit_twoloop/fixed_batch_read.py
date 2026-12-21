@@ -547,9 +547,12 @@ def u2_b2_hard(procs):
     largest D_train, both arms at B2 (D904, D906)."""
     import u2_read as u
     lines = {}
-    for ln in open(U2B2_HARD):
-        d = json.loads(ln.split(" ", 1)[1])
-        lines[d["dir"]] = d
+    # g g -> t t~'s scrU2 B2 cells at D 100/316/1000 are step 34's arm K runs (the search kept B2), read on hard_test
+    # by step 33 (u2/srch/hard.jsonl) and gone from Jean Zay since; every other run from this step's reads
+    for f in (os.path.join(s.OUT, "u2", "srch", "hard.jsonl"), U2B2_HARD):
+        for ln in open(f):
+            d = json.loads(ln.split(" ", 1)[1])
+            lines[d["dir"]] = d
     runs = u2_b2_runs(procs)
     assert all(t in lines for t in runs.values()), sorted(t for t in runs.values() if t not in lines)[:3]
     R = {k: lines[t] for k, t in runs.items()}
