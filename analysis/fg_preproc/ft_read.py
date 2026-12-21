@@ -11,6 +11,9 @@ comparisons): the reruns of each fgft_full_ search's pick at seeds 42-44 (ft_rer
     python analysis/fg_preproc/ft_read.py curves [--site S] [--reruns] the best trials' validation curves (NLL and mu-MSE,
                                                                       their sweep result JSONs; a CC CPU job: call again
                                                                       to read it) -> data/ft_curves_best.json
+    python analysis/fg_preproc/ft_read.py claims                      analyse, then one JSON line for docs/results.tex claims
+                                                                      (per case G, band, bar = band x G_0, seed spread, NLL
+                                                                      rises; the pair's zero-shot m of the target cases)
     python analysis/fg_preproc/ft_read.py selftest
 
 Per run, r = ln(|M|^2_pred/|M|^2_true) per test event: m = med|r|, b = med r, MSE(ln|M|^2) = mean r^2, m per
@@ -281,6 +284,29 @@ def analyse(best=False):
         for case, w in v["cases"].items():
             print(f"  {case:18s} m_A {w['gmean_m_A']} m_B {w['gmean_m_B']} G {w['G']} band {w['band']} {w.get('verdict', '')}"
                   f"  [NLL rise in {len(w['nll_rise'])} runs]")
+    return res
+
+
+def claims():
+    """one JSON line: analyse()'s cases without the per-run lists (counts in their place), the per-seed m, and the
+    zero-shot m_g, m_R of comparison (i)'s cases from the F_g/F_R pair read (pair_read.py, data/pair_fgpre_v4_summary.json)"""
+    res, out = analyse(), {}
+    for name, v in res.items():
+        o = out[name] = {"G0": v["G0"], "cases": {}}
+        for case, w in v["cases"].items():
+            ms = {a: [x["m"] for x in v["runs"][case][a].values() if "m" in x] for a in ("A", "B")}
+            o["cases"][case] = {**{k: w[k] for k in ("gmean_m_A", "gmean_m_B", "G", "band")},
+                                "verdict": w.get("verdict"), "bar": w["band"] * v["G0"],
+                                "spread_A": max(ms["A"]) / min(ms["A"]), "spread_B": max(ms["B"]) / min(ms["B"]),
+                                "n_runs": len(ms["A"]) + len(ms["B"]), "nll_rise": len(w["nll_rise"]),
+                                "blowups": len(w["blowups"])}
+        o["n_runs"] = sum(x["n_runs"] for x in o["cases"].values())
+        o["nll_rise"] = sum(x["nll_rise"] for x in o["cases"].values())
+        o["blowups"] = sum(x["blowups"] for x in o["cases"].values())
+    rows = {r["name"]: r for r in json.load(open(os.path.join(DATA, "pair_fgpre_v4_summary.json")))["rows"]}
+    out["zero_shot"] = {c: {"m_g": rows[c]["m_g"], "m_R": rows[c]["m_R"], "G": rows[c]["m_R"] / rows[c]["m_g"]}
+                        for c in COMP["target"]["cases"] if c in rows}
+    print(json.dumps(out))
 
 
 def figure(name, c, R, cases):
@@ -332,5 +358,7 @@ if __name__ == "__main__":
         curves(rest[rest.index("--site") + 1] if "--site" in rest else "ccin2p3", reruns="--reruns" in rest)
     elif cmd == "analyse":
         analyse(best="--best" in rest)
+    elif cmd == "claims":
+        claims()
     else:
         selftest()
