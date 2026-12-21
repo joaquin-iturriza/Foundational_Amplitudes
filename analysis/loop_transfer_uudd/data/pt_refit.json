@@ -1,0 +1,63 @@
+{
+ "d4_PT_s42": {
+  "step0": {
+   "val": 1.87,
+   "refit": 0.621
+  },
+  "best": {
+   "val": 1.07,
+   "refit": 0.678
+  }
+ },
+ "d4_PT_s43": {
+  "step0": {
+   "val": 1.88,
+   "refit": 0.643
+  },
+  "best": {
+   "val": 0.839,
+   "refit": 0.746
+  }
+ },
+ "d4_PT_s44": {
+  "step0": {
+   "val": 1.87,
+   "refit": 0.606
+  },
+  "best": {
+   "val": 1.2,
+   "refit": 0.656
+  }
+ },
+ "d6_PT_s42": {
+  "step0": {
+   "val": 1.88,
+   "refit": 0.663
+  },
+  "best": {
+   "val": 0.224,
+   "refit": 0.211
+  }
+ },
+ "d6_PT_s43": {
+  "step0": {
+   "val": 1.88,
+   "refit": 0.665
+  },
+  "best": {
+   "val": 0.243,
+   "refit": 0.21
+  }
+ },
+ "d6_PT_s44": {
+  "step0": {
+   "val": 1.87,
+   "refit": 0.66
+  },
+  "best": {
+   "val": 0.232,
+   "refit": 0.225
+  }
+ },
+ "rid": "FA-ccin2p3-deee37d3"
+}

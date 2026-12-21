@@ -1,0 +1,374 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/edge_regions_d4",
+"records": [
+{
+"panel": 0,
+"arm": "S",
+"x": 1,
+"y": 0.6024544330897282,
+"yerr": [
+0.105916261382548,
+0.03654080226556722
+]
+},
+{
+"panel": 0,
+"arm": "band",
+"x": 0.5,
+"lo": 0.49653817170718023,
+"hi": 0.6389952353552955
+},
+{
+"panel": 0,
+"arm": "band",
+"x": 6.5,
+"lo": 0.49653817170718023,
+"hi": 0.6389952353552955
+},
+{
+"panel": 0,
+"arm": "SP",
+"x": 2,
+"y": 0.5755741087335778,
+"yerr": [
+0.059120017257261015,
+0.045101148929632795
+]
+},
+{
+"panel": 0,
+"arm": "NatS",
+"x": 3,
+"y": 0.5867361400688795,
+"yerr": [
+0.004052658258726138,
+0.01502233313464707
+]
+},
+{
+"panel": 0,
+"arm": "FatS",
+"x": 4,
+"y": 0.5291685036026681,
+"yerr": [
+0.011992740411928215,
+0.026308488668600694
+]
+},
+{
+"panel": 0,
+"arm": "F",
+"x": 5,
+"y": 0.47703333710565565,
+"yerr": [
+0.020741154838770315,
+0.07336870078555169
+]
+},
+{
+"panel": 0,
+"arm": "SatF",
+"x": 6,
+"y": 0.44144203837059337,
+"yerr": [
+0.047693237924885445,
+0.2158306428893516
+]
+},
+{
+"panel": 1,
+"arm": "S",
+"x": 1,
+"y": 0.9138799284556698,
+"yerr": [
+0.30676823930052144,
+0.04233018813834688
+]
+},
+{
+"panel": 1,
+"arm": "band",
+"x": 0.5,
+"lo": 0.6071116891551483,
+"hi": 0.9562101165940167
+},
+{
+"panel": 1,
+"arm": "band",
+"x": 6.5,
+"lo": 0.6071116891551483,
+"hi": 0.9562101165940167
+},
+{
+"panel": 1,
+"arm": "SP",
+"x": 2,
+"y": 0.7592191807015009,
+"yerr": [
+0.05007303274893582,
+0.03720180427598574
+]
+},
+{
+"panel": 1,
+"arm": "NatS",
+"x": 3,
+"y": 0.8230608119503907,
+"yerr": [
+0.10330857387105119,
+0.2520205274668029
+]
+},
+{
+"panel": 1,
+"arm": "FatS",
+"x": 4,
+"y": 1.0811988121082425,
+"yerr": [
+0.29163961425168006,
+0.07395224434881298
+]
+},
+{
+"panel": 1,
+"arm": "F",
+"x": 5,
+"y": 1.0177797667765258,
+"yerr": [
+0.4784629170358543,
+0.1389286664339957
+]
+},
+{
+"panel": 1,
+"arm": "SatF",
+"x": 6,
+"y": 0.6211939379055368,
+"yerr": [
+0.045097704431963814,
+0.11618989783309652
+]
+},
+{
+"panel": 2,
+"arm": "S",
+"x": 1,
+"y": 0.5193087679904511,
+"yerr": [
+0.10830301490025634,
+1.074403625882745
+]
+},
+{
+"panel": 2,
+"arm": "band",
+"x": 0.5,
+"lo": 0.41100575309019477,
+"hi": 1.593712393873196
+},
+{
+"panel": 2,
+"arm": "band",
+"x": 6.5,
+"lo": 0.41100575309019477,
+"hi": 1.593712393873196
+},
+{
+"panel": 2,
+"arm": "SP",
+"x": 2,
+"y": 0.32269952148585657,
+"yerr": [
+0.09913331507975814,
+0.7107810778792878
+]
+},
+{
+"panel": 2,
+"arm": "NatS",
+"x": 3,
+"y": 0.38032705374847564,
+"yerr": [
+0.058258186308746907,
+1.8605693758229696
+]
+},
+{
+"panel": 2,
+"arm": "FatS",
+"x": 4,
+"y": 2.2602446641120753,
+"yerr": [
+1.4758801732209004,
+0.23319678161589108
+]
+},
+{
+"panel": 2,
+"arm": "F",
+"x": 5,
+"y": 2.2085468525028125,
+"yerr": [
+1.997945683667079,
+0.3062655102183358
+]
+},
+{
+"panel": 2,
+"arm": "SatF",
+"x": 6,
+"y": 0.3041184100343638,
+"yerr": [
+0.02273994734957291,
+0.017265093179783697
+]
+}
+],
+"arms": {
+"proc": {
+"label": "$u\\bar u\\to d\\bar d g$, one loop, $D_{\\rm train}=10^2$",
+"color": "white",
+"marker": "None",
+"line": null,
+"key": true
+},
+"S": {
+"label": "1. from scratch",
+"color": "blue",
+"marker": "o",
+"ms": 5,
+"line": null
+},
+"SP": {
+"label": "2. = 1, target scaled by the pretrained\nmodel's mean and width",
+"color": "grey",
+"marker": "v",
+"ms": 5,
+"line": null
+},
+"NatS": {
+"label": "3. = 2 + the pretrained model's input\npreprocessing",
+"color": "green",
+"marker": "^",
+"ms": 5,
+"line": null
+},
+"FatS": {
+"label": "4. = 3 + the pretrained model's weights",
+"color": "purple",
+"marker": "D",
+"ms": 5,
+"line": null
+},
+"F": {
+"label": "5. = 4 + the fine-tune's learning rate,\nbatch, layer decay (= the fine-tune)",
+"color": "vermillion",
+"marker": "s",
+"ms": 5,
+"line": null
+},
+"SatF": {
+"label": "6. = 1 + the fine-tune's learning rate\nand batch only",
+"color": "orange",
+"marker": "P",
+"ms": 5,
+"line": null
+},
+"band": {
+"label": "from scratch, 3-seed range",
+"color": "blue",
+"band": true
+},
+"how": {
+"label": "marker: median of 3 seeds;\nbar: their lowest to highest",
+"color": "grey",
+"marker": "|",
+"ms": 10,
+"line": null,
+"key": true
+}
+},
+"panels": [
+{
+"label": "hard",
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)",
+"ylim": [
+0.33468648037885174,
+1.4459998987718792
+]
+},
+{
+"label": "collinear",
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)",
+"ylim": [
+0.4584193222795708,
+2.5447585530631476
+]
+},
+{
+"label": "soft gluon",
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)",
+"ylim": [
+0.17901099351037342,
+5.532587197986527
+]
+}
+],
+"sharey": false,
+"yscale": "log",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$ (test)",
+"process": null,
+"legend_spare": true,
+"spare_h_mult": 1.3,
+"ncols": 2,
+"panel_loc": "upper left"
+}

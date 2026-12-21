@@ -1,0 +1,199 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/trunk_refit",
+"records": [
+{
+"panel": 0,
+"arm": "S",
+"x": 1,
+"y": 0.7224764543522055,
+"yerr": [
+0.032450557078505415,
+0.03868193163079503
+]
+},
+{
+"panel": 0,
+"arm": "NatS",
+"x": 2,
+"y": 0.7213986001289927,
+"yerr": [
+0.02198561068487881,
+0.04271990793589642
+]
+},
+{
+"panel": 0,
+"arm": "F",
+"x": 3,
+"y": 0.7429756339918203,
+"yerr": [
+0.060341985806745324,
+0.0035398834447752936
+]
+},
+{
+"panel": 0,
+"arm": "PT",
+"x": 4,
+"y": 0.621,
+"yerr": [
+0.015000000000000013,
+0.02200000000000002
+]
+},
+{
+"panel": 0,
+"arm": "band",
+"x": 0.5,
+"lo": 0.4341810305712463,
+"hi": 0.4582060200487454
+},
+{
+"panel": 0,
+"arm": "band",
+"x": 4.5,
+"lo": 0.4341810305712463,
+"hi": 0.4582060200487454
+},
+{
+"panel": 1,
+"arm": "S",
+"x": 1,
+"y": 0.6622649180681921,
+"yerr": [
+0.00249103783598581,
+0.003924384613824938
+]
+},
+{
+"panel": 1,
+"arm": "NatS",
+"x": 2,
+"y": 0.6650624886262582,
+"yerr": [
+0.02024525493619289,
+0.005673162775819529
+]
+},
+{
+"panel": 1,
+"arm": "F",
+"x": 3,
+"y": 0.6412663674065475,
+"yerr": [
+0.006272931270033588,
+0.0032864127848921676
+]
+},
+{
+"panel": 1,
+"arm": "PT",
+"x": 4,
+"y": 0.663,
+"yerr": [
+0.0030000000000000027,
+0.0020000000000000018
+]
+},
+{
+"panel": 1,
+"arm": "band",
+"x": 0.5,
+"lo": 0.046585205052227574,
+"hi": 0.05669105915125337
+},
+{
+"panel": 1,
+"arm": "band",
+"x": 4.5,
+"lo": 0.046585205052227574,
+"hi": 0.05669105915125337
+}
+],
+"arms": {
+"S": {
+"label": "1. fresh weights",
+"color": "blue",
+"marker": "o",
+"ms": 5,
+"line": null
+},
+"NatS": {
+"label": "2. fresh weights, the five-process\nparent's input preprocessing",
+"color": "green",
+"marker": "^",
+"ms": 5,
+"line": null
+},
+"F": {
+"label": "3. the parent on five one-loop\n$2\\to2$ processes",
+"color": "vermillion",
+"marker": "s",
+"ms": 5,
+"line": null
+},
+"PT": {
+"label": "4. that parent with tree $u\\bar u\\to d\\bar dg$ added",
+"color": "purple",
+"marker": "D",
+"ms": 5,
+"line": null
+},
+"band": {
+"label": "from scratch after training\n(its final refit), 3-seed range",
+"color": "blue",
+"band": true
+},
+"how": {
+"label": "marker: median of 3 seeds;\nbar: their lowest to highest",
+"color": "grey",
+"marker": "|",
+"ms": 10,
+"line": null,
+"key": true
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^2$",
+"xticks": [
+1,
+2,
+3,
+4
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4"
+],
+"xlabel": "frozen trunk (legend)"
+},
+{
+"label": "$D_{\\rm train}=10^3$",
+"xticks": [
+1,
+2,
+3,
+4
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4"
+],
+"xlabel": "frozen trunk (legend)"
+}
+],
+"sharey": false,
+"yscale": "log",
+"ylabel": "ridge refit $\\mathrm{med}\\,|\\ln(|V_{\\rm fit}|/|V_{\\rm true}|)|_{\\rm val}$",
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"legend_spare": true,
+"ncols": 3,
+"spare_h_mult": 1.3,
+"panel_loc": "upper left"
+}

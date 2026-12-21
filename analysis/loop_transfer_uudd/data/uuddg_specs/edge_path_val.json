@@ -2885,44 +2885,44 @@
 ],
 "arms": {
 "S": {
-"label": "from scratch",
+"label": "1. from scratch",
 "color": "blue",
 "marker": "o",
 "ms": 3,
 "zorder": 5
 },
 "SP": {
-"label": "from scratch, parent's $\\mu,\\sigma$",
+"label": "2. = 1, target scaled by the pretrained\nmodel's mean and width",
 "color": "grey",
 "marker": "v",
 "ms": 3,
 "zorder": 3
 },
-"SatF": {
-"label": "from scratch, fine-tune's lr and batch",
-"color": "orange",
-"marker": "P",
-"ms": 3,
-"zorder": 3
-},
 "NatS": {
-"label": "from scratch, parent's inputs and $\\mu,\\sigma$",
+"label": "3. = 2 + the pretrained model's input\npreprocessing",
 "color": "green",
 "marker": "^",
 "ms": 3,
 "zorder": 3
 },
 "FatS": {
-"label": "fine-tuned, scratch's lr and batch,\nno layer decay",
+"label": "4. = 3 + the pretrained model's weights",
 "color": "purple",
 "marker": "D",
 "ms": 3,
 "zorder": 3
 },
 "F": {
-"label": "fine-tuned",
+"label": "5. = 4 + the fine-tune's learning rate,\nbatch, layer decay (= the fine-tune)",
 "color": "vermillion",
 "marker": "s",
+"ms": 3,
+"zorder": 3
+},
+"SatF": {
+"label": "6. = 1 + the fine-tune's learning rate\nand batch only",
+"color": "orange",
+"marker": "P",
 "ms": 3,
 "zorder": 3
 }

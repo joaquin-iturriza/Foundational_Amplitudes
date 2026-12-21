@@ -41,12 +41,30 @@ def live():
     return last
 
 
-def _site_python(script, args, marker, site, **kw):
-    """common.readers.site_python, or with LTR_OUT=<a finished CC job's ccj_results .out> that job's marker line: the
-    site_python cache is keyed by the checkout's commit, so a sync between submission and read (other studies' commits)
-    loses a finished result; the .out is the same job's own output."""
+def _saved_job_after(job, rids, db=None):
+    """LTR_OUT's guard (repo-reviewer at 6f896f29c, item 2): the saved reading job (registry id `job`) was submitted
+    after every read run had ended COMPLETED, so its output cannot hold a run read while unfinished or a run's earlier
+    attempt. The registry is site's own (runs.db, read-only)."""
+    import sqlite3
+    db = db or os.path.join(os.environ.get("CCORCH_HOME") or os.path.expanduser("~/.local/share/ccorch"), "runs.db")
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    row = lambda i: c.execute("SELECT state, submitted, finished FROM runs WHERE id=?", (i,)).fetchone()
+    j = row(job)
+    assert j, f"LTR_JOB {job} not in the registry"
+    for r in rids:
+        s = row(r)
+        assert s and s[0] == "COMPLETED" and s[2] and s[2] <= j[1], \
+            f"LTR_OUT: run {r} ({s}) had not ended COMPLETED before the reading job {job} was submitted ({j[1]})"
+
+
+def _site_python(script, args, marker, site, rids=(), **kw):
+    """common.readers.site_python, or with LTR_OUT=<a finished CC job's ccj_results .out> and LTR_JOB=<that job's
+    registry id> that job's marker line, once _saved_job_after holds for the read runs `rids`: the site_python cache
+    is keyed by the checkout's commit, so a sync between submission and read (other studies' commits) loses a
+    finished result; the .out is the same job's own output."""
     f = os.environ.get("LTR_OUT")
     if f:
+        _saved_job_after(os.environ["LTR_JOB"], rids)
         line = next(l for l in open(f) if l.startswith(marker + " "))
         return json.loads(line.split(" ", 1)[1])
     from common.readers import site_python
@@ -69,7 +87,7 @@ def collect(site="jeanzay"):
     n = max(1, len(runs)) if site == "ccin2p3" else 6   # CC: one CPU job for all (call again to read); else a login read under a minute per call (D544)
     for i in range(0, len(runs), n):
         part = runs[i:i + n]
-        got = _site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site, timeout=600, job=None, job_timeout=3600)   # None: a CPU job on CC (its login nodes take no scripts), a login read elsewhere
+        got = _site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site, rids=[r["rid"] for r in part], timeout=600, job=None, job_timeout=3600)   # None: a CPU job on CC (its login nodes take no scripts), a login read elsewhere
         for r in part:
             rec = got.get(r["run_dir"])
             if not rec or rec.get("pool") is None:
@@ -104,7 +122,7 @@ def traj(site="jeanzay"):
     n = max(1, len(runs)) if site == "ccin2p3" else 9   # CC: one CPU job (call again to read)
     for i in range(0, len(runs), n):
         part = runs[i:i + n]
-        got = _site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site, timeout=600, job=None, job_timeout=3600)
+        got = _site_python(TRAJ_REMOTE, [r["run_dir"] for r in part], "EDGETRAJ", site, rids=[r["rid"] for r in part], timeout=600, job=None, job_timeout=3600)
         for r in part:
             have[key(r)] = dict(got[r["run_dir"]], rid=r["rid"])
             print(key(r), "missing" if got[r["run_dir"]].get("missing") else "trajectory read")
@@ -290,11 +308,11 @@ def _ref(recs):
 
 
 def figs():
-    """edge_path_val: each arm's validation med|ln| against training step (3-seed median, trajectory.json, steps >= 1);
-    edge_path_test: each run's test med|ln| per arm (open: one seed; bar: the 3-seed median), one panel per D_train."""
+    """edge_path_val: each arm's validation med|ln| against training step (3-seed median, trajectory.json, steps >= 1),
+    one panel per D_train (edge_path_test, retired, is figs3's edge_parts)."""
     import subprocess
     T, R = json.load(open(TRAJ)), json.load(open(OUT))
-    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "ms": 3, "zorder": 5 if a == "S" else 3} for a in ARMS}   # the reference on top
+    arms = {a: {"label": PLAIN[a], "color": STY[a][0], "marker": STY[a][1], "ms": 3, "zorder": 5 if a == "S" else 3} for a in PARTS}   # the reference on top; edge_parts' names and order
     recs = []
     for i, D in enumerate((4, 6)):
         for a in ARMS:
@@ -310,21 +328,8 @@ def figs():
           "sharey": True, "xscale": "log", "yscale": "log", "xlabel": "training step",
           "ylabel": YLAB.replace("|)|$", r"|)|_{\rm val}$"), "process": LAB, "legend": "lower left", "legend_panel": 0,
           "panel_loc": "upper left", "ylim": [0.02, 3]}
-    recs2, rarms = [], {"one": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
-                        "med": {"color": "vermillion", "marker": "|", "label": "median of 3 seeds", "zorder": 6, "ms": 14}}
-    for i, D in enumerate((4, 6)):
-        for a in ARMS:
-            v = [R["runs"][f"d{D}_{a}_s{s}"]["all"] for s in (42, 43, 44) if f"d{D}_{a}_s{s}" in R["runs"]]
-            row = NAMES[a].replace("\n", " ")
-            recs2 += [{"panel": i, "row": row, "arm": "one", "x": x} for x in v]
-            if len(v) == 3:
-                recs2.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
-    s2 = {"kind": "rows", "out": os.path.join(FIG, "edge_path_test"), "records": recs2, "arms": rarms, "panels": _ref(recs2),
-          "vline_label": REFLAB,
-          "xlabel": YLAB, "xscale": "log", "row_in": 0.3, "row_pt": 8, "panel_loc": "upper right", "legend": "upper left",
-          "legend_panel": 0, "band": 2.6, "xticks": [0.05, 0.1, 0.2, 0.5, 1.0], "xticklabels": ["0.05", "0.1", "0.2", "0.5", "1"]}
     os.makedirs(SPECS, exist_ok=True)
-    for s in (s1, s2):
+    for s in (s1,):
         f = os.path.join(SPECS, os.path.basename(s["out"]) + ".json")
         json.dump(s, open(f, "w"), indent=0)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
@@ -332,8 +337,7 @@ def figs():
 
 def figs2():
     """The rest of the result's figure set (CLAUDE.md, Results and reporting), from data/transfer_read_edge.npz and
-    data/edge_read.json: edge_mse (MSE(ln|V|) per run, as edge_path_test); edge_regions (each arm's 3-seed median
-    med|ln| in the soft, collinear and hard regions, one panel per D_train); per D_train, edge_delta_d<D> (histogram of
+    data/edge_read.json (edge_mse and edge_regions_d<D> are figs3's): per D_train, edge_delta_d<D> (histogram of
     |Delta| = |ln(|V_pred|/|V_true|)|, the three seeds' test events pooled per arm) and edge_truepred_d<D> (sum |V| per
     bin of E_g/sqrt(s), true against predicted, the three seeds pooled; ratio panel)."""
     import subprocess
@@ -341,34 +345,12 @@ def figs2():
     from uuddg_read import REG
     R, z = json.load(open(OUT)), np.load(NPZ)
     specs = []
-    rarms = {"one": {"color": "blue", "marker": "o", "open": True, "label": "one seed"},
-             "med": {"color": "vermillion", "marker": "|", "label": "median of 3 seeds", "zorder": 6, "ms": 14}}
-    recs = []
-    for i, D in enumerate((4, 6)):
-        for a in ARMS:
-            v = [R["runs"][f"d{D}_{a}_s{s}"]["mse"] for s in SEEDS]
-            row = NAMES[a].replace("\n", " ")
-            recs += [{"panel": i, "row": row, "arm": "one", "x": x} for x in v]
-            recs.append({"panel": i, "row": row, "arm": "med", "x": float(np.median(v))})
-    specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_mse"), "records": recs, "arms": rarms, "panels": _ref(recs),
-                  "vline_label": REFLAB,
-                  "xlabel": r"$\mathrm{MSE}(\ln|V|)$", "xscale": "log", "row_in": 0.3, "row_pt": 8,
-                  "panel_loc": "upper right", "legend": "upper left", "legend_panel": 0, "band": 2.6,
-                  "xticks": [0.1, 0.2, 0.5, 1, 2], "xticklabels": ["0.1", "0.2", "0.5", "1", "2"]})
-    gname = {"soft": ("soft", "green", "v", -0.22), "coll": ("collinear", "purple", "D", 0.0),
-             "hard": ("hard", "grey", "s", 0.22)}   # short: the label and a wide legend collided (cold read 2); defined in the caption
-    garms = {g: {"label": l, "color": c, "marker": m, "dy": dy, "ms": 4, "open": True} for g, (l, c, m, dy) in gname.items()}
-    recs = [{"panel": i, "row": NAMES[a].replace("\n", " "), "arm": g, "x": R["runs"][f"d{D}_{a}_s{s}"][g]}
-            for i, D in enumerate((4, 6)) for a in ARMS for g in gname for s in SEEDS]   # every seed drawn: the spread is the read
-    specs.append({"kind": "rows", "out": os.path.join(FIG, "edge_regions"), "records": recs, "arms": garms, "panels": PAN,
-                  "xlabel": YLAB, "xscale": "log", "row_in": 0.36, "row_pt": 8, "panel_loc": "upper right",
-                  "legend": "upper left", "legend_panel": 0, "xlim": [0.03, 6]})
     line = {"S": "-", "SP": "--", "SatF": "-.", "NatS": ":", "FatS": "-", "F": "-"}   # overlapping stairs told apart (cold read 2)
-    arms = {a: {"label": NAMES[a], "color": STY[a][0], "marker": STY[a][1], "line": line[a],
-                **({"lw": 2.2} if a in ("S", "F") else {})} for a in ARMS}
+    arms = {a: {"label": PLAIN[a], "color": STY[a][0], "marker": STY[a][1], "line": line[a],
+                **({"lw": 2.2} if a in ("S", "F") else {})} for a in PARTS}   # edge_parts' names and order
     live_ = {key(r): r for r in live().values()}
     for D in (4, 6):
-        ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in ARMS}
+        ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in PARTS}
         assert all(f"{k}/vt" in z.files for v in ks.values() for k in v)
         dl = {a: np.abs(np.concatenate([np.log(np.abs(z[f"{k}/vp"]) / np.abs(z[f"{k}/vt"])) for k in v])) for a, v in ks.items()}
         allv = np.concatenate(list(dl.values()))
@@ -391,7 +373,7 @@ def figs2():
                                    "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
                                   for a, v in ks.items()]})
     for D in (4, 6):   # the distribution of ln|V| itself, true against predicted (words-check 2026-12-20)
-        ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in ARMS}
+        ks = {a: [f"d{D}_{a}_s{s}" for s in SEEDS] for a in PARTS}
         lt = {a: np.concatenate([np.log(np.abs(z[f"{k}/vt"])) for k in v]) for a, v in ks.items()}
         lp = {a: np.concatenate([np.log(np.abs(z[f"{k}/vp"])) for k in v]) for a, v in ks.items()}
         tv = np.concatenate(list(lt.values()))
@@ -402,7 +384,7 @@ def figs2():
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": r"$\ln|V|$", "ylabel": "events per bin",
                       "legend_cell": True, "ratio_lim": [0, 1.8], "ratio_ticks": [0, 0.5, 1, 1.5],   # linear: an empty predicted bin at 0
                       "records": [{"arm": a, "edges": e.tolist(), "pred": np.histogram(lp[a], e)[0].tolist(),
-                                   "truth": np.histogram(lt[a], e)[0].tolist()} for a in ARMS]})
+                                   "truth": np.histogram(lt[a], e)[0].tolist()} for a in PARTS]})
     for sp in specs:   # ratio_lim clips nothing: every bin's pred/true inside it
         if sp.get("ratio_lim"):
             lo, hi = sp["ratio_lim"]
@@ -432,7 +414,7 @@ def collect_b2(site="ccin2p3"):
         if r.get("rid") and r["site"] == site:
             last[(r["k"], r["arm"], r["seed"])] = dict(r, arm=PTARM[r["arm"]])
     tag = lambda r: r["run_dir"].split("/")[1] + "__" + os.path.basename(r["run_dir"])
-    got = _site_python(T.REMOTE, [f"{tag(r)}@{PROBE}" for r in last.values()], "LTREAD", site, timeout=600,
+    got = _site_python(T.REMOTE, [f"{tag(r)}@{PROBE}" for r in last.values()], "LTREAD", site, rids=[r["rid"] for r in last.values()], timeout=600,
                       job=None, job_timeout=3600)
     have = dict(np.load(NPZ))
     for r in last.values():
@@ -522,43 +504,162 @@ def claims_b2():
 
 
 PARTS = ("S", "SP", "NatS", "FatS", "F", "SatF")   # cold read 1: a cumulative ladder from scratch to the full fine-tune, then the side arm
-PLAIN = {"S": "1. trained from scratch",
-         "SP": "2. = 1, target normalised by the\npretrained model's mean and width",
-         "NatS": "3. = 2, with the pretrained model's\ninput preprocessing",
-         "FatS": "4. = 3, starting from the pretrained\nmodel's weights",
-         "F": "5. = 4, at the fine-tune's learning rate,\nbatch and per-layer rate decay:\nthe full fine-tune",
-         "SatF": "6. = 1, at the fine-tune's learning\nrate and batch only"}
+PLAIN = {"S": "1. from scratch",   # at most 2 lines of 40 characters (plot.py's legend check)
+         "SP": "2. = 1, target scaled by the pretrained\nmodel's mean and width",
+         "NatS": "3. = 2 + the pretrained model's input\npreprocessing",
+         "FatS": "4. = 3 + the pretrained model's weights",
+         "F": "5. = 4 + the fine-tune's learning rate,\nbatch, layer decay (= the fine-tune)",
+         "SatF": "6. = 1 + the fine-tune's learning rate\nand batch only"}
 
 
-def figs3():
-    """edge_parts (Joaquin 2026-12-21 on edge_path_test: "6. Okay? I have no idea what this is exactly"): per D_train
-    one panel, each arm's test med|ln| as the median of its 3 seeds (the statistic of every ratio in the text) with a min-max error bar, from scratch first and its
-    3-seed range shaded across the panel, so each part of the fine-tune reads against from scratch directly."""
+def _ladder(out, cells, ylabel, ylim=None, ncols=3, process=LAB):
+    """One figure in edge_parts' layout: per panel (D_train, measure g, title) each arm's 3-seed median of g (the
+    statistic of every ratio in the text) with a min-max bar, from scratch first and its 3-seed range shaded across."""
     import subprocess
     R = json.load(open(OUT))
     arms = {a: {"label": PLAIN[a], "color": STY[a][0], "marker": STY[a][1], "ms": 5, "line": None} for a in PARTS}
     arms["band"] = {"label": "from scratch, 3-seed range", "color": "blue", "band": True}
     arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
+    if process != LAB:   # a process line too long for the first panel beside its label: it heads the legend instead
+        arms = {"proc": {"label": process, "color": "white", "marker": "None", "line": None, "key": True}, **arms}
     recs = []
-    for i, D in enumerate((4, 6)):
+    for i, (D, g, _) in enumerate(cells):
         for j, a in enumerate(PARTS):
-            v = [R["runs"][f"d{D}_{a}_s{s}"]["all"] for s in SEEDS]
+            v = [R["runs"][f"d{D}_{a}_s{s}"][g] for s in SEEDS]
             m = float(np.median(v))
             recs.append({"panel": i, "arm": a, "x": j + 1, "y": m, "yerr": [m - min(v), max(v) - m]})
             if a == "S":
                 recs += [{"panel": i, "arm": "band", "x": x, "lo": min(v), "hi": max(v)} for x in (0.5, len(PARTS) + 0.5)]
-    sp = {"kind": "panels", "out": os.path.join(FIG, "edge_parts"), "records": recs, "arms": arms,
-          "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": list(range(1, len(PARTS) + 1)),
-                      "xticklabels": [str(j) for j in range(1, len(PARTS) + 1)], "xlabel": "arm (legend)"} for lab in ("10^2", "10^3")],
-          "sharey": False, "yscale": "log", "ylabel": YLAB + r" (test)", "process": LAB, "legend_spare": True, "spare_h_mult": 1.3,
-          "panel_loc": "upper left"}
+    sp = {"kind": "panels", "out": os.path.join(FIG, out), "records": recs, "arms": arms,
+          "panels": [{"label": lab, "xticks": list(range(1, len(PARTS) + 1)),
+                      "xticklabels": [str(j) for j in range(1, len(PARTS) + 1)], "xlabel": "arm (legend)",
+                      # headroom above the data for the panel and process labels (they sat on the soft panel's points)
+                      "ylim": [0.85 * min(r["y"] - r["yerr"][0] for r in recs if r["panel"] == i and "y" in r),
+                               2.2 * max(r["y"] + r["yerr"][1] for r in recs if r["panel"] == i and "y" in r)]}
+                     for i, (_, _, lab) in enumerate(cells)],
+          "sharey": ylim is not None, "yscale": "log", "ylabel": ylabel, "process": LAB if process == LAB else None, "legend_spare": True, "spare_h_mult": 1.3,
+          "ncols": ncols, "panel_loc": "upper left", **({"ylim": ylim} if ylim else {})}   # the legend in the grid's free cell
     os.makedirs(SPECS, exist_ok=True)
-    f = os.path.join(SPECS, "edge_parts.json")
+    f = os.path.join(SPECS, out + ".json")
     json.dump(sp, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def figs3():
+    """edge_parts (Joaquin 2026-12-21 on edge_path_test: "6. Okay? I have no idea what this is exactly"), and in its
+    layout edge_mse (MSE(ln|V|)) and edge_regions_d<D> (soft / collinear / hard, one panel each; notes-editor
+    proposal 6, the coordinator's figure rule 2026-12-21)."""
+    DL = {4: "10^2", 6: "10^3"}
+    _ladder("edge_parts", [(D, "all", f"$D_{{\\rm train}}={DL[D]}$") for D in (4, 6)], YLAB + r" (test)")
+    _ladder("edge_mse", [(D, "mse", f"$D_{{\\rm train}}={DL[D]}$") for D in (4, 6)], r"$\mathrm{MSE}(\ln|V|)$ (test)")
+    reg = {"hard": "hard", "coll": "collinear", "soft": "soft gluon"}   # by their share of the test events, most first
+    for D in (4, 6):
+        _ladder(f"edge_regions_d{D}", [(D, g, reg[g]) for g in reg], YLAB + r" (test)", ncols=2,
+                process=LAB + f", $D_{{\\rm train}}={DL[D]}$")
+
+
+PT_REFIT = os.path.join(DATA, "pt_refit.json")
+
+
+def pt_refit(rid="FA-ccin2p3-deee37d3"):
+    """P_T's step-0 ridge refit (step37_design.txt rev 3.3 (4)): the job_refit.sh job's own log (site logs), each
+    trajectory.py --best-only read's TRAJ lines and its REFIT_DONE <run dir> -> data/pt_refit.json
+    {d<k>_PT_s<seed>: {step0: {val, refit}, best: {val, refit}}} (val: the model's own val med|ln|; refit: the ridge
+    refit of the frozen trunk on the run's training rows, read on val)."""
+    import re, subprocess
+    log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True, check=True).stdout
+    out, cur = {}, {}
+    for l in log.splitlines():
+        m = re.match(r"^TRAJ step (\w+) val (\S+) train \S+ refit (\S+)$", l)
+        if m:
+            cur[m[1] if m[1] == "best" else "step" + m[1]] = {"val": float(m[2]), "refit": float(m[3])}
+        m = re.match(r"^REFIT_DONE runs/\S+_d(\d)/trial_\d+_rerunfbPTs(\d+) ", l)
+        if m:
+            assert set(cur) == {"step0", "best"}, (l, cur)
+            out[f"d{m[1]}_PT_s{m[2]}"], cur = cur, {}
+    assert sorted(out) == [f"d{k}_PT_s{s}" for k in (4, 6) for s in SEEDS], sorted(out)
+    out["rid"] = rid
+    json.dump(out, open(PT_REFIT, "w"), indent=1)
+    T = json.load(open(os.path.join(DATA, "edge_trajsum.json")))
+    for k in (4, 6):
+        pt = [out[f"d{k}_PT_s{s}"]["step0"]["refit"] for s in SEEDS]
+        print(f"d{k} step-0 refit: P_T trunk {min(pt):.3g}-{max(pt):.3g}",
+              {a: f"{min(v):.3g}-{max(v):.3g}" for a, v in T[f"d{k}"]["refit0"].items()})
+
+
+def figs4():
+    """Step 37's figures. pt_transfer: test med|ln| against D_train, from scratch, fine-tuned from the five-process
+    one-loop parent, fine-tuned from it with tree u u~ -> d d~ g added, and from scratch with the latter's target
+    mean and width (3-seed medians, min-max bars; all at the fixed batch B2). trunk_refit: per D_train, the step-0
+    ridge refit of each frozen trunk (fresh, fresh with the parent's inputs, each parent's) against from scratch
+    after training (its final refit, a band)."""
+    import subprocess
+    R, P, T = json.load(open(B2_OUT)), json.load(open(PT_REFIT)), json.load(open(os.path.join(DATA, "edge_trajsum.json")))
+    TAG = {"Sb2": ("from scratch", "blue", "o"),
+           "Fb2": ("fine-tuned from the parent on five\none-loop $2\\to2$ processes", "vermillion", "s"),
+           "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D"),
+           "SPT": ("from scratch, that parent's target mean\nand width (run at $10^2$, $10^3$ only)", "grey", "v")}   # legend order: S, the two fine-tunes, the control
+    arms = {a: {"label": l, "color": c, "marker": m, "ms": 5, **({"line": None} if a == "SPT" else {})} for a, (l, c, m) in TAG.items()}
+    arms["JZ"] = {"label": "from scratch, run on Jean Zay\n(all else on CC-IN2P3)", "color": "blue", "marker": "o",
+                  "ms": 8, "open": True, "line": None, "zorder": 6}
+    dx = {"Sb2": -0.03, "SPT": -0.01, "Fb2": 0.01, "PT": 0.03}   # dex apart, so bars do not hide each other
+    recs = []
+    for k in range(4, 9):
+        for a in ("Sb2", "SPT", "Fb2", "PT"):
+            jz = a == "Sb2" and f"d{k}_Sb2" not in R["cells"]   # from scratch at d5, d7, d8 has no CC twin
+            c = R["cells"].get(f"d{k}_Sb2JZ" if jz else f"d{k}_{a}")
+            if not c:
+                assert a == "SPT" and k not in (4, 6), (k, a)
+                continue
+            v = list(c["all"]["seeds"].values())
+            assert len(v) == 3
+            m = float(np.median(v))
+            for arm in (a, "JZ") if jz else (a,):
+                recs.append({"panel": 0, "arm": arm, "x": 10 ** (k / 2 + dx[a]), "y": m, "yerr": [m - min(v), max(v) - m]})
+    arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
+    specs = [{"kind": "panels", "out": os.path.join(FIG, "pt_transfer"), "records": recs, "arms": arms,
+              "panels": [{"label": ""}], "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$",
+              "ylabel": YLAB + r" (test)", "process": LAB, "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
+    TR = {"S": ("fresh weights", "blue", "o"), "NatS": ("fresh weights, the five-process\nparent's input preprocessing", "green", "^"),
+          "F": ("the parent on five one-loop\n$2\\to2$ processes", "vermillion", "s"),
+          "PT": ("that parent with tree $u\\bar u\\to d\\bar dg$ added", "purple", "D")}
+    arms = {a: {"label": f"{j + 1}. {l}", "color": c, "marker": m, "ms": 5, "line": None} for j, (a, (l, c, m)) in enumerate(TR.items())}
+    arms["band"] = {"label": "from scratch after training\n(its final refit), 3-seed range", "color": "blue", "band": True}
+    arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
+    recs = []
+    for i, k in enumerate((4, 6)):
+        for j, a in enumerate(TR):
+            v = [P[f"d{k}_PT_s{s}"]["step0"]["refit"] for s in SEEDS] if a == "PT" else T[f"d{k}"]["refit0"][a]
+            m = float(np.median(v))
+            recs.append({"panel": i, "arm": a, "x": j + 1, "y": m, "yerr": [m - min(v), max(v) - m]})
+        b = T[f"d{k}"]["S_refit_final"]
+        recs += [{"panel": i, "arm": "band", "x": x, "lo": min(b), "hi": max(b)} for x in (0.5, len(TR) + 0.5)]
+    specs.append({"kind": "panels", "out": os.path.join(FIG, "trunk_refit"), "records": recs, "arms": arms,
+                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3, 4], "xticklabels": ["1", "2", "3", "4"],
+                              "xlabel": "frozen trunk (legend)"} for lab in ("10^2", "10^3")],
+                  "sharey": False, "yscale": "log", "ylabel": r"ridge refit $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$",
+                  "process": LAB, "legend_spare": True, "ncols": 3, "spare_h_mult": 1.3, "panel_loc": "upper left"})
+    os.makedirs(SPECS, exist_ok=True)
+    for sp in specs:
+        f = os.path.join(SPECS, os.path.basename(sp["out"]) + ".json")
+        json.dump(sp, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def _self_check():
+    import sqlite3, tempfile
+    with tempfile.TemporaryDirectory() as d:   # the LTR_OUT guard on a toy registry
+        c = sqlite3.connect(os.path.join(d, "runs.db"))
+        c.execute("CREATE TABLE runs (id TEXT, state TEXT, submitted INTEGER, finished INTEGER)")
+        c.executemany("INSERT INTO runs VALUES (?,?,?,?)", [("job", "COMPLETED", 100, 200), ("a", "COMPLETED", 0, 90),
+                                                            ("late", "COMPLETED", 0, 150), ("run", "RUNNING", 0, None)])
+        c.commit()
+        _saved_job_after("job", ["a"], os.path.join(d, "runs.db"))
+        for bad in ("late", "run"):
+            try:
+                _saved_job_after("job", ["a", bad], os.path.join(d, "runs.db")); raise RuntimeError(bad)
+            except AssertionError:
+                pass
     assert verdict([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])["verdict"] == "below"
     assert verdict([1.0, 1.3, 1.1], [1.0, 1.0, 1.0])["verdict"] == "within"   # 1.1 < band 1.3
     assert branch("below", "above") == 1 and branch("within", "within") == 4 and branch("above", "below") == 7
@@ -567,4 +668,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2, "figs3": figs3, "claims_b2": claims_b2}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2, "figs3": figs3, "claims_b2": claims_b2, "pt_refit": pt_refit, "figs4": figs4}[sys.argv[1]](*sys.argv[2:])

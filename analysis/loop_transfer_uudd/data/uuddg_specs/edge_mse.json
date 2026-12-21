@@ -1,346 +1,269 @@
 {
-"kind": "rows",
+"kind": "panels",
 "out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/edge_mse",
 "records": [
 {
 "panel": 0,
-"row": "from scratch",
-"arm": "one",
-"x": 1.1344078995746096
+"arm": "S",
+"x": 1,
+"y": 1.1344078995746096,
+"yerr": [
+0.12449901088097692,
+0.10422568144421951
+]
 },
 {
 "panel": 0,
-"row": "from scratch",
-"arm": "one",
-"x": 1.2386335810188291
+"arm": "band",
+"x": 0.5,
+"lo": 1.0099088886936327,
+"hi": 1.2386335810188291
 },
 {
 "panel": 0,
-"row": "from scratch",
-"arm": "one",
-"x": 1.0099088886936327
+"arm": "band",
+"x": 6.5,
+"lo": 1.0099088886936327,
+"hi": 1.2386335810188291
 },
 {
 "panel": 0,
-"row": "from scratch",
-"arm": "med",
-"x": 1.1344078995746096
+"arm": "SP",
+"x": 2,
+"y": 1.0738062071007808,
+"yerr": [
+0.0076985187388241005,
+0.02075019389362276
+]
 },
 {
 "panel": 0,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "one",
-"x": 1.0661076883619567
+"arm": "NatS",
+"x": 3,
+"y": 1.0827133331733712,
+"yerr": [
+0.08821907521433092,
+0.2880847107379585
+]
 },
 {
 "panel": 0,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "one",
-"x": 1.0945564009944035
+"arm": "FatS",
+"x": 4,
+"y": 1.4208703801296774,
+"yerr": [
+0.27449134784950724,
+0.02180806355197329
+]
 },
 {
 "panel": 0,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "one",
-"x": 1.0738062071007808
+"arm": "F",
+"x": 5,
+"y": 1.4025401804795758,
+"yerr": [
+0.342545099693893,
+0.06405219461320177
+]
 },
 {
 "panel": 0,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "med",
-"x": 1.0738062071007808
-},
-{
-"panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "one",
-"x": 0.9424892066895929
-},
-{
-"panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "one",
-"x": 1.0516615430146379
-},
-{
-"panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "one",
-"x": 0.9312540240929092
-},
-{
-"panel": 0,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "med",
-"x": 0.9424892066895929
-},
-{
-"panel": 0,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.9944942579590402
-},
-{
-"panel": 0,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "one",
-"x": 1.3707980439113296
-},
-{
-"panel": 0,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "one",
-"x": 1.0827133331733712
-},
-{
-"panel": 0,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "med",
-"x": 1.0827133331733712
-},
-{
-"panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "one",
-"x": 1.1463790322801701
-},
-{
-"panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "one",
-"x": 1.4426784436816507
-},
-{
-"panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "one",
-"x": 1.4208703801296774
-},
-{
-"panel": 0,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "med",
-"x": 1.4208703801296774
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "one",
-"x": 1.4665923750927776
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "one",
-"x": 1.4025401804795758
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "one",
-"x": 1.0599950807856828
-},
-{
-"panel": 0,
-"row": "fine-tuned",
-"arm": "med",
-"x": 1.4025401804795758
+"arm": "SatF",
+"x": 6,
+"y": 0.9424892066895929,
+"yerr": [
+0.011235182596683657,
+0.10917233632504497
+]
 },
 {
 "panel": 1,
-"row": "from scratch",
-"arm": "one",
-"x": 0.22351215861027895
+"arm": "S",
+"x": 1,
+"y": 0.18872698043575978,
+"yerr": [
+0.029515152166985026,
+0.03478517817451918
+]
 },
 {
 "panel": 1,
-"row": "from scratch",
-"arm": "one",
-"x": 0.15921182826877475
+"arm": "band",
+"x": 0.5,
+"lo": 0.15921182826877475,
+"hi": 0.22351215861027895
 },
 {
 "panel": 1,
-"row": "from scratch",
-"arm": "one",
-"x": 0.18872698043575978
+"arm": "band",
+"x": 6.5,
+"lo": 0.15921182826877475,
+"hi": 0.22351215861027895
 },
 {
 "panel": 1,
-"row": "from scratch",
-"arm": "med",
-"x": 0.18872698043575978
+"arm": "SP",
+"x": 2,
+"y": 0.18624965089236598,
+"yerr": [
+0.008323684680496435,
+0.029823644390512577
+]
 },
 {
 "panel": 1,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.21607329528287855
+"arm": "NatS",
+"x": 3,
+"y": 0.18354224165276165,
+"yerr": [
+0.00539093844556171,
+0.011852163995108661
+]
 },
 {
 "panel": 1,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.17792596621186954
+"arm": "FatS",
+"x": 4,
+"y": 0.19699511732221764,
+"yerr": [
+0.02359826677600327,
+0.01484707696482035
+]
 },
 {
 "panel": 1,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.18624965089236598
+"arm": "F",
+"x": 5,
+"y": 0.18851752041345932,
+"yerr": [
+0.005695167607860402,
+0.016252993754448997
+]
 },
 {
 "panel": 1,
-"row": "from scratch, parent's $\\mu,\\sigma$",
-"arm": "med",
-"x": 0.18624965089236598
-},
-{
-"panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "one",
-"x": 0.1869476063177956
-},
-{
-"panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "one",
-"x": 0.19141498272993235
-},
-{
-"panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "one",
-"x": 0.17591218839824094
-},
-{
-"panel": 1,
-"row": "from scratch, fine-tune's lr and batch",
-"arm": "med",
-"x": 0.1869476063177956
-},
-{
-"panel": 1,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.17815130320719993
-},
-{
-"panel": 1,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.18354224165276165
-},
-{
-"panel": 1,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "one",
-"x": 0.1953944056478703
-},
-{
-"panel": 1,
-"row": "from scratch, parent's inputs and $\\mu,\\sigma$",
-"arm": "med",
-"x": 0.18354224165276165
-},
-{
-"panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "one",
-"x": 0.19699511732221764
-},
-{
-"panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "one",
-"x": 0.17339685054621437
-},
-{
-"panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "one",
-"x": 0.211842194287038
-},
-{
-"panel": 1,
-"row": "fine-tuned, scratch's lr and batch, no layer decay",
-"arm": "med",
-"x": 0.19699511732221764
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "one",
-"x": 0.18282235280559891
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "one",
-"x": 0.18851752041345932
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "one",
-"x": 0.2047705141679083
-},
-{
-"panel": 1,
-"row": "fine-tuned",
-"arm": "med",
-"x": 0.18851752041345932
+"arm": "SatF",
+"x": 6,
+"y": 0.1869476063177956,
+"yerr": [
+0.011035417919554674,
+0.0044673764121367365
+]
 }
 ],
 "arms": {
-"one": {
+"S": {
+"label": "1. from scratch",
 "color": "blue",
 "marker": "o",
-"open": true,
-"label": "one seed"
+"ms": 5,
+"line": null
 },
-"med": {
+"SP": {
+"label": "2. = 1, target scaled by the pretrained\nmodel's mean and width",
+"color": "grey",
+"marker": "v",
+"ms": 5,
+"line": null
+},
+"NatS": {
+"label": "3. = 2 + the pretrained model's input\npreprocessing",
+"color": "green",
+"marker": "^",
+"ms": 5,
+"line": null
+},
+"FatS": {
+"label": "4. = 3 + the pretrained model's weights",
+"color": "purple",
+"marker": "D",
+"ms": 5,
+"line": null
+},
+"F": {
+"label": "5. = 4 + the fine-tune's learning rate,\nbatch, layer decay (= the fine-tune)",
 "color": "vermillion",
+"marker": "s",
+"ms": 5,
+"line": null
+},
+"SatF": {
+"label": "6. = 1 + the fine-tune's learning rate\nand batch only",
+"color": "orange",
+"marker": "P",
+"ms": 5,
+"line": null
+},
+"band": {
+"label": "from scratch, 3-seed range",
+"color": "blue",
+"band": true
+},
+"how": {
+"label": "marker: median of 3 seeds;\nbar: their lowest to highest",
+"color": "grey",
 "marker": "|",
-"label": "median of 3 seeds",
-"zorder": 6,
-"ms": 14
+"ms": 10,
+"line": null,
+"key": true
 }
 },
 "panels": [
 {
 "label": "$D_{\\rm train}=10^2$",
-"vlines": [
-1.1344078995746096
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)",
+"ylim": [
+0.7915659204789729,
+3.226503225204111
 ]
 },
 {
 "label": "$D_{\\rm train}=10^3$",
-"vlines": [
-0.18872698043575978
+"xticks": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"xticklabels": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"xlabel": "arm (legend)",
+"ylim": [
+0.13533005402845855,
+0.49172674894261376
 ]
 }
 ],
-"vline_label": "from-scratch median",
-"xlabel": "$\\mathrm{MSE}(\\ln|V|)$",
-"xscale": "log",
-"row_in": 0.3,
-"row_pt": 8,
-"panel_loc": "upper right",
-"legend": "upper left",
-"legend_panel": 0,
-"band": 2.6,
-"xticks": [
-0.1,
-0.2,
-0.5,
-1,
-2
-],
-"xticklabels": [
-"0.1",
-"0.2",
-"0.5",
-"1",
-"2"
-]
+"sharey": false,
+"yscale": "log",
+"ylabel": "$\\mathrm{MSE}(\\ln|V|)$ (test)",
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"legend_spare": true,
+"spare_h_mult": 1.3,
+"ncols": 3,
+"panel_loc": "upper left"
 }
