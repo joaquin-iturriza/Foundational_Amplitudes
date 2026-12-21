@@ -157,45 +157,42 @@ def main():
     plot(res)
 
 
-ARMS = [  # (key, legend, colour, marker), by start; the own-statistics twin drawn open beside the parent_shared run
-    ("S", "from scratch", "blue", "o"),
-    ("S_seed", "from scratch, each seed\nits own training events", "sky", "D"),
-    ("Fg", "fine-tuned, 9-process parent", "purple", "v"),
-    ("Fn", "fine-tuned, 28-process parent\nwithout settings, final", "green", "^"),
-    ("Fn_pre", "fine-tuned, 28-process parent\nwithout settings, step 56000", "orange", "<"),
-    ("F", "fine-tuned, 28-process parent\nwith settings", "vermillion", "s"),
+ARMS = [  # (key, row label): one start per row, the same order in every group; scratch first, as the control
+    ("S_seed", "from scratch"),
+    ("Fg", "fine-tuned, 9-process parent before cooldown"),   # its best checkpoint, before its cooldown
+    ("Fn", "fine-tuned, 28-process parent"),
+    ("Fn_pre", "fine-tuned, 28-process parent before cooldown"),
+    ("F", "fine-tuned, 28-process parent with\nlog-rescaled momenta and pair logs"),
 ]
-PANELS = [("1e4_b128", r"$D=10^4$, batch 128"), ("1e3_b128", r"$D=10^3$, batch 128"),
-          ("1e4_b2048", r"$D=10^4$, batch 2048")]
+PANELS = [("1e4_b128", r"$D_{\rm train}=10^4$, batch 128"), ("1e3_b128", r"$D_{\rm train}=10^3$, batch 128"),
+          ("1e4_b2048", r"$D_{\rm train}=10^4$, batch 2048")]
 
 
 def plot(res):
-    """The spec for tools/plot.py (kind panels): per cell each start's seeds, its own-statistics twin open on the left,
-    the parent_shared run filled on the right."""
-    arms = {k: {"label": lab, "color": col, "marker": m, "line": ""} for k, lab, col, m in ARMS}
-    arms["S"]["open"] = True   # scratch S: the Z+4g statistics, every seed the same events (prefix)
-    arms.update({k + "_own": {"label": None, "color": col, "marker": m, "line": "", "open": True}
-                 for k, _, col, m in ARMS if k not in ("S", "S_seed")})
-    arms["key_own"] = {"label": "open: target standardized with the\ntarget process's own statistics,\nevery seed the same events", "color": "black", "marker": "o",
-                       "line": "", "open": True, "key": True}
-    arms["key_ps"] = {"label": "filled: each seed its own events;\nfine-tunes' target standardized\nwith the parent's statistics", "color": "black", "marker": "o",
-                      "line": "", "key": True}
-    recs = []
-    for i, (c, _) in enumerate(PANELS):
-        cell, x = res["cells"][c], 0
-        for k, *_ in ARMS:
-            if k != "S" and k not in CELLS[c]:
+    """The spec for tools/plot.py (kind ranked): one group of rows per training set and batch (a heading names it), each
+    start on its own named row as the geometric mean over its seeds with a bar of one seed standard deviation in log
+    (Joaquin, D254: means with error bars, never one marker per seed; 2026-12-21: no colours to decode, the arms named
+    on the axis). Only the target_stats=parent_shared fine-tunes and the scratch control that draws its events by
+    seed as they do (S_seed) are drawn."""
+    arms = {"mean": {"label": "geometric mean over seeds, bar: one seed s.d. in log", "color": "black", "marker": "o",
+                     "line": ""}}
+    recs, heads = [], []
+    for c, lab in PANELS:
+        cell = res["cells"][c]
+        for k, name in ARMS:
+            v = cell["best_ps"].get(k)
+            if k not in CELLS[c] or not v or len(v) != len(seeds(c, k)):
                 continue
-            twin = "S" if k == "S" else CELLS[c][k][2]
-            if twin:
-                recs += [{"panel": i, "arm": k if k == "S" else k + "_own", "x": x - 0.15 + 0.03 * (j - (len(cell["best_own"][twin]) - 1) / 2), "y": y}
-                         for j, y in enumerate(cell["best_own"][twin])]
-            recs += [{"panel": i, "arm": k, "x": x + 0.15 + 0.03 * (j - (len(cell["best_ps"].get(k, [])) - 1) / 2), "y": y}
-                     for j, y in enumerate(cell["best_ps"].get(k, []))]
-            x += 1
-    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "zng4g_ps"), "records": recs, "arms": arms,
-            "panels": [{"label": lab, "xticks": []} for _, lab in PANELS], "ncols": 2, "legend_spare": True,
-            "yscale": "log", "ylabel": r"$\mathrm{MSE}_{\rm val,\,best}(\log|\mathcal{M}|^2)$", "xlabel": "start (one marker per seed)"}
+            ly = np.log(np.array(v, float))
+            g, sd = float(np.exp(ly.mean())), float(ly.std(ddof=1))
+            row = f"{c}|{k}"
+            if not any(h[0].startswith(c + "|") for h in heads):
+                heads.append([row, lab])
+            recs.append({"arm": "mean", "row": row, "label": f"{name}, {len(v)} seeds", "x": g,
+                         "xerr": [g - g * np.exp(-sd), g * np.exp(sd) - g]})
+    spec = {"kind": "ranked", "out": os.path.join(HERE, "figs", "zng4g_ps"), "records": recs, "arms": arms,
+            "order": "given", "headings": heads, "xscale": "log", "h_mult": 2.2,
+            "xlabel": r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$ on $q\bar q\to Z+4g$"}
     path = os.path.join(HERE, "figs", "zng4g_ps.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)

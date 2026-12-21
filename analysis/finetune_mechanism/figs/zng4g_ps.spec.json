@@ -1,449 +1,152 @@
 {
- "kind": "panels",
+ "kind": "ranked",
  "out": "/home/joaquin/work/FA/analysis/finetune_mechanism/figs/zng4g_ps",
  "records": [
   {
-   "panel": 0,
-   "arm": "S",
-   "x": -0.18,
-   "y": 0.008874580842777818
+   "arm": "mean",
+   "row": "1e4_b128|S_seed",
+   "label": "from scratch, 11 seeds",
+   "x": 0.009772879971554686,
+   "xerr": [
+    0.0015923483112508033,
+    0.0019023004329016702
+   ]
   },
   {
-   "panel": 0,
-   "arm": "S",
-   "x": -0.15,
-   "y": 0.010483272499135957
+   "arm": "mean",
+   "row": "1e4_b128|Fg",
+   "label": "fine-tuned, 9-process parent before cooldown, 11 seeds",
+   "x": 0.010536318577912577,
+   "xerr": [
+    0.003415844589109666,
+    0.005054498739844286
+   ]
   },
   {
-   "panel": 0,
-   "arm": "S",
-   "x": -0.12,
-   "y": 0.008872117533814634
+   "arm": "mean",
+   "row": "1e4_b128|Fn",
+   "label": "fine-tuned, 28-process parent, 11 seeds",
+   "x": 0.014339821056814266,
+   "xerr": [
+    0.0026204030216661414,
+    0.0032063119785241904
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fg_own",
-   "x": 1.82,
-   "y": 0.009106247330759994
+   "arm": "mean",
+   "row": "1e4_b128|Fn_pre",
+   "label": "fine-tuned, 28-process parent before cooldown, 11 seeds",
+   "x": 0.015356468529256956,
+   "xerr": [
+    0.002667302374927502,
+    0.003227977668541375
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fg_own",
-   "x": 1.85,
-   "y": 0.009094437234492133
+   "arm": "mean",
+   "row": "1e4_b128|F",
+   "label": "fine-tuned, 28-process parent with\nlog-rescaled momenta and pair logs, 3 seeds",
+   "x": 0.027088949393438158,
+   "xerr": [
+    0.0007543697920571468,
+    0.0007759791661873724
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fg_own",
-   "x": 1.8800000000000001,
-   "y": 0.009349607781338509
+   "arm": "mean",
+   "row": "1e3_b128|S_seed",
+   "label": "from scratch, 3 seeds",
+   "x": 0.1441516028017759,
+   "xerr": [
+    0.0072148311384993835,
+    0.007594961235950909
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fg",
-   "x": 2.12,
-   "y": 0.009205831568899897
+   "arm": "mean",
+   "row": "1e3_b128|Fg",
+   "label": "fine-tuned, 9-process parent before cooldown, 3 seeds",
+   "x": 0.08435297889202804,
+   "xerr": [
+    0.0008231994743159582,
+    0.0008313122381618243
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fg",
-   "x": 2.15,
-   "y": 0.020062045442195205
+   "arm": "mean",
+   "row": "1e3_b128|Fn",
+   "label": "fine-tuned, 28-process parent, 3 seeds",
+   "x": 0.06215581670240153,
+   "xerr": [
+    0.0007705828559992148,
+    0.0007802561585306539
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fg",
-   "x": 2.1799999999999997,
-   "y": 0.009239279227498383
+   "arm": "mean",
+   "row": "1e3_b128|Fn_pre",
+   "label": "fine-tuned, 28-process parent before cooldown, 3 seeds",
+   "x": 0.074444442759752,
+   "xerr": [
+    0.0054058389421824116,
+    0.0058291252349648714
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fn_own",
-   "x": 2.8200000000000003,
-   "y": 0.01084741561086407
+   "arm": "mean",
+   "row": "1e4_b2048|S_seed",
+   "label": "from scratch, 3 seeds",
+   "x": 0.06261198289477568,
+   "xerr": [
+    0.0015689314362436549,
+    0.0016092561872647487
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fn_own",
-   "x": 2.85,
-   "y": 0.01835646790207678
+   "arm": "mean",
+   "row": "1e4_b2048|Fn",
+   "label": "fine-tuned, 28-process parent, 3 seeds",
+   "x": 0.022316152084749293,
+   "xerr": [
+    0.00025563129338979085,
+    0.00025859347904162375
+   ]
   },
   {
-   "panel": 0,
-   "arm": "Fn_own",
-   "x": 2.88,
-   "y": 0.014063597852679199
-  },
-  {
-   "panel": 0,
-   "arm": "Fn",
-   "x": 3.12,
-   "y": 0.014282366913269373
-  },
-  {
-   "panel": 0,
-   "arm": "Fn",
-   "x": 3.15,
-   "y": 0.015381634527863904
-  },
-  {
-   "panel": 0,
-   "arm": "Fn",
-   "x": 3.1799999999999997,
-   "y": 0.019675863464627463
-  },
-  {
-   "panel": 0,
-   "arm": "Fn_pre",
-   "x": 4.12,
-   "y": 0.014249922755565822
-  },
-  {
-   "panel": 0,
-   "arm": "Fn_pre",
-   "x": 4.15,
-   "y": 0.02196597513780698
-  },
-  {
-   "panel": 0,
-   "arm": "Fn_pre",
-   "x": 4.180000000000001,
-   "y": 0.014658152471286068
-  },
-  {
-   "panel": 0,
-   "arm": "F_own",
-   "x": 4.819999999999999,
-   "y": 0.02578722160936745
-  },
-  {
-   "panel": 0,
-   "arm": "F_own",
-   "x": 4.85,
-   "y": 0.034642140710610426
-  },
-  {
-   "panel": 0,
-   "arm": "F_own",
-   "x": 4.88,
-   "y": 0.030574030213311596
-  },
-  {
-   "panel": 0,
-   "arm": "F",
-   "x": 5.12,
-   "y": 0.02723676972320577
-  },
-  {
-   "panel": 0,
-   "arm": "F",
-   "x": 5.15,
-   "y": 0.02777820857928398
-  },
-  {
-   "panel": 0,
-   "arm": "F",
-   "x": 5.180000000000001,
-   "y": 0.026273422635768876
-  },
-  {
-   "panel": 1,
-   "arm": "S",
-   "x": -0.18,
-   "y": 0.12274967873494526
-  },
-  {
-   "panel": 1,
-   "arm": "S",
-   "x": -0.15,
-   "y": 0.13610934199608227
-  },
-  {
-   "panel": 1,
-   "arm": "S",
-   "x": -0.12,
-   "y": 0.13001091325971328
-  },
-  {
-   "panel": 1,
-   "arm": "Fg_own",
-   "x": 1.82,
-   "y": 0.082304256564354
-  },
-  {
-   "panel": 1,
-   "arm": "Fg_own",
-   "x": 1.85,
-   "y": 0.08113047391073319
-  },
-  {
-   "panel": 1,
-   "arm": "Fg_own",
-   "x": 1.8800000000000001,
-   "y": 0.08450459298678456
-  },
-  {
-   "panel": 1,
-   "arm": "Fg",
-   "x": 2.12,
-   "y": 0.08521301872015828
-  },
-  {
-   "panel": 1,
-   "arm": "Fg",
-   "x": 2.15,
-   "y": 0.08356120383811988
-  },
-  {
-   "panel": 1,
-   "arm": "Fg",
-   "x": 2.1799999999999997,
-   "y": 0.08429282975983819
-  },
-  {
-   "panel": 1,
-   "arm": "Fn_own",
-   "x": 2.8200000000000003,
-   "y": 0.06164093833831658
-  },
-  {
-   "panel": 1,
-   "arm": "Fn_own",
-   "x": 2.85,
-   "y": 0.06532702999143143
-  },
-  {
-   "panel": 1,
-   "arm": "Fn_own",
-   "x": 2.88,
-   "y": 0.062091920192595206
-  },
-  {
-   "panel": 1,
-   "arm": "Fn",
-   "x": 3.12,
-   "y": 0.062044487737456945
-  },
-  {
-   "panel": 1,
-   "arm": "Fn",
-   "x": 3.15,
-   "y": 0.06144624133645979
-  },
-  {
-   "panel": 1,
-   "arm": "Fn",
-   "x": 3.1799999999999997,
-   "y": 0.06298640282758147
-  },
-  {
-   "panel": 1,
-   "arm": "Fn_pre",
-   "x": 4.12,
-   "y": 0.06849698073128772
-  },
-  {
-   "panel": 1,
-   "arm": "Fn_pre",
-   "x": 4.15,
-   "y": 0.07592097261615083
-  },
-  {
-   "panel": 1,
-   "arm": "Fn_pre",
-   "x": 4.180000000000001,
-   "y": 0.07933478670041196
-  },
-  {
-   "panel": 2,
-   "arm": "S",
-   "x": -0.18,
-   "y": 0.057955671283881044
-  },
-  {
-   "panel": 2,
-   "arm": "S",
-   "x": -0.15,
-   "y": 0.06691675613117233
-  },
-  {
-   "panel": 2,
-   "arm": "S",
-   "x": -0.12,
-   "y": 0.06407255092394022
-  },
-  {
-   "panel": 2,
-   "arm": "Fn_own",
-   "x": 1.82,
-   "y": 0.02144062421355107
-  },
-  {
-   "panel": 2,
-   "arm": "Fn_own",
-   "x": 1.85,
-   "y": 0.021435338743194365
-  },
-  {
-   "panel": 2,
-   "arm": "Fn_own",
-   "x": 1.8800000000000001,
-   "y": 0.02342387548088169
-  },
-  {
-   "panel": 2,
-   "arm": "Fn",
-   "x": 2.12,
-   "y": 0.02224514620961456
-  },
-  {
-   "panel": 2,
-   "arm": "Fn",
-   "x": 2.15,
-   "y": 0.022103114471969377
-  },
-  {
-   "panel": 2,
-   "arm": "Fn",
-   "x": 2.1799999999999997,
-   "y": 0.022603162117237077
-  },
-  {
-   "panel": 2,
-   "arm": "F_own",
-   "x": 2.8200000000000003,
-   "y": 0.09673713265623309
-  },
-  {
-   "panel": 2,
-   "arm": "F_own",
-   "x": 2.85,
-   "y": 0.09991560211446848
-  },
-  {
-   "panel": 2,
-   "arm": "F_own",
-   "x": 2.88,
-   "y": 0.09739150881365014
-  },
-  {
-   "panel": 2,
-   "arm": "F",
-   "x": 3.12,
-   "y": 0.09966526499361446
-  },
-  {
-   "panel": 2,
-   "arm": "F",
-   "x": 3.15,
-   "y": 0.0983228259747003
-  },
-  {
-   "panel": 2,
-   "arm": "F",
-   "x": 3.1799999999999997,
-   "y": 0.09531980948802486
+   "arm": "mean",
+   "row": "1e4_b2048|F",
+   "label": "fine-tuned, 28-process parent with\nlog-rescaled momenta and pair logs, 3 seeds",
+   "x": 0.09775232926224077,
+   "xerr": [
+    0.0022085427289303405,
+    0.0022595943060395446
+   ]
   }
  ],
  "arms": {
-  "S": {
-   "label": "from scratch",
-   "color": "blue",
-   "marker": "o",
-   "line": "",
-   "open": true
-  },
-  "S_seed": {
-   "label": "from scratch, each seed\nits own training events",
-   "color": "sky",
-   "marker": "D",
-   "line": ""
-  },
-  "Fg": {
-   "label": "fine-tuned, 9-process parent",
-   "color": "purple",
-   "marker": "v",
-   "line": ""
-  },
-  "Fn": {
-   "label": "fine-tuned, 28-process parent\nwithout settings, final",
-   "color": "green",
-   "marker": "^",
-   "line": ""
-  },
-  "Fn_pre": {
-   "label": "fine-tuned, 28-process parent\nwithout settings, step 56000",
-   "color": "orange",
-   "marker": "<",
-   "line": ""
-  },
-  "F": {
-   "label": "fine-tuned, 28-process parent\nwith settings",
-   "color": "vermillion",
-   "marker": "s",
-   "line": ""
-  },
-  "Fg_own": {
-   "label": null,
-   "color": "purple",
-   "marker": "v",
-   "line": "",
-   "open": true
-  },
-  "Fn_own": {
-   "label": null,
-   "color": "green",
-   "marker": "^",
-   "line": "",
-   "open": true
-  },
-  "Fn_pre_own": {
-   "label": null,
-   "color": "orange",
-   "marker": "<",
-   "line": "",
-   "open": true
-  },
-  "F_own": {
-   "label": null,
-   "color": "vermillion",
-   "marker": "s",
-   "line": "",
-   "open": true
-  },
-  "key_own": {
-   "label": "open: target standardized with the\ntarget process's own statistics,\nevery seed the same events",
+  "mean": {
+   "label": "geometric mean over seeds, bar: one seed s.d. in log",
    "color": "black",
    "marker": "o",
-   "line": "",
-   "open": true,
-   "key": true
-  },
-  "key_ps": {
-   "label": "filled: each seed its own events;\nfine-tunes' target standardized\nwith the parent's statistics",
-   "color": "black",
-   "marker": "o",
-   "line": "",
-   "key": true
+   "line": ""
   }
  },
- "panels": [
-  {
-   "label": "$D=10^4$, batch 128",
-   "xticks": []
-  },
-  {
-   "label": "$D=10^3$, batch 128",
-   "xticks": []
-  },
-  {
-   "label": "$D=10^4$, batch 2048",
-   "xticks": []
-  }
+ "order": "given",
+ "headings": [
+  [
+   "1e4_b128|S_seed",
+   "$D_{\\rm train}=10^4$, batch 128"
+  ],
+  [
+   "1e3_b128|S_seed",
+   "$D_{\\rm train}=10^3$, batch 128"
+  ],
+  [
+   "1e4_b2048|S_seed",
+   "$D_{\\rm train}=10^4$, batch 2048"
+  ]
  ],
- "ncols": 2,
- "legend_spare": true,
- "yscale": "log",
- "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\log|\\mathcal{M}|^2)$",
- "xlabel": "start (one marker per seed)"
+ "xscale": "log",
+ "h_mult": 2.2,
+ "xlabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$ on $q\\bar q\\to Z+4g$"
 }
