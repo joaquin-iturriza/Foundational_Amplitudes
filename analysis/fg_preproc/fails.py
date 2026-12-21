@@ -22,6 +22,8 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
                                                    coupling powers with F_g's propagators) and the coupling part
                                                    ln F_g - ln F_P (the vertex values in place of the powers); their
                                                    2/16/50/84/98% quantiles -> data/fg_factors.json
+                                                   (also ln X_P, F_g's propagator sum, and ln F_P - ln F_R - ln X_P,
+                                                   minus F_R's antenna where no gluon is external)
     python analysis/fg_preproc/fails.py claims     the numbers of docs/results.tex's paragraph, one JSON line
     python analysis/fg_preproc/fails.py selftest
 
@@ -325,6 +327,11 @@ for tag, recipe in sets:
             proc = target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path, card=target_fg.run_card(e, name))
             f = target_fg._factors(e, name, np.asarray(mom, np.float64), al, lnFR, pdgs, proc)
             lnFg_run = -np.asarray(e._physics_logF(name, mom, alphas=al), dtype=np.float64)
+            # ln F_P - ln F_R = ln X_P - [no external gluon] ln R: split into F_g's propagator sum X_P (couplings 1)
+            # and the antenna R of F_R, which F_P drops only where no gluon is external
+            lnXP = np.asarray(target_fg.log_X(np.asarray(mom, np.float64), al, proc, couplings="orders"), np.float64)
+            r.update({"xp": [float(x) for x in np.quantile(lnXP, Q)],
+                      "ant": [float(x) for x in np.quantile(f["F_P"] - f["F_R"] - lnXP, Q)]})
             r.update({"n": int(len(amp)), "has_gluon": bool(proc["has_gluon"]),
                       "check_max": float(np.abs(f["F_g"] - lnFg_run).max()),   # _factors' F_g against the run's
                       "prop": [float(x) for x in np.quantile(f["F_P"] - f["F_R"], Q)],
