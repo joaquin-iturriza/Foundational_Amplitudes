@@ -3,7 +3,8 @@ comparisons? For every set with trajectories (steps 2, 6, 10, 11, 13r, 14r, 15r)
 step2_read.PAIRS present in it, the ratio of the arms' 3-seed geometric means of the validation median |ln(pred/true)|
 at the selected checkpoint (best_vs_final.json 'best_val_med', the straight line's alpha = 1 point) and at the final
 weights ('final_val_med'), each classed against s = the larger of the two arms' seed spreads (max/min) on the same
-quantity, as step2_read classes its pairs: "A worse" (ratio > s), "A better" (ratio < 1/s), "within".
+quantity, as step2_read classes its pairs, against t = max(s, band 2.38): "A worse" (ratio > t), "A better"
+(ratio < 1/t), "within".
 A pair flips when its class differs between the two. Runs without a trajectory or that ended before the last step
 (blown) are left out of both and counted.
 Figures (--figs): ft_edge_selection_arms, step 15's five arms (fig:ftedge_s15_traj's names, colours and markers), the
@@ -35,8 +36,12 @@ def pairs():
     return ns["PAIRS"]
 
 
+BAND = 2.38   # readout.band(3162) = 2.384 (every set here trains on D_train 3162); the study's criterion is max(s, band)
+
+
 def cls(q, s):
-    return "A worse" if q > s else "A better" if q < 1 / s else "within"
+    t = max(s, BAND)
+    return "A worse" if q > t else "A better" if q < 1 / t else "within"
 
 
 def main():

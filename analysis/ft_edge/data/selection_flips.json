@@ -729,12 +729,12 @@
    "best_val_med": {
     "ratio": 2.21,
     "s": 2.02,
-    "class": "A worse"
+    "class": "within"
    },
    "final_val_med": {
     "ratio": 2.13,
     "s": 2.01,
-    "class": "A worse"
+    "class": "within"
    },
    "flip": false
   },
@@ -977,9 +977,9 @@
    "final_val_med": {
     "ratio": 0.62,
     "s": 1.53,
-    "class": "A better"
+    "class": "within"
    },
-   "flip": true
+   "flip": false
   },
   {
    "set": "11",
@@ -1199,12 +1199,12 @@
    "best_val_med": {
     "ratio": 1.85,
     "s": 1.3,
-    "class": "A worse"
+    "class": "within"
    },
    "final_val_med": {
     "ratio": 1.96,
     "s": 1.28,
-    "class": "A worse"
+    "class": "within"
    },
    "flip": false
   },
@@ -1414,5 +1414,5 @@
   }
  ],
  "n_pairs": 62,
- "n_flips": 4
+ "n_flips": 3
 }

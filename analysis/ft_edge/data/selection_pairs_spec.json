@@ -332,7 +332,7 @@
   },
   {
    "panel": 0,
-   "arm": "flip_ee_ttbar_nlo",
+   "arm": "same_ee_ttbar_nlo",
    "x": 1.76,
    "y": 0.62
   },
