@@ -13424,7 +13424,7 @@ training from scratch on the one-loop $2\to2$ parent of Fig.~\ref{fig:uuddg_pool
 parent's $\mu,\sigma$; then the parent's inputs; then the parent's weights, still at the from-scratch learning rate and
 batch; then the fine-tune's learning rate, batch and layer decay, which is the fine-tune. A sixth arm takes only the
 fine-tune's learning rate and batch. Every arm trains at $D_{\rm train}=10^2$ and $10^3$, seeds 42 to 44, on the same
-training rows and the full input property table, on one site, and every checkpoint along the run is read. No part
+training rows and the full input property table, all on CC-IN2P3, and every checkpoint along the run is read. No part
 moves the error outside from scratch's seed range (Fig.~\ref{fig:uuddg_edge_test}). Pretrained over fresh weights in
 the same setup reads $1.03$ at $10^2$ and $1.17$ at $10^3$ (bands $1.15$, $1.19$), the parent's inputs and $\mu,\sigma$
 over from scratch $0.934$ and $0.863$ (bands $1.43$, $1.45$), the fine-tune's learning rate, batch and layer decay over
@@ -13433,10 +13433,11 @@ from scratch $0.894$ and $0.956$ (bands $1.43$, $1.45$). On MSE$(\ln|V|)$ (Fig.~
 also stays within its band; the fine-tune over from scratch reads $1.24$ and $0.999$ (bands $1.38$, $1.40$). The
 parent's $\mu,\sigma$ alone over from scratch reads $0.872$ and $0.834$ (bands $1.43$, $1.45$), and its inputs added on
 top $1.07$ and $1.04$ (bands $1.15$, $1.26$). The from-scratch and fine-tuned arms reproduce the earlier cells of the
-same searches (ratios $1.09$ to $1.34$, within their bands). Every arm trains on the same target, $V/B$: the
+same searches (ratios $1.09$ to $1.34$, within their bands of $1.26$ to $1.45$). Every arm trains on the same target, $V/B$: the
 fine-tune's configuration turns the physics-factor division on, but a one-loop pool trained on $V/B$ takes no such
-factor. Rerun with the same seed and rows, one fine-tune differs from its first run by up to a factor $1.5$, so these
-bands are the reach of three seeds, not of one.
+factor. Rerun on CC-IN2P3 with the same seed and rows, one fine-tune differs from its Jean Zay run by up to a factor $1.5$
+(at $10^3$, at the fixed batch below); every arm here therefore runs on CC-IN2P3, and a band is the spread of three
+seeds there.
 The distributions of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ overlap for all arms (Figs.~\ref{fig:uuddg_edge_delta_d4}
 and~\ref{fig:uuddg_edge_delta_d6}). Summed over the test events, every arm predicts too little $|V|$ at $10^2$, in every
 bin of the gluon energy fraction (Fig.~\ref{fig:uuddg_edge_truepred_d4}): $0.385$ of the true sum from scratch, $0.583$
@@ -13455,7 +13456,7 @@ same refit on the fresh trunks of the from-scratch arm ($0.690$ to $0.761$, $0.6
 the parent's inputs ($0.699$ to $0.764$, $0.645$ to $0.671$), and far above from scratch's final refit ($0.434$ to
 $0.458$, $0.0466$ to $0.0567$). The parent's trunk holds the target linearly no better than a fresh one, and trained as
 a whole from the parent's weights the network ends no lower than from fresh weights in the same setup (the $1.03$ and
-$1.17$ above): neither a linear read-out nor training finds anything of the target in the parent. At step 0 (not drawn)
+$1.17$ above): neither a linear read-out nor training finds anything of the target in the parent that a fresh network lacks. At step 0 (not drawn)
 the parent's own head reads $1.38$ at $10^2$ and $1.39$ at $10^3$, against $0.605$ and $0.606$ for from scratch
 (three-seed medians), and the fine-tune first reaches from scratch at step $103$ and $400$, at $0.616$ against $0.621$
 and $0.441$ against $0.651$.
@@ -13463,7 +13464,8 @@ At a fixed batch, the second smallest each search offered (50 at $10^2$, 125 at 
 part alone. From scratch with the parent's inputs alone, keeping its own $\mu,\sigma$, reads $1.00$ and $1.01$ over from
 scratch (bands $1.13$, $2.04$). The fine-tune without layer decay, at the fine-tune's learning rate, reads $0.970$ of
 the fine-tune at $10^2$ (band $1.16$) and $0.548$ at $10^3$ (band $1.44$, MSE$(\ln|V|)$ $0.562$, band $1.39$): at
-$10^3$ layer decay is what holds the fine-tune back, and without it the fine-tune reads $0.756$ of from scratch, within
+$10^3$ layer decay is what holds the fine-tune back (the ladder's last step adds it together with the learning rate
+and batch, so it does not test it alone), and without it the fine-tune reads $0.756$ of from scratch, within
 its band $1.51$ (at $10^2$ $1.03$, band $1.13$). At this batch the fine-tune over from scratch reads $1.06$ and $1.38$
 (bands $1.16$, $1.51$).
 Test errors are the median over the $5000$ test events of $|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$, and
@@ -13496,6 +13498,8 @@ larger of the two cells' seed max over min, at least $1.12$.
 % claim: d6.NatS/SP_band=1.26
 % claim: d6.control_F=1.09
 % claim: d4.control_S=1.34
+% claim: d4.control_F_band=1.26
+% claim: d6.control_S_band=1.45
 % claim: d4.sumV_S=0.385
 % claim: d4.sumV_SatF=0.583
 % claim: d4.sumV_FatS=0.253
