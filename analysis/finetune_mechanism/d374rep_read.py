@@ -109,8 +109,8 @@ def main():
 
 VAL = r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$"
 LOG10 = r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"
-PANELS = [("zng", "val", r"$q\bar q\to Z+4g$, batch 16384, cosine", VAL),
-          ("zng_d539", "val", r"$q\bar q\to Z+4g$, batch 2048, WSD", VAL),
+PANELS = [("zng", "val", r"$q\bar q\to Z+4g$, adoption setup", VAL),
+          ("zng_d539", "val", r"$q\bar q\to Z+4g$, current setup", VAL),
           ("uug", "soft", r"$e^+e^-\to u\bar u g$, deepest soft bin", LOG10),
           ("uug", "bulk", r"$e^+e^-\to u\bar u g$, bulk test events", LOG10),
           ("uug", "val", r"$e^+e^-\to u\bar u g$, validation", VAL)]
@@ -135,31 +135,26 @@ def d539_zng():
 
 
 def plot(res):
-    """Per panel each arm's seeds side by side (tools/plot.py kind panels); a blown-up run drawn open."""
-    arms = {"off": {"label": "momenta as given", "color": "blue", "marker": "o", "line": ""},
-            "soft": {"label": r"momenta log-rescaled, $\epsilon=10^{-8}$", "color": "vermillion", "marker": "s", "line": ""},
-            "off_blown": {"label": None, "color": "blue", "marker": "o", "line": "", "open": True},
-            "soft_blown": {"label": None, "color": "vermillion", "marker": "s", "line": "", "open": True},
-            "off_adopt": {"label": None, "color": "blue", "marker": "*", "line": "", "ms": 9},
-            "soft_adopt": {"label": None, "color": "vermillion", "marker": "*", "line": "", "ms": 9},
-            "key_adopt": {"label": "star: the single run of 2026-11-11\nthe rescale was adopted on", "color": "black",
-                          "marker": "*", "line": "", "key": True},
-            "key_blown": {"label": "open: validation above 10x its\nbest so far, read at best checkpoint",
-                          "color": "black", "marker": "o", "line": "", "open": True, "key": True}}
+    """Per panel the two input arms side by side, each the geometric mean over its seeds with an error bar of one
+    seed standard deviation in log (Joaquin, D254: means with error bars, never one marker per seed); for u u~ g's
+    benchmark panels the single run of each arm the rescale was adopted on, beside (tools/plot.py kind panels)."""
+    arms = {"seeds": {"label": "mean over seeds,\nbar: seed spread (1 s.d.)", "color": "black", "marker": "o", "line": ""},
+            "adopt": {"label": "the single run the rescale\nwas adopted on (2026-11-11)", "color": "grey", "marker": "*",
+                      "line": "", "ms": 9}}
     recs = []
     cells = dict(res["cells"], zng_d539=d539_zng())
-    for i, (p, m, _, _) in enumerate(PANELS):
-        for x, a in enumerate(ARMS):
-            for j, (s, y) in enumerate(zip(SEEDS.get(p, SEEDS["zng"]), cells[p][m][a])):
-                arm = a + "_blown" if f"{p}|{a}|{s}" in res["blowups"] else a
-                recs.append({"panel": i, "arm": arm, "x": x + 0.08 * (j - (len(SEEDS.get(p, SEEDS["zng"])) - 1) / 2), "y": y})
     adopt = adoption_runs()
     for i, (p, m, _, _) in enumerate(PANELS):
-        if p == "uug" and m in ("bulk", "soft"):
-            recs += [{"panel": i, "arm": a + "_adopt", "x": x + 0.35, "y": adopt[a][m]} for x, a in enumerate(ARMS)]
+        for x, a in enumerate(ARMS):
+            ly = np.log(np.array(cells[p][m][a], float))
+            g, sd = float(np.exp(ly.mean())), float(ly.std(ddof=1))
+            recs.append({"panel": i, "arm": "seeds", "x": x, "y": g, "yerr": [g - g * np.exp(-sd), g * np.exp(sd) - g]})
+            if p == "uug" and m in ("bulk", "soft"):
+                recs.append({"panel": i, "arm": "adopt", "x": x + 0.25, "y": adopt[a][m]})
+    ticks = {"xticks": [0, 1], "xticklabels": ["momenta as given", "log-rescaled"]}
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "d374rep"), "records": recs, "arms": arms,
-            "panels": [{"label": lab, "xticks": [], "ylabel": yl} for _, _, lab, yl in PANELS], "ncols": 2, "legend_spare": True,
-            "sharey": False, "yscale": "log"}
+            "panels": [{"label": lab, "ylabel": yl, **ticks} for _, _, lab, yl in PANELS], "ncols": 2,
+            "legend_spare": True, "sharey": False, "yscale": "log", "xlim": [-0.5, 1.6]}
     path = os.path.join(HERE, "figs", "d374rep.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)

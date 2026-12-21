@@ -4,403 +4,212 @@
  "records": [
   {
    "panel": 0,
-   "arm": "off",
-   "x": -0.08,
-   "y": 0.023503870199930273
+   "arm": "seeds",
+   "x": 0,
+   "y": 0.026122797726188942,
+   "yerr": [
+    0.004657979154651406,
+    0.005668785266655398
+   ]
   },
   {
    "panel": 0,
-   "arm": "off",
-   "x": 0.0,
-   "y": 0.032766649812092166
-  },
-  {
-   "panel": 0,
-   "arm": "off",
-   "x": 0.08,
-   "y": 0.023146623261443483
-  },
-  {
-   "panel": 0,
-   "arm": "soft",
-   "x": 0.92,
-   "y": 0.04156736302954112
-  },
-  {
-   "panel": 0,
-   "arm": "soft",
-   "x": 1.0,
-   "y": 0.04156183187752252
-  },
-  {
-   "panel": 0,
-   "arm": "soft",
-   "x": 1.08,
-   "y": 0.048989199532143965
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.04390518717650197,
+   "yerr": [
+    0.0039745327355308335,
+    0.004370141339671257
+   ]
   },
   {
    "panel": 1,
-   "arm": "off",
-   "x": -0.08,
-   "y": 0.0051697445003216535
+   "arm": "seeds",
+   "x": 0,
+   "y": 0.005944043973657192,
+   "yerr": [
+    0.0012406764542044297,
+    0.0015679479373813116
+   ]
   },
   {
    "panel": 1,
-   "arm": "off",
-   "x": 0.0,
-   "y": 0.005215716228838168
-  },
-  {
-   "panel": 1,
-   "arm": "off",
-   "x": 0.08,
-   "y": 0.007788664670537781
-  },
-  {
-   "panel": 1,
-   "arm": "soft",
-   "x": 0.92,
-   "y": 0.012493010517426826
-  },
-  {
-   "panel": 1,
-   "arm": "soft",
-   "x": 1.0,
-   "y": 0.012509538223233588
-  },
-  {
-   "panel": 1,
-   "arm": "soft",
-   "x": 1.08,
-   "y": 0.011870413530246477
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.01228734571242021,
+   "yerr": [
+    0.0003619924475247588,
+    0.00037298067815862146
+   ]
   },
   {
    "panel": 2,
-   "arm": "off",
-   "x": -0.2,
-   "y": 13610.36160688037
+   "arm": "seeds",
+   "x": 0,
+   "y": 8812.93944427203,
+   "yerr": [
+    4120.26172826046,
+    7737.931156408766
+   ]
   },
   {
    "panel": 2,
-   "arm": "off",
-   "x": -0.12,
-   "y": 6473.982048067533
-  },
-  {
-   "panel": 2,
-   "arm": "off",
-   "x": -0.04,
-   "y": 11204.122831034421
-  },
-  {
-   "panel": 2,
-   "arm": "off_blown",
-   "x": 0.04,
-   "y": 2785.876743265649
-  },
-  {
-   "panel": 2,
-   "arm": "off",
-   "x": 0.12,
-   "y": 12183.913596608472
-  },
-  {
-   "panel": 2,
-   "arm": "off",
-   "x": 0.2,
-   "y": 13981.603810017059
-  },
-  {
-   "panel": 2,
-   "arm": "soft",
-   "x": 0.8,
-   "y": 0.22746586129600416
-  },
-  {
-   "panel": 2,
-   "arm": "soft",
-   "x": 0.88,
-   "y": 0.6937317678292629
-  },
-  {
-   "panel": 2,
-   "arm": "soft",
-   "x": 0.96,
-   "y": 0.03600264278498279
-  },
-  {
-   "panel": 2,
-   "arm": "soft",
-   "x": 1.04,
-   "y": 0.9154172252993422
-  },
-  {
-   "panel": 2,
-   "arm": "soft",
-   "x": 1.12,
-   "y": 0.8565874919598222
-  },
-  {
-   "panel": 2,
-   "arm": "soft",
-   "x": 1.2,
-   "y": 0.6110527875621289
-  },
-  {
-   "panel": 3,
-   "arm": "off",
-   "x": -0.2,
-   "y": 0.0005068915717724505
-  },
-  {
-   "panel": 3,
-   "arm": "off",
-   "x": -0.12,
-   "y": 0.0009576247612344252
-  },
-  {
-   "panel": 3,
-   "arm": "off",
-   "x": -0.04,
-   "y": 0.0008619910384025742
-  },
-  {
-   "panel": 3,
-   "arm": "off_blown",
-   "x": 0.04,
-   "y": 0.0005475170488047426
-  },
-  {
-   "panel": 3,
-   "arm": "off",
-   "x": 0.12,
-   "y": 0.0007689873067050639
-  },
-  {
-   "panel": 3,
-   "arm": "off",
-   "x": 0.2,
-   "y": 0.00037247497468338345
-  },
-  {
-   "panel": 3,
-   "arm": "soft",
-   "x": 0.8,
-   "y": 0.0006916424484369853
-  },
-  {
-   "panel": 3,
-   "arm": "soft",
-   "x": 0.88,
-   "y": 0.0006931662216675827
-  },
-  {
-   "panel": 3,
-   "arm": "soft",
-   "x": 0.96,
-   "y": 0.0005453171525220765
-  },
-  {
-   "panel": 3,
-   "arm": "soft",
-   "x": 1.04,
-   "y": 0.0012555371282803973
-  },
-  {
-   "panel": 3,
-   "arm": "soft",
-   "x": 1.12,
-   "y": 0.0008171512697296202
-  },
-  {
-   "panel": 3,
-   "arm": "soft",
-   "x": 1.2,
-   "y": 0.000996347627613607
-  },
-  {
-   "panel": 4,
-   "arm": "off",
-   "x": -0.2,
-   "y": 0.00253695532046357
-  },
-  {
-   "panel": 4,
-   "arm": "off",
-   "x": -0.12,
-   "y": 0.002645287210054502
-  },
-  {
-   "panel": 4,
-   "arm": "off",
-   "x": -0.04,
-   "y": 0.0013777411706893683
-  },
-  {
-   "panel": 4,
-   "arm": "off_blown",
-   "x": 0.04,
-   "y": 0.0014602653809019132
-  },
-  {
-   "panel": 4,
-   "arm": "off",
-   "x": 0.12,
-   "y": 0.001792860017423431
-  },
-  {
-   "panel": 4,
-   "arm": "off",
-   "x": 0.2,
-   "y": 0.0008653213018165238
-  },
-  {
-   "panel": 4,
-   "arm": "soft",
-   "x": 0.8,
-   "y": 0.0023125621566787136
-  },
-  {
-   "panel": 4,
-   "arm": "soft",
-   "x": 0.88,
-   "y": 0.002702777012663867
-  },
-  {
-   "panel": 4,
-   "arm": "soft",
-   "x": 0.96,
-   "y": 0.002179521735600276
-  },
-  {
-   "panel": 4,
-   "arm": "soft",
-   "x": 1.04,
-   "y": 0.0038094608717958544
-  },
-  {
-   "panel": 4,
-   "arm": "soft",
-   "x": 1.12,
-   "y": 0.0021026982059035725
-  },
-  {
-   "panel": 4,
-   "arm": "soft",
-   "x": 1.2,
-   "y": 0.0026406365109156037
-  },
-  {
-   "panel": 2,
-   "arm": "off_adopt",
-   "x": 0.35,
+   "arm": "adopt",
+   "x": 0.25,
    "y": 14177.294565622917
   },
   {
    "panel": 2,
-   "arm": "soft_adopt",
-   "x": 1.35,
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.37366746695080183,
+   "yerr": [
+    0.2668166697701012,
+    0.9330834375024228
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "adopt",
+   "x": 1.25,
    "y": 0.3926443653842832
   },
   {
    "panel": 3,
-   "arm": "off_adopt",
-   "x": 0.35,
+   "arm": "seeds",
+   "x": 0,
+   "y": 0.0006350937676385825,
+   "yerr": [
+    0.00019300370045496955,
+    0.00027726351797726745
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "adopt",
+   "x": 0.25,
    "y": 0.000823836864602253
   },
   {
    "panel": 3,
-   "arm": "soft_adopt",
-   "x": 1.35,
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.0008025741792627167,
+   "yerr": [
+    0.00020607736449378155,
+    0.00027727284970882604
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "adopt",
+   "x": 1.25,
    "y": 0.0005354141057864659
+  },
+  {
+   "panel": 4,
+   "arm": "seeds",
+   "x": 0,
+   "y": 0.0016602932756289118,
+   "yerr": [
+    0.0005685015660813906,
+    0.000864523259423372
+   ]
+  },
+  {
+   "panel": 4,
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.002570014972239688,
+   "yerr": [
+    0.0005025782410432757,
+    0.0006247512123167343
+   ]
   }
  ],
  "arms": {
-  "off": {
-   "label": "momenta as given",
-   "color": "blue",
+  "seeds": {
+   "label": "mean over seeds,\nbar: seed spread (1 s.d.)",
+   "color": "black",
    "marker": "o",
    "line": ""
   },
-  "soft": {
-   "label": "momenta log-rescaled, $\\epsilon=10^{-8}$",
-   "color": "vermillion",
-   "marker": "s",
-   "line": ""
-  },
-  "off_blown": {
-   "label": null,
-   "color": "blue",
-   "marker": "o",
-   "line": "",
-   "open": true
-  },
-  "soft_blown": {
-   "label": null,
-   "color": "vermillion",
-   "marker": "s",
-   "line": "",
-   "open": true
-  },
-  "off_adopt": {
-   "label": null,
-   "color": "blue",
+  "adopt": {
+   "label": "the single run the rescale\nwas adopted on (2026-11-11)",
+   "color": "grey",
    "marker": "*",
    "line": "",
    "ms": 9
-  },
-  "soft_adopt": {
-   "label": null,
-   "color": "vermillion",
-   "marker": "*",
-   "line": "",
-   "ms": 9
-  },
-  "key_adopt": {
-   "label": "star: the single run of 2026-11-11\nthe rescale was adopted on",
-   "color": "black",
-   "marker": "*",
-   "line": "",
-   "key": true
-  },
-  "key_blown": {
-   "label": "open: validation above 10x its\nbest so far, read at best checkpoint",
-   "color": "black",
-   "marker": "o",
-   "line": "",
-   "open": true,
-   "key": true
   }
  },
  "panels": [
   {
-   "label": "$q\\bar q\\to Z+4g$, batch 16384, cosine",
-   "xticks": [],
-   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$"
+   "label": "$q\\bar q\\to Z+4g$, adoption setup",
+   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
   },
   {
-   "label": "$q\\bar q\\to Z+4g$, batch 2048, WSD",
-   "xticks": [],
-   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$"
+   "label": "$q\\bar q\\to Z+4g$, current setup",
+   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
   },
   {
    "label": "$e^+e^-\\to u\\bar u g$, deepest soft bin",
-   "xticks": [],
-   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$"
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
   },
   {
    "label": "$e^+e^-\\to u\\bar u g$, bulk test events",
-   "xticks": [],
-   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$"
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
   },
   {
    "label": "$e^+e^-\\to u\\bar u g$, validation",
-   "xticks": [],
-   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$"
+   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
   }
  ],
  "ncols": 2,
  "legend_spare": true,
  "sharey": false,
- "yscale": "log"
+ "yscale": "log",
+ "xlim": [
+  -0.5,
+  1.6
+ ]
 }

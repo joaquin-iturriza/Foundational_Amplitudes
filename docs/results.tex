@@ -12565,16 +12565,15 @@ compression of the massless momenta (par.~\ref{par:ftm_d539}).
   \centering
   \includegraphics{../analysis/finetune_mechanism/figs/d374rep.pdf}
   \caption{\textbf{At the setup it was adopted at, the rescale already costs $Z+4g$.} Scratch training, LLoCa, $10^5$
-  events, float64; in each panel the arm with the momenta as given (circles) and with the momenta log-rescaled,
-  $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$, $\epsilon=10^{-8}$ (squares), one
-  marker per seed. Upper row: best validation MSE$(\ln|\mathcal M|^2)$ of $q\bar q\to Z+4g$ at the setup the rescale was
-  adopted at (batch $16384$, $8000$ steps, cosine schedule, seeds $42$--$44$; left) and at the later one (batch $2048$,
-  $1953$ steps, warm-up, stable and decay schedule, the no-rescale search's optimum, seeds $42$--$44$, the runs of
-  Fig.~\ref{fig:ftm_d539s}; right). Middle
-  row and lower left: $e^+e^-\to u\bar ug$ at the adoption setup, seeds $42$--$47$: MSE of $\log_{10}|\mathcal M|^2$ in
-  the benchmark's deepest soft bin (left) and on its bulk test events (right), and the best validation
-  MSE$(\ln|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on. Open marker: a run
-  whose validation rose above ten times its best so far, read at its best checkpoint.}
+  events, float64. Each panel compares the momenta as given with the momenta log-rescaled,
+  $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$, $\epsilon=10^{-8}$: circles are the
+  geometric mean over seeds, bars one seed standard deviation in log. Upper row: best validation MSE$(\ln|\mathcal M|^2)$
+  of $q\bar q\to Z+4g$ at the setup the rescale was adopted at (batch $16384$, $8000$ steps, cosine schedule, seeds
+  $42$--$44$; left) and at the current one (batch $2048$, $1953$ steps, warm-up, stable and decay schedule, the
+  no-rescale search's optimum, seeds $42$--$44$, the runs of Fig.~\ref{fig:ftm_d539s}; right). Middle row and lower
+  left: $e^+e^-\to u\bar ug$ at the adoption setup, seeds $42$--$47$: MSE of $\log_{10}|\mathcal M|^2$ in the
+  benchmark's deepest soft bin (left) and on its bulk test events (right), and the best validation
+  MSE$(\ln|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on.}
   \label{fig:ftm_d374rep}
 % allow: 4g 5 16384 8000 2048 1953 64 10 8 42 47 44 2 1 because they are the process, training size, batches, steps, float64, the log base, the rescale's epsilon, the seeds, the square of |M| and the rescale's formula
 \end{figure}
