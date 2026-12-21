@@ -1,0 +1,106 @@
+build: {"existing_ready": [true, ""], "existing_du_kb": 31752, "new_preexisting": false, "new_wall_s": 41.7, "new_exit": 0, "new_du_kb": 23976, "new_param_card_patches": {"WT": 8.729709, "MT": 300.0, "ymt": 300.0}}
+== v4_bbx_wpwm_nlo:u (m_t 172.5), n_bad per energy: {'100000': 0, '300000': 1, '1000000': 7}
+sqrt s 100000 GeV, m_t 172.5: m_t^2/s = 3.0e-06
+  k1 wide       none a+0.72(0.07)-- b+8.1 | U_amp a-0.61(0.07)-- b+12.1 | switch a-0.61(0.07)-- b+12.1 | fwd_top a-0.61(0.07)-- b+12.1 | fwd_top_W a-0.61(0.07)-- b+12.1
+  k2 wide       none a+1.09(0.04)-- b+5.5 | U_amp a-0.24(0.04)-- b+9.5 | switch a-0.24(0.04)-- b+9.5 | fwd_top a-0.24(0.04)-- b+9.5 | fwd_top_W a-0.24(0.04)-- b+9.5
+  k3 light      none a+1.29(0.00)-- b+3.3 | U_amp a-0.04(0.00)ok b+7.3 | switch a-0.04(0.00)ok b+7.3 | fwd_top a+0.01(0.00)ok b+6.8 | fwd_top_W a+0.00(0.00)ok b+6.8
+  k4 transition none a+0.74(0.09)-- b+12.6 | U_amp a-0.60(0.09)-- b+16.6 | switch a-0.60(0.09)-- b+16.6 | fwd_top a-0.06(0.02)ok b+7.9 | fwd_top_W a-0.09(0.02)-- b+8.3
+  k5 transition none a-2.35(0.26)-- b+77.1 | U_amp a-3.68(0.26)-- b+81.1 | switch a+17.88(5.92)-- b-371.2 | fwd_top a-0.88(0.07)-- b+25.2 | fwd_top_W a-0.92(0.06)-- b+25.9
+  k6 transition none a-2.98(0.19)-- b+91.7 | U_amp a-4.32(0.19)-- b+95.7 | switch a-17.62(5.94)ok b+529.6 | fwd_top a-0.62(0.08)-- b+18.0 | fwd_top_W a-0.58(0.09)-- b+16.6
+  k7 transition none a-0.59(0.08)-- b+20.2 | U_amp a-1.92(0.08)-- b+24.2 | switch a-0.59(0.08)-- b+20.2 | fwd_top a+0.05(0.00)ok b-1.7 | fwd_top_W a+0.07(0.00)-- b-2.5
+  k8 transition none a-0.05(0.01)-- b+2.1 | U_amp a-1.39(0.01)-- b+6.1 | switch a-0.05(0.01)-- b+2.1 | fwd_top a+0.02(0.00)ok b-0.8 | fwd_top_W a+0.02(0.00)ok b-0.9
+  k9 deep       none a-0.03(0.01)ok b+1.1 | U_amp a-1.36(0.01)-- b+5.1 | switch a-0.03(0.01)ok b+1.1 | fwd_top a-0.02(0.01)ok b+0.8 | fwd_top_W a-0.02(0.01)ok b+0.8
+  k10 deep       none a+0.17(0.18)ok b-8.2 | U_amp a-1.16(0.18)-- b-4.2 | switch a+0.17(0.18)ok b-8.2 | fwd_top a+0.18(0.18)ok b-8.2 | fwd_top_W a+0.18(0.18)ok b-8.2
+sqrt s 300000 GeV, m_t 172.5: m_t^2/s = 3.3e-07
+  k1 wide       none a+0.61(0.09)-- b+9.2 | U_amp a-0.73(0.09)-- b+13.2 | switch a-0.73(0.09)-- b+13.2 | fwd_top a-0.73(0.09)-- b+13.2 | fwd_top_W a-0.73(0.09)-- b+13.2
+  k2 wide       none a+1.04(0.04)-- b+6.1 | U_amp a-0.29(0.04)-- b+10.1 | switch a-0.29(0.04)-- b+10.1 | fwd_top a-0.29(0.04)-- b+10.1 | fwd_top_W a-0.29(0.04)-- b+10.1
+  k3 light      none a+1.32(0.00)-- b+3.1 | U_amp a-0.02(0.00)ok b+7.1 | switch a-0.02(0.00)ok b+7.1 | fwd_top a-0.01(0.00)ok b+7.0 | fwd_top_W a-0.01(0.00)ok b+7.0
+  k4 light      none a+1.30(0.01)-- b+3.4 | U_amp a-0.04(0.01)ok b+7.4 | switch a-0.04(0.01)ok b+7.4 | fwd_top a+0.03(0.00)ok b+6.3 | fwd_top_W a+0.03(0.00)ok b+6.4
+  k5 transition none a+0.56(0.12)-- b+19.0 | U_amp a-0.77(0.12)-- b+23.0 | switch a-0.77(0.12)-- b+23.0 | fwd_top a-0.05(0.03)ok b+8.2 | fwd_top_W a-0.08(0.03)ok b+8.8
+  k6 transition none a-3.08(0.29)-- b+111.9 | U_amp a-4.42(0.29)-- b+115.9 | switch a+26.18(8.66)-- b-666.2 | fwd_top a-0.98(0.07)-- b+31.8 | fwd_top_W a-1.02(0.07)-- b+32.6
+  k7 transition none a-3.37(0.23)-- b+118.7 | U_amp a-4.70(0.23)-- b+122.7 | switch a-25.60(8.68)ok b+885.7 | fwd_top a-0.58(0.09)-- b+19.2 | fwd_top_W a-0.53(0.10)-- b+17.4
+  k8 transition none a-0.59(0.10)-- b+23.1 | U_amp a-1.92(0.10)-- b+27.1 | switch a-0.59(0.10)-- b+23.1 | fwd_top a+0.11(0.01)-- b-4.1 | fwd_top_W a+0.13(0.01)-- b-5.0
+  k9 deep       none a+0.23(0.25)ok b-8.8 | U_amp a-1.11(0.25)-- b-4.8 | switch a+0.23(0.25)ok b-8.8 | fwd_top a+0.31(0.25)ok b-12.3 | fwd_top_W a+0.31(0.25)ok b-12.4
+  k10 deep       none a-1.51(2.10)ok b+70.5 | U_amp a-2.84(2.10)ok b+74.5 | switch a-1.51(2.10)ok b+70.5 | fwd_top a-1.50(2.10)ok b+70.1 | fwd_top_W a-1.50(2.10)ok b+70.1
+sqrt s 1000000 GeV, m_t 172.5: m_t^2/s = 3.0e-08
+  k1 wide       none a+0.48(0.10)-- b+10.3 | U_amp a-0.85(0.10)-- b+14.3 | switch a-0.85(0.10)-- b+14.3 | fwd_top a-0.85(0.10)-- b+14.3 | fwd_top_W a-0.85(0.10)-- b+14.3
+  k2 wide       none a+0.98(0.05)-- b+6.7 | U_amp a-0.35(0.05)-- b+10.7 | switch a-0.35(0.05)-- b+10.7 | fwd_top a-0.35(0.05)-- b+10.7 | fwd_top_W a-0.35(0.05)-- b+10.7
+  k3 light      none a+1.31(0.00)-- b+3.2 | U_amp a-0.02(0.00)ok b+7.2 | switch a-0.02(0.00)ok b+7.2 | fwd_top a-0.02(0.00)ok b+7.2 | fwd_top_W a-0.02(0.00)ok b+7.2
+  k4 light      none a+1.33(0.00)-- b+2.8 | U_amp a+0.00(0.00)ok b+6.8 | switch a+0.00(0.00)ok b+6.8 | fwd_top a+0.01(0.00)ok b+6.7 | fwd_top_W a+0.01(0.00)ok b+6.7
+  k5 light      none a+1.30(0.01)-- b+3.5 | U_amp a-0.03(0.01)ok b+7.5 | switch a-0.03(0.01)ok b+7.5 | fwd_top a+0.04(0.00)ok b+6.0 | fwd_top_W a+0.04(0.00)ok b+6.0
+  k6 transition none a+0.55(0.12)-- b+23.0 | U_amp a-0.79(0.12)-- b+27.0 | switch a-0.79(0.12)-- b+27.0 | fwd_top a-0.01(0.02)ok b+7.4 | fwd_top_W a-0.04(0.03)ok b+8.1
+  k7 transition none a-3.49(0.33)-- b+144.5 | U_amp a-4.82(0.33)-- b+148.5 | switch a+36.35(11.91)-- b-1093.2 | fwd_top a-0.99(0.08)-- b+37.0 | fwd_top_W a-1.03(0.08)-- b+38.0
+  k8 transition none a-5.17(0.16)-- b+201.4 | U_amp a-6.50(0.16)-- b+205.4 | switch a-43.15(22.62)ok b+1662.3 | fwd_top a-1.19(0.11)-- b+43.4 | fwd_top_W a-1.15(0.11)-- b+41.7
+== v4_bbx_wpwm_mt300_nlo:u (m_t 300.0), n_bad per energy: {'100000': 0, '300000': 1, '1000000': 6}
+sqrt s 100000 GeV, m_t 300.0: m_t^2/s = 9.0e-06
+  k1 wide       none a+1.20(0.02)-- b+5.3 | U_amp a-0.14(0.02)-- b+9.3 | switch a-0.14(0.02)-- b+9.3 | fwd_top a-0.13(0.02)-- b+9.3 | fwd_top_W a-0.13(0.02)-- b+9.3
+  k2 wide       none a+1.30(0.01)-- b+4.6 | U_amp a-0.04(0.01)ok b+8.6 | switch a-0.04(0.01)ok b+8.6 | fwd_top a-0.03(0.01)ok b+8.5 | fwd_top_W a-0.03(0.01)ok b+8.5
+  k3 transition none a+1.33(0.01)-- b+4.3 | U_amp a-0.01(0.01)ok b+8.3 | switch a-0.01(0.01)ok b+8.3 | fwd_top a+0.14(0.01)-- b+6.6 | fwd_top_W a+0.13(0.01)-- b+6.7
+  k4 transition none a-0.16(0.23)ok b+29.0 | U_amp a-1.49(0.23)-- b+33.0 | switch a-1.49(0.23)-- b+33.0 | fwd_top a-0.24(0.09)ok b+13.1 | fwd_top_W a-0.26(0.09)ok b+13.3
+  k5 transition none a-4.04(0.15)-- b+109.0 | U_amp a-5.37(0.15)-- b+113.0 | switch a+3.95(6.22)ok b-48.5 | fwd_top a-1.87(0.07)-- b+46.7 | fwd_top_W a-1.88(0.07)-- b+46.6
+  k6 transition none a-1.53(0.26)-- b+44.2 | U_amp a-2.87(0.26)-- b+48.2 | switch a-12.30(5.02)ok b+354.8 | fwd_top a-0.20(0.14)ok b+3.8 | fwd_top_W a-0.19(0.14)ok b+3.3
+  k7 transition none a+0.12(0.01)-- b-4.3 | U_amp a-1.21(0.01)-- b-0.3 | switch a+0.12(0.01)-- b-4.3 | fwd_top a+0.33(0.03)-- b-11.7 | fwd_top_W a+0.34(0.03)-- b-11.8
+  k8 deep       none a+0.03(0.00)ok b-1.2 | U_amp a-1.30(0.00)-- b+2.8 | switch a+0.03(0.00)ok b-1.2 | fwd_top a+0.05(0.01)-- b-2.1 | fwd_top_W a+0.05(0.01)-- b-2.1
+  k9 deep       none a-0.01(0.01)ok b+0.4 | U_amp a-1.34(0.01)-- b+4.4 | switch a-0.01(0.01)ok b+0.4 | fwd_top a-0.01(0.01)ok b+0.3 | fwd_top_W a-0.01(0.01)ok b+0.3
+  k10 deep       none a+0.17(0.18)ok b-8.1 | U_amp a-1.16(0.18)-- b-4.1 | switch a+0.17(0.18)ok b-8.1 | fwd_top a+0.17(0.18)ok b-8.1 | fwd_top_W a+0.17(0.18)ok b-8.1
+sqrt s 300000 GeV, m_t 300.0: m_t^2/s = 1.0e-06
+  k1 wide       none a+1.16(0.02)-- b+5.6 | U_amp a-0.17(0.02)-- b+9.6 | switch a-0.17(0.02)-- b+9.6 | fwd_top a-0.17(0.02)-- b+9.6 | fwd_top_W a-0.17(0.02)-- b+9.6
+  k2 wide       none a+1.27(0.01)-- b+4.8 | U_amp a-0.07(0.01)-- b+8.8 | switch a-0.07(0.01)-- b+8.8 | fwd_top a-0.06(0.01)-- b+8.8 | fwd_top_W a-0.06(0.01)-- b+8.8
+  k3 light      none a+1.36(0.00)-- b+3.8 | U_amp a+0.03(0.00)ok b+7.8 | switch a+0.03(0.00)ok b+7.8 | fwd_top a+0.04(0.01)ok b+7.6 | fwd_top_W a+0.04(0.01)ok b+7.6
+  k4 transition none a+1.33(0.02)-- b+4.3 | U_amp a-0.00(0.02)ok b+8.3 | switch a-0.00(0.02)ok b+8.3 | fwd_top a+0.20(0.01)-- b+5.0 | fwd_top_W a+0.20(0.01)-- b+5.1
+  k5 transition none a-0.57(0.28)ok b+44.7 | U_amp a-1.91(0.28)-- b+48.7 | switch a-1.91(0.28)-- b+48.7 | fwd_top a-0.27(0.11)ok b+15.3 | fwd_top_W a-0.29(0.11)ok b+15.6
+  k6 transition none a-4.94(0.16)-- b+154.5 | U_amp a-6.27(0.16)-- b+158.5 | switch a+6.10(9.39)ok b-106.7 | fwd_top a-2.12(0.08)-- b+61.7 | fwd_top_W a-2.12(0.08)-- b+61.6
+  k7 transition none a-1.60(0.30)-- b+53.2 | U_amp a-2.93(0.30)-- b+57.2 | switch a-18.02(7.58)ok b+602.3 | fwd_top a-0.06(0.16)ok b-0.4 | fwd_top_W a-0.05(0.16)ok b-1.0
+  k8 transition none a+0.13(0.01)-- b-5.4 | U_amp a-1.20(0.01)-- b-1.4 | switch a+0.13(0.01)-- b-5.4 | fwd_top a+0.37(0.04)-- b-14.6 | fwd_top_W a+0.37(0.04)-- b-14.7
+  k9 deep       none a+0.38(0.24)ok b-15.4 | U_amp a-0.95(0.24)-- b-11.4 | switch a+0.38(0.24)ok b-15.4 | fwd_top a+0.40(0.24)ok b-16.5 | fwd_top_W a+0.40(0.24)ok b-16.5
+  k10 deep       none a-1.54(2.10)ok b+72.0 | U_amp a-2.87(2.10)ok b+76.0 | switch a-1.54(2.10)ok b+72.0 | fwd_top a-1.54(2.10)ok b+71.9 | fwd_top_W a-1.54(2.10)ok b+71.9
+sqrt s 1000000 GeV, m_t 300.0: m_t^2/s = 9.0e-08
+  k1 wide       none a+1.13(0.02)-- b+5.9 | U_amp a-0.21(0.02)-- b+9.9 | switch a-0.21(0.02)-- b+9.9 | fwd_top a-0.21(0.02)-- b+9.9 | fwd_top_W a-0.21(0.02)-- b+9.9
+  k2 wide       none a+1.25(0.01)-- b+5.0 | U_amp a-0.08(0.01)-- b+9.0 | switch a-0.08(0.01)-- b+9.0 | fwd_top a-0.08(0.01)-- b+9.0 | fwd_top_W a-0.08(0.01)-- b+9.0
+  k3 light      none a+1.33(0.00)-- b+4.1 | U_amp a-0.00(0.00)ok b+8.1 | switch a-0.00(0.00)ok b+8.1 | fwd_top a+0.00(0.00)ok b+8.1 | fwd_top_W a+0.00(0.00)ok b+8.1
+  k4 light      none a+1.37(0.00)-- b+3.5 | U_amp a+0.04(0.00)ok b+7.5 | switch a+0.04(0.00)ok b+7.5 | fwd_top a+0.06(0.01)-- b+7.2 | fwd_top_W a+0.06(0.01)-- b+7.2
+  k5 transition none a+1.36(0.02)-- b+3.7 | U_amp a+0.03(0.02)ok b+7.7 | switch a+0.03(0.02)ok b+7.7 | fwd_top a+0.25(0.02)-- b+3.1 | fwd_top_W a+0.25(0.02)-- b+3.2
+  k6 transition none a-0.62(0.31)ok b+55.0 | U_amp a-1.96(0.31)-- b+59.0 | switch a-1.96(0.31)-- b+59.0 | fwd_top a-0.16(0.11)ok b+13.9 | fwd_top_W a-0.17(0.11)ok b+14.3
+  k7 transition none a-5.79(0.20)-- b+209.1 | U_amp a-7.13(0.20)-- b+213.1 | switch a+8.68(13.28)ok b-192.4 | fwd_top a-2.35(0.10)-- b+79.4 | fwd_top_W a-2.36(0.10)-- b+79.3
+  k8 transition none a-3.38(0.40)-- b+125.2 | U_amp a-4.72(0.40)-- b+129.2 | switch a-43.67(18.34)ok b+1613.0 | fwd_top a-0.88(0.22)-- b+28.1 | fwd_top_W a-0.86(0.22)-- b+27.3
+  k10 deep       none a+108.61(105.45)ok b-5277.6 | U_amp a+107.28(105.45)ok b-5273.6 | switch a+108.61(105.45)ok b-5277.6 | fwd_top a+108.62(105.44)ok b-5277.9 | fwd_top_W a+108.62(105.44)ok b-5278.0
+deep  v4_bbx_wpwm_nlo:u           100000 k9 fwd_top a -0.020 d 0.010 ok
+deep  v4_bbx_wpwm_nlo:u           100000 k10 fwd_top a +0.176 d 0.183 ok
+deep  v4_bbx_wpwm_nlo:u           300000 k9 fwd_top a +0.306 d 0.246 ok
+deep  v4_bbx_wpwm_nlo:u           300000 k10 fwd_top a -1.499 d 2.100 ok
+deep  v4_bbx_wpwm_mt300_nlo:u     100000 k8 fwd_top a +0.053 d 0.007 FAIL
+deep  v4_bbx_wpwm_mt300_nlo:u     100000 k9 fwd_top a -0.009 d 0.009 ok
+deep  v4_bbx_wpwm_mt300_nlo:u     100000 k10 fwd_top a +0.173 d 0.183 ok
+deep  v4_bbx_wpwm_mt300_nlo:u     300000 k9 fwd_top a +0.404 d 0.241 ok
+deep  v4_bbx_wpwm_mt300_nlo:u     300000 k10 fwd_top a -1.536 d 2.098 ok
+deep  v4_bbx_wpwm_mt300_nlo:u    1000000 k10 fwd_top a +108.619 d 105.445 ok
+trans v4_bbx_wpwm_nlo:u           100000 k4 fwd_top a -0.059 U_amp a -0.597 reduced
+trans v4_bbx_wpwm_nlo:u           100000 k5 fwd_top a -0.885 U_amp a -3.684 reduced
+trans v4_bbx_wpwm_nlo:u           100000 k6 fwd_top a -0.621 U_amp a -4.317 reduced
+trans v4_bbx_wpwm_nlo:u           100000 k7 fwd_top a +0.046 U_amp a -1.918 reduced
+trans v4_bbx_wpwm_nlo:u           100000 k8 fwd_top a +0.022 U_amp a -1.387 reduced
+trans v4_bbx_wpwm_nlo:u           300000 k5 fwd_top a -0.053 U_amp a -0.771 reduced
+trans v4_bbx_wpwm_nlo:u           300000 k6 fwd_top a -0.982 U_amp a -4.416 reduced
+trans v4_bbx_wpwm_nlo:u           300000 k7 fwd_top a -0.576 U_amp a -4.701 reduced
+trans v4_bbx_wpwm_nlo:u           300000 k8 fwd_top a +0.105 U_amp a -1.919 reduced
+trans v4_bbx_wpwm_nlo:u          1000000 k6 fwd_top a -0.013 U_amp a -0.788 reduced
+trans v4_bbx_wpwm_nlo:u          1000000 k7 fwd_top a -0.993 U_amp a -4.822 reduced
+trans v4_bbx_wpwm_nlo:u          1000000 k8 fwd_top a -1.188 U_amp a -6.504 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k3 fwd_top a +0.137 U_amp a -0.006 NOT reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k4 fwd_top a -0.243 U_amp a -1.489 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k5 fwd_top a -1.875 U_amp a -5.371 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k6 fwd_top a -0.203 U_amp a -2.865 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k7 fwd_top a +0.334 U_amp a -1.213 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k4 fwd_top a +0.201 U_amp a -0.001 NOT reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k5 fwd_top a -0.275 U_amp a -1.906 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k6 fwd_top a -2.120 U_amp a -6.271 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k7 fwd_top a -0.064 U_amp a -2.930 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k8 fwd_top a +0.365 U_amp a -1.203 reduced
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k5 fwd_top a +0.251 U_amp a +0.029 NOT reduced
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k6 fwd_top a -0.157 U_amp a -1.958 reduced
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k7 fwd_top a -2.354 U_amp a -7.128 reduced
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k8 fwd_top a -0.876 U_amp a -4.718 reduced
+light  300000 k3 c = Delta b / 1.107 = +0.541 +- 0.092 
+light 1000000 k3 c = Delta b / 1.107 = +0.829 +- 0.059 (beyond max(3 err, C_FLOOR))
+light 1000000 k4 c = Delta b / 1.107 = +0.449 +- 0.109 
+VERDICT: C | c != 0 beyond max(3 errors, C_FLOOR) on a light window: (B1) vertex search
