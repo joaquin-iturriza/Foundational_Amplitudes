@@ -1,5 +1,5 @@
 {
- "kind": "box",
+ "kind": "ranked",
  "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_mse",
  "arms": {
   "v4qn": {
@@ -15,109 +15,73 @@
   }
  },
  "legend": "upper left",
+ "order": "given",
  "xscale": "log",
  "xlabel": "$\\langle\\ln^2(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle$",
- "groups": [
-  "$gg\\to gt\\bar t$",
-  "$\\bar s\\bar s\\to\\bar s\\bar s H$",
-  "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$"
- ],
- "mark_n": 3,
  "records": [
   {
-   "arm": "danqn",
-   "group": 0,
-   "y": 0.0001549024550187998
-  },
-  {
-   "arm": "danqn",
-   "group": 0,
-   "y": 0.00028218424360275434
-  },
-  {
-   "arm": "danqn",
-   "group": 0,
-   "y": 0.00038216416201143156
-  },
-  {
    "arm": "v4qn",
-   "group": 0,
-   "y": 4.05628427771332e-05
-  },
-  {
-   "arm": "v4qn",
-   "group": 0,
-   "y": 5.5040430151609185e-05
-  },
-  {
-   "arm": "v4qn",
-   "group": 0,
-   "y": 5.780686177577468e-05
+   "row": "$gg\\to gt\\bar t$",
+   "x": 5.053549594897683e-05,
+   "xerr": [
+    9.97265317184363e-06,
+    7.271365826797849e-06
+   ]
   },
   {
    "arm": "danqn",
-   "group": 1,
-   "y": 0.00011856517718113698
+   "row": "$gg\\to gt\\bar t$",
+   "x": 0.0002556310907173982,
+   "xerr": [
+    0.0001007286356985984,
+    0.00012653307129403336
+   ]
+  },
+  {
+   "arm": "v4qn",
+   "row": "$\\bar s\\bar s\\to\\bar s\\bar s H$",
+   "x": 6.134532063781227e-05,
+   "xerr": [
+    5.253875440414224e-06,
+    8.189448940639464e-06
+   ]
   },
   {
    "arm": "danqn",
-   "group": 1,
-   "y": 0.0002883937287810673
+   "row": "$\\bar s\\bar s\\to\\bar s\\bar s H$",
+   "x": 0.00021032881493413745,
+   "xerr": [
+    9.176363775300047e-05,
+    7.806491384692985e-05
+   ]
+  },
+  {
+   "arm": "v4qn",
+   "row": "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$",
+   "x": 0.0015130429923714945,
+   "xerr": [
+    0.0002899146036851915,
+    0.00039586064316082825
+   ]
   },
   {
    "arm": "danqn",
-   "group": 1,
-   "y": 0.0002721155484523746
-  },
-  {
-   "arm": "v4qn",
-   "group": 1,
-   "y": 5.6091445197398046e-05
-  },
-  {
-   "arm": "v4qn",
-   "group": 1,
-   "y": 5.918963647524945e-05
-  },
-  {
-   "arm": "v4qn",
-   "group": 1,
-   "y": 6.953476957845173e-05
-  },
-  {
-   "arm": "danqn",
-   "group": 2,
-   "y": 0.007760033357709821
-  },
-  {
-   "arm": "danqn",
-   "group": 2,
-   "y": 0.013532854166945368
-  },
-  {
-   "arm": "danqn",
-   "group": 2,
-   "y": 0.014624498370149817
-  },
-  {
-   "arm": "v4qn",
-   "group": 2,
-   "y": 0.001223128388686303
-  },
-  {
-   "arm": "v4qn",
-   "group": 2,
-   "y": 0.0019089036355323227
-  },
-  {
-   "arm": "v4qn",
-   "group": 2,
-   "y": 0.0014835348541801987
+   "row": "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$",
+   "x": 0.011537489606082738,
+   "xerr": [
+    0.003777456248372916,
+    0.003087008764067079
+   ]
   }
  ],
- "boxes": false,
- "jitter": 0.35,
- "rule_before": [
-  2
+ "headings": [
+  [
+   "$gg\\to gt\\bar t$",
+   "trained by neither catalogue"
+  ],
+  [
+   "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$",
+   "trained by both catalogues"
+  ]
  ]
 }

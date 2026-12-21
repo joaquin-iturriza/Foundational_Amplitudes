@@ -50,7 +50,8 @@ share it, dodged in y), arms best (smallest x) at the top, each named by its
   label on the y axis (no legend); keys xlabel, xscale, xlim, height; "order": "given" keeps the records' order (top
   first), a record's "label" names its row in place of its arm's, "legend" (a corner) then keys the arms (e.g. groups
   of rows), "xspan" {lo, hi, label} shades a range (e.g. a noise band), "vlines" marks x values, "rule_before" (row indices) a
-  grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller.
+  grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller; "headings" [[row, label]] (records with
+  "row") a bold heading on its own row above that row, naming the group below it.
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?}; keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
@@ -608,21 +609,35 @@ def ranked(ps, spec, recs):
     # records with a "row" share that row (labelled once), each arm dodged in y by its order in spec["arms"]
     rows = list(dict.fromkeys(d["row"] for d in rs)) if all("row" in d for d in rs) else None
     arms = list(spec["arms"])
+    # "headings" [[row, label]] (with "row" records): a bold heading row above that row, naming the group of rows below it
+    hd = {r: t for r, t in spec.get("headings", [])} if rows is not None else {}
+    assert set(hd) <= set(rows or []), f"headings name rows not drawn: {set(hd) - set(rows or [])}"
+    Y, H, k = [], [], 0
+    for r in (rows or range(len(rs))):
+        if r in hd:
+            H.append((k, hd[r]))
+            k += 1
+        Y.append(k)
+        k += 1
     for i, d in enumerate(rs):
         kw = _style(ps, spec["arms"][d["arm"]])
         lab = kw.get("label") if spec.get("legend", "none") != "none" and d["arm"] not in seen else None
         seen.add(d["arm"])
         kw.update(linestyle="None", label=lab)
-        y = i if rows is None else rows.index(d["row"]) + 0.25 * (arms.index(d["arm"]) - (len(arms) - 1) / 2)
+        y = i if rows is None else Y[rows.index(d["row"])] + 0.25 * (arms.index(d["arm"]) - (len(arms) - 1) / 2)
         ax.errorbar([d["x"]], [y], xerr=np.array(d.get("xerr", [0, 0]), float).reshape(2, 1), capsize=2, **kw)
     n = len(rs) if rows is None else len(rows)
-    ax.set_yticks(range(n))
-    ax.set_yticklabels([d.get("label", spec["arms"][d["arm"]]["label"]) for d in rs] if rows is None else
-                       [next(d.get("label", r) for d in rs if d["row"] == r) for r in rows])
-    ax.set_ylim(n - 0.5, -0.5)
+    labs = ([d.get("label", spec["arms"][d["arm"]]["label"]) for d in rs] if rows is None else
+            [next(d.get("label", r) for d in rs if d["row"] == r) for r in rows])
+    ax.set_yticks(list(Y[:n]) + [y for y, _ in H])
+    tex = __import__("matplotlib").rcParams["text.usetex"]   # usetex ignores fontweight: a heading is \\textbf there
+    ax.set_yticklabels(labs + [rf"\textbf{{{t}}}" if tex else t for _, t in H])
+    for t in ax.get_yticklabels()[n:]:   # a group heading: bold, its own row
+        t.set_fontweight("bold")
+    ax.set_ylim(n + len(H) - 0.5, -0.5)
     ax.tick_params(axis="y", which="both", length=0)
     for i in spec.get("rule_before", []):   # a grey rule above row i, setting groups of rows apart
-        ax.axhline(i - 0.5, color=ps.C.grey, lw=0.8, zorder=0)
+        ax.axhline(Y[i] - 0.5, color=ps.C.grey, lw=0.8, zorder=0)
     _axes(ax, spec, "x")
     if spec.get("xticks"):
         ax.set_xticks(spec["xticks"])

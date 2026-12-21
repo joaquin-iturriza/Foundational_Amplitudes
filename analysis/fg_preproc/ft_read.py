@@ -347,22 +347,26 @@ def claims():
 
 
 def figure(name, c, R, cases, key="m"):
-    """per case (rows, the design's order) each arm's m (key "mse": MSE(ln|M|^2)) of every seed, one marker per seed; log x"""
+    """per case (rows, the design's order) each arm's m (key "mse": MSE(ln|M|^2)): one point, the geometric mean over
+    seeds, its bar the seeds' smallest to largest (Joaquin 2026-12-21, as D254); an arm missing a seed is not drawn;
+    the rows grouped under headings by which pretrainings trained the process; log x"""
     arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": ARMS[c[a]][2], **({"open": True} if a == "A" else {})}
             for a in ("B", "A")}
-    cases = [x for x in cases if any("m" in v for a in ("A", "B") for v in R[x][a].values())]   # rows with data only
-    recs = [{"arm": c[a], "group": i, "y": v[key]} for i, case in enumerate(cases) for a in ("A", "B")
-            for v in R[case][a].values() if key in v]
+    recs = []
+    for case in cases:
+        for a in ("B", "A"):
+            g, _ = gm(R[case][a], key)
+            if g is not None:
+                v = [x[key] for x in R[case][a].values()]
+                recs.append({"arm": c[a], "row": CASES[case], "x": g, "xerr": [g - min(v), max(v) - g]})
     if not recs:
         return
-    # each seed its own marker, no box (cold read 2026-12-15: boxes of three seeds read as solid or open at random)
-    spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_{key}"), "arms": arms, "legend": "upper left",
-            "xscale": "log", "xlabel": {"m": YM, "mse": YMSELN}[key], "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs,
-            "boxes": False, "jitter": 0.35,
-            "rule_before": [i for i, x in enumerate(cases) if x in (c.get("floor"), c.get("beside"))][:1]}   # floors apart
-    p = spec["out"] + ".spec.json"
-    json.dump(spec, open(p, "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    who = "pretraining" if name.startswith("target") else "catalogue"
+    both = next((x for x in cases if x in (c.get("floor"), c.get("beside"))), None)
+    heads = [[CASES[cases[0]], f"trained by neither {who}"]] + ([[CASES[both], "trained by both catalogues"]] if both else [])
+    _plot({"kind": "ranked", "out": os.path.join(FIGS, f"fgft_{name}_{key}"), "arms": arms, "legend": "upper left",
+           "order": "given", "xscale": "log", "xlabel": {"m": YM, "mse": YMSELN}[key], "records": recs,
+           "headings": [h for h in heads if any(d["row"] == h[0] for d in recs)]})
 
 
 def _arm_styles(c, mark=True):

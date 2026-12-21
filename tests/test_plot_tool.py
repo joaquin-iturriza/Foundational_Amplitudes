@@ -613,3 +613,26 @@ def test_ranked_rows_shared_and_dodged(tmp_path):
     assert [t.get_text() for t in ax.get_yticklabels()] == ["A", "B"]
     ys = sorted({round(float(y), 3) for l in ax.get_lines() for y in l.get_ydata()})
     assert {-0.125, 0.125, 0.875, 1.125} <= set(ys)
+
+
+def test_ranked_headings_own_rows(tmp_path):
+    """fg_preproc (2026-12-21): "headings" puts a group heading on its own row above the named row; points shift below it."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    try:
+        recs = [{"arm": "f", "row": r, "x": x, "xerr": [0.1, 0.1]} for r, x in [("A", 1.0), ("B", 1.5), ("C", 2.0)]]
+        tp.draw({"kind": "ranked", "order": "given", "arms": {"f": {"label": "first"}}, "records": recs, "legend": "lower right",
+                 "xlabel": "$x$", "headings": [["A", "group one"], ["C", "group two"]]}, str(tmp_path / "hd"))
+    finally:
+        ps.save = orig
+    ax = seen["hd"].axes[0]
+    lab = dict(zip([round(float(t)) for t in ax.get_yticks()], [t.get_text() for t in ax.get_yticklabels()]))
+    assert lab == {0: "group one", 1: "A", 2: "B", 3: "group two", 4: "C"}, lab
+    ys = sorted({round(float(y), 3) for l in ax.get_lines() for y in l.get_ydata()})
+    assert {1.0, 2.0, 4.0} <= set(ys) and 0.0 not in ys and 3.0 not in ys
