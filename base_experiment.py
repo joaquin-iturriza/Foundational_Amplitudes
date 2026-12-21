@@ -267,10 +267,14 @@ class BaseExperiment:
         t0 = time.time()
 
         # a resumed segment: the previous segment's config.yaml, read before this one overwrites it (tools/cfg_check.py)
-        prev_cfg = None
+        prev_cfg, prev_err = None, None
         prev_path = os.path.join(str(self.cfg.run_dir), "config.yaml")
         if getattr(self, "warm_start", False) and os.path.exists(prev_path):
-            prev_cfg = OmegaConf.to_container(OmegaConf.load(prev_path), resolve=False)
+            try:   # a truncated file (a preempted segment) must not kill the resume
+                prev_cfg = OmegaConf.to_container(OmegaConf.load(prev_path), resolve=False)
+            except Exception as e:
+                prev_err = f"previous segment's config.yaml unreadable: {e!r}"
+                LOGGER.warning(f"CFG_CHECK {prev_err}")
 
         # save config
         LOGGER.debug(OmegaConf.to_yaml(self.cfg))
@@ -297,7 +301,7 @@ class BaseExperiment:
         self._save_config("config.yaml", to_mlflow=True)
         if self.cfg.run_idx:        # see above: config_0.yaml duplicated config.yaml in every run (inode quota)
             self._save_config(f"config_{self.cfg.run_idx}.yaml")
-        self._cfg_check(prev_cfg)   # before any step: the parent and control comparisons (tools/cfg_check.py)
+        self._cfg_check(prev_cfg, prev_error=prev_err)   # before any step: the parent and control comparisons (tools/cfg_check.py)
         self.init_geometric_algebra()
         src = getattr(self, "_reuse_data_from", None)
         if src is not None:
@@ -391,13 +395,16 @@ class BaseExperiment:
             f"Finished experiment {self.cfg.exp_name}/{self.cfg.run_name} after {dt/60:.2f}min = {dt/60**2:.2f}h"
         )
     
-    def _cfg_check(self, prev=None, when="start"):
+    def _cfg_check(self, prev=None, when="start", prev_error=None):
         """tools/cfg_check.py: compare this run's config with its parent's (property table, input keys), its CFG_CONTROL
         runs' and the previous segment's; cfg_check.json in the run dir. cfg_check.stop true stops the run on an
         undeclared difference (default false: record only, until calibrated). An error in the check never stops it."""
-        from tools.cfg_check import check_run
+        if not self.is_main_process():   # one writer of cfg_check.json
+            return
         try:
-            rec = check_run(yaml.safe_load(OmegaConf.to_yaml(self.cfg)), prev, self.cfg.run_dir if self.cfg.save else None, when)
+            from tools.cfg_check import check_run
+            rec = check_run(yaml.safe_load(OmegaConf.to_yaml(self.cfg)), prev, self.cfg.run_dir if self.cfg.save else None, when,
+                            prev_error=prev_error)
         except Exception as e:
             LOGGER.warning(f"CFG_CHECK error (the run goes on): {e!r}")
             return

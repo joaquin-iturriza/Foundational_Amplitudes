@@ -309,6 +309,7 @@ def main():
             json.dump(C, open(a[a.index("--json") + 1], "w"), indent=0)
         return
     arm = a[a.index("--arm") + 1]
+    item = a[a.index("--item") + 1] if "--item" in a else "kit_twoloop_data"   # the study item of the submissions and of cfg_pairs's record
     dry = "--dry-run" in a
     slots = defaultdict(int)
     for x in a:
@@ -341,7 +342,7 @@ def main():
         what = {"F": "kept trial at the fixed batch (D904)", "K": "kept trial as run, per-run training draw (D908)",
                 "M": "kept trial, checkpoint on the mu MSE (D913)"}[arm]
         args = ["site", "submit", site, "FA", "scripts/job_rerun_trial.sh", "--no-sync", "--allow-dirty",
-                "--allow-stale", "--item", "kit_twoloop_data",
+                "--allow-stale", "--item", item,
                 "--note", f"{c['sweep']} arm {arm}: {what}, {p}s{s}",
                 # the wall limit: the work (training steps at the measured V100 rate, 'Finished training') with room
                 # for start-up, data load and the read
@@ -360,7 +361,7 @@ def main():
         out = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
         m = re.search(r"\brun\s+(FA-\S+)", out)
         if m and ctl:
-            cfg_pairs.record("kit_twoloop_data", f"{c['trial']}_rerun{ARMS[arm]}{p}s{s}", site, ctl, csite, dec)
+            cfg_pairs.record(item, f"{c['trial']}_rerun{ARMS[arm]}{p}s{s}", site, ctl, csite, dec)
         print(f"{c['sweep']} {arm} {p}s{s}: {m.group(1) if m else 'NO RUN ID: ' + out[-400:]}", flush=True)
 
 

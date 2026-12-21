@@ -109,7 +109,7 @@ def test_resumed_segment_compared_with_the_previous_one(runs):
     assert C.check_run(seg1, yaml.safe_load(open(f"{d}/config.yaml")), d, env=env())["stop"] == []   # why the copy is read first
     src = open(f"{R}/base_experiment.py").read()
     body = src[src.index("    def full_run"):]
-    assert body.index("prev_cfg =") < body.index('_save_config("config.yaml")') < body.index("self._cfg_check(prev_cfg)")
+    assert body.index("prev_cfg =") < body.index('_save_config("config.yaml")') < body.index("self._cfg_check(prev_cfg,")
 
 
 def test_sigma_stage_is_skipped(runs):
@@ -120,7 +120,7 @@ def test_sigma_stage_is_skipped(runs):
 
 
 def test_end_of_run_difference_is_recorded_only(runs, capsys):
-    C.check_run(runs["S"], None, runs["Sdir"], env=env())   # start: the control was not there
+    C.check_run(runs["S"], None, runs["Sdir"], env=env("nonexistent_ctl"))   # start: the control was not there
     rec = C.check_run(runs["S"], None, runs["Sdir"], when="end", env=env(runs["Fdir"], FT))
     out = json.load(open(f"{runs['Sdir']}/cfg_check.json"))
     assert out["end"]["diff"] == ["data.drop_properties"] and "when" in out   # the start's record kept, the end added
@@ -131,7 +131,8 @@ def test_run_stops_only_when_cfg_check_stop_is_true(runs):
     pytest.importorskip("torch")
     from omegaconf import OmegaConf
     import base_experiment as B
-    class X: pass
+    class X:
+        is_main_process = lambda self: True
     x = X(); x.cfg = OmegaConf.create(dict(runs["S"], run_dir=runs["Sdir"], save=True))
     os.environ.update(CFG_CONTROL=runs["Fdir"], CFG_DECLARED=",".join(FT))
     B.BaseExperiment._cfg_check(x)   # cfg_check.stop absent/false: records
@@ -156,3 +157,22 @@ def test_hydra_accepts_the_cfg_check_overrides():
     with initialize_config_dir(config_dir=f"{R}/config", version_base=None):
         assert compose("amplitudes").cfg_check.stop is False
         assert compose("amplitudes", overrides=["cfg_check.stop=true"]).cfg_check.stop is True
+
+
+def test_nothing_compared_writes_no_file_and_an_unreadable_previous_segment_is_recorded(runs):
+    d = str(runs["tmp"] / "none")
+    assert C.check_run(runs["S"], None, d, env=env())["stop"] == [] and not os.path.exists(f"{d}/cfg_check.json")
+    C.check_run(runs["S"], None, d, env=env(), prev_error="previous segment's config.yaml unreadable")
+    assert json.load(open(f"{d}/cfg_check.json"))["errors"]
+
+
+def test_other_ranks_do_not_check(runs):
+    pytest.importorskip("torch")
+    from omegaconf import OmegaConf
+    import base_experiment as B
+    class X:
+        is_main_process = lambda self: False
+    x = X(); x.cfg = OmegaConf.create(dict(runs["S"], run_dir=runs["Sdir"], save=True, cfg_check={"stop": True}))
+    os.environ.update(CFG_CONTROL=runs["Fdir"])
+    B.BaseExperiment._cfg_check(x)   # would raise on the main rank
+    assert not os.path.exists(f"{runs['Sdir']}/cfg_check.json")

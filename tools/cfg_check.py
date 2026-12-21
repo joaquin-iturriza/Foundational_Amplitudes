@@ -89,7 +89,7 @@ def parent_config_path(cfg):
     return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(os.path.expandvars(str(p))))), "config.yaml") if p else None
 
 
-def check_run(cfg, prev=None, run_dir=None, when="start", env=None):
+def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=None):
     """cfg: the run's config as a plain nested dict (as _save_config writes it); prev: the previous segment's
     config.yaml as a dict (a resumed run) or None. Writes <run_dir>/cfg_check.json and returns the record; record["stop"]
     is the list of undeclared differences (empty when the run may go on). Never raises on an unreadable reference."""
@@ -97,6 +97,8 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None):
     run = flat(cfg)
     declared = [x for x in env.get("CFG_DECLARED", "").split(",") if x]
     rec = dict(when=when, declared=declared, parent=None, controls={}, segment=None, errors=[], stop=[], notes=[])
+    if prev_error:
+        rec["errors"].append(prev_error)
     path = os.path.join(run_dir, "cfg_check.json") if run_dir else None
     if str(run.get("training.heterosc_sigma_only")) == "True":   # the sigma stage reads the run's own best model: checked by the main run
         rec["skipped"] = "sigma stage: checked by the main run"
@@ -140,7 +142,7 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None):
             print(f"CFG_CHECK DIFF {' '.join(sorted(set(diff)))}", flush=True)
     else:
         rec_out = rec
-    if path:
+    if path and (rec["parent"] or rec["controls"] or rec["segment"] or rec["errors"] or rec.get("skipped")):   # nothing compared: no file (inode quota)
         os.makedirs(run_dir, exist_ok=True)
         with open(path, "w") as f:
             json.dump(rec_out, f, indent=1, default=str)
