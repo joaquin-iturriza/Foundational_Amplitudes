@@ -247,7 +247,7 @@ def interf():
     per = []
     for p in order:
         d = D[p]
-        has = d["CI"].std() > 0   # one diagram: C = I on every event, no interference
+        has = sig(d["CI"]) >= 0.005   # one diagram, or diagrams that never interfere (H tau tau): C = I on every event
         x = {"proc": p, "n": len(d["Tg"]), "n_diag": d["n_diag"], "ngraphs": d["ngraphs"], "ans_check": round(d["ans_check"], 4),
              "lr": round(d["lr"], 3), "m_g": round(d["m_g"], 3), "m_R": round(d["m_R"], 3),
              "mse_g": round(d["mse_g"], 3), "mse_R": round(d["mse_R"], 3),
@@ -278,7 +278,12 @@ def interf():
                       "rho_lmse_sdCI": round(float(spearmanr(lmse, sci).statistic), 2),
                       "rho_lr_sdCI_wi": round(float(spearmanr([x["lr"] for x in wi], [x["sd_CI"] for x in wi]).statistic), 2),
                       "n_sdCI_gt_sdTg": sum(x["sd_CI"] > x["sd_Tg"] for x in per),
-                      "n_with_interference": len(wi), "n_lose": len(lose), "lose": [x["proc"] for x in lose],
+                      "n_with_interference": len(wi),
+                      **{f"med_ratio_{k}": round(float(np.median([x["m_g"] / x["m_R"] for x in per if f(x["sd_CI"])])), 2)
+                         for k, f in (("lt1", lambda v: v < 1), ("gt2", lambda v: v > 2))},
+                      **{f"n_{k}": sum(f(x["sd_CI"]) for x in per) for k, f in (("lt1", lambda v: v < 1), ("gt2", lambda v: v > 2))},
+                      "n_anticorr_05": sum(x["corr_CI_rest"] < -0.5 for x in wi),
+                      "n_sdCI_gt_sdTg_wi": sum(x["sd_CI"] > x["sd_Tg"] for x in wi), "n_lose": len(lose), "lose": [x["proc"] for x in lose],
                       "n_win": sum(x["lr"] < -LOSE for x in per),
                       "n_mse_lose": sum(x["mse_g"] > x["mse_R"] for x in per),
                       **{f"{k}_{f.__name__}": f(x[k] for x in wi) for k in ("corr_CI_rest", "rho_absdg_absCI", "rho_absdR_absCI")
@@ -312,7 +317,7 @@ def interf():
                      {"label": "", "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"},
                      {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|_{F_g}/\mathrm{med}\,|\Delta|_{F_R}$", "yscale": "log"}],
           "arms": {"probe": {"label": "one held-out process", "color": "black", "marker": "o", "line": "", "ms": 3},
-                   "lose": {"label": "one where the $F_g$-target\nrun loses", "color": "black", "marker": "o",
+                   "lose": {"label": "one where the run trained\non $T_g$ loses", "color": "black", "marker": "o",
                             "line": "", "ms": 4, "open": True},
                    "g": {"label": r"trained on $\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "ms": 3,
                          "key": True},
@@ -337,7 +342,7 @@ def interf():
                          {"panel": i, "arm": f"{a}{k}", "x": r["sd_CI"], "y": r["m_" + a]}]
     draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_error"), "records": recs, "ncols": 2,
           "sharey": False, "arms": arms, "legend": "lower right", "legend_panel": 3, "panel_loc": "upper left",
-          "panels": [{"label": D[p]["label"] + ("" if p == "dc_ddx_zzz" else r", $F_g$ run loses")} for p in show],
+          "panels": [{"label": D[p]["label"] + ("" if p == "dc_ddx_zzz" else r", $T_g$ run loses")} for p in show],
           "xlabel": r"$(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile",
           "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"})
     return per

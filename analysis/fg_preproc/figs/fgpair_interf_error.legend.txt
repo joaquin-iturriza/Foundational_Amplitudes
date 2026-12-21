@@ -1,0 +1,15 @@
+# producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
+# data: 24319d6f1b231b9cb796cb68574c6a1f7bed914c
+ylabel: $\mathrm{med}\,|\Delta|$
+ylabel: $\mathrm{med}\,|\Delta|$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": "$\\mathrm{med}\\,|\\Delta|$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": ""}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": "$\\mathrm{med}\\,|\\Delta|$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$ in the quintile", "y": ""}
+trained on $\ln(|\mathcal{M}|^2/F_g)$
+trained on $\ln(|\mathcal{M}|^2/F_R)$
+$\sqrt{\hat s}$ quintile, 1 the lowest
