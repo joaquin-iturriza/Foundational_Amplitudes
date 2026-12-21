@@ -66,40 +66,40 @@ sqrt s 1000000 GeV, m_t 300.0: m_t^2/s = 9.0e-08
   k10 deep       none a+108.61(105.45)ok b-5277.6 | U_amp a+107.28(105.45)ok b-5273.6 | switch a+108.61(105.45)ok b-5277.6 | fwd_top a+108.62(105.44)ok b-5277.9 | fwd_top_W a+108.62(105.44)ok b-5278.0
 deep  v4_bbx_wpwm_nlo:u           100000 k9 fwd_top a -0.020 d 0.010 ok
 deep  v4_bbx_wpwm_nlo:u           100000 k10 fwd_top a +0.176 d 0.183 ok
-deep  v4_bbx_wpwm_nlo:u           300000 k9 fwd_top a +0.306 d 0.246 ok
-deep  v4_bbx_wpwm_nlo:u           300000 k10 fwd_top a -1.499 d 2.100 ok
+deep  v4_bbx_wpwm_nlo:u           300000 k9 fwd_top a +0.306 d 0.246 no verdict (3 d >= 7/12)
+deep  v4_bbx_wpwm_nlo:u           300000 k10 fwd_top a -1.499 d 2.100 no verdict (3 d >= 7/12)
 deep  v4_bbx_wpwm_mt300_nlo:u     100000 k8 fwd_top a +0.053 d 0.007 FAIL
 deep  v4_bbx_wpwm_mt300_nlo:u     100000 k9 fwd_top a -0.009 d 0.009 ok
 deep  v4_bbx_wpwm_mt300_nlo:u     100000 k10 fwd_top a +0.173 d 0.183 ok
-deep  v4_bbx_wpwm_mt300_nlo:u     300000 k9 fwd_top a +0.404 d 0.241 ok
-deep  v4_bbx_wpwm_mt300_nlo:u     300000 k10 fwd_top a -1.536 d 2.098 ok
-deep  v4_bbx_wpwm_mt300_nlo:u    1000000 k10 fwd_top a +108.619 d 105.445 ok
+deep  v4_bbx_wpwm_mt300_nlo:u     300000 k9 fwd_top a +0.404 d 0.241 no verdict (3 d >= 7/12)
+deep  v4_bbx_wpwm_mt300_nlo:u     300000 k10 fwd_top a -1.536 d 2.098 no verdict (3 d >= 7/12)
+deep  v4_bbx_wpwm_mt300_nlo:u    1000000 k10 fwd_top a +108.619 d 105.445 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_nlo:u           100000 k4 fwd_top a -0.059 U_amp a -0.597 reduced
-trans v4_bbx_wpwm_nlo:u           100000 k5 fwd_top a -0.885 U_amp a -3.684 reduced
-trans v4_bbx_wpwm_nlo:u           100000 k6 fwd_top a -0.621 U_amp a -4.317 reduced
+trans v4_bbx_wpwm_nlo:u           100000 k5 fwd_top a -0.885 U_amp a -3.684 no verdict (3 d >= 7/12)
+trans v4_bbx_wpwm_nlo:u           100000 k6 fwd_top a -0.621 U_amp a -4.317 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_nlo:u           100000 k7 fwd_top a +0.046 U_amp a -1.918 reduced
 trans v4_bbx_wpwm_nlo:u           100000 k8 fwd_top a +0.022 U_amp a -1.387 reduced
 trans v4_bbx_wpwm_nlo:u           300000 k5 fwd_top a -0.053 U_amp a -0.771 reduced
-trans v4_bbx_wpwm_nlo:u           300000 k6 fwd_top a -0.982 U_amp a -4.416 reduced
-trans v4_bbx_wpwm_nlo:u           300000 k7 fwd_top a -0.576 U_amp a -4.701 reduced
+trans v4_bbx_wpwm_nlo:u           300000 k6 fwd_top a -0.982 U_amp a -4.416 no verdict (3 d >= 7/12)
+trans v4_bbx_wpwm_nlo:u           300000 k7 fwd_top a -0.576 U_amp a -4.701 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_nlo:u           300000 k8 fwd_top a +0.105 U_amp a -1.919 reduced
 trans v4_bbx_wpwm_nlo:u          1000000 k6 fwd_top a -0.013 U_amp a -0.788 reduced
-trans v4_bbx_wpwm_nlo:u          1000000 k7 fwd_top a -0.993 U_amp a -4.822 reduced
-trans v4_bbx_wpwm_nlo:u          1000000 k8 fwd_top a -1.188 U_amp a -6.504 reduced
+trans v4_bbx_wpwm_nlo:u          1000000 k7 fwd_top a -0.993 U_amp a -4.822 no verdict (3 d >= 7/12)
+trans v4_bbx_wpwm_nlo:u          1000000 k8 fwd_top a -1.188 U_amp a -6.504 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_mt300_nlo:u     100000 k3 fwd_top a +0.137 U_amp a -0.006 NOT reduced
-trans v4_bbx_wpwm_mt300_nlo:u     100000 k4 fwd_top a -0.243 U_amp a -1.489 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k4 fwd_top a -0.243 U_amp a -1.489 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_mt300_nlo:u     100000 k5 fwd_top a -1.875 U_amp a -5.371 reduced
-trans v4_bbx_wpwm_mt300_nlo:u     100000 k6 fwd_top a -0.203 U_amp a -2.865 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     100000 k6 fwd_top a -0.203 U_amp a -2.865 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_mt300_nlo:u     100000 k7 fwd_top a +0.334 U_amp a -1.213 reduced
 trans v4_bbx_wpwm_mt300_nlo:u     300000 k4 fwd_top a +0.201 U_amp a -0.001 NOT reduced
-trans v4_bbx_wpwm_mt300_nlo:u     300000 k5 fwd_top a -0.275 U_amp a -1.906 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k5 fwd_top a -0.275 U_amp a -1.906 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_mt300_nlo:u     300000 k6 fwd_top a -2.120 U_amp a -6.271 reduced
-trans v4_bbx_wpwm_mt300_nlo:u     300000 k7 fwd_top a -0.064 U_amp a -2.930 reduced
+trans v4_bbx_wpwm_mt300_nlo:u     300000 k7 fwd_top a -0.064 U_amp a -2.930 no verdict (3 d >= 7/12)
 trans v4_bbx_wpwm_mt300_nlo:u     300000 k8 fwd_top a +0.365 U_amp a -1.203 reduced
 trans v4_bbx_wpwm_mt300_nlo:u    1000000 k5 fwd_top a +0.251 U_amp a +0.029 NOT reduced
-trans v4_bbx_wpwm_mt300_nlo:u    1000000 k6 fwd_top a -0.157 U_amp a -1.958 reduced
-trans v4_bbx_wpwm_mt300_nlo:u    1000000 k7 fwd_top a -2.354 U_amp a -7.128 reduced
-trans v4_bbx_wpwm_mt300_nlo:u    1000000 k8 fwd_top a -0.876 U_amp a -4.718 reduced
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k6 fwd_top a -0.157 U_amp a -1.958 no verdict (3 d >= 7/12)
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k7 fwd_top a -2.354 U_amp a -7.128 no verdict (3 d >= 7/12)
+trans v4_bbx_wpwm_mt300_nlo:u    1000000 k8 fwd_top a -0.876 U_amp a -4.718 no verdict (3 d >= 7/12)
 light  300000 k3 c = Delta b / 1.107 = +0.541 +- 0.092 
 light 1000000 k3 c = Delta b / 1.107 = +0.829 +- 0.059 (beyond max(3 err, C_FLOOR))
 light 1000000 k4 c = Delta b / 1.107 = +0.449 +- 0.109 

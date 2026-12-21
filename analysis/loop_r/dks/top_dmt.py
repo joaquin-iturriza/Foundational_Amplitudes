@@ -1,4 +1,4 @@
-"""loop_r step 27 rev 15 (design_step27.txt): the m_t dependence of b b~ -> W+W-'s top side read pointwise.
+"""loop_r step 27 rev 15 / 15b (design_step27.txt): the m_t dependence of b b~ -> W+W-'s top side read pointwise.
 Dc0 = c0(m_t = 300) - c0(m_t = 172.5) on the same momenta (data/top_heldout.json) cancels every m_t-independent term
 (U_dl is identical on both builds), so no window fit is needed. Printed per sqrt s: the local slope
 c_loc = (dDc0/dL) / ln(300^2/172.5^2), L = ln(s/|u|), on adjacent points with v <= 1e-2 and |u| >= 3 m_t(300)^2,
@@ -38,6 +38,30 @@ def apparent(m1, m2):
             "H3 CF/2 ln mt^2": CF / 2}
 
 
+def s_slope(A, B, lo, hi, vmax=1e-3):
+    """rev 15b: B(u) = d Dc0 / d ln s at fixed |u|, from sqrt s lo and hi (Dc0 at hi interpolated in ln|u|).
+    Dc0 is mu-independent (the Born has no alpha_s, the poles do not depend on m_t), so at a fixed mu the top graphs
+    other than the box depend on u only and B is the box's (Ellis-Zanderighi 0712.1851 Box 8) ln s coefficient.
+    Returns [(|u|, B_data, B_fwd_top = -2 C_F Dln(m_t^2 + |u|), B_eik = -C_F D f)], f = 2 ln(m_t^2 + |u|) - ln m_t^2 the
+    Box 8 / KLPV eq. (1.3) coefficient of ln s, its normalization -C_F fixed by the massless -2 C_F ln s ln|u|"""
+    out = []
+    s1, s2 = float(lo) ** 2, float(hi) ** 2
+    v1, v2 = np.array(A[lo]["v"]), np.array(A[hi]["v"])
+    d1 = np.array(B[lo]["c0"], float) - np.array(A[lo]["c0"], float)
+    d2 = np.array(B[hi]["c0"], float) - np.array(A[hi]["c0"], float)
+    ok = np.isfinite(d2)
+    x = np.log(v2[ok] * s2)
+    o = np.argsort(x)
+    f = lambda u, m: 2 * np.log(m ** 2 + u) - np.log(m ** 2)
+    for vv, dd in zip(v1, d1):
+        u = vv * s1
+        if vv > vmax * 1.0001 or not np.isfinite(dd) or not x.min() <= np.log(u) <= x.max():
+            continue
+        bd = (np.interp(np.log(u), x[o], d2[ok][o]) - dd) / np.log(s2 / s1)
+        out.append((u, bd, -2 * CF * np.log((M2 ** 2 + u) / (M1 ** 2 + u)), -CF * (f(u, M2) - f(u, M1))))
+    return out
+
+
 def selftest():
     v = 10.0 ** -np.arange(1, 11.0001, 0.2)
     s = 1e12
@@ -45,6 +69,13 @@ def selftest():
     vm, um, c = local_slopes(v, dc, s, M1, M2)
     assert np.allclose(c, 0.77), c
     assert abs(plateau(vm, um, c, M2)[0] - 0.77) < 1e-12
+    # s_slope reads back a Dc0 = beta(u) ln s + alpha(u) exactly
+    beta = lambda u: -2 * CF * np.log((M2 ** 2 + u) / (M1 ** 2 + u))
+    fake = lambda rs: {"v": v.tolist(), "c0": (beta(v * float(rs) ** 2) * 2 * np.log(float(rs)) + np.log(v * float(rs) ** 2)).tolist()}
+    A0 = {rs: {"v": v.tolist(), "c0": [0.0] * len(v)} for rs in ("100000", "1000000")}
+    B0 = {rs: fake(rs) for rs in ("100000", "1000000")}
+    r = s_slope(A0, B0, "100000", "1000000")
+    assert r and max(abs(b - f) for _, b, f, _ in r) < 2e-2, max(abs(b - f) for _, b, f, _ in r)
 
 
 def main():
@@ -63,6 +94,10 @@ def main():
         p = plateau(vm, um, c, M2)
         print("  plateau (v <= 1e-3, |u| >= 1e3 m_t^2):",
               "none" if p is None else f"median {p[0]:.3f}, range {p[1]:.3f}..{p[2]:.3f} over {p[3]} slopes")
+    for lo, hi in (("100000", "1000000"), ("100000", "300000"), ("300000", "1000000")):
+        print(f"B(u) = d Dc0 / d ln s at fixed |u|, sqrt s {lo} -> {hi}: |u|/m_t(172.5)^2 : data / fwd_top / eikonal box")
+        r = s_slope(A, B, lo, hi)
+        print("  " + " ".join(f"{u / M1 ** 2:.1e}:{b:+.2f}/{f:+.2f}/{e:+.2f}" for u, b, f, e in r[::2]))
     for pair in ((M1, M2), (100.0, M1), (M1, 500.0)):
         print(f"apparent c for m_t {pair[0]:g} -> {pair[1]:g}:",
               ", ".join(f"{k} {x:.3f}" for k, x in apparent(*pair).items()))

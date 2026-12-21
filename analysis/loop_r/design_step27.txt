@@ -728,3 +728,58 @@ before any new point exists.
   Nothing for two loops either. So the term is not added yet. Two more top masses on the same events (under an hour
   of one CPU) decide between C_F ln(m_t^2 + M_W^2), C_F ln m_t^2 and a plain constant. Whichever passes is then
   derived from the five one-loop diagrams before it enters U.
+
+== rev 15b (2026-12-21): design-reviewer FIX on rev 15 ==
+1. Rev 15 (3)'s "If Joaquin prefers the derivation first, the scan can wait; the derivation's check then uses only
+   the 172.5 / 300 pair" is withdrawn. The order is ours to choose, and the derivation comes first.
+2. The next attempt is the derivation: the forward expansion of the top-exchange side's one-loop graphs, checked on
+   Dc0 (172.5 against 300, top_heldout.json). The graphs:
+     - the b-b~ box I4D(0, 0, M_W^2, M_W^2; s, u; 0, 0, 0, m_t^2) (Ellis-Zanderighi 0712.1851 eq. 4.28, Box 8);
+     - the two b-W-top triangles I3(0, M_W^2, u; 0, 0, m_t^2) (their Triangle 3, eq. tri3) and their tensor parts;
+     - the top self-energy;
+     - the on-shell mass counterterm (1103.0621 eq. B.9).
+   Done now (ours; dks/top_dmt.py s_slope, at this commit):
+   - Structure. Dc0 does not depend on mu: the Born has no alpha_s, and the poles do not depend on m_t. At a fixed mu,
+     only the box among the top graphs depends on s, so Dc0(s, u) = DA(u) + DB(u) ln s at leading power, and DB is the
+     box's ln s coefficient. The data confirm the form: DB(u), read from 100 -> 300 TeV and from 100 -> 1000 TeV at
+     the same |u|, agrees to 0.03 down to |u| = 3 m_t^2 (the 100 -> 300 and 100 -> 1000 rows differ by at most 0.06
+     for |u| >= 0.5 m_t^2 and by up to 0.27 near |u| ~ 0.03 m_t^2). So the s-dependence is not a power correction.
+   - Eikonal box (numerator 2 p1.p2 times the Born). The ln s coefficient of eq. 4.28's bracket, at fixed mu, is
+     f = 2 ln(m_t^2 + |u|) - ln m_t^2. That is KLPV eq. (1.3)'s finite part. Its normalisation is -C_F, fixed by the
+     massless cross term -2 C_F ln s ln|u| of C_F L^2. Prediction DB_eik = -C_F Df. Read on the data (|u| in units of
+     m_t(172.5)^2, data / eikonal / -2 C_F Dln(m_t^2 + |u|), which is fwd_top's own ln s coefficient):
+       deep 8e-4: -2.98 / -1.47 / -2.95;  0.21: -2.38 / -1.14 / -2.62;  1.3: -0.96 / -0.19 / -1.66;
+       3.4: -0.18 / +0.46 / -1.02;  21: +0.35 / +1.24 / -0.23;  340: +0.22 / +1.46 / -0.02;  3e3: +0.18 / +1.47 / 0.00
+     The eikonal box fails at both ends. It is half the deep value and has the wrong size in the light regime.
+     fwd_top's -2 C_F ln(m_t^2 + |u|) holds in the deep regime to 1% (-2.98 against -2.95) and tends to the light
+     value (0 against +0.18 at 3e3). Its transition comes too early: the data cross zero at |u| ~ 4 m_t^2, and DB
+     stays at +0.18 to +0.35 out to 3e3 m_t^2.
+     So the box's non-eikonal numerator terms carry part of the leading ln s term: an extra +C_F ln m_t^2 ln s
+     against the eikonal deep value, and a u-dependent part with a transition. That part is the next calculation.
+   - Single log at fixed s (rev 15's c_loc ~ 1.17). It sits in DA(u), the s-independent part, because DB is flat
+     (0.18-0.20) where c_loc is read (|u| >= 1e3 m_t(300)^2). Triangle 3 holds the term that can give it:
+     -ln^2((m_t^2 - u)/m_t^2) contains +2 ln(m_t^2 + |u|) ln m_t^2, a ln|u| ln m_t^2 cross term. Its coefficient
+     needs the triangle's tensor reduction, which is not done.
+   Not done (the derivation's remaining part): the Passarino-Veltman reduction of the five graphs' numerators against
+   the Born (both W helicity classes), and then DA(u) and DB(u) as closed forms. The bar for that derivation is fixed
+   here: DB(u) within 0.05 of the data rows above at every |u| >= 0.01 m_t^2, and c_loc(v) within 0.05 of rev 15's
+   1000 TeV curve (v = 2e-3 .. 1e-4). Passing that, then the scan in item 5, gives a form for loop_factor.
+3. Verdict C's own next step (a Landau singularity near u = 0 with M_W^2 external) is answered by the same graphs
+   without new points. Box 8 has logs of -s, of m_t^2 - u and of m_t^2 - M_W^2; Triangle 3 has logs of m_t^2 - u and
+   m_t^2 - M_W^2, and Li2(u/m_t^2), Li2(M_W^2/m_t^2). For u < 0 every argument is regular: the only u-threshold is
+   u = m_t^2 > 0. The box's Li2(1 + (m_t^2 - M_W^2)^2/(s m_t^2)) is O(1/s). So there is no singularity at u <= 0,
+   and C's Landau search is not pursued. The one structure on the deep side is DB's 10% dip at |u| ~ 0.03-0.1 m_t^2
+   (-2.57 to -2.70 against -2.95 at 100 -> 1000 TeV). That is where 100 TeV k8 at m_t = 300 failed, narrowly. The dip
+   is read to the derivation's check above, not as a singularity.
+4. top_heldout.verdict: a window with 3 d >= 7/12 gets no verdict (par:loopr_forward_amp's rule, NOV; selftest has a
+   deep window at 3 d = 0.9). The read is reprinted (data/top_heldout_read.txt). Verdict C stands, from 100 TeV k8 at
+   m_t = 300 (a +0.053, d 0.007). The deep windows that read: 100 TeV k9 and k10 at both masses (ok), and 100 TeV k8 at
+   m_t = 300 (narrow FAIL). 300 TeV k9, k10 at both masses and 1000 TeV k10 at 300 give no verdict. No deep window
+   reads at 1000 TeV. Rev 15 (4)'s sentence "removes the double log where |u| is far below m_t^2 at every energy
+   tested" is corrected: "at 100 TeV, the only energy whose deep windows read; it failed one of them narrowly at
+   m_t = 300 GeV".
+5. The m_t = 100 / 500 scan becomes only the derived form's held-out check. Its bar is the derived c_loc(v) and DB(u),
+   written before the job. H0, H1, H2 are a diagnostic. Only 100 -> 172.5 separates H1 (0.964) from H0 (1.17);
+   172.5 -> 500 separates only H2 (1.333) from H1 (1.226), and from H0 by 0.06. The asymptote is defined by fitting Dc0 per
+   pair with c L + p1 v L^2 + p2 (m_t^2/|u|) L^2 + const over the light points, not by the plateau median.
+6. m_t = 100: t -> bW is open (100 > M_W), WT = mg.top_width_lo(100) = 0.0939 GeV, not 0 (rev 15 (3) corrected).

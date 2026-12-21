@@ -32,6 +32,8 @@ FLOOR = 0.05
 # c's floor (rev 14e): 3 x the largest |c| the light windows read on synthetic c = 0 truths whose m_t power terms differ
 # (selftest: exact fwd_top and the massless double log; c_floor_measured() recomputes it, selftest asserts it holds)
 C_FLOOR = 0.6
+# a window whose 3 d reaches 7/12 gets no verdict (par:loopr_forward_amp's rule, analysis/loop_r/forward_cat.py; rev 15b)
+NOV = 7 / 12
 
 
 def _paths():
@@ -167,9 +169,10 @@ def verdict(res):
                 a, d = w["fwd_top"][:2]
                 au, du = w["U_amp"][:2]
                 if w["regime"] == "deep":
-                    deep.append((name, rs, k, a, d, abs(a) <= max(3 * d, FLOOR)))
+                    deep.append((name, rs, k, a, d, None if 3 * d >= NOV else abs(a) <= max(3 * d, FLOOR)))
                 elif w["regime"] == "transition":
-                    trans.append((name, rs, k, a, au, abs(a) < abs(au) - 3 * np.hypot(d, du)))
+                    e = np.hypot(d, du)
+                    trans.append((name, rs, k, a, au, None if 3 * e >= NOV else abs(a) < abs(au) - 3 * e))
     lnr = np.log(MT_NEW ** 2 / MT_OLD ** 2)
     (n0, (_, o0)), (n1, (_, o1)) = sorted(res.items(), key=lambda x: x[1][0])
     cs = []
@@ -182,14 +185,16 @@ def verdict(res):
                 c, dc = (b1 - b0) / lnr, np.hypot(db1, db0) / lnr
                 cs.append((rs, k, c, dc, abs(c) > max(3 * dc, C_FLOOR)))
     # windows counted are those coeffs fits (>= 6 finite points, top_chk.main's keys); none of a kind: no verdict
-    if not deep:
+    # a window with 3 d >= NOV is listed with None and does not count
+    dj, tj = [x for x in deep if x[-1] is not None], [x for x in trans if x[-1] is not None]
+    if not dj:
         v = "no verdict: no deep window"
-    elif not all(x[-1] for x in deep):
+    elif not all(x[-1] for x in dj):
         v = "C"
-    elif not trans:
+    elif not tj:
         v = "no verdict: no transition window"
     else:
-        v = "adopt (amp v+1, b open)" if all(x[-1] for x in trans) else "D"
+        v = "adopt (amp v+1, b open)" if all(x[-1] for x in tj) else "D"
     return {"deep": deep, "transition": trans, "c": cs, "verdict": v,
             "c_reading": ("c != 0 beyond max(3 errors, C_FLOOR) on a light window: (B1) vertex search" if any(x[-1] for x in cs)
                           else "c within max(3 errors, C_FLOOR) of 0: b to the constants' readings in order") if cs else "no light window"}
@@ -208,9 +213,9 @@ def read(path=OUT):
         res[key] = (mt, chk(path, key, mt))
     r = verdict(res)
     for x in r["deep"]:
-        print("deep  %-26s %7s k%s fwd_top a %+.3f d %.3f %s" % (*x[:5], "ok" if x[5] else "FAIL"))
+        print("deep  %-26s %7s k%s fwd_top a %+.3f d %.3f %s" % (*x[:5], "no verdict (3 d >= 7/12)" if x[5] is None else "ok" if x[5] else "FAIL"))
     for x in r["transition"]:
-        print("trans %-26s %7s k%s fwd_top a %+.3f U_amp a %+.3f %s" % (*x[:5], "reduced" if x[5] else "NOT reduced"))
+        print("trans %-26s %7s k%s fwd_top a %+.3f U_amp a %+.3f %s" % (*x[:5], "no verdict (3 d >= 7/12)" if x[5] is None else "reduced" if x[5] else "NOT reduced"))
     for x in r["c"]:
         print("light %7s k%s c = Delta b / %.3f = %+.3f +- %.3f %s" % (x[0], x[1], np.log(MT_NEW ** 2 / MT_OLD ** 2),
                                                                       x[2], x[3], "(beyond max(3 err, C_FLOOR))" if x[4] else ""))
@@ -269,6 +274,9 @@ def selftest():
         == "no verdict: no deep window"
     assert verdict({"x": (MT_OLD, {"1": {"9": w("deep")}}), "y": (MT_NEW, {"1": {"9": w("deep")}})})["verdict"] \
         == "no verdict: no transition window"
+    wd = {"regime": "deep", "fwd_top": [1.0, 0.3, 0.0, 0.1], "U_amp": [-1.3, 0.3, 0.0, 0.1]}   # 3 d = 0.9 >= 7/12
+    assert verdict({"x": (MT_OLD, {"1": {"9": wd}}), "y": (MT_NEW, {"1": {"9": wd}})})["verdict"] \
+        == "no verdict: no deep window"
     print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
     print("SELFTEST DONE")
 
