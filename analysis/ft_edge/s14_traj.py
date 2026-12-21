@@ -8,7 +8,7 @@ Figure 1 (ft_edge_s14_traj): as s15_traj, per arm the 3-seed geometric mean with
 the ridge refit's val median, the mean CKA to the initialization and the relative weight distance from it.
 Figure 2 (ft_edge_s14_s43): sigma 0.894, the one arm whose seeds part: per seed the val median and the val MSE(ln V/B)
 at each checkpoint, and at the checkpoint of lowest validation loss (the straight line's alpha = 1 point for the
-median; the job log's `MSE (prepd) val` times sigma^2 for the MSE), drawn at x = 8500 * 1.15 as its own marker.
+median; the job log's `MSE (prepd) val` times sigma^2 for the MSE), drawn on its own tick "sel." right of the step axis.
     python3 analysis/ft_edge/s14_traj.py [--claims]
 """
 import glob, json, os, re, subprocess, sys
@@ -27,20 +27,28 @@ ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"own
         "sd2p212": ("ftedge_s14_wsd2p212_ee_ttbar_nlo/trial_107", ("20", "21", "22"), r"own $\mu$, $\sigma=2.21$", "orange", "^"),
         "sd5p474": ("ftedge_s14_wsd5p474_ee_ttbar_nlo/trial_107", ("30", "31", "32"), r"own $\mu$, $\sigma=5.474$", "purple", "<"),
         "SP": ("ftedge_s13_spsrch_ee_ttbar_nlo/trial_105", ("50", "51", "52"), r"parent's $\mu=0.220$, $\sigma=5.474$", "vermillion", "s")}
-SIG = 0.8938
 sys.path.insert(0, ROOT)
 from tools.cache_guard import ARTIFACTS   # noqa: E402   site fetch's store
-RIDS = {42: ("FA-ccin2p3-a0576d62", "trial_10710"), 43: ("FA-ccin2p3-7ed93f34", "trial_10711"),
-        44: ("FA-ccin2p3-4d06f907", "trial_10712")}   # sigma 0.894's runs, their job logs from `site fetch <rid>`
-LOG = lambda sd: next(iter(glob.glob(os.path.join(ARTIFACTS, RIDS[sd][0], "**", RIDS[sd][1], "out_0.log"), recursive=True)))
+_RUNS = [r for r in json.load(open(os.path.join(HERE, "data", "step14r_runs.json"))) if r["arm"] == "sd0p8938"]
+RIDS = {r["seed"]: (r["rid"], os.path.basename(r["run_dir"])) for r in _RUNS}   # sigma 0.894's runs
+SIG = json.load(open(os.path.join(HERE, "data", "step14r_traj.json")))[_RUNS[0]["run_dir"]]["prepd_std"]
+
+
+def LOG(sd):
+    f = glob.glob(os.path.join(ARTIFACTS, RIDS[sd][0], "**", RIDS[sd][1], "out_0.log"), recursive=True)
+    if not f:
+        sys.exit(f"no job log for seed {sd}: run `site fetch {RIDS[sd][0]}` first")
+    return f[0]
+
+
 r3 = lambda x: float("%.3g" % x)
 
 
-def best_val_mse(log):
+def best_val_mse(log, std=False):
     """MSE(ln V/B) on val at the checkpoint of lowest validation loss: the job log's first `MSE (prepd) val` (the
-    mean stage's best model) times sigma^2"""
-    m = re.search(r"MSE \(prepd\) val \S+: ([0-9.e+-]+)", open(log).read())
-    return float(m.group(1)) * SIG ** 2
+    mean stage's best model; it equals the run's RESULT_JSON val_loss, the selection loss) times sigma^2"""
+    m = float(re.search(r"MSE \(prepd\) val \S+: ([0-9.e+-]+)", open(log).read()).group(1))
+    return m if std else m * SIG ** 2
 
 
 def main():
@@ -56,7 +64,7 @@ def main():
     # figure 2: sigma 0.894 per seed
     pre, idx = ARMS["sd0p8938"][:2]
     seeds = {42 + n: next(v for k, v in d.items() if k.endswith(pre + i)) for n, i in enumerate(idx)}
-    xb = 8500 * 1.15
+    xb = 4e4   # the selected checkpoint, set apart from the step axis on its own tick
     cols = {42: "blue", 43: "vermillion", 44: "green"}
     arms2, rec2 = {}, []
     for sd, x in seeds.items():
@@ -70,11 +78,12 @@ def main():
         b = next(p["val_med_r"] for p in x["interp"] if abs(p["alpha"] - 1) < 1e-9)
         rec2 += [{"panel": 0, "arm": f"b{sd}", "x": xb, "y": b},
                  {"panel": 1, "arm": f"b{sd}", "x": xb, "y": best_val_mse(LOG(sd))}]
+    XT = {"xticks": [1, 10, 100, 1000, 8500, xb], "xticklabels": ["$1$", "$10$", "$10^2$", "$10^3$", "$8500$", "sel."]}
     spec2 = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_s43", "arms": arms2, "records": rec2,
              "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
              "process": r"$e^{+}e^{-}\to t\bar t$, one loop, $\sigma=0.894$", "process_loc": "lower left",
-             "panels": [{"label": "", "ylabel": YL["val"], "yscale": "log"},
-                        {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm val}(\ln V/B)$", "yscale": "log"}]}
+             "panels": [{"label": "", "ylabel": YL["val"], "yscale": "log", **XT},
+                        {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm val}(\ln V/B)$", "yscale": "log", **XT}]}
     if "--claims" not in sys.argv:
         for sp, name in ((spec, "s14_traj_spec.json"), (spec2, "s14_s43_spec.json")):
             p = os.path.join(HERE, "data", name)
@@ -92,6 +101,7 @@ def main():
                          "min_mse_ckpt": r3(min(st["val"]["mse"] for st in x["steps"])),
                          "best_over_final": r3(b / fin["med_r"])}
         out[f"s{sd}"]["best_mse"] = r3(best_val_mse(LOG(sd)))
+        out[f"s{sd}"]["best_val_loss"] = r3(best_val_mse(LOG(sd), std=True))
     print(json.dumps(out))
 
 

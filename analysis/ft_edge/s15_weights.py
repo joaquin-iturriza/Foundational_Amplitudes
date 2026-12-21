@@ -55,6 +55,7 @@ def main():
         out[a]["line_end"] = float("%.3g" % line[max(line)])
         out[a]["line_start"] = float("%.3g" % line[min(line)])
         out[a]["line_09"] = float("%.3g" % next(v for x, v in line.items() if abs(x - 0.9) < 1e-9))
+        out[a]["line_09_over_end"] = float("%.3g" % (out[a]["line_09"] / out[a]["line_end"]))
         out[a]["line_rise"] = float("%.3g" % (max(line.values()) / line[min(line)]))
         for k in STEPS:   # every group's distance, to state ranges
             v = [out[a].get(f"dist_{grp}_{k}") for grp in GROUPS]
@@ -67,7 +68,7 @@ def main():
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s15_weights", "arms": arms, "records": rec,
             "sharey": False, "ncols": 3, "legend_spare": True,
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
-            "panels": [{"label": f"$k={STEPS[0]}$ (end of warmup)", "ylabel": dl, "yscale": "log", "xscale": "linear",
+            "panels": [{"label": f"$k={STEPS[0]}$ (after the warmup)", "ylabel": dl, "yscale": "log", "xscale": "linear",
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
                        {"label": f"$k={STEPS[1]}$ (last step)", "ylabel": dl, "yscale": "log", "xscale": "linear",
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
