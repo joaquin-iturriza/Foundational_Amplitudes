@@ -18,6 +18,8 @@ cd "$PROJECT_DIR"
 [ $# -eq 0 ] && set -- $LTR_REFIT_DIRS   # site submit passes no arguments: the run dirs come by --env LTR_REFIT_DIRS="<dir> ..."
 OUT="$SCRATCH/zz_ltu_refit_${SLURM_JOB_ID:-$$}"; mkdir -p "$OUT"
 for d in "$@"; do
-    python analysis/ft_edge/trajectory.py "$d" --best-only --out "$OUT/$(basename "$d").json" || exit $?
-    echo "REFIT_DONE $d $OUT/$(basename "$d").json"
+    # one dir per run, named by sweep and trial: two sweeps' trial_0080 shared trajectory.py's work dir (FA-ccin2p3-539d7c76)
+    o="$OUT/$(basename "$(dirname "$d")")__$(basename "$d")"; mkdir -p "$o"
+    python analysis/ft_edge/trajectory.py "$d" --best-only --out "$o/refit.json" || exit $?
+    echo "REFIT_DONE $d $o/refit.json"
 done
