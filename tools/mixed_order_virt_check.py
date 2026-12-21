@@ -37,6 +37,11 @@ $SCRATCH/zz_mixed_order_virt/results.json; the log lines are prefixed MOV.
     python tools/mixed_order_virt_check.py run --workers 8
     python tools/mixed_order_virt_check.py run --catalog v4_dd_ddz v4_ds_ds ... --out zz_mixed_order_virt_step28 --no-amcnlo
       (loop_r step 28: any catalog_v4 virt entry, v4 variant only: MadLoop's answer per squared split order)
+    python tools/mixed_order_virt_check.py run --catalog ... --points analysis/loop_r/data/step28_mov_points ...
+      (loop_r step 28 rev 5: on the placed points <dir>/<entry>.npz (p: (n, legs, 4) in the entry's row order, key:
+      a label per point) in place of random ones; evaluated in chunks of CHUNK points, each chunk's result written
+      under <out>/evals/ as it ends, so a second run of the same command resumes; the squared split orders of each
+      column (split_orders_of) and each standalone's disk recorded)
 """
 
 import argparse
@@ -59,6 +64,7 @@ for p in (ROOT, HERE):
 
 OUT = os.path.join(os.environ.get("SCRATCH", "/tmp"), "zz_mixed_order_virt")
 MAXSO = 20
+CHUNK = 400      # placed points per evaluation subprocess (--points)
 N_POLES = 50     # points of aMC@NLO's check_poles rerun
 
 # the five failing entries: born string, the QED order of catalog_v4, the squared QED orders of the born pieces
@@ -246,6 +252,31 @@ def build(name, var, string, model, patches=None):
     return st
 
 
+def split_orders_of(p0):
+    """[{order: power}] per squared split order index k = 1..NSQSO (MATELEM's column k), read from the standalone's
+    loop_matrix.f (SQPLITORDERS, in the coupling order of its "['QCD', 'QED']" comment); [] if not found"""
+    names, rows = None, {}
+    for fn in sorted(glob.glob(os.path.join(p0, "*.f"))):
+        for line in open(fn, errors="replace"):
+            m = re.match(r"C\s+\[('\w+'(?:,\s*'\w+')*)\]\s*$", line)
+            if m and names is None:
+                names = re.findall(r"'(\w+)'", m.group(1))
+            m = re.search(r"DATA \(SQPLITORDERS\(\s*(\d+),I\),I=\s*(\d+),\s*(\d+)\)\s*/([^/]*)/", line, re.I)
+            if m:
+                rows.setdefault(int(m.group(1)), {}).update(
+                    {int(m.group(2)) + i: int(v) for i, v in enumerate(m.group(4).split(","))})
+        if rows:
+            break
+    if not rows or not names:
+        return []
+    return [{names[j - 1]: v for j, v in sorted(rows[k].items())} for k in sorted(rows)]
+
+
+def du_kb(d):
+    r = subprocess.run(["du", "-sk", d], capture_output=True, text=True)
+    return int(r.stdout.split()[0]) if r.returncode == 0 and r.stdout else None
+
+
 def set_params(sa, params):
     """write the scan's MadLoopParams.dat values into this variant's own cards (default values restored first)"""
     cards = {os.path.realpath(os.path.join(sa, *p, "MadLoopParams.dat"))
@@ -261,8 +292,9 @@ def set_params(sa, params):
         open(card, "w").write("\n".join(L))
 
 
-def eval_one(sa, string, pdg, m_finals, n, seed):
-    """one subprocess per standalone (the f2py module is a singleton): per point, every column of MATELEM"""
+def eval_one(sa, string, pdg, m_finals, n, seed, points=None):
+    """one subprocess per standalone (the f2py module is a singleton): per point, every column of MATELEM; points:
+    an npz (p in the entry's row order, key) evaluated in place of n random points"""
     import mg5_pipeline_final as mg
     import nlo_conventions as C
     import nlo_pole_check as PC
@@ -271,7 +303,11 @@ def eval_one(sa, string, pdg, m_finals, n, seed):
     masses = [0.0, 0.0] + list(m_finals)
     p0 = sorted(glob.glob(f"{sa}/SubProcesses/P0_*"))[0]
     rng = np.random.default_rng(seed)
-    if len(masses) == 4:
+    if points:
+        z = np.load(points)
+        assert z["p"].shape[1] == len(pdg), f"{points}: {z['p'].shape[1]} legs, the entry has {len(pdg)}"
+        pts = list(np.asarray(z["p"], np.float64))
+    elif len(masses) == 4:
         sq = rng.uniform(50.0 if sum(masses[2:]) == 0 else 1.05 * sum(masses[2:]), 1000.0, n)
         pts = [PC.sample_2body(s, masses, rng, pdg) for s in sq]
     else:
@@ -299,7 +335,10 @@ def eval_one(sa, string, pdg, m_finals, n, seed):
                          "chosen": [int(c) for c in chosen if c >= 0],
                          "ans": np.asarray(anso)[:, :int(ndim) + 1].T.tolist()})
     c2p = PC.double_pole(slot_pdgs, slot_m)
-    return {"c2_pred": c2p, "rows": rows}
+    out = {"c2_pred": c2p, "rows": rows, "split_orders": split_orders_of(p0)}
+    if points:
+        out["keys"] = [str(k) for k in np.load(points)["key"]]
+    return out
 
 
 def summarise(tag, res):
@@ -344,14 +383,16 @@ def summarise(tag, res):
     return out
 
 
-def run_eval(st, name, cfg, params_tag, n, seed):
-    set_params(st["dir"], STAB[params_tag])
+def run_eval(st, name, cfg, params_tag, n, seed, points=None):
+    if points is None:   # placed chunks run side by side on one standalone at its default MadLoopParams
+        set_params(st["dir"], STAB[params_tag])
     cmd = [sys.executable, __file__, "eval", "--dir", st["dir"], "--mg5", st["mg5"], "--n", str(n), "--seed", str(seed),
-           "--pdg", *map(str, cfg["pdg_ids"]), "--m", *map(str, cfg["m_finals"])]
+           "--pdg", *map(str, cfg["pdg_ids"]), "--m", *map(str, cfg["m_finals"])] + (["--points", points] if points else [])
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=5400,
                        env=dict(os.environ, SETUPTOOLS_USE_DISTUTILS="stdlib"))
     js = [l for l in r.stdout.splitlines() if l.startswith("EVALJSON ")]
-    set_params(st["dir"], {})
+    if points is None:
+        set_params(st["dir"], {})
     if not js:
         return {"error": (r.stdout[-1500:] + r.stderr[-2500:])}
     return json.loads(js[-1][9:])
@@ -413,6 +454,61 @@ def amcnlo_check_poles(name, P):
     return st
 
 
+def eval_points(builds, v4, pdir, workers):
+    """the placed points of each built entry, in chunks of CHUNK: a chunk whose result is under <OUT>/evals/ is not
+    run again (a second run resumes); each entry's first chunk runs alone on its standalone (MadLoop writes its
+    helicity and loop filters on the first call), the rest side by side. {entry: {rows, keys, split_orders, c2_pred,
+    summary}} with the chunks in order; a chunk that failed is named in "errors" """
+    edir, cdir = os.path.join(OUT, "evals"), os.path.join(OUT, "chunks")
+    os.makedirs(edir, exist_ok=True)
+    os.makedirs(cdir, exist_ok=True)
+    tasks = {}
+    for (nm, var), st in builds.items():
+        if var != "v4" or not st.get("built"):
+            continue
+        z = np.load(os.path.join(pdir, f"{nm}.npz"))
+        n = len(z["key"])
+        for c, i in enumerate(range(0, n, CHUNK)):
+            f = os.path.join(cdir, f"{nm}__c{c:03d}.npz")
+            if not os.path.exists(f):
+                np.savez(f, p=z["p"][i:i + CHUNK], key=z["key"][i:i + CHUNK])
+            tasks.setdefault(nm, []).append((c, f, os.path.join(edir, f"{nm}__c{c:03d}.json"), st))
+
+    def one(nm, c, f, res_f, st):
+        if os.path.exists(res_f):
+            return
+        t0 = time.time()
+        res = run_eval(st, nm, dict(v4[nm]), "default", 0, 0, points=f)
+        res["eval_s"] = time.time() - t0
+        dst = res_f + ".err" if "error" in res else res_f   # a failed chunk runs again on the next run
+        json.dump(res, open(dst + ".tmp", "w"))
+        os.replace(dst + ".tmp", dst)   # a chunk's file exists only once complete
+        log(f"CHUNK {nm} {c}: {'error' if 'error' in res else len(res['rows'])} ({res['eval_s']:.0f} s)")
+    with cf.ThreadPoolExecutor(workers) as ex:
+        for phase in (lambda ts: ts[:1], lambda ts: ts[1:]):
+            futs = [ex.submit(one, nm, *t) for nm, ts in tasks.items() for t in phase(ts)]
+            for fu in cf.as_completed(futs):
+                fu.result()
+    out = {}
+    for nm, ts in tasks.items():
+        e = out[nm] = {"rows": [], "keys": [], "errors": [], "eval_s": 0.0}
+        for c, f, res_f, st in ts:
+            r = json.load(open(res_f if os.path.exists(res_f) else res_f + ".err")) if \
+                os.path.exists(res_f) or os.path.exists(res_f + ".err") else {"error": "not run"}
+            if "error" in r:
+                e["errors"].append({"chunk": c, "error": r["error"][-600:]})
+                continue
+            e["rows"] += r["rows"]
+            e["keys"] += r["keys"]
+            e["eval_s"] += r["eval_s"]
+            e["split_orders"], e["c2_pred"] = r["split_orders"], r["c2_pred"]
+        if e["rows"]:
+            e["summary"] = summarise(f"{nm} v4 points", {"rows": e["rows"], "c2_pred": e["c2_pred"]})
+        log(f"POINTS {nm}: {len(e['rows'])} points, {len(e['errors'])} failed chunks, {e['eval_s'] / 3600:.2f} CPU-h, "
+            f"split orders {e.get('split_orders')}")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -425,6 +521,7 @@ def main():
     a.add_argument("--no-amcnlo", action="store_true")
     a.add_argument("--catalog", nargs="*", default=None, help="catalog_v4 virt entries to read, v4 variant only")
     a.add_argument("--out", default=None, help="directory name under $SCRATCH (default zz_mixed_order_virt)")
+    a.add_argument("--points", default=None, help="a directory of <entry>.npz placed points (loop_r step 28 rev 5)")
     e = sub.add_parser("eval")
     e.add_argument("--dir", required=True)
     e.add_argument("--mg5", required=True)
@@ -432,10 +529,11 @@ def main():
     e.add_argument("--m", type=float, nargs="+", required=True)
     e.add_argument("--n", type=int, default=100)
     e.add_argument("--seed", type=int, default=7)
+    e.add_argument("--points", default=None)
     args = ap.parse_args()
 
     if args.cmd == "eval":
-        res = eval_one(args.dir, args.mg5, args.pdg, args.m, args.n, args.seed)
+        res = eval_one(args.dir, args.mg5, args.pdg, args.m, args.n, args.seed, args.points)
         print("EVALJSON " + json.dumps(res), flush=True)
         return
 
@@ -449,6 +547,9 @@ def main():
         PROCS.update(catalog_procs(args.catalog, v4))
     os.makedirs(OUT, exist_ok=True)
     names = args.only or args.catalog or list(PROCS)
+    if args.points:   # every entry has its placed points before anything is built
+        miss = [nm for nm in names if not os.path.exists(os.path.join(args.points, f"{nm}.npz"))]
+        assert not miss, f"--points {args.points}: no npz for {miss}"
     jobs = [(nm, var, *sm) for nm in names for var, sm in variants(nm, PROCS[nm]).items()]
     log(f"{len(jobs)} standalones to build under {OUT}, {args.workers} workers")
     builds = {}
@@ -472,7 +573,16 @@ def main():
                 log(f"  COMPILE_FO {nm}: {w}")
             for w in st.get("check_poles", []):
                 log(f"  CHECK_POLES {nm}: {w}")
+    for st in builds.values():
+        if st.get("built") and os.path.isdir(st.get("dir", "")):
+            st["du_kb"] = du_kb(st["dir"])
+            log(f"DISK {st['proc']} {st['var']}: {st['du_kb']} kB")
     results = {"builds": {f"{k[0]}__{k[1]}": v for k, v in builds.items()}, "evals": {}}
+    if args.points:
+        results["evals"] = eval_points(builds, v4, args.points, args.workers)
+        json.dump(results, open(os.path.join(OUT, "results.json"), "w"), default=str)
+        log(f"DONE results {os.path.join(OUT, 'results.json')}")
+        return
     tasks = []
     for (nm, var), st in builds.items():
         if not st.get("built") or var == "amcnlo":
