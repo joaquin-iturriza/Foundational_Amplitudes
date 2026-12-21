@@ -525,7 +525,8 @@ def amp_rows(rs="100000"):
 
     def cls(k):
         """side_class on massless sides (flavour, mixed and W sides apart); massive finals by C_x"""
-        sys.path.insert(0, ROOT)   # loop_factor, which side_class reads
+        if ROOT not in sys.path:   # loop_factor, which side_class reads
+            sys.path.insert(0, ROOT)
         p, side = k.split(":")
         if k == "v4_bbx_wpwm_nlo:u":
             return "top"
