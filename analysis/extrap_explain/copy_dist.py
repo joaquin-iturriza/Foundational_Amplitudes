@@ -225,7 +225,7 @@ def draw_ex():
         nm = {"shat": r"$\sqrt{\hat s}$", "msys": r"$m_{t\bar t}$" if S.family(t) == "tth" else r"$m_{HH}$",
               "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$", "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$",
               **{k: v.replace(" [GeV]", "") for k, v in S.XLAB.items()}}
-        panels.append({"label": ("median target" if i == 0 else "most copy-like target") + f"\n{tex(t)}{en}\n$P^*$: {tex(P)}",
+        panels.append({"label": ("median target" if i == 0 else "most copy-like target") + f"\n{tex(t)}{en}\n$P^*$: " + tex(P).replace(" ($m_t", "\n($m_t"),
                        "xlabel": r"$F_{\rm truth}(" + nm.get(o, o).strip("$") + ")$"})
     base = os.path.join(HERE, "figs", "copy_dist_ex")
     pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "panel_loc": "upper left",
