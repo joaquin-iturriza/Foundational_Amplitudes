@@ -28,7 +28,7 @@ from top_scan import VMIN  # noqa: E402
 
 LO, HI = "100000", "300000"
 VMAX = 1e-3
-WIDTH = {100.0: 0.093931, 172.5: 1.4915, 300.0: 8.72971, 500.0: 40.939379}   # the builds' card widths
+WIDTH = {m: R.width(m) for m in (100.0, 172.5, 300.0, 500.0)}   # top_pv's widths, the builds' card widths
 SCAN, HELD = os.path.join(DATA, "top_scan_16e.json"), os.path.join(DATA, "top_pv.json")
 PRED = os.path.join(DATA, "top_scan_pred4.json")
 PAIRS = ((100.0, 172.5), (172.5, 300.0), (172.5, 500.0))
@@ -87,24 +87,47 @@ def get(mt, rs, src, held):
     return v, (ml + p1 - ps_ if src == "ml" else p1)
 
 
+PVV = 10.0 ** np.arange(-10.0, -2.99, 0.2)   # our evaluation alone also runs below MadLoop's onset
+PVX = os.path.join(DATA, "top_dc0_pv_ext.json")
+R9 = float(HI) ** 2 / float(LO) ** 2   # s2 / s1: equal |u| at 300 TeV is v / 9
+
+
+def pv1(tasks):
+    """top_pv c0 at mu^2 = 1 for [(mt, rs, v)], computed once and kept in data/top_dc0_pv_ext.json"""
+    T = {tuple(json.loads(k)): x for k, x in json.load(open(PVX)).items()} if os.path.exists(PVX) else {}
+    key = lambda t: (t[0], t[1], float("%.12e" % t[2]), 1.0)
+    miss = sorted({key(t) for t in tasks} - set(T))
+    if miss:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(os.cpu_count()) as ex:
+            T.update(zip(miss, ex.map(_pv, miss, chunksize=1)))
+        json.dump({json.dumps(list(k)): x for k, x in T.items()}, open(PVX, "w"))
+    return np.array([T[key(t)] for t in tasks])
+
+
 def pair_read(m1, m2, src):
-    """[(|u|, DA, DB)] at the low energy's judged |u| that the high energy brackets"""
-    h = (m1, m2) == (172.5, 300.0)
+    """[(|u|, DA, DB)]: Dc0 at 100 TeV and at 300 TeV at the same |u| (v / 9), both from direct evaluations, no
+    interpolation of c0 itself. src 'pv': our evaluation on the grid PVV. src 'ml': MadLoop's judged 100 TeV points;
+    at 300 TeV MadLoop = top_pv(v / 9) + a spline in ln v of (MadLoop - top_pv), which is flat (~1e-4)"""
     s1, s2 = float(LO) ** 2, float(HI) ** 2
-    (v1, a1), (_, b1) = get(m1, LO, src, h), get(m2, LO, src, h)
-    (v2, a2), (_, b2) = get(m1, HI, src, h), get(m2, HI, src, h)
-    J2 = np.isfinite(b2 - a2)
-    x2, d2 = np.log(v2[J2] * s2), (b2 - a2)[J2]
-    o = np.argsort(x2)
-    f = CubicSpline(x2[o], d2[o])
-    out = []
-    for vv, d in zip(v1, b1 - a1):
-        lu = math.log(vv * s1)
-        if not (np.isfinite(d) and x2[o][0] <= lu <= x2[o][-1]):
-            continue
-        db = (float(f(lu)) - d) / math.log(s2 / s1)
-        out.append((vv * s1, d - db * math.log(s1), db))
-    return out
+    if src == "pv":
+        v1 = PVV
+        d1 = pv1([(m2, LO, v) for v in v1]) - pv1([(m1, LO, v) for v in v1])
+        d2 = pv1([(m2, HI, v / R9) for v in v1]) - pv1([(m1, HI, v / R9) for v in v1])
+    else:
+        h = (m1, m2) == (172.5, 300.0)
+        (v1, a1), (_, b1) = get(m1, LO, "ml", h), get(m2, LO, "ml", h)
+        (w, a2), (_, b2) = get(m1, HI, "ml", h), get(m2, HI, "ml", h)
+        (_, p2a), (_, p2b) = get(m1, HI, "pv", h), get(m2, HI, "pv", h)
+        off = (b2 - a2) - (p2b - p2a)
+        J = np.isfinite(off)
+        o = np.argsort(w[J])
+        f = CubicSpline(np.log(w[J][o]), off[J][o])
+        ok = np.isfinite(b1 - a1) & (v1 / R9 >= w[J].min() / 1.0001) & (v1 / R9 <= w[J].max() * 1.0001)
+        v1, d1 = v1[ok], (b1 - a1)[ok]
+        d2 = (pv1([(m2, HI, v / R9) for v in v1]) - pv1([(m1, HI, v / R9) for v in v1])) + f(np.log(v1 / R9))
+    db = (d2 - d1) / math.log(s2 / s1)
+    return [(v * s1, x - y * math.log(s1), y) for v, x, y in zip(v1, d1, db)]
 
 
 def records():
@@ -120,13 +143,16 @@ def records():
         arms[f"cf {tag}"] = {"label": None, "color": COL[p], "marker": None, "line": "-"}
         for src in ("ml", "pv"):
             for u, da, db in pair_read(m1, m2, src):
-                recs += [{"panel": 0, "arm": f"{src} {tag}", "x": u / m1 ** 2, "y": da},
-                         {"panel": 1, "arm": f"{src} {tag}", "x": u / m1 ** 2, "y": db}]
-        for x in 10.0 ** np.arange(-1.0, 3.01, 0.1):
-            a2, b2 = R.lp_total_width(x * m1 ** 2, m2, WIDTH[m2])
-            a1, b1 = R.lp_total_width(x * m1 ** 2, m1, WIDTH[m1])
+                recs += [{"panel": 0, "arm": f"{src} {tag}", "x": u, "y": da},
+                         {"panel": 1, "arm": f"{src} {tag}", "x": u, "y": db}]
+        for x in 10.0 ** np.arange(0.0, 7.01, 0.1):
+            a2, b2 = R.lp_total_width(x, m2, WIDTH[m2])
+            a1, b1 = R.lp_total_width(x, m1, WIDTH[m1])
             recs += [{"panel": 0, "arm": f"cf {tag}", "x": float(x), "y": a2 - a1},
                      {"panel": 1, "arm": f"cf {tag}", "x": float(x), "y": b2 - b1}]
+    arms["zero"] = {"label": "published universal one-loop\nterms (no internal $m_t$)", "color": "grey",
+                    "marker": None, "line": "--"}
+    recs += [{"panel": pn, "arm": "zero", "x": x, "y": 0.0} for pn in (0, 1) for x in (1.0, 1e7)]
     arms["key ml"] = {"label": "MadLoop", "color": "black", "marker": "o", "line": "", "open": True, "ms": 8,
                       "key": True}
     arms["key pv"] = {"label": "our evaluation of the\nsame one-loop graphs", "color": "black", "marker": "o",
@@ -145,17 +171,18 @@ def facts(recs):
         for pan, nm in ((0, "DA"), (1, "DB")):
             for src in ("ml", "pv"):
                 pts = [r for r in recs if r["arm"] == f"{src} {tag}" and r["panel"] == pan]
-                d = [abs(r["y"] - (R.lp_total_width(r["x"] * m1 ** 2, m2, WIDTH[m2])[pan]
-                                   - R.lp_total_width(r["x"] * m1 ** 2, m1, WIDTH[m1])[pan])) for r in pts]
+                d = [abs(r["y"] - (R.lp_total_width(r["x"], m2, WIDTH[m2])[pan]
+                                   - R.lp_total_width(r["x"], m1, WIDTH[m1])[pan])) for r in pts]
                 xs = [r["x"] for r in pts]
-                lines.append(f"{tag} {nm} {src}: n {len(pts)}, |u|/m1^2 {min(xs):.2g}..{max(xs):.3g}, "
+                lines.append(f"{tag} {nm} {src}: n {len(pts)}, |u| {min(xs):.2g}..{max(xs):.3g} GeV^2, "
                              f"max |x - closed| {max(d):.2e}, median {float(np.median(d)):.2e}")
     for p in PAIRS:
         tag = f"{p[0]:g}->{p[1]:g}"
         for pan, nm in ((0, "DA"), (1, "DB")):
-            a = {round(r["x"], 9): r["y"] for r in recs if r["arm"] == f"ml {tag}" and r["panel"] == pan}
-            b = {round(r["x"], 9): r["y"] for r in recs if r["arm"] == f"pv {tag}" and r["panel"] == pan}
-            lines.append(f"{tag} {nm} MadLoop - ours: max {max(abs(a[k] - b[k]) for k in a):.2e}, "
+            a = {round(math.log10(r["x"]), 6): r["y"] for r in recs if r["arm"] == f"ml {tag}" and r["panel"] == pan}
+            b = {round(math.log10(r["x"]), 6): r["y"] for r in recs if r["arm"] == f"pv {tag}" and r["panel"] == pan}
+            lines.append(f"{tag} {nm} MadLoop - ours: max {max(abs(a[k] - b[k]) for k in a if k in b):.2e} "
+                         f"on {sum(k in b for k in a)} common points, "
                          f"range of ours {min(b.values()):+.2f}..{max(b.values()):+.2f}")
     return "\n".join(lines)
 
@@ -163,9 +190,9 @@ def facts(recs):
 def main():
     recs, arms = records()   # ~4 min the first time (top_pv on every point), then from data/top_dc0_pv_mu.json
     json.dump(recs, open(os.path.join(DATA, "top_dc0_records.json"), "w"))
-    xl = r"$|u|/m_{t,1}^2$"
+    xl = r"$|u|$ [GeV$^2$]"
     spec = {"kind": "panels", "out": os.path.join(FIGS, "top_dc0"), "records": recs, "arms": arms,
-            "sharey": False, "xscale": "log", "xlabel": xl, "legend": "lower right", "legend_panel": 1,
+            "sharey": False, "xscale": "log", "xlabel": xl, "ncols": 2, "legend_spare": True,
             "legend_pt": "min",
             "panels": [{"label": "", "ylabel": r"$\Delta A = \Delta c_0 - \Delta B\,\ln(s/{\rm GeV}^2)$", "xlabel": xl},
                        {"label": "", "ylabel": r"$\Delta B = d\,\Delta c_0 / d\ln s$", "xlabel": xl}]}

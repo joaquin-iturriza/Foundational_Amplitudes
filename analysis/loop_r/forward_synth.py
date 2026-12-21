@@ -486,6 +486,87 @@ def amp_plot():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+def _proc_tex(p):
+    """a pool name as its process, e.g. v4_bbx_zz_nlo -> $b\\bar b\\to ZZ$"""
+    P = {"b": "b", "bx": r"\bar b", "d": "d", "dx": r"\bar d", "u": "u", "ux": r"\bar u", "s": "s", "c": "c",
+         "cx": r"\bar c", "g": "g", "a": r"\gamma", "z": "Z", "wp": "W^+", "wm": "W^-"}
+    name = p.replace("_nlo", "").replace("uubar_ZZ", "v4_uux_zz").replace("uubar_ddbar", "v4_uux_ddx")
+    via = " via gluon" if "qcdborn" in name else ""
+    a, b = name.replace("_qcdborn", "").split("_")[1:3]
+
+    def toks(x):
+        out = []
+        while x:
+            for t in sorted(P, key=len, reverse=True):
+                if x.startswith(t):
+                    out.append(P[t])
+                    x = x[len(t):]
+                    break
+            else:
+                raise ValueError(p)
+        return " ".join(out)
+    return f"${toks(a)} \\to {toks(b)}${via}"
+
+
+def amp_rows(rs="100000"):
+    """his 12-05 "Why exactly wouldn't there be another one?", one comparison: on every 2 -> 2 one-loop side where the
+    published forward limits change U, the ln^2 coefficient left in V/B - U with U as trained against U with those
+    limits (U_amp), placed points at sqrt s = 100 TeV (a_inf +- d, data/forward_amp_read.json); rows grouped by what the
+    Born exchanges; a side identical to the other side of its process is drawn once"""
+    import subprocess
+    amp = json.load(open(os.path.join(HERE, "data", "forward_amp_read.json")))
+    cat = json.load(open(os.path.join(HERE, "data", "forward_cat.json")))
+    syn = json.load(open(OUT_ALL))
+    G = [("gluon", "a gluon exchanged in that channel"), ("quark", "a light quark exchanged, massless final state"),
+         ("massive", r"a light quark exchanged, $W$, $Z$ or $\gamma$ final"), ("top", "a top quark exchanged"),
+         ("none", "nothing exchanged in that channel")]
+
+    def cls(k):
+        p, side = k.split(":")
+        C = cat[p]["C_x"][side]
+        if k == "v4_bbx_wpwm_nlo:u":
+            return "top"
+        return "none" if C <= 0 else "massive" if max(syn[k]["masses"]) > 0 else "gluon" if C > 2 else "quark"
+    rows = {}
+    for k, e in amp.items():
+        r = e.get(rs, {})
+        if "skip" in e or "c0-Uamp" not in r:
+            continue
+        a, b = r["c0-Urun"], r["c0-Uamp"]
+        if abs(a["a_inf"] - b["a_inf"]) < 1e-3 and cls(k) != "top":
+            continue
+        rows[k] = (cls(k), a, b)
+    recs, heads = [], []
+    for g, title in G:
+        ks = sorted((k for k in rows if rows[k][0] == g), key=lambda k: -abs(rows[k][1]["a_inf"]))
+        first = True
+        done = set()
+        for k in ks:
+            p, side = k.split(":")
+            o = f"{p}:{'u' if side == 't' else 't'}"
+            same = (o in rows and rows[o][0] == g and abs(rows[o][1]["a_inf"] - rows[k][1]["a_inf"]) < 1e-3
+                    and abs(rows[o][2]["a_inf"] - rows[k][2]["a_inf"]) < 1e-3)
+            if p in done and same:
+                continue
+            done.add(p)
+            lab = _proc_tex(p) + (r", $|t|$ or $|u|\to0$" if same else (r", $|t|\to0$" if side == "t" else r", $|u|\to0$"))
+            if first:
+                heads.append([k, title])
+                first = False
+            for arm, x in (("run", rows[k][1]), ("amp", rows[k][2])):
+                recs.append({"arm": arm, "row": k, "label": lab, "x": x["a_inf"], "xerr": [x["d"], x["d"]]})
+    arms = {"run": {"label": r"$U$ as trained", "color": "vermillion", "marker": "o", "line": ""},
+            "amp": {"label": r"$U$ + published" "\n" r"forward limits", "color": "blue",
+                    "marker": "s", "line": ""}}
+    n = len({d["row"] for d in recs}) + len(heads)
+    spec = {"kind": "ranked", "out": "analysis/loop_r/figs/forward_amp_rows", "records": recs, "arms": arms,
+            "order": "given", "headings": heads, "legend": "lower left", "vlines": [0.0],
+            "xlabel": r"coefficient of $\ln^2(\hat s/|t|)$ left as $|t|\to0$ (or $|u|$)", "h_mult": n / 8.0}
+    f = os.path.join(HERE, "data", "curve_specs", "forward_amp_rows.json")
+    json.dump(spec, open(f, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def amp_facts():
     """the numbers of figs/forward_amp: per sqrt s the sides where U_amp differs from U as trained, their |a_inf| range
     under each (settled ones: d < SETTLE), the unchanged top side; the pools' test (ii) verdict counts and its numbers on
@@ -566,6 +647,9 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "amp_facts":
         amp_facts()
+        sys.exit(0)
+    if cmd == "amp_rows":   # his 12-05 question: figs/forward_amp_rows (one comparison, one row per side)
+        amp_rows()
         sys.exit(0)
     if cmd == "amp_plot":   # step 27: figs/forward_amp (U as trained against U_amp, placed points and pools)
         amp_plot()

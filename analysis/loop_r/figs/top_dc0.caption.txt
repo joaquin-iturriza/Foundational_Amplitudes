@@ -1,10 +1,16 @@
-How the top-quark mass enters the forward one-loop amplitude of b b~ -> W+W- through top-quark exchange (the u side). c0 is the
-eps^0 coefficient of the one-loop virtual over the Born, V/B (HV scheme, mu^2 = 1 GeV^2). Changing the top mass from
-m_t,1 to m_t,2 changes it, at fixed |u|, by Delta c0 = c0(m_t,2) - c0(m_t,1) = Delta A + Delta B ln(s/GeV^2); Delta B
-(right) is read from sqrt s = 100 and 300 TeV at equal |u|, and Delta A (left) is what is left at 100 TeV. Each colour
-is one pair of top masses (tree-level top widths 0.094, 1.49, 8.73 and 40.9 GeV at m_t = 100, 172.5, 300 and 500 GeV).
-Rings: MadLoop (MG5_aMC 3.7.0); dots: our own evaluation of the same one-loop graphs at the same momenta (tensor
-reduction in high-precision arithmetic); lines: the closed form of the forward limit derived for this process, to
-leading power in |u|/s. Points span |u|/s from 4e-6 to 1e-3: at smaller |u|/s MadLoop's double precision fails at
-300 TeV. MadLoop's values, computed at mu^2 = s, are moved to mu^2 = 1 GeV^2 with our evaluation's own mu dependence.
-The 172.5 -> 300 GeV pair uses its own set of momenta.
+The forward limit of the one-loop b b~ -> W+W- amplitude where the Born exchanges a top quark (u = (p_b - p_W-)^2 small,
+|u| << s): how its finite part depends on the top mass, a term the published universal one-loop structures (soft and
+collinear I-operator logs, Sudakov logs, the Coulomb term; none depends on an internal mass) do not contain. c0 is the
+eps^0 coefficient of the one-loop virtual over the Born, V/B (HV scheme, mu^2 = 1 GeV^2; the top propagator carries
+its tree-level width, 0.094, 1.49, 8.73 and 40.9 GeV at m_t = 100, 172.5, 300 and 500 GeV). Changing the top mass from
+m_t,1 to m_t,2 at fixed |u| changes it by Delta c0 = c0(m_t,2) - c0(m_t,1) = Delta A + Delta B ln(s/GeV^2): Delta B
+(right) is read from sqrt s = 100 and 300 TeV at equal |u|, Delta A (left) is what is left at 100 TeV. Each colour is
+one pair of top masses. Rings: MadLoop (MG5_aMC 3.7.0), from the smallest |u| at which its 300 TeV values are trusted
+(|u|/s = 4e-7, a decade above where its double precision fails) to |u|/s = 1e-3 at 100 TeV; dots: our own evaluation
+of the same one-loop graphs (tensor reduction in high-precision arithmetic), down to |u| = 1 GeV^2; lines: our closed form of this forward limit, from expanding the one-loop graphs to leading power in |u|/s
+and m_t^2/s; dashed: the published universal terms, which give Delta c0 = 0. MadLoop's values, computed at mu^2 = s,
+are moved to mu^2 = 1 GeV^2 with our evaluation's own mu dependence.
+The dots lie on the lines to within 0.06 in Delta A and 3e-3 in Delta B at |u| < 1e5 GeV^2; that constant gap falls
+like m_t^2/s (0.001 at 300 TeV, below 1e-4 at 1000 TeV for 172.5 -> 500), and at large |u| the gap grows with |u|/s,
+both as the closed form's leading power says. MadLoop agrees with our evaluation to 1.7e-4 in Delta B and 9e-3 in
+Delta A.
