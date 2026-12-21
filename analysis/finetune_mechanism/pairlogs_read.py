@@ -110,6 +110,7 @@ def main():
               + (f" one-seed {r['one_seed']:.3g}" if "one_seed" in r else ""))
     print("missing", res["missing"], "blowups", res["blowup_at"])
     plot(res)
+    print(json.dumps(res))   # last line: the numbers for % claim: lines (tools/verify_claims.py)
 
 
 ORDER = ("off", "pair", "soft", "softpair")
