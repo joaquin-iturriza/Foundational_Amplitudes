@@ -13600,9 +13600,11 @@ spread (Sec.~\ref{par:ftedge_selection}).
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15_weights.pdf}
 \caption{The fine-tune at the fine-tune search's pick (black) moves every parameter group of the parent by more
-than its own norm by the end of the warmup; the fine-tune at batch 385 (green) ends closer to the parent in every
-group than the from-scratch network at the same batch and learning rate (blue) moves from its initialization, and
-along the straight line to the selected weights only the fine-tune at the search's pick rises well above its start, by factors 2.42 and 2.62 in its surviving seeds, while every other seed stays within a factor 1.19. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
+than its own norm by the end of the warmup, while the fine-tune at batch 385 (green) ends closer to the parent in every
+group than the from-scratch network at the same batch and learning rate (blue) moves from its initialization. Along
+the straight line to the selected weights only the fine-tune at the search's pick rises well above its start, its
+geometric mean by a factor 1.7 and its two surviving seeds by 2.42 and 2.62, while every other seed stays within a
+factor 1.19. The distance along the whole training is in Fig.~\ref{fig:ftedge_s15_traj}. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
 standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup. Blue
 circles: trained from scratch with the target's own $\mu=3.256$, $\sigma=0.146$; vermillion squares: from scratch with
 the parent's $\mu=0.220$, $\sigma=5.474$; green diamonds, reddish-purple down triangles and black triangles: fine-tuned from
@@ -13615,13 +13617,16 @@ embedding, the eight blocks and the output head, at $k=885$ (left, the first che
 $k=8500$ (middle). The from-scratch networks train at batch 385 and learning rate 0.0018 (blue) and batch 290 and
 0.0028 (vermillion). Right: validation median
 $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ of the weights $\theta(\alpha)=\theta_0+\alpha(\theta_{\rm
-best}-\theta_0)$ on the straight line from the start to the checkpoint of lowest validation loss, in 21 steps of
-$\alpha$.}
+sel}-\theta_0)$ on the straight line from the start to the checkpoint of lowest validation loss $\theta_{\rm sel}$, in
+21 steps of $\alpha$; at $\alpha=0$ the from-scratch networks are at their random initialization, so the one at the
+parent's wider standardization (vermillion) starts higher.}
 \label{fig:ftedge_s15_weights}
-% src: python3 analysis/ft_edge/s15_weights.py --claims @ef63aed6c
+% src: python3 analysis/ft_edge/s15_weights.py --claims @adb18acf4
 % claim: F.line_rise_seed_min=2.42
 % claim: F.line_rise_seed_max=2.62
 % claim: F655.line_rise_seed_max=1.19
+% claim: F.line_rise=1.7
+% allow: 0 because it is the line's start alpha
 % allow: 3162 8500 850 3.256 0.146 0.220 5.474 385 0.0018 285 0.012 1339 0.055 42 879 43 44 885 21 290 0.0028 because they are the training size, the schedule, the standardizations, the arms' batch sizes and learning rates, the blown run's seed and step and the plotted steps and line points
 % figure: analysis/ft_edge/data/s15_weights_spec.json drawn by tools/plot.py @ef63aed6c
 \end{figure}
@@ -13658,9 +13663,9 @@ from-scratch network, each at its own search's pick, $3$ of which rest on fewer 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_selection_arms.pdf}
-\caption{On its final weights the fine-tune at batch 385 (green) sits below the from-scratch network at the
-parent's standardization (vermillion), at the checkpoint of lowest validation loss above it, both within the seed
-bars; at both, the from-scratch network with the target's own standardization (blue) is below every other network. One-loop
+\caption{The fine-tune at batch 385 (green) sits below the from-scratch network at the parent's standardization
+(vermillion) on its final weights and above it at the checkpoint of lowest validation loss, both times within the
+seed bars; at both, the from-scratch network with the target's own standardization (blue) is below every other network. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup. Blue circles: trained from
 scratch with the target's own $\mu=3.256$, $\sigma=0.146$, at batch 385 and learning rate 0.0018; vermillion squares:
@@ -13668,9 +13673,10 @@ from scratch with the parent's $\mu=0.220$, $\sigma=5.474$, at batch 290 and lea
 reddish-purple down triangles and black triangles: fine-tuned from the parent (with its $\mu$ and $\sigma$) at batch
 385 and learning rate 0.0018, batch 285 and 0.012, and batch 1339 and 0.055 (the fine-tune search's pick). Markers:
 geometric mean over three seeds of the validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; bars: the lowest and highest seed; the black
-arm's seed 42 diverged at step 879 and is left out. Left: at the checkpoint of lowest validation loss
-$\theta_{\rm sel}$; right: at the final weights $\theta_{8500}$. The networks stand side by side along the horizontal
-axis.}
+arm's seed 42 diverged at step 879 and is left out; the blue bars, and the black ones on the right, are shorter
+than the markers. Left: at the checkpoint of lowest validation loss $\theta_{\rm sel}$; right: at the final weights
+$\theta_{8500}$. The vermillion network's three seeds select their final weights, so its two markers agree. The
+networks stand side by side along the horizontal axis.}
 \label{fig:ftedge_selection_arms}
 % allow: 3162 8500 850 3.256 0.146 0.220 5.474 385 0.0018 290 0.0028 285 0.012 1339 0.055 42 879 because they are the training size, the schedule, the standardizations, the arms' batch sizes and learning rates (data/step15r_runs.json hp) and the blown run's seed and step
 % figure: analysis/ft_edge/data/selection_arms_spec.json drawn by tools/plot.py @ef63aed6c
@@ -13679,25 +13685,29 @@ axis.}
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_selection_pairs.pdf}
-\caption{Selecting the checkpoint of lowest validation loss in place of the final weights changes the verdict of few
-of the comparisons between fine-tuned and from-scratch networks. Each point is one comparison of two networks $A$ and
-$B$ that differ in one part of the fine-tune (its weights, its path through the pipeline, its batch size and learning
-rate, the target's standardization or input statistics), $A$ the one with that part; one point is the fine-tune at its
-search's pick against the from-scratch network at its own, $A$ the fine-tune. On $b\bar b\to ZZ$ at tree level or
+\caption{Selecting the checkpoint of lowest validation loss in place of the final weights changes the verdict of $4$
+of the $62$ comparisons between fine-tuned and from-scratch networks. Each point is one comparison of two networks $A$
+and $B$ that differ in one part of the fine-tune (its starting weights, the code that loads and standardizes the data,
+its batch size and learning rate, the target's standardization or input statistics), $A$ the one with that part; $6$
+of the points are the fine-tune at its search's pick against the from-scratch network at its own, $A$ the fine-tune. On $b\bar b\to ZZ$ at tree level or
 one-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, 8500
-steps, three seeds each, less the runs that blew up or carry no trajectory: $51$ comparisons are over three seeds on
-both sides, $6$ over two on one side and $5$ over a single seed on one side, all of them with the fine-tune at its
-search's pick or the from-scratch network at that pick's batch size and learning rate on the short side (with one seed,
-$s$ is the other network's spread alone); $\bar m$ is the geometric mean over the seeds of the validation median
+steps, three seeds each, less $9$ runs that blew up or whose checkpoints were not kept. So $51$ comparisons are over
+three seeds on both sides, $6$ over two seeds on one side and $5$ over a single seed on at least one side. The short
+side is always the fine-tune at its search's pick or the from-scratch network at that pick's batch size and learning
+rate; with one seed, $s$ is the other network's spread alone. $\bar m$ is the geometric mean over the seeds of the validation median
 $|\ln(\text{pred}/\text{true})|$, at the checkpoint of lowest validation loss $\theta_{\rm sel}$ (horizontal) and at
-the final weights $\theta_{8500}$ (vertical). The verdict is $A$ better, $B$ better or neither, by whether the ratio
-lies beyond $s$ or $1/s$, with $s$ the larger of the two networks' seed spreads (highest over lowest seed). Blue: the
+the final weights $\theta_{8500}$ (vertical). The verdict is $A$ better (ratio below $1/s$), $B$ better (above $s$) or
+neither, with $s$ the larger of the two networks' seed spreads (highest over lowest seed). Blue: the
 verdict is the same at both, vermillion: it changes; filled circles and squares: $e^+e^-\to t\bar t$, open triangles and
 diamonds: $b\bar b\to ZZ$; dotted line: equal ratios. Because $s$ differs from pair to pair, a point far from the line
 can keep its verdict.}
 \label{fig:ftedge_selection_pairs}
 % src: python3 analysis/ft_edge/selection_flips.py @e53694fef
 % claim: n_seeds.3=51
+% claim: n_flips=4
+% claim: n_pairs=62
+% claim: n_dropped_distinct=9
+% claim: n_fs=6
 % claim: n_seeds.2=6
 % claim: n_seeds.1=5
 % allow: 3162 8500 1 because they are the training size, the schedule and the reciprocal of the band
