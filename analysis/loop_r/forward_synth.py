@@ -519,14 +519,20 @@ def amp_rows(rs="100000"):
     syn = json.load(open(OUT_ALL))
     G = [("gluon", "a gluon exchanged in that channel"), ("quark", "a light quark exchanged, massless final state"),
          ("massive", r"a light quark exchanged, $W$, $Z$ or $\gamma$ final"), ("top", "a top quark exchanged"),
+         ("flavour", "a quark pair exchanged (flavour exchange)"),
+         ("mixed", "four quarks, QCD and electroweak Borns mixed"),
          ("none", "nothing exchanged in that channel")]
 
     def cls(k):
+        """side_class on massless sides (flavour, mixed and W sides apart); massive finals by C_x"""
+        sys.path.insert(0, ROOT)   # loop_factor, which side_class reads
         p, side = k.split(":")
-        C = cat[p]["C_x"][side]
         if k == "v4_bbx_wpwm_nlo:u":
             return "top"
-        return "none" if C <= 0 else "massive" if max(syn[k]["masses"]) > 0 else "gluon" if C > 2 else "quark"
+        if max(syn[k]["masses"]) > 0:
+            return "massive" if cat[p]["C_x"][side] > 0 else "none"
+        c = side_class(p, syn[k]["pdg"], side, cc=syn[k]["1000"].get("cc"), legs=syn[k]["1000"].get("cc_legs"))
+        return {"w": "none"}.get(c, c)
     rows = {}
     for k, e in amp.items():
         r = e.get(rs, {})
@@ -558,6 +564,12 @@ def amp_rows(rs="100000"):
     arms = {"run": {"label": r"$U$ as trained", "color": "vermillion", "marker": "o", "line": ""},
             "amp": {"label": r"$U$ + published" "\n" r"forward limits", "color": "blue",
                     "marker": "s", "line": ""}}
+    left = [(k, rows[k][0], round(rows[k][2]["a_inf"], 4), round(rows[k][2]["d"], 4)) for k in rows
+            if abs(rows[k][2]["a_inf"]) > 3 * rows[k][2]["d"]]
+    json.dump({"rs": rs, "drawn": len(rows), "unchanged": sum(1 for k, e in amp.items() if k not in rows),
+               "left_resolved": left,
+               "max_unchanged_a": max(abs(e[rs]["c0-Urun"]["a_inf"]) for k, e in amp.items() if k not in rows)},
+              open(os.path.join(HERE, "data", "forward_amp_rows_facts.json"), "w"), indent=1)
     n = len({d["row"] for d in recs}) + len(heads)
     spec = {"kind": "ranked", "out": "analysis/loop_r/figs/forward_amp_rows", "records": recs, "arms": arms,
             "order": "given", "headings": heads, "legend": "lower left", "vlines": [0.0],

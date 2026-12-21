@@ -8,8 +8,9 @@ and the fit's own error. 0 (dotted) means no double logarithm is left. Orange: U
 (soft and collinear double logs, Coulomb and Sudakov terms, and one forward term C_F ln^2). Blue: U with the published
 forward limits of each channel added (the exchanged particle's colour charge; the flavour-exchange double log,
 arXiv:2610.40823; the q q~ -> V V' and V gamma remainders, hep-ph/9803250, and q g -> q V, hep-ph/9708239). The 35
-sides where the published limits change nothing are not drawn; U as trained leaves |a| <= 1.3e-3 on them. Two things are
-left: the top-quark exchange of b b~ -> W+W- keeps its double log (-1.36), which none of the one-loop papers we read
-(those above and the ones in the study's folder) gives; and the six four-quark sides that exchange a gluon keep 0.25
-at 100 TeV, absent at 1 TeV (where they read 0.00), which comes with the top quark entering the loops above its mass
-(its cause is open). Only the forward limit of 2 -> 2 processes is tested here; other regions are not.
+sides where the published limits change nothing are not drawn; U as trained leaves |a| <= 1.3e-3 on them. With the published limits,
+the coefficient left is resolved from 0 (|a| > 3 x its error) on five sides only: the top-quark exchange of
+b b~ -> W+W- (-1.36 +- 0.03), which none of the one-loop papers we read (those above and the ones in the study's
+folder) gives; the two four-quark sides whose Born mixes QCD and electroweak orders (d b -> b d, d s -> d s:
+0.041 +- 0.0001); and b g -> b Z, d g -> d Z (-0.003). The 0.25 +- 0.19 on the six four-quark gluon-exchange sides
+is not resolved from 0 (it reads 0.00 at 1 TeV). Only the forward limit of 2 -> 2 processes is tested here.

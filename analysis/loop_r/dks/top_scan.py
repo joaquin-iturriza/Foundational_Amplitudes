@@ -594,6 +594,31 @@ def read16e(scan=SCAN16E, pred=PRED, c2=PRED_C2, verbose=True):
     return out.split(":")[0] + " / ROW " + row, L
 
 
+def read16h(scan=SCAN16E, pred=PRED):
+    """rev 16h: 1000 TeV on the quad labels. Per mass with a quad set, r = MadLoop c0 - (top_pv + dhv) on the judged
+    points (v >= VMIN), its median and max |r - median|, quad beside double; and the largest |quad - double| per v
+    range, which bounds the double labels where no quad set exists (m_t 500)"""
+    S = scan if isinstance(scan, dict) else json.load(open(scan))
+    P = pred if isinstance(pred, dict) else json.load(open(pred))
+    rs, L = "1000000", ["rev 16h: 1000 TeV, MadLoop - (top_pv + dhv) on judged points (v >= %.2e)" % VMIN["1000000"]]
+    for mt, q in ((100.0, "v4_bbx_wpwm_mt100_qp_nlo:u"), (172.5, "v4_bbx_wpwm_mt172p5_qp_nlo:u")):
+        p = P[key(mt)][rs]
+        v = np.array(p["v"])
+        J = v >= VMIN[rs] / 1.0001
+        c = {}
+        for tag, k in (("double", key(mt)), ("quad", q)):
+            c[tag] = np.array(S[k][rs]["c0_ml"], float)
+            r = (c[tag] - np.array(p["c0"]) - np.array(p["dhv"]))[J]
+            m = float(np.median(r))
+            i = int(np.argmax(np.abs(r - m)))
+            L.append(f"  m_t {mt:g} {tag}: median {m:+.2e}, max |r - median| {abs(r[i] - m):.2e} at v {v[J][i]:.1e}")
+        dd = np.abs(c["quad"] - c["double"])
+        for lo, hi in ((VMIN[rs], 1e-2), (1e-2, 0.1001)):
+            K = J & (v >= lo / 1.0001) & (v <= hi)
+            L.append(f"  m_t {mt:g} |quad - double| over v {lo:.1e} .. {min(hi, 0.1):.1e}: max {dd[K].max():.2e}")
+    return L
+
+
 # ---------------------------------------------------------------- selftest
 def _synth():
     """a prediction layout on the scan's grid without top_pv: c0 = fwd_top's form, dhv = C_F (Gamma/m)^2 x/(1+x)"""
@@ -764,6 +789,10 @@ if __name__ == "__main__":
         print("\n".join(scan_compare(verbose=False)[1]))   # every return path, the early "no read" ones too
     elif cmd == "c2pred":
         c2pred()
+    elif cmd == "read16h":
+        t = "\n".join(read16h())
+        print(t)
+        open(os.path.join(DATA, "top_scan_16h_read.txt"), "w").write(t + "\n")
     elif cmd == "read16e":
         t = "\n".join(read16e(verbose=False)[1])
         open(os.path.join(DATA, "top_scan_16e_read.txt"), "w").write(t + "\n")

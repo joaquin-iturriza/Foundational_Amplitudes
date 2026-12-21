@@ -1266,3 +1266,8 @@ MadLoop agrees with top_pv to Delta B <= 1.7e-4 and Delta A <= 8.9e-3 (top_fig.p
 using them. Next: rev 16b (A)'s next step (dhv into top_pv.to_hv, then the impact factors and the width term), then the
 step on two loops.
 A MadLoop 3000 TeV relabel (qpthr at 3000 TeV only, a ten-minute limit) only if a later read needs it.
+Rev 16h amended after the repo-reviewer (FIX at 6bcfcd8ad): its 1000 TeV numbers now come from `dks/top_scan.py
+read16h` (data/top_scan_16h_read.txt). m_t 500 has no quad set at 1000 TeV; its double labels are judged only for
+v <= 1e-2, where the controls' |quad - double| is <= 1.3e-3 (m_t 100) and 1.0e-3 (172.5), under the 0.01 bar; above
+1e-2 the m_t 100 control reaches 1.9e-2, so 500's points there are left out. The bar change (5e-4 -> 0.01) was made
+after the read and is stated as such; it goes to the design-reviewer with this amendment.

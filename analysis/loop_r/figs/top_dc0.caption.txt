@@ -10,7 +10,8 @@ one pair of top masses. Rings: MadLoop (MG5_aMC 3.7.0), from the smallest |u| at
 of the same one-loop graphs (tensor reduction in high-precision arithmetic), down to |u| = 1 GeV^2; lines: our closed form of this forward limit, from expanding the one-loop graphs to leading power in |u|/s
 and m_t^2/s; dashed: the published universal terms, which give Delta c0 = 0. MadLoop's values, computed at mu^2 = s,
 are moved to mu^2 = 1 GeV^2 with our evaluation's own mu dependence.
-The dots lie on the lines to within 0.06 in Delta A and 3e-3 in Delta B at |u| < 1e5 GeV^2; that constant gap falls
-like m_t^2/s (0.001 at 300 TeV, below 1e-4 at 1000 TeV for 172.5 -> 500), and at large |u| the gap grows with |u|/s,
-both as the closed form's leading power says. MadLoop agrees with our evaluation to 1.7e-4 in Delta B and 9e-3 in
-Delta A.
+Below |u| = 1e5 GeV^2 the dots lie on the lines to within 0.06 in Delta A and 2.3e-3 in Delta B (172.5 -> 500; 0.02
+and 7e-4 for the other pairs). That gap falls with s, about like m_t^2/s: Delta c0 minus the closed form at
+|u| = 100 GeV^2 for 172.5 -> 500 is 6.0e-3, 9.9e-4, 1.3e-4 and 1.9e-5 at sqrt s = 100, 300, 1000 and 3000 TeV, as a
+leading-power form's should; at large |u| the gap grows with |u|/s. MadLoop agrees with our evaluation to 1.7e-4 in
+Delta B and 9e-3 in Delta A.

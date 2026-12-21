@@ -1,0 +1,9 @@
+rev 16h: 1000 TeV, MadLoop - (top_pv + dhv) on judged points (v >= 1.58e-06)
+  m_t 100 double: median -1.01e-07, max |r - median| 1.88e-02 at v 1.0e-01
+  m_t 100 quad: median +2.32e-06, max |r - median| 2.17e-06 at v 1.0e-01
+  m_t 100 |quad - double| over v 1.6e-06 .. 1.0e-02: max 1.34e-03
+  m_t 100 |quad - double| over v 1.0e-02 .. 1.0e-01: max 1.88e-02
+  m_t 172.5 double: median +3.93e-06, max |r - median| 1.55e-03 at v 1.0e-01
+  m_t 172.5 quad: median +1.36e-06, max |r - median| 1.19e-06 at v 1.0e-01
+  m_t 172.5 |quad - double| over v 1.6e-06 .. 1.0e-02: max 1.02e-03
+  m_t 172.5 |quad - double| over v 1.0e-02 .. 1.0e-01: max 1.55e-03

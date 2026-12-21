@@ -184,6 +184,21 @@ def facts(recs):
             lines.append(f"{tag} {nm} MadLoop - ours: max {max(abs(a[k] - b[k]) for k in a if k in b):.2e} "
                          f"on {sum(k in b for k in a)} common points, "
                          f"range of ours {min(b.values()):+.2f}..{max(b.values()):+.2f}")
+    for p in PAIRS:   # the small-|u| plateau: our evaluation against the closed form below |u| = 1e5 GeV^2
+        m1, m2 = p
+        tag = f"{m1:g}->{m2:g}"
+        for pan, nm in ((0, "DA"), (1, "DB")):
+            d = [abs(r["y"] - (R.lp_total_width(r["x"], m2, WIDTH[m2])[pan] - R.lp_total_width(r["x"], m1, WIDTH[m1])[pan]))
+                 for r in recs if r["arm"] == f"pv {tag}" and r["panel"] == pan and r["x"] < 1e5]
+            lines.append(f"{tag} {nm} ours - closed at |u| < 1e5 GeV^2: max {max(d):.2e}")
+    u, (m1, m2) = 100.0, PAIRS[2]   # the plateau gap against sqrt s: Dc0 - closed form at |u| = 100 GeV^2
+    a = [R.lp_total_width(u, m, WIDTH[m]) for m in (m1, m2)]
+    for rs in ("100000", "300000", "1000000", "3000000"):
+        v = u / float(rs) ** 2
+        d = float(pv1([(m2, rs, v)])[0] - pv1([(m1, rs, v)])[0])
+        cf = (a[1][0] - a[0][0]) + (a[1][1] - a[0][1]) * math.log(float(rs) ** 2)
+        lines.append(f"gap {m1:g}->{m2:g} |u| = 100 GeV^2, sqrt s {int(rs) // 1000} TeV: Dc0 - closed {d - cf:+.2e}, "
+                     f"m2^2/s {m2 ** 2 / float(rs) ** 2:.1e}")
     return "\n".join(lines)
 
 
