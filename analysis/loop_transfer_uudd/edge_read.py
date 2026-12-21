@@ -501,6 +501,42 @@ def read_b2():
     print("missing cells:", sorted({f"{D}_{x}" for D, a, b in pairs for x in (a, b) if len(per.get(f"{D}_{x}", {})) < 3}))
 
 
+PARTS = ("S", "SP", "SatF", "NatS", "FatS", "F")   # from scratch, then what each arm takes from the fine-tune
+PLAIN = {"S": "from scratch",
+         "SP": "from scratch, target scaled\nby the parent's $\\mu,\\sigma$",
+         "SatF": "from scratch at the fine-tune's\nlearning rate and batch",
+         "NatS": "fresh weights, the parent's\ninputs and $\\mu,\\sigma$",
+         "FatS": "parent's weights, inputs, $\\mu,\\sigma$;\nfrom scratch's lr and batch",
+         "F": "full fine-tune (parent's weights,\ninputs, $\\mu,\\sigma$, lr, batch, layer decay)"}
+
+
+def figs3():
+    """edge_parts (Joaquin 2026-12-21 on edge_path_test: "6. Okay? I have no idea what this is exactly"): per D_train
+    one panel, each arm's test med|ln| as the mean of its 3 seeds with a min-max error bar, from scratch first and its
+    3-seed range shaded across the panel, so each part of the fine-tune reads against from scratch directly."""
+    import subprocess
+    R = json.load(open(OUT))
+    arms = {a: {"label": PLAIN[a], "color": STY[a][0], "marker": STY[a][1], "ms": 5, "line": None} for a in PARTS}
+    arms["band"] = {"label": "from scratch, 3-seed range", "color": "blue", "band": True}
+    arms["how"] = {"label": "marker: mean of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
+    recs = []
+    for i, D in enumerate((4, 6)):
+        for j, a in enumerate(PARTS):
+            v = [R["runs"][f"d{D}_{a}_s{s}"]["all"] for s in SEEDS]
+            m = float(np.mean(v))
+            recs.append({"panel": i, "arm": a, "x": j, "y": m, "yerr": [m - min(v), max(v) - m]})
+            if a == "S":
+                recs += [{"panel": i, "arm": "band", "x": x, "lo": min(v), "hi": max(v)} for x in (-0.5, len(PARTS) - 0.5)]
+    sp = {"kind": "panels", "out": os.path.join(FIG, "edge_parts"), "records": recs, "arms": arms,
+          "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": []} for lab in ("10^2", "10^3")],
+          "sharey": False, "yscale": "log", "ylabel": YLAB + r" (test)", "process": LAB, "legend_spare": True, "spare_h_mult": 1.3,
+          "panel_loc": "upper left"}
+    os.makedirs(SPECS, exist_ok=True)
+    f = os.path.join(SPECS, "edge_parts.json")
+    json.dump(sp, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def _self_check():
     assert verdict([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])["verdict"] == "below"
     assert verdict([1.0, 1.3, 1.1], [1.0, 1.0, 1.0])["verdict"] == "within"   # 1.1 < band 1.3
@@ -510,4 +546,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2, "figs3": figs3}[sys.argv[1]](*sys.argv[2:])

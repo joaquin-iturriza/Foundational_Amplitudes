@@ -1,0 +1,228 @@
+{
+"kind": "panels",
+"out": "/home/joaquin/work/FA/analysis/loop_transfer_uudd/figs_uuddg/edge_parts",
+"records": [
+{
+"panel": 0,
+"arm": "S",
+"x": 0,
+"y": 0.6566081587279178,
+"yerr": [
+0.13037901029754195,
+0.09364751360683243
+]
+},
+{
+"panel": 0,
+"arm": "band",
+"x": -0.5,
+"lo": 0.5262291484303758,
+"hi": 0.7502556723347502
+},
+{
+"panel": 0,
+"arm": "band",
+"x": 5.5,
+"lo": 0.5262291484303758,
+"hi": 0.7502556723347502
+},
+{
+"panel": 0,
+"arm": "SP",
+"x": 1,
+"y": 0.6218008940425868,
+"yerr": [
+0.016971597051247844,
+0.03392454902583175
+]
+},
+{
+"panel": 0,
+"arm": "SatF",
+"x": 2,
+"y": 0.5376589457385017,
+"yerr": [
+0.07786617400911744,
+0.1364916115388748
+]
+},
+{
+"panel": 0,
+"arm": "NatS",
+"x": 3,
+"y": 0.66969934708533,
+"yerr": [
+0.03654508265983569,
+0.058831645696359125
+]
+},
+{
+"panel": 0,
+"arm": "FatS",
+"x": 4,
+"y": 0.6637242005119521,
+"yerr": [
+0.03482975471103966,
+0.02872709253606942
+]
+},
+{
+"panel": 0,
+"arm": "F",
+"x": 5,
+"y": 0.6027819879362103,
+"yerr": [
+0.06194768898886738,
+0.04456208410449003
+]
+},
+{
+"panel": 1,
+"arm": "S",
+"x": 0,
+"y": 0.0926105366945658,
+"yerr": [
+0.01889165339753933,
+0.014444087160731992
+]
+},
+{
+"panel": 1,
+"arm": "band",
+"x": -0.5,
+"lo": 0.07371888329702647,
+"hi": 0.10705462385529779
+},
+{
+"panel": 1,
+"arm": "band",
+"x": 5.5,
+"lo": 0.07371888329702647,
+"hi": 0.10705462385529779
+},
+{
+"panel": 1,
+"arm": "SP",
+"x": 1,
+"y": 0.08338531655996771,
+"yerr": [
+0.008458721025422583,
+0.010878160853045202
+]
+},
+{
+"panel": 1,
+"arm": "SatF",
+"x": 2,
+"y": 0.0800740902293861,
+"yerr": [
+0.004836922351514894,
+0.00784189644819
+]
+},
+{
+"panel": 1,
+"arm": "NatS",
+"x": 3,
+"y": 0.08314654556499108,
+"yerr": [
+0.0027646363623606424,
+0.0021093431772507554
+]
+},
+{
+"panel": 1,
+"arm": "FatS",
+"x": 4,
+"y": 0.09492782484955999,
+"yerr": [
+0.009712716713745975,
+0.006636336314138652
+]
+},
+{
+"panel": 1,
+"arm": "F",
+"x": 5,
+"y": 0.08828224622246539,
+"yerr": [
+0.012706301763928785,
+0.008209194487358393
+]
+}
+],
+"arms": {
+"S": {
+"label": "from scratch",
+"color": "blue",
+"marker": "o",
+"ms": 5,
+"line": null
+},
+"SP": {
+"label": "from scratch, target scaled\nby the parent's $\\mu,\\sigma$",
+"color": "grey",
+"marker": "v",
+"ms": 5,
+"line": null
+},
+"SatF": {
+"label": "from scratch at the fine-tune's\nlearning rate and batch",
+"color": "orange",
+"marker": "P",
+"ms": 5,
+"line": null
+},
+"NatS": {
+"label": "fresh weights, the parent's\ninputs and $\\mu,\\sigma$",
+"color": "green",
+"marker": "^",
+"ms": 5,
+"line": null
+},
+"FatS": {
+"label": "parent's weights, inputs, $\\mu,\\sigma$;\nfrom scratch's lr and batch",
+"color": "purple",
+"marker": "D",
+"ms": 5,
+"line": null
+},
+"F": {
+"label": "full fine-tune (parent's weights,\ninputs, $\\mu,\\sigma$, lr, batch, layer decay)",
+"color": "vermillion",
+"marker": "s",
+"ms": 5,
+"line": null
+},
+"band": {
+"label": "from scratch, 3-seed range",
+"color": "blue",
+"band": true
+},
+"how": {
+"label": "marker: mean of 3 seeds;\nbar: their lowest to highest",
+"color": "grey",
+"marker": "|",
+"ms": 10,
+"line": null,
+"key": true
+}
+},
+"panels": [
+{
+"label": "$D_{\\rm train}=10^2$",
+"xticks": []
+},
+{
+"label": "$D_{\\rm train}=10^3$",
+"xticks": []
+}
+],
+"sharey": false,
+"yscale": "log",
+"ylabel": "$\\mathrm{med}\\,|\\ln(|V_{\\rm pred}|/|V_{\\rm true}|)|$ (test)",
+"process": "$u\\bar u\\to d\\bar d g$, one loop",
+"legend_spare": true,
+"spare_h_mult": 1.3,
+"panel_loc": "upper left"
+}

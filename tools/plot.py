@@ -461,7 +461,11 @@ def panels(ps, spec, recs):
         spare._ps_h_mult = spec.get("spare_h_mult", 1.0)   # the legend's box no taller than its legend (a box alone in its row)
         for arm, a in spec["arms"].items():
             if a.get("label") and (a.get("key") or any(d["arm"] == arm for d in recs)):
-                spare.plot([], [], **_style(ps, a))
+                if a.get("band"):   # a shaded range keyed as a patch, as fill_between draws it
+                    kw = _style(ps, a)
+                    spare.fill_between([], [], [], color=kw["color"], alpha=0.25, lw=0, label=kw["label"])
+                else:
+                    spare.plot([], [], **_style(ps, a))
         # its frame, ticks and grid hidden but the axes kept on (save refuses a legend in an axes turned off)
         spare.tick_params(which="both", left=False, labelleft=False, bottom=False, labelbottom=False)
         for sp in spare.spines.values():
