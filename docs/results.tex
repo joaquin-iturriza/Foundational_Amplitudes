@@ -13012,7 +13012,7 @@ logarithms alone and pair logarithms with the rescale, seeds $42$--$47$ each, an
 geometric mean over seeds of one arm over another, with the two-sigma interval from each arm's own seed spread. On
 $q\bar q\to Z+4g$ we do not rerun them: at the current setup the pair logarithms alone leave its validation within the
 seed spread of scratch training (Fig.~\ref{fig:ftm_zng4g_onesetting}), so there is no cost to trace back.
-% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @e05ee7c59
+% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @30ab0cab1
 % claim: ratios.softpair/soft|coll.one_seed=0.047
 % claim: ratios.softpair/soft|bulk.one_seed=0.20
 % allow: 2 5 42 47 4g because they are the square in the pair invariant, the logarithm's divisor (the event's particle count), the seeds and the process
@@ -13020,14 +13020,18 @@ seed spread of scratch training (Fig.~\ref{fig:ftm_zng4g_onesetting}), so there 
 We find that the pair logarithms gain where they were adopted, by less than the single run showed
 (Fig.~\ref{fig:ftm_pairlogs}). Over the rescale alone they lower the deepest collinear bin by $r=0.196$ $[0.069,0.56]$
 and the bulk test events by $r=0.567$ $[0.42,0.76]$; both intervals lie below one and above the single run's $0.047$ and
-$0.20$. On validation the gain is $r=0.344$ $[0.23,0.52]$. Alone, without the rescale, they reproduce the collinear gain of
-the single run, $r=0.443$ $[0.34,0.58]$ against its $0.34$, while their bulk ratio $r=0.60$ $[0.32,1.14]$ contains one.
+$0.20$. On validation the gain is $r=0.344$ $[0.23,0.52]$. Alone, without the rescale, they keep a collinear gain, $r=0.443$
+$[0.339,0.578]$; whether it matches the single run's $0.337$ is not resolved at six seeds, since the Welch $t$ interval
+$[0.32,0.62]$ contains it. Their bulk ratio alone, $r=0.60$ $[0.32,1.14]$, contains one. In the deepest soft bin the pair
+logarithms alone lower the error by $r=0.070$ $[0.022,0.22]$, where the single run showed a loss of $1.35$; over the rescale
+their soft ratio, $r=0.54$ $[0.17,1.7]$, contains one. Against no input setting, the adopted combination's bulk ratio,
+$r=0.72$ $[0.51,1.01]$, contains one.
 Two runs with both settings, seeds $42$ and $43$, blew up (validation above ten times its best so far) at fractions
 $0.48$ and $0.08$ of their steps, and seed $45$ of the arm without either setting at $0.40$; each is read at its best
 checkpoint. The adopted combination therefore holds its collinear and bulk gains over the rescale alone on
 $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the input settings is the rescale's
 (par.~\ref{par:ftm_d374rep}).
-% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @e05ee7c59
+% src: python3 analysis/finetune_mechanism/pairlogs_read.py --cached @30ab0cab1
 % claim: ratios.softpair/soft|coll.one_seed=0.047
 % claim: ratios.softpair/soft|bulk.one_seed=0.20
 % claim: ratios.softpair/soft|coll.r=0.196
@@ -13040,9 +13044,21 @@ $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the inp
 % claim: ratios.softpair/soft|val.lo=0.23
 % claim: ratios.softpair/soft|val.hi=0.52
 % claim: ratios.pair/off|coll.r=0.443
-% claim: ratios.pair/off|coll.lo=0.34
-% claim: ratios.pair/off|coll.hi=0.58
-% claim: ratios.pair/off|coll.one_seed=0.34
+% claim: ratios.pair/off|coll.lo=0.339
+% claim: ratios.pair/off|coll.hi=0.578
+% claim: ratios.pair/off|coll.one_seed=0.337
+% claim: ratios.pair/off|coll.t.lo=0.32
+% claim: ratios.pair/off|coll.t.hi=0.62
+% claim: ratios.pair/off|soft.r=0.070
+% claim: ratios.pair/off|soft.lo=0.022
+% claim: ratios.pair/off|soft.hi=0.22
+% claim: ratios.pair/off|soft.one_seed=1.35
+% claim: ratios.softpair/soft|soft.r=0.54
+% claim: ratios.softpair/soft|soft.lo=0.17
+% claim: ratios.softpair/soft|soft.hi=1.7
+% claim: ratios.softpair/off|bulk.r=0.72
+% claim: ratios.softpair/off|bulk.lo=0.51
+% claim: ratios.softpair/off|bulk.hi=1.01
 % claim: ratios.pair/off|bulk.r=0.60
 % claim: ratios.pair/off|bulk.lo=0.32
 % claim: ratios.pair/off|bulk.hi=1.14
@@ -13059,15 +13075,18 @@ $u\bar ug$, smaller than the adoption run showed, and the $Z+4g$ cost of the inp
   cosine schedule, float64, seeds $42$--$47$ per arm. Arms, left to right: the momenta as given; the pair logarithms
   $\log(2p_i\cdot p_j/s)/5$ of every particle pair added to each particle's inputs; the momenta log-rescaled,
   $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$ with $Q$ the total incoming momentum,
-  $\epsilon=10^{-8}$; both. Circles: geometric mean over seeds, bars one seed standard deviation in log; stars: the
+  $\epsilon=10^{-8}$; both settings, the input of the current setup. Circles: geometric mean over seeds, bars one seed standard deviation in log; stars: the
   single run of each arm the settings were adopted on. Panels, MSE of $\log_{10}|\mathcal M|^2$: the benchmark's deepest
   collinear bin, $10^{-7}<s_{qg}/s<10^{-6}$ (upper left), its deepest soft-gluon bin, $10^{-7}<2E_g/\sqrt s<10^{-6}$
   (upper right), its bulk test events, flat in phase space with $s_{ij}/s>0.01$ (lower left), and the best validation
-  (lower right, the MSE$(\ln|\mathcal M|^2)$ divided by $(\ln 10)^2$). The arm with both settings includes seeds $42$
+  (lower right, the minimum over the run of the validation MSE$(\ln|\mathcal M|^2)$ divided by $(\ln 10)^2$; the adoption runs
+  have no validation record, so no stars). Both settings were adopted on these runs; their cost on $q\bar q\to Z+4g$ is
+  the rescale's (Fig.~\ref{fig:ftm_zng4g_onesetting}), and this figure tests whether the pair logarithms still gain where
+  they were adopted. The arm with both settings includes seeds $42$
   and $43$, and the arm with the momenta as given seed $45$, which blew up (validation above ten times its best so far)
   and are read at their best checkpoint.}
   \label{fig:ftm_pairlogs}
-% allow: 5 16384 8000 64 42 47 2 1 7 6 0.01 10 43 45 because they are the training size, batch, steps, float64, the seeds, the square of |M|, the rescale's formula and the pair invariant's divisor, the bins' edges, the flat sample's cut, the blow-up threshold and the blown-up seeds
+% allow: 4g 5 16384 8000 64 42 47 2 1 7 6 0.01 10 43 45 because they are the process, the training size, batch, steps, float64, the seeds, the square of |M|, the rescale's formula and the pair invariant's divisor, the bins' edges, the flat sample's cut, the blow-up threshold and the blown-up seeds
 \end{figure}
 
 \paragraph{The $Z+4g$ fine-tunes with the parent's target statistics (D519, D746, 2026-12-21)}\label{par:ftm_zng4g_ps}
