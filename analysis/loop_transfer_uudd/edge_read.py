@@ -383,7 +383,7 @@ def figs2():
         e[[0, -1]] *= [0.999, 1.001]
         specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_truepred_d{D}"), "arms": arms,
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": REG["x_g"], "ylabel": r"$\sum|V|$ per bin",
-                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.2, 1.1], 6: [0.8, 1.1]}[D], "ratio_ticks": {4: [0.25, 0.5, 0.75, 1], 6: [0.8, 0.9, 1]}[D],   # every bin inside (asserted after)
+                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.1, 1.1], 6: [0.8, 1.1]}[D], "ratio_ticks": {4: [0.25, 0.5, 0.75, 1], 6: [0.8, 0.9, 1]}[D],   # every bin inside (asserted after)
                       "records": [{"arm": a, "edges": e.tolist(),
                                    "pred": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vp"]) for k in v]))[0].tolist(),
                                    "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
@@ -398,7 +398,7 @@ def figs2():
         assert all(((x >= e[0]) & (x <= e[-1])).all() for x in lp.values())
         specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_lnV_d{D}"), "arms": arms,
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": r"$\ln|V|$", "ylabel": "events per bin",
-                      "legend_cell": True, "ratio_lim": [0, 1.6], "ratio_ticks": [0, 0.5, 1, 1.5],   # linear: an empty predicted bin at 0
+                      "legend_cell": True, "ratio_lim": [0, 1.8], "ratio_ticks": [0, 0.5, 1, 1.5],   # linear: an empty predicted bin at 0
                       "records": [{"arm": a, "edges": e.tolist(), "pred": np.histogram(lp[a], e)[0].tolist(),
                                    "truth": np.histogram(lt[a], e)[0].tolist()} for a in ARMS]})
     for sp in specs:   # ratio_lim clips nothing: every bin's pred/true inside it
@@ -500,6 +500,24 @@ def read_b2():
         print(f"{n:18s}", {g: (round(v["ratio"], 3), round(v["band"], 3), v["verdict"]) for g, v in p.items()})
     print("missing cells:", sorted({f"{D}_{x}" for D, a, b in pairs for x in (a, b) if len(per.get(f"{D}_{x}", {})) < 3}))
 
+def claims_b2():
+    """One JSON line for docs/results.tex's % claim: lines of step 37 (data/edge_b2_read.json; 3 significant figures):
+    <D>.<a>/<b> and _band, _mse, and each cell's 3-seed median, and the CC/JZ drift per seed."""
+    R = json.load(open(B2_OUT))
+    f = lambda x: float(f"{x:.3g}")
+    out = {}
+    for n, p in R["pairs"].items():
+        D, ab = n.split(" ")
+        o = out.setdefault(D, {})
+        o[ab], o[ab + "_band"], o[ab + "_mse"], o[ab + "_mse_band"] = f(p["all"]["ratio"]), f(p["all"]["band"]), f(p["mse"]["ratio"]), f(p["mse"]["band"])
+    for c, v in R["cells"].items():
+        D, a = c.split("_", 1)
+        out.setdefault(D, {})[a] = f(v["all"]["median"])
+    for c, v in R["drift"].items():
+        D, a = c.split("_", 1)
+        out[D].update({f"drift_{a}_min": f(min(v.values())), f"drift_{a}_max": f(max(v.values()))})
+    print(json.dumps(out))
+
 
 PARTS = ("S", "SP", "NatS", "FatS", "F", "SatF")   # cold read 1: a cumulative ladder from scratch to the full fine-tune, then the side arm
 PLAIN = {"S": "1. trained from scratch",
@@ -547,4 +565,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2, "figs3": figs3}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2, "figs3": figs3, "claims_b2": claims_b2}[sys.argv[1]](*sys.argv[2:])
