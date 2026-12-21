@@ -89,7 +89,8 @@ def main():
                   "final %.3g (s %.3g, %s)" % (f["ratio"], f["s"], f["class"]), "FLIP" if r["flip"] else "")
     c = {"n_pairs": n, "n_flips": len(flips), "dropped": {S: out.get(f"{S}_dropped") for S in SETS},
          "n_fs": sum(1 for S in SETS for r in out.get(S, []) if r["pair"] == "F/S"),
-         "n_fs_flips": sum(1 for r in flips if r["pair"] == "F/S")}
+         "n_fs_flips": sum(1 for r in flips if r["pair"] == "F/S"),
+         "n_dropped": sum(out.get(f"{S}_dropped") or 0 for S in SETS)}
     for S in SETS:   # every pair by name, for the notes' claims: <set>_<target>_<A>_over_<B>.{best,final,s_best,s_final}
         for r in out.get(S, []):
             A, B = r["pair"].split("/")
@@ -123,11 +124,13 @@ def figs(bvf, out):
     for S in SETS:
         for r in out.get(S, []):
             x, y = r["best_val_med"]["ratio"], r["final_val_med"]["ratio"]
-            pts.append({"panel": 0, "arm": "flip" if r["flip"] else "same", "x": x, "y": y})
+            pts.append({"panel": 0, "arm": ("flip" if r["flip"] else "same") + "_" + r["target"], "x": x, "y": y})
             lo, hi = min(lo, x, y), max(hi, x, y)
     pts += [{"panel": 0, "arm": "diag", "x": v, "y": v} for v in (lo / 1.5, hi * 1.5)]
-    arms2 = {"same": {"label": "class unchanged", "color": "blue", "marker": "o", "ms": 4, "line": ""},
-             "flip": {"label": "class changed", "color": "vermillion", "marker": "s", "ms": 5, "line": ""},
+    arms2 = {"same_ee_ttbar_nlo": {"label": r"$e^+e^-\to t\bar t$ one loop, verdict unchanged", "color": "blue", "marker": "o", "ms": 4, "line": ""},
+             "same_bbx_zz": {"label": r"$b\bar b\to ZZ$ tree level, verdict unchanged", "color": "blue", "marker": "^", "ms": 4, "line": "", "open": True},
+             "flip_ee_ttbar_nlo": {"label": r"$e^+e^-\to t\bar t$ one loop, verdict changed", "color": "vermillion", "marker": "s", "ms": 5, "line": ""},
+             "flip_bbx_zz": {"label": r"$b\bar b\to ZZ$ tree level, verdict changed", "color": "vermillion", "marker": "D", "ms": 5, "line": "", "open": True},
              "diag": {"label": "equal ratios", "color": "grey", "marker": "", "line": ":"}}
     spec2 = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_selection_pairs", "arms": arms2, "records": pts,
              "sharey": False, "ncols": 2, "legend_spare": True, "xscale": "log",
