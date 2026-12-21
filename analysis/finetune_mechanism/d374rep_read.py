@@ -78,7 +78,8 @@ def main():
             continue
         c = np.array(v["val_mse_curve"], float) * v["std"] ** 2
         if np.any(c > 10 * np.minimum.accumulate(c)):
-            res["blowups"].append(k)
+            res["blowups"].append(k)   # where: the first validation above ten times its best so far
+            res.setdefault("blowup_at", {})[k] = float((np.argmax(c > 10 * np.minimum.accumulate(c)) + 1) / len(c))
         # Z+4g has no KIT scorer (job log: "no benchmark scorer ... predictions only"): its read is the validation one,
         # the measure of D539's Z+4g numbers
         st = v.get("strata")
@@ -93,17 +94,41 @@ def main():
                 continue
             cell[m] = {a: per[a] for a in ARMS}
             cell[m]["soft_over_off"] = ratio(np.array(per["soft"]), np.array(per["off"]))
-            cell[m]["soft_over_off"]["log10_r"] = float(np.log10(cell[m]["soft_over_off"]["r"]))   # decades
+            for q in ("r", "lo", "hi"):   # decades
+                cell[m]["soft_over_off"][f"log10_{q}"] = float(np.log10(cell[m]["soft_over_off"][q]))
         res["cells"][p] = cell
+    ad = adoption_runs()
+    res["adoption"] = dict(ad, bulk_soft_over_off=ad["soft"]["bulk"] / ad["off"]["bulk"])   # D374's one-seed ratio
     json.dump(res, open(os.path.join(HERE, "data", "d374rep.json"), "w"), indent=1)
     print(json.dumps(res))
     plot(res)
 
 
-PANELS = [("uug", "bulk", r"$e^+e^-\to u\bar u g$, bulk test events", r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"),
-          ("uug", "soft", r"$e^+e^-\to u\bar u g$, deepest soft bin", r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"),
-          ("uug", "val", r"$e^+e^-\to u\bar u g$, validation", r"$\mathrm{MSE}_{\rm val,\,best}(\log|\mathcal{M}|^2)$"),
-          ("zng", "val", r"$q\bar q\to Z+4g$, validation", r"$\mathrm{MSE}_{\rm val,\,best}(\log|\mathcal{M}|^2)$")]
+VAL = r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$"
+LOG10 = r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"
+PANELS = [("zng", "val", r"$q\bar q\to Z+4g$, this setup", VAL),
+          ("zng_d539", "val", r"$q\bar q\to Z+4g$, batch 2048, WSD", VAL),
+          ("uug", "soft", r"$e^+e^-\to u\bar u g$, deepest soft bin", LOG10),
+          ("uug", "bulk", r"$e^+e^-\to u\bar u g$, bulk test events", LOG10),
+          ("uug", "val", r"$e^+e^-\to u\bar u g$, validation", VAL)]
+
+
+def adoption_runs():
+    """The two single u u~ g runs the rescale was adopted on (2026-11-11, D374: no rescale and the rescale, same setup),
+    from analysis/kit_benchmark/data/kit_fig_A_inputs.json: bulk_test and deepest soft bin MSE(log10|M|^2)."""
+    d = json.load(open(os.path.join(ROOT, "analysis", "kit_benchmark", "data", "kit_fig_A_inputs.json")))["runs"]
+    out = {}
+    for a, k in (("off", "kit_A_ee_uug_me2_n100000_t8000"), ("soft", "kit_A_ee_uug_me2_n100000_t8000_softrescale")):
+        st = {n: v["logmse"] for n, v in d[k]["strata"].items()}
+        out[a] = {"bulk": st["bulk_test/bulk/log10_me2"], "soft": deepest_soft(st)}
+    return out
+
+
+def d539_zng():
+    """The later setup's Z+4g 10^5 cell (par:ftm_d539: batch 2048, 1953 steps, WSD, the no-rescale search's optimum),
+    beside, from its committed read data/d539s.json."""
+    c = json.load(open(os.path.join(HERE, "data", "d539s.json")))["cells"]["zng_1e5"]
+    return {"val": {"off": c["off"]["best"], "soft": c["eps1e-8"]["best"]}}
 
 
 def plot(res):
@@ -112,17 +137,26 @@ def plot(res):
             "soft": {"label": r"momenta log-rescaled, $\epsilon=10^{-8}$", "color": "vermillion", "marker": "s", "line": ""},
             "off_blown": {"label": None, "color": "blue", "marker": "o", "line": "", "open": True},
             "soft_blown": {"label": None, "color": "vermillion", "marker": "s", "line": "", "open": True},
-            "key_blown": {"label": "open: blew up, read at\nits best checkpoint",
+            "off_adopt": {"label": None, "color": "blue", "marker": "*", "line": "", "ms": 9},
+            "soft_adopt": {"label": None, "color": "vermillion", "marker": "*", "line": "", "ms": 9},
+            "key_adopt": {"label": "star: the single run of 2026-11-11\nthe rescale was adopted on", "color": "black",
+                          "marker": "*", "line": "", "key": True},
+            "key_blown": {"label": "open: validation above 10x its\nbest so far, read at best checkpoint",
                           "color": "black", "marker": "o", "line": "", "open": True, "key": True}}
     recs = []
+    cells = dict(res["cells"], zng_d539=d539_zng())
     for i, (p, m, _, _) in enumerate(PANELS):
         for x, a in enumerate(ARMS):
-            for j, (s, y) in enumerate(zip(SEEDS[p], res["cells"][p][m][a])):
+            for j, (s, y) in enumerate(zip(SEEDS.get(p, SEEDS["zng"]), cells[p][m][a])):
                 arm = a + "_blown" if f"{p}|{a}|{s}" in res["blowups"] else a
-                recs.append({"panel": i, "arm": arm, "x": x + 0.08 * (j - (len(SEEDS[p]) - 1) / 2), "y": y})
+                recs.append({"panel": i, "arm": arm, "x": x + 0.08 * (j - (len(SEEDS.get(p, SEEDS["zng"])) - 1) / 2), "y": y})
+    adopt = adoption_runs()
+    for i, (p, m, _, _) in enumerate(PANELS):
+        if p == "uug" and m in ("bulk", "soft"):
+            recs += [{"panel": i, "arm": a + "_adopt", "x": x + 0.35, "y": adopt[a][m]} for x, a in enumerate(ARMS)]
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "d374rep"), "records": recs, "arms": arms,
-            "panels": [{"label": lab, "xticks": [], "ylabel": yl} for _, _, lab, yl in PANELS], "ncols": 2, "legend_panel": 1, "legend": "lower left",
-            "sharey": False, "yscale": "log", "xlabel": "input arm (one marker per seed)"}
+            "panels": [{"label": lab, "xticks": [], "ylabel": yl} for _, _, lab, yl in PANELS], "ncols": 2, "legend_spare": True,
+            "sharey": False, "yscale": "log"}
     path = os.path.join(HERE, "figs", "d374rep.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
