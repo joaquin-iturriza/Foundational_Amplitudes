@@ -30,6 +30,9 @@ ARMS = ARMS + tuple(f"SP+{x}" for x in S9)
 # step 14 (width dose): one arm per standardized width, its search's val-MSE pick at seeds 42-44 (step 7's rerun rule)
 S14 = ("sd0p3611", "sd0p8938", "sd2p212", "sd5p474")
 F655 = 655   # step 15: the step-7 fine-tune search's second-lowest val_loss_no_reg trial
+# step 16 (design 2026-12-21): FatS's settings with one head or body flag each (linear probe, zeroed head, frozen blocks)
+S16 = {"LP": {"fine_tune.linear_probe": "true"}, "HR": {"fine_tune.reset_output_head": "true"},
+       "FZ": {"fine_tune.freeze_blocks": "[0,1,2,3,4,5,6,7]"}}
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
 
@@ -42,8 +45,8 @@ PICKS = "s2"
 
 
 def sweep(t, init):
-    if PICKS in ("s3", "s7", "s11", "s13", "s14", "s15"):   # s11, s13, s14: steps 11, 13 and 14 read the step-7 searches' picks
-        return f"ftedge_{'s7' if PICKS in ('s11', 's13', 's14', 's15') else PICKS}_{init}_{t}"
+    if PICKS in ("s3", "s7", "s11", "s13", "s14", "s15", "s16"):   # s11, s13, s14: steps 11, 13 and 14 read the step-7 searches' picks
+        return f"ftedge_{'s7' if PICKS in ('s11', 's13', 's14', 's15', 's16') else PICKS}_{init}_{t}"
     return f"ftedge_s2r_{init}_{t}" if t in RERUN else f"dsave_s2_{init}_{t}_d7_t{T}"
 
 
@@ -58,7 +61,7 @@ def trials_of(name):
 
 
 def best_idx(t, init):
-    if PICKS in ("s3", "s7", "s11", "s13", "s14", "s15"):
+    if PICKS in ("s3", "s7", "s11", "s13", "s14", "s15", "s16"):
         tr = [v for v in trials_of(sweep(t, init)) if v.get("status") == "observed" and v.get("val_loss") is not None]
         return min(tr, key=lambda v: v["val_loss"])["hp_idx"]
     if t not in RERUN:
@@ -81,7 +84,7 @@ def hp_of(name, idx):
 
 
 def shared():
-    return SHARED + (("training.batchsize",) if PICKS in ("s3", "s7", "s11", "s13", "s14", "s15") else ())
+    return SHARED + (("training.batchsize",) if PICKS in ("s3", "s7", "s11", "s13", "s14", "s15", "s16") else ())
 
 
 def arm_hp(t, arm):
@@ -101,6 +104,8 @@ def arm_hp(t, arm):
         return f"ftedge_s9_{arm[3:]}_{t}", s
     if arm == "F":
         return sweep(t, "ft"), f
+    if arm in S16:   # step 16: FatS through its own copy of the config, plus the arm's flag
+        return f"ftedge_s16_ft_{t}", {**arm_hp(t, "FatS")[1], **S16[arm]}
     if arm in ("NatS", "FatS"):
         hp = {k: s[k] for k in shared() if k in s}   # step 11: the step-7 searches fix the settled knobs in both configs
         hp["fine_tune.lr_scale"] = s["training.lr"] / lr0      # training.lr stays lr0: lr = lr0 x lr_scale = S's lr
@@ -118,8 +123,8 @@ def jobs(smoke, only_t=()):
     for ti, t in enumerate(BEST):
         if only_t and t not in only_t:
             continue
-        for ai, arm in enumerate(S14 if PICKS == "s14" else ("F655",) if PICKS == "s15" else ARMS):
-            if PICKS == "s15" and t != "ee_ttbar_nlo":
+        for ai, arm in enumerate(S14 if PICKS == "s14" else ("F655",) if PICKS == "s15" else tuple(S16) if PICKS == "s16" else ARMS):
+            if PICKS in ("s15", "s16") and t != "ee_ttbar_nlo":
                 continue
             if PICKS == "s14" and t != "ee_ttbar_nlo":
                 continue
@@ -134,9 +139,9 @@ def jobs(smoke, only_t=()):
             name, hp = arm_hp(t, arm)
             name = name.replace("ftedge_s3_", "ftedge_s6_").replace("ftedge_s7_", "ftedge_s11_" if PICKS == "s11" else "ftedge_s10_").replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
-                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800, "s13": 1000, "s14": 1200, "s15": 1400}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
+                out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800, "s13": 1000, "s14": 1200, "s15": 1400, "s16": 1600}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T, ckpt=CKPT, also=[], limit="00:40:00" if PICKS == "s15" else "00:50:00",   # s15: slowest step-11 job 1464 s
-                                source=f"runs/{sweep(t, 'ft')}/trial_{F655:04d}" if arm == "F655" else trial_dir(t, "ft" if arm in ("F", "NatS", "FatS") else "scr")))
+                                source=f"runs/{sweep(t, 'ft')}/trial_{F655:04d}" if arm == "F655" else trial_dir(t, "ft" if arm in ("F", "NatS", "FatS", *S16) else "scr")))
     if smoke:
         j = next(x for x in out if x["target"] == "ee_ttbar_nlo" and x["arm"] == "NatS" and x["seed"] == 43)
         out = [dict(j, idx=9499, t_steps=60, ckpt=[1, 5, 20, 60], limit="00:20:00",
@@ -155,13 +160,13 @@ def main():
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
-    ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
+    ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
     a = ap.parse_args()
     global PICKS
     PICKS = a.picks
     assert not (a.smoke and PICKS != "s2"), "steps 6 and 10 have no smoke (the launch path is step 2's)"
     assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
-    runs_json = {"s3": "step6_runs.json", "s7": "step10_runs.json", "s11": "step11_runs.json", "s13": "step13_runs.json", "s14": "step14_runs.json", "s15": "step15_runs.json"}.get(PICKS, "step2_runs.json")
+    runs_json = {"s3": "step6_runs.json", "s7": "step10_runs.json", "s11": "step11_runs.json", "s13": "step13_runs.json", "s14": "step14_runs.json", "s15": "step15_runs.json", "s16": "step16_runs.json"}.get(PICKS, "step2_runs.json")
     taken = {r["run_dir"] for f in (runs_json, "step2_smoke.json")
              if os.path.exists(p := f"{R}/analysis/ft_edge/data/{f}") for r in json.load(open(p))
              if r.get("rid", True)}   # a submission the site refused (rid None) took no run dir
@@ -177,7 +182,7 @@ def main():
         # FA-jeanzay-75fd2191; step 9 read its statistics there)
         assert j["target"] not in RERUN or a.site in ("ccin2p3", "jeanzay"), f"{tag}: runs on ccin2p3 or jeanzay"
         assert set(j["hp"]) <= set(shared()) | {"training.lr", "fine_tune.lr_scale", "fine_tune.layer_decay",
-                                              "fine_tune.shrink_perturb"}, j["hp"]
+                                              "fine_tune.shrink_perturb", *(k for v in S16.values() for k in v)}, j["hp"]
         # D746 before submission (2026-12-14: 18 step-6 fine-tunes went out on a copied `own` and were refused at start)
         sys.path.insert(0, f"{R}/tools"); import decided
         bad = [x for x in decided.sweep_departures(yaml.safe_load(open(f"{R}/sweep/sweep_config_{j['sweep']}.yaml")))
@@ -187,7 +192,7 @@ def main():
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.4",
-               *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {15 if PICKS == 's15' else 14 if PICKS == 's14' else 13 if PICKS == 's13' else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {16 if PICKS == 's16' else 15 if PICKS == 's15' else 14 if PICKS == 's14' else 13 if PICKS == 's13' else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
