@@ -13425,7 +13425,9 @@ parent's $\mu,\sigma$; then the parent's inputs; then the parent's weights, stil
 batch; then the fine-tune's learning rate, batch and layer decay, which is the fine-tune. A sixth arm takes only the
 fine-tune's learning rate and batch. Every arm trains at $D_{\rm train}=10^2$ and $10^3$, seeds 42 to 44, on the same
 training rows and the full input property table, all on CC-IN2P3, and every checkpoint along the run is read. No part
-moves the error outside from scratch's seed range (Fig.~\ref{fig:uuddg_edge_test}). Pretrained over fresh weights in
+of the fine-tune moves the error beyond its band (Fig.~\ref{fig:uuddg_edge_test}); only from scratch at the
+fine-tune's learning rate and batch has its median, $0.479$ at $10^2$, below from scratch's lowest seed, $0.526$,
+and its own seeds reach $0.674$ (its ratio $0.691$, band $1.47$). Pretrained over fresh weights in
 the same setup reads $1.03$ at $10^2$ and $1.17$ at $10^3$ (bands $1.15$, $1.19$), the parent's inputs and $\mu,\sigma$
 over from scratch $0.934$ and $0.863$ (bands $1.43$, $1.45$), the fine-tune's learning rate, batch and layer decay over
 the from-scratch ones, both from the parent's weights, $0.926$ and $0.947$ (bands $1.20$, $1.28$), and the fine-tune over
@@ -13472,7 +13474,12 @@ Test errors are the median over the $5000$ test events of $|\ln(|V_{\rm pred}|/|
 MSE$(\ln|V|)$ their mean square, of each run's final model (the mean at its best $\mathrm{val\_loss\_no\_reg}$
 checkpoint, then the $\sigma$ fit), the median of the three seeds; a ratio is of two such medians and its band the
 larger of the two cells' seed max over min, at least $1.12$.
-% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @db5b85ae3
+% src: python3 analysis/loop_transfer_uudd/edge_read.py claims @1c5f63af7
+% claim: d4.SatF=0.479
+% claim: d4.S_min=0.526
+% claim: d4.SatF_max=0.674
+% claim: d4.SatF/S=0.691
+% claim: d4.SatF/S_band=1.47
 % claim: d4.W=1.03
 % claim: d6.W=1.17
 % claim: d4.W_band=1.15
