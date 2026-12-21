@@ -147,31 +147,13 @@ def main():
 
 
 def plot(res, curves):
-    import plot_style as ps
-    from matplotlib.ticker import NullFormatter
-    sty = {"S1k": ("from scratch", ps.C.blue, "o"), "Fn1k": ("fine-tuned,\n28-process parent", ps.C.green, "^"),
-           "Fg1k": ("fine-tuned,\n9-process parent", ps.C.vermillion, "s")}
-    fig, axs = ps.figure(ncols=2, nrows=2)
-    a, l, c, leg = axs[0][0], axs[0][1], axs[1][0], axs[1][1]
-    l.axvspan(*WIDE, color=ps.C.grey, alpha=0.12, lw=0, label="wide lr window")
-    l.axvspan(*NARROW, color=ps.C.grey, alpha=0.25, lw=0, label="narrow lr window")
-    for i, (arm, r) in enumerate(res["arms"].items()):
-        lab, col, m = sty[arm]
-        v = r["best"]
-        a.plot(np.full(len(v), i) + np.linspace(-0.15, 0.15, len(v)), v, m, color=col, label=lab)
-        for cv in curves[arm].values():
-            c.plot((np.arange(len(cv)) + 1) / len(cv), cv, color=col)
-        l.plot([t[0] for t in r["trials"]], [t[1] for t in r["trials"]], m, color=col, mfc="none")
-    a.set_xticks([]); a.set_xlim(-0.5, len(res["arms"]) - 0.5)   # arms named by the legend
-    a.set_yscale("log"); a.set_xlabel("arm, three seeds"); a.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
-    l.set_xscale("log"); l.set_yscale("log"); l.xaxis.set_minor_formatter(NullFormatter())
-    l.set_xlabel("learning rate"); l.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
-    c.set_yscale("log"); c.set_xlabel("fraction of the run")
-    c.set_ylabel(r"validation MSE$(\log|\mathcal{M}|^2)$")
-    ps.process_label(a, r"$q\bar q\to Z+4g$")
-    ps.legend_cell(leg, [a, l])
-    ps.save(fig, os.path.join(HERE, "figs", "zng4g_d1e3"))
-
+    """Each arm's seed geometric mean with a one-s.d. bar, one named row per arm (means_fig)."""
+    from means_fig import ranked_means
+    names = {"S1k": "from scratch", "Fn1k": "fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs",
+             "Fg1k": "fine-tuned, 9-process parent\nwithout log-rescaled momenta and pair logs"}
+    rows = [(names[k], r["best"], len(r["blowups"])) for k, r in res["arms"].items()]
+    ranked_means(os.path.join(HERE, "figs", "zng4g_d1e3"), [(None, rows)],
+                 xticks=[0.06, 0.08, 0.1, 0.12])
 
 if __name__ == "__main__":
     main()

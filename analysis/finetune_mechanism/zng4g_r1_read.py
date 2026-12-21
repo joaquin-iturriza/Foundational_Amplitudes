@@ -195,31 +195,17 @@ def onesetting(b):
     res["trials"] = trials
     json.dump(res, open(os.path.join(HERE, "data", f"zng4g_onesetting_b{b}.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "trials"}))
-    import plot_style as ps
-    arms = (("S", "from scratch", ps.C.blue, "o"), ("soft", "from scratch +\nmomentum log-rescale", ps.C.green, "v"),
-            ("pair", "from scratch + pair logs", ps.C.purple, "^"), ("Sf", "from scratch + both", ps.C.grey, "D"),
-            ("F", "fine-tuned", ps.C.vermillion, "s"))
-    fig, axs = ps.figure(ncols=2, nrows=2)
-    a, l, c, leg = axs[0][0], axs[0][1], axs[1][0], axs[1][1]
-    for i, (k, lab, col, m) in enumerate(arms):
-        v = best[k]
-        a.plot(np.full(len(v), i) + np.linspace(-0.15, 0.15, len(v)), v, m, color=col, label=lab)
-        for cv in curves[k]:
-            c.plot((np.arange(len(cv)) + 1) / len(cv), cv, color=col)
-        if k in trials:
-            l.plot([t[0] for t in trials[k]], [t[1] for t in trials[k]], m, color=col)
-    a.set_xticks([]); a.set_xlim(-0.5, 4.5)   # arms named by the legend
-    a.set_yscale("log"); a.set_xlabel(f"arm, batch {b}"); a.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
-    l.set_xscale("log"); l.set_yscale("log")
-    from matplotlib.ticker import NullFormatter
-    l.xaxis.set_minor_formatter(NullFormatter())   # minor labels collide in a 1.3-decade window
-    l.set_xlabel("learning rate"); l.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
-    c.set_yscale("log"); c.set_xlabel(f"fraction of the run, batch {b}")
-    c.set_ylabel(r"validation MSE$(\log|\mathcal{M}|^2)$")
-    ps.process_label(a, r"$q\bar q\to Z+4g$")
-    ps.legend_cell(leg, [a])
-    ps.save(fig, os.path.join(HERE, "figs", f"zng4g_onesetting_b{b}"))
-
+    from means_fig import ranked_means   # seed geometric means with one-s.d. bars, one named row per arm
+    arms = (("S", "from scratch"), ("pair", "from scratch, pair logs only"),
+            ("soft", "from scratch, log-rescaled momenta only"),
+            ("Sf", "from scratch, log-rescaled momenta and pair logs"),
+            ("F", "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs"))
+    rows = [(lab, best[k], len(res["blowups"][k])) for k, lab in arms]
+    fn = json.load(open(os.path.join(HERE, "data", f"zng4g_ftnoset_b{b}.json")))   # the parent without both settings
+    rows.append(("fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs", fn["best"]["Fn"],
+                 len(fn["blowups"]["Fn"])))
+    ranked_means(os.path.join(HERE, "figs", f"zng4g_onesetting_b{b}"), [(None, rows)],
+                 xticks=[0.02, 0.05, 0.1, 0.15])
 
 def main():
     b = sys.argv[1]
