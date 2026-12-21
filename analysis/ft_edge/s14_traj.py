@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 from s15_traj import Q, YL, series   # noqa: E402
 
 # arm: (run dir prefix, trial indices, legend, colour, marker), ordered by the standardized width
-ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"own $\mu$, $\sigma=0.146$ (own)", "blue", "o"),
+ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"own $\mu$, $\sigma=0.146$", "blue", "o"),
         "sd0p3611": ("ftedge_s14_wsd0p3611_ee_ttbar_nlo/trial_107", ("00", "01", "02"), r"own $\mu$, $\sigma=0.361$", "sky", "D"),
         "sd0p8938": ("ftedge_s14_wsd0p8938_ee_ttbar_nlo/trial_107", ("10", "11", "12"), r"own $\mu$, $\sigma=0.894$", "green", "v"),
         "sd2p212": ("ftedge_s14_wsd2p212_ee_ttbar_nlo/trial_107", ("20", "21", "22"), r"own $\mu$, $\sigma=2.21$", "orange", "^"),

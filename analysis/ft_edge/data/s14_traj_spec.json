@@ -3,7 +3,7 @@
  "out": "analysis/ft_edge/figs/ft_edge_s14_traj",
  "arms": {
   "S": {
-   "label": "own $\\mu$, $\\sigma=0.146$ (own)",
+   "label": "own $\\mu$, $\\sigma=0.146$",
    "color": "blue",
    "marker": "o",
    "ms": 3,
