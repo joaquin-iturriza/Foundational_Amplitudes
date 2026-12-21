@@ -421,6 +421,10 @@
   {
    "label": "",
    "ylabel": "$\\mathrm{med}_{\\rm test}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
+   "ylim": [
+    null,
+    1.0
+   ],
    "xticks": [
     0.1459,
     0.3611,

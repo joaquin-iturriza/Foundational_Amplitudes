@@ -110,16 +110,16 @@ def specs(s):
         rec += [{"panel": p, "arm": "ft_s", "x": xf, "y": y} for y in s[FT][k]["per_seed"]]
     a = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_dose", "arms": arms, "records": rec,
          "sharey": False, "xscale": "log", "yscale": "log", "xlabel": XL, "process": PROC, "process_loc": "lower right",
-         "panels": [{"label": "", "ylabel": MED, **XT}, {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm test}(\ln V/B)$", **XT}]}
+         "panels": [{"label": "", "ylabel": MED, "ylim": [None, 1.0], **XT}, {"label": "", "ylabel": r"$\mathrm{MSE}_{\rm test}(\ln V/B)$", **XT}]}
     arms_r, rec_r = {}, []
     for k, (lab, col) in REGS.items():
-        arms_r[k] = {"label": lab, "color": col, "marker": "o"}
+        arms_r[k] = {"label": lab, "color": col, "marker": "o", **({"line": "--"} if k == "bottom50_M2" else {})}   # dashed: it runs on "rest"
         rec_r += [{"arm": k, "x": WIDTH[x], "y": s[x][k]["gmean"]} for x in own]
     for i, (k, (lab, col)) in enumerate(REGS.items()):   # after every circle; staggered in x so no two coincide
         arms_r[k + "_p"] = {"label": None, "color": col, "marker": "s", "line": "", "open": True}
         arms_r[k + "_f"] = {"label": None, "color": col, "marker": "^", "line": "", "open": True}
         rec_r += [{"arm": k + "_p", "x": 5.474 * (1.10 + 0.06 * i), "y": s[PARENT][k]["gmean"]},
-                  {"arm": k + "_f", "x": 5.474 * (1.40 + 0.06 * i), "y": s[FT][k]["gmean"]}]
+                  {"arm": k + "_f", "x": 5.474 * (1.40 + 0.14 * i), "y": s[FT][k]["gmean"]}]
     arms_r["key_p"] = {"label": "parent's mean and width", "color": "black", "marker": "s", "line": "", "open": True,
                        "key": True}
     arms_r["key_f"] = {"label": "fine-tuned from the parent", "color": "black", "marker": "^", "line": "", "open": True,
