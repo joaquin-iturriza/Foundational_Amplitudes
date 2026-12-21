@@ -142,6 +142,8 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - status: running
 - question: Suprio's F_g divides |M|^2 by a sum over unitary-gauge tree diagrams of couplings^2 x propagator denominators (tools/target_fg.py in supriodubey/FM_Amp_branch_c); it does well on most processes but poorly on some held-out ones such as d d~ -> ZZZ in Daniel's held-out set. Why? In particular, is the supervisor's reading right that the residual target ln(|M|^2/F_g) is mostly the interference between diagrams, which is harder for some processes?
 - his words:
+  - "Those are all the comparisons you have? why only three for the preprocessings? What is the horizontal bar in the plot? Why show the seeds like that instead of a result with an error bar?" (2026-12-21; with his D254, 2026-11-03: "I'm not sure why you dropped the error bars and added each individual seed, the plot is less legible like that.")
+  - at once: "Those are all the comparisons you have? why only three for the preprocessings?" (2026-12-21)
   - "Here is the latest addition to the preprocessing, from suprio. It does quite well apparently in most cases, though in a few cases with for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing, and look into why that might be the case?" (2026-12-08T16:28, D910)
   - "1. Not yet" (2026-12-08T17:40, D912)
   - "5. We can't have a preprocessing that doesn't work for loop induced, adapt it to everything. Suprio also sent the attached pdf after we talked" (2026-12-09T12:02, D919)
