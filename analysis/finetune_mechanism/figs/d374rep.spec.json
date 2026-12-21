@@ -1,0 +1,322 @@
+{
+ "kind": "panels",
+ "out": "/home/joaquin/work/FA/analysis/finetune_mechanism/figs/d374rep",
+ "records": [
+  {
+   "panel": 0,
+   "arm": "off",
+   "x": -0.2,
+   "y": 0.0005068915717724505
+  },
+  {
+   "panel": 0,
+   "arm": "off",
+   "x": -0.12,
+   "y": 0.0009576247612344252
+  },
+  {
+   "panel": 0,
+   "arm": "off",
+   "x": -0.04,
+   "y": 0.0008619910384025742
+  },
+  {
+   "panel": 0,
+   "arm": "off_blown",
+   "x": 0.04,
+   "y": 0.0005475170488047426
+  },
+  {
+   "panel": 0,
+   "arm": "off",
+   "x": 0.12,
+   "y": 0.0007689873067050639
+  },
+  {
+   "panel": 0,
+   "arm": "off",
+   "x": 0.2,
+   "y": 0.00037247497468338345
+  },
+  {
+   "panel": 0,
+   "arm": "soft",
+   "x": 0.8,
+   "y": 0.0006916424484369853
+  },
+  {
+   "panel": 0,
+   "arm": "soft",
+   "x": 0.88,
+   "y": 0.0006931662216675827
+  },
+  {
+   "panel": 0,
+   "arm": "soft",
+   "x": 0.96,
+   "y": 0.0005453171525220765
+  },
+  {
+   "panel": 0,
+   "arm": "soft",
+   "x": 1.04,
+   "y": 0.0012555371282803973
+  },
+  {
+   "panel": 0,
+   "arm": "soft",
+   "x": 1.12,
+   "y": 0.0008171512697296202
+  },
+  {
+   "panel": 0,
+   "arm": "soft",
+   "x": 1.2,
+   "y": 0.000996347627613607
+  },
+  {
+   "panel": 1,
+   "arm": "off",
+   "x": -0.2,
+   "y": 13610.36160688037
+  },
+  {
+   "panel": 1,
+   "arm": "off",
+   "x": -0.12,
+   "y": 6473.982048067533
+  },
+  {
+   "panel": 1,
+   "arm": "off",
+   "x": -0.04,
+   "y": 11204.122831034421
+  },
+  {
+   "panel": 1,
+   "arm": "off_blown",
+   "x": 0.04,
+   "y": 2785.876743265649
+  },
+  {
+   "panel": 1,
+   "arm": "off",
+   "x": 0.12,
+   "y": 12183.913596608472
+  },
+  {
+   "panel": 1,
+   "arm": "off",
+   "x": 0.2,
+   "y": 13981.603810017059
+  },
+  {
+   "panel": 1,
+   "arm": "soft",
+   "x": 0.8,
+   "y": 0.22746586129600416
+  },
+  {
+   "panel": 1,
+   "arm": "soft",
+   "x": 0.88,
+   "y": 0.6937317678292629
+  },
+  {
+   "panel": 1,
+   "arm": "soft",
+   "x": 0.96,
+   "y": 0.03600264278498279
+  },
+  {
+   "panel": 1,
+   "arm": "soft",
+   "x": 1.04,
+   "y": 0.9154172252993422
+  },
+  {
+   "panel": 1,
+   "arm": "soft",
+   "x": 1.12,
+   "y": 0.8565874919598222
+  },
+  {
+   "panel": 1,
+   "arm": "soft",
+   "x": 1.2,
+   "y": 0.6110527875621289
+  },
+  {
+   "panel": 2,
+   "arm": "off",
+   "x": -0.2,
+   "y": 0.00253695532046357
+  },
+  {
+   "panel": 2,
+   "arm": "off",
+   "x": -0.12,
+   "y": 0.002645287210054502
+  },
+  {
+   "panel": 2,
+   "arm": "off",
+   "x": -0.04,
+   "y": 0.0013777411706893683
+  },
+  {
+   "panel": 2,
+   "arm": "off_blown",
+   "x": 0.04,
+   "y": 0.0014602653809019132
+  },
+  {
+   "panel": 2,
+   "arm": "off",
+   "x": 0.12,
+   "y": 0.001792860017423431
+  },
+  {
+   "panel": 2,
+   "arm": "off",
+   "x": 0.2,
+   "y": 0.0008653213018165238
+  },
+  {
+   "panel": 2,
+   "arm": "soft",
+   "x": 0.8,
+   "y": 0.0023125621566787136
+  },
+  {
+   "panel": 2,
+   "arm": "soft",
+   "x": 0.88,
+   "y": 0.002702777012663867
+  },
+  {
+   "panel": 2,
+   "arm": "soft",
+   "x": 0.96,
+   "y": 0.002179521735600276
+  },
+  {
+   "panel": 2,
+   "arm": "soft",
+   "x": 1.04,
+   "y": 0.0038094608717958544
+  },
+  {
+   "panel": 2,
+   "arm": "soft",
+   "x": 1.12,
+   "y": 0.0021026982059035725
+  },
+  {
+   "panel": 2,
+   "arm": "soft",
+   "x": 1.2,
+   "y": 0.0026406365109156037
+  },
+  {
+   "panel": 3,
+   "arm": "off",
+   "x": -0.08,
+   "y": 0.023503870199930273
+  },
+  {
+   "panel": 3,
+   "arm": "off",
+   "x": 0.0,
+   "y": 0.032766649812092166
+  },
+  {
+   "panel": 3,
+   "arm": "off",
+   "x": 0.08,
+   "y": 0.023146623261443483
+  },
+  {
+   "panel": 3,
+   "arm": "soft",
+   "x": 0.92,
+   "y": 0.04156736302954112
+  },
+  {
+   "panel": 3,
+   "arm": "soft",
+   "x": 1.0,
+   "y": 0.04156183187752252
+  },
+  {
+   "panel": 3,
+   "arm": "soft",
+   "x": 1.08,
+   "y": 0.048989199532143965
+  }
+ ],
+ "arms": {
+  "off": {
+   "label": "momenta as given",
+   "color": "blue",
+   "marker": "o",
+   "line": ""
+  },
+  "soft": {
+   "label": "momenta log-rescaled, $\\epsilon=10^{-8}$",
+   "color": "vermillion",
+   "marker": "s",
+   "line": ""
+  },
+  "off_blown": {
+   "label": null,
+   "color": "blue",
+   "marker": "o",
+   "line": "",
+   "open": true
+  },
+  "soft_blown": {
+   "label": null,
+   "color": "vermillion",
+   "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "key_blown": {
+   "label": "open: blew up, read at\nits best checkpoint",
+   "color": "black",
+   "marker": "o",
+   "line": "",
+   "open": true,
+   "key": true
+  }
+ },
+ "panels": [
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, bulk test events",
+   "xticks": [],
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$"
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, deepest soft bin",
+   "xticks": [],
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$"
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, validation",
+   "xticks": [],
+   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\log|\\mathcal{M}|^2)$"
+  },
+  {
+   "label": "$q\\bar q\\to Z+4g$, validation",
+   "xticks": [],
+   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\log|\\mathcal{M}|^2)$"
+  }
+ ],
+ "ncols": 2,
+ "legend_panel": 1,
+ "legend": "lower left",
+ "sharey": false,
+ "yscale": "log",
+ "xlabel": "input arm (one marker per seed)"
+}

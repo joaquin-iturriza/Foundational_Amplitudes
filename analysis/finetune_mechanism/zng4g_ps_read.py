@@ -193,7 +193,7 @@ def plot(res):
             x += 1
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "zng4g_ps"), "records": recs, "arms": arms,
             "panels": [{"label": lab, "xticks": []} for _, lab in PANELS], "ncols": 2, "legend_spare": True,
-            "yscale": "log", "ylabel": r"best validation MSE$(\log|\mathcal{M}|^2)$", "xlabel": "start, seeds 42-44"}
+            "yscale": "log", "ylabel": r"$\mathrm{MSE}_{\rm val,\,best}(\log|\mathcal{M}|^2)$", "xlabel": "start (one marker per seed)"}
     path = os.path.join(HERE, "figs", "zng4g_ps.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)

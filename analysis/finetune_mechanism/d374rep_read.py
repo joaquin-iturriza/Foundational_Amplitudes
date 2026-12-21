@@ -7,10 +7,12 @@ log|M|^2 units (min val_mse_curve x prepd_std^2, the D539 reads' measure), the d
 file has one; r = soft/off three-seed geometric mean with its 2-sigma interval (zng4g_d1e3_read.ratio). A run whose
 validation exceeds ten times its best so far is listed as a blow-up (read at its best checkpoint, as the run selects).
 
-    python3 analysis/finetune_mechanism/d374rep_read.py [--cached]   -> data/d374rep.json
+    python3 analysis/finetune_mechanism/d374rep_read.py [--cached]
+        -> data/d374rep.json, figs/d374rep.spec.json, figs/d374rep (tools/plot.py)
 """
 import json
 import os
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -94,6 +96,35 @@ def main():
         res["cells"][p] = cell
     json.dump(res, open(os.path.join(HERE, "data", "d374rep.json"), "w"), indent=1)
     print(json.dumps(res))
+    plot(res)
+
+
+PANELS = [("uug", "bulk", r"$e^+e^-\to u\bar u g$, bulk test events", r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"),
+          ("uug", "soft", r"$e^+e^-\to u\bar u g$, deepest soft bin", r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"),
+          ("uug", "val", r"$e^+e^-\to u\bar u g$, validation", r"$\mathrm{MSE}_{\rm val,\,best}(\log|\mathcal{M}|^2)$"),
+          ("zng", "val", r"$q\bar q\to Z+4g$, validation", r"$\mathrm{MSE}_{\rm val,\,best}(\log|\mathcal{M}|^2)$")]
+
+
+def plot(res):
+    """Per panel each arm's seeds side by side (tools/plot.py kind panels); a blown-up run drawn open."""
+    arms = {"off": {"label": "momenta as given", "color": "blue", "marker": "o", "line": ""},
+            "soft": {"label": r"momenta log-rescaled, $\epsilon=10^{-8}$", "color": "vermillion", "marker": "s", "line": ""},
+            "off_blown": {"label": None, "color": "blue", "marker": "o", "line": "", "open": True},
+            "soft_blown": {"label": None, "color": "vermillion", "marker": "s", "line": "", "open": True},
+            "key_blown": {"label": "open: blew up, read at\nits best checkpoint",
+                          "color": "black", "marker": "o", "line": "", "open": True, "key": True}}
+    recs = []
+    for i, (p, m, _, _) in enumerate(PANELS):
+        for x, a in enumerate(ARMS):
+            for j, (s, y) in enumerate(zip(SEEDS[p], res["cells"][p][m][a])):
+                arm = a + "_blown" if f"{p}|{a}|{s}" in res["blowups"] else a
+                recs.append({"panel": i, "arm": arm, "x": x + 0.08 * (j - (len(SEEDS[p]) - 1) / 2), "y": y})
+    spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "d374rep"), "records": recs, "arms": arms,
+            "panels": [{"label": lab, "xticks": [], "ylabel": yl} for _, _, lab, yl in PANELS], "ncols": 2, "legend_panel": 1, "legend": "lower left",
+            "sharey": False, "yscale": "log", "xlabel": "input arm (one marker per seed)"}
+    path = os.path.join(HERE, "figs", "d374rep.spec.json")
+    json.dump(spec, open(path, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
 
 
 if __name__ == "__main__":
