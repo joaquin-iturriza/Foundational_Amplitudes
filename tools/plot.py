@@ -64,7 +64,7 @@ kind "truepred": true against predicted histograms with the ratio panel (plot_st
   edges, pred, truth, pred_lo?, pred_hi? (a range of predicted counts, e.g. lowest and highest seed: a ratio band)}; keys xlabel, xscale (+ xscale_kw, e.g. {"linear_width": c} for "asinh"), log_ratio, ylabel and ratio_label (for weighted histograms), ratio_h (the ratio panel's height over the plot box), ratio_lim [lo, hi] (a linear ratio axis in place of the auto asinh one; ratio_ticks its labelled ticks).
 kind "delta" takes "delta", the LaTeX of Delta for another target than |M|^2, and "abs": true for |Delta| on a log x
   axis (records on log-spaced edges), y the fraction of each arm's events per unit log10|Delta| on a linear axis (D42).
-kind "truepred": "truth_band": a legend label; draws the true counts' Poisson error 1 -/+ 1/sqrt(N_true) in the ratio panel.
+kind "truepred": "truth_band": a legend label; draws the true counts' Poisson error 1 -/+ 1/sqrt(N_true) in the ratio panel (black dotted).
 kind "truepred": the ratio panel is an asinh axis centred on 1, linear within the bulk of the bins' |pred/true - 1|
   and logarithmic beyond, spanning every bin with true events (plot_style.true_pred_hist; Joaquin 2026-11-17 and
   2026-12-08); "pow_ticks": true labels a log ratio axis 10^k throughout (one style over a figure set); "log_ratio": true asks for a log axis instead, its ticks round (powers of ten, else 1-2-5), bending to linear
@@ -295,8 +295,9 @@ def _truepred_body(ps, spec, recs, fig, ax):
         e, t = np.asarray(models[0]["edges"], float), np.asarray(models[0]["truth"], float)
         with np.errstate(divide="ignore"):
             d = np.where(t > 0, 1 / np.sqrt(t), np.nan)
-        r.stairs(1 + d, e, baseline=1 - d, fill=True, color=ps.C.grey, alpha=0.3, lw=0, zorder=0)
-        ax.fill_between([], [], [], color=ps.C.grey, alpha=0.3, lw=0, label=spec["truth_band"])
+        for y in (1 + d, 1 - d):   # black dotted outlines: a fill would read as an arm's seed band (repo-reviewer 5402c965b)
+            r.stairs(y, e, baseline=None, color="k", linestyle=":", lw=0.9, zorder=6)
+        ax.plot([], [], color="k", linestyle=":", lw=0.9, label=spec["truth_band"])
     if spec.get("ratio_ticks"):   # labelled ratio ticks on a linear ratio_lim axis (its limits alone are labelled otherwise)
         r.set_yticks(spec["ratio_ticks"], [f"{t:g}" for t in spec["ratio_ticks"]])
     if spec.get("xscale"):   # the ratio panel shares x (hist_ratio), so it follows

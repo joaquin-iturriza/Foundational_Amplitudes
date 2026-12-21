@@ -90,7 +90,7 @@ def spec(s):
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
              **({"ratio_ticks": [0.5, 1, 2]} if s == "s16r" else {"ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}),   # s16r: the asinh ratio axis, linear over the bulk (cold read 2026-12-21: 0-4 flattened it)
-             "truth_band": r"true counts $\pm\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
+             "truth_band": r"ratio $1\pm1/\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
     return delta, truep
 
 
