@@ -1,0 +1,10 @@
+How the top-quark mass enters the forward one-loop amplitude of b b~ -> W+W- through top-quark exchange (the u side). c0 is the
+eps^0 coefficient of the one-loop virtual over the Born, V/B (HV scheme, mu^2 = 1 GeV^2). Changing the top mass from
+m_t,1 to m_t,2 changes it, at fixed |u|, by Delta c0 = c0(m_t,2) - c0(m_t,1) = Delta A + Delta B ln(s/GeV^2); Delta B
+(right) is read from sqrt s = 100 and 300 TeV at equal |u|, and Delta A (left) is what is left at 100 TeV. Each colour
+is one pair of top masses (tree-level top widths 0.094, 1.49, 8.73 and 40.9 GeV at m_t = 100, 172.5, 300 and 500 GeV).
+Rings: MadLoop (MG5_aMC 3.7.0); dots: our own evaluation of the same one-loop graphs at the same momenta (tensor
+reduction in high-precision arithmetic); lines: the closed form of the forward limit derived for this process, to
+leading power in |u|/s. Points span |u|/s from 4e-6 to 1e-3: at smaller |u|/s MadLoop's double precision fails at
+300 TeV. MadLoop's values, computed at mu^2 = s, are moved to mu^2 = 1 GeV^2 with our evaluation's own mu dependence.
+The 172.5 -> 300 GeV pair uses its own set of momenta.

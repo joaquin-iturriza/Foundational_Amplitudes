@@ -1221,3 +1221,33 @@ Item 3 of rev 16e is replaced:
    guards keep left exactly these points out. Selftest: c2_ML off by 1e-3 on the readmitted points only (inside the
    guard's 2.67e-3, so kept) prints "NOT validated".
 top_heldout.py's usage line now gives --timeout 1800, as the design and the command.
+
+== rev 16g (2026-12-21): the next attempt after rev 16f's read (Q0 and Q3) ==
+Joaquin, 2026-12-05T00:04: "I understan that these papers describe these behaviors, but do they claim to be every
+possible universal structure at one loop? Why exactly wouldn't there be another one?" This scan tests the one
+candidate left on the 2 -> 2 forward sides, the top-exchange term of b b~ -> W+W- (u side), by predicting MadLoop at
+held-out top masses from the closed form (rev 17-17c) and top_pv.
+Rev 16f's read (data/top_scan_16e_read.txt @309c919f1): the guard is validated; Q0 fires (1000 TeV quad differs from
+double by up to 1.9e-2 at m_t 100, v = 0.1, and 1.6e-3 at 172.5; <= 1.3e-3 for v <= 1e-2; bar 5e-4); Q3 at 3000 TeV
+(quad leaves the step unchanged); at 172.5, 3000 TeV, ZeroThres = OSThres = 1e-15 removes the step (-0.0001) and CutTools
+alone removes it (+0.0004), COLLIER alone does not (+9.61). So the 1000 TeV labels need quad (Q0's stated next attempt)
+and the 3000 TeV labels need the threshold change; quad alone does not fix 3000 TeV.
+1. The job (one CC CPU job, top_heldout.py collect --arms 16g): a new arm "qpthr" (CTModeRun 4 and ZeroThres =
+   OSThres = 1e-15, written and read back as rev 16e's arms) on its own builds v4_bbx_wpwm_mt<m>_qpthr, m_t = 100,
+   172.5, 500, at 1000 and 3000 TeV, on the same momenta; and the "thr" arm (double) at m_t 100 and 500 at 3000 TeV
+   (172.5 already read), to say whether quad is needed at 3000 TeV once the threshold is moved. Existing builds
+   untouched. Time: 5 new builds x 35 s, 6 quad sets x 51 points x 0.30 s, 2 double sets x 9 s: about 300 s; limit
+   1800 s.
+2. The read (top_scan.py read16g), outcomes stated before it:
+   (G0) the threshold change alters quad at 1000 TeV: max |qpthr - qp| > 5e-4 on judged points at 100 or 172.5
+        (M_W^2/s = 6.5e-9 > ZeroThres there, so none is expected): listed; 1000 TeV is then not judged.
+   (G1) qpthr's 3000 TeV step (rev 16e's step, median of c0 - c0_pv - dhv over v 1e-4 .. 6e-3) within 0.01 at all three
+        masses: rev 16c's bars (1a), (1b), (2) are read with 1000 and 3000 TeV on the qpthr labels, 100 and 300 TeV on
+        the double labels already judged; that read is the scan's answer (row A-E of rev 16b).
+   (G2) qpthr's step beyond 0.01 at any mass: 3000 TeV is not judged; rev 16c's bars are read on 100 / 300 / 1000 TeV
+        (1000 on qpthr) and the 3000 TeV failure is listed by mass with the thr arm beside it.
+   The thr arm: |thr - qpthr| at 3000 TeV per mass, a reading only (whether double suffices once the threshold moves).
+   The 0.01 and 5e-4 bars are rev 16e's (same sources).
+3. Not in this job: the m_t 300 held-out set (top_heldout.json, 172.5 / 300 at 100 / 300 / 1000 TeV, double). Its
+   1000 TeV labels carry the same Q0 doubt; the figure of the top side uses only 100 and 300 TeV, where no arm has
+   shown a problem, so it is left until a read needs its 1000 TeV.
