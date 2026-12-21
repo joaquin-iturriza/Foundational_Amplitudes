@@ -1,4 +1,4 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 8d9eb4e52d1f5cce78f0122a047ff6b997c80666
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py f93079309a6fe7a39418a86ba640f7dae1185be5
 # data: 5ddeee0e1970d41a55dc38ee3e4ba160bb38a44f
 ylabel: $(1/N)\,dN/dx$
 xlabel: $\sum m_f/\sqrt{s}$

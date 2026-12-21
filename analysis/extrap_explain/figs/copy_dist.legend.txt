@@ -1,5 +1,7 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 8d9eb4e52d1f5cce78f0122a047ff6b997c80666
-# data: 49feb16cae20faa77a1a092d953b3f986af2f8e0
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py f93079309a6fe7a39418a86ba640f7dae1185be5
+# data: 4f23acf5393154800ab7dcf601943d35bfa773eb
+ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
+ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
 ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
 xlabel: $D$, events of the target in training
 xlabel: $D$, events of the target in training
@@ -7,6 +9,30 @@ xlabel: $D$, events of the target in training
 xlabel: $D$, events of the target in training
 xlabel: $D$, events of the target in training
 xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+axes: {"x": "$D$, events of the target in training", "y": "$d(a,b)=\\sqrt{\\langle(\\ln h_a-\\ln h_b)^2\\rangle_{\\rm bins}}$"}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": "$d(a,b)=\\sqrt{\\langle(\\ln h_a-\\ln h_b)^2\\rangle_{\\rm bins}}$"}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+axes: {"x": "$D$, events of the target in training", "y": ""}
 axes: {"x": "$D$, events of the target in training", "y": "$d(a,b)=\\sqrt{\\langle(\\ln h_a-\\ln h_b)^2\\rangle_{\\rm bins}}$"}
 axes: {"x": "$D$, events of the target in training", "y": ""}
 axes: {"x": "$D$, events of the target in training", "y": ""}
