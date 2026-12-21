@@ -1,0 +1,58 @@
+(1) guard: |c2_ML - c2_pv(build width)| <= 2.667e-03, rc not 4xx; spread = |c2_ML - c2_pv| over every point that returned c0 and c2 without rc 4xx; m_t 500's transition and plateau are readmitted only if the spread over its judged points with |c2_pv + 8/3| > 2.67e-03 (the points label_events' guard drops) is < 2.67e-04
+  v4_bbx_wpwm_mt100_nlo:u 100 TeV: kept new 51 old 51; dropped by old only at v -; by new only at v -; max |dc2| judged 1.8e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.184
+  v4_bbx_wpwm_mt100_nlo:u 300 TeV: kept new 46 old 46; dropped by old only at v -; by new only at v -; max |dc2| judged 1.7e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.185
+  v4_bbx_wpwm_mt100_nlo:u 1000 TeV: kept new 41 old 41; dropped by old only at v -; by new only at v -; max |dc2| judged 2.3e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.187
+  v4_bbx_wpwm_mt100_nlo:u 3000 TeV: kept new 39 old 39; dropped by old only at v -; by new only at v -; max |dc2| judged 6.3e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.188
+  v4_bbx_wpwm_nlo:u 100 TeV: kept new 51 old 51; dropped by old only at v -; by new only at v -; max |dc2| judged 1.2e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.182
+  v4_bbx_wpwm_nlo:u 300 TeV: kept new 50 old 50; dropped by old only at v -; by new only at v -; max |dc2| judged 1.2e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.189
+  v4_bbx_wpwm_nlo:u 1000 TeV: kept new 44 old 44; dropped by old only at v -; by new only at v -; max |dc2| judged 1.6e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.185
+  v4_bbx_wpwm_nlo:u 3000 TeV: kept new 40 old 40; dropped by old only at v -; by new only at v -; max |dc2| judged 9.3e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.183
+  v4_bbx_wpwm_mt500_nlo:u 100 TeV: kept new 51 old 29; dropped by old only at v -; by new only at v 1.0e-01 6.3e-02 4.0e-02 2.5e-02 1.6e-02 1.0e-02 6.3e-03 4.0e-03 2.5e-03 1.6e-03 1.0e-03 6.3e-04 4.0e-04 2.5e-04 1.6e-04 1.0e-04 6.3e-05 4.0e-05 2.5e-05 1.6e-05 1.0e-05 6.3e-06; max |dc2| judged 2.5e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.188
+  v4_bbx_wpwm_mt500_nlo:u 300 TeV: kept new 51 old 24; dropped by old only at v -; by new only at v 1.0e-01 6.3e-02 4.0e-02 2.5e-02 1.6e-02 1.0e-02 6.3e-03 4.0e-03 2.5e-03 1.6e-03 1.0e-03 6.3e-04 4.0e-04 2.5e-04 1.6e-04 1.0e-04 6.3e-05 4.0e-05 2.5e-05 1.6e-05 1.0e-05 6.3e-06 4.0e-06 2.5e-06 1.6e-06 1.0e-06 6.3e-07; max |dc2| judged 2.5e-09; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.189
+  v4_bbx_wpwm_mt500_nlo:u 1000 TeV: kept new 44 old 12; dropped by old only at v -; by new only at v 1.0e-01 6.3e-02 4.0e-02 2.5e-02 1.6e-02 1.0e-02 6.3e-03 4.0e-03 2.5e-03 1.6e-03 1.0e-03 6.3e-04 4.0e-04 2.5e-04 1.6e-04 1.0e-04 6.3e-05 4.0e-05 2.5e-05 1.6e-05 1.0e-05 6.3e-06 4.0e-06 2.5e-06 1.6e-06 1.0e-06 6.3e-07 4.0e-07 2.5e-07 1.6e-07 1.0e-07 6.3e-08; max |dc2| judged 3.2e-09; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.188
+  v4_bbx_wpwm_mt500_nlo:u 3000 TeV: kept new 39 old 2; dropped by old only at v -; by new only at v 1.0e-01 6.3e-02 4.0e-02 2.5e-02 1.6e-02 1.0e-02 6.3e-03 4.0e-03 2.5e-03 1.6e-03 1.0e-03 6.3e-04 4.0e-04 2.5e-04 1.6e-04 1.0e-04 6.3e-05 4.0e-05 2.5e-05 1.6e-05 1.0e-05 6.3e-06 4.0e-06 2.5e-06 1.6e-06 1.0e-06 6.3e-07 4.0e-07 2.5e-07 1.6e-07 1.0e-07 6.3e-08 4.0e-08 2.5e-08 1.6e-08 1.0e-08 6.3e-09; max |dc2| judged 7.6e-09; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.189
+  v4_bbx_wpwm_mt100_qp_nlo:u 1000 TeV: kept new 41 old 41; dropped by old only at v -; by new only at v -; max |dc2| judged 2.7e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 51, 2: 0, 3: 0, 4: 0}; cpu s/point 0.299
+  v4_bbx_wpwm_mt100_qp_nlo:u 3000 TeV: kept new 39 old 39; dropped by old only at v -; by new only at v -; max |dc2| judged 2.0e-07; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 51, 2: 0, 3: 0, 4: 0}; cpu s/point 0.299
+  v4_bbx_wpwm_mt172p5_qp_nlo:u 1000 TeV: kept new 44 old 44; dropped by old only at v -; by new only at v -; max |dc2| judged 2.0e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 51, 2: 0, 3: 0, 4: 0}; cpu s/point 0.294
+  v4_bbx_wpwm_mt172p5_qp_nlo:u 3000 TeV: kept new 40 old 40; dropped by old only at v -; by new only at v -; max |dc2| judged 1.7e-07; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 51, 2: 0, 3: 0, 4: 0}; cpu s/point 0.299
+  v4_bbx_wpwm_mt500_qp_nlo:u 3000 TeV: kept new 39 old 2; dropped by old only at v -; by new only at v 1.0e-01 6.3e-02 4.0e-02 2.5e-02 1.6e-02 1.0e-02 6.3e-03 4.0e-03 2.5e-03 1.6e-03 1.0e-03 6.3e-04 4.0e-04 2.5e-04 1.6e-04 1.0e-04 6.3e-05 4.0e-05 2.5e-05 1.6e-05 1.0e-05 6.3e-06 4.0e-06 2.5e-06 1.6e-06 1.0e-06 6.3e-07 4.0e-07 2.5e-07 1.6e-07 1.0e-07 6.3e-08 4.0e-08 2.5e-08 1.6e-08 1.0e-08 6.3e-09; max |dc2| judged 2.0e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 51, 2: 0, 3: 0, 4: 0}; cpu s/point 0.302
+  v4_bbx_wpwm_mt172p5_redct_nlo:u 3000 TeV: kept new 51 old 51; dropped by old only at v -; by new only at v -; max |dc2| judged 1.1e-07; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 50, 3: 1, 4: 0}; cpu s/point 0.188
+  v4_bbx_wpwm_mt172p5_redcol_nlo:u 3000 TeV: kept new 50 old 50; dropped by old only at v -; by new only at v -; max |dc2| judged 2.0e-06; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 50, 3: 0, 4: 1}; cpu s/point 0.184
+  v4_bbx_wpwm_mt172p5_thr_nlo:u 3000 TeV: kept new 51 old 51; dropped by old only at v -; by new only at v -; max |dc2| judged 9.3e-08; rc hundreds (1 no test, 2 DP passed, 3 quad passed, 4 unstable) {1: 0, 2: 51, 3: 0, 4: 0}; cpu s/point 0.183
+  spread per mass (every returned point): m_t 100 1.88e+00, m_t 172.5 4.97e-01, m_t 500 3.50e-01
+  m_t 500 readmitted points (|c2_pv + 8/3| > 2.67e-03): spread judged 1.96e-08 over 116 points (all v: 2.27e-08 over 155): guard VALIDATED
+(2) arms: step = median of c0 - c0_pv - dhv over v 0.0001 .. 0.006; max |r| over judged points about the base build's (o_m - dhv_m) is not used: the step itself is the reading
+  m_t 100 DP default 1000 TeV: step -0.0000
+  m_t 100 DP default 3000 TeV: step +0.0436
+  m_t 172.5 DP default 1000 TeV: step +0.0000
+  m_t 172.5 DP default 3000 TeV: step +0.1862
+  m_t 500 DP default 1000 TeV: step +0.0000
+  m_t 500 DP default 3000 TeV: step +0.0331
+  m_t 100 qp 1000 TeV: step +0.0000; max |arm - DP default| judged 1.9e-02
+  m_t 100 qp 3000 TeV: step +0.0438; max |arm - DP default| judged 3.0e+00
+  m_t 172.5 qp 1000 TeV: step +0.0000; max |arm - DP default| judged 1.6e-03
+  m_t 172.5 qp 3000 TeV: step +0.1862; max |arm - DP default| judged 2.0e-01
+  m_t 172.5 redcol 3000 TeV: step +9.6137; max |arm - DP default| judged 1.3e+01
+  m_t 172.5 redct 3000 TeV: step +0.0004; max |arm - DP default| judged 1.0e+02
+  m_t 172.5 thr 3000 TeV: step -0.0001; max |arm - DP default| judged 1.9e-01
+  m_t 500 qp 3000 TeV: step +0.0331; max |arm - DP default| judged 3.5e-03
+(3) Q0: the 1000 TeV quad control differs from double beyond 5e-4: the double 1000 TeV labels (rev 14, 16b) are suspect; libraries (172.5, 3000 TeV, double): redct step +0.0004 (removes it), redcol step +9.6137 (keeps it), thr step -0.0001 (removes it)
+(4) m_t 100: (1a) 22 judged points beyond 0.01 of dhv_i + (o_m - dhv_m) (1000 TeV v 1.0e-01 +0.019, 3000 TeV v 1.0e-01 -2.976, 3000 TeV v 6.3e-02 +0.131, 3000 TeV v 4.0e-02 +0.151, 3000 TeV v 2.5e-02 -0.032, 3000 TeV v 1.6e-02 +0.011, 3000 TeV v 1.0e-02 +0.054, 3000 TeV v 6.3e-03 +0.038); (1b) o_m +2.810e-06 against dhv_m +4.554e-07: ok; status A
+(4)   m_t 100 100 TeV: judged 33 (v >= 3.98107e-08), n_bad 0, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 4.0e-09
+(4)   m_t 100 300 TeV: judged 28 (v >= 3.98107e-07), n_bad 5, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 4.0e-08
+(4)   m_t 100 1000 TeV: judged 25 (v >= 1.58489e-06), n_bad 10, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 1.0e-01
+(4)   m_t 100 3000 TeV: judged 21 (v >= 1e-05), n_bad 12, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 1.0e-01
+(4) m_t 172.5: (1a) 21 judged points beyond 0.01 of dhv_i + (o_m - dhv_m) (3000 TeV v 1.0e-01 +0.126, 3000 TeV v 6.3e-02 -0.010, 3000 TeV v 4.0e-02 +0.118, 3000 TeV v 2.5e-02 +0.210, 3000 TeV v 1.6e-02 +0.184, 3000 TeV v 1.0e-02 +0.181, 3000 TeV v 6.3e-03 +0.187, 3000 TeV v 4.0e-03 +0.188); (1b) o_m +8.627e-05 against dhv_m +8.396e-05: ok; status A
+(4)   m_t 172.5 100 TeV: judged 33 (v >= 3.98107e-08), n_bad 0, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 4.0e-09
+(4)   m_t 172.5 300 TeV: judged 28 (v >= 3.98107e-07), n_bad 1, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 4.0e-08
+(4)   m_t 172.5 1000 TeV: judged 25 (v >= 1.58489e-06), n_bad 7, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 1.6e-07
+(4)   m_t 172.5 3000 TeV: judged 21 (v >= 1e-05), n_bad 11, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 1.0e-01
+(4) m_t 500: (1a) 21 judged points beyond 0.01 of dhv_i + (o_m - dhv_m) (3000 TeV v 1.0e-01 +0.033, 3000 TeV v 6.3e-02 +0.030, 3000 TeV v 4.0e-02 +0.034, 3000 TeV v 2.5e-02 +0.033, 3000 TeV v 1.6e-02 +0.033, 3000 TeV v 1.0e-02 +0.033, 3000 TeV v 6.3e-03 +0.033, 3000 TeV v 4.0e-03 +0.033); (1b) o_m +8.856e-03 against dhv_m +8.856e-03: ok; status A
+(4)   m_t 500 100 TeV: judged 33 (v >= 3.98107e-08), n_bad 0, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 4.0e-09
+(4)   m_t 500 300 TeV: judged 28 (v >= 3.98107e-07), n_bad 0, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 2.5e-08
+(4)   m_t 500 1000 TeV: judged 25 (v >= 1.58489e-06), n_bad 7, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 1.0e-07
+(4)   m_t 500 3000 TeV: judged 21 (v >= 1e-05), n_bad 12, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v 1.0e-01
+(4) (2) pair 100 -> 172.5: 91 readouts compared; c_loc plateau MadLoop/pred 100TeV:-/- 300TeV:3.515/3.515 1000TeV:3.496/3.496 3000TeV:3.490/3.488
+(4) (2) pair 172.5 -> 500: 81 readouts compared; c_loc plateau MadLoop/pred 100TeV:-/- 300TeV:-/- 1000TeV:0.830/0.830 3000TeV:0.808/0.808
+(4) (2) 12 readouts beyond tolerance: 100->172.5 DB 1000000 1000000163.053601 +0.145/+0.080; 100->172.5 DB 1000000 630957459.0951179 +0.139/+0.074; 100->172.5 DB 1000000 398107250.27494675 +0.135/+0.070; 100->172.5 DB 1000000 251188698.12360284 +0.132/+0.066; 100->172.5 DB 1000000 158489356.8792187 +0.130/+0.064; 100->172.5 DB 1000000 100000025.60476656 +0.129/+0.062; 172.5->500 DB 1000000 1000000163.053601 +0.438/+0.507; 172.5->500 DB 1000000 630957459.0951179 +0.434/+0.503; 172.5->500 DB 1000000 398107250.27494675 +0.430/+0.499; 172.5->500 DB 1000000 251188698.12360284 +0.427/+0.495; 172.5->500 DB 1000000 158489356.8792187 +0.425/+0.493; 172.5->500 DB 1000000 100000025.60476656 +0.427/+0.493
+(4) ROW E (status 100 A, 172.5 A, 500 A)
