@@ -24473,11 +24473,13 @@ targets the all-quantum-number prediction lies nearer $P^*$ on both, $0.16$ from
 (their mean). Fine-tuned, Fig.~\ref{fig:copy_dist}, the distance to the truth falls with $D$, to $0.091$
 $[0.069, 0.12]$, $0.036$ $[0.026, 0.038]$ and $0.011$ $[0.007, 0.024]$ at $D=10$, 100 and 1000 with all quantum numbers, while the distance to $P^*$ stays near the truth's,
 $0.16$ to $0.21$; with the PDG id as a token one target of 15 lies nearer $P^*$ at $D=10$ and none from $D=100$ on.
-With the inputs without $B$, $L$ and without $B$, $L$ and spin, no target lies nearer $P^*$ from $D=10$ on. The two
-pretrainings that map the PDG id linearly stay nearer $P^*$ on more targets: at $D=10$ they lie $0.19$ $[0.17, 0.27]$ and $0.24$
-$[0.16, 0.28]$ from the truth against $0.24$ $[0.20, 0.28]$ and $0.26$ $[0.20, 0.29]$ from $P^*$, nearer $P^*$ on 6
-of 15 targets each, on 3 and 2 at $D=100$ and on none at $D=1000$, where they lie $0.029$ from the truth. Each point
-is one fine-tune per target, with no seed repeats.
+With the inputs without $B$, $L$ and without $B$, $L$ and spin, none of the 15 $t\bar tH{+}X$ targets lies nearer
+$P^*$ from $D=10$ on. The two pretrainings that map the PDG id linearly stay nearer $P^*$ on more targets: at $D=10$
+they lie $0.19$ $[0.17, 0.27]$ and $0.24$ $[0.16, 0.28]$ from the truth against $0.24$ $[0.20, 0.28]$ and $0.26$
+$[0.20, 0.29]$ from $P^*$, nearer $P^*$ on 6 of 15 targets each, on 3 and 2 at $D=100$ and on none at $D=1000$,
+where they lie $0.029$ $[0.015, 0.061]$ and $0.029$ $[0.010, 0.066]$ from the truth. Of the two $HHt\bar t$
+targets, one lies nearer $P^*$ at $D=10$ with the inputs without $B$, $L$, without $B$, $L$ and spin, and with the
+PDG id and mass, the last also at $D=100$; none at $D=1000$.
 On $d\bar d\to t\bar tH$ and $gg\to t\bar tH$ a network of the same input trained from scratch lies $0.30$ ($0.20$ and $0.40$),
 $0.072$ ($0.053$, $0.091$) and $0.008$ ($0.003$, $0.013$) from the truth at $D=10$, 100 and 1000, against $0.079$
 ($0.069$, $0.089$), $0.024$ ($0.021$, $0.026$) and $0.003$ ($0.002$, $0.003$) for the fine-tune (all quantum numbers,
@@ -24582,6 +24584,23 @@ own.
 % claim: tth.species_mass_d1000.nearer_P=0
 % claim: tth.species_d1000.d_truth.0=0.029
 % claim: tth.species_mass_d1000.d_truth.0=0.029
+% claim: tth.species_d1000.d_truth.1=0.015
+% claim: tth.species_d1000.d_truth.2=0.061
+% claim: tth.species_mass_d1000.d_truth.1=0.01
+% claim: tth.species_mass_d1000.d_truth.2=0.066
+% claim: tth.no_BL_d100.nearer_P=0
+% claim: tth.no_BL_d1000.nearer_P=0
+% claim: tth.no_BL_spin_d100.nearer_P=0
+% claim: tth.no_BL_spin_d1000.nearer_P=0
+% claim: multih.no_BL_d10.nearer_P=1
+% claim: multih.no_BL_spin_d10.nearer_P=1
+% claim: multih.species_mass_d10.nearer_P=1
+% claim: multih.species_mass_d100.nearer_P=1
+% claim: multih.species_d10.nearer_P=0
+% claim: multih.no_BL_d1000.nearer_P=0
+% claim: multih.no_BL_spin_d1000.nearer_P=0
+% claim: multih.species_mass_d1000.nearer_P=0
+% claim: multih.species_d1000.nearer_P=0
 % allow: 10 100 1000 2 3 12 19 22 95 0.1 because they are the bin count, the design's D, the square in d, the target counts, the set paragraph's count above (its own src), the interval's level and d's scale
 
 \paragraph{Copying on the distributions of $t\bar tH{+}X$.}
