@@ -184,6 +184,12 @@ def main():
             res["_sel_raw"].setdefault(rd[x["run"]], []).append((x["best_val_med"], x["final_val_med"]))
     # the start and the warmup: val median per arm at steps 1, 92, 416 (inside the 850-step warmup) and 885
     res["test"] = test_measures()
+    res["test_pairs"] = {f"{A}/{B}": {m: {"ratio": r3(res["test"][A][m]["g"] / res["test"][B][m]["g"]),
+                                          "s": r3(max(res["test"][A][m]["s"], res["test"][B][m]["s"])),
+                                          "class": R.pair_class(res["test"][A][m]["g"] / res["test"][B][m]["g"],
+                                                                max(res["test"][A][m]["s"], res["test"][B][m]["s"]))}
+                                      for m in res["test"][A]}
+                         for A, B in [("C", "FatS")] + [(a, b) for a in ("LP", "HR", "SR", "FZ", "C") for b in ("C", "SP", "S") if a != b]}
     res["update"] = updates(by)
     res["apart_points"] = APART
     res["dist_groups"] = {a: sorted({gg for _, x in by[a] for st in x.get("steps", []) for gg, v in st["dist_rel"].items() if v})
