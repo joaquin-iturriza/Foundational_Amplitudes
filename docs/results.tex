@@ -13686,6 +13686,8 @@ Errors and bands are as in the previous paragraph.
 % claim: d6.refit0_PT_max=0.665
 % claim: d4.val0_PT_min=1.87
 % claim: d6.val0_PT_max=1.88
+% claim: d4.val0_PT_max=1.88
+% claim: d6.val0_PT_min=1.87
 % claim: d5.PT/Fb2=1.12
 % claim: d5.PT/Fb2_band=1.24
 % claim: d6.PT/Fb2_band=1.44
@@ -13811,7 +13813,7 @@ Errors and bands are as in the previous paragraph.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/trunk_refit.pdf}
-\caption{Before any training on the target, a linear fit on a frozen pretrained network reads the target barely better than one on fresh weights, and far worse than the network from scratch after training. How much of one-loop $u\bar u\to d\bar dg$ a linear read-out of a frozen network finds before any training on it: a ridge regression fitted at step 0 on the features that enter the network's output layer, over the run's own $D_{\rm train}=10^2$ (left) or $10^3$ (right) training events, its validation median $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$. Each marker is the median of three seeds (42, 43, 44), its bar their lowest to highest. Frozen networks, numbered as in the legend: 1, fresh weights; 2, fresh weights with the five-process parent's input features and their preprocessing; 3, the parent pretrained on five one-loop $2\to2$ processes ($e^+e^-\to u\bar u$, $u\bar u\to d\bar d$, $u\bar u\to ZZ$, $u\bar u\to t\bar t$, $gg\to t\bar t$, 50k events each); 4, that parent with tree-level $u\bar u\to d\bar dg$ (50k events) added to its pretraining. The shaded band is the same refit on the from-scratch network after its training, the range of its three seeds. $V$ is the one-loop virtual matrix element.}
+\caption{Before any training on the target, a linear fit on a frozen pretrained network reads the target barely better than one on fresh weights, and far worse than the network from scratch after training. How much of one-loop $u\bar u\to d\bar dg$ a linear read-out of a frozen network finds before any training on it: a ridge regression fitted at step 0 on the features that enter the network's output layer, over the run's own $D_{\rm train}=10^2$ (left) or $10^3$ (right) training events, its validation median $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$. Each marker is the median of three seeds (42, 43, 44), its bar their lowest to highest. Frozen networks, named on the axis and in the legend: fresh weights; fresh weights with the five-process parent's input features and their preprocessing; the parent pretrained on five one-loop $2\to2$ processes ($e^+e^-\to u\bar u$, $u\bar u\to d\bar d$, $u\bar u\to ZZ$, $u\bar u\to t\bar t$, $gg\to t\bar t$, 50k events each); that parent with tree-level $u\bar u\to d\bar dg$ (50k events) added to its pretraining. The shaded band is the same refit on the from-scratch network after its training, the range of its three seeds. $V$ is the one-loop virtual matrix element.}
 \label{fig:uuddg_trunk_refit}
 % allow: 10^2 10^3 0 42 43 44 50k 1 2 3 4 because they are the training sizes, the step, seeds, the pool size and the legend numbers
 % figure: analysis/loop_transfer_uudd/data/uuddg_specs/trunk_refit.json drawn by tools/plot.py @3b1ef2e01
