@@ -8,7 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import commit_own as co  # noqa: E402
 
-STUDIES = "# Studies\n\n## loop_r: a\n\n- status: running\n\n## kit_benchmark: b\n\n- status: running\n"
+STUDIES = ("# Studies\n\n## loop_r: a\n\n- folder: analysis/loop_r/\n- status: running\n\n"
+           "## kit_benchmark: b\n\n- folder: analysis/kit_benchmark/\n- status: running\n")
 TEX = "".join("para %d line\n\n" % i for i in range(10))
 
 
@@ -110,7 +111,7 @@ def test_bash_write_beside_another_study(repo):
 
 def test_unrecorded_file_goes_whole(repo):
     r, g, agent = repo
-    (r / "docs" / "results.tex").write_text(TEX + "new\n")
+    (r / "docs" / "results.tex").write_text(TEX + "new analysis/loop_r/f.pdf\n")   # results.tex: attributed by its folder
     names = co.study_names(str(r))
     assert co.foreign("docs/results.tex", "loop_r", names, str(r)) == []
 
@@ -118,8 +119,8 @@ def test_unrecorded_file_goes_whole(repo):
 def test_studies_sections(repo):
     r, g, agent = repo
     p = r / "STUDIES.md"
-    p.write_text(p.read_text().replace("## loop_r: a\n\n- status: running", "## loop_r: a\n\n- status: held")
-                 .replace("## kit_benchmark: b\n\n- status: running", "## kit_benchmark: b\n\n- status: done")
+    p.write_text(p.read_text().replace("- status: running\n\n## kit", "- status: held\n\n## kit")
+                 .replace("b\n\n- folder: analysis/kit_benchmark/\n- status: running", "b\n\n- folder: analysis/kit_benchmark/\n- status: done")
                  + "\n## new_one: c\n\n- status: running\n")
     names = co.study_names(str(r))
     assert co.foreign("STUDIES.md", "loop_r", names, str(r))
@@ -138,7 +139,7 @@ def test_hook_refusal_commits_nothing(repo):
     h.write_text("#!/bin/sh\necho refused-by-test; exit 1\n")
     h.chmod(0o755)
     head = g("rev-parse", "HEAD")
-    (r / "docs" / "results.tex").write_text(TEX + "x\n")
+    (r / "docs" / "results.tex").write_text(TEX + "x analysis/loop_r/f.pdf\n")
     rc, out = co.commit("loop_r", [], "loop_r: x", ["docs/results.tex"], root=str(r))
     assert rc == 1 and "refused-by-test" in out and g("rev-parse", "HEAD") == head
     assert g("diff", "--cached", "--name-only") == ""
@@ -252,3 +253,25 @@ def test_needs_worker_lists_staged_deletion_of_file_on_disk(repo, monkeypatch):
     g("rm", "-q", "--cached", "docs/results.tex")
     got = needs_worker.staged_deletions()
     assert len(got) == 1 and "docs/results.tex" in got[0][1]
+
+
+FIG = ("\\begin{figure}[H]\n  \\includegraphics{../analysis/%s/f.pdf}\n  \\caption{%s}\n  \\label{fig:%s}\n\\end{figure}\n\n")
+
+
+def test_results_tex_other_studys_hunks_left_out(repo):
+    """replays d47bb1723 / e3438e55d: ft_edge's commit of results.tex carried finetune_mechanism's unrecorded hunks"""
+    r, g, agent = repo
+    p = r / "docs" / "results.tex"
+    p.write_text(TEX + FIG % ("kit_benchmark", "old kit", "kit_a") + "\\paragraph{p}\\label{par:ftm_x} text\n"
+                 "% src: analysis/kit_benchmark/t.py\n\n" + FIG % ("loop_r", "old loop", "loop_a"))
+    g("add", "."); g("commit", "-qm", "base2")
+    t = p.read_text()
+    t = t.replace("old kit", "NEW KIT").replace("par:ftm_x} text", "par:ftm_x} NEW KIT par").replace("old loop", "NEW LOOP")
+    t = t.replace("para 3 line\n", "para 3 line\nunmarked words\n")
+    p.write_text(t)                                   # no hook record: Bash writes, as in both misfires
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["docs/results.tex"], root=str(r))
+    assert rc == 0, out
+    c = g("show", "HEAD:docs/results.tex")
+    assert "NEW LOOP" in c and "NEW KIT" not in c and "unmarked" not in c
+    assert "unattributed" in out and "kit_benchmark" in out          # what it left out is named
+    assert "NEW KIT" in p.read_text()

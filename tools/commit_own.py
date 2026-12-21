@@ -257,6 +257,34 @@ def blocks(head, cur, rec, names, root=None):
     return out
 
 
+UNIT = re.compile(r"\\(paragraph|section|subsection|subsubsection)\b|\\begin\{(figure|table)")
+
+
+def folders(root):
+    """{analysis folder: study} from the `- folder:` lines of STUDIES.md"""
+    out, name = {}, None
+    for l in lines(read_text(os.path.join(root, "STUDIES.md"))):
+        m = re.match(r"## ([A-Za-z0-9_]+)", l)
+        name = m.group(1) if m else name
+        m = re.match(r"- folder:\s*`?(analysis/[^\s`,]+)", l)
+        if m and name:
+            out[m.group(1).rstrip("/") + "/"] = name
+    return out
+
+
+def tex_markers(head, cur, i1, i2, j1, j2, fmap):
+    """the studies whose analysis folder the changed block's paragraph or figure names (its includegraphics and `% src:`
+    lines; the HEAD side of a deletion too); empty = the block cannot be attributed"""
+    a = min(j1, max(len(cur) - 1, 0))
+    while a > 0 and not UNIT.search(cur[a]):
+        a -= 1
+    b = max(j2, j1 + 1)
+    while b < len(cur) and not UNIT.search(cur[b]):
+        b += 1
+    txt = "".join(cur[a:b] + head[i1:i2])
+    return {s for f, s in fmap.items() if f in txt}
+
+
 def take_file(path, study, extra, names, root=None, content=None):
     """(new lines or None for a deletion, [left-out descriptions], changed?) for a commit of `study` (+ extra owners)"""
     root = root or ROOT
@@ -270,8 +298,12 @@ def take_file(path, study, extra, names, root=None, content=None):
     if c is None:
         return None, [], h is not None
     rec = view(path, cur, root)
-    if rec is None:
+    tex = path == "docs/results.tex"       # shared by every study: a block is also attributed by what it names
+    if rec is None and not tex:
         return cur, [], cur != head
+    if rec is None:
+        rec = {"own": ["?"] * len(cur), "gap": {}}
+    fmap = folders(root) if tex else {}
     bl = blocks(head, cur, rec, names, root)
     owners = set().union(*[b[6] for b in bl]) if bl else set()
     others = owners - take - {"?"}
@@ -280,14 +312,19 @@ def take_file(path, study, extra, names, root=None, content=None):
     for t, i1, i2, j1, j2, per, own in bl:
         new += head[pos:i1]
         pos = i2
-        if own <= ok:
+        okb = ok
+        if tex:      # `?` lines (no record, a Bash write) go only where the paragraph or figure names this study's folder
+            mk = tex_markers(head, cur, i1, i2, j1, j2, fmap)
+            okb = take | ({"?"} if mk & take and not mk - take else set())
+            own = own | {"names " + x for x in mk - take}
+        if own <= okb:
             new += cur[j1:j2]
         elif t == "insert":
-            new += [cur[j] for j in range(j1, j2) if per[j - j1] in ok]
-            left += ["lines %d-%d (%s)" % (j1 + 1, j2, ", ".join(sorted(own - ok)))]
+            new += [cur[j] for j in range(j1, j2) if per[j - j1] in okb]
+            left += ["lines %d-%d (%s)" % (j1 + 1, j2, ", ".join(sorted(x.replace("?", "unattributed") for x in own - okb)))]
         else:
             new += head[i1:i2]
-            left += ["lines %d-%d (%s)" % (j1 + 1, max(j1 + 1, j2), ", ".join(sorted(own - ok)))]
+            left += ["lines %d-%d (%s)" % (j1 + 1, max(j1 + 1, j2), ", ".join(sorted(x.replace("?", "unattributed") for x in own - okb)))]
     new += head[pos:]
     return new, left, new != head
 
