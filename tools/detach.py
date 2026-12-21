@@ -27,7 +27,7 @@ done_files() {  # rc
        "$1" "$label" "$log" "$$" "$entry" "$(date +%s)")
   for f in "$log.done" "${dones[@]}"; do
     # a sweep dir's done-file only while the dir is still this job's (detach.owner holds its token): a newer driver took it over
-    [ "$f" = "$log.done" ] || [ "$(cat "$(dirname "$f")/detach.owner" 2>/dev/null)" = "$token" ] || continue
+    [ "$f" = "$log.done" ] || [ ! -e "$(dirname "$f")/detach.owner" ] || [ "$(cat "$(dirname "$f")/detach.owner" 2>/dev/null)" = "$token" ] || continue
     printf '%s\n' "$js" > "$f.tmp" && mv -f "$f.tmp" "$f"; done
 }
 '''
@@ -74,9 +74,10 @@ def main():
     label = re.sub(r"[^A-Za-z0-9_.-]", "_", a.name or os.path.basename(cmd[0]))
     dones = []
     token = "%d-%s" % (os.getpid(), time.time())
-    for d in a.sweep:
+    for d in a.sweep:   # all of them before anything is moved or written in any
         if not os.path.isdir(d):
             ap.error("--sweep %s: no such directory" % d)
+    for d in a.sweep:
         f = os.path.join(os.path.abspath(d), "detach.done")
         if os.path.exists(f):
             os.replace(f, f + ".prev")
@@ -89,7 +90,7 @@ def main():
                          + (a.each or cmd), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True, cwd=os.getcwd())
     for f in dones:     # where the wait finds the driver's log to tell a quiet driver from a stalled one
-        open(os.path.join(os.path.dirname(f), "detach.log"), "w").write(log)
+        open(os.path.join(os.path.dirname(f), "detach.log"), "w").write("%s\n%d\n" % (log, p.pid))
     print("log %s\npid %d" % (log, p.pid))
     for f in dones:
         print("done-file %s" % f)

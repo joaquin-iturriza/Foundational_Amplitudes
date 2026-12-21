@@ -686,7 +686,7 @@ def test_w14_ssh_error_is_no_reason(world, monkeypatch):
     assert w.c.execute("SELECT pend_reason FROM runs WHERE id='FA-ccin2p3-00000050'").fetchone()[0] is None
 
 
-def _queued_sweep(w, log_moves, with_log=True):
+def _queued_sweep(w, with_log=True, pid=None):
     """2026-12-20 fgft_full: driver_state.json written once, two trials queue/run for 3 h, the driver ends at 3.5 h."""
     d = sweep_dir(w.tmp, {"0": {"rid": "FA-ccin2p3-000000a0", "status": "submitted"},
                           "1": {"rid": "FA-ccin2p3-000000a1", "status": "submitted"}})
@@ -695,7 +695,7 @@ def _queued_sweep(w, log_moves, with_log=True):
     open(log, "w").write("x")
     os.utime(log, (T0, T0))
     if with_log:
-        open(os.path.join(d, "detach.log"), "w").write(log)
+        open(os.path.join(d, "detach.log"), "w").write(log + ("\n%d\n" % pid if pid else ""))
     w.add("FA-ccin2p3-000000a0", state="RUNNING", wall_h=40, seen=T0)
     w.add("FA-ccin2p3-000000a1", state="PENDING", wall_h=40, queue_h=57)
     w.at(3 * H, "FA-ccin2p3-000000a0", "COMPLETED")
@@ -704,25 +704,24 @@ def _queued_sweep(w, log_moves, with_log=True):
 
     def sleep(s):
         orig(s)
-        if log_moves:
-            os.utime(log, (w.t, w.t))
         if w.t >= T0 + 3.5 * H and not os.path.exists(os.path.join(d, "detach.done")):
-            json.dump({"rc": 0}, open(os.path.join(d, "detach.done"), "w"))
+            json.dump({"rc": 0, "log": log}, open(os.path.join(d, "detach.done"), "w"))
     w.m._sleep = sleep
     return d
 
 
-def test_w7b_quiet_driver_with_queued_trials_is_not_stuck(world):
-    for with_log in (True, False):      # a fresh driver log, or a driver with no known log but trials in flight
+def test_w7b_quiet_live_driver_is_not_stuck(world):
+    # drive.py logs only on events: nothing moves for 3.5 h, but the wrapper pid is alive (or, no pid known, trials fly)
+    for with_log, pid in ((True, os.getpid()), (False, None)):
         w = world()
-        d = _queued_sweep(w, log_moves=True, with_log=with_log)
+        d = _queued_sweep(w, with_log=with_log, pid=pid)
         code, h = w.wait(sweep=[d])
         assert code == 0 and h >= 3.5, (with_log, code, h)
 
 
 def test_w7c_nothing_moving_anywhere_is_stuck(world):
     w = world()
-    d = _queued_sweep(w, log_moves=False)       # log, driver_state and trial states all still
+    d = _queued_sweep(w)       # no pid known; log, driver_state and trial states all still
     w.timeline = []
     code, h = w.wait(sweep=[d])
     assert code == 5 and 2 <= h < 2.05, (code, h)
@@ -730,12 +729,25 @@ def test_w7c_nothing_moving_anywhere_is_stuck(world):
 
 def test_w7d_driver_end_from_its_log_done(world):
     """2026-12-21 fgft_full: the sweep dirs had no detach.done; the driver's <log>.done (rc 0) was its end."""
-    for rc, want, ownlog in ((0, 0, True), (0, 5, False)):     # a stale .done of another log is not this driver's end
-        w = world()
-        d = _queued_sweep(w, log_moves=False)
-        w.timeline = []
-        os.remove(os.path.join(d, "driver_state.json")) if False else None
-        log = os.path.join(w.tmp, "driver.log")
-        json.dump({"rc": rc, "log": log if ownlog else "/other/x.log"}, open(log + ".done", "w"))
-        code, h = w.wait(sweep=[d])
-        assert code == want, (ownlog, code, h)
+    w = world()
+    d = _queued_sweep(w)
+    w.timeline = []
+    log = os.path.join(w.tmp, "driver.log")
+    json.dump({"rc": 0, "log": log}, open(log + ".done", "w"))
+    assert w.wait(sweep=[d])[0] == 0
+    # an earlier driver's detach.done (another log) and no <log>.done yet: no end reported
+    w = world()
+    d = _queued_sweep(w)
+    w.timeline = []
+    json.dump({"rc": 0, "log": "/other/x.log"}, open(os.path.join(d, "detach.done"), "w"))
+    assert w.wait(sweep=[d])[0] == 5
+
+
+def test_w7e_driver_pid_dead_without_done_file(world):
+    import subprocess
+    pr = subprocess.Popen(["true"]); pr.wait()      # a pid that is gone
+    w = world()
+    d = _queued_sweep(w, pid=pr.pid)
+    w.timeline = []
+    code, h = w.wait(sweep=[d])
+    assert code == 7 and h < 0.1, (code, h)

@@ -76,3 +76,27 @@ def test_old_driver_ending_late_does_not_write_new_ones_done():
             break
         time.sleep(0.1)
     assert json.load(open(os.path.join(sw, "detach.done")))["log"] == new     # the owner still writes its end
+
+
+def test_missing_sweep_dir_touches_no_other_dir():
+    sw = tempfile.mkdtemp()
+    open(os.path.join(sw, "detach.done"), "w").write('{"rc": 0}\n')
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "detach.py"), "--name", "zz_probe_m", "--sweep", sw,
+                        "--sweep", sw + "/nope", "--", "true"], capture_output=True, text=True)
+    assert r.returncode != 0
+    assert os.path.exists(os.path.join(sw, "detach.done")) and not os.path.exists(os.path.join(sw, "detach.owner"))
+    assert not os.path.exists(os.path.join(sw, "detach.done.prev"))
+
+
+def test_absent_owner_still_writes_done_and_detach_log_holds_pid():
+    sw = tempfile.mkdtemp()
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "detach.py"), "--name", "zz_probe_a", "--sweep", sw,
+                          "--", "bash", "-c", "sleep 1.5"], capture_output=True, text=True, check=True).stdout.split()
+    log, pid = out[1], out[3]
+    assert open(os.path.join(sw, "detach.log")).read().split() == [log, pid]
+    os.unlink(os.path.join(sw, "detach.owner"))
+    for _ in range(80):
+        if os.path.exists(os.path.join(sw, "detach.done")):
+            break
+        time.sleep(0.1)
+    assert json.load(open(os.path.join(sw, "detach.done")))["log"] == log
