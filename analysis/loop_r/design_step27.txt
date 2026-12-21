@@ -930,3 +930,111 @@ Not derived yet: the box "rest" Yukawa terms, 4 C_F (1 + x) C2 and -4 C_F w (1 +
 -2 b/ t/ a/ P_L. Take b/ t/ a/ = (b.t) a/ - (a.b) t/ + (t.a) b/ + the epsilon term. Then rest = -2 (b.t) a/ - 2 (t.a) b/ - 2 (a.b) t/
 + eps, and each dot product cancels a propagator into the (0,1,2) / (0,2,3) triangles. Reduce, project on the LL Born, and
 compare per term with top_pv's b_rest (scratch split of gs.graphs). The same for delta.
+
+== rev 16b (2026-12-21): rev 16 after the design-reviewer FIX (dks/top_scan.py; data/top_scan_offset.txt, top_scan_pred4.json, top_scan_pred4_read.txt, top_scan_regge_check.txt) ==
+1. The offset, modelled before the job. Honest order: the reviewer's reading (c0_MadLoop - c0_top_pv constant, about
+   1.1-1.3 (Gamma/m)^2) was checked on data/top_pv.json first, and the cause was then found in top_pv, not in MadLoop.
+   - MadLoop's width treatment, read in the local MG5 3.7.0 sources (no site read was needed, see the end of this item).
+     The build script (tools/nlo_virtual_pipeline.py, `import model loop_sm-no_b_mass`, `generate ... [virt=QCD]`,
+     `output standalone`) does not set complex_mass_scheme, whose default is False (madgraph_interface.py:3075). So the
+     loop propagators take the real MDL_MT (loop_helas_objects.get_masses: CMASS_ only under aloha.complex_mass). The
+     card's WT sits in every tree top propagator as the Breit-Wigner 1/(u - m^2 + i m Gamma). That includes the
+     u-channel Born: zerowidth_tchannel rewrites only MadEvent's fk_ widths (helas_call_writers.py:289,
+     export_v4.py:4248), and a standalone has none. It also includes the tree-like top propagators of the loop
+     diagrams (as nlo_virtual_pipeline._zero_top_width already states). The counterterms carry no WT (loop_sm
+     CT_parameters.py: real MT only), but their two-point vertices sit between two Breit-Wigner propagators. top_pv
+     has the same scheme: Breit-Wigner tree propagators, real loop masses.
+   - The cause. top_pv.to_hv adds the top self-energy's HV rational term, kappa (P/ - m), as +C_F x the top Born.
+     Between two tree propagators that term is ((u - m^2)/D) x the top Born, with D = u - m^2 + i m Gamma. The dropped
+     piece is
+       dhv = C_F Re[sum tr(M0_t (-i m Gamma/D) M0^+)] / sum |M0|^2       (dks/top_scan.dhv; 0 at zero width).
+     Read on every finite point of top_pv.json (data/top_scan_offset.txt), dhv is the whole offset. The median
+     |dev - dhv| is 4e-8 to 1e-6 where MadLoop is stable (1, 10, 100 TeV at 172.5; 100, 300 TeV at 300). It reproduces
+     the |u| shape too: 0.18 (Gamma/m)^2 at 1 TeV (|u| <~ m^2), up to 1.13 at 100 TeV for 172.5, and 1.31 for 300. The
+     reviewer's "constant in v and s" holds only for |u| >~ 10 m^2. The plateau is C_F f_LL (Gamma/m)^2 to 1%
+     (f_LL = r^2/(4 + r^2), the light-regime LL Born fraction: 1.121 and 1.306 against the read 1.13 and 1.306). That
+     fits rev 17's L-class Born = Goldstone Born x (1 - i Gamma/m). It is an observation, not derived further.
+     So MadLoop is right here and top_pv's HV conversion misses an O((Gamma/m)^2) term. top_pv.to_hv is not changed
+     in this rev, because top_pv.json, top_pv_forward.json and top_scan_pred.json are built on it. The prediction is
+     top_pv + dhv, stored per point. Folding dhv into to_hv, and rebuilding those files, is its own step.
+   - The predicted offset per mass: the median of dhv over the judged points (item 4), from data/top_scan_pred4_read.txt:
+       m_t 100: 4.55e-7 (0.516 (Gamma/m)^2);  172.5: 8.40e-5 (1.123);  500: 8.856e-3 (1.321 (Gamma/m)^2).
+     The judged medians mix in points at |u| < m^2, so they sit below the plateau at 100 GeV, where most judged |u|
+     are small.
+     The reviewer's fitted band k (Gamma/m)^2, k = 1.13-1.31, gives 1.0e-6 to 1.16e-6 at 100 and 7.6e-3 to 8.8e-3 at
+     500. dhv is at or just outside it at both masses (x 0.4 at 100, +0.9% at 500). The band's spread comes from the
+     fit; dhv is derived and has none. MadLoop's scatter about dhv is <= 1e-6 at the old masses.
+     Since the site's builds reproduce dhv to 3e-7 at m_t 300 (bars below), they are not in the complex-mass scheme:
+     that scheme moves the loop masses and would change c0 at O(Gamma/m). No `site run` read is needed.
+   Bar (1) restated:
+     (1a) |c0_ML - c0_pv - o_m| <= 0.01 at every judged point, where o_m is the median of c0_ML - c0_pv over the mass's
+          judged points at all four energies;
+     (1b) |o_m - dhv_m| <= max(0.05 |dhv_m|, 5e-6), where dhv_m is dhv's median over the same points. 5e-6 is 5x the
+          largest |o_m - dhv_m| on the old masses. At 100 GeV, dhv_100 (~4e-7) is below that floor, so (1b) there only
+          checks that o_100 is below 5e-6. Replayed on top_pv.json (data/top_scan_offset.txt): 172.5 (1a) max 2.5e-3,
+          (1b) |diff| 1.0e-6; 300 (1a) max 1.6e-3, (1b) |diff| 3.1e-7: both pass.
+     The 172.5 build is labelled in the same job and judged by the same bars, as the control.
+2. Outcomes. Each mass gets a status. P: (1a) and (1b) pass. B: (1a) passes, (1b) fails. Alow: (1a) fails only in the
+   lowest judged decade of its energies. A: (1a) fails elsewhere. dks/top_scan.scan_compare prints the row; its
+   selftest builds each row from a synthetic MadLoop. Rows in order of precedence (the first that applies):
+   (E) 172.5 is not P, or both 100 and 500 are A. The job path is suspect before any physics reading: momenta, the
+       energies, the U parts, the existing build's labels against top_heldout.json at 100-1000 TeV. Next: fix the path
+       and re-run the same job.
+   (C) 100 is A (500 any but A). The m_t 100 build is suspect (ymt / WT patch: WT = 0.093931, t -> bW just open).
+       Next: read its param card through the job's log tail (build.mt100_*), before any physics reading.
+   (B) 500 is A (100 not A): the failures grow with |u| or sit in the transition, where Gamma_t = 40.9 GeV matters.
+       top_pv + dhv is not MadLoop's width treatment at large Gamma. Next: read the generated standalone's loop code
+       for where MDL_WT enters (site run reads of the build's SubProcesses), then match it in top_pv. No fit.
+   (F) a mass is Alow and none is A. MadLoop's onset at that mass is above the judged limit (the limits are one decade
+       above 172.5 / 300's onsets, and an estimate at 3000 TeV). Next: top_pv at dps 100 on the failing points. If
+       top_pv does not move, the failures read as MadLoop's instability (inferred). The readouts are then re-read above
+       the measured onset, stated as chosen after the read.
+   (G) every mass passes (1a), and 100 or 500 is B: a constant offset that is not dhv. Next: as in (B), read where WT
+       enters the build's code. A G at 100 alone means |o_100| > 5e-6, i.e. MadLoop and top_pv differ by more than
+       their scatter at a near-zero width.
+   (D) every mass P and (2) fails. Since (1a) bounds c0 to 0.01, only the reader's other input (the job's U parts)
+       or the reader can move (2): a reader artefact. Next: fix the reader and re-read.
+   (A) every mass P and (2) passes. top_pv with its width, plus dhv, agrees with MadLoop at m_t 100 and 500. The
+       closed form is checked separately against zero-width top_pv at those masses (item 5). Next: fold dhv into
+       top_pv.to_hv, then derive the impact factors and the width term (rev 16 (A)).
+   Every combination maps to one row. 100 / 500 in {P, B, Alow, A}^2 with 172.5 = P: (P,P) A or D; (P,B), (B,P),
+   (B,B) G; (Alow,*) or (*,Alow) without A: F; (A, not A) C; (not A, A) B; (A,A) E.
+3. Energies: sqrt s = 100, 300, 1000, 3000 TeV (job `--sqrts 1e5,3e5,1e6,3e6`). The prediction was recomputed at all
+   four (top_scan.pred: 100 and 300 TeV by top_regge.scanpred, 1000 and 3000 TeV taken unchanged from rev 16's
+   top_scan_pred.json, dhv on all). DB(u) from 100 -> 300 TeV sits beside 1000 -> 3000 TeV in
+   data/top_scan_pred4_read.txt:
+     100 -> 172.5: 100 -> 300 TeV rows at |u| = 4 .. 1e3 m(100)^2. DB is -0.648 at 4 m^2, crosses 0 at 25 m^2 and
+       reaches +0.086 at 1e3 m^2. 1000 -> 3000 TeV rows at 1e4 .. 1e5 m^2 read +0.062 .. +0.080.
+     172.5 -> 500: 100 -> 300 TeV rows at 1.3 .. 340 m(172.5)^2. DB is -2.692 at 1.3 m^2, crosses 0 near 9 m^2 and
+       peaks at +0.726 near 84 m^2. 1000 -> 3000 TeV rows at 3.4e3 .. 3.4e4 m^2 read +0.493 .. +0.507.
+   So the transition is judged through DB at 100 -> 300 TeV. The deep regime (|u| << m^2) has no DB row: the
+   300 TeV limit (v >= 4e-7, |u| >= 3.6e4 GeV^2) cuts the pair off there. It is judged pointwise at 100 TeV, down to
+   |u| = 400 GeV^2 (0.04 m(100)^2, 1.6e-3 m(500)^2), and through the windows (fwd_top's a per window, read file).
+4. Judged ranges: v >= 10^-7.4 (the grid's 4e-8, 100 TeV), 10^-6.4 (4e-7, 300 TeV), 1e-6 (1000 TeV), 1e-5 (3000 TeV),
+   plus MadLoop returning the point. Each mass's onset (the first v going down with |dev - o_m| > 0.01) is printed per
+   energy and not judged.
+5. Zero-width closed form against zero-width top_pv at the new masses (data/top_scan_regge_check.txt, top_scan.regge_check;
+   a new file, because top_regge.check's writer and its build-width column are 172.5 -> 300's):
+     100 -> 172.5: DB closed form against top_pv, 13 rows at |u| = 1e-3 .. 1e3 m1^2, per class within 3.6e-8. DA
+       (rev 17's lp) is within 6.7e-6, the residual growing with |u| as on 172.5 -> 300. c_inf = 3.426.
+     172.5 -> 500: DB per class within 4.1e-8, DA within 6.9e-6, c_inf = 0.587.
+   (A) is narrowed as in item 2: "top_pv, with its width, agrees with MadLoop at m_t 100 and 500; the closed form is
+   checked against zero-width top_pv at those masses separately".
+6. The reader is committed before submission: top_scan.scan_compare (bars (1a), (1b), (2); selftest on synthetic
+   offsets, including a constant 2e-3 at 500 that is not dhv -> G). Bar (2) compares each readout of MadLoop with the
+   same readout of top_pv + dhv on the same judged points. The readouts are DB rows at 100 -> 300 and 1000 -> 3000
+   TeV, c_loc slopes and the plateau median per energy (0.05), and fwd_top's a per window (max(3 d, 0.05), none at
+   3 d >= 7/12).
+   Why the plateau median replaces rev 15b item 5's fit (c L + p1 v L^2 + p2 (m^2/|u|) L^2 + const). That fit was to
+   define the asymptote c when c was the unknown. Now c's asymptote is c_inf in closed form (rev 16), and the bar
+   compares MadLoop with top_pv through one reader on the same points, so the reader's bias cancels. The fit would add
+   four parameters and a guessed power-correction form; rev 17's DA has m^2/|u| ln terms, not those forms. It would
+   also be fitted over the 3-12 plateau points the pairs have. The median adds no parameter.
+7. Time limit 900 s. Measured: 41.7 s per build and about 10 s per 51-point label set (top_heldout.json). Two builds
+   (83 s) plus 3 builds x 4 energies x 10 s (120 s) is about 205 s, and 3x that is 615 s. One CC CPU job:
+     SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 \
+       --out analysis/loop_r/data/top_scan.json --timeout 900
+   then `.venv-cpu/bin/python analysis/loop_r/dks/top_scan.py compare`.
+Two loops: the top side's two-loop follow-up has no published massive-quark trajectory to start from (rev 17, given/).
+   It goes into this file as the rev after (A), as the two-loop Regge expansion built on rev 17's one-loop classes.
+   STUDIES.md loop_r should list it as the top side's next step after the scan (that is the main session's edit).

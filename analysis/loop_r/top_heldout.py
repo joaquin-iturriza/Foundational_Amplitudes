@@ -10,8 +10,8 @@
     decade), labels them on both builds (c0 = value/born, n_bad) with U as forward_synth.label_points (US_STEP26),
     and records the new build's wall time (generate + compile + pole check) and the disk of both standalones.
     python3 analysis/loop_r/top_heldout.py collect    # SITE_PYTHON_ITEM=loop_r: submits, then (again) reads -> data/top_heldout.json
-    python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e6,3e6 --out analysis/loop_r/data/top_scan.json
-                                                      # rev 15b's held-out scan (written, not submitted)
+    python3 analysis/loop_r/top_heldout.py collect --mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --out analysis/loop_r/data/top_scan.json --timeout 900
+                                                      # rev 16b's held-out scan (read by dks/top_scan.py compare)
     python3 analysis/loop_r/top_heldout.py read       # rev 14c's rule via dks/top_chk.py on data/top_heldout.json
     python3 analysis/loop_r/top_heldout.py selftest   # placement, the rule on synthetic input
 """
@@ -300,14 +300,17 @@ def selftest():
         pc = new_entry(mt)["param_card_patches"]
         assert pc["MT"] == pc["ymt"] == mt and pc["WT"] > 0 and (wt is None or abs(pc["WT"] - wt) < 5e-4), pc
     check_out(OUT, (MT_NEW,), SQRTS)   # bare collect: rev 14's job onto its own file
-    check_out(os.path.join(HERE, "data", "top_scan.json"), (100.0, 500.0), (1e6, 3e6))
+    SCAN_SQ = (1e5, 3e5, 1e6, 3e6)   # rev 16b's energies
+    check_out(os.path.join(HERE, "data", "top_scan.json"), (100.0, 500.0), SCAN_SQ)
     for bad in (os.path.relpath(OUT), os.path.join(HERE, "..", "loop_r", "data", "top_heldout.json")):
         try:
-            check_out(bad, (100.0, 500.0), (1e6, 3e6))
+            check_out(bad, (100.0, 500.0), SCAN_SQ)
         except AssertionError:
             continue
         raise AssertionError(f"a scan's --out {bad} would overwrite {OUT}")
-    compile(SITE.replace("*ARGS", f"{(100.0, 500.0)!r}, {(1e6, 3e6)!r}"), "site", "exec")
+    compile(SITE.replace("*ARGS", f"{(100.0, 500.0)!r}, {SCAN_SQ!r}"), "site", "exec")
+    for rs in SCAN_SQ:   # the scan's momenta at every energy match dks/top_scan.py's prediction grid
+        assert len(events(rs, "u", MW, MW, V)[1]) == len(V), rs
     print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
     print("SELFTEST DONE")
 
@@ -319,15 +322,15 @@ if __name__ == "__main__":
     elif cmd == "collect":
         _paths()
         from analysis.common.readers import site_python
-        # collect [--mt 100,500 --sqrts 1e6,3e6 --out <path>]: rev 15b's held-out scan (written, not submitted);
-        # bare: rev 14's job as it ran
+        # collect [--mt 100,500 --sqrts 1e5,3e5,1e6,3e6 --out <path> --timeout <s>]: rev 16b's held-out scan;
+        # bare: rev 14's job as it ran (time limit 7200 s)
         a = dict(zip(sys.argv[2::2], sys.argv[3::2]))
         mts = tuple(float(x) for x in a.get("--mt", str(MT_NEW)).split(","))
         sq = tuple(float(x) for x in a.get("--sqrts", ",".join(map(str, SQRTS))).split(","))
         out = a.get("--out", OUT)
         check_out(out, mts, sq)
         d = site_python(SITE.replace("*ARGS", f"{mts!r}, {sq!r}"), [], "HELDOUT",
-                        job=True, timeout=600, job_timeout=7200)
+                        job=True, timeout=600, job_timeout=int(a.get("--timeout", 7200)))
         json.dump(d, open(out, "w"), indent=1)
         print(json.dumps({k: d[k] for k in ("build", "stop", "error") if k in d}))
     elif cmd == "read":

@@ -1,0 +1,11 @@
+c0_MadLoop - c0_top_pv (dev) against dhv on data/top_pv.json; stable: v >= VMIN (1 and 10 TeV: all v)
+  m_t 172.5     1 TeV: 17 points, median dev +1.3167e-05 = 0.176 (Gamma/m)^2, median dhv +1.3136e-05, max |dev - dhv| 1.4e-07, median |dev - dhv| 4.2e-08
+  m_t 172.5    10 TeV: 26 points, median dev +6.6445e-05 = 0.889 (Gamma/m)^2, median dhv +6.6574e-05, max |dev - dhv| 7.8e-07, median |dev - dhv| 1.1e-07
+  m_t 172.5   100 TeV: 33 points, median dev +8.4313e-05 = 1.128 (Gamma/m)^2, median dhv +8.3981e-05, max |dev - dhv| 4.8e-04, median |dev - dhv| 9.7e-07
+  m_t 172.5   300 TeV: 28 points, median dev +8.6253e-05 = 1.154 (Gamma/m)^2, median dhv +8.3995e-05, max |dev - dhv| 7.6e-04, median |dev - dhv| 3.4e-06
+  m_t 172.5  1000 TeV: 26 points, median dev +8.6225e-05 = 1.153 (Gamma/m)^2, median dhv +8.3953e-05, max |dev - dhv| 2.5e-03, median |dev - dhv| 5.2e-05
+  m_t   300   100 TeV: 33 points, median dev +1.0882e-03 = 1.285 (Gamma/m)^2, median dhv +1.0885e-03, max |dev - dhv| 4.8e-04, median |dev - dhv| 1.8e-07
+  m_t   300   300 TeV: 28 points, median dev +1.1063e-03 = 1.307 (Gamma/m)^2, median dhv +1.1053e-03, max |dev - dhv| 4.7e-04, median |dev - dhv| 6.7e-07
+  m_t   300  1000 TeV: 26 points, median dev +1.1058e-03 = 1.306 (Gamma/m)^2, median dhv +1.1053e-03, max |dev - dhv| 1.0e-03, median |dev - dhv| 1.0e-05
+  bars on m_t 172.5 (100-1000 TeV judged): (1a) max |dev - o_m| = 2.5e-03 (<= 0.01); (1b) o_m +8.4983e-05, dhv_m +8.3971e-05, |diff| 1.0e-06 (<= 5.0e-06)
+  bars on m_t 300 (100-1000 TeV judged): (1a) max |dev - o_m| = 1.6e-03 (<= 0.01); (1b) o_m +1.1056e-03, dhv_m +1.1053e-03, |diff| 3.1e-07 (<= 5.5e-05)
