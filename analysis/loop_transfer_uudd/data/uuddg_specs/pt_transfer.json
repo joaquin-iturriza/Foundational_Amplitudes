@@ -15,7 +15,7 @@
 {
 "panel": 0,
 "arm": "SPT",
-"x": 97.72372209558107,
+"x": 85.11380382023764,
 "y": 0.6490245328602844,
 "yerr": [
 0.07830589969449175,
@@ -85,7 +85,7 @@
 {
 "panel": 0,
 "arm": "SPT",
-"x": 977.2372209558112,
+"x": 851.1380382023768,
 "y": 0.14034369468184643,
 "yerr": [
 0.008065438174737455,
@@ -193,7 +193,7 @@
 "ms": 5
 },
 "SPT": {
-"label": "from scratch, that parent's target mean\nand width (run at $10^2$, $10^3$ only)",
+"label": "from scratch, the tree-added parent's\ntarget mean, width (at $10^2$, $10^3$ only)",
 "color": "grey",
 "marker": "v",
 "ms": 5,

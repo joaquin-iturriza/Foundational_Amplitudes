@@ -617,11 +617,11 @@ def figs4():
     TAG = {"Sb2": ("from scratch", "blue", "o"),
            "Fb2": ("fine-tuned from the parent on five\none-loop $2\\to2$ processes", "vermillion", "s"),
            "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D"),
-           "SPT": ("from scratch, that parent's target mean\nand width (run at $10^2$, $10^3$ only)", "grey", "v")}   # legend order: S, the two fine-tunes, the control
+           "SPT": ("from scratch, the tree-added parent's\ntarget mean, width (at $10^2$, $10^3$ only)", "grey", "v")}   # legend order: S, the two fine-tunes, the control
     arms = {a: {"label": l, "color": c, "marker": m, "ms": 5, **({"line": None} if a == "SPT" else {})} for a, (l, c, m) in TAG.items()}
     arms["JZ"] = {"label": "from scratch, run on Jean Zay\n(all else on CC-IN2P3)", "color": "blue", "marker": "o",
                   "ms": 8, "open": True, "line": None, "zorder": 6}
-    dx = {"Sb2": -0.03, "SPT": -0.01, "Fb2": 0.01, "PT": 0.03}   # dex apart, so bars do not hide each other
+    dx = {"Sb2": -0.03, "SPT": -0.07, "Fb2": 0.01, "PT": 0.03}   # SPT outside the others: at 10^2 it sat behind S and F (cold read 2026-12-22)   # dex apart, so bars do not hide each other
     recs = []
     for k in range(4, 9):
         for a in ("Sb2", "SPT", "Fb2", "PT"):
