@@ -12567,15 +12567,15 @@ compression of the massless momenta (par.~\ref{par:ftm_d539}).
   \caption{\textbf{At the setup it was adopted at, the rescale already costs $Z+4g$.} Scratch training, LLoCa, $10^5$
   events, float64. Each panel compares the momenta as given with the momenta log-rescaled,
   $p_i\to p_i\log(1+x_i/\epsilon)/(x_i\log(1+1/\epsilon))$, $x_i=2p_i\cdot Q/s$, $\epsilon=10^{-8}$: circles are the
-  geometric mean over seeds, bars one seed standard deviation in log. Upper row: best validation MSE$(\ln|\mathcal M|^2)$
-  of $q\bar q\to Z+4g$ at the setup the rescale was adopted at (batch $16384$, $8000$ steps, cosine schedule, seeds
+  geometric mean over seeds, bars one seed standard deviation in log. Every panel is in $\log_{10}$ units (the validation MSE$(\ln|\mathcal M|^2)$ divided by $(\ln 10)^2$).
+  Upper row: best validation MSE$(\log_{10}|\mathcal M|^2)$ of $q\bar q\to Z+4g$ at the setup the rescale was adopted at (batch $16384$, $8000$ steps, cosine schedule, seeds
   $42$--$44$; left) and at the current one (batch $2048$, $1953$ steps, warm-up, stable and decay schedule, the
   no-rescale search's optimum, seeds $42$--$44$, the runs of Fig.~\ref{fig:ftm_d539s}; right). Middle row and lower
-  left: $e^+e^-\to u\bar ug$ at the adoption setup, seeds $42$--$47$: MSE of $\log_{10}|\mathcal M|^2$ in the
-  benchmark's deepest soft bin (left) and on its bulk test events (right), and the best validation
-  MSE$(\ln|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on.}
+  left: $e^+e^-\to u\bar ug$ at the adoption setup, seeds $42$--$47$: MSE of $\log_{10}|\mathcal M|^2$ on the
+  benchmark's soft-gluon test events, $10^{-7}<2E_g/\sqrt s<10^{-6}$ (left), and on its test events flat in phase
+  space with $s_{ij}/s>0.01$ (right), and the best validation MSE$(\log_{10}|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on.}
   \label{fig:ftm_d374rep}
-% allow: 4g 5 16384 8000 2048 1953 64 10 8 42 47 44 2 1 because they are the process, training size, batches, steps, float64, the log base, the rescale's epsilon, the seeds, the square of |M| and the rescale's formula
+% allow: 4g 5 16384 8000 2048 1953 64 10 8 42 47 44 2 1 7 6 0.01 because they are the process, training size, batches, steps, float64, the log base, the rescale's epsilon, the seeds, the square of |M| and the rescale's formula; 7 6 0.01 the soft-gluon bin's edges and the flat sample's s_ij/s cut
 \end{figure}
 
 % plan selective_rescale (Event-dependent momentum rescale: the soft-limit gain without the bulk cost), stage 1

@@ -6,40 +6,40 @@
    "panel": 0,
    "arm": "seeds",
    "x": 0,
-   "y": 0.026122797726188942,
+   "y": 0.004927065209827627,
    "yerr": [
-    0.004657979154651406,
-    0.005668785266655398
+    0.000878549353003525,
+    0.0010691992091383098
    ]
   },
   {
    "panel": 0,
    "arm": "seeds",
    "x": 1,
-   "y": 0.04390518717650197,
+   "y": 0.008281031860972588,
    "yerr": [
-    0.0039745327355308335,
-    0.004370141339671257
+    0.0007496433640766841,
+    0.0008242597742560073
    ]
   },
   {
    "panel": 1,
    "arm": "seeds",
    "x": 0,
-   "y": 0.005944043973657192,
+   "y": 0.0011211162209831386,
    "yerr": [
-    0.0012406764542044297,
-    0.0015679479373813116
+    0.0002340060914698491,
+    0.00029573332129534846
    ]
   },
   {
    "panel": 1,
    "arm": "seeds",
    "x": 1,
-   "y": 0.01228734571242021,
+   "y": 0.0023175371265879534,
    "yerr": [
-    0.0003619924475247588,
-    0.00037298067815862146
+    6.827600983303232e-05,
+    7.034851866004029e-05
    ]
   },
   {
@@ -110,26 +110,26 @@
    "panel": 4,
    "arm": "seeds",
    "x": 0,
-   "y": 0.0016602932756289118,
+   "y": 0.00031315073225333966,
    "yerr": [
-    0.0005685015660813906,
-    0.000864523259423372
+    0.00010722604513237107,
+    0.00016305919906585366
    ]
   },
   {
    "panel": 4,
    "arm": "seeds",
    "x": 1,
-   "y": 0.002570014972239688,
+   "y": 0.0004847348852593832,
    "yerr": [
-    0.0005025782410432757,
-    0.0006247512123167343
+    9.47921349242841e-05,
+    0.0001178353863651223
    ]
   }
  ],
  "arms": {
   "seeds": {
-   "label": "mean over seeds,\nbar: seed spread (1 s.d.)",
+   "label": "geometric mean over seeds,\nbar: one seed s.d. in log",
    "color": "black",
    "marker": "o",
    "line": ""
@@ -144,31 +144,7 @@
  },
  "panels": [
   {
-   "label": "$q\\bar q\\to Z+4g$, adoption setup",
-   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$",
-   "xticks": [
-    0,
-    1
-   ],
-   "xticklabels": [
-    "momenta as given",
-    "log-rescaled"
-   ]
-  },
-  {
-   "label": "$q\\bar q\\to Z+4g$, current setup",
-   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$",
-   "xticks": [
-    0,
-    1
-   ],
-   "xticklabels": [
-    "momenta as given",
-    "log-rescaled"
-   ]
-  },
-  {
-   "label": "$e^+e^-\\to u\\bar u g$, deepest soft bin",
+   "label": "$q\\bar q\\to Z+4g$, adoption setup,\nvalidation events",
    "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
    "xticks": [
     0,
@@ -180,7 +156,7 @@
    ]
   },
   {
-   "label": "$e^+e^-\\to u\\bar u g$, bulk test events",
+   "label": "$q\\bar q\\to Z+4g$, current setup,\nvalidation events",
    "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
    "xticks": [
     0,
@@ -192,8 +168,32 @@
    ]
   },
   {
-   "label": "$e^+e^-\\to u\\bar u g$, validation",
-   "ylabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$",
+   "label": "$e^+e^-\\to u\\bar u g$, soft gluon\n$10^{-7}<2E_g/\\sqrt{s}<10^{-6}$",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, flat phase space\nwith $s_{ij}/s>0.01$",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1
+   ],
+   "xticklabels": [
+    "momenta as given",
+    "log-rescaled"
+   ]
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, validation events",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
    "xticks": [
     0,
     1

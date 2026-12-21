@@ -107,13 +107,15 @@ def main():
     plot(res)
 
 
-VAL = r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$"
+# every panel in log10 units: the validation MSE(ln|M|^2) is divided by ln(10)^2 (cold read 2026-12-21: mixed bases)
+VAL = r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"   # one y label everywhere (cold read): the panel names the events
 LOG10 = r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$"
-PANELS = [("zng", "val", r"$q\bar q\to Z+4g$, adoption setup", VAL),
-          ("zng_d539", "val", r"$q\bar q\to Z+4g$, current setup", VAL),
-          ("uug", "soft", r"$e^+e^-\to u\bar u g$, deepest soft bin", LOG10),
-          ("uug", "bulk", r"$e^+e^-\to u\bar u g$, bulk test events", LOG10),
-          ("uug", "val", r"$e^+e^-\to u\bar u g$, validation", VAL)]
+LN10SQ = float(np.log(10) ** 2)
+PANELS = [("zng", "val", "$q\\bar q\\to Z+4g$, adoption setup,\nvalidation events", VAL),
+          ("zng_d539", "val", "$q\\bar q\\to Z+4g$, current setup,\nvalidation events", VAL),
+          ("uug", "soft", "$e^+e^-\\to u\\bar u g$, soft gluon\n$10^{-7}<2E_g/\\sqrt{s}<10^{-6}$", LOG10),
+          ("uug", "bulk", "$e^+e^-\\to u\\bar u g$, flat phase space\nwith $s_{ij}/s>0.01$", LOG10),
+          ("uug", "val", r"$e^+e^-\to u\bar u g$, validation events", VAL)]
 
 
 def adoption_runs():
@@ -138,7 +140,7 @@ def plot(res):
     """Per panel the two input arms side by side, each the geometric mean over its seeds with an error bar of one
     seed standard deviation in log (Joaquin, D254: means with error bars, never one marker per seed); for u u~ g's
     benchmark panels the single run of each arm the rescale was adopted on, beside (tools/plot.py kind panels)."""
-    arms = {"seeds": {"label": "mean over seeds,\nbar: seed spread (1 s.d.)", "color": "black", "marker": "o", "line": ""},
+    arms = {"seeds": {"label": "geometric mean over seeds,\nbar: one seed s.d. in log", "color": "black", "marker": "o", "line": ""},
             "adopt": {"label": "the single run the rescale\nwas adopted on (2026-11-11)", "color": "grey", "marker": "*",
                       "line": "", "ms": 9}}
     recs = []
@@ -146,7 +148,7 @@ def plot(res):
     adopt = adoption_runs()
     for i, (p, m, _, _) in enumerate(PANELS):
         for x, a in enumerate(ARMS):
-            ly = np.log(np.array(cells[p][m][a], float))
+            ly = np.log(np.array(cells[p][m][a], float) / (LN10SQ if m == "val" else 1.0))
             g, sd = float(np.exp(ly.mean())), float(ly.std(ddof=1))
             recs.append({"panel": i, "arm": "seeds", "x": x, "y": g, "yerr": [g - g * np.exp(-sd), g * np.exp(sd) - g]})
             if p == "uug" and m in ("bulk", "soft"):
