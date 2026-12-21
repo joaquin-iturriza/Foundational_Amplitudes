@@ -158,7 +158,7 @@ ARMS = {"pt_truth": {"label": r"pretrained: $d$(prediction, truth)", "color": "b
 
 
 def draw():
-    """figs/copy_dist: (a) the 22 targets, median over targets (95% bootstrap over targets) of d(prediction, truth) and
+    """figs/copy_dist: (a) the targets with P* read (17 of 22), median over targets (95% bootstrap over targets) of d(prediction, truth) and
     d(prediction, P*) for the all-QN pretraining at zero shot and fine-tuned on D = 10, 1000 events; (b) the two targets
     with from-scratch networks, their mean, bars spanning the two, fine-tuned and from scratch at D = 10, 100, 1000; the
     dotted line d(truth, P*) in each"""
