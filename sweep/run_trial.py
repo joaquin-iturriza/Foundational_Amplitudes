@@ -289,6 +289,17 @@ def _check_objective(cfg):
                              "follow its own weight")
 
 
+def parse_hp(kvs):
+    """--hp k=v ... -> {k: v}, each value YAML-read and given the expansion the sweep config's fixed_params get
+    (siteconf.resolve: ${PROJECT_DIR}, foreign roots); unexpanded, Hydra reads ${PROJECT_DIR} as a missing interpolation
+    (2026-12-21: the six loop_transfer_uudd Sinp runs, data.input_stats_from)"""
+    hp = {}
+    for kv in kvs:
+        k, _, v = kv.partition("=")
+        hp[k] = yaml.safe_load(v)
+    return siteconf._expand(hp)
+
+
 def format_value(v):
     if isinstance(v, float):
         return f"{v:.6e}"
@@ -578,10 +589,7 @@ def main():
 
     if args.detached:
         hp_idx, t_steps = args.hp_idx, args.t_steps
-        hp_params = {}
-        for kv in args.hp:
-            k, _, v = kv.partition("=")
-            hp_params[k] = yaml.safe_load(v)
+        hp_params = parse_hp(args.hp)
         print(f"[run_trial] DETACHED hp_idx={hp_idx}  t_steps={t_steps}")
     elif args.fixed_hp_idx is not None:
         t_steps = args.fixed_t_steps
