@@ -352,3 +352,76 @@ Step 12 (2026-12-20): stage A's spread scaling on the corrected candidate list
   expected). Two at once: nothing else writes mimic_scaling_v3_*. A restart of this worker: the run ids are in the
   section's in-flight line; `site wait --fresh`. Joaquin away: nothing here is his choice (a rerun of a passed design
   on the corrected list, CPU only).
+
+Step 13 revision (2026-12-21): copy_dist redrawn with every pretraining, the two families apart, D = 100, from scratch
+His words: "We want to see what the model does when extrapolating, in particular look at what it does with the
+kinematic distributions, is it just mimicking a close example?" (2026-11-28, D632); "5. No clue what this is showing"
+(2026-12-21, on s11c_c). Why: the words-check of copy_dist (2026-12-21) found the redraw narrowed his question: one
+pretraining of the six s11c_c had, the t t~ H + X and H H t t~ families merged, D = 100 missing, from scratch on 2
+targets only, histograms drawn only as ratios. What s11c_c was for, kept: the comparison of the conditionings, per
+family, zero shot and fine-tuned, against a no-pretraining level; its measure (c, a projection) is the one he could
+not read, so the measure stays copy_dist's plain distances d(a, b) = sqrt(<(ln h_a - ln h_b)^2>_bins) on normalised
+10-bin histograms of 9 observables (unchanged, analysis/extrap_explain/copy_dist.py), P* unchanged (the candidate of
+S_true and P_top nearest the truth's histograms; 17 of 22 targets have one read).
+Arms: the six pretrainings (all quantum numbers; without B, L; without B, L, spin; PDG id, token; PDG id, linear; PDG
+id + mass, linear), each zero shot and fine-tuned at D = 10, 100, 1000 (step 10's best trials, s4bft_cells); from
+scratch (all QN and PDG id, token inputs) at D = 10, 100, 1000 where it exists: d d~ -> t t~ H and g g -> t t~ H only.
+Reads needed: 285 fine-tune cells never read on the 19 new targets' MadEvent pools (revision 1 read only all QN D = 10,
+1000 and PDG id, token D = 10): s11c.py jobs_rest (the jobs() path unchanged, the states FT_REST), 31 jobs of
+scripts/job_zero_shot_parent.sh, on the site holding each checkpoint (19 Jean Zay, ~14 parents each; 12 CC-IN2P3,
+1-2 each), -> $SCRATCH/zz_s11c_ft/<sweep>/<pool>.npz (new subfolders; nothing overwritten), each (site, arm)'s first
+cell also on its own test pool (the self-check). The 3 drawn targets (d d~ / g g -> t t~ H, dc_gg_ttxh) have every
+state read (step 10 (c), s4b_copy). Jean Zay's reads site-copied to CC. Then copy_dist.py hist_fetch (4 CC CPU jobs):
+every state's predicted histogram on the truth's bins, rebuilt from the events as s11c.label does, the truth checked
+against s11c_label's (equal counts), with the bin edges in physical units for drawing. No P relabelling (the P
+histograms do not depend on the network).
+Cost: from the 2026-12-19 batch (3 parents read in ~45 s after ~1 min of setup, FA-jeanzay-910a2a2b): ~10 min a
+Jean Zay job; 31 jobs at a 1 h limit, upper 31 GPU-h at the limit, expected ~5 GPU-h (Jean Zay ~3); CPU ~1 h.
+Figures:
+- copy_dist: a grid of panels, one per (target group, pretraining): rows the t t~ H + X family (15 targets with P*),
+  the H H t t~ family (2 targets with P*), and the 2 targets with from-scratch networks; columns the six
+  pretrainings in s11c_c's order. In each panel d(prediction, truth) and d(prediction, P*) against D (zero shot, 10,
+  100, 1000) and d(truth, P*) dotted; in the third row the from-scratch network with the panel's input (all QN in the
+  all-QN column, PDG id, token in its column) open and dashed beside the fine-tune; the other four columns have no
+  from-scratch network (said in the caption). 15 targets: median with a 95% bootstrap over targets; 2 targets: their
+  mean, bars spanning both.
+- copy_dist_ex: absolute distributions (dN/dx of the truth's events, the prediction's reweighted events and P*'s mapped
+  events, each normalised to the truth's total) with the ratio to the truth below (tools/plot.py kind truepred), all
+  QN pretraining zero shot and D = 10, 100, 1000; four targets: per family the median target and the most copy-like
+  (largest d(pred, truth) - d(pred, P*) zero shot) of t t~ H + X, the most copy-like of H H t t~, and g g -> t t~ H
+  with its from-scratch networks; per target the (energy, observable) cell where the zero-shot prediction differs
+  most from the truth.
+Verdict: none written. The distances are reported as measured. The step's earlier readings (the profile-set rule: 6 of 6
+pretrainings copy on t t~ H + X; c_dsigma ~0.7 toward S_true on H H t t~ zero shot) and this one (zero shot nearer P*
+than the truth on 6 of 17) disagree; which measure decides goes to Joaquin as a question with the figure (folded with
+the open 2026-12-19 question on the overlap against our rule); "thus no copy" leaves docs/results.tex until he answers.
+Cases: a read job failing (triaged, the cause fixed, resubmitted; reads per parent, the collect idempotent); a read
+missing at hist time (_reads raises IndexError: the target listed by name with its error, never dropped, and the read
+redone); a truth histogram differing from s11c_label's (read() refuses: events or edges changed); a site down (the
+copy and hist wait, said); Jean Zay's copy nesting a level down (2026-12-19's failure: copied with --to $SCRATCH);
+a target without P* (5 of 22, listed as before).
+Step 13 revision, FIX applied (design-reviewer 2026-12-21):
+- Reads cut from 285 to 57 cells: all QN and PDG id, token (s11c_c's fine-tuned arms, the two inputs with from-scratch
+  networks) at D = 100 and PDG id, token at D = 1000 on the 19 new targets (s11c.FT_REST); the other four
+  pretrainings zero shot only (revision 1's rule "more arms only if the two disagree"; they have no from-scratch
+  network to stand beside, said to him in one line). 24 jobs (19 Jean Zay, 5 CC), 1-3 parents each, no own-pool
+  self-check (revision 1 did every (site, arm) of qn and pid); --hdr=--time=00:20:00 (2x ~10 min); upper 8 GPU-h at
+  the limit (Jean Zay 6.3), expected ~1 GPU-h. job_zero_shot_parent.sh now fails on ZERO_SHOT_MISSING.
+- What made s11c_c unreadable, as a class: a derived projection measure (c, defined against a set) and many encodings
+  on one axis (family, pretraining and D in one row label, three markers of different measures). The set avoids it:
+  one plain distance in every figure, its formula on the axis; one comparison per figure:
+  (a) copy_dist_zs, zero shot: rows the six pretrainings under the two family headings, d(prediction, truth),
+      d(prediction, P*), d(truth, P*) side by side;
+  (b) copy_dist, fine-tuned against D: one panel per (target group, input), all QN and PDG id, token; the third group
+      the two targets with from-scratch networks, the from-scratch network beside the fine-tune;
+  (c) copy_dist_ex_<k>: absolute distributions with the ratio panel.
+  Cold read (PNG, caption, his three quotes) before anything is sent.
+- read() refuses a failed hist target (no fallback to s11c_label's states) and a state whose targets differ from its
+  group's.
+- The verdict question goes with the three measures' figures side by side: the D918 overlap (figs/mimic_overlap_sets_v3),
+  the profile rule's and c's (figs/s11c_c), the distance (copy_dist_zs).
+- Expected and next step: zero shot is already read (no new reads): the linear PDG-id pretrainings lie nearer P* than
+  the truth on 11 and 10 of 15 t t~ H + X targets, the other four on 3-5 of 15. The fine-tune panels are descriptive
+  (d(prediction, truth) falling with D while d(prediction, P*) stays at d(truth, P*) is expected); no step depends on
+  them; the verdict waits on his answer.
+- H H t t~ has 2 targets with P*: no outcome is separable there; the caption says so.

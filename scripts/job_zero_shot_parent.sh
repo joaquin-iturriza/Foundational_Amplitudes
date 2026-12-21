@@ -21,7 +21,8 @@ recipes=$(for p in ${PROBES//,/ }; do echo recipes/transfer_probe_$p.yaml; done)
 # PROBE_RECIPES: comma-separated recipe paths, in place of PROBES (e.g. the data-saving targets)
 [ -n "${PROBE_RECIPES:-}" ] && recipes=${PROBE_RECIPES//,/ }
 for parent in ${PARENTS//,/ } "$@"; do
-  [ -f "$parent/data_stats.json" ] || { echo "ZERO_SHOT_MISSING $parent"; continue; }
+  # a missing parent fails the job (it exited 0 before, design-reviewer 2026-12-21)
+  [ -f "$parent/data_stats.json" ] || { echo "ZERO_SHOT_MISSING $parent"; rc=1; continue; }
   # ZS_ARGS: extra zero_shot_parent.py flags (e.g. --split test --eval-subsample 10000); ZS_SAVE: per-probe npz under $SCRATCH
   # ZS_SAVE_PER_PARENT=1: each parent its own folder $SCRATCH/$ZS_SAVE/<run name>, the folder under runs/ (several parents
   # read on the same probes would overwrite each other's <probe>.npz in one folder)

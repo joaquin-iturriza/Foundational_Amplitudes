@@ -8,8 +8,9 @@ normalised 10-bin histograms on the same events: the truth, the network's predic
 sum m_f/sqrt(s), s11c.label). d(a, b) = sqrt(mean over bins of (ln a_i - ln b_i)^2). P* is, per target, the labelled
 trained candidate with the smallest d(truth, P), median over the target's (energy, observable) cells. A prediction
 that copies P* has d(pred, P*) < d(pred, truth).
-    python analysis/extrap_explain/copy_dist.py scratch_fetch   (local; a CC CPU job, call again) the from-scratch
-        and D = 100 states on the two targets with from-scratch networks -> data/copy_dist_scratch_label.json
+    python analysis/extrap_explain/copy_dist.py hist_fetch   (local; 4 CC CPU jobs, call again) every state's
+        predicted histograms (six pretrainings zero shot and at D = 10, 100, 1000; from scratch on the two targets
+        with those networks) -> data/copy_dist_hist.json
     python analysis/extrap_explain/copy_dist.py read            -> data/copy_dist.json
     python analysis/extrap_explain/copy_dist.py draw            -> figs/copy_dist.png/.pdf
 """
@@ -19,19 +20,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis"), HERE]
 
-# the two t t~ H targets of step 10 with from-scratch networks (storyline4b draw; s4bft_scr_qn_* sweeps), read on the
+# the two t t~ H targets of step 10 with from-scratch networks (storyline4b draw; s4bft_scr_* sweeps), read on the
 # same MadEvent events as the fine-tunes (storyline4b FT_DSIGMA)
 SCR_TARGETS = ("v4_ddx_httx", "v4_gg_httx")
-# qn_zs first: s11c.label takes the events from the first state
-SCR_STATES = ["qn_zs", "qn_d10", "qn_d100", "qn_d1000", "scr_qn_d10", "scr_qn_d100", "scr_qn_d1000"]
-MAIN = ["qn_zs", "qn_d10", "qn_d1000"]
-SRC = r"""
+# step 13: every pretraining of s11c_c zero shot; fine-tuned at D = 10, 100, 1000 the two inputs with from-scratch
+# networks (all QN, PDG id token: s11c_c's fine-tuned arms; design-reviewer FIX 2026-12-21), from scratch where it exists
+ARMS6 = ("qn", "no_BL", "no_BL_spin", "pid", "species", "species_mass")
+FT_ARMS = ("qn", "pid")
+DS = ("zs", "d10", "d100", "d1000")
+ALL = [f"{a}_zs" for a in ARMS6] + [f"{a}_{d}" for a in FT_ARMS for d in DS[1:]]   # qn_zs first: the events come from it
+SCR_ALL = [f"scr_{a}_{d}" for a in ("qn", "pid") for d in DS[1:]]
+HIST_SRC = r"""
 import json, sys
 sys.path.insert(0, "analysis/extrap_explain")
-import s11c, copy_dist
-s11c.STATES = copy_dist.SCR_STATES
-c = json.loads(sys.argv[1])
-print("CDIST " + json.dumps(s11c.label(c)))
+import copy_dist
+print("CHIST " + json.dumps(copy_dist.hist(sys.argv[1:])))
 """
 
 
@@ -87,6 +90,8 @@ def closest(cs):
 
 
 def per_target(lab, states):
+    """per target with P* read: P*, d(truth, P*) and, for each state of `states` the target has, the medians over its
+    cells of d(prediction, truth) and d(prediction, P*)"""
     import numpy as np
     res = {}
     for t, rec in lab.items():
@@ -98,21 +103,71 @@ def per_target(lab, states):
             continue
         r = {"P": P, "d_truth_P": dTP, "n_cells": len(cs)}
         for st in states:
-            r[st] = {"d_truth": float(np.median([dist(c["pred"][st], c["truth"]) for c in cs.values()])),
-                     "d_P": float(np.median([dist(c["pred"][st], c["P"][P]) for c in cs.values()]))}
+            if all(st in c["pred"] for c in cs.values()):
+                r[st] = {"d_truth": float(np.median([dist(c["pred"][st], c["truth"]) for c in cs.values()])),
+                         "d_P": float(np.median([dist(c["pred"][st], c["P"][P]) for c in cs.values()]))}
         res[t] = r
     return res
 
 
-def scratch_fetch():
+def hist(targets):
+    """(CC, CPU) per target: every state's predicted histogram on the truth's equal-population bins of s11c.label (the
+    same events, observables, energies and edges, rebuilt here; read() checks the truth against s11c_label's), with the
+    edges in the observable's units (outer edges the events' min and max) for drawing"""
+    import numpy as np
+    import s11c
+    import storyline4b as S
+    import mimic_measure as M
+    out = {}
+    for t in targets:
+        try:
+            s11c.STATES = ALL + (SCR_ALL if t in SCR_TARGETS else [])
+            rd = s11c._reads(t)
+            z0 = rd[s11c.STATES[0]]
+            mom, pdg, sh = S.read_momenta(z0)
+            obs = {"shat": sh, **S.observables(mom, pdg[0, 2:], S.family(t))}
+            kx, _ = M.kin(mom)
+            obs.update({"sum_m_over_sqrt_s": kx[:, 0], "ln_y_min": kx[:, 1], "ln_t_min": kx[:, 2]})
+            ee = s11c.POOLS[t].startswith("ee4_")
+            rec = {}
+            for E in (np.unique(np.round(sh)) if ee else [None]):
+                sel = np.round(sh) == E if ee else np.ones(len(sh), bool)
+                for o, v in obs.items():
+                    v = np.asarray(v)[sel]
+                    if np.unique(v).size < s11c.NB:
+                        continue
+                    e = np.quantile(v, np.linspace(0, 1, s11c.NB + 1))
+                    e[0], e[-1] = -np.inf, np.inf
+                    tr = np.histogram(v, e)[0].tolist()   # read() checks it against s11c_label's
+                    ed = e.copy()
+                    ed[0], ed[-1] = v.min(), v.max()
+                    rec.setdefault(str(E), {})[o] = {
+                        "edges": ed.tolist(), "truth": tr,
+                        "pred": {st: np.histogram(v, e, weights=np.exp(np.asarray(z["q"], float) - np.asarray(z["t"], float))[sel])[0].tolist()
+                                 for st, z in rd.items()}}
+            out[t] = rec
+        except Exception as ex:   # listed by name, never dropped
+            out[t] = {"error": f"{type(ex).__name__}: {ex}"}
+    return out
+
+
+def hist_fetch():
+    """(local; a CC CPU job, call again) hist on the 22 targets -> data/copy_dist_hist.json"""
     from analysis.common.readers import site_python
     os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
     lab = json.load(open(os.path.join(HERE, "data", "s11c_label.json")))
-    pt = per_target({t: lab[t] for t in SCR_TARGETS}, MAIN)
-    c = {t: [pt[t]["P"]] for t in SCR_TARGETS}
-    d = site_python(SRC, ["'" + json.dumps(c) + "'"], "CDIST", job_timeout=3 * 3600)
-    json.dump(d, open(os.path.join(HERE, "data", "copy_dist_scratch_label.json"), "w"))
-    print({t: v.get("error") or {P: x.get("error", "ok") for P, x in v["P"].items()} for t, v in d.items()})
+    d, pend = {}, 0
+    for k in range(4):   # four CPU jobs: one output line each stays a few hundred kB
+        try:
+            d.update(site_python(HIST_SRC + f"# shard {k}\n", sorted(lab)[k::4], "CHIST", job_timeout=3 * 3600))
+        except SystemExit as e:   # submitted or not ended yet: the call again reads it
+            if "runs as a CPU job" not in str(e.code):
+                raise
+            pend += 1
+    if pend:
+        return print(f"{pend} of 4 shards not ended; call again")
+    json.dump(d, open(os.path.join(HERE, "data", "copy_dist_hist.json"), "w"))
+    print({t: v.get("error", "ok") for t, v in d.items()})
 
 
 def boot_median(v, rng, n=2000):
@@ -122,129 +177,206 @@ def boot_median(v, rng, n=2000):
     return [float(np.median(v)), *map(float, np.quantile(bs, [0.025, 0.975]))]
 
 
+GROUPS = ("tth", "multih", "scr")   # the t t~ H + X family, the H H t t~ family, the two targets with from-scratch networks
+
+
+def group_stat(v, rng):
+    """15 targets: the median with its 95% bootstrap over targets; a handful (fewer than 5): the mean, bars spanning them"""
+    import numpy as np
+    return boot_median(v, rng) if len(v) >= 5 else [float(np.mean(v)), float(min(v)), float(max(v))]
+
+
+def merged():
+    """s11c_label with every state's predicted histograms of data/copy_dist_hist.json in place of its own (the truth
+    histograms checked equal, cell by cell); a target whose hist job failed refuses (no silent fallback to s11c_label's
+    states, design-reviewer 2026-12-21)"""
+    lab = json.load(open(os.path.join(HERE, "data", "s11c_label.json")))
+    H = json.load(open(os.path.join(HERE, "data", "copy_dist_hist.json")))
+    bad = {t: v["error"] for t, v in H.items() if "error" in v and "error" not in lab[t]}
+    assert not bad and set(H) == set(lab), ("hist failed or missing", bad, set(lab) - set(H))
+    for t, rec in lab.items():
+        if "error" in rec:
+            continue
+        for x in rec["P"].values():
+            for E, er in x.get("energies", {}).items():
+                for o, ob in er["obs"].items():
+                    h = H[t][E][o]
+                    assert ob["truth"] == h["truth"], (t, E, o, "truth histogram differs from s11c_label's")
+                    ob["pred"] = h["pred"]
+    return lab, H, bad
+
+
 def read():
     import numpy as np
-    lab = json.load(open(os.path.join(HERE, "data", "s11c_label.json")))
-    res = per_target(lab, MAIN)
+    import storyline4b as S
+    lab, H, bad = merged()
+    res = per_target(lab, ALL + SCR_ALL)
     rng = np.random.default_rng(0)
-    summ = {"d_truth_P": boot_median([r["d_truth_P"] for r in res.values()], rng), "n": len(res)}
-    for st in MAIN:
-        summ[st] = {k: boot_median([r[st][k] for r in res.values()], rng) for k in ("d_truth", "d_P")}
-        summ[st]["nearer_P"] = int(sum(r[st]["d_P"] < r[st]["d_truth"] for r in res.values()))
+    members = {"tth": [t for t in res if S.family(t) == "tth"], "multih": [t for t in res if S.family(t) == "multih"],
+               "scr": [t for t in SCR_TARGETS if t in res]}
+    summ = {"hist_errors": bad}
+    for g, ts in members.items():
+        sg = {"targets": ts, "d_truth_P": group_stat([res[t]["d_truth_P"] for t in ts], rng)}
+        for st in ALL + (SCR_ALL if g == "scr" else []):
+            have = [t for t in ts if st in res[t]]
+            if not have:
+                continue
+            # every point of a group over the same targets (design-reviewer 2026-12-21), the scratch states on theirs
+            assert have == ts, (g, st, "targets differ from the group's", sorted(set(ts) - set(have)))
+            sg[st] = {k: group_stat([res[t][st][k] for t in have], rng) for k in ("d_truth", "d_P")}
+            sg[st]["nearer_P"], sg[st]["n"] = int(sum(res[t][st]["d_P"] < res[t][st]["d_truth"] for t in have)), len(have)
+        summ[g] = sg
     out = {"per_target": res, "summary": summ}
-    f = os.path.join(HERE, "data", "copy_dist_scratch_label.json")
-    if os.path.exists(f):
-        sl = json.load(open(f))
-        for t in SCR_TARGETS:   # the rerun's truth and P* histograms are the main run's (same events, same map)
-            a, b = cells(sl[t], pool(t)), cells(lab[t], pool(t))
-            P = res[t]["P"]
-            for k, c in a.items():
-                assert c["truth"] == b[k]["truth"] and np.allclose(c["P"][P], b[k]["P"][P], rtol=1e-9), (t, k)
-        out["scratch"] = per_target({t: sl[t] for t in SCR_TARGETS}, SCR_STATES)
     json.dump(out, open(os.path.join(HERE, "data", "copy_dist.json"), "w"), indent=1)
-    print(json.dumps(summ, indent=1))
+    print(json.dumps({g: {st: (v["nearer_P"], v["n"]) for st, v in sg.items() if isinstance(v, dict) and "n" in v}
+                      for g, sg in summ.items() if g in GROUPS}))
     return out
 
 
-XT = {"qn_zs": 0, "qn_d10": 1, "qn_d100": 2, "qn_d1000": 3, "scr_qn_d10": 1, "scr_qn_d100": 2, "scr_qn_d1000": 3}
+XT = {"zs": 0, "d10": 1, "d100": 2, "d1000": 3}
+ARMN = {"qn": "all quantum numbers", "no_BL": "without $B$, $L$", "no_BL_spin": "without $B$, $L$, spin",
+        "pid": "PDG id, token", "species": "PDG id, linear", "species_mass": "PDG id + mass, linear"}
 ARMS = {"pt_truth": {"label": r"pretrained: $d$(prediction, truth)", "color": "blue", "marker": "o"},
         "pt_P": {"label": r"pretrained: $d$(prediction, $P^*$)", "color": "orange", "marker": "s"},
         "scr_truth": {"label": r"from scratch: $d$(prediction, truth)", "color": "blue", "marker": "o",
                       "open": True, "line": "--"},
         "scr_P": {"label": r"from scratch: $d$(prediction, $P^*$)", "color": "orange", "marker": "s",
                   "open": True, "line": "--"},
-        "ref": {"label": r"$d$(truth, $P^*$)",
-                "color": "grey", "marker": None, "line": ":"}}
+        "ref": {"label": r"$d$(truth, $P^*$)", "color": "grey", "marker": None, "line": ":"}}
 
 
-def draw():
-    """figs/copy_dist: (a) the targets with P* read (17 of 22), median over targets (95% bootstrap over targets) of d(prediction, truth) and
-    d(prediction, P*) for the all-QN pretraining at zero shot and fine-tuned on D = 10, 1000 events; (b) the two targets
-    with from-scratch networks, their mean, bars spanning the two, fine-tuned and from scratch at D = 10, 100, 1000; the
-    dotted line d(truth, P*) in each"""
-    import numpy as np
+def glabel(g, sg):
+    import storyline4b as S
+    from mimic_figs import tex
+    if g == "scr":
+        return r"$\,{\rm and}\,$".join(tex(t) for t in sg["targets"])
+    return {"tth": S.FAMILIES["tth"], "multih": r"$HHt\bar t$"}[g] + f", {len(sg['targets'])} targets"
+
+
+def draw_zs():
+    """figs/copy_dist_zs: zero shot, per family (t t~ H + X, H H t t~) and pretraining, d(prediction, truth),
+    d(prediction, P*) and d(truth, P*) (15 targets: median and 95% bootstrap over targets; 2: mean, bars spanning both)"""
     from tools.plot import draw as pdraw
-    d = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))
-    s, recs = d["summary"], []
-    for st in MAIN:
-        for k, arm in (("d_truth", "pt_truth"), ("d_P", "pt_P")):
-            m, lo, hi = s[st][k]
-            recs.append({"panel": 0, "arm": arm, "x": XT[st], "y": m, "yerr": [m - lo, hi - m]})
-    recs += [{"panel": 0, "arm": "ref", "x": x, "y": s["d_truth_P"][0]} for x in (-0.3, 3.3)]
-    sc = d.get("scratch")
-    if sc:
-        for st in SCR_STATES:
-            for k, kk in (("d_truth", "truth"), ("d_P", "P")):
-                v = [sc[t][st][k] for t in SCR_TARGETS]
-                arm = ("scr_" if st.startswith("scr_") else "pt_") + kk
-                recs.append({"panel": 1, "arm": arm, "x": XT[st], "y": float(np.mean(v)),
-                             "yerr": [float(np.mean(v) - min(v)), float(max(v) - np.mean(v))]})
-        ref = float(np.mean([sc[t]["d_truth_P"] for t in SCR_TARGETS]))
-        recs += [{"panel": 1, "arm": "ref", "x": x, "y": ref} for x in (-0.3, 3.3)]
-    tk = {"xticks": [0, 1, 2, 3], "xticklabels": ["zero shot", "10", "100", "1000"], "xlabel": r"$D$, events of the target in training"}
-    panels = [{"label": f"{s['n']} unseen $t\\bar tH$ processes", **tk}]
-    if sc:
-        panels.append({"label": r"$d\bar d\to t\bar tH$ and $gg\to t\bar tH$", **tk})
-    base = os.path.join(HERE, "figs", "copy_dist")
-    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
-           "panel_loc": "lower left",
-           "ylabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$",
-           "arms": {k: v for k, v in ARMS.items() if sc or not k.startswith("scr")}})
+    s = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))["summary"]
+    recs, heads = [], []
+    for g in ("tth", "multih"):
+        for i, a in enumerate(ARMS6):
+            row = f"{g}/{a}"
+            if i == 0:
+                heads.append([row, glabel(g, s[g])])
+            for k, arm in (("d_truth", "pt_truth"), ("d_P", "pt_P")):
+                m, lo, hi = s[g][f"{a}_zs"][k]
+                recs.append({"arm": arm, "row": row, "label": ARMN[a], "x": m, "xerr": [m - lo, hi - m]})
+            m, lo, hi = s[g]["d_truth_P"]
+            recs.append({"arm": "ref_pt", "row": row, "label": ARMN[a], "x": m, "xerr": [m - lo, hi - m]})
+    base = os.path.join(HERE, "figs", "copy_dist_zs")
+    pdraw({"kind": "ranked", "out": base, "order": "given", "legend": "lower right", "records": recs, "headings": heads,
+           "xscale": "log", "xticks": [0.05, 0.1, 0.2, 0.5], "h_mult": 1.2, "xlabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$, zero shot",
+           "arms": {"pt_truth": dict(ARMS["pt_truth"], label=r"$d$(prediction, truth)"),
+                    "pt_P": dict(ARMS["pt_P"], label=r"$d$(prediction, $P^*$)"),
+                    "ref_pt": {"label": r"$d$(truth, $P^*$)", "color": "grey", "marker": "x"}}})
     return base
 
 
-EX = {"truth": ("truth", "k", "--"), "P": (r"$P^*$, the closest trained process", "orange", None),
-      "qn_zs": ("pretrained, zero shot", "blue", None), "qn_d10": ("pretrained, fine-tuned on $D=10$", "vermillion", None),
-      "qn_d1000": ("pretrained, fine-tuned on $D=1000$", "green", None)}
+def draw():
+    """figs/copy_dist: one panel per (target group, input): rows the t t~ H + X family, the H H t t~ family and the
+    two targets with from-scratch networks; columns the all-QN and PDG id, token pretrainings; in each d(prediction,
+    truth) and d(prediction, P*) against D (zero shot, fine-tuned at 10, 100, 1000), d(truth, P*) dotted, and in the
+    third row the from-scratch network with the same input"""
+    from tools.plot import draw as pdraw
+    s = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))["summary"]
+    recs, panels = [], []
+    tk = {"xticks": [0, 1, 2, 3], "xticklabels": ["zero shot", "10", "100", "1000"]}
+    for g in GROUPS:
+        for a in FT_ARMS:
+            i = len(panels)
+            panels.append({"label": glabel(g, s[g]) + "\n" + ARMN[a], **tk})
+            for src, pre in (("pt", ""), ("scr", "scr_")):
+                for d in DS:
+                    v = s[g].get(f"{pre}{a}_{d}")
+                    if v is None:
+                        continue
+                    for k, kk in (("d_truth", "truth"), ("d_P", "P")):
+                        m, lo, hi = v[k]
+                        recs.append({"panel": i, "arm": f"{src}_{kk}", "x": XT[d], "y": m, "yerr": [m - lo, hi - m]})
+            recs += [{"panel": i, "arm": "ref", "x": x, "y": s[g]["d_truth_P"][0]} for x in (-0.3, 3.3)]
+    base = os.path.join(HERE, "figs", "copy_dist")
+    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
+           "ncols": 7, "panel_loc": "lower left", "xlabel": r"$D$, events of the target in training",
+           "ylabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$", "arms": ARMS})
+    return base
+
+
+EX = {"P": (r"$P^*$, the closest trained process", "orange", "-"),
+      "qn_zs": ("pretrained, zero shot", "blue", "-"), "qn_d10": ("pretrained, fine-tuned on $D=10$", "vermillion", "-"),
+      "qn_d100": ("pretrained, fine-tuned on $D=100$", "purple", "-"),
+      "qn_d1000": ("pretrained, fine-tuned on $D=1000$", "green", "-"),
+      "scr_qn_d10": ("from scratch, $D=10$", "vermillion", "--"), "scr_qn_d100": ("from scratch, $D=100$", "purple", "--"),
+      "scr_qn_d1000": ("from scratch, $D=1000$", "green", "--")}
+
+
+def ex_targets(pt):
+    """the example targets: of t t~ H + X the median and the most copy-like (largest d(pred, truth) - d(pred, P*)
+    zero shot), of H H t t~ the most copy-like, and g g -> t t~ H (from-scratch networks)"""
+    import storyline4b as S
+    g = lambda t: pt[t]["qn_zs"]["d_truth"] - pt[t]["qn_zs"]["d_P"]
+    tth = sorted((t for t in pt if S.family(t) == "tth"), key=g)
+    hh = sorted((t for t in pt if S.family(t) == "multih"), key=g)
+    out = [("median", tth[(len(tth) - 1) // 2]), ("most copy-like", tth[-1]), ("most copy-like", hh[-1])]
+    return out + [("from scratch", "v4_gg_httx")] if all(t != "v4_gg_httx" for _, t in out) else out
 
 
 def draw_ex():
-    """figs/copy_dist_ex: the histograms behind figs/copy_dist on two targets: the median target by d(pred, truth) - d(pred, P*)
-    zero shot, then the one where it is largest (the zero shot most nearer P* than the truth);
-    per target the (energy, observable) cell where the zero-shot prediction differs most from the truth; each histogram over the truth's ten
-    equal-population bins as (N/N_tot)/(N_t/N_t,tot) against the truth's cumulative fraction F_t"""
+    """figs/copy_dist_ex_<k>: per example target the (energy, observable) cell where the all-QN zero-shot prediction
+    differs most from the truth: the truth's, P*'s and the predictions' histograms over the truth's ten
+    equal-population bins as (1/N) dN/dx, each normalised to unit area, with the ratio to the truth below"""
     import numpy as np
     import storyline4b as S
     from mimic_figs import tex
     from tools.plot import draw as pdraw
-    lab = json.load(open(os.path.join(HERE, "data", "s11c_label.json")))
+    lab, H, _ = merged()
     pt = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))["per_target"]
-    g = lambda t: pt[t]["qn_zs"]["d_truth"] - pt[t]["qn_zs"]["d_P"]
-    ts = sorted(pt, key=g)
-    recs, panels = [], []
-    for i, t in enumerate([ts[(len(ts) - 1) // 2], ts[-1]]):
+    nm = {"shat": r"$\sqrt{\hat s}$ [GeV]", "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$", "ln_y_min": r"$\ln y_{\min}$",
+          "ln_t_min": r"$\ln t_{\min}$", **S.XLAB}
+    bases = []
+    for k, (role, t) in enumerate(ex_targets(pt)):
         P, cs = pt[t]["P"], cells(lab[t], pool(t))
         (E, o), c = max(cs.items(), key=lambda kv: dist(kv[1]["truth"], kv[1]["pred"]["qn_zs"]))
-        tr = np.asarray(c["truth"], float) / np.sum(c["truth"])
-        F = list(np.arange(len(tr) + 1) / len(tr))
-        for arm in EX:
-            h = c["truth"] if arm == "truth" else c["P"][P] if arm == "P" else c["pred"][arm]
-            y = list(np.asarray(h, float) / np.sum(h) / tr)
-            recs += [{"panel": i, "arm": arm, "x": float(f), "y": float(v)} for f, v in zip(F, y + y[-1:])]
+        ed = np.asarray(H[t][E][o]["edges"], float)
+        w = np.diff(ed)
+        dens = lambda h: (np.asarray(h, float) / np.sum(h) / w).tolist()
+        tr = dens(c["truth"])
+        recs = [{"arm": a, "edges": ed.tolist(), "truth": tr, "pred": dens(c["P"][P] if a == "P" else c["pred"][a])}
+                for a in EX if a == "P" or a in c["pred"]]
+        msys = r"$m_{t\bar t}$ [GeV]" if S.family(t) == "tth" else r"$m_{HH}$ [GeV]"
         en = "" if E == "None" else f", $\\sqrt{{s}}={float(E):g}$ GeV"
-        nm = {"shat": r"$\sqrt{\hat s}$", "msys": r"$m_{t\bar t}$" if S.family(t) == "tth" else r"$m_{HH}$",
-              "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$", "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$",
-              **{k: v.replace(" [GeV]", "") for k, v in S.XLAB.items()}}
-        panels.append({"label": ("median target" if i == 0 else "most copy-like target") + f"\n{tex(t)}{en}\n$P^*$: " + tex(P).replace(" ($m_t", "\n($m_t"),
-                       "xlabel": r"$F_{\rm truth}(" + nm.get(o, o).strip("$") + ")$"})
-    base = os.path.join(HERE, "figs", "copy_dist_ex")
-    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "panel_loc": "upper left",
-           "legend_spare": True, "ylabel": r"$h/h_{\rm truth}$",
-           "arms": {k: {"label": v[0], "color": v[1], "step": True, **({"linestyle": v[2], "zorder": 5} if v[2] else {})}
-                    for k, v in EX.items()}})
-    return base
+        base = os.path.join(HERE, "figs", f"copy_dist_ex_{k}")
+        pdraw({"kind": "truepred", "out": base, "records": recs, "log_ratio": True, "pow_ticks": True, "legend_cell": True,
+               "xscale": "log" if o in S.LOGX and ed[0] > 0 else None,
+               "xlabel": msys if o == "msys" else nm.get(o, o), "ylabel": r"$(1/N)\,dN/dx$",
+               "ratio_label": r"$h/h_{\rm truth}$", "legend_title": f"{role}: {tex(t)}{en}",
+               "arms": {a: {"label": (r"$P^*$ = " + tex(P)) if a == "P" else v[0], "color": v[1], "line": v[2]}
+                        for a, v in EX.items() if any(r["arm"] == a for r in recs)}})
+        bases.append(base)
+    return bases
 
 
 def claims():
-    """the numbers docs/results.tex quotes from data/copy_dist.json, one JSON line"""
+    """the numbers docs/results.tex quotes from data/copy_dist.json, one JSON line: per group its target count,
+    d(truth, P*) and per state [centre, lo, hi] of d(prediction, truth) and d(prediction, P*) and the count nearer P*;
+    per from-scratch target its states' [d(prediction, truth), d(prediction, P*)]"""
     d = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))
     r = lambda x: round(x, 2) if abs(x) >= 0.1 else round(x, 3)
-    s, sc = d["summary"], d["scratch"]
-    out = {"n": s["n"], "d_truth_P": [r(x) for x in s["d_truth_P"]]}
-    for st in MAIN:
-        out[st] = {"d_truth": [r(x) for x in s[st]["d_truth"]], "d_P": [r(x) for x in s[st]["d_P"]], "nearer_P": s[st]["nearer_P"]}
-    out["scratch"] = {t: {"P": v["P"], "d_truth_P": r(v["d_truth_P"]),
-                          **{st: [r(v[st]["d_truth"]), r(v[st]["d_P"])] for st in SCR_STATES}} for t, v in sc.items()}
+    out = {}
+    for g in GROUPS:
+        sg = d["summary"][g]
+        out[g] = {"n": len(sg["targets"]), "d_truth_P": [r(x) for x in sg["d_truth_P"]]}
+        for st, v in sg.items():
+            if isinstance(v, dict):
+                out[g][st] = {"d_truth": [r(x) for x in v["d_truth"]], "d_P": [r(x) for x in v["d_P"]], "nearer_P": v["nearer_P"]}
+    out["scratch"] = {t: {"P": d["per_target"][t]["P"], "d_truth_P": r(d["per_target"][t]["d_truth_P"]),
+                          **{st: [r(v["d_truth"]), r(v["d_P"])] for st, v in d["per_target"][t].items() if isinstance(v, dict)}}
+                      for t in SCR_TARGETS if t in d["per_target"]}
     print(json.dumps(out))
 
 
@@ -260,5 +392,5 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw", "selftest", "claims"])
-    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: (draw(), draw_ex()), "selftest": selftest, "claims": claims}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["hist_fetch", "read", "draw", "selftest", "claims"])
+    {"hist_fetch": hist_fetch, "read": read, "draw": lambda: (draw_zs(), draw(), draw_ex()), "selftest": selftest, "claims": claims}[ap.parse_args().cmd]()
