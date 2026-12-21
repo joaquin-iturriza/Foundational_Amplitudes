@@ -7,7 +7,7 @@ and at the fixed batch B2 of D904 (right), mean over seeds 42-44 with bar = thei
 Same runs as step34fig.
 
     python3 analysis/kit_twoloop/fttb_fig.py [med_abs_ln|mse_ln]   # figure under OUT/fixed_batch; KIT values, gitignored
-    python3 analysis/kit_twoloop/fttb_fig.py cost <job_wall_split.json of the ftTb reruns' logs>   # re-tune cost
+    python3 analysis/kit_twoloop/fttb_fig.py cost   # upper bound on the GPU-h of re-tuning every fine-tune, from the registry
 """
 import os, sys
 
@@ -28,7 +28,7 @@ def main(key="med_abs_ln"):
     S = {x["sweep"]: x for x in fb.json.load(open(os.path.join(fb.ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
     srch = lambda a, D: S[f"ho2_{a}_uugg_n{D}"]
     Ds = {a: sorted(c[2] for c in T["K"] if c[:2] == ("uugg", a)) for a in ARMS}
-    recs, mean, ns = [], {}, set()
+    recs, mean, vals, ns, shas = [], {}, {}, set(), set()
     for panel, get in enumerate((lambda C, a, D: C["K"].get(("uugg", a, D), {}), lambda C, a, D: fb.at_b2(C, "uugg", a, D))):
         for a in ARMS:
             for D in Ds[a]:
@@ -36,14 +36,17 @@ def main(key="med_abs_ln"):
                 assert sorted(v) == sorted(d) == [42, 43, 44], (panel, a, D, sorted(v))   # mean and std need all three seeds
                 assert not panel or ("uugg", a, D) in T["F"] or srch(a, D)["best_batch"] == srch(a, D)["choices"][1], (a, D)   # K stands for B2 only where it ran at B2
                 ns |= {R[d[k]]["n"] for k in d}
+                shas |= {R[d[k]].get("rows_sha") for k in d}
                 y = np.array([v[k] for k in sorted(v)])
                 m, sd = float(y.mean()), float(y.std(ddof=1))
                 recs.append({"panel": panel, "arm": a, "x": D, "y": m, "yerr": [sd, sd]})
-                mean[panel, a, D] = m
+                mean[panel, a, D], vals[panel, a, D] = m, list(y)
                 print(f"ARM panel={panel} {a} D={D} mean={m:.4g} std={sd:.2g}")
-    assert len(ns) == 1, ns   # every read on one event set
+    # one event set: one count, and one hash of the scored rows where a read records it; reads before rows_sha scored
+    # the same rows because data.eval_subsample keeps a prefix of the test pool, with no seed (data_mmap.py docstring)
+    assert len(ns) == 1 and len(shas - {None}) == 1, (ns, shas)
     gap = sorted(Ds["ftT"], key=lambda D: -mean[0, "ftT", D] / mean[0, "scr", D])
-    assert sorted(gap[:len(Ds["ftTb"])]) == Ds["ftTb"], (gap, Ds["ftTb"])   # the caption's "where the gap was largest"
+    assert key != "med_abs_ln" or sorted(gap[:len(Ds["ftTb"])]) == Ds["ftTb"], (gap, Ds["ftTb"])   # the caption's "where the gap was largest" (on the median measure, the one the re-search was chosen on)
     trials = {srch(a, D)["n_trials"] for a in ARMS for D in Ds[a]}
     assert len(trials) == 1, trials
     nt = trials.pop()
@@ -54,16 +57,30 @@ def main(key="med_abs_ln"):
             "panels": [{"label": proc + "\nbatch: each search's own"},
                        {"label": proc + "\nbatch: same for every model"}], "panel_loc": "lower left"}
     meas = "Median of |ln(|M|^2_pred/|M|^2_true)|" if key == "med_abs_ln" else "MSE(ln|M|^2)"
+    orig = {D: srch("ftT", D)["choices"] for D in Ds["scr"]}
     B2 = {D: {srch(a, D)["choices"][1] for a in ARMS if D in Ds[a]} for D in Ds["scr"]}
     assert all(len(b) == 1 for b in B2.values()), B2   # right panel: one batch for every model at a D_train
-    ans = "; ".join(f"D_train = {D}: original {mean[0, 'ftT', D]:.3f}, re-tuned {mean[0, 'ftTb', D]:.3f}, from scratch "
-                    f"{mean[0, 'scr', D]:.3f}" for D in Ds["ftTb"])
+    assert all(srch(a, D)["choices"] == orig[D] for a in ("scr", "ftT", "ftTLL") for D in Ds[a]), "one first-search grid per D_train"
+    assert all(srch("ftTb", D)["choices"] == orig[D][:2] for D in Ds["ftTb"]), "the re-search offered the first grid's two smallest"
+    V = lambda p, a, b, D: fb.verdict(vals[p, a, D], vals[p, b, D])   # the seed-range rule (all three seeds of one arm beyond the other's)
+    ans = "; ".join(f"D_train = {D}: original {mean[0, 'ftT', D]:.3g}, re-tuned {mean[0, 'ftTb', D]:.3g}, from scratch "
+                    f"{mean[0, 'scr', D]:.3g}" for D in Ds["ftTb"])
+    hi = [D for D in Ds["ftTb"] if V(0, "ftT", "scr", D) == "HIGHER"]
+    level = [D for D in Ds["ftTb"] if V(0, "ftTb", "scr", D) != "HIGHER"]
+    stays = [D for D in Ds["ftTb"] if V(1, "ftT", "ftTb", D) == "HIGHER"]
+    word = lambda L: " and ".join(map(str, L)) if L else "neither"
+    untested = [f"{ARMS[a]['label'].rsplit(', original HPs', 1)[0]} at D_train = {D} ({'left' if p == 0 else 'right'})"
+                for p in (0, 1) for a in ("ftT", "ftTLL") for D in Ds[a]
+                if V(p, a, "scr", D) == "HIGHER" and not (a == "ftT" and D in Ds["ftTb"])]
+    grid = "; ".join(f"{D}: {orig[D]}" for D in Ds["scr"])
     s._draw(spec, base, (
-        "The tree-pretrained model's excess over from scratch at large D_train was its hyperparameters, not the "
-        f"training sample: re-tuned, it comes down onto from scratch (left, {ans}), with seed bars far smaller than "
-        "the gap. It was re-tuned only at those two D_train, where its gap was largest on the left, hence the two "
-        "re-tuned points; no other model and no other D_train was re-tuned, so its gap at D_train = 1000 and the "
-        "tree, 1- and 2-loop pretrained model's gap on the right at D_train = 3162 are not tested. "
+        f"Re-tuning the tree-pretrained model: by the seed-range rule (all three seeds of one arm beyond the other's), "
+        f"its original-HP error is above from scratch at D_train = {word(hi)}, and re-tuned it is level with or below "
+        f"from scratch at D_train = {word(level)} (left, {ans}); on the right, at one batch, the original-HP model stays "
+        f"above the re-tuned one at D_train = {word(stays)}, so there the learning rate the search found is the cause. "
+        f"It was re-tuned only at D_train = {word(Ds['ftTb'])}, where its ratio to from scratch on the left was largest "
+        "(read on the median measure), hence the two re-tuned points; no other model was re-tuned. Gaps above from "
+        "scratch by the same rule that were not re-tuned: " + ("; ".join(untested) or "none") + ". "
         f"{meas} on {ns.pop()} held-out two-loop test events of e+e- -> u u~ g g at leading colour (LC), from KIT, "
         "away from the phase-space edges, against the number of two-loop training events D_train; lower is better. "
         "Every model learns the two-loop finite remainder over the Born, V_2/B, and for each model and D_train its "
@@ -72,47 +89,44 @@ def main(key="med_abs_ln"):
         "datasets. \"tree, 1- and 2-loop pretrained\" = fine-tuned from a model pretrained on those, 7 one-loop "
         "datasets and KIT's three other two-loop sets (u u~ g g's own held out); these are the starting points of "
         "the u u~ g g panel sent on 2026-12-08. \"original HPs\" = the hyperparameters (HPs) found by the first "
-        f"search, offered four batches; \"re-tuned HPs\" = found by a new search of {nt} trials offered only the two "
-        "smallest of them. Left: each model trained at the batch its own search kept, so batch and learning rate "
-        "both differ between models. Right: every model at a given D_train trained at one batch, the second-smallest "
-        "of the four (" + ", ".join(f"{b.pop()} at {D}" for D, b in B2.items()) + "), each with its own search's "
-        "learning rate, so the two tree-pretrained models differ only in learning rate; the gap stays, so the "
-        "learning rate is the cause. Three seeds per point (42, 43, 44, each its own training draw); marker = mean "
+        f"search, offered the batches (per D_train) {grid}; \"re-tuned HPs\" = found by a new search of {nt} trials "
+        "offered only the two smallest of them. Left: each model trained at the batch its own search kept, so batch "
+        "and learning rate both differ between models. Right: every model at a given D_train trained at one batch, "
+        "the second-smallest offered (" + ", ".join(f"{b.pop()} at {D}" for D, b in B2.items()) + "), each with its own search's "
+        "learning rate, so the two tree-pretrained models differ only in learning rate. Three seeds per point (42, 43, 44, each its own training draw); marker = mean "
         "over the three, bar = their standard deviation (hidden behind the marker where smaller). Each run is scored "
         "at its checkpoint of lowest validation loss, after a last stage that fits only the per-event uncertainty "
         "and leaves the prediction unchanged."))
     return base + ".png"
 
-def cost(split_json, runs_per_cell=14):
-    """GPU-h to re-tune every two-loop fine-tune (ftT, ftTL, ftTLL of each target, at each D_train of its grid) as ftTb
-    was: an 8-trial search plus 3 seeds at the kept batch and 3 at B2 (runs_per_cell = 8 + 3 + 3), each run costing
-    t_steps x the measured s/step plus the measured per-job overhead. Rate and overhead are the ftTb reruns' own
-    (tools/job_wall_split.py on their site logs, `split_json`). shortcut: one rate for all four targets and batches
-    (measured only on u u~ g g, B 78-312, V100), check on another target's logs before quoting it as more than an estimate."""
-    J = fb.json.load(open(split_json))
-    rate = np.mean([r["stages"][0]["avg_s_per_step_incl_val"] for r in J])
-    over = np.mean([r["total_s"] - r["stages"][0]["iterations"] * r["stages"][0]["avg_s_per_step_incl_val"] for r in J])
-    assert {r["stages"][0]["iterations"] for r in J} == {16000}, "rate measured at 16000 steps"
+def cost(runs_per_cell=14):
+    """Upper bound on GPU-h to re-tune every two-loop fine-tune (ftT, ftTL, ftTLL of each target, at each D_train of its
+    grid) as ftTb was: a search of 8 trials plus 3 seeds at the kept batch and 3 at B2 (runs_per_cell = 8 + 3 + 3; 3
+    fewer where the search keeps B2, which is not known before it runs). Hours per cell are the cell's own first
+    search, same setup: each COMPLETED trial job's submitted-to-finished time in the run registry (~/.local/share/
+    ccorch/runs.db, as b2_partb.py reads it), which includes queue time, so an upper bound; the 6 reruns at that
+    search's median trial time. The two cells ftTb already re-tuned are left out."""
+    import sqlite3, statistics
+    db = sqlite3.connect(os.path.expanduser("~/.local/share/ccorch/runs.db"))
     S = fb.json.load(open(os.path.join(fb.ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]
-    h = lambda x: (x["t_steps"] * rate + over) / 3600
-    done = {x["family"].replace("ftTb", "ftT") + f"_{int(x['D_train'])}" for x in S if x["family"].startswith("ho2_ftTb_")}
-    tot, per = 0, {}
+    done = {x["sweep"].replace("ftTb", "ftT") for x in S if x["family"].startswith("ho2_ftTb_")}
+    tot, per, n = 0, {}, 0
     for x in S:
         f = x["family"]
-        if not any(f.startswith(f"ho2_{a}_") for a in ("ftT", "ftTL", "ftTLL")) or f"{f}_{int(x['D_train'])}" in done:
+        if not any(f == f"ho2_{a}_{f.rsplit('_', 1)[1]}" for a in ("ftT", "ftTL", "ftTLL")) or x["sweep"] in done:
             continue
-        assert x["n_trials"] == 8, x["sweep"]
-        c = runs_per_cell * h(x)
+        h = [(b - a) / 3600 for a, b in db.execute("select submitted, finished from runs where job = 'sweep/trial_job.sh' "
+                                                     "and state = 'COMPLETED' and note like ?", (x["sweep"] + " hp%",))]
+        assert len(h) == x["n_trials"] == 8, (x["sweep"], len(h))
+        c = sum(h) + (runs_per_cell - len(h)) * statistics.median(h)
         tgt = f.rsplit("_", 1)[1]
         per[tgt] = per.get(tgt, 0) + c
-        tot += c
-    print(f"COST rate={rate:.4f} s/step overhead={over:.0f} s jobs={len(J)}; per 16000-step run {16000 * rate / 3600 + over / 3600:.3f} GPU-h")
-    print("COST per target GPU-h:", {k: round(v, 1) for k, v in sorted(per.items())}, f"total {tot:.1f} GPU-h,",
-          sum(1 for x in S if any(x["family"].startswith(f"ho2_{a}_") for a in ("ftT", "ftTL", "ftTLL"))) - len(done), "cells")
+        tot, n = tot + c, n + 1
+    print("COST upper bound per target GPU-h:", {k: round(v, 1) for k, v in sorted(per.items())}, f"total {tot:.1f} GPU-h over {n} cells")
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["cost"]:
-        cost(sys.argv[2])
+        cost()
     else:
         print("FIG", main(*(sys.argv[1:] or ["med_abs_ln"])))

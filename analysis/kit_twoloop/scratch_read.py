@@ -530,8 +530,27 @@ KIN_PLAIN = {"ggtt": ["beta = sqrt(1-4m_t^2/s)", "cos theta"], "qqtt": ["beta = 
              "gghh": ["m_HH [GeV]", "cos theta (folded to [0, 1] by KIT)"],
              "uugg": ["log10(2E_g,min/sqrt(s)), the softer gluon's energy fraction",
                       "log10 min_ij(s_ij/s), the smallest of the five singular pair invariants (u g, u~ g, g g) over s"]}
+V_PART = {"ggtt": "the two-loop A2", "qqtt": "the two-loop A2", "gghh": "the finite virtual part",
+          "uugg": "H2 times the leading-colour Born"}
 V_TEXT = ("V is the two-loop target: KIT's ratio times its Born (for t t~ the two-loop A2, for H H the finite virtual "
           "part, for u u~ g g H2 times the leading-colour Born).")
+
+
+def v_text(proc):
+    """V_TEXT for one target only (a figure of one process names only its own V; cold read 2026-12-21)."""
+    return f"V is the two-loop target, {V_PART[proc]}: KIT's ratio times its Born."
+
+
+def lowest_line_text(f):
+    """The t t~ / H H test grid's lowest line of the singular variable, where an arm's |Delta| can leave the bulk
+    (cold read 2026-12-21: the isolated q q~ -> t t~ bin is that line, every seed): per arm its median |Delta| there and
+    on the other lines, read from the plotted events."""
+    lo = f.get("lowest")
+    if not lo:
+        return ""
+    return (f" On the grid's lowest {lo['var']} line ({lo['var']} = {lo['value']:g}, {lo['n']} of the {f['n_events_per_run']} "
+            "events per run, the same events in every seed) the median |Delta| is " + "; ".join(
+                f'"{f["labels"][a]}" {v[0]:.2g} there, {v[1]:.2g} on the other lines' for a, v in lo["arms"].items()) + ".")
 
 
 def events_per_run(z, L, proc):
@@ -567,7 +586,7 @@ def caption_delta(f):
             f"axis (as arXiv:2603.22407), over the {n} KIT bulk test events scored per run, the {len(sd)} seeds "
             f"({', '.join(map(str, sd))}) of each arm pooled ({len(sd) * n} entries per arm); {f['n_bins']} bins equally "
             f"spaced in log10|Delta| over the full range of all arms, nothing cut; linear y, so an empty bin lies on the "
-            f"axis and each arm is one continuous line. {rule_text(n)}{z} {V_TEXT} {f.get('legend') or legend_text()} "
+            f"axis and each arm is one continuous line.{lowest_line_text(f)} {rule_text(n)}{z} {v_text(f['process'])} {f.get('legend') or legend_text()} "
             f"{f.get('change', CHANGE)}".rstrip())
 
 
@@ -579,7 +598,7 @@ def caption_kin(f):
             f"per run, the predictions of the {len(sd)} seeds ({', '.join(map(str, sd))}) of each arm pooled (truth "
             f"summed over the same events); {b}; every event inside the x range. {rule_text(n)} Lower panel "
             f"Sigma_pred/Sigma_true per bin, on an axis centred on 1 that is linear near 1 and logarithmic further out "
-            f"(asinh), spanning every bin's ratio, so no bin is clipped. {V_TEXT} Black "
+            f"(asinh), spanning every bin's ratio, so no bin is clipped. {v_text(f['process'])} Black "
             f"line truth: Sigma of KIT's values. {f.get('legend') or legend_text()} "
             f"{f.get('change', CHANGE + ' ' + RATIO_CHANGE)}".rstrip())
 
@@ -670,6 +689,7 @@ def deltakin(L=None, Dmax=None, npz=None, arm_style=None, prefix="", legend=None
         base = os.path.join(OUT, f"{prefix}delta_{proc}_D{Dmax[proc]}")
         facts = {"process": proc, "D": Dmax[proc], "n_events_per_run": nev, "seeds": [42, 43, 44], "n_bins": nb,
                  "zero": {a: int((v == 0).sum()) for a, v in lnr.items()},
+                 **({"lowest": lowest_line(proc, g, ev, lnr)} if proc in ("ggtt", "qqtt") else {}),   # a beta grid; m_HH is continuous
                  **({"legend": legend} if legend else {}), **({"change": chg} if chg is not None else {}),
                  "labels": {a: arm_style[a]["label"] for a in arms}}
         _draw({"kind": "delta", "abs": True, "out": base, "records": recs, "arms": arms_st, "process": lab[proc],
@@ -689,6 +709,18 @@ def deltakin(L=None, Dmax=None, npz=None, arm_style=None, prefix="", legend=None
                   caption_kin(kf))
         lnr_m = {a: float(np.median(np.abs(v))) for a, v in lnr.items()}
         print("DK " + json.dumps({"process": proc, "D": Dmax[proc], "pooled_med_abs_ln": lnr_m}))
+
+
+def lowest_line(proc, g, ev, lnr):
+    """facts["lowest"] for lowest_line_text: the singular variable's smallest test-grid value, its events per run, and
+    per arm the median |Delta| on it and off it (seeds pooled)."""
+    sv = g["singular_var"][:]
+    v0 = float(sv.min())
+    out = {"var": "beta", "value": v0, "n": int((sv == v0).sum()), "arms": {}}
+    for a, (pr, tr, rw) in ev.items():
+        on = sv[rw] == v0
+        out["arms"][a] = (float(np.median(np.abs(lnr[a][on]))), float(np.median(np.abs(lnr[a][~on]))))
+    return out
 
 
 def _centre(st):
