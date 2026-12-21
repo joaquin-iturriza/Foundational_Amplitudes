@@ -80,8 +80,25 @@ def spec(s):
     return delta, truep
 
 
+def claims(s):
+    """per arm: the geometric mean over seeds of the test median |r|, and the largest |N_pred/N_true - 1| of the
+    seed-mean counts over the bins holding at least 50 true events (the bulk of the truepred figure)"""
+    _, truep = spec(s)
+    out = {}
+    for a, vs in per_arm(s).items():
+        out[a] = {"gmed": float("%.3g" % np.exp(np.mean([np.log(np.median(np.abs(v["r"]))) for v in vs]))), "n": len(vs)}
+    for d in truep["records"]:
+        t, q = np.asarray(d["truth"], float), np.asarray(d["pred"], float)
+        k = t >= 50
+        out[d["arm"]]["bulk_ratio_dev"] = float("%.3g" % np.abs(q[k] / t[k] - 1).max())
+    return out
+
+
 if __name__ == "__main__":
     s = sys.argv[1]
+    if "--claims" in sys.argv:
+        print(json.dumps(claims(s)))
+        sys.exit()
     for sp, kind in zip(spec(s), ("delta", "truepred")):
         p = os.path.join(HERE, "data", f"{s}_{kind}_spec.json")
         json.dump(sp, open(p, "w"), indent=1)
