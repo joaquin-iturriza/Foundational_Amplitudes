@@ -184,7 +184,17 @@ def draw():
     return base
 
 
+def selftest():
+    import numpy as np
+    assert dist([1, 2, 3], [2, 4, 6]) == 0   # normalised: a scale is no distance
+    c = np.log(0.5 * (1 + np.e ** 2))   # ln(h_a/h_b) per bin after normalising: c, c - 2
+    assert abs(dist([1, 1], [1, np.e ** 2]) - np.sqrt((c ** 2 + (c - 2) ** 2) / 2)) < 1e-12
+    cs = {("None", "x"): {"truth": [1, 1], "pred": {}, "P": {"a": [1, 2], "b": [1, 1.1]}}}
+    assert closest(cs)[0] == "b"
+    print("selftest OK")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw"])
-    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: draw()}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw", "selftest"])
+    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: draw(), "selftest": selftest}[ap.parse_args().cmd]()
