@@ -12912,7 +12912,7 @@ seed $45$, blew up at a fraction $0.40$ of its steps (validation above ten times
 checkpoint. The rescale was adopted for the soft limit of $u\bar ug$, the one place it pays, on a bulk gain that was a
 single seed's, and was never tested on $Z+4g$, whose validation it costs at both setups; at the later one, the cost comes from the
 compression of the massless momenta (par.~\ref{par:ftm_d539}).
-% src: python3 analysis/finetune_mechanism/d374rep_read.py --cached @7139edc3a
+% src: python3 analysis/finetune_mechanism/d374rep_read.py --cached @346c776e6
 % claim: cells.zng.val.soft_over_off.r=1.68
 % claim: cells.zng.val.soft_over_off.lo=1.31
 % claim: cells.zng.val.soft_over_off.hi=2.16
@@ -12941,10 +12941,96 @@ compression of the massless momenta (par.~\ref{par:ftm_d539}).
   $42$--$44$; left) and at the current one (batch $2048$, $1953$ steps, warm-up, stable and decay schedule, the
   no-rescale search's optimum, seeds $42$--$44$, the runs of Fig.~\ref{fig:ftm_d539s}; right). Middle row and lower
   left: $e^+e^-\to u\bar ug$ at the adoption setup, seeds $42$--$47$: MSE of $\log_{10}|\mathcal M|^2$ on the
-  benchmark's soft-gluon test events, $10^{-7}<2E_g/\sqrt s<10^{-6}$ (left), and on its test events flat in phase
-  space with $s_{ij}/s>0.01$ (right), and the best validation MSE$(\log_{10}|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on.}
+  benchmark's deepest soft-gluon bin, $10^{-7}<2E_g/\sqrt s<10^{-6}$ (left), and on its bulk test events, flat in phase
+  space with $s_{ij}/s>0.01$ (right), and the best validation MSE$(\log_{10}|\mathcal M|^2)$ (lower left). Stars: the single run of each arm the rescale was adopted on. The $u\bar ug$ arm with the momenta as given includes
+  seed $45$, which blew up (validation above ten times its best so far) at a fraction $0.40$ of its steps and is read at
+  its best checkpoint.}
   \label{fig:ftm_d374rep}
-% allow: 4g 5 16384 8000 2048 1953 64 10 8 42 47 44 2 1 7 6 0.01 because they are the process, training size, batches, steps, float64, the log base, the rescale's epsilon, the seeds, the square of |M| and the rescale's formula; 7 6 0.01 the soft-gluon bin's edges and the flat sample's s_ij/s cut
+% allow: 4g 5 16384 8000 2048 1953 64 10 8 42 47 44 2 1 7 6 0.01 45 0.40 because they are the process, training size, batches, steps, float64, the log base, the rescale's epsilon, the seeds, the square of |M| and the rescale's formula; 7 6 0.01 the soft-gluon bin's edges and the flat sample's s_ij/s cut; 45 0.40 the blown-up seed and its place, claimed in par:ftm_d374rep
+\end{figure}
+
+\paragraph{The $Z+4g$ fine-tunes with the parent's target statistics (D519, D746, 2026-12-21)}\label{par:ftm_zng4g_ps}
+The question (D519) is why fine-tuning to $q\bar q\to Z+4g$ ends above training from scratch. The fine-tunes of
+par.~\ref{par:ftm_zng4g} standardized the target with its own statistics; fine-tunes now use the parent's (D746), so we
+rerun them that way, each at the hyperparameters its earlier search chose. Each seed now draws its own training events,
+so we also rerun scratch the same way: seed $s$ of every start trains on the same events, and $r$ is the geometric mean
+over seeds of the per-seed ratio of two starts, with its two-sigma interval. The measure is the best validation
+MSE$(\ln|\mathcal M|^2)$, $Z+4g$ having no benchmark scorer. At $10^4$ events and batch $128$ we run
+$11$ seeds, three for the current setup's parent and for every other cell.
+% allow: 4g 4 128 11 2 because they are the process, the training size, the batch, the seed count and the interval width
+
+We find that, at the hyperparameters searched under their own target statistics, the fine-tunes from the
+28-process parents end above scratch at $10^4$ events and batch $128$, as the current setup's parent does at batch
+$2048$, while at $10^3$ events every fine-tune beats scratch (Fig.~\ref{fig:ftm_zng4g_ps}); whether those above it stay
+above under the parent's statistics waits on that search. At
+$10^3$ events every fine-tune beats scratch, the 28-process parent's by $r=0.43$ $[0.41,0.46]$. At $10^4$ events and
+batch $2048$ the 28-process parent without the two input settings (log-rescaled momenta and pairwise invariant
+logarithms) beats scratch, $r=0.36$ $[0.34,0.37]$, and the
+current setup's parent, with both, ends above it, $r=1.56$ $[1.55,1.58]$. At batch $128$ the fine-tune from the 9-process
+parent is unresolved against scratch, $r=1.08$ $[0.82,1.41]$, an interval that covers $1$. The 28-process parent's ends above scratch, $r=1.47$ $[1.25,1.73]$, and
+so does its snapshot before the cooldown, $r=1.57$ $[1.32,1.87]$; the 9-process fine-tune, from a checkpoint before its
+own cooldown, is lower than both, $r=0.73$ $[0.60,0.90]$ and $0.69$ $[0.55,0.86]$. Two seeds of the snapshot's
+fine-tune blew up, so by the design's rule both of its reads are not resolved, and whether the checkpoint's stage
+causes the gap waits on the snapshot fine-tune's own search. The current setup's parent is highest, $r=2.49$ $[1.79,3.46]$. The seed-drawn scratch matches the
+earlier scratch that trained every seed on the same events, $1.04$ $[0.89,1.22]$ (the ratio of geometric means: the
+earlier scratch drew its events differently, so its seeds do not pair). Four runs blew up (validation above
+ten times its best so far) and are read at their best checkpoint: seed $49$ of the 28-process fine-tune at a fraction
+$0.50$ of its steps, seeds $43$ and $51$ of its pre-cooldown snapshot's at $0.42$ and $0.18$, and seed $44$ of scratch at
+$10^3$ events at $0.37$.
+% src: python3 analysis/finetune_mechanism/zng4g_ps_read.py --cached @7b0a8a8a8
+% claim: cells.1e3_b128.ratios.Fn_ps/S_seed.r=0.43
+% claim: cells.1e3_b128.ratios.Fn_ps/S_seed.lo=0.41
+% claim: cells.1e3_b128.ratios.Fn_ps/S_seed.hi=0.46
+% claim: cells.1e4_b2048.ratios.Fn_ps/S_seed.r=0.36
+% claim: cells.1e4_b2048.ratios.Fn_ps/S_seed.lo=0.34
+% claim: cells.1e4_b2048.ratios.Fn_ps/S_seed.hi=0.37
+% claim: cells.1e4_b2048.ratios.F_ps/S_seed.r=1.56
+% claim: cells.1e4_b2048.ratios.F_ps/S_seed.lo=1.55
+% claim: cells.1e4_b2048.ratios.F_ps/S_seed.hi=1.58
+% claim: cells.1e4_b128.ratios.Fg_ps/S_seed.r=1.08
+% claim: cells.1e4_b128.ratios.Fg_ps/S_seed.lo=0.82
+% claim: cells.1e4_b128.ratios.Fg_ps/S_seed.hi=1.41
+% claim: cells.1e4_b128.ratios.Fn_ps/S_seed.r=1.47
+% claim: cells.1e4_b128.ratios.Fn_ps/S_seed.lo=1.25
+% claim: cells.1e4_b128.ratios.Fn_ps/S_seed.hi=1.73
+% claim: cells.1e4_b128.ratios.Fn_pre_ps/S_seed.r=1.57
+% claim: cells.1e4_b128.ratios.Fn_pre_ps/S_seed.lo=1.32
+% claim: cells.1e4_b128.ratios.Fn_pre_ps/S_seed.hi=1.87
+% claim: cells.1e4_b128.ratios.Fg_ps/Fn_ps.r=0.73
+% claim: cells.1e4_b128.ratios.Fg_ps/Fn_ps.lo=0.60
+% claim: cells.1e4_b128.ratios.Fg_ps/Fn_ps.hi=0.90
+% claim: cells.1e4_b128.ratios.Fg_ps/Fn_pre_ps.r=0.69
+% claim: cells.1e4_b128.ratios.Fg_ps/Fn_pre_ps.lo=0.55
+% claim: cells.1e4_b128.ratios.Fg_ps/Fn_pre_ps.hi=0.86
+% claim: cells.1e4_b128.ratios.F_ps/S_seed.r=2.49
+% claim: cells.1e4_b128.ratios.F_ps/S_seed.lo=1.79
+% claim: cells.1e4_b128.ratios.F_ps/S_seed.hi=3.46
+% claim: cells.1e4_b128.ratios.S_seed/S.r=1.04
+% claim: cells.1e4_b128.ratios.S_seed/S.lo=0.89
+% claim: cells.1e4_b128.ratios.S_seed/S.hi=1.22
+% claim: blowup_at.1e4_b128|Fn|49=0.50
+% claim: blowup_at.1e4_b128|Fn_pre|43=0.42
+% claim: blowup_at.1e4_b128|Fn_pre|51=0.18
+% claim: blowup_at.1e3_b128|S_seed|44=0.37
+% allow: 3 4 28 2048 128 9 49 43 51 44 10 1 because they are the training sizes, the parents' process counts, the batches, the seeds and the blow-up threshold
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{../analysis/finetune_mechanism/figs/zng4g_ps.pdf}
+  \caption{\textbf{At hyperparameters searched under their own target statistics, fine-tunes to $Z+4g$ from the 28-process parents end above scratch at $10^4$ events and batch $128$, every fine-tune below it at $10^3$ events.}
+  Best validation MSE$(\ln|\mathcal M|^2)$ of $q\bar q\to Z+4g$, the lowest over the run, on a log scale. Each group of
+  rows is one training setup, $D_\text{train}$ events and the batch size; each row one start: from scratch, or fine-tuned
+  from a parent trained on the $9$ processes with gluons or a $Z$ (its best checkpoint, which falls before its
+  learning-rate cooldown), from a parent trained on $28$ processes (its final checkpoint, or its snapshot at step
+  $56000$, before its cooldown), or from the current setup's parent, a second 28-process parent trained with the momenta
+  log-rescaled and pairwise invariant logarithms in its inputs. A group without a row did not run that start. Every
+  fine-tune standardizes its target with its parent's statistics; seed $s$ of every row trains on the same drawn
+  events. Each run uses the hyperparameters its own earlier search chose; the step-$56000$ fine-tune, which had no
+  search, uses the final-checkpoint fine-tune's. A row that names blown-up seeds (validation above ten times its best so
+  far) reads them at their best checkpoint. Dots: geometric mean over the seeds named on the row; bars: one seed
+  standard deviation of the logarithm of the best MSE, hidden by the dot where narrower than it.}
+  \label{fig:ftm_zng4g_ps}
+% allow: 3 4 128 2048 9 28 56000 2 because they are the training sizes, the batches, the parents' process counts, the snapshot's step and the square of |M|
 \end{figure}
 
 % plan selective_rescale (Event-dependent momentum rescale: the soft-limit gain without the bulk cost), stage 1
@@ -13347,7 +13433,7 @@ own standardization is at $6.11\times10^{-4}$ at step 5830.\par
 At the checkpoint of lowest validation loss the runner-up's three seeds give test medians of $2.78\times10^{-4}$,
 $7.09\times10^{-4}$ and $2.68\times10^{-5}$, highest over lowest $26.5$, so its geometric mean of $1.74\times10^{-4}$
 separates from neither the search's pick ($5.53\times10^{-4}$, seeds 43 and 44) nor the from-scratch network at the parent's
-standardization ($5.53\times10^{-5}$); on $\mathrm{MSE}(\ln V/B)$ the three lie at $2.52\times10^{-7}$,
+standardization ($5.53\times10^{-5}$); on $\text{MSE}(\ln V/B)$ the three lie at $2.52\times10^{-7}$,
 $1.05\times10^{-6}$ and $8.99\times10^{-8}$. Its seed 42 repeats the search trial at the same configuration and
 seed and ends at the same validation loss, $2.12\times10^{-8}$ against $2.21\times10^{-8}$, yet at a test median
 $11.3$ times larger; for its seed
