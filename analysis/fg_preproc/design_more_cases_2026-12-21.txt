@@ -1,0 +1,68 @@
+fg_preproc: more fine-tune cases and from-scratch references (design 2026-12-21)
+
+His words (plan/joaquin_log.txt, 2026-12-21T05:41:12Z), answering the F_g-vs-F_R fine-tune figure (1) and the
+catalogue fine-tune figure (2):
+  "1. we will need more examples I think. Not sure what "trained by neither pretraining" means here, or why are you
+  showing it like that in the plot, it makes no sense.
+  2. The result is clear and this is closed, I'd like you to show examples from Z+ng and other processes that we show
+  in the rest of the draft maybe. And it would be nice to see the from scratch values here too, as well as for point
+  1. Not clear what "trained by both catalogues" means here, finetuning further a process that was already in
+  training? why?"
+Earlier: 2026-12-14 "compare how they fine tune on a few representative cases, F_g vs F_R and daniel's catalog vs our
+catalog with quantum numbers, that's the comparison that actually matters"; D944 "1. (a)" = two separate comparisons.
+Last passed design (2026-12-14) and the existing runs: STUDIES.md ## fg_preproc, analysis/fg_preproc/ft_configs.py,
+ft_rerun.py, ft_read.py.
+
+Comparisons (unchanged):
+ (i)  F_g against F_R: two catalog_v4 pretrainings, same network (muP L-GATr slim, hidden_s 16, 8 blocks), differing
+      only in data.target_physics_fg (runs/fgpre_v4_target{Fg,R}_T16770_s42/sigma_stage).
+ (ii) Daniel's catalogue against ours, both with the quantum-number embedding, same larger network (hidden_s 104,
+      8 blocks): runs/catcase_{dan,v4}_qn_large_s42/sigma_stage.
+Each fine-tune: 3162 training events of one new process, 8500 steps, the ftedge_s7 fine-tune recipe (ft_configs.py:
+only parent, case recipe, name, time differ); an 8-trial DyHPO search (batch 128-3162, fine_tune.lr_scale
+0.0666-3.0, waves 3,3,2), its pick rerun at seeds 42, 43, 44 (ft_rerun.py). Read: med|ln(|M|^2_pred/|M|^2_true)| on the
+test pool, geometric mean over seeds with min-max bar, MSE(ln|M|^2), per-region, delta and true-vs-pred (ft_read.py).
+
+New processes (every one held out of both catalogues' training sets: not in recipes/catalog_v4_train.yaml, not in
+recipes/catalog_daniel_train.yaml by the same final state; pools present on ccin2p3 with train, val and test; F_g
+diagram sidecar present unless noted). Chosen from the paper draft (~/drafts/fm_amplitudes_2026-12-08/paper.tex):
+ 1. u u~ -> Z g g g (Z+3g; the draft's Z+ng family and its data-saving target "u ubar -> Zggg"): the transfer pools
+    uubar_Zggg (96-1000 GeV, mixture). Z+4g has no train pool on any site, so Z+3g is the Z+ng case. Needs first: its
+    F_g diagram sidecar (tools/dump_diagrams.py --process uubar_Zggg, login node, seconds) and the train pool's
+    per-event alpha_s (tools/write_own_alphas.py, CPU job); then a CPU data-init check that both targets build on it.
+ 2. u d~ -> W+ g g g (the draft's ladder process u dbar -> Wggg, W+ng family): v4_udx_gggwp (H2).
+ 3. e+ e- -> t t~ (draft): v4_epem_ttx (H3).
+ 4. g g -> t t~ H (draft): v4_gg_httx (H3).
+ 5. e+ e- -> c c~ g (soft-collinear emission, the draft's e+e- -> q qbar g): v4_epem_ccxg (H1).
+ 6. one-loop QCD virtual e+ e- -> b b~ (the draft's one-loop data-saving target): v4_epem_bbx_nlo (H5).
+ Each in both comparisons, on our pools.
+
+From scratch (new arm, his "it would be nice to see the from scratch values"): the same network as the fine-tunes it
+is drawn beside, initialised at random, on the same 3162 events and 8500 steps, the ftedge_s7 scratch recipe
+(sweep_config_ftedge_s7_scr_bbx_zz.yaml: pretrained_path null, no parent stats, no layer decay; searched batch
+128-3162 and training.lr 5.22e-4 to 2.35e-2), 8-trial search, pick rerun at seeds 42-44.
+ - (i) scratch: base config the F_R pretraining (the adopted target), small network, on the 3 existing (i) processes
+   and the 6 new: 9 processes.
+ - (ii) scratch: base config our catalogue's large network (Daniel's is identical but for its catalogue, which a
+   scratch run does not read), on the 3 existing new-process cases on our pools, the 2 on Daniel's pools
+   (dc_gg_gttx, dc_sxsx_sxsxh) and the 6 new: 11 processes.
+ Two scratch networks because the two comparisons use different widths (16 vs 104 scalar channels): each figure's
+ reference is the same network with no pretraining.
+
+Dropped from the figures (his "Not clear what 'trained by both catalogues' means"): the floor rows (processes both
+pretrainings trained: v4_uux_ddxz, v4_udx_dxhu, dc_udx_wpvevex). They set the band a lead must clear; the band is
+replaced by the seeds' min-max bars and from scratch as the reference. Their runs stay; the text says in one sentence
+what they were for.
+
+Cost (from the measured runs: small-network trials and reruns ~0.2 GPU-h each on ccin2p3 V100, large ~0.3 GPU-h):
+ (i) new      6 processes x 2 targets x 11 runs x 0.2 = 26 GPU-h
+ (i) scratch  9 processes x 11 runs x 0.2              = 20 GPU-h
+ (ii) new     6 processes x 2 catalogues x 11 x 0.3    = 40 GPU-h
+ (ii) scratch 11 processes x 11 runs x 0.3             = 36 GPU-h
+ total about 122 GPU-h, 495 runs (each 1 GPU). Over the 30 GPU-h line: goes to Joaquin with the list before submission.
+Placement: sweep/drive.py over the searches with site pick (ccin2p3, Jean Zay if allowed, lxplus); then ft_rerun.py.
+Time limits: 00:40:00 small, 02:00:00 large (as the existing searches).
+
+What each outcome changes: (i) whether F_g's fine-tune lead or deficit on the 3 cases holds across draft processes;
+against scratch, whether either pretraining gains at 3162 events. (ii) closed by him; the new cases and scratch show
+the catalogue gap and the gain over scratch on the draft's processes.

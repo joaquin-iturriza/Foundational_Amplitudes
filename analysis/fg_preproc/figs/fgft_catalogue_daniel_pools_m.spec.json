@@ -54,34 +54,12 @@
     0.0006089067715551429,
     0.0006006349180493779
    ]
-  },
-  {
-   "arm": "v4qn",
-   "row": "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$",
-   "x": 0.0065720828091459845,
-   "xerr": [
-    0.0006726637324052428,
-    0.0011943567702812578
-   ]
-  },
-  {
-   "arm": "danqn",
-   "row": "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$",
-   "x": 0.0076489203758587105,
-   "xerr": [
-    0.0007834883555819256,
-    0.0012998741902361648
-   ]
   }
  ],
  "headings": [
   [
    "$gg\\to gt\\bar t$",
-   "trained by neither catalogue"
-  ],
-  [
-   "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$",
-   "trained by both catalogues"
+   "processes neither catalogue's pretraining saw (held out)"
   ]
  ]
 }

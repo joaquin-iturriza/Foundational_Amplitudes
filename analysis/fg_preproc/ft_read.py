@@ -289,14 +289,17 @@ def analyse(best=False, draw=True):
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
         if not draw:   # claims: numbers only; figures and ft_read.json are made by analyse alone
             continue
-        figure(name + sfx, c, R, cases)
+        # drawn: the processes neither pretraining trained; the floor and beside cases (trained by both) are read
+        # above but not drawn (Joaquin 2026-12-21: "Not clear what "trained by both catalogues" means here")
+        drawn = c["cases"]
+        figure(name + sfx, c, R, drawn)
         if not best:   # the beside-the-median figures (CLAUDE.md "Results and reporting") of the seed reruns
-            figure(name, c, R, cases, key="mse")
-            region_figure(name, c, R, cases)
-            for case in cases:
+            figure(name, c, R, drawn, key="mse")
+            region_figure(name, c, R, drawn)
+            for case in drawn:
                 event_figures(name, c, runs, case)
         if best and cv:
-            curve_figure(name + sfx, c, cases, cv)
+            curve_figure(name + sfx, c, drawn, cv)
     if draw:
         json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
     for name, v in res.items():
@@ -362,12 +365,8 @@ def figure(name, c, R, cases, key="m"):
                 recs.append({"arm": c[a], "row": lab(case), "x": g, "xerr": [g - min(v), max(v) - g]})
     if not recs:
         return
-    who = "pretraining" if name.startswith("target") else "catalogue"
-    trained = {c.get("floor"), c.get("beside")}   # trained by both; every other case by neither
-    drawn = list(dict.fromkeys(d["row"] for d in recs))
-    heads = [[r, h] for h, grp in ((f"trained by neither {who}", [x for x in cases if x not in trained]),
-                                   ("trained by both catalogues", [x for x in cases if x in trained]))
-             for r in [next((lab(x) for x in grp if lab(x) in drawn), None)] if r]   # on the group's first drawn row
+    who = "pretraining" if name.startswith("target") else "catalogue's pretraining"
+    heads = [[recs[0]["row"], f"processes neither {who} saw (held out)"]]
     _plot({"kind": "ranked", "out": os.path.join(FIGS, f"fgft_{name}_{key}"), "arms": arms, "legend": "upper left",
            "order": "given", "xscale": "log", "xlabel": {"m": YM, "mse": YMSELN}[key], "records": recs,
            "headings": heads})

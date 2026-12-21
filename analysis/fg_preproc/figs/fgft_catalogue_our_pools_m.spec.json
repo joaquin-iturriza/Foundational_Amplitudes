@@ -72,52 +72,12 @@
     2.953684680346579e-05,
     7.761903315599828e-05
    ]
-  },
-  {
-   "arm": "v4qn",
-   "row": "$u\\bar d\\to\\bar d Hu$",
-   "x": 0.003267442283854396,
-   "xerr": [
-    9.473675180277303e-05,
-    0.00014002766676196382
-   ]
-  },
-  {
-   "arm": "danqn",
-   "row": "$u\\bar d\\to\\bar d Hu$",
-   "x": 0.005859877258734717,
-   "xerr": [
-    0.00046207853239954924,
-    0.0005739978084248164
-   ]
-  },
-  {
-   "arm": "v4qn",
-   "row": "$u\\bar u\\to d\\bar d Z$",
-   "x": 0.005553822403294243,
-   "xerr": [
-    0.0005977157479945799,
-    0.0012435825565036158
-   ]
-  },
-  {
-   "arm": "danqn",
-   "row": "$u\\bar u\\to d\\bar d Z$",
-   "x": 0.018903033044842765,
-   "xerr": [
-    0.006220614705888316,
-    0.007664763200374559
-   ]
   }
  ],
  "headings": [
   [
    "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
-   "trained by neither catalogue"
-  ],
-  [
-   "$u\\bar d\\to\\bar d Hu$",
-   "trained by both catalogues"
+   "processes neither catalogue's pretraining saw (held out)"
   ]
  ]
 }

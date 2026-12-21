@@ -77,7 +77,7 @@
  "headings": [
   [
    "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
-   "trained by neither pretraining"
+   "processes neither pretraining saw (held out)"
   ]
  ]
 }
