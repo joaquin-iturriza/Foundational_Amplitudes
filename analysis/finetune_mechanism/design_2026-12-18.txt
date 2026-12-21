@@ -423,3 +423,4 @@ submitted from the bests afterwards):
     .venv-driver/bin/python sweep/drive.py --config sweep/sweep_config_ftmech_zng4g_deflr_scrseed_b128.yaml \
     --config sweep/sweep_config_ftmech_zng4g_deflr_ftnosetps_b128.yaml \
     --config sweep/sweep_config_ftmech_zng4g_deflr_ftnosetpreps_b128.yaml --item finetune_mechanism --sites ccin2p3 --disk-gb 2 --yes
+Design reviewed 2026-12-21: PASS (step D v6.2, after FIX rounds on v6 and v6.1). Condition kept: if the Fg_ps branch fires (~25 GPU-h) on top of all extensions, step [4] reaches ~109 GPU-h, over D511's 100 h, so that branch goes to Joaquin before it is sent.
