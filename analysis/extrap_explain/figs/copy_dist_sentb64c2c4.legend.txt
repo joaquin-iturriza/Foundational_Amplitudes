@@ -1,0 +1,12 @@
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 0485b037e2a060e05cc80e71e7127ad974aa0918
+# data: 1e39b5f363454ce90eb1da01abf2e93c24b57983
+ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
+xlabel: $D$, events of the target in training
+xlabel: $D$, events of the target in training
+axes: {"x": "$D$, events of the target in training", "y": "$d(a,b)=\\sqrt{\\langle(\\ln h_a-\\ln h_b)^2\\rangle_{\\rm bins}}$"}
+axes: {"x": "$D$, events of the target in training", "y": ""}
+pretrained: $d$(prediction, truth)
+pretrained: $d$(prediction, $P^*$)
+from scratch: $d$(prediction, truth)
+from scratch: $d$(prediction, $P^*$)
+$d$(truth, $P^*$)

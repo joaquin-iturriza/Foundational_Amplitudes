@@ -1,4 +1,4 @@
-# producer: <interactive> 
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 219abb752a7263d2c81b5617603d41d34df8e0ea
 # data: 80dcabff759976e53df2b47f540adb58173faac5
 xlabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$, zero shot
 axes: {"x": "$d(a,b)=\\sqrt{\\langle(\\ln h_a-\\ln h_b)^2\\rangle_{\\rm bins}}$, zero shot", "y": ""}

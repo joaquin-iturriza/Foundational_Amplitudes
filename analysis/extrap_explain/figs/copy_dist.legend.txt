@@ -1,4 +1,4 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 629d1a267e5713dc01f191dfecb4a15235449094
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 219abb752a7263d2c81b5617603d41d34df8e0ea
 # data: 49feb16cae20faa77a1a092d953b3f986af2f8e0
 ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
 xlabel: $D$, events of the target in training

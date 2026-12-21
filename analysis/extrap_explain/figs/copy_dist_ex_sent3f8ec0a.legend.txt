@@ -1,0 +1,12 @@
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 0485b037e2a060e05cc80e71e7127ad974aa0918
+# data: d557c477e964778bf49e5c97bf162e9061e34fcd
+ylabel: $h/h_{\rm truth}$
+xlabel: $F_{\rm truth}(y_H)$
+xlabel: $F_{\rm truth}(\sqrt{\hat s})$
+axes: {"x": "$F_{\\rm truth}(y_H)$", "y": "$h/h_{\\rm truth}$"}
+axes: {"x": "$F_{\\rm truth}(\\sqrt{\\hat s})$", "y": ""}
+truth
+$P^*$, the closest trained process
+pretrained, zero shot
+pretrained, fine-tuned on $D=10$
+pretrained, fine-tuned on $D=1000$
