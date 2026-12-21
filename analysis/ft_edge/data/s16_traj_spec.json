@@ -5,8 +5,7 @@
   "S": {
    "label": "from scratch, target's own $\\mu$, $\\sigma$",
    "color": "blue",
-   "marker": "o",
-   "ms": 2.5
+   "marker": null
   },
   "S_b": {
    "label": null,
@@ -16,8 +15,7 @@
   "SP": {
    "label": "from scratch, parent's $\\mu$, $\\sigma$",
    "color": "vermillion",
-   "marker": "s",
-   "ms": 2.5
+   "marker": null
   },
   "SP_b": {
    "label": null,
@@ -27,8 +25,7 @@
   "FatS": {
    "label": "fine-tuned, lr 0.0018, earlier runs",
    "color": "green",
-   "marker": "D",
-   "ms": 2.5
+   "marker": null
   },
   "FatS_b": {
    "label": null,
@@ -38,8 +35,7 @@
   "C": {
    "label": "fine-tuned, lr 0.0018, rerun",
    "color": "grey",
-   "marker": "P",
-   "ms": 2.5
+   "marker": null
   },
   "C_b": {
    "label": null,
@@ -49,8 +45,7 @@
   "LP": {
    "label": "rerun, head fitted on frozen parent",
    "color": "sky",
-   "marker": "v",
-   "ms": 2.5
+   "marker": null
   },
   "LP_b": {
    "label": null,
@@ -60,8 +55,7 @@
   "HR": {
    "label": "rerun, head zeroed",
    "color": "orange",
-   "marker": "^",
-   "ms": 2.5
+   "marker": null
   },
   "HR_b": {
    "label": null,
@@ -71,8 +65,7 @@
   "SR": {
    "label": "rerun, $\\sigma$ row zeroed",
    "color": "purple",
-   "marker": "<",
-   "ms": 2.5
+   "marker": null
   },
   "SR_b": {
    "label": null,
@@ -82,8 +75,7 @@
   "FZ": {
    "label": "rerun, blocks 0-7 frozen",
    "color": "yellow",
-   "marker": ">",
-   "ms": 2.5
+   "marker": null
   },
   "FZ_b": {
    "label": null,
@@ -13703,42 +13695,66 @@
   {
    "label": "",
    "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
-   "yscale": "log"
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
    "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm ridge}/(V/B)_{\\rm true})|$",
-   "yscale": "log"
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln\\frac{(V/B)_{\\rm pred}}{(V/B)_{\\rm true}}| \\,/\\, \\mathrm{med}_{\\rm val}|\\ln\\frac{(V/B)_{\\rm ridge}}{(V/B)_{\\rm true}}|$",
-   "yscale": "log"
+   "ylabel": "$\\mathrm{med}_{\\rm val}|r|\\,/\\,\\mathrm{med}_{\\rm val}|r_{\\rm ridge}|$",
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
    "ylabel": "$\\left(\\sum_g \\|\\theta_{k,g}-\\theta_{0,g}\\|^2/\\|\\theta_{0,g}\\|^2\\right)^{1/2}$",
-   "yscale": "log"
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
    "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
-   "yscale": "log"
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
    "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm ridge}/(V/B)_{\\rm true})|$",
-   "yscale": "log"
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln\\frac{(V/B)_{\\rm pred}}{(V/B)_{\\rm true}}| \\,/\\, \\mathrm{med}_{\\rm val}|\\ln\\frac{(V/B)_{\\rm ridge}}{(V/B)_{\\rm true}}|$",
-   "yscale": "log"
+   "ylabel": "$\\mathrm{med}_{\\rm val}|r|\\,/\\,\\mathrm{med}_{\\rm val}|r_{\\rm ridge}|$",
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   },
   {
    "label": "",
    "ylabel": "$\\left(\\sum_g \\|\\theta_{k,g}-\\theta_{0,g}\\|^2/\\|\\theta_{0,g}\\|^2\\right)^{1/2}$",
-   "yscale": "log"
+   "yscale": "log",
+   "vlines": [
+    850
+   ]
   }
  ]
 }

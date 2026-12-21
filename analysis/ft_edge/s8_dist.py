@@ -78,7 +78,7 @@ def spec(s):
         tp.append({"arm": a, "edges": et.tolist(), "truth": truth.tolist(), "pred": pred.mean(0).tolist(),
                    "pred_lo": pred.min(0).tolist(), "pred_hi": pred.max(0).tolist()})
     rr = [p / q for d in tp for p, q in zip(d["pred"], d["truth"]) if q > 0]   # the seed means: a band past it is cut at the frame
-    lo, hi = (0.5, 1.5) if (0.5 <= min(rr) and max(rr) <= 1.5) or s == "s16r" else (0.0, float(np.ceil(2 * max(rr)) / 2))   # s16r: tail bins of a few events at the frame's edge (cold read 2026-12-21)
+    lo, hi = (0.5, 1.5) if 0.5 <= min(rr) and max(rr) <= 1.5 else (0.0, float(np.ceil(2 * max(rr)) / 2))
     proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
     delta = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_delta", "arms": arms, "records": rec,
              "ncols": len(PANELS.get(s, [None])) + 1, "legend_spare": True, "process": proc, "process_loc": "upper right",
@@ -89,7 +89,7 @@ def spec(s):
     truep = {"kind": "truepred", "out": f"analysis/ft_edge/figs/ft_edge_{s}_truepred", "records": tp,
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
-             "ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi],
+             **({"ratio_ticks": [0.5, 1, 2]} if s == "s16r" else {"ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}),   # s16r: the asinh ratio axis, linear over the bulk (cold read 2026-12-21: 0-4 flattened it)
              "truth_band": r"true counts $\pm\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
     return delta, truep
 
@@ -124,7 +124,7 @@ def measures_spec(s):
             g = float(np.exp(np.mean(np.log(ys))))
             rec.append({"panel": p, "arm": a, "x": i, "y": g, "yerr": [max(g - min(ys), 0.0), max(max(ys) - g, 0.0)]})
     return {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_measures", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 3, "legend_spare": True, "spare_h_mult": 0.6, "xscale": "linear",
+            "sharey": False, "ncols": 7, "legend_spare": True, "xscale": "linear",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",
             "panels": [{"label": lab, "xticks": [], "yscale": "log",
                         "ylabel": yl or r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"}

@@ -1107,5 +1107,6 @@
   0.5,
   1,
   1.5
- ]
+ ],
+ "truth_band": "true counts $\\pm\\sqrt{N_{\\rm true}}$"
 }

@@ -1752,13 +1752,10 @@
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
  "xlabel": "$\\ln(V/B)$",
  "legend_cell": true,
- "ratio_lim": [
-  0.0,
-  4.0
- ],
  "ratio_ticks": [
-  0.0,
+  0.5,
   1,
-  4.0
- ]
+  2
+ ],
+ "truth_band": "true counts $\\pm\\sqrt{N_{\\rm true}}$"
 }

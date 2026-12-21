@@ -408,7 +408,7 @@
   }
  ],
  "sharey": false,
- "ncols": 3,
+ "ncols": 7,
  "legend_spare": true,
  "xscale": "linear",
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
