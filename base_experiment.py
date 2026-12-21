@@ -760,7 +760,7 @@ class BaseExperiment:
             if (
                 ft is not None
                 and ft.get("pretrained_path", None) is not None
-                and (ft.get("layer_decay", 1.0) != 1.0 or ft.get("freeze_blocks", []))
+                and (ft.get("layer_decay", 1.0) != 1.0 or ft.get("freeze_blocks", []) or ft.get("head_lr_scale", 1.0) != 1.0)
             ):
                 from fine_tune import build_ft_param_groups
                 param_groups = build_ft_param_groups(
@@ -768,6 +768,7 @@ class BaseExperiment:
                     base_lr=self.cfg.training.lr,
                     lr_scale=ft.get("lr_scale", 1.0),
                     layer_decay=ft.get("layer_decay", 1.0),
+                    head_lr_scale=ft.get("head_lr_scale", 1.0),
                 )
             elif ft is not None and ft.get("pretrained_path", None) is not None:
                 # Fine-tuning without LLRD: global lr_scale only

@@ -283,6 +283,7 @@ fine_tune:
  lr_scale: 0.1                # global LR multiplier on top of base LR (sweep: 0.01–1.0)
  layer_decay: 0.9             # default since D687 (as the sweep templates' fixed_params; inert without fine_tune.pretrained_path). LLRD: lr = base_lr * lr_scale * layer_decay^depth (1.0 = no decay)
  freeze_blocks: []            # list of block indices to freeze, e.g. [0,1,2,3]
+ head_lr_scale: 1.0           # extra lr multiplier on the readout linear_out alone (0 keeps it where it starts, e.g. after linear_probe); != 1 takes the LLRD group path (ft_edge step 17)
  reset_output_head: false     # re-init linear_out weights after loading
  grow_width: false            # the parent has half this run's num_heads: grow it function-preservingly (models/grow_width.py, D285)
  grow_noise: 1.0e-3           # symmetry-breaking noise on the duplicated units' incoming weights, x the child's init std

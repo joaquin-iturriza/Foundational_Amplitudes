@@ -321,6 +321,18 @@ def test_llrd_param_groups_on_slim():
     assert all(lr[id(p)] == 0.25 for p in w.net.blocks[-2].parameters() if p.requires_grad)
 
 
+def test_head_lr_scale_param_groups():
+    """fine_tune.head_lr_scale (ft_edge step 17): only the readout's lr is scaled, 0 included; the blocks keep theirs."""
+    from fine_tune import build_ft_param_groups
+    torch.manual_seed(0)
+    w = _slim("HETEROSC", sign=True)
+    for hs in (0.0, 0.1):
+        g = build_ft_param_groups(w, base_lr=1.0, lr_scale=0.5, layer_decay=1.0, head_lr_scale=hs)
+        lr = {id(p): x["lr"] for x in g for p in x["params"]}
+        assert all(lr[id(p)] == 0.5 * hs for p in w.net.linear_out.parameters())
+        assert all(lr[id(p)] == 0.5 for b in w.net.blocks for p in b.parameters() if p.requires_grad)
+
+
 def test_slim_asym_factor_head():
     """model.input_asym_factor on L-GATr slim (loop_transfer_uudd step 14, Kraemer's Maitre arm): the net's extra row
     [mu, alpha, sign, sigma] leaves before the pool, the output is [mu, sign, sigma]; with every term off
