@@ -71,15 +71,18 @@ def main():
     vals = {}
     for k, v in raw.items():
         p, a, s = k.split("|")
-        if "strata" not in v or not v.get("val_mse_curve") or "std" not in v:
+        if not v.get("val_mse_curve") or "std" not in v:
             res["missing"].append(k)
             continue
         c = np.array(v["val_mse_curve"], float) * v["std"] ** 2
         if np.any(c > 10 * np.minimum.accumulate(c)):
             res["blowups"].append(k)
-        bulk = next(x for n, x in v["strata"].items() if n.startswith("bulk_test/"))
+        # Z+4g has no KIT scorer (job log: "no benchmark scorer ... predictions only"): its read is the validation one,
+        # the measure of D539's Z+4g numbers
+        st = v.get("strata")
+        bulk = next(x for n, x in st.items() if n.startswith("bulk_test/")) if st else None
         vals.setdefault(p, {}).setdefault(a, {})[int(s)] = {"bulk": bulk, "val": float(c.min()),
-                                                              "soft": deepest_soft(v["strata"])}
+                                                              "soft": deepest_soft(st) if st else None}
     for p in PROCS:
         cell = {}
         for m in ("bulk", "val", "soft"):

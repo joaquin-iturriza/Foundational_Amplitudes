@@ -3,7 +3,7 @@ parent retrained WITHOUT input_soft_eps / input_pair_logs (FA-ccin2p3-9a73698a) 
 against scratch S and the old fine-tune F (parent with both settings), per batch; plus the b128 share re-read against
 the extended scratch search's hp0078 (zng_uq_benchmark finding 2026-11-24T03:53).
 
-Measure: best val MSE(log|M|^2) = min val mu-MSE x std^2 (std 1.11978). Fn: the 16-trial search's chosen trial (seed 42)
+Measure: best val MSE(log|M|^2) = min val mu-MSE x each run's own data_stats.json prepd_std^2 (S: its std 1.11978). Fn: the 16-trial search's chosen trial (seed 42)
 and its seeds 43, 44 (runs/ftmech_zng4g_ftnoset_b<B>_s<s> on CC, missing ones skipped and counted). Ratios of three-seed
 means with the 10-90% range over the seed pairings. S at b2048: the D507 chosen trial's three seeds; at b128: hp0078's
 three seeds (analysis/zng_uq/data/d507_v2.json, d507_search_v2.json), the 8-trial trial_0950 kept as 'S8'.
@@ -26,8 +26,7 @@ sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
 from analysis.common.readers import site_python  # noqa: E402
 from zng4g_readout import analyse, driven, CC  # noqa: E402
-from zng4g_r1_read import REMOTE  # noqa: E402
-from zng4g_d1e3_read import ratio as ratio2s  # noqa: E402
+from zng4g_d1e3_read import REMOTE, ratio as ratio2s  # noqa: E402   # REMOTE returns each run's prepd_std
 
 YES_BAR, PARTIAL_BAR = 1.19, 0.79   # design outcome: Fn/S <= 1.19 yes; Fn/F < 0.79 partial
 
@@ -57,10 +56,10 @@ def main():
         raw = {}
         for site, args in items.items():
             if args:
-                raw.update({k: dict(v, site=site) for k, v in site_python(REMOTE, args, "ZNGR1", site=site).items()})
+                raw.update({k: dict(v, site=site) for k, v in site_python(REMOTE, args, "ZNG1K", site=site).items()})
         json.dump(raw, open(cache, "w"))
     base = analyse(json.load(open(os.path.join(HERE, "data", "zng4g_readout_raw.json"))))[b]
-    k2 = base["std"] ** 2
+    k2 = base["std"] ** 2   # S's own std: only for S's curves, which carry no std of their own
     r1 = json.load(open(os.path.join(HERE, "data", f"zng4g_r1_b{b}.json")))
     r1raw = json.load(open(os.path.join(HERE, "data", f"zng4g_r1_raw_b{b}.json")))
     curves = {"F": [np.array(c) for c in base["curves"]["F"]]}
@@ -73,14 +72,14 @@ def main():
         assert abs(min(ch["val_mse_curve"]) / ch["val_loss"] - 1) < 1e-6
         sd = [42] + [s for s in (43, 44) if raw.get(f"{arm}|{b}|s{s}", {}).get("val_mse_curve")]
         assert all(abs(raw[f"{arm}|{b}|s{s}"]["lr"] / ch["lr"] - 1) < 1e-9 for s in sd[1:]), "seeds of the chosen trial"
-        cs = [ch["val_mse_curve"]] + [raw[f"{arm}|{b}|s{s}"]["val_mse_curve"] for s in sd[1:]]
-        curves[arm] = [np.array(c) * k2 for c in cs]
+        runs = [ch] + [raw[f"{arm}|{b}|s{s}"] for s in sd[1:]]
+        curves[arm] = [np.array(r["val_mse_curve"]) * r["std"] ** 2 for r in runs]   # each run's own std (design v4)
         best[arm] = [float(c.min()) for c in curves[arm]]
         import yaml
         w = next(x for x in yaml.safe_load(open(os.path.join(ROOT, "sweep", f"sweep_config_{names[arm]}.yaml")))["search_space"] if x["name"] == "training.lr")
         chosen[arm] = {"trial": ti, "hp": next(k.split("|")[3] for k, v in raw.items() if v is ch), "lr": ch["lr"],
                        "dec_below_top": float(np.log10(w["high"] / ch["lr"]))}
-        trials[arm] = sorted((v["lr"], v["val_loss"] * k2, i) for i, v in ts)
+        trials[arm] = sorted((v["lr"], v["val_loss"] * v["std"] ** 2, i) for i, v in ts)
         ft_seeds[arm] = sd
     fn_curves = curves["Fn"]
     if b == "128":
