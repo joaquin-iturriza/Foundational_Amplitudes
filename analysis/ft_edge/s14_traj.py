@@ -54,11 +54,15 @@ def best_val_mse(log, std=False):
 def main():
     d = json.load(open(os.path.join(HERE, "data", "step14r_traj.json")))
     s = series(d, ARMS)
-    arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3} for a, (_, _, lab, c, m) in ARMS.items()}
+    # six arms on the same checkpoints: each dodged in x by a factor (well inside the 1.46x checkpoint spacing) so
+    # their seed bars do not cover each other
+    dx = dict(zip(ARMS, np.exp(np.linspace(-0.16, 0.16, len(ARMS)))))
+    arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3, "dx": float(dx[a])} for a, (_, _, lab, c, m) in ARMS.items()}
     rec = [{"panel": p, "arm": a, "x": k, "y": m, "yerr": [m - lo, hi - m]}
            for p, q in enumerate(Q) for a in ARMS for k, m, lo, hi in s[a][q]]
+    # one row, the legend in a fifth box (a 2x3 grid left a blank box; inside a panel it covered the data)
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s14_traj", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
             "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log"} for q in Q]}
     # figure 2: sigma 0.894 per seed
@@ -94,6 +98,15 @@ def main():
     for a in ARMS:
         v = {k: m for k, m, *_ in s[a]["val"]}
         out[a]["val_gain_5830_8500"] = r3(v[5830] / v[8500])
+    # the early refit: the last step up to which, at every checkpoint, all arms' seed ranges share a common band,
+    # and the largest ratio of the arms' means up to it
+    rf = {k: [(m, lo, hi) for a in ARMS for kk, m, lo, hi in s[a]["refit"] if kk == k] for k, *_ in s["S"]["refit"]}
+    last, ratio = None, 1.0
+    for k in sorted(rf):
+        if len(rf[k]) < len(ARMS) or max(lo for _, lo, _ in rf[k]) > min(hi for *_, hi in rf[k]):
+            break
+        last, ratio = k, max(ratio, max(m for m, *_ in rf[k]) / min(m for m, *_ in rf[k]))
+    out["refit_common_last"], out["refit_common_ratio"] = last, r3(ratio)
     for sd, x in seeds.items():
         fin = x["steps"][-1]["val"]
         b = next(p["val_med_r"] for p in x["interp"] if abs(p["alpha"] - 1) < 1e-9)

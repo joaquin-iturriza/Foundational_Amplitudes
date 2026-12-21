@@ -66,9 +66,10 @@ def main():
     xt = {"xticks": list(range(len(GROUPS))), "xticklabels": GLAB}
     dl = r"$\|\theta_{k,g}-\theta_{0,g}\|/\|\theta_{0,g}\|$"
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s15_weights", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 3, "legend_spare": True,
+            "sharey": False, "ncols": 4, "legend_spare": True,   # one row: the legend's box beside the panels, no blank row
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
             "panels": [{"label": f"$k={STEPS[0]}$ (after the warmup)", "ylabel": dl, "yscale": "log", "xscale": "linear",
+                        "ylim": [2e-2, 2e1],   # room above the search pick's line for the panel's label
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
                        {"label": f"$k={STEPS[1]}$ (last step)", "ylabel": dl, "yscale": "log", "xscale": "linear",
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
