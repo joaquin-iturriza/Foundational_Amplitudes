@@ -16,16 +16,17 @@ Derivation (ours; the inputs are Bogdan-Grabovsky hep-ph/0701144 eq. (5), given/
  4. The ln s coefficient is -2 C_F times the trajectory (normalised by the massless cross term -2 C_F ln s ln|u| of C_F L^2):
       DB(u) = -2 C_F D[f_V omega_V + f_S omega_S],     D = (value at m2) - (value at m1).
  5. DA in the light regime |u| >> m^2: TT decouples (D A_TT -> 0); LL is a Yukawa process whose coupling runs from
-    m_t to |u|: A_LL - A_TT -> -6 C_F ln(|u|/m^2) + kappa (kappa = 2 C_F read from top_pv, not derived), so
+    m_t to |u|: A_LL - A_TT -> -6 C_F ln(|u|/m^2) + kappa (kappa = 2 C_F, derived in rev 17 below), so
       DA -> D[f_LL (-6 C_F ln(|u|/m^2) + kappa)],  f_LL -> r^2/(4 + r^2),
     and the single log's m_t dependence at fixed s, c = (dDc0/dL)/ln(m2^2/m1^2) -> 6 C_F D[r^2/(4 + r^2)] / ln(m2^2/m1^2).
-Not in the closed form: DA at |u| <~ m^2 (the b-W-t impact factors), and the build's tree top width (MadGraph's
+Rev 17 (below) closes DA at every |u| (zero width). Not in the closed form: the build's tree top width beyond the TT class (MadGraph's
 Breit-Wigner in a spacelike propagator), which breaks the universality of the poles at O((Gamma/m)^2 |u|/(|u| + m^2))
 and so puts extra ln s and ln^2 s terms into c0 at mu^2 = s (MadLoop's convention).
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py selftest
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py check      # closed form vs top_pv -> data/top_regge_check.txt
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py scanpred   # rev 16: top_pv on the m_t 100/500 scan's points
     .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py deep       # rev 14e's deep windows on top_pv's c0
+    .venv-cpu/bin/python analysis/loop_r/dks/top_regge.py lp         # rev 17: the whole LP closed form -> data/top_regge_lp.txt
 """
 import io
 import json
@@ -80,7 +81,178 @@ def c_inf(m1, m2):
     return 6 * CF * (f(m2) - f(m1)) / math.log(m2 ** 2 / m1 ** 2)
 
 
+
+# ---------------------------------------------------------------- rev 17: the whole leading-power c0 per class (zero width)
+# Derivation (ours; m = mu = 1 units, x = |u|/m^2, w = M_W^2/m^2, c0 = A + B ln(s/m^2) at mu^2 = m^2):
+#  - eps_L = k/M_W + delta, delta = -(2 M_W/s) k_other: the k/ part is, by the Ward identity, the Goldstone (Yukawa)
+#    amplitude Y (scheme constant -15 C_F for LL, -9 C_F for S, -3 C_F for TT, with the on-shell Yukawa counterterm);
+#    delta has no Born but survives in the loops (Goldstone equivalence fails at O(M_W^2/m^2) in the Regge limit).
+#  - the box splits exactly by gamma^mu (l/-p2/) .. (l/+p1/) gamma_mu = 4(l-p2).(l+p1) + rest into an eikonal box (rank 1,
+#    reduced here with the 3x3 Gram of p1, p2, q at leading power: needs s C(0,1,3), s C(1,2,3) -> ln^2(-s/m^2)/2 + pi^2/3
+#    + 2 Li2(w), and the box8 limit) and two vertex triangles 2 X/(D0 D1 D2) (b_v); "rest" is nonzero only Yukawa-Yukawa
+#    (= 4 C_F (1+x) C2, identified) and for delta (-4 C_F w (1+x)(C2 + C12), identified on 24 points, 3 masses).
+#  - triangles (rank-2 PV on p1, q), self-energy and mass counterterm in closed form; the Dirac projections per class are
+#    rational: TT: q/, p1/ -> (u - 1), p2/ -> -(u - 1); YY: q/ -> (u - 1); TY: 1 -> (u - 1)/m.
+#  - delta's pieces sum to Phi_k = -4 C_F w (C2 + C12) (LL, each end) and Phi_T = 4 C_F w x (C2 + C12) (S).
+#  - light limit: A_LL - A_TT -> -6 C_F ln x + 2 C_F (kappa = 2 C_F, derived: 4 C_F (1+x)(C0+C1+C2) -> 4 C_F (2 - ln x),
+#    tri_YY - tri_TT -> C_F (3 - ln x), Phi_k -> 0).
+import mpmath as _mp
+mp = _mp
+CF_ = _mp.mpf(4) / 3
+def Li2(z): return mp.polylog(2,z)
+def beik(x,w):
+    """b_eik shares per class, as (A,B) in ln(s/m^2)"""
+    u=-x; sig=x+w
+    L1,Lw=mp.log(1+x),mp.log(1-w)
+    C012=(Li2(w)-Li2(-x)+Lw**2-L1**2)/(w+x)
+    # box*s*(u-m2) = (1, c1, c0): ln(-s) = l - i pi; at mu=m: Ls=Lsm, c1 = -(Ls + 2 ln((1+x)/(1-w)))
+    # c0 = -4Li2((x+w)/(1+x)) - pi^2/3 + 2 Ls L1 - 2 Lw^2  (Re, A and B parts)
+    box={0:(-4*Li2((x+w)/(1+x))-mp.pi**2/3-2*Lw**2, 2*L1)}
+    tri1={0:(-mp.pi**2/2, 0, 1/mp.mpf(2))}   # s*C013 = L^2/2, L = l - i pi -> Re: l^2/2 - pi^2/2 (A, B, B2)
+    c123=(-mp.pi**2/2+mp.pi**2/3+2*Li2(w), 0, 1/mp.mpf(2))   # Re s C123: l^2/2 - pi^2/2 + pi^2/3 + 2Li2(w)
+    # s c + s D = [sC013 - sC123 - box - 2 sig C012]/(2u) + box/(u-1); the l^2 parts cancel between C013 and C123
+    A_sc=(tri1[0][0]-c123[0]-box[0][0]-2*sig*C012)/(2*u)+box[0][0]/(u-1)
+    B_sc=(-box[0][1])/(2*u)+box[0][1]/(u-1)
+    TT=(2*CF_*(u-1)*(2*C012-A_sc), -2*CF_*(u-1)*B_sc)
+    YY=(-2*CF_*(u-1)*A_sc, -2*CF_*(u-1)*B_sc)
+    TY=(-2*CF_*box[0][0], -2*CF_*box[0][1])
+    return {"TT":TT,"YY":YY,"TY":TY}
+def bv_(x,w):
+    u=-x; L1,Lw=mp.log(1+x),mp.log(1-w)
+    sig=x+w
+    C0=(Li2(w)-Li2(-x)+Lw**2-L1**2)/(w+x)
+    B0u=2+(1-u)/u*mp.log(1-u)     # B0(u;0,m) finite at mu=m
+    B0w=2+(1-w)/w*mp.log(1-w)
+    R1=B0u-B0w; R2=-B0w+(1-u)*C0
+    C2=-R1/sig; C1=-R2/sig-2*u*R1/sig**2
+    return {"TT":2*CF_*(u-1)*(C1+C2+C0),"YY":2*CF_*(u-1)*(C2+C0),"TY":2*CF_*(u-1)*C0}
+def sect(x):
+    u=-x
+    B0=2+(1-u)/u*mp.log(1-u); A0=1
+    B1=(-A0-(u-1)*B0)/(2*u)
+    a,b=-2*(B0+B1),4*B0
+    v=CF_*(a*(u+1)+2*b)/(u-1); s=CF_*(2*a*u+b*(u+1))/(u-1)
+    return {"se_v":v,"se_s":s,"ct_v":10*CF_/(1+x),"ct_s":5*CF_*(1-x)/(1+x)}
+
+# ---------------- Laurent helpers: [c_-2, c_-1, c_0]
+def L(a,b,c): return [mp.mpf(a),mp.mpf(b),mp.mpf(c)]
+def ladd(*xs): return [sum(x[k] for x in xs) for k in range(3)]
+def lsc(c,X): return [c*v for v in X]
+def lmulD(f,X):
+    """(f0 + f1 eps + f2 eps^2) * X"""
+    return [f[0]*X[0], f[0]*X[1]+f[1]*X[0], f[0]*X[2]+f[1]*X[1]+f[2]*X[0]]
+def scal_tri(x,w):
+    """p1-side triangle family (m = mu = 1): B0u, B0w, B1u, B1w, A0, C0 (Laurent), p1.q, u"""
+    u,p=-mp.mpf(x),mp.mpf(w)
+    B0=lambda p2: L(0,1,2+(1-p2)/p2*mp.log(1-p2))
+    A0=L(0,1,1)
+    B0u,B0w=B0(u),B0(p)
+    B1=lambda p2,b0: lsc(1/(2*p2), ladd(lsc(-1,A0), lsc(-(p2-1),b0)))
+    C0=lsc(1/(p-u), L(0, mp.log((1-u)/(1-p)), Li2(p)-Li2(u)+mp.log(1-p)**2-mp.log(1-u)**2))
+    return dict(B0u=B0u,B0w=B0w,B1u=B1(u,B0u),B1w=B1(p,B0w),A0=A0,C0=C0,pq=(u-p)/2,u=u)
+def pv_tri(x,w):
+    S=scal_tri(x,w); pq,u=S["pq"],S["u"]
+    R1=ladd(S["B0u"],lsc(-1,S["B0w"])); R2=ladd(lsc(-1,S["B0w"]),lsc(1-u,S["C0"]))
+    C2=lsc(1/(2*pq),R1); C1=lsc(1/pq,ladd(lsc(0.5,R2),lsc(-u,C2)))
+    C22=lsc(1/(2*pq),ladd(S["B1u"],lsc(-1,S["B1w"])))
+    C00=lmulD([mp.mpf(1)/2,mp.mpf(1)/2,mp.mpf(1)/2],lsc(-1,ladd(S["B1w"],lsc(u,C22))))
+    C12=lsc(1/(2*pq),ladd(S["B1w"],S["B0w"],lsc(-2,C00)))
+    C11=lsc(1/(2*pq),ladd(S["B1w"],S["B0w"],lsc(1-u,C1),lsc(-2*u,C12)))
+    return dict(S,C1=C1,C2=C2,C00=C00,C11=C11,C12=C12,C22=C22)
+def tri(x,w):
+    """vertex-triangle share at the p1 end: T vertex (classes TT: other end T; YT: other end Y), Y vertex (YY, TY)"""
+    P=pv_tri(x,w); u,pq,mw2=P["u"],P["pq"],mp.mpf(w)
+    sumC=ladd(P["C12"],P["C1"],P["C2"],P["C0"])
+    out={}
+    for c,rS4 in (("TT",mp.mpf(1)/2),("YT",u/2)):
+        N=ladd(lsc(-2,ladd(lsc(-2,P["C00"]),lsc(mw2,sumC))),lsc(4*rS4,ladd(P["C1"],P["C2"],P["C0"])))
+        out[c]=CF_*N[2]
+    # Y: 4[B0w + 2 eps C00 + (C1+C2+C0) pq + C2 u] - 2 C2 rho(Y2)
+    l4=ladd(P["B0w"],[0,2*P["C00"][0],2*P["C00"][1]])
+    for c,rY2 in (("YY",mp.mpf(1)),("TY",u)):
+        N=ladd(lsc(4,ladd(l4,lsc(pq,ladd(P["C1"],P["C2"],P["C0"])),lsc(u,P["C2"]))),lsc(-2*rY2,P["C2"]))
+        out[c]=CF_*N[2]
+    return out
+
+def delta(x,w):
+    """W_L remainder eps_L - k/M_W = -(2 M_W/s) k_other (+ O(M_W^2/s)) at the p1 end, one loop, per LL/S Born"""
+    P=pv_tri(x,w); w=mp.mpf(w); x=mp.mpf(x)
+    e0=lambda X: X[2]
+    beik=-4*CF_*w*(1+x)*e0(P["C0"])
+    bv1=-4*CF_*w*(1+x)*e0(P["C1"])
+    tri=4*CF_*w*(x*e0(ladd(P["C12"],P["C1"],P["C2"],P["C0"]))+e0(ladd(P["C1"],P["C0"])))
+    return dict(b_eik=beik,b_v1=bv1,tri_a=tri)
+
+def classes_lp(x,w):
+    """LP (A, B) per W-helicity class at mu^2 = m^2, m = 1, c0 = A + B ln(s/m^2); TT, LL, S (= TL + LT)"""
+    x,w=mp.mpf(x),mp.mpf(w)
+    be,bv,tr,se,P,d=beik(x,w),bv_(x,w),tri(x,w),sect(x),pv_tri(x,w),delta(x,w)
+    e0=lambda k:P[k][2]
+    TT=be["TT"][0]+2*bv["TT"]+2*tr["TT"]+se["se_v"]+se["ct_v"]-3*CF_
+    YY=be["YY"][0]+2*bv["YY"]+4*CF_*(1+x)*e0("C2")+2*tr["YY"]+se["se_v"]+se["ct_v"]
+    dk=d["b_eik"]+d["b_v1"]+d["tri_a"]-4*CF_*w*(1+x)*(e0("C2")+e0("C12"))
+    dT=d["b_eik"]+d["b_v1"]+d["tri_a"]
+    LL=YY-15*CF_+2*dk
+    S=be["TY"][0]+2*bv["TY"]+tr["TY"]+tr["YT"]+se["se_s"]+se["ct_s"]-9*CF_+dT
+    return {"TT":(TT,be["TT"][1]),"LL":(LL,be["YY"][1]),"S":(S,be["TY"][1])}
+
+def lp_total(u, mt):
+    """(A, B): c0 = A + B ln(s/GeV^2) at mu^2 = 1 GeV^2, zero width, Born-weighted over the classes; |u| in GeV^2"""
+    m2 = mp.mpf(mt) ** 2
+    c = classes_lp(mp.mpf(u) / m2, mp.mpf(MW2) / m2)
+    f, lm = weights(float(u), float(m2)), mp.log(m2)
+    A = sum(fi * (c[k][0] - c[k][1] * lm + 3 * CF_ * lm + CF_ * lm ** 2) for fi, k in zip(f, ("TT", "LL", "S")))
+    B = sum(fi * (c[k][1] - 2 * CF_ * lm) for fi, k in zip(f, ("TT", "LL", "S")))
+    return float(A), float(B)
+
+
+def DA_lp(u, m1, m2):
+    return lp_total(u, m2)[0] - lp_total(u, m1)[0]
+
+
+def width_TT(x, w, g):
+    """the TT class's width term at mu^2 = m^2 (MadGraph's Breit-Wigner in the tree propagator only, g = Gamma/m): the
+    box (no tree propagator) gains (1 + i gam), the self-energy and counterterm 1/(1 + i gam), gam = -g/(1 + x);
+    Im box = -2 pi C_F ln(1+x)(1-x)/x.  Returns dA"""
+    x = mp.mpf(x); gam = -mp.mpf(g) / (1 + x)
+    s = sect(x)
+    return float(gam * 2 * mp.pi * CF_ * mp.log(1 + x) * (1 - x) / x - gam ** 2 / (1 + gam ** 2) * (s["se_v"] + s["ct_v"]))
+
+
+def lp_check(m1=172.5, m2=300.0):
+    """closed form against top_pv: per class at zero width (four masses); DA, DB on top_pv_forward.json's rows at zero
+    width (read_AB) and at the build widths (the file); the TT width term at m_t 300"""
+    lines = ["per class A at mu^2 = m^2, zero width, closed form - top_pv (|u|/m^2 : TT LL S):"]
+    for mt in (120.0, 172.5, 300.0, 500.0):
+        xs = (1e-3, 0.05, 1.0, 6.0, 60.0)
+        z = read_AB([x * mt * mt for x in xs], (mt,), 0.0)
+        cells = []
+        for x in xs:
+            c = classes_lp(x, MW2 / mt ** 2)
+            # top_pv's A is at mu^2 = 1 GeV^2 (read_AB); shift the closed form's mu^2 = m^2 value
+            lm = math.log(mt * mt)
+            r = [z[(k, mt, x * mt * mt)][0] - float(c[k][0] - c[k][1] * lm + 3 * CF * lm + CF * lm ** 2) for k in ("TT", "LL", "S")]
+            cells.append(f"{x:g}:" + ",".join(f"{v:+.0e}" for v in r))
+        lines.append(f"  m_t {mt:g}: " + " ".join(cells))
+    fw = json.load(open(os.path.join(DATA, "top_pv_forward.json")))
+    us = [r["u"] for r in fw]
+    z = read_AB(us, (m1, m2), 0.0)
+    lines.append(f"DA, DB (m_t {m1:g} -> {m2:g}, mu^2 = 1), |u|/m1^2 : closed form | top_pv zero width (residual) | "
+                 "build widths, top_pv_forward.json (residual = the width term)")
+    for u, r in zip(us, fw):
+        (a1, b1), (a2, b2) = lp_total(u, m1), lp_total(u, m2)
+        da, db = a2 - a1, b2 - b1
+        za = z[("all", m2, u)][0] - z[("all", m1, u)][0]
+        zb = z[("all", m2, u)][1] - z[("all", m1, u)][1]
+        lines.append(f"  {u / m1 ** 2:9.3e}: DA {da:+.5f} DB {db:+.5f} | {za - da:+.1e} {zb - db:+.1e} | "
+                     f"DA {r['DA']:+.4f} ({r['DA'] - da:+.4f}) DB {r['DB']:+.4f} ({r['DB'] - db:+.4f})")
+    return "\n".join(lines)
+
 # ---------------------------------------------------------------- top_pv per W-helicity class
+def width(mt):
+    return _tp().width(mt)
+
+
 def _tp():
     sys.path.insert(0, HERE)
     import top_pv
@@ -326,6 +498,21 @@ def selftest():
     ua, ub = 1e14, 1e15
     sl = -(DA_light(ub, 172.5, 300.0) - DA_light(ua, 172.5, 300.0)) / math.log(ub / ua) / math.log(300 ** 2 / 172.5 ** 2)
     assert abs(sl - c_inf(172.5, 300.0)) < 1e-6, sl
+    # 5. rev 17: the closed form against top_pv per class (zero width, one point); kappa -> 2 C_F; the TT width term
+    mt, x = 300.0, 3.0
+    z = read_AB([x * mt * mt], (mt,), 0.0, workers=2)
+    c, lm = classes_lp(x, MW2 / mt ** 2), math.log(mt * mt)
+    for k in ("TT", "LL", "S"):
+        a = float(c[k][0] - c[k][1] * lm + 3 * CF * lm + CF * lm ** 2)
+        assert abs(z[(k, mt, x * mt * mt)][0] - a) < 1e-5 and abs(z[(k, mt, x * mt * mt)][1] - float(c[k][1]) + 2 * CF * lm) < 1e-6, k
+    c = classes_lp(1e12, 0.2)
+    assert abs(c["LL"][0] - c["TT"][0] + 6 * CF * math.log(1e12) - 2 * CF) < 1e-8
+    g, u = width(mt) / mt, x * mt * mt
+    def A_TT(wd):   # TT's A at mu^2 = m^2 from two energies
+        y = [(lambda r: r["TT"][1] / r["TT"][0])(classes(mt, rs, u / rs ** 2, wd, mt * mt)) for rs in (1e8, 1e9)]
+        lg = [math.log(rs ** 2) for rs in (1e8, 1e9)]
+        return y[0] - (y[1] - y[0]) / (lg[1] - lg[0]) * lg[0]
+    assert abs(A_TT(width(mt)) - A_TT(0.0) - width_TT(x, MW2 / mt ** 2, g)) < 1e-6
     print("selftest ok")
 
 
@@ -341,6 +528,10 @@ if __name__ == "__main__":
         scanpred()
         txt = scan_read()
         open(os.path.join(DATA, "top_scan_pred_read.txt"), "w").write(txt + "\n")
+        print(txt)
+    elif cmd == "lp":
+        txt = lp_check()
+        open(os.path.join(DATA, "top_regge_lp.txt"), "w").write(txt + "\n")
         print(txt)
     elif cmd == "scanread":
         print(scan_read())
