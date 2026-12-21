@@ -41,6 +41,18 @@ def live():
     return last
 
 
+def _site_python(script, args, marker, site, **kw):
+    """common.readers.site_python, or with LTR_OUT=<a finished CC job's ccj_results .out> that job's marker line: the
+    site_python cache is keyed by the checkout's commit, so a sync between submission and read (other studies' commits)
+    loses a finished result; the .out is the same job's own output."""
+    f = os.environ.get("LTR_OUT")
+    if f:
+        line = next(l for l in open(f) if l.startswith(marker + " "))
+        return json.loads(line.split(" ", 1)[1])
+    from common.readers import site_python
+    return site_python(script, args, marker, site=site, **kw)
+
+
 def key(r):
     return f"d{r['k']}_{r['arm']}_s{r['seed']}"
 
@@ -57,7 +69,7 @@ def collect(site="jeanzay"):
     n = max(1, len(runs)) if site == "ccin2p3" else 6   # CC: one CPU job for all (call again to read); else a login read under a minute per call (D544)
     for i in range(0, len(runs), n):
         part = runs[i:i + n]
-        got = site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site=site, timeout=600, job=None, job_timeout=3600)   # None: a CPU job on CC (its login nodes take no scripts), a login read elsewhere
+        got = _site_python(remote, [f"{r['run_dir']}@{PROBE}" for r in part], "LTREAD", site, timeout=600, job=None, job_timeout=3600)   # None: a CPU job on CC (its login nodes take no scripts), a login read elsewhere
         for r in part:
             rec = got.get(r["run_dir"])
             if not rec or rec.get("pool") is None:
@@ -418,7 +430,7 @@ def collect_b2(site="ccin2p3"):
         if r.get("rid") and r["site"] == site:
             last[(r["k"], r["arm"], r["seed"])] = dict(r, arm=PTARM[r["arm"]])
     tag = lambda r: r["run_dir"].split("/")[1] + "__" + os.path.basename(r["run_dir"])
-    got = site_python(T.REMOTE, [f"{tag(r)}@{PROBE}" for r in last.values()], "LTREAD", site=site, timeout=600,
+    got = _site_python(T.REMOTE, [f"{tag(r)}@{PROBE}" for r in last.values()], "LTREAD", site, timeout=600,
                       job=None, job_timeout=3600)
     have = dict(np.load(NPZ))
     for r in last.values():
