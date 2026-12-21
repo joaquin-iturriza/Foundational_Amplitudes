@@ -16,7 +16,7 @@
  },
  "legend": "upper left",
  "xscale": "log",
- "xlabel": "$\\mathrm{MSE}(\\ln|\\mathcal{M}|^2)=\\langle\\ln^2(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle$",
+ "xlabel": "$\\langle\\ln^2(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle$",
  "groups": [
   "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
   "$u\\bar u\\to\\gamma d\\bar d gZ$",

@@ -47,7 +47,7 @@ ARMS = {"Fg": (r"target $\ln(|\mathcal{M}|^2/F_g)$", "blue", "o"), "R": (r"targe
         "v4qn": ("our catalogue", "blue", "o"), "danqn": ("Daniel's catalogue", "vermillion", "s")}
 YNLL = r"$\langle(y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"   # HETEROSC Gaussian NLL (losses.py:37), standardized y
 YMSE = r"$\langle(y-\mu)^2\rangle_{\rm val}$"
-YMSELN = r"$\mathrm{MSE}(\ln|\mathcal{M}|^2)=\langle\ln^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$"
+YMSELN = r"$\langle\ln^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$"   # MSE(ln|M|^2); the name made the label overrun the canvas
 YM = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
@@ -186,7 +186,7 @@ def curve_figure(name, c, cases, cv):
 # ---------------------------------------------------------------- home half
 def load():  # dup-ok: one split per run and its own file family (readout.load keys <tag>/<split>/...)
     runs, meta = {}, {}
-    for f in sorted(glob.glob(os.path.join(DATA, "ft_read_*.npz"))):
+    for f in sorted(glob.glob(os.path.join(DATA, "ft_read_*.npz")), key=os.path.getmtime):   # a re-read wins
         z = np.load(f)
         for t, m in json.loads(str(z["_meta"])).items():
             meta[t] = m
