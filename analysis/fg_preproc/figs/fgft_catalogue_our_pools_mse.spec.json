@@ -1,0 +1,185 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_catalogue_our_pools_mse",
+ "arms": {
+  "v4qn": {
+   "label": "our catalogue",
+   "color": "blue",
+   "marker": "o"
+  },
+  "danqn": {
+   "label": "Daniel's catalogue",
+   "color": "vermillion",
+   "marker": "s",
+   "open": true
+  }
+ },
+ "legend": "upper left",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{MSE}(\\ln|\\mathcal{M}|^2)=\\langle\\ln^2(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle$",
+ "groups": [
+  "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
+  "$u\\bar u\\to\\gamma d\\bar d gZ$",
+  "$gg\\to ZH$",
+  "$u\\bar d\\to\\bar d Hu$",
+  "$u\\bar u\\to d\\bar d Z$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.13220997377934685
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.12138307540462183
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.14194449973956347
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.06690372694695136
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.04076129792839019
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 0.06881789828497434
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.1542207346274196
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.15866646543748628
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.16162646749479792
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 0.03634818701616778
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 0.039148924443284605
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 0.040044065808457534
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 1.1191637492605606e-05
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 1.7542091831232418e-06
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 6.2903611208659865e-06
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 3.5625341268915116e-06
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 7.525409125908423e-07
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 3.842339412384142e-06
+  },
+  {
+   "arm": "danqn",
+   "group": 3,
+   "y": 0.0036018538733996837
+  },
+  {
+   "arm": "danqn",
+   "group": 3,
+   "y": 0.00395298000768887
+  },
+  {
+   "arm": "danqn",
+   "group": 3,
+   "y": 0.0037746782066695856
+  },
+  {
+   "arm": "v4qn",
+   "group": 3,
+   "y": 0.0003748937289846379
+  },
+  {
+   "arm": "v4qn",
+   "group": 3,
+   "y": 0.0004200976556369759
+  },
+  {
+   "arm": "v4qn",
+   "group": 3,
+   "y": 0.00045983293032535926
+  },
+  {
+   "arm": "danqn",
+   "group": 4,
+   "y": 0.025515817370232733
+  },
+  {
+   "arm": "danqn",
+   "group": 4,
+   "y": 0.02404989418946884
+  },
+  {
+   "arm": "danqn",
+   "group": 4,
+   "y": 0.02109989195640346
+  },
+  {
+   "arm": "v4qn",
+   "group": 4,
+   "y": 0.0027982884427210975
+  },
+  {
+   "arm": "v4qn",
+   "group": 4,
+   "y": 0.0026488994082471927
+  },
+  {
+   "arm": "v4qn",
+   "group": 4,
+   "y": 0.002742759814060388
+  }
+ ],
+ "boxes": false,
+ "jitter": 0.35,
+ "rule_before": [
+  3
+ ]
+}

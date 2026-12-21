@@ -1,0 +1,123 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_catalogue_daniel_pools_mse",
+ "arms": {
+  "v4qn": {
+   "label": "our catalogue",
+   "color": "blue",
+   "marker": "o"
+  },
+  "danqn": {
+   "label": "Daniel's catalogue",
+   "color": "vermillion",
+   "marker": "s",
+   "open": true
+  }
+ },
+ "legend": "upper left",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{MSE}(\\ln|\\mathcal{M}|^2)=\\langle\\ln^2(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle$",
+ "groups": [
+  "$gg\\to gt\\bar t$",
+  "$\\bar s\\bar s\\to\\bar s\\bar s H$",
+  "$u\\bar d\\to W^+\\nu_e\\bar\\nu_e$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.0001549024550187998
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.00028218424360275434
+  },
+  {
+   "arm": "danqn",
+   "group": 0,
+   "y": 0.00038216416201143156
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 4.05628427771332e-05
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 5.5040430151609185e-05
+  },
+  {
+   "arm": "v4qn",
+   "group": 0,
+   "y": 5.780686177577468e-05
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.00011856517718113698
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.0002883937287810673
+  },
+  {
+   "arm": "danqn",
+   "group": 1,
+   "y": 0.0002721155484523746
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 5.6091445197398046e-05
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 5.918963647524945e-05
+  },
+  {
+   "arm": "v4qn",
+   "group": 1,
+   "y": 6.953476957845173e-05
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 0.007760033357709821
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 0.013532854166945368
+  },
+  {
+   "arm": "danqn",
+   "group": 2,
+   "y": 0.014624498370149817
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 0.001223128388686303
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 0.0019089036355323227
+  },
+  {
+   "arm": "v4qn",
+   "group": 2,
+   "y": 0.0014835348541801987
+  }
+ ],
+ "boxes": false,
+ "jitter": 0.35,
+ "rule_before": [
+  2
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "kind": "box",
+ "out": "/home/joaquin/work/FA/analysis/fg_preproc/figs/fgft_target_mse",
+ "arms": {
+  "Fg": {
+   "label": "target $\\ln(|\\mathcal{M}|^2/F_g)$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "R": {
+   "label": "target $\\ln(|\\mathcal{M}|^2/F_R)$",
+   "color": "vermillion",
+   "marker": "s",
+   "open": true
+  }
+ },
+ "legend": "upper left",
+ "xscale": "log",
+ "xlabel": "$\\mathrm{MSE}(\\ln|\\mathcal{M}|^2)=\\langle\\ln^2(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle$",
+ "groups": [
+  "$e^+e^-\\to H\\nu_\\mu\\bar\\nu_\\mu Z$",
+  "$u\\bar u\\to\\gamma d\\bar d gZ$",
+  "$gg\\to ZH$"
+ ],
+ "mark_n": 3,
+ "records": [
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.1175834951223029
+  },
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.08918397377782451
+  },
+  {
+   "arm": "R",
+   "group": 0,
+   "y": 0.11279966134907675
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.0707534297510201
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.0686730490755978
+  },
+  {
+   "arm": "Fg",
+   "group": 0,
+   "y": 0.08814333500095191
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.16250930952366827
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.1599458168004488
+  },
+  {
+   "arm": "R",
+   "group": 1,
+   "y": 0.1737391604413679
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.1815520106817653
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.1765726496972688
+  },
+  {
+   "arm": "Fg",
+   "group": 1,
+   "y": 0.20721801263796547
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 2.222456874981905e-05
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 8.167132351893732e-06
+  },
+  {
+   "arm": "R",
+   "group": 2,
+   "y": 6.210387564181594e-06
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 6.173671800849871e-06
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 3.0209325713599024e-06
+  },
+  {
+   "arm": "Fg",
+   "group": 2,
+   "y": 1.0223928372289382e-05
+  }
+ ],
+ "boxes": false,
+ "jitter": 0.35,
+ "rule_before": []
+}

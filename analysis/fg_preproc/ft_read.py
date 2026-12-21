@@ -7,7 +7,8 @@ comparisons): the reruns of each fgft_full_ search's pick at seeds 42-44 (ft_rer
     python analysis/fg_preproc/ft_read.py fetch --site S <search> ... the site half as a CPU job there (site run --job;
                                                                       call again to read it: exit 75 = not ended)
     python analysis/fg_preproc/ft_read.py collect <job output file>  -> data/ft_read_<tag>.npz (tag from the searches)
-    python analysis/fg_preproc/ft_read.py analyse [--best]            -> data/ft_read[_best].json, figs/fgft_*
+    python analysis/fg_preproc/ft_read.py analyse [--best]            -> data/ft_read[_best].json, figs/fgft_* (reruns: also
+                                                                      _mse, _region, _delta_<case>, _truepred_<case>)
     python analysis/fg_preproc/ft_read.py curves [--site S] [--reruns] the best trials' validation curves (NLL and mu-MSE,
                                                                       their sweep result JSONs; a CC CPU job: call again
                                                                       to read it) -> data/ft_curves_best.json
@@ -46,6 +47,7 @@ ARMS = {"Fg": (r"target $\ln(|\mathcal{M}|^2/F_g)$", "blue", "o"), "R": (r"targe
         "v4qn": ("our catalogue", "blue", "o"), "danqn": ("Daniel's catalogue", "vermillion", "s")}
 YNLL = r"$\langle(y-\mu)^2/2\sigma^2+\ln\sigma\rangle_{\rm val}$"   # HETEROSC Gaussian NLL (losses.py:37), standardized y
 YMSE = r"$\langle(y-\mu)^2\rangle_{\rm val}$"
+YMSELN = r"$\mathrm{MSE}(\ln|\mathcal{M}|^2)=\langle\ln^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$"
 YM = r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$"
 
 
@@ -195,7 +197,8 @@ def load():  # dup-ok: one split per run and its own file family (readout.load k
 
 def measures(r, sq, cuts):
     a = np.abs(r)
-    reg = np.clip(np.searchsorted(cuts, sq, side="right") - 1, 0, NQ - 1)
+    # an event whose sqrt(s_hat) was not found in the pools (reread.one: NaN) is in no quintile (it had landed in the top one)
+    reg = np.where(np.isfinite(sq), np.clip(np.searchsorted(cuts, sq, side="right") - 1, 0, NQ - 1), -1)
     return {"m": float(np.median(a)), "b": float(np.median(r)), "mse": float(np.mean(r ** 2)), "n": int(r.size),
             "q": [{"x": float(np.median(sq[reg == i])), "m": float(np.median(a[reg == i])), "n": int((reg == i).sum())}
                   for i in range(NQ)]}
@@ -277,6 +280,11 @@ def analyse(best=False):
                 f["verdict"] = role + ": " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
         figure(name + sfx, c, R, cases)
+        if not best:   # the beside-the-median figures (CLAUDE.md "Results and reporting") of the seed reruns
+            figure(name, c, R, cases, key="mse")
+            region_figure(name, c, R, cases)
+            for case in cases:
+                event_figures(name, c, runs, case)
         if best and cv:
             curve_figure(name + sfx, c, cases, cv)
     json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
@@ -312,18 +320,18 @@ def claims():
     print(json.dumps(out))
 
 
-def figure(name, c, R, cases):
-    """per case (rows, the design's order) each arm's m of every seed, one marker per seed; log x"""
+def figure(name, c, R, cases, key="m"):
+    """per case (rows, the design's order) each arm's m (key "mse": MSE(ln|M|^2)) of every seed, one marker per seed; log x"""
     arms = {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "marker": ARMS[c[a]][2], **({"open": True} if a == "A" else {})}
             for a in ("B", "A")}
     cases = [x for x in cases if any("m" in v for a in ("A", "B") for v in R[x][a].values())]   # rows with data only
-    recs = [{"arm": c[a], "group": i, "y": v["m"]} for i, case in enumerate(cases) for a in ("A", "B")
-            for v in R[case][a].values() if "m" in v]
+    recs = [{"arm": c[a], "group": i, "y": v[key]} for i, case in enumerate(cases) for a in ("A", "B")
+            for v in R[case][a].values() if key in v]
     if not recs:
         return
     # each seed its own marker, no box (cold read 2026-12-15: boxes of three seeds read as solid or open at random)
-    spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_m"), "arms": arms, "legend": "upper left",
-            "xscale": "log", "xlabel": YM, "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs,
+    spec = {"kind": "box", "out": os.path.join(FIGS, f"fgft_{name}_{key}"), "arms": arms, "legend": "upper left",
+            "xscale": "log", "xlabel": {"m": YM, "mse": YMSELN}[key], "groups": [CASES[x] for x in cases], "mark_n": 3, "records": recs,
             "boxes": False, "jitter": 0.35,
             "rule_before": [i for i, x in enumerate(cases) if x in (c.get("floor"), c.get("beside"))][:1]}   # floors apart
     p = spec["out"] + ".spec.json"
@@ -331,11 +339,85 @@ def figure(name, c, R, cases):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
+def _arm_styles(c, mark=True):
+    return {c[a]: {"label": ARMS[c[a]][0], "color": ARMS[c[a]][1], "line": "--" if a == "A" else "-",
+                   **({"marker": ARMS[c[a]][2], **({"open": True} if a == "A" else {})} if mark else {})}
+            for a in ("B", "A")}
+
+
+def _plot(spec):
+    p = spec["out"] + ".spec.json"
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+
+
+def region_figure(name, c, R, cases):
+    """per case (panels, the design's order) each arm's m per sqrt(s_hat) quintile against the quintile's median
+    sqrt(s_hat): the geometric mean over seeds, the bar the seeds' smallest to largest"""
+    recs = []
+    for i, case in enumerate(cases):
+        for a in ("A", "B"):
+            qs = [v["q"] for v in R[case][a].values() if "q" in v]
+            if len(qs) != len(R[case][a]):
+                continue   # a missing seed: its arm is not drawn in this panel (listed by analyse)
+            for k in range(NQ):
+                ms = np.array([q[k]["m"] for q in qs])
+                g = float(np.exp(np.mean(np.log(ms))))
+                recs.append({"panel": i, "arm": c[a], "x": float(np.median([q[k]["x"] for q in qs])), "y": g,
+                             "yerr": [g - float(ms.min()), float(ms.max()) - g]})
+    def yticks(j):   # under a decade the log axis labels every minor tick (they crowd): round values, labelled
+        v = [x for d in recs if d["panel"] == j for x in (d["y"] - d["yerr"][0], d["y"] + d["yerr"][1])]
+        lo, hi = min(v), max(v)
+        if hi > 10 * lo:
+            return {}
+        at = lambda ms: [m * 10.0 ** e for e in range(int(np.floor(np.log10(lo))), int(np.ceil(np.log10(hi))) + 1)
+                         for m in ms if lo <= m * 10.0 ** e <= hi]
+        sig2 = [float(f"{x:.2g}") for x in np.geomspace(lo * 1.02, hi / 1.02, 3)]   # a range inside one step of 1..9
+        return {"yticks": next((t for t in (at((1, 2, 5)), at((1, 2, 3, 5, 7)), at(range(1, 10))) if len(t) >= 2), sig2)}
+    pan = [{"label": CASES[x], "ylabel": YM if j % 2 == 0 else None, **yticks(j)} for j, x in enumerate(cases)]
+    _plot({"kind": "panels", "out": os.path.join(FIGS, f"fgft_{name}_region"), "arms": _arm_styles(c), "panels": pan,
+           "ncols": 2, "sharey": False, "yscale": "log", "xlabel": r"$\sqrt{\hat s}$ [GeV]",
+           "legend_spare": len(cases) % 2 == 1, "legend": "upper left", "panel_loc": "upper right", "records": recs})
+
+
+def event_figures(name, c, runs, case, nb=60):
+    """one case, the seeds pooled: (delta) the histogram of r = ln(|M|^2_pred/|M|^2_true) of each arm on common edges;
+    (truepred) ln|M|^2_true against ln|M|^2_pred = ln|M|^2_true + r, with the pred/true ratio panel"""
+    pool = {}
+    for a in ("A", "B"):
+        ts = [f"{search(c[a], case)}|{s}" for s in SEEDS]
+        if not all(t in runs for t in ts):
+            return   # a missing seed: no pooled figure for this case (listed by analyse)
+        r = np.concatenate([runs[t]["r"] for t in ts]).astype(float)
+        lnt = np.concatenate([runs[t]["lnt"] for t in ts]).astype(float)
+        assert np.all(np.isfinite(r)) and np.all(np.isfinite(lnt)), f"{case} {c[a]}: non-finite r or ln|M|^2"
+        pool[a] = (r, lnt)
+    # |r| on log-spaced edges (plot.py delta "abs", D42): the cases' m span 1e-4 to 1e-1, a linear r axis puts the bulk in one bin
+    rr = np.abs(np.concatenate([pool[a][0] for a in pool]))
+    lo = rr[rr > 0].min()   # an event with r exactly 0 (none at float32 precision so far) would fall left of the first edge
+    assert (rr > 0).all(), f"{case}: an event with r = 0 is outside the log-spaced edges"
+    # the edges from the decade below the smallest |r| to the decade above the largest: decade ticks inside the frame
+    e = np.logspace(np.floor(np.log10(lo)), np.ceil(np.log10(rr.max())), nb + 1)
+    recs = [{"arm": c[a], "edges": e.tolist(), "counts": np.histogram(np.abs(pool[a][0]), e)[0].tolist()} for a in pool]
+    arms = _arm_styles(c, mark=False)
+    _plot({"kind": "delta", "abs": True, "out": os.path.join(FIGS, f"fgft_{name}_delta_{case}"), "arms": arms,
+           "records": recs, "process": CASES[case], "legend": "upper left", "room": True})
+    v = np.concatenate([x for a in pool for x in (pool[a][1], pool[a][1] + pool[a][0])])
+    e = np.linspace(v.min(), v.max(), nb + 1)
+    recs = [{"arm": c[a], "edges": e.tolist(), "pred": np.histogram(pool[a][1] + pool[a][0], e)[0].tolist(),
+             "truth": np.histogram(pool[a][1], e)[0].tolist()} for a in pool]
+    _plot({"kind": "truepred", "out": os.path.join(FIGS, f"fgft_{name}_truepred_{case}"), "arms": arms, "records": recs,
+           "process": CASES[case], "legend": "upper left", "xlabel": r"$\ln|\mathcal{M}|^2$", "room": True})
+
+
 def selftest():
     rng = np.random.default_rng(0)
     sq = rng.uniform(100, 1000, 5000)
     m = measures(rng.normal(0, 0.1, 5000), sq, np.quantile(sq, np.linspace(0, 1, NQ + 1)))
     assert abs(m["m"] - 0.0674) < 0.005 and sum(q["n"] for q in m["q"]) == 5000, m
+    sq[:500] = np.nan   # unmatched events: in no quintile, still in m
+    m = measures(rng.normal(0, 0.1, 5000), sq, np.nanquantile(sq, np.linspace(0, 1, NQ + 1)))
+    assert sum(q["n"] for q in m["q"]) == 4500 and m["n"] == 5000 and all(np.isfinite(q["x"]) for q in m["q"]), m
     assert verdict(3.0, 2.38) == "B better" and verdict(0.3, 2.38) == "A better" and verdict(1.5, 2.38) == "level"
     assert verdict(5.0, 2.38, G0=3.0) == "level" and verdict(8.0, 2.38, G0=3.0) == "B better"
     assert blew_up(np.array([0.1, np.nan]), None)
