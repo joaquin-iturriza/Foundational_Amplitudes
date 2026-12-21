@@ -1,4 +1,4 @@
-loop_transfer_uudd step [40] rev 2 (2026-12-21; rev 1 below): a config check at submission, for every study
+loop_transfer_uudd step [40] rev 3 (2026-12-21; rev 2 and rev 1 below): a config check at submission, for every study
 
 Purpose. A fine-tune and the run it is compared with (its parent, its from-scratch control) must see the same data and
 preprocessing except where the study means them to differ. 2026-12-14 (e5f25c1fb, D630) changed the default
@@ -15,6 +15,44 @@ keys that differ; no exit status, no key scope, run by hand). partb_cfgdiff.py (
 run_trial.parse_hp + build_command, `run.py --cfg job --resolve`, BOOK keys left out, path roots normalised, lr to
 1e-6, exit 1 on an undeclared key; study-specific). restore_run_config.diff. .claude/hooks/submit_guard.py (fact
 checks on a site submit command; refuses only on a fact read for certain).
+
+REV 3 (2026-12-21, design-reviewer FIX on rev 2 applied; rev 2 below stands except where this changes it).
+(R1) Per-pair declared sets. Every run carries a fine_tune: block (config/default.yaml:272), and a fine-tune takes
+     keys from its parent, so a fine-tune and its scratch control differ by design beyond the arm's hp. The helper's
+     arm table (rev 2 (6)) gives each pair its own declared set, passed as CFG_DECLARED, each with its reason beside
+     it: F/NatS/FatS against S: fine_tune.* (the fine-tune path itself) and the keys the path takes from the parent
+     (data.input_stats_*, fine_tune.target_stats, data.target_stats_from, data.offshell_stats, the tokenizer part);
+     SP/SPT against S: data.target_stats_from; Sinp against S: data.input_stats_*, data.offshell_stats; PT/noLD/CC
+     against the F control: fine_tune.pretrained_path (PT), fine_tune.layer_decay (noLD), none (CC); Scc against its
+     Jean Zay S control: none. Every other key that differs is a stop (at start) as before. A key both declared and in
+     fixed_params is declared (declared wins).
+(R2) Resumed segment: full_run overwrites run_dir/config.yaml at base_experiment.py:270 and config_0.yaml is not kept
+     (:291), so full_run reads run_dir/config.yaml into memory at its top, before the first _save_config, when
+     warm_start_idx is set, and the check compares against that copy: each segment against the one before.
+(R3) The HETEROSC sigma stage (run.py:15-60: a second AmplitudeExperiment from the run's own best model, its
+     amp_trafos unresolved, the job's CFG_CONTROL in its env) is skipped when training.heterosc_sigma_only is true;
+     its cfg_check.json says "sigma stage: checked by the main run".
+(R4) The end-of-run control comparison (rev 2 (5)) records, never stops: the difference goes to cfg_check.json and one
+     log line `CFG_CHECK DIFF <keys>`; the eval and exit status are unchanged; the --item read reports it. Only the
+     start check stops a run.
+(R5) Parent scope: only the property table and input keys stop (experiment._PROP_KEYS, data.drop_properties,
+     use_PIDs, data.input_stats_*, tokenizer, momentum/mass scale, offshell stats, the preprocessing/transform keys
+     except the HETEROSC stage's, which (R3) skips). Model-block differences against the parent are notes: grow_width
+     (model.net.num_heads), reset_output_head, HETEROSC readouts, LoRA, map_head and resolve_model_block's
+     other-network case change it on purpose, and the checkpoint load already refuses a shape it cannot take.
+(R6) Calibration before any stop goes live: the build's last step runs tools/cfg_check.py --item loop_transfer_uudd
+     on the saved configs on Jean Zay and CC (no GPU). Expected: step 35's first S/SP/SatF against F show
+     data.drop_properties and nothing else beyond the declared sets; the idx+200 repairs, Sinp/SPT against S, P_T
+     against L22ddg, the ftLvbpropsrch trials against L22 all pass. Then once on one grow_width study and one
+     HETEROSC study. Every key that differs on a correct run is exempted with its reason, or is a bug in the check;
+     only then is the start check switched from record to stop (a config default cfg_check.stop, false until then).
+(R7) cfg_check.* in BOOK. Tests add: S against F stops on data.drop_properties only, beyond the pair's declared set;
+     segment 0 written, overwritten as segment 1 does, and the stop asserted; the sigma stage skipped; an end-of-run
+     difference recorded with exit 0. The step's words "caught at submission" become "at run start, with an
+     item-level read check": no hook sees the submitters' site submit calls (rev 2 (i)); the class is handled whole.
+Not settled here (the builder measures): the --item read's site run cat of every config within a login node's minute
+on Jean Zay (batched per sweep dir, or a site run --job when it is not); whether shrink_perturb, moment_fill or LoRA
+change in-scope data keys (the calibration shows it).
 
 REV 2 (2026-12-21, design-reviewer FIX on rev 1 applied). Rev 1's design is kept below for its history; it failed
 because (i) a PreToolUse hook sees only `python .../submit_edge.py`, never the site submit calls the four submitters
