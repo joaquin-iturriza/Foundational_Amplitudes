@@ -1,0 +1,162 @@
+"""ft_edge step 16 read (design analysis/ft_edge/step16_design.txt @8d93e6437): the head and body arms C (FatS's control,
+CC, today's commit), LP (mu head fitted on the frozen parent), HR (head zeroed), SR (sigma row zeroed), FZ (blocks 0-7
+frozen) beside step 11's FatS and S and step 13r's SP, on e+e- -> t t~ one loop (V/B), D_train 3162.
+
+From data/step16r_traj.json (trajectory.py, 24 log-spaced checkpoints) and data/best_vs_final.json ('16r'): per arm and
+read k in (885, 1882, 5830, 8500) the geometric mean over seeds and the seed spread (max/min) of the val median, of the
+ridge refit on the frozen features and of their ratio, the gap = val / refit; each arm against C, SP and S classed by
+readout.pair_class (t = max(s, band 2.38)); the design's pre-stated outcomes read off those classes.
+Figures: ft_edge_s16_traj (val, refit, gap, distance from the start; seed geometric mean with min-max bars, D254) and
+ft_edge_s16_arms (val median at the selected checkpoint theta_sel and at the final weights theta_8500).
+    python3 analysis/ft_edge/s16_read.py [--claims]   -> data/s16_read.json, data/s16_{traj,arms}_spec.json, figs
+"""
+import json, os, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import readout as R  # noqa: E402
+
+FT = "fine-tuned, batch 385, lr 0.0018"
+# arm: (legend, colour, marker); from scratch first, then the control and the four arms
+ARMS = {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
+        "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion", "s"),
+        "FatS": ("fine-tuned, lr 0.0018, step 11", "green", "D"),
+        "C": ("fine-tuned, lr 0.0018, rerun", "grey", "P"),
+        "LP": ("rerun, head fitted on frozen parent", "sky", "v"),
+        "HR": ("rerun, head zeroed", "orange", "^"),
+        "SR": (r"rerun, $\sigma$ row zeroed", "purple", "<"),
+        "FZ": ("rerun, blocks 0-7 frozen", "yellow", ">")}
+READS = (885, 1882, 5830, 8500)
+g = lambda x: float(np.exp(np.mean(np.log(x))))
+r3 = lambda x: float("%.3g" % x)
+Q = {"val": lambda s: s["val"]["med_r"], "refit": lambda s: s["refit_val"]["med_r"],
+     "gap": lambda s: s["val"]["med_r"] / s["refit_val"]["med_r"],
+     "dist": lambda s: float(np.sqrt(sum(v ** 2 for v in s["dist_rel"].values() if v)))}   # None: a group without a start norm
+MED = r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"
+YL = {"val": MED, "refit": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge}/(V/B)_{\rm true})|$",
+      "gap": r"$\mathrm{med}_{\rm val}|\ln\frac{(V/B)_{\rm pred}}{(V/B)_{\rm true}}| \,/\, \mathrm{med}_{\rm val}|\ln\frac{(V/B)_{\rm ridge}}{(V/B)_{\rm true}}|$",
+      "dist": r"$\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$"}
+
+
+def runs_by_arm():
+    d = json.load(open(os.path.join(HERE, "data", "step16r_traj.json")))
+    by = {}
+    for r in json.load(open(os.path.join(HERE, "data", "step16r_runs.json"))):
+        by.setdefault(r["arm"], []).append((r["seed"], d.get(r["run_dir"], {"missing": "not in step16r_traj.json"})))
+    return by
+
+
+def series(by):   # dup-ok: s15_traj.series finds runs by run-dir prefix and keeps no seed count; this takes step16r_runs.json's arms
+    """{arm: {q: [(step, gmean, min, max, n)]}} over the seeds present at each step (step 0 left out of the log x)"""
+    out = {}
+    for a, rs in by.items():
+        runs = [x for _, x in rs if x.get("steps")]
+        steps = sorted({s["step"] for x in runs for s in x["steps"] if s["step"] > 0})
+        for q, f in Q.items():
+            rows = []
+            for k in steps:
+                v = [f(s) for x in runs for s in x["steps"] if s["step"] == k]
+                v = [y for y in v if y > 0]
+                if v:
+                    rows.append((k, g(v), min(v), max(v), len(v)))
+            out.setdefault(a, {})[q] = rows
+    return out
+
+
+def read(s, bvf):
+    """per arm and read: gmean and spread of val, refit, gap; each arm against C, SP, S (and C against FatS) classed"""
+    at = {a: {q: {k: (m, hi / lo, n) for k, m, lo, hi, n in s[a][q]} for q in ("val", "refit", "gap")} for a in s}
+    out = {"arms": {a: {f"{q}_{k}": r3(at[a][q][k][0]) for q in at[a] for k in READS if k in at[a][q]} |
+                    {f"{q}_{k}_spread": r3(at[a][q][k][1]) for q in at[a] for k in READS if k in at[a][q]} |
+                    {"n_8500": at[a]["val"].get(8500, (0, 0, 0))[2]} for a in at}, "pairs": {}}
+    pairs = [("C", "FatS")] + [(a, b) for a in ("LP", "HR", "SR", "FZ") for b in ("C", "SP", "S")] + [("C", "SP"), ("C", "S")]
+    for A, B in pairs:
+        row = {}
+        for q in ("val", "refit", "gap"):
+            for k in READS:
+                if k in at[A][q] and k in at[B][q]:
+                    ratio, sp = at[A][q][k][0] / at[B][q][k][0], max(at[A][q][k][1], at[B][q][k][1])
+                    row[f"{q}_{k}"] = {"ratio": r3(ratio), "s": r3(sp), "class": R.pair_class(ratio, sp)}
+        out["pairs"][f"{A}/{B}"] = row
+    # the selected checkpoint against the final weights, val median (best_vs_final.json '16r')
+    rd = {r["run_dir"]: r["arm"] for r in json.load(open(os.path.join(HERE, "data", "step16r_runs.json")))}
+    sel = {}
+    for x in bvf:
+        if x["best_over_final"] is not None and x["last_step"] == 8500:
+            sel.setdefault(rd[x["run"]], []).append((x["best_val_med"], x["final_val_med"]))
+    out["selection"] = {a: {"sel": r3(g([b for b, _ in v])), "final": r3(g([f for _, f in v])),
+                            "sel_spread": r3(max(b for b, _ in v) / min(b for b, _ in v)),
+                            "final_spread": r3(max(f for _, f in v) / min(f for _, f in v)), "n": len(v),
+                            "sel_over_final_seeds": [r3(b / f) for b, f in v]} for a, v in sel.items()}
+    for A, B in pairs:
+        if A in sel and B in sel:
+            o = {}
+            for w in ("sel", "final"):
+                q = out["selection"][A][w] / out["selection"][B][w]
+                sp = max(out["selection"][A][w + "_spread"], out["selection"][B][w + "_spread"])
+                o[w] = {"ratio": r3(q), "s": r3(sp), "class": R.pair_class(q, sp)}
+            out["pairs"][f"{A}/{B}"]["test_side"] = o
+    return out
+
+
+def figs(s, res, by):
+    arms_t = {a: {"label": lab, "color": c, "marker": m, "ms": 3,
+                  "dx": float(dx)} for (a, (lab, c, m)), dx in zip(ARMS.items(), np.exp(np.linspace(-0.2, 0.2, len(ARMS))))}
+    rec = [{"panel": p, "arm": a, "x": k, "y": m, "yerr": [max(m - lo, 0.0), max(hi - m, 0.0)]}   # one seed: rounding
+           for p, q in enumerate(Q) for a in ARMS if a in s for k, m, lo, hi, _ in s[a][q]]
+    proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
+    t = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_traj", "arms": arms_t, "records": rec,
+         "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+         "process": proc, "process_loc": "lower left",
+         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "err_light": True} for q in Q]}
+    arms_a = {a: {"label": lab, "color": c, "marker": m, "ms": 4, "line": ""} for a, (lab, c, m) in ARMS.items()}
+    rec2 = []
+    for i, a in enumerate(a for a in ARMS if a in res["selection"]):
+        v = res["_sel_raw"][a]
+        for p, w in enumerate(("sel", "final")):
+            ys = [x[p] for x in v]
+            m = g(ys)
+            rec2.append({"panel": p, "arm": a, "x": i, "y": m, "yerr": [max(m - min(ys), 0.0), max(max(ys) - m, 0.0)]})
+    a2 = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_arms", "arms": arms_a, "records": rec2,
+          "sharey": True, "ncols": 3, "legend_spare": True, "yscale": "log", "ylabel": MED, "xscale": "linear",
+          "process": proc, "process_loc": "upper left", "panel_loc": "lower right",
+          "panels": [{"label": r"$\theta_{\rm sel}$", "xticks": []}, {"label": r"$\theta_{8500}$", "xticks": []}]}
+    for sp, name in ((t, "s16_traj_spec.json"), (a2, "s16_arms_spec.json")):
+        p = os.path.join(HERE, "data", name)
+        json.dump(sp, open(p, "w"), indent=1)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+
+
+def main():
+    by = runs_by_arm()
+    s = series(by)
+    bvf = json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["16r"]
+    res = read(s, bvf)
+    res["apart"] = {f"{a} s{sd}": {"last_step": x["steps"][-1]["step"] if x.get("steps") else None,
+                                   "last_val": x["steps"][-1]["val"]["med_r"] if x.get("steps") else None,
+                                   "missing": x.get("missing")}
+                    for a, rs in by.items() for sd, x in rs if not x.get("steps") or x["steps"][-1]["step"] != 8500}
+    rd = {r["run_dir"]: r["arm"] for r in json.load(open(os.path.join(HERE, "data", "step16r_runs.json")))}
+    res["_sel_raw"] = {}
+    for x in bvf:
+        if x["best_over_final"] is not None and x["last_step"] == 8500:
+            res["_sel_raw"].setdefault(rd[x["run"]], []).append((x["best_val_med"], x["final_val_med"]))
+    # the start and the warmup: val median per arm at steps 1, 92, 416 (inside the 850-step warmup) and 885
+    res["early"] = {a: {str(k): r3(m) for k, m, *_ in s[a]["val"] if k in (1, 92, 416, 885)} for a in s}
+    # per parameter group, the geometric mean over seeds of the relative distance from the start at the stall's ends
+    res["groups"] = {a: {k: {gg: r3(g([st["dist_rel"][gg] for _, x in by[a] for st in x["steps"] if st["step"] == k]))
+                             for gg in next(st for st in by[a][0][1]["steps"] if st["step"] == k)["dist_rel"]
+                             if all(st["dist_rel"][gg] for _, x in by[a] for st in x["steps"] if st["step"] == k)}
+                         for k in (885, 1882)} for a in ("C", "S", "SR")}
+    if "--claims" not in sys.argv:
+        figs(s, res, by)
+    res.pop("_sel_raw")
+    json.dump(res, open(os.path.join(HERE, "data", "s16_read.json"), "w"), indent=1)
+    print(json.dumps(res))
+
+
+if __name__ == "__main__":
+    main()

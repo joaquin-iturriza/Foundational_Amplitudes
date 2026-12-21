@@ -26,12 +26,9 @@ SETS = {"s15r": {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue"),
                  "sd0p8938": (r"own $\mu$, $\sigma=0.894$", "green"), "sd2p212": (r"own $\mu$, $\sigma=2.21$", "orange"),
                  "sd5p474": (r"own $\mu$, $\sigma=5.474$", "purple"),
                  "SP": (r"parent's $\mu=0.220$, $\sigma=5.474$", "vermillion")},
-        "s16r": {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue"),
-                 "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion"),
-                 "FatS": (FT + " (Jean Zay)", "green"), "C": (FT + " (CC)", "grey"),
-                 "LP": (FT + ", head fitted on the frozen parent", "sky"),
-                 "HR": (FT + r", head zeroed", "orange"), "SR": (FT + r", $\sigma$ row zeroed", "purple"),
-                 "FZ": (FT + ", blocks 0-7 frozen", "yellow")}}
+}
+import s16_read  # noqa: E402   step 16's arms in its figures' names and colours
+SETS["s16r"] = {a: (lab, c) for a, (lab, c, _) in s16_read.ARMS.items()}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
 FLOOR = R.FLOOR
 
@@ -69,6 +66,8 @@ def spec(s):
         pred = np.array([np.histogram(lnt + v["r"].astype(float), et)[0] for v in by[a]], float)
         tp.append({"arm": a, "edges": et.tolist(), "truth": truth.tolist(), "pred": pred.mean(0).tolist(),
                    "pred_lo": pred.min(0).tolist(), "pred_hi": pred.max(0).tolist()})
+    rr = [p / q for d in tp for p, q in zip(d["pred"], d["truth"]) if q > 0]   # the seed means: a band past it is cut at the frame
+    lo, hi = (0.5, 1.5) if 0.5 <= min(rr) and max(rr) <= 1.5 else (0.0, float(np.ceil(2 * max(rr)) / 2))
     proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
     delta = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_delta", "arms": arms, "records": rec,
              "ncols": 2, "legend_spare": True, "process": proc, "process_loc": "upper right",
@@ -79,7 +78,7 @@ def spec(s):
     truep = {"kind": "truepred", "out": f"analysis/ft_edge/figs/ft_edge_{s}_truepred", "records": tp,
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
-             "ratio_lim": [0.5, 1.5], "ratio_ticks": [0.5, 1, 1.5]}   # a scale on the ratio (cold read); the tail bins of 3-9 events reach it
+             "ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}   # a scale on the ratio (cold read) holding every bin
     return delta, truep
 
 
