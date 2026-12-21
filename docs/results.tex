@@ -13824,23 +13824,25 @@ learning rate $0.055$ highest ($5.53\times10^{-4}$), with a second peak near $10
 (Fig.~\ref{fig:ftedge_s14r_delta}); the one second peak, near $10^{-3.2}$ at width 0.894, is the seed whose selected
 checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ every network
 reproduces the truth: over the bins with at least $50$ true events the predicted counts differ from the true ones by
-at most $1.23\%$ for the from-scratch network at the target's own standardization and $7.26\%$ for the fine-tune at
+at most $0.847\%$ for the from-scratch network at the target's own standardization and $3.16\%$ for the fine-tune at
 learning rate $0.055$ (Figs.~\ref{fig:ftedge_s15r_truepred} and \ref{fig:ftedge_s14r_truepred}), so the errors move
 events between neighbouring bins and no network misses a part of the distribution.
-% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @d4f31ff64
+% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @825521658
 % claim: S.gmed=8.95e-6
 % claim: SP.gmed=5.53e-5
 % claim: FatS.gmed=1.09e-4
 % claim: F.gmed=5.53e-4
-% claim: S.bulk_ratio_dev_pct=1.23
-% claim: F.bulk_ratio_dev_pct=7.26
+% claim: S.bulk_ratio_dev_pct=0.847
+% claim: F.bulk_ratio_dev_pct=3.16
 % allow: 5000 50 0.055 0.894 3.2 3 because they are the test-set size, the bin threshold of the claim, the arms' learning rate and width, and the peak's position read off the figure
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15r_delta.pdf}
 \caption{The fine-tunes' error distributions lie to the right of the from-scratch network's at the target's own
-standardization, as a whole and not through a tail. One-loop $e^+e^-\to t\bar t$, the target $V/B$,
+standardization, as a whole and not through a tail. Each seed's distribution is narrow and the seeds of one
+fine-tune sit at different places (the narrow peaks of the bands near $10^{-3.6}$ and $10^{-3.1}$ are one seed each),
+so the mean is wider than any seed. One-loop $e^+e^-\to t\bar t$, the target $V/B$,
 $D_{\rm train}=3162$ training events, 8500 steps, the $5000$ test events at the checkpoint of lowest validation loss.
 Each line is the mean over three seeds (two for the fine-tune at learning rate $0.055$, whose third blew up) of the
 fraction of events per unit $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$, the shaded band the lowest and
@@ -13848,8 +13850,8 @@ highest seed, in $40$ bins. Blue: trained from scratch with the target standardi
 $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green, pink and black dashed: fine-tuned from
 the parent at batch size $385$ and learning rate $0.0018$, at $285$ and $0.012$, and at $1339$ and $0.055$.}
 \label{fig:ftedge_s15r_delta}
-% allow: 3162 8500 5000 40 385 0.0018 285 0.012 1339 0.055 because they are the training size, the schedule, the test-set size, the display bins and the arms' batch sizes and learning rates
-% figure: analysis/ft_edge/data/s15r_delta_spec.json drawn by tools/plot.py @ad1e0650b
+% allow: 3162 8500 5000 40 385 0.0018 285 0.012 1339 0.055 3.6 3.1 because they are the training size, the schedule, the test-set size, the display bins, the arms' batch sizes and learning rates and the peaks' positions read off the figure
+% figure: analysis/ft_edge/data/s15r_delta_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
 \begin{figure}[t]
@@ -13865,14 +13867,15 @@ dashed: fine-tuned from the parent at batch size $385$ and learning rate $0.0018
 $1339$ and $0.055$.}
 \label{fig:ftedge_s15r_truepred}
 % allow: 3162 8500 5000 385 0.0018 285 0.012 1339 0.055 because they are the training size, the schedule, the test-set size and the arms' batch sizes and learning rates
-% figure: analysis/ft_edge/data/s15r_truepred_spec.json drawn by tools/plot.py @ad1e0650b
+% figure: analysis/ft_edge/data/s15r_truepred_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14r_delta.pdf}
-\caption{The wider the target's standardization, the further right the error distribution of a network trained from
-scratch, as a whole; the second peak at width 0.894 is one seed. One-loop $e^+e^-\to t\bar t$, the target standardized
+\caption{The wider the target's standardization, up to width 2.21, the further right the error distribution of a network
+trained from scratch, as a whole; from width 2.21 on, the parent's standardization included, the distributions lie on
+each other. The second peak at width 0.894 is one seed. One-loop $e^+e^-\to t\bar t$, the target standardized
 as $y=(\ln(V/B)-\mu)/\sigma$, $D_{\rm train}=3162$ training events, 8500 steps, each width at its own searched batch
 size and learning rate, the $5000$ test events at the checkpoint of lowest validation loss. Each line is the mean over
 three seeds of the fraction of events per unit $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$, the shaded band
@@ -13881,7 +13884,7 @@ orange and pink: the target's own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and
 $\mu=0.220$ and $\sigma=5.474$.}
 \label{fig:ftedge_s14r_delta}
 % allow: 3162 8500 5000 40 3.256 0.146 0.361 0.894 2.21 5.474 0.220 because they are the training size, the schedule, the test-set size, the display bins and the standardizations
-% figure: analysis/ft_edge/data/s14r_delta_spec.json drawn by tools/plot.py @ad1e0650b
+% figure: analysis/ft_edge/data/s14r_delta_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
 \begin{figure}[t]
@@ -13897,7 +13900,7 @@ target's own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and $5.474$; vermillion:
 $\sigma=5.474$.}
 \label{fig:ftedge_s14r_truepred}
 % allow: 3162 8500 5000 3.256 0.146 0.361 0.894 2.21 5.474 0.220 because they are the training size, the schedule, the test-set size and the standardizations
-% figure: analysis/ft_edge/data/s14r_truepred_spec.json drawn by tools/plot.py @ad1e0650b
+% figure: analysis/ft_edge/data/s14r_truepred_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
