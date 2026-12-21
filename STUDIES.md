@@ -228,6 +228,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - in flight: worker 2026-12-21 (step 38): FA-jeanzay-652712b1 (collect_hard of the 75 new B2 hard reads; the 9 ggtt scrU2 K runs at D 100/316/1000 are gone from Jean Zay, their step-33 hard reads in u2/srch/hard.jsonl are used), FA-jeanzay-2014292c (per-event fetch of the 18 largest-D_train B2 runs)
 - status: running (2026-12-18: the 57 step-34/35 reruns read (collect FA-ccin2p3-eb464452, 59 lines); `fixed_batch_read.py step34` and `transfer_b2` drawn at 74359e419/623e6fe1a/5bfef75f2; fixes after cold reads and repo-reviewer to bed35f528, caption batch values at the last commit; step 36 two-loop set ready for Joaquin, sent to main 2026-12-18; numbers and the 24 worse cells in backups/studies_kit.txt)
 - his words:
+  - "7. No idea what you are showing here also" (2026-12-21, on fig. step34_uugg_med_abs_ln, the re-searched two-loop u u~ g g fine-tune)
   - "Can you look into the 2 loop data? Make sure it makes sense, show me how it looks like, etc?" (2026-12-04T11:59, D783)
   - "We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there" (2026-12-04T13:27, D796)
   - "Keep them separated." (2026-12-04T15:41, D797)
