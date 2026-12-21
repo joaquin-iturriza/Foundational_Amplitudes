@@ -13,6 +13,8 @@ polarisations). Single colour flow only (q q~ -> electroweak bosons): C / I is t
                                               every row -> data/interf_read_<proc>.json (matched by pool row in
                                               pair_why.py interf_data); a decorated probe (<base>__E20, __c30: the
                                               base's process on another energy window or cut) is built from its base
+    python analysis/fg_preproc/interference.py ngraphs   a login read on CC: each build's NGRAPHS (matrix.f) and gauge
+                                              (proc_card) -> data/interf_ngraphs.json, set against F_g's n_diag
     python analysis/fg_preproc/interference.py selftest
 """
 import argparse
@@ -194,6 +196,19 @@ def fig(a):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), sp], check=True)
 
 
+def ngraphs(a):
+    """MadGraph's diagram count and gauge per build: the C and I sums run over F_g's diagram set only if the counts agree"""
+    import subprocess
+    cmd = ('cd $SCRATCH/fg_interf && for d in */; do echo "NG ${d%/} $(grep -h "PARAMETER (NGRAPHS=" $d/SubProcesses/P*/matrix.f'
+           ' | head -1 | tr -dc 0-9) $(grep -h "^set gauge" $d/Cards/proc_card_mg5.dat | head -1 | cut -d" " -f3)"; done')
+    r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", cmd], capture_output=True, text=True, timeout=120)
+    out = {l.split()[1]: {"ngraphs": int(l.split()[2]), "gauge": l.split()[3] if len(l.split()) > 3 else None}
+           for l in r.stdout.splitlines() if l.startswith("NG ") and len(l.split()) > 2}
+    assert out, r.stdout[-800:] + r.stderr[-800:]
+    json.dump(out, open(os.path.join(DATA, "interf_ngraphs.json"), "w"), indent=0)
+    print(len(out), "builds", sorted({v["gauge"] for v in out.values()}, key=str))
+
+
 def selftest():
     src = ("      REAL*8 FUNCTION MATRIX(P,NHEL,IC)\n      IMPLICIT NONE\n      INTEGER NGRAPHS\n"
            "      PARAMETER (NGRAPHS=2)\n      INTEGER NCOLOR\n      PARAMETER (NCOLOR=1)\n"
@@ -205,10 +220,10 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "fig", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "fig", "ngraphs", "selftest"])
     ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
     ap.add_argument("--n", type=int, default=3000)
     ap.add_argument("--read", action="store_true", help="on the zero-shot read's pools (per_event.json), every row "
                     "(use with --n 0) -> data/interf_read_<proc>.json")
     a = ap.parse_args()
-    {"fetch": fetch, "fig": fig, "selftest": lambda a: selftest()}[a.cmd](a)
+    {"fetch": fetch, "fig": fig, "ngraphs": ngraphs, "selftest": lambda a: selftest()}[a.cmd](a)

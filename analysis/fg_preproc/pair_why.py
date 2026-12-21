@@ -83,17 +83,20 @@ def level_data():
     return rows, grp, out, off
 
 
-def eq_panels(spec, room=0.5):
+ROOM = 0.12   # the room opened under the data for the legend, a fraction of the data's range
+
+
+def eq_panels(spec, room=0.5, legend_panel=None, legend="lower right", panel_loc="upper left", top=0.08):
     """a signed y = x scatter as kind "panels": equal x and y limits over every panel, y = x dashed (kind "diag" is
     log axes only); the legend lower right, in room opened under the data on both axes"""
     v = [d[k] for d in spec["records"] for k in ("x", "y")]
     lo, hi = min(v), max(v)
-    lim = [lo - room * (hi - lo), hi + 0.05 * (hi - lo)]   # room under the data, on both axes, for the legend
+    lim = [lo - room * (hi - lo), hi + top * (hi - lo)]   # room under the data, on both axes, for the legend
     for i in range(len(spec["panels"])):
         spec["records"] += [{"panel": i, "arm": "diag", "x": lim[0], "y": lim[0]}, {"panel": i, "arm": "diag", "x": lim[1], "y": lim[1]}]
     spec["arms"]["diag"] = {"label": "$y=x$", "color": "grey", "marker": None, "line": "--"}
-    return {"kind": "panels", "xlim": lim, "ylim": lim, "fixed_y": True, "panel_loc": "upper left",
-            "legend": "lower right", "legend_panel": len(spec["panels"]) - 1, **spec}
+    return {"kind": "panels", "xlim": lim, "ylim": lim, "fixed_y": True, "panel_loc": panel_loc, "legend": legend,
+            "legend_panel": len(spec["panels"]) - 1 if legend_panel is None else legend_panel, **spec}
 
 
 LGROUPS = {0: "held out, no external gluon", 1: "held out, external gluons", 2: "held out, no trained neighbour"}
@@ -120,34 +123,58 @@ def level():
         print(json.dumps({"probe": n, **{f"{fk}_{k}": round(M[(fk, k, n)], 2) for fk in ("add", "glu")
                                           for k in ("T_R", "T_g", "coup", "prop")},
                           "low_g": round(-off[n]["g"]["bias"], 2)}))
-    # figure 1: per held-out tree probe, additive-fit miss (x) against the gluon-term fit's miss (y), one panel per target
-    recs = []
-    for i, k in enumerate(("T_R", "T_g")):
-        for n, g in grp.items():
-            if g in LGROUPS:
-                recs.append({"panel": i, "arm": str(g), "x": round(M[("add", k, n)], 3), "y": round(M[("glu", k, n)], 3)})
-    arms = {str(g): {"label": LGROUPS[g], "color": F.GSTYLE[g][0], "marker": F.GSTYLE[g][1], "line": "", "ms": 3}
-            for g in LGROUPS}
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_gluon"), "arms": arms, "records": recs,
-                    "panels": [{"label": F.ARMS["R"]["label"]}, {"label": F.ARMS["g"]["label"]}],
-                    "xlabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species})$",
-                    "ylabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species},\,n_{\rm species}[g])$"}))
-    # figure 2: per held-out tree probe with an external gluon or without a trained neighbour, the parts' misses
-    # (additive fit) against T_g's: a part on y = x carries T_g's miss
-    recs = []
-    pa = {"T_R": ("T_R", "C1", "o", r"$\ln|\mathcal{M}|^2-\ln F_R$"),
-          "prop": ("propagators", "sky", "s", r"$\ln F_R-\ln F_P$, propagators"),
-          "coup": ("couplings", "orange", "D", r"$\ln F_P-\ln F_g$, couplings")}
-    for i, gi in enumerate((1, 2)):
-        for n, g in grp.items():
-            if g == gi and ("add", "prop", n) in M:
-                for k in pa:
-                    recs.append({"panel": i, "arm": k, "x": round(M[("add", "T_g", n)], 3), "y": round(M[("add", k, n)], 3)})
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"), "records": recs,
-                    "arms": {k: {"label": v[3], "color": v[1], "marker": v[2], "line": "", "ms": 3} for k, v in pa.items()},
-                    "panels": [{"label": LGROUPS[1]}, {"label": LGROUPS[2]}],
-                    "xlabel": r"$\mathrm{med}\,T_g-\hat T_g(n_{\rm species})$",
-                    "ylabel": r"$\mathrm{med}\,y-\hat y(n_{\rm species})$"}, room=0.8))
+    # the three figures share one key: colour = an external gluon or none, open = no trained process with the same
+    # final-state species (group 2), so every row reads the same way
+    L = F.load()[2]
+    gl = {n: 21 in L[n]["pdgs"] for n in grp}
+    key = lambda n: ("glu" if gl[n] else "nog") + ("_none" if grp[n] == 2 else "")
+    # glu first, so the green points are drawn over the purple ones
+    arms = {"glu": {"label": "external gluons", "color": "purple", "marker": "o", "line": "", "ms": 3},
+            "nog": {"label": "no external gluon", "color": "green", "marker": "s", "line": "", "ms": 3},
+            "open": {"label": "open: no trained process with\nthe same final-state species", "color": "grey",
+                     "marker": "o", "line": "", "ms": 3, "open": True, "key": True},   # a legend key, no data
+            "nog_none": {"color": "green", "marker": "s", "line": "", "ms": 3, "open": True},
+            "glu_none": {"color": "purple", "marker": "o", "line": "", "ms": 3, "open": True}}
+    tree = [n for n, g in grp.items() if g in LGROUPS]
+    for g in (False, True):   # the network's level miss per arm: median over probes of |med Delta|
+        for nb in (True, False):
+            ns = [n for n in tree if gl[n] == g and (grp[n] != 2) == nb]
+            print(json.dumps({"net": ("glu" if g else "nog") + ("" if nb else "_none"), "n": len(ns),
+                              **{f"{a}_med_abs_bias": round(float(np.median([abs(off[n][a]["bias"]) for n in ns])), 3)
+                                 for a in "gR"},
+                              "n_g_worse": sum(abs(off[n]["g"]["bias"]) > abs(off[n]["R"]["bias"]) for n in ns)}))
+    # figure A1, the question: per held-out tree probe, the network's level miss med Delta, F_R-target run (x) against
+    # F_g-target run (y), one panel without and one with external gluons
+    recs = [{"panel": int(gl[n]), "arm": key(n), "x": round(off[n]["R"]["bias"], 3), "y": round(off[n]["g"]["bias"], 3)}
+            for n in tree]
+    net = {k: (dict(v, label=None) if k in ("glu", "nog") else v) for k, v in arms.items()}   # the panels name them
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_net"), "arms": net, "records": recs,
+                    "panels": [{"label": "no external gluon"}, {"label": "external gluons"}],
+                    "xlabel": r"$\mathrm{med}\,\Delta$, trained on $T_R$",
+                    "ylabel": r"$\mathrm{med}\,\Delta$, trained on $T_g$"},
+                   room=ROOM, legend_panel=1, panel_loc="upper left"))
+    # figure A2, the stand-in: per held-out tree probe, the miss med T - T_hat of the particle-count fit (x) against
+    # the same fit with gluon-dependent terms (y), one panel per target
+    recs = [{"panel": i, "arm": key(n), "x": round(M[("add", k, n)], 3), "y": round(M[("glu", k, n)], 3)}
+            for i, k in enumerate(("T_R", "T_g")) for n in tree]
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_gluon"), "arms": dict(arms), "records": recs,
+                    "panels": [{"label": r"$T=T_R$"}, {"label": r"$T=T_g$"}],
+                    "xlabel": r"$\mathrm{med}\,T-\hat T$, species counts",
+                    "ylabel": r"$\mathrm{med}\,T-\hat T$, with $\times[n_g>0]$ terms"},
+                   room=0.03, legend_panel=1, legend="upper left", panel_loc="lower right", top=0.2))
+    # figure A3: per held-out tree probe, each part's particle-count-fit miss (y) against T_g's (x), one panel per part
+    # of T_g = T_R + (ln F_R - ln F_P) + (ln F_P - ln F_g): a part on y = x carries T_g's miss
+    pa = {"T_R": (r"$P=T_R$", None), "prop": (r"$P=\ln F_R-\ln F_P$, propagators", None),
+          "coup": (r"$P=\ln F_P-\ln F_g$, couplings", None)}
+    have = [n for n in tree if ("add", "prop", n) in M]
+    recs = [{"panel": i, "arm": key(n), "x": round(M[("add", "T_g", n)], 3), "y": round(M[("add", k, n)], 3)}
+            for i, k in enumerate(pa) for n in have]
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"), "arms": dict(arms), "records": recs, "ncols": 2,
+                    "legend_spare": True,
+                    "panels": [{"label": v[0]} for v in pa.values()],
+                    "xlabel": r"$\mathrm{med}\,T_g-\hat T_g$, species counts",
+                    "ylabel": r"$\mathrm{med}\,P-\hat P$, species counts"},
+                   room=ROOM))
     for gi in (1, 2):   # how much of T_g's miss each part carries: median |miss| and the least-squares slope on T_g's
         ns = [n for n, g in grp.items() if g == gi and ("add", "prop", n) in M]
         x = np.array([M[("add", "T_g", n)] for n in ns])
@@ -182,8 +209,10 @@ def interf_data():
     pe = json.load(open(os.path.join(DATA, "per_event.json")))["probes"]
     _, S, _ = F.load()
     lr = {x["name"]: x for x in S["rows"] if x["axis"] != "val"}
-    out = {}
-    for p, lab in IPROCS:
+    out, labels = {}, dict(IPROCS)
+    NG = json.load(open(os.path.join(DATA, "interf_ngraphs.json")))   # interference.py ngraphs
+    for _, p in single_flow():
+        lab = labels.get(p, p)
         f = os.path.join(DATA, f"interf_read_{p}.json")
         if not os.path.exists(f):
             continue
@@ -198,8 +227,14 @@ def interf_data():
         out[p] = {"label": lab, "Tg": tg, "TR": lm - a["lnFR"], "CI": a["lnC"] - a["lnI"], "rest": tg - (a["lnC"] - a["lnI"]),
                   "dg": np.asarray(e["pred_g"]) - lm, "dR": np.asarray(e["pred_R"]) - lm, "shat": a["sqrt_shat"],
                   "ans_check": float(np.abs(a["lnANS"] - a["lnM2"]).max()), "n_diag": d["n_diag"],
+                  "ngraphs": NG[p]["ngraphs"], "gauge": NG[p]["gauge"],
                   "m_g": lr[p]["m_g"], "m_R": lr[p]["m_R"], "lr": lr[p]["lr"]}
+        for a in "gR":   # MSE(ln|M|^2) of each run on the same events, beside the median
+            out[p]["mse_" + a] = float(np.mean(out[p]["d" + a] ** 2))
     return out
+
+
+LOSE = 0.21   # pair_read's probe threshold: |log10(m_g/m_R)| beyond the pooled 90% seed-pair quantile
 
 
 sig = lambda v: float((np.quantile(v, .84) - np.quantile(v, .16)) / 2)
@@ -212,59 +247,99 @@ def interf():
     per = []
     for p in order:
         d = D[p]
-        x = {"proc": p, "n": len(d["Tg"]), "n_diag": d["n_diag"], "ans_check": round(d["ans_check"], 4),
+        has = d["CI"].std() > 0   # one diagram: C = I on every event, no interference
+        x = {"proc": p, "n": len(d["Tg"]), "n_diag": d["n_diag"], "ngraphs": d["ngraphs"], "ans_check": round(d["ans_check"], 4),
              "lr": round(d["lr"], 3), "m_g": round(d["m_g"], 3), "m_R": round(d["m_R"], 3),
+             "mse_g": round(d["mse_g"], 3), "mse_R": round(d["mse_R"], 3),
              "sd_Tg": round(sig(d["Tg"]), 2), "sd_CI": round(sig(d["CI"]), 2), "sd_rest": round(sig(d["rest"]), 2),
              "sd_TR": round(sig(d["TR"]), 2), "med_CI": round(float(np.median(d["CI"])), 2),
-             "corr_CI_rest": round(float(np.corrcoef(d["CI"], d["rest"])[0, 1]), 2) if d["CI"].std() > 0 else None}
+             "corr_CI_rest": round(float(np.corrcoef(d["CI"], d["rest"])[0, 1]), 2) if has else None}
         ad = np.abs(d["dg"] - np.median(d["dg"]))
         ci = np.abs(d["CI"] - np.median(d["CI"]))
-        x["rho_absdg_absCI"] = round(float(spearmanr(ad, ci).statistic), 2) if d["CI"].std() > 0 else None
+        x["rho_absdg_absCI"] = round(float(spearmanr(ad, ci).statistic), 2) if has else None
         x["rho_absdR_absCI"] = round(float(spearmanr(np.abs(d["dR"] - np.median(d["dR"])), ci).statistic), 2) \
-            if d["CI"].std() > 0 else None
+            if has else None
         q = np.quantile(d["shat"], [0, .2, .4, .6, .8, 1])   # sqrt(s_hat) quintiles of these events
         b = np.clip(np.searchsorted(q, d["shat"], side="right") - 1, 0, 4)
         x["region"] = [{"sd_CI": round(sig(d["CI"][b == i]), 2), "m_g": round(float(np.median(np.abs(d["dg"][b == i]))), 3),
-                        "m_R": round(float(np.median(np.abs(d["dR"][b == i]))), 3)} for i in range(5)]
+                        "m_R": round(float(np.median(np.abs(d["dR"][b == i]))), 3),
+                        "mse_g": round(float(np.mean(d["dg"][b == i] ** 2)), 3),
+                        "mse_R": round(float(np.mean(d["dR"][b == i] ** 2)), 3)} for i in range(5)]
         x["rho_region_sdCI_lr"] = round(float(spearmanr([r["sd_CI"] for r in x["region"]],
-                                                        [np.log10(r["m_g"] / r["m_R"]) for r in x["region"]]).statistic), 2)
+                                                        [np.log10(r["m_g"] / r["m_R"]) for r in x["region"]]).statistic), 2) \
+            if has else None
         per.append(x)
         print(json.dumps(x))
+    wi = [x for x in per if x["corr_CI_rest"] is not None]   # the probes with interference
     lrs, sci = [x["lr"] for x in per], [x["sd_CI"] for x in per]
+    lmse = [np.log10(x["mse_g"] / x["mse_R"]) for x in per]
+    lose = [x for x in per if x["lr"] > LOSE]
     print(json.dumps({"procs": len(per), "rho_lr_sdCI": round(float(spearmanr(lrs, sci).statistic), 2),
+                      "rho_lmse_sdCI": round(float(spearmanr(lmse, sci).statistic), 2),
+                      "rho_lr_sdCI_wi": round(float(spearmanr([x["lr"] for x in wi], [x["sd_CI"] for x in wi]).statistic), 2),
                       "n_sdCI_gt_sdTg": sum(x["sd_CI"] > x["sd_Tg"] for x in per),
-                      "n_with_interference": sum(x["sd_CI"] > 0 for x in per),
-                      **{f"{k}_{f.__name__}": f(x[k] for x in per) for k in ("corr_CI_rest", "rho_absdg_absCI", "rho_absdR_absCI")
+                      "n_with_interference": len(wi), "n_lose": len(lose), "lose": [x["proc"] for x in lose],
+                      "n_win": sum(x["lr"] < -LOSE for x in per),
+                      "n_mse_lose": sum(x["mse_g"] > x["mse_R"] for x in per),
+                      **{f"{k}_{f.__name__}": f(x[k] for x in wi) for k in ("corr_CI_rest", "rho_absdg_absCI", "rho_absdR_absCI")
                          for f in (min, max)},
-                      "sd_ratio_CI_Tg_min": round(min(x["sd_CI"] / x["sd_Tg"] for x in per), 1),
-                      "sd_ratio_CI_Tg_max": round(max(x["sd_CI"] / x["sd_Tg"] for x in per), 1),
-                      "ans_check_max": max(x["ans_check"] for x in per)}))
-    # figure 1: per process, the spread over events of T_g, of ln(C/I) and of T_g - ln(C/I) (each minus its median)
+                      "sd_ratio_CI_Tg_min": round(min(x["sd_CI"] / x["sd_Tg"] for x in wi), 1),
+                      "sd_ratio_CI_Tg_max": round(max(x["sd_CI"] / x["sd_Tg"] for x in wi), 1),
+                      "sd_CI_med": round(float(np.median([x["sd_CI"] for x in wi])), 2),
+                      "sd_CI_rank_lose": sorted(sci, reverse=True).index(max(x["sd_CI"] for x in lose)) + 1 if lose else None,
+                      "n_sdCI_gt_lose_min": sum(x["sd_CI"] > min(y["sd_CI"] for y in lose) and x["lr"] <= LOSE for x in per),
+                      "ans_check_max": max(x["ans_check"] for x in per),
+                      "n_ngraphs_eq_ndiag": sum(x["ngraphs"] == x["n_diag"] for x in per),
+                      "ngraphs_ne_ndiag": [[x["proc"], x["ngraphs"], x["n_diag"]] for x in per if x["ngraphs"] != x["n_diag"]],
+                      "gauges": sorted({D[p]["gauge"] for p in D}, key=str)}))
+    # figure B1, per probe: the spread over events of T_g against that of ln(C/I) (T_g is the interference on y = x),
+    # then each run's med|Delta| and MSE against the spread of ln(C/I) (which probes become harder)
     recs = []
-    for gi, p in enumerate(order):
-        for arm, v in (("Tg", D[p]["Tg"]), ("CI", D[p]["CI"]), ("rest", D[p]["rest"])):
-            recs += [{"arm": arm, "group": gi, "y": round(float(u), 3)} for u in v - np.median(v)]
-    groups = [f"{D[p]['label']}, " + rf"$m_g/m_R={D[p]['m_g'] / D[p]['m_R']:.2f}$" for p in order]
-    draw({"kind": "box", "out": os.path.join(FIGS, "fgpair_interf_spread"), "records": recs, "groups": groups,
-          "arms": {"Tg": {"label": r"$\ln(|\mathcal{M}|^2/F_g)$, the $F_g$ target", "color": "C0"},
-                   "CI": {"label": r"$\ln(C/I)$, the interference", "color": "orange", "hatch": "////"},
-                   "rest": {"label": r"$\ln(|\mathcal{M}|^2/F_g)-\ln(C/I)$", "color": "sky", "hatch": "...."}},
-          "xlabel": r"$y-\mathrm{med}\,y$ over events", "row_in": 0.45, "legend": "upper right", "xscale": "symlog",
-          "xlinthresh": 1.0, "xlim": [-30, 30], "xticks": [-10, -1, 0, 1, 10],
-          "xticklabels": ["$-10$", "$-1$", "$0$", "$1$", "$10$"]})
-    # figure 2: per sqrt(s_hat) quintile, m of each run against the spread of ln(C/I) there, one panel per process
-    show = [p for p in order if D[p]["CI"].std() > 0][:3] + ["dc_ddx_zzz"]
-    recs = []
+    for x in per:
+        recs.append({"panel": 0, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"], "y": x["sd_Tg"]})
+        recs.append({"panel": 3, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"],
+                     "y": x["m_g"] / x["m_R"]})
+        for a in "gR":
+            recs += [{"panel": 1, "arm": a, "x": x["sd_CI"], "y": x["m_" + a]},
+                     {"panel": 2, "arm": a, "x": x["sd_CI"], "y": x["mse_" + a]}]
+    hi = max(max(x["sd_CI"], x["sd_Tg"]) for x in per) * 1.1
+    recs += [{"panel": 0, "arm": "diag", "x": 0, "y": 0}, {"panel": 0, "arm": "diag", "x": hi, "y": hi}]
+    sp = r"$(q_{84}-q_{16})/2$ of $\ln(C/I)$"
+    draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_spread"), "records": recs, "ncols": 2,
+          "sharey": False, "legend": "upper left", "panel_loc": "lower right", "xlabel": sp,
+          "panels": [{"label": "", "ylabel": r"$(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$", "ylim": [0, hi]},
+                     {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"},
+                     {"label": "", "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"},
+                     {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|_{F_g}/\mathrm{med}\,|\Delta|_{F_R}$", "yscale": "log"}],
+          "arms": {"probe": {"label": "one held-out process", "color": "black", "marker": "o", "line": "", "ms": 3},
+                   "lose": {"label": "one where the $F_g$-target\nrun loses", "color": "black", "marker": "o",
+                            "line": "", "ms": 4, "open": True},
+                   "g": {"label": r"trained on $\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "ms": 3,
+                         "key": True},
+                   "R": {"label": r"trained on $\ln(|\mathcal{M}|^2/F_R)$", "color": "C1", "marker": "s", "line": "",
+                         "ms": 3, "open": True, "key": True},
+                   "diag": {"label": "$y=x$", "color": "grey", "marker": None, "line": "--"}}})
+    # figure B2: per sqrt(s_hat) quintile (the digit, 1 the lowest), med|Delta| of each run against the spread of
+    # ln(C/I) there; the three probes where the F_g target loses, then d d~ -> ZZZ for contrast
+    show = [x["proc"] for x in lose] + ["dc_ddx_zzz"]
+    recs, arms = [], {}
+    for a, c, lab in (("g", "C0", r"trained on $\ln(|\mathcal{M}|^2/F_g)$"), ("R", "C1", r"trained on $\ln(|\mathcal{M}|^2/F_R)$")):
+        arms[a] = {"label": lab, "color": c, "marker": None, "line": "-" if a == "g" else "--"}
+        for k in range(5):
+            arms[f"{a}{k}"] = {"color": c, "marker": f"${k + 1}$", "line": "", "ms": 7}
+    arms["key"] = {"label": r"$\sqrt{\hat s}$ quintile, 1 the lowest", "color": "grey", "marker": "$1$", "line": "",
+                   "ms": 7, "key": True}
     for i, p in enumerate(show):
         x = next(r for r in per if r["proc"] == p)
-        for arm in ("g", "R"):
-            recs += [{"panel": i, "arm": arm, "x": r["sd_CI"], "y": r["m_" + arm]} for r in x["region"]]
-    draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_error"), "records": recs,
-          "panels": [{"label": D[p]["label"]} for p in show], "ncols": 2, "sharey": False,
-          "arms": {"g": {"label": "trained on " + F.ARMS["g"]["label"], "color": "C0", "marker": "o"},
-                   "R": {"label": "trained on " + F.ARMS["R"]["label"], "color": "C1", "marker": "s", "open": True}},
-          "xlabel": r"$(q_{84}-q_{16})/2$ of $\ln(C/I)$ in a $\sqrt{\hat s}$ quintile",
-          "ylabel": rf"$\mathrm{{med}}\,|\Delta|$", "yscale": "log", "legend": "lower right", "legend_panel": 3})
+        for a in "gR":
+            for k, r in enumerate(x["region"]):
+                recs += [{"panel": i, "arm": a, "x": r["sd_CI"], "y": r["m_" + a]},
+                         {"panel": i, "arm": f"{a}{k}", "x": r["sd_CI"], "y": r["m_" + a]}]
+    draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_error"), "records": recs, "ncols": 2,
+          "sharey": False, "arms": arms, "legend": "lower right", "legend_panel": 3, "panel_loc": "upper left",
+          "panels": [{"label": D[p]["label"] + ("" if p == "dc_ddx_zzz" else r", $F_g$ run loses")} for p in show],
+          "xlabel": r"$(q_{84}-q_{16})/2$ of $\ln(C/I)$ in the quintile",
+          "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"})
     return per
 
 
@@ -278,7 +353,9 @@ def claims():
             fn()
         for line in buf.getvalue().splitlines():
             d = json.loads(line)
-            if "fit" in d:
+            if "net" in d:
+                out.setdefault("net", {})[d["net"]] = d
+            elif "fit" in d:
                 out.setdefault("rms", {})[f"{d['fit']}_{d['y']}"] = d
             elif "group" in d:
                 out.setdefault("lgroup", {})[str(d["group"])] = d

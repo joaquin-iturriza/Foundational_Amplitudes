@@ -1,0 +1,9 @@
+# producer: /home/joaquin/work/FA/tools/plot.py 67c8542f8fa73c10f8a41f2769c27177b8aeceef
+# data: 2cc4ca72b9e415f7aca054667591221e0e1bb3df
+ylabel: $\mathrm{med}\,\Delta$, trained on $T_g$
+xlabel: $\mathrm{med}\,\Delta$, trained on $T_R$
+xlabel: $\mathrm{med}\,\Delta$, trained on $T_R$
+axes: {"x": "$\\mathrm{med}\\,\\Delta$, trained on $T_R$", "y": "$\\mathrm{med}\\,\\Delta$, trained on $T_g$"}
+axes: {"x": "$\\mathrm{med}\\,\\Delta$, trained on $T_R$", "y": ""}
+open: no trained process with\nthe same final-state species
+$y=x$
