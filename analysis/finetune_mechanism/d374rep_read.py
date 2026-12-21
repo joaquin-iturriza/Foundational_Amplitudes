@@ -93,6 +93,7 @@ def main():
                 continue
             cell[m] = {a: per[a] for a in ARMS}
             cell[m]["soft_over_off"] = ratio(np.array(per["soft"]), np.array(per["off"]))
+            cell[m]["soft_over_off"]["log10_r"] = float(np.log10(cell[m]["soft_over_off"]["r"]))   # decades
         res["cells"][p] = cell
     json.dump(res, open(os.path.join(HERE, "data", "d374rep.json"), "w"), indent=1)
     print(json.dumps(res))
