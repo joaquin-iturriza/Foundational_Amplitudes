@@ -1,0 +1,328 @@
+{
+ "kind": "panels",
+ "out": "/home/joaquin/work/FA/analysis/finetune_mechanism/figs/pairlogs",
+ "records": [
+  {
+   "panel": 0,
+   "arm": "seeds",
+   "x": 0,
+   "y": 27.110172046689044,
+   "yerr": [
+    1.1175905692870955,
+    1.1656430754087097
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "adopt",
+   "x": 0.25,
+   "y": 30.101930270352174
+  },
+  {
+   "panel": 0,
+   "arm": "seeds",
+   "x": 1,
+   "y": 12.00039020315321,
+   "yerr": [
+    3.317818843185183,
+    4.585637029736223
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "adopt",
+   "x": 1.25,
+   "y": 10.139199583712616
+  },
+  {
+   "panel": 0,
+   "arm": "seeds",
+   "x": 2,
+   "y": 28.499618836634767,
+   "yerr": [
+    10.814664427516526,
+    17.428024234624033
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "adopt",
+   "x": 2.25,
+   "y": 47.159997619947
+  },
+  {
+   "panel": 0,
+   "arm": "seeds",
+   "x": 3,
+   "y": 5.593128375246272,
+   "yerr": [
+    3.903796344672769,
+    12.924892035084106
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "adopt",
+   "x": 3.25,
+   "y": 2.210144778003467
+  },
+  {
+   "panel": 1,
+   "arm": "seeds",
+   "x": 0,
+   "y": 8812.93944427203,
+   "yerr": [
+    4120.26172826046,
+    7737.931156408766
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "adopt",
+   "x": 0.25,
+   "y": 14177.294565622917
+  },
+  {
+   "panel": 1,
+   "arm": "seeds",
+   "x": 1,
+   "y": 618.9035291153634,
+   "yerr": [
+    442.46380147531363,
+    1552.045063215752
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "adopt",
+   "x": 1.25,
+   "y": 19082.16878587574
+  },
+  {
+   "panel": 1,
+   "arm": "seeds",
+   "x": 2,
+   "y": 0.37366746695080183,
+   "yerr": [
+    0.2668166697701012,
+    0.9330834375024228
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "adopt",
+   "x": 2.25,
+   "y": 0.3926443653842832
+  },
+  {
+   "panel": 1,
+   "arm": "seeds",
+   "x": 3,
+   "y": 0.20033354291996872,
+   "yerr": [
+    0.09579479519340565,
+    0.18357700978573496
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "adopt",
+   "x": 3.25,
+   "y": 0.2001139966238494
+  },
+  {
+   "panel": 2,
+   "arm": "seeds",
+   "x": 0,
+   "y": 0.0006350937676385825,
+   "yerr": [
+    0.00019300370045496955,
+    0.00027726351797726745
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "adopt",
+   "x": 0.25,
+   "y": 0.000823836864602253
+  },
+  {
+   "panel": 2,
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.0003821008113215329,
+   "yerr": [
+    0.00019180893573463137,
+    0.0003851470260455366
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "adopt",
+   "x": 1.25,
+   "y": 0.0005057700353763954
+  },
+  {
+   "panel": 2,
+   "arm": "seeds",
+   "x": 2,
+   "y": 0.0008025741792627167,
+   "yerr": [
+    0.00020607736449378155,
+    0.00027727284970882604
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "adopt",
+   "x": 2.25,
+   "y": 0.0005354141057864659
+  },
+  {
+   "panel": 2,
+   "arm": "seeds",
+   "x": 3,
+   "y": 0.00045469181498163926,
+   "yerr": [
+    8.738672372261846e-05,
+    0.00010817717739370052
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "adopt",
+   "x": 3.25,
+   "y": 0.0001094974474652366
+  },
+  {
+   "panel": 3,
+   "arm": "seeds",
+   "x": 0,
+   "y": 0.00031315073225333966,
+   "yerr": [
+    0.00010722604513237107,
+    0.00016305919906585366
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "seeds",
+   "x": 1,
+   "y": 0.00015963538227119504,
+   "yerr": [
+    4.6798616739755506e-05,
+    6.62081639599326e-05
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "seeds",
+   "x": 2,
+   "y": 0.0004847348852593832,
+   "yerr": [
+    9.47921349242841e-05,
+    0.0001178353863651223
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "seeds",
+   "x": 3,
+   "y": 0.000166914179933519,
+   "yerr": [
+    6.069343756323385e-05,
+    9.53730423281942e-05
+   ]
+  }
+ ],
+ "arms": {
+  "seeds": {
+   "label": "geometric mean over seeds,\nbar: one seed s.d. in log",
+   "color": "black",
+   "marker": "o",
+   "line": ""
+  },
+  "adopt": {
+   "label": "the single run the settings\nwere adopted on (2026-11-11)",
+   "color": "grey",
+   "marker": "*",
+   "line": "",
+   "ms": 9
+  }
+ },
+ "panels": [
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, collinear quarks\n$10^{-7}<s_{qg}/s<10^{-6}$",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "xticklabels": [
+    "momenta\nas given",
+    "pair\nlogs",
+    "log-\nrescaled",
+    "log-\nrescaled\n+ pair\nlogs"
+   ]
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, soft gluon\n$10^{-7}<2E_g/\\sqrt{s}<10^{-6}$",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "xticklabels": [
+    "momenta\nas given",
+    "pair\nlogs",
+    "log-\nrescaled",
+    "log-\nrescaled\n+ pair\nlogs"
+   ]
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, flat phase space\nwith $s_{ij}/s>0.01$",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "xticklabels": [
+    "momenta\nas given",
+    "pair\nlogs",
+    "log-\nrescaled",
+    "log-\nrescaled\n+ pair\nlogs"
+   ]
+  },
+  {
+   "label": "$e^+e^-\\to u\\bar u g$, validation events",
+   "ylabel": "$\\mathrm{MSE}(\\log_{10}|\\mathcal{M}|^2)$",
+   "xticks": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "xticklabels": [
+    "momenta\nas given",
+    "pair\nlogs",
+    "log-\nrescaled",
+    "log-\nrescaled\n+ pair\nlogs"
+   ]
+  }
+ ],
+ "ncols": 2,
+ "legend_panel": 1,
+ "legend": "lower left",
+ "sharey": false,
+ "yscale": "log",
+ "xlim": [
+  -0.5,
+  3.6
+ ]
+}

@@ -113,7 +113,7 @@ def main():
 
 
 ORDER = ("off", "pair", "soft", "softpair")
-NAMES = ["momenta\nas given", "pair\nlogarithms", "log-rescaled\nmomenta", "log-rescaled\n+ pair logs"]
+NAMES = ["momenta\nas given", "pair\nlogs", "log-\nrescaled", "log-\nrescaled\n+ pair\nlogs"]   # narrow: four per box
 PANELS = [("coll", "$e^+e^-\\to u\\bar u g$, collinear quarks\n$10^{-7}<s_{qg}/s<10^{-6}$"),
           ("soft", "$e^+e^-\\to u\\bar u g$, soft gluon\n$10^{-7}<2E_g/\\sqrt{s}<10^{-6}$"),
           ("bulk", "$e^+e^-\\to u\\bar u g$, flat phase space\nwith $s_{ij}/s>0.01$"),
@@ -138,7 +138,7 @@ def plot(res):   # dup-ok: four arms and their own panels; folding into d374rep_
     ticks = {"xticks": list(range(len(ORDER))), "xticklabels": NAMES}
     spec = {"kind": "panels", "out": os.path.join(HERE, "figs", "pairlogs"), "records": recs, "arms": arms,
             "panels": [{"label": lab, "ylabel": r"$\mathrm{MSE}(\log_{10}|\mathcal{M}|^2)$", **ticks} for _, lab in PANELS],
-            "ncols": 2, "legend_spare": True, "sharey": False, "yscale": "log", "xlim": [-0.5, 3.6]}
+            "ncols": 2, "legend_panel": 1, "legend": "lower left", "sharey": False, "yscale": "log", "xlim": [-0.5, 3.6]}
     path = os.path.join(HERE, "figs", "pairlogs.spec.json")
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), path], check=True)
