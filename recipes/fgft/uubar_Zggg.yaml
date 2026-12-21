@@ -1,0 +1,11 @@
+# one entry of recipes/transfer_probe_uubar_Zggg.yaml; written by analysis/fg_preproc/ft_configs.py
+sampling:
+  mode: mixture
+processes:
+- name: uubar_Zggg
+  sqrts:
+  - 96
+  - 1000
+  n_train: 100000
+  n_val: 10000
+  n_test: 10000

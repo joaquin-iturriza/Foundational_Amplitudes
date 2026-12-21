@@ -26,7 +26,16 @@ CASES = {"v4_epem_hvmvmxz": "recipes/catalog_case_probes/H2_nob.yaml",
          # held-out split (no ZZZ: D947), a relabel, and the floor among the 125 both trained (per_probe DTD)
          "dc_gg_gttx": "recipes/catalog_daniel_heldout_nob.yaml",
          "dc_sxsx_sxsxh": "recipes/catalog_daniel_heldout_nob.yaml",
-         "dc_udx_wpvevex": "recipes/catalog_daniel_train_nob.yaml"}
+         "dc_udx_wpvevex": "recipes/catalog_daniel_train_nob.yaml",
+         # Joaquin 2026-12-21 ("we will need more examples"; "examples from Z+ng and other processes that we show in the
+         # rest of the draft"): processes of the paper draft held out of both catalogues' training sets, in both
+         # comparisons (design analysis/fg_preproc/design_more_cases_2026-12-21.txt)
+         "uubar_Zggg": "recipes/transfer_probe_uubar_Zggg.yaml",      # Z+3g, the draft's Z+ng family; Z+4g has no train pool
+         "v4_udx_gggwp": "recipes/catalog_case_probes/H2_nob.yaml",   # W+3g, the draft's ladder process
+         "v4_gg_httx": "recipes/catalog_case_probes/H3_nob.yaml",   # (e+e- -> t t~ left out: trained at m_t 50, 300, 600)
+         "v4_epem_ccxg": "recipes/catalog_case_probes/H1_nob.yaml",
+         "v4_epem_bbx_nlo": "recipes/catalog_v4_heldout_H5.yaml"}     # the draft's one-loop data-saving target
+NEW = ["uubar_Zggg", "v4_udx_gggwp", "v4_gg_httx", "v4_epem_ccxg", "v4_epem_bbx_nlo"]
 FLOOR = {"v4_uux_ddxz", "v4_udx_dxhu"}
 ONLY_II = FLOOR | {"dc_gg_gttx", "dc_sxsx_sxsxh", "dc_udx_wpvevex"}
 # parent: (comparison, run dir, time limit): 8500 steps at the parents' measured full-batch step time (pair 0.136 s, FA-jeanzay-92bd0413;
@@ -35,6 +44,13 @@ PARENTS = {"Fg": ("i", "runs/fgpre_v4_targetFg_T16770_s42/sigma_stage", "00:40:0
            "R": ("i", "runs/fgpre_v4_targetR_T16770_s42/sigma_stage", "00:40:00"),
            "danqn": ("ii", "runs/catcase_dan_qn_large_s42/sigma_stage", "02:00:00"),
            "v4qn": ("ii", "runs/catcase_v4_qn_large_s42/sigma_stage", "02:00:00")}
+# from scratch (Joaquin 2026-12-21, "it would be nice to see the from scratch values here too, as well as for point 1"):
+# each comparison's network with no pretraining, on its base config: (i)'s small network on the F_R pretraining's
+# config (the adopted target), (ii)'s large network on our catalogue's (Daniel's differs only in the catalogue, which a
+# scratch run never reads); the ftedge_s7 scratch recipe (sweep_config_ftedge_s7_scr_bbx_zz.yaml)
+SCRATCH = {"scrsmall": ("i", "R"), "scrlarge": ("ii", "v4qn")}
+SCR_TEMPLATE = os.path.join(ROOT, "sweep", "sweep_config_ftedge_s7_scr_bbx_zz.yaml")
+FLOOR_ALL = FLOOR | {"dc_udx_wpvevex"}   # trained by both: no scratch reference is drawn for them
 
 
 def recipe(case):
@@ -48,11 +64,14 @@ def recipe(case):
     return out
 
 
-def config(parent, case, rec):
-    c = yaml.safe_load(open(TEMPLATE))
+def config(parent, case, rec, scratch=None):
+    """scratch: a SCRATCH name; the scratch template (batch and training.lr searched, no parent weights or stats) on
+    the parent's network and config"""
+    c = yaml.safe_load(open(SCR_TEMPLATE if scratch else TEMPLATE))
     _, run, t = PARENTS[parent]
+    tag = scratch or parent
     # fgft_full_: the first fgft_ searches inherited the sigma stage's heterosc_sigma_only and trained only sigma
-    c["sweep_name"] = f"fgft_full_{parent}_{case}"
+    c["sweep_name"] = f"fgft_full_{tag}_{case}"
     c["base_config"] = "${PROJECT_DIR}/" + run
     c["cluster"]["time"] = t
     f = c["fixed_params"]
@@ -63,8 +82,11 @@ def config(parent, case, rec):
     f["plotting.sigma_only"] = "false"
     f["training.validate_frac"] = 0.02
     # the sigma stage's best checkpoint (D276: promote_final_model put it in models/; as every fine-tune config)
-    f["fine_tune.pretrained_path"] = "${PROJECT_DIR}/" + run + "/models/model_run0_best.pt"
-    out = os.path.join(ROOT, "sweep", f"sweep_config_fgft_{parent}_{case}.yaml")
+    if scratch:
+        assert f["fine_tune.pretrained_path"] == "null"
+    else:
+        f["fine_tune.pretrained_path"] = "${PROJECT_DIR}/" + run + "/models/model_run0_best.pt"
+    out = os.path.join(ROOT, "sweep", f"sweep_config_fgft_{tag}_{case}.yaml")
     yaml.safe_dump(c, open(out, "w"), sort_keys=False)
     return out
 
@@ -76,6 +98,10 @@ def main():
             if case in ONLY_II and PARENTS[p][0] != "ii":
                 continue
             print(config(p, case, rec))
+        for name, (comp, _) in SCRATCH.items():
+            if case in FLOOR_ALL or (comp == "i" and case in ONLY_II):
+                continue
+            print(config(SCRATCH[name][1], case, rec, scratch=name))
 
 
 if __name__ == "__main__":

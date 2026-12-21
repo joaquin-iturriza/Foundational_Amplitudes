@@ -66,3 +66,39 @@ Time limits: 00:40:00 small, 02:00:00 large (as the existing searches).
 What each outcome changes: (i) whether F_g's fine-tune lead or deficit on the 3 cases holds across draft processes;
 against scratch, whether either pretraining gains at 3162 events. (ii) closed by him; the new cases and scratch show
 the catalogue gap and the gain over scratch on the draft's processes.
+
+---- design-reviewer FIX (2026-12-21), applied ----
+1. e+e- -> t t~ dropped: catalog_v4_train.yaml trains it at m_t 50, 300, 600 (a mass interpolation, not held out).
+   5 new processes: u u~ -> Z ggg, u d~ -> W+ ggg, g g -> t t~ H, e+e- -> c c~ g, one-loop e+e- -> b b~.
+2. Z+4g: uubar_Zgggg has only a test pool (ccin2p3) and no train pool on any site read (ccin2p3, lxplus; Jean Zay's
+   login Python did not answer the cache path); kit_uq*_zgggg (Suprio's data) is at fixed sqrt(s) = 1 TeV, under his
+   target convention (__me2), with no F_g sidecar of that name: not usable as is. Z+3g is the Z+ng case.
+3. uubar_Zggg's train pool record: per_event_alphas true, rule 1loop_nf5_mu_sqrt_shat, alphas_mz 0.118, which
+   tools/write_own_alphas.py recomputes exactly. Prep: dump_diagrams.py --process uubar_Zggg (the sidecars of
+   uubar_Zgggg and uubar_Zggggg already exist on the sites), write_own_alphas, then a CPU data-init check that F_g and
+   F_R build on uubar_Zggg and on v4_epem_bbx_nlo. The one-loop case trains on its parent's own target (F_g or F_R over
+   the Born diagrams, as the 92 one-loop training processes), no target switch.
+4. Scratch configs set the same three sigma-stage undo keys (checked by diff against sweep_config_fgft_R_*: only
+   pretrained_path, the parent stats, layer_decay and the lr axis differ). The scratch template's base (dsave parent) is
+   replaced by the comparison's parent config; every other key is the template's fixed_params.
+5. Verdict rule: a lead is called when the gmean ratio leaves [1/B, B], B = max(2.38, the larger 3-seed max/min of the
+   two arms) (ft_read.py BAND, source ft_edge readout.band(3162)), the same rule against scratch.
+   Outcomes: (i) level on all 8 -> F_R stays adopted, the text says F_g gives no fine-tune advantage on the draft's
+   processes; F_g beyond the rule on k -> those processes named and the target question reopened to Joaquin.
+   Scratch: each pretraining beyond the rule against scratch -> pretraining helps at 3162 events on that process.
+6. Cost from measured runs: small-network runs 0.14-0.21 h submit to finish on ccin2p3 (the 18 target-search trials);
+   large-network reruns ~0.25 h (the 12 seed reruns 2026-12-21, batch ~150-200), search trials up to ~1.25 h at full
+   batch (0.528 s/step x 8500): 0.25-0.6 h each.
+     (i) new       5 x 2 x 11 = 110 small runs   15-23 GPU-h
+     (i) scratch   8 x 11     =  88 small runs   12-18 GPU-h
+     (ii) new      5 x 2 x 11 = 110 large runs   28-66 GPU-h
+     (ii) scratch 10 x 11     = 110 large runs   28-66 GPU-h  (option: the 8 processes shared with (i) rerun the
+                                                 (i) scratch pick at width 104 under muP, 3 seeds, no search: 46 runs,
+                                                 12-28 GPU-h)
+   Total 83-173 GPU-h, 418 runs, ~125 GB at 0.3 GB per run.
+7. Placement: pools of the new cases are on ccin2p3 only (lxplus has gg -> t t~ H and W+2g only); ccin2p3's queue
+   now ~40 h (site pick 2026-12-21 07:3x). Jean Zay has ~1100 free V100 now but needs --allow-jeanzay from Joaquin
+   and site copy of the pools, sidecars and the Daniel parent first.
+8. Code: ft_configs.py scratch configs (done); ft_rerun.py's cfg_path maps fgft_full_X to
+   sweep_config_fgft_X (scratch names fit); ft_read.py: a scratch arm per comparison and the figure without headings,
+   rows by process, F_g / F_R / scratch (or ours / Daniel's / scratch) each gmean with min-max bar.
