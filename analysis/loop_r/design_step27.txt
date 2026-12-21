@@ -508,3 +508,84 @@ points; numbers are a per decade, d in brackets):
   variant W: same to 0.05.  Spread over v at 100 TeV: 71 (c0 - U_dl: 238).
   Reading: the deep L^2 is removed at all three energies (|a| <= 0.05 against -1.36..-1.72), k7 +0.05 is above 3 d;
   the light-regime single log b ~ 7 stays (outcome B on this check), the transition decades k5, k6 keep a ~ -0.6..-0.9.
+
+== rev 14b (2026-12-21): rev 14 after the design-reviewer FIX ==
+Every number below is printed by analysis/loop_r/dks/top_chk.py (this commit) on data/forward_synth_all.json.
+
+(1) Sources and searches. Saved text (gitignored): given/klpv_hep-ph_0207169.txt (Kotsky-Lipatov-Principe-Vyazovsky,
+  "Radiative corrections to the quark-gluon-Reggeized quark vertex in QCD", eq. (1.3), D = 4 + 2 eps),
+  given/madloop_1103.0621.txt (App. B.2 eqs. B.5, B.7), given/cks_hep-ph_9706430.txt, given/cks_hep-ph_9708255.txt.
+  Searches (one general web-search tool, US index, standard mode; arXiv abstract pages and PDFs fetched; no INSPIRE
+  query was made):
+   - "b b~ -> W+ W- one-loop QCD corrections top quark exchange t-channel massive quark": hits 1012.3975, 1312.6659,
+     1106.2890, 0802.4124, 2103.02682 (W+W- b b~ / W+W-H), none b b~ -> W+W-.
+   - "Reggeization massive quark exchange trajectory one loop quark mass Fadin double logarithms backward scattering
+     mass": hep-ph/0207169 (read), 2609.06833 (abstract only), hep-ph/0408127, hep-ph/0201240, hep-ph/9310252.
+   - "bottom quark annihilation W+W- NLO QCD virtual top-quark mass t-channel Hollik OR Kuhn OR Bierweiler":
+     1305.5402 read (Bierweiler-Kasprzik-Kuhn: ZZ, WZ, gamma gamma; b b~ only for ZZ / gamma gamma; no b b~ -> WW).
+   - two loops, below.
+  The eps-expansion of eq. (1.3)'s integral, (m^2 - u) int_0^1 [(1-x)(m^2 - x u)]^(-1+eps) dx = 1/eps +
+  ln[(m^2 - u)^2/m^2] + O(eps), is checked numerically in top_chk.eps_check (Richardson at eps = 1e-5, 2e-5;
+  u/m^2 = -3e-5, -1, -1e4; agreement to 1e-6).
+(2) fwd_top is an ansatz: its scale m_t^2 + |u| is from KLPV's trajectory, its coefficients (C_F, -3 C_F) from
+  Dixon-Kunszt-Signer hep-ph/9803250 for massless exchange. A single log b left in the light regime is expected: b
+  belongs to the impact factors (the b-W-top vertices), which the trajectory does not fix. (B1)'s first step is a
+  literature search for the one-loop quark-Reggeon vertex with a massive exchanged quark and an emitted W (b-W-
+  Reggeized top). KLPV give the vertex with a gluon emitted and massive quarks; its C_F part is the candidate. The
+  Goldstone (m_t-enhanced longitudinal Born) and on-shell mass-counterterm (1103.0621 eq. B.9) readings come after.
+(3) Two loops: no two-loop massive-quark trajectory or vertex was found (search "two-loop Regge trajectory massive
+  quark exchange ... quark mass two loops"). KLPV's conclusion says their vertex is "to be applied for the
+  determination of two-loop Regge trajectory of massive Reggeized quark". The two-loop quark trajectory is known
+  massless (hep-ph/0201240, hep-ph/0408127). Fadin-Fiore-Quartarolo hep-ph/9506432 give the two-loop gluon trajectory
+  with massive quark flavours (abstract via search only).
+(5) Windows by their |u| bounds (top_chk.regime): deep |u|max <= m_t^2/30, light |u|min >= 30 m_t^2 and v max <= 1e-2,
+  wide v max > 1e-2, transition otherwise. On the stored points only 100 TeV k3 is light and only 100 TeV k9 is deep.
+  Every window, a of c0 - U_dl - F (d), F = U_amp / switch / fwd_top:
+   1 TeV:   k1 wide -2.36 / +0.12(0.49) / -1.00; k2 wide -2.14 / -0.60 / -0.59; k3 trans -1.52 / -0.19 / -0.09
+   10 TeV:  k1 wide -0.43 / -0.43 / -0.38; k2 wide -0.55 / -0.55 / -0.25; k3 trans -2.54 / +5.64(1.97) / -0.77;
+            k4 trans -3.21 / -5.98(1.99) / -0.58; k5 trans -1.72 / -0.39 / -0.02
+   100 TeV: k1 wide -0.61 (all three); k2 wide -0.24 (all three); k3 light -0.04 / -0.04 / +0.01 (b +7.3/+7.3/+6.8);
+            k4 trans -0.60 / -0.60 / -0.06; k5 trans -3.68 / +17.9(5.9) / -0.88; k6 trans -4.32 / -17.6(5.9) / -0.62;
+            k7 trans -1.92 / -0.59 / +0.05; k8 trans -1.39 / -0.05 / +0.02; k9 deep -1.36 / -0.03 / -0.02
+  Structure fwd_top misses: residual a of -0.6 to -0.9 on windows that hold |u| ~ m_t^2 (10 TeV k3, k4; 100 TeV k5,
+  k6). That is a function of |u|/m_t^2 which a log of (|u| + m_t^2) does not carry. The wide windows (-0.24 to -1.0)
+  are not forward and are not judged.
+(6) Null alternative "switch": U_amp's term for |u| > m_t^2, nothing below. On windows that do not straddle m_t^2 it
+  equals U_amp or nothing. On those that do, its jump makes a meaningless (+5.6, -6.0, +17.9, -17.6). On the stored
+  points fwd_top has the smaller |a| than both U_amp and switch on every transition window except 1 TeV k3 (-0.09
+  against switch -0.19: still smaller) and 100 TeV k8 (+0.02 against -0.05).
+(7) Bar: |a| <= max(3 d, 0.05) (the floor of revs 10/11). d is coeffs' fit misfit on deterministic values. The
+  transition measure is each window's |a| under fwd_top against U_amp's and switch's on the same window.
+(4) Held-out job (one CC CPU job, --item loop_r; design-reviewer before submission):
+  - New build v4_bbx_wpwm_mt300_nlo = v4_bbx_wpwm_nlo with param_card_patches MT = ymt = 300, WT =
+    mg.top_width_lo(300) = 8.7297 GeV (as recipes/gen_catalog_v4.py:152 sets V4_MT / V4_WT).
+  - Points: forward_synth.events on the u side at sqrt s = 100, 300, 1000 TeV, |u|/s = 1e-1 ... 1e-11, 5 per decade.
+    Labels: lhe_label_virt on the new build, plus the existing v4_bbx_wpwm_nlo (m_t = 172.5) on the same momenta.
+  - Windows that exist at m_t = 300 (m_t^2/30 = 3e3, 30 m_t^2 = 2.7e6 GeV^2): deep 100 TeV k8, 300 TeV k9,
+    1000 TeV k10; light 300 TeV k3, 1000 TeV k3, k4. At m_t = 172.5: light 100 TeV k3, 300 TeV k3, 1000 TeV k3, k4.
+    So deep and light each exist at more than one energy.
+  - Cost: generate + compile time and standalone disk are recorded nowhere in the repo. par:v4_regen_time says "Not
+    counted: MadGraph output and compile, the one-loop prebuild"; step 28's controls job only plans the du.
+    The job records both (wall of output + compile, du -sh of the standalone). Estimate, assuming a 2 -> 2 [virt=QCD]
+    standalone: under 1 h and under 1 GB. About 2 x 150 points labelled. MadLoop stability at |u|/s = 1e-11 is not
+    known; n_bad is counted per point, as in forward_synth.
+  - top_chk.py takes m_t as an argument (top_chk.py <data> <key> 300). top_vp.py:22 imports V4_MT and must not be
+    used on this build without that change. loop_factor reads no m_t (grep: the top gate is pdg-only, U_dl uses
+    only the finals' p^2). So fwd_top, if adopted, needs the entry's MT passed in. It must not be V4_MT.
+  - Predictions, written before the run:
+     - deep windows: fwd_top a within the floor at m_t = 300, at all three energies.
+     - transition windows: fwd_top |a| below U_amp's and switch's on every one; residual of -0.6 to -0.9 near
+       |u| ~ m_t^2 (now 9e4 GeV^2) expected again.
+     - b on the light windows: m_t-independent at leading power. m_t enters only through ln m_t^2 constants and
+       m_t^2/|u| <= 1/30, so b(300) = b(172.5) on the same window, within max(3 d, 1).
+     - The Goldstone reading moves b with the longitudinal Born fraction f_L ~ r/(1 + r), r = (m_t^2/M_W^2)^2
+       (an estimate; it assumes equal helicity counting): f_L from 0.955 to 0.995, so b +4% (6.8 -> ~7.1).
+     - This job therefore cannot separate the Goldstone and mass-counterterm readings. A change of b beyond
+       max(3 d, 1) refutes both.
+(8) Under (B), on the held-out result:
+  - Adopt: deep a within the floor at m_t = 300 at every deep window and transition |a| reduced against U_amp on
+    every transition window. Then fwd_top (C_F L_m^2 - 3 C_F L_m) goes into loop_factor's top gate as forward=
+    'amplitude' v+1, with m_t from the entry (amp_version changes; the step-27 placed facts and top_100TeV are
+    rerun), and b is listed as open.
+  - Deep a fails: (C). Deep passes but the transition is not reduced: (D). In either case U_amp's top gate is kept
+    as it is.
