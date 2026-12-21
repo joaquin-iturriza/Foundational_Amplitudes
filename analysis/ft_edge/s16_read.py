@@ -23,13 +23,18 @@ FT = "fine-tuned, batch 385, lr 0.0018"
 # arm: (legend, colour, marker); from scratch first, then the control and the four arms
 ARMS = {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
         "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion", "s"),
-        "FatS": ("fine-tuned, lr 0.0018, earlier runs", "green", "D"),
-        "C": ("fine-tuned, lr 0.0018, rerun", "grey", "P"),
+        "FatS": ("fine-tuned, batch 385, lr 0.0018, earlier runs", "green", "D"),   # named as in s15r's figures
+        "C": ("fine-tuned, batch 385, lr 0.0018, rerun", "grey", "P"),
         "LP": ("rerun, head fitted on frozen parent", "sky", "v"),
         "HR": ("rerun, head zeroed", "orange", "^"),
-        "SR": (r"rerun, $\sigma$ row zeroed", "purple", "<"),
+        "SR": (r"rerun, $\sigma$ row zeroed", "#882255", "<"),   # wine: purple is s15r's batch-285 fine-tune
         "FZ": ("rerun, blocks 0-7 frozen", "yellow", ">")}
 READS = (885, 1882, 5830, 8500)
+# arms whose models/ best checkpoint is not their trained network: LP's sigma stage re-ran fine_tune.linear_probe on the
+# trained trunk and replaced the mu row by the ridge read-out (FA-ccin2p3-6ed409e2 log l.614; fixed at 3753205c0), and
+# promote_final_model put that model in models/; so its theta_sel reads (best_vs_final's alpha-1 point, the test
+# predictions) are dropped. Its step checkpoints (the trajectory, theta_8500) are its training's and stand.
+SEL_INVALID = ("LP",)
 g = lambda x: float(np.exp(np.mean(np.log(x))))
 r3 = lambda x: float("%.3g" % x)
 Q = {"val": lambda s: s["val"]["med_r"], "refit": lambda s: s["refit_val"]["med_r"],
@@ -91,15 +96,19 @@ def read(s, bvf):
     sel = {}
     for x in bvf:
         if x["best_over_final"] is not None and x["last_step"] == 8500:
-            sel.setdefault(rd[x["run"]], []).append((x["best_val_med"], x["final_val_med"]))
-    out["selection"] = {a: {"sel": r3(g([b for b, _ in v])), "final": r3(g([f for _, f in v])),
-                            "sel_spread": r3(max(b for b, _ in v) / min(b for b, _ in v)),
-                            "final_spread": r3(max(f for _, f in v) / min(f for _, f in v)), "n": len(v),
-                            "sel_over_final_seeds": [r3(b / f) for b, f in v]} for a, v in sel.items()}
+            sel.setdefault(rd[x["run"]], []).append((None if rd[x["run"]] in SEL_INVALID else x["best_val_med"],
+                                                     x["final_val_med"]))
+    og = lambda v: r3(g(v)) if None not in v else None
+    osp = lambda v: r3(max(v) / min(v)) if None not in v else None
+    out["selection"] = {a: {"sel": og([b for b, _ in v]), "final": og([f for _, f in v]),
+                            "sel_spread": osp([b for b, _ in v]), "final_spread": osp([f for _, f in v]), "n": len(v),
+                            "sel_over_final_seeds": [r3(b / f) if b else None for b, f in v]} for a, v in sel.items()}
     for A, B in pairs:
         if A in sel and B in sel:
             o = {}
             for w in ("sel", "final"):
+                if out["selection"][A][w] is None or out["selection"][B][w] is None:
+                    continue
                 q = out["selection"][A][w] / out["selection"][B][w]
                 sp = max(out["selection"][A][w + "_spread"], out["selection"][B][w + "_spread"])
                 o[w] = {"ratio": r3(q), "s": r3(sp), "class": R.pair_class(q, sp)}
@@ -149,13 +158,17 @@ def figs(s, res, by):
     t = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_traj", "arms": arms_t, "records": rec,
          "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log",
          "xlabel": "training step $k$", "process": proc, "process_loc": "lower left",
-         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "vlines": [850]} for _ in rows for q in Q]}   # the warmup's end
+         "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "vlines": [850],   # the warmup's end
+                     "xtop": {"ticks": list(READS), "ticklabels": [""] * len(READS)}}   # the read steps, as ticks on top
+                    for _ in rows for q in Q]}
     arms_a = {a: {"label": lab, "color": c, "marker": m, "ms": 4, "line": ""} for a, (lab, c, m) in ARMS.items()}
     rec2 = []
     for i, a in enumerate(a for a in ARMS if a in res["selection"]):
         v = res["_sel_raw"][a]
         for p, w in enumerate(("sel", "final")):
             ys = [x[p] for x in v]
+            if None in ys:   # SEL_INVALID: no theta_sel point
+                continue
             m = g(ys)
             rec2.append({"panel": p, "arm": a, "x": i, "y": m, "yerr": [max(m - min(ys), 0.0), max(max(ys) - m, 0.0)]})
     a2 = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_arms", "arms": arms_a, "records": rec2,
@@ -181,7 +194,8 @@ def main():
     res["_sel_raw"] = {}
     for x in bvf:
         if x["best_over_final"] is not None and x["last_step"] == 8500:
-            res["_sel_raw"].setdefault(rd[x["run"]], []).append((x["best_val_med"], x["final_val_med"]))
+            res["_sel_raw"].setdefault(rd[x["run"]], []).append(
+                (None if rd[x["run"]] in SEL_INVALID else x["best_val_med"], x["final_val_med"]))
     # the start and the warmup: val median per arm at steps 1, 92, 416 (inside the 850-step warmup) and 885
     res["test"] = test_measures()
     res["test_pairs"] = {f"{A}/{B}": {m: {"ratio": r3(res["test"][A][m]["g"] / res["test"][B][m]["g"]),
@@ -189,7 +203,9 @@ def main():
                                           "class": R.pair_class(res["test"][A][m]["g"] / res["test"][B][m]["g"],
                                                                 max(res["test"][A][m]["s"], res["test"][B][m]["s"]))}
                                       for m in res["test"][A]}
-                         for A, B in [("C", "FatS")] + [(a, b) for a in ("LP", "HR", "SR", "FZ", "C") for b in ("C", "SP", "S") if a != b]}
+                         for A, B in [("C", "FatS")] + [(a, b) for a in ("LP", "HR", "SR", "FZ", "C") for b in ("C", "SP", "S") if a != b]
+                         if A in res["test"] and B in res["test"]}   # SEL_INVALID arms have no test read
+    res["sel_invalid"] = {a: "models/ best replaced by the sigma stage's linear-probe refit (3753205c0)" for a in SEL_INVALID}
     res["update"] = updates(by)
     res["apart_points"] = APART
     res["dist_groups"] = {a: sorted({gg for _, x in by[a] for st in x.get("steps", []) for gg, v in st["dist_rel"].items() if v})

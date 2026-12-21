@@ -11,28 +11,28 @@
   },
   "sd0p3611": {
    "label": "own $\\mu$, $\\sigma=0.361$",
-   "color": "sky",
+   "color": "#bcbddc",
    "marker": "s",
    "ms": 4,
    "line": ""
   },
   "sd0p8938": {
    "label": "own $\\mu$, $\\sigma=0.894$",
-   "color": "green",
+   "color": "#9e9ac8",
    "marker": "D",
    "ms": 4,
    "line": ""
   },
   "sd2p212": {
    "label": "own $\\mu$, $\\sigma=2.21$",
-   "color": "orange",
+   "color": "#756bb1",
    "marker": "P",
    "ms": 4,
    "line": ""
   },
   "sd5p474": {
    "label": "own $\\mu$, $\\sigma=5.474$",
-   "color": "purple",
+   "color": "#54278f",
    "marker": "v",
    "ms": 4,
    "line": ""

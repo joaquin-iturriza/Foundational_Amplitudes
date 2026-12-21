@@ -23,7 +23,7 @@
    "band": true
   },
   "C": {
-   "label": "fine-tuned, lr 0.0018, rerun",
+   "label": "fine-tuned, batch 385, lr 0.0018, rerun",
    "color": "grey",
    "marker": null
   },
@@ -44,12 +44,12 @@
   },
   "SR": {
    "label": "rerun, $\\sigma$ row zeroed",
-   "color": "purple",
+   "color": "#882255",
    "marker": null
   },
   "SR_b": {
    "label": null,
-   "color": "purple",
+   "color": "#882255",
    "band": true
   },
   "FZ": {

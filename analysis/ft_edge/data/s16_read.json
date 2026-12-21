@@ -354,11 +354,6 @@
     "class": "A better"
    },
    "val_sel_final": {
-    "sel": {
-     "ratio": 0.576,
-     "s": 8.92,
-     "class": "within"
-    },
     "final": {
      "ratio": 0.478,
      "s": 1.65,
@@ -428,11 +423,6 @@
     "class": "within"
    },
    "val_sel_final": {
-    "sel": {
-     "ratio": 1.54,
-     "s": 2.81,
-     "class": "within"
-    },
     "final": {
      "ratio": 0.395,
      "s": 2.81,
@@ -502,11 +492,6 @@
     "class": "within"
    },
    "val_sel_final": {
-    "sel": {
-     "ratio": 9.77,
-     "s": 1.13,
-     "class": "A worse"
-    },
     "final": {
      "ratio": 2.7,
      "s": 1.65,
@@ -1379,15 +1364,15 @@
    ]
   },
   "LP": {
-   "sel": 8.64e-05,
+   "sel": null,
    "final": 2.21e-05,
-   "sel_spread": 1.13,
+   "sel_spread": null,
    "final_spread": 1.65,
    "n": 3,
    "sel_over_final_seeds": [
-    2.98,
-    5.07,
-    3.97
+    null,
+    null,
+    null
    ]
   },
   "HR": {
@@ -1557,38 +1542,6 @@
     "n": 3
    }
   },
-  "LP": {
-   "all": {
-    "g": 8.83e-05,
-    "s": 1.15,
-    "n": 3
-   },
-   "mse": {
-    "g": 7.91e-08,
-    "s": 1.44,
-    "n": 3
-   },
-   "top10_M2": {
-    "g": 0.000142,
-    "s": 1.52,
-    "n": 3
-   },
-   "bottom50_M2": {
-    "g": 8.4e-05,
-    "s": 1.29,
-    "n": 3
-   },
-   "singular10_ymin": {
-    "g": 0.000142,
-    "s": 1.23,
-    "n": 3
-   },
-   "rest": {
-    "g": 7.88e-05,
-    "s": 1.14,
-    "n": 3
-   }
-  },
   "SP": {
    "all": {
     "g": 5.53e-05,
@@ -1717,102 +1670,6 @@
     "ratio": 1.32,
     "s": 9.52,
     "class": "within"
-   }
-  },
-  "LP/C": {
-   "all": {
-    "ratio": 0.581,
-    "s": 8.44,
-    "class": "within"
-   },
-   "mse": {
-    "ratio": 0.595,
-    "s": 7.04,
-    "class": "within"
-   },
-   "top10_M2": {
-    "ratio": 0.577,
-    "s": 4.28,
-    "class": "within"
-   },
-   "bottom50_M2": {
-    "ratio": 0.677,
-    "s": 12.5,
-    "class": "within"
-   },
-   "singular10_ymin": {
-    "ratio": 0.866,
-    "s": 7.87,
-    "class": "within"
-   },
-   "rest": {
-    "ratio": 0.551,
-    "s": 9.52,
-    "class": "within"
-   }
-  },
-  "LP/SP": {
-   "all": {
-    "ratio": 1.6,
-    "s": 2.8,
-    "class": "within"
-   },
-   "mse": {
-    "ratio": 0.88,
-    "s": 3.7,
-    "class": "within"
-   },
-   "top10_M2": {
-    "ratio": 2.23,
-    "s": 2.3,
-    "class": "within"
-   },
-   "bottom50_M2": {
-    "ratio": 1.55,
-    "s": 2.47,
-    "class": "within"
-   },
-   "singular10_ymin": {
-    "ratio": 1.54,
-    "s": 3.26,
-    "class": "within"
-   },
-   "rest": {
-    "ratio": 1.52,
-    "s": 2.83,
-    "class": "within"
-   }
-  },
-  "LP/S": {
-   "all": {
-    "ratio": 9.87,
-    "s": 1.15,
-    "class": "A worse"
-   },
-   "mse": {
-    "ratio": 2.1,
-    "s": 12.4,
-    "class": "within"
-   },
-   "top10_M2": {
-    "ratio": 7.93,
-    "s": 1.52,
-    "class": "A worse"
-   },
-   "bottom50_M2": {
-    "ratio": 10.6,
-    "s": 1.29,
-    "class": "A worse"
-   },
-   "singular10_ymin": {
-    "ratio": 9.73,
-    "s": 1.36,
-    "class": "A worse"
-   },
-   "rest": {
-    "ratio": 9.91,
-    "s": 1.14,
-    "class": "A worse"
    }
   },
   "HR/C": {
@@ -2167,6 +2024,9 @@
     "class": "A worse"
    }
   }
+ },
+ "sel_invalid": {
+  "LP": "models/ best replaced by the sigma stage's linear-probe refit (3753205c0)"
  },
  "update": {
   "S": {

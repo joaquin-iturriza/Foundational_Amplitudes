@@ -11,28 +11,28 @@
   },
   "sd0p3611": {
    "label": "own $\\mu$, $\\sigma=0.361$",
-   "color": "sky",
+   "color": "#bcbddc",
    "marker": "D",
    "ms": 3,
    "dx": 0.9084640160687062
   },
   "sd0p8938": {
    "label": "own $\\mu$, $\\sigma=0.894$",
-   "color": "green",
+   "color": "#9e9ac8",
    "marker": "v",
    "ms": 3,
    "dx": 0.9685065820791976
   },
   "sd2p212": {
    "label": "own $\\mu$, $\\sigma=2.21$",
-   "color": "orange",
+   "color": "#756bb1",
    "marker": "^",
    "ms": 3,
    "dx": 1.0325175053051183
   },
   "sd5p474": {
    "label": "own $\\mu$, $\\sigma=5.474$",
-   "color": "purple",
+   "color": "#54278f",
    "marker": "<",
    "ms": 3,
    "dx": 1.1007590639939788
@@ -51,22 +51,22 @@
   },
   "sd0p3611_b": {
    "label": null,
-   "color": "sky",
+   "color": "#bcbddc",
    "band": true
   },
   "sd0p8938_b": {
    "label": null,
-   "color": "green",
+   "color": "#9e9ac8",
    "band": true
   },
   "sd2p212_b": {
    "label": null,
-   "color": "orange",
+   "color": "#756bb1",
    "band": true
   },
   "sd5p474_b": {
    "label": null,
-   "color": "purple",
+   "color": "#54278f",
    "band": true
   },
   "SP_b": {

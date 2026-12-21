@@ -26,9 +26,9 @@ SETS = {"s15r": {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue"),
                  "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion"),
                  "FatS": (FT, "green"), "F655": ("fine-tuned, batch 285, lr 0.012", "purple"),
                  "F": ("fine-tuned, batch 1339, lr 0.055", "black", "--")},
-        "s14r": {"S": (r"own $\mu$, $\sigma=0.146$", "blue"), "sd0p3611": (r"own $\mu$, $\sigma=0.361$", "sky"),
-                 "sd0p8938": (r"own $\mu$, $\sigma=0.894$", "green"), "sd2p212": (r"own $\mu$, $\sigma=2.21$", "orange"),
-                 "sd5p474": (r"own $\mu$, $\sigma=5.474$", "purple"),
+        "s14r": {"S": (r"own $\mu$, $\sigma=0.146$", "blue"), "sd0p3611": (r"own $\mu$, $\sigma=0.361$", "#bcbddc"),
+                 "sd0p8938": (r"own $\mu$, $\sigma=0.894$", "#9e9ac8"), "sd2p212": (r"own $\mu$, $\sigma=2.21$", "#756bb1"),
+                 "sd5p474": (r"own $\mu$, $\sigma=5.474$", "#54278f"),
                  "SP": (r"parent's $\mu=0.220$, $\sigma=5.474$", "vermillion")},
 }
 import s16_read  # noqa: E402   step 16's arms in its figures' names and colours
@@ -36,6 +36,8 @@ SETS["s16r"] = {a: (lab, c) for a, (lab, c, _) in s16_read.ARMS.items()}
 # s16r's delta plot in two panels (cold read 2026-12-21: six curves overlap in one): the from-scratch networks with the
 # earlier fine-tune and its rerun; the rerun with the four changed fine-tunes
 PANELS = {"s16r": [("S", "SP", "FatS", "C"), ("C", "LP", "HR", "SR", "FZ")]}
+# a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
+INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
 FLOOR = R.FLOOR
 
@@ -44,7 +46,9 @@ def per_arm(s):
     _, runs = R.load(s)
     by = {}
     for t, v in runs.items():
-        by.setdefault(t.split("|")[3].rsplit("_t", 1)[0], []).append(v)
+        a = t.split("|")[3].rsplit("_t", 1)[0]
+        if a not in INVALID.get(s, ()):
+            by.setdefault(a, []).append(v)
     return by
 
 
@@ -106,6 +110,8 @@ def measures(s):
     out = {}
     for key, v in sorted(pr.items()):
         a = key.split("|")[3].rsplit("_t", 1)[0]
+        if a in INVALID.get(s, ()):
+            continue
         for m, *_ in MEAS:
             out.setdefault(a, {}).setdefault(m, []).append(v[m])
     return out

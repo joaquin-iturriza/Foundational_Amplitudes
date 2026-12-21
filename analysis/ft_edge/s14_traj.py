@@ -20,12 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from s15_traj import Q, YL, series   # noqa: E402
 
-# arm: (run dir prefix, trial indices, legend, colour, marker), ordered by the standardized width
+# arm: (run dir prefix, trial indices, legend, colour, marker), ordered by the standardized width; the widths a violet
+# ramp, light to dark with sigma (a dose; no categorical colour of the s15r/s16 figures, cold read 2026-12-21)
 ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"own $\mu$, $\sigma=0.146$", "blue", "o"),
-        "sd0p3611": ("ftedge_s14_wsd0p3611_ee_ttbar_nlo/trial_107", ("00", "01", "02"), r"own $\mu$, $\sigma=0.361$", "sky", "D"),
-        "sd0p8938": ("ftedge_s14_wsd0p8938_ee_ttbar_nlo/trial_107", ("10", "11", "12"), r"own $\mu$, $\sigma=0.894$", "green", "v"),
-        "sd2p212": ("ftedge_s14_wsd2p212_ee_ttbar_nlo/trial_107", ("20", "21", "22"), r"own $\mu$, $\sigma=2.21$", "orange", "^"),
-        "sd5p474": ("ftedge_s14_wsd5p474_ee_ttbar_nlo/trial_107", ("30", "31", "32"), r"own $\mu$, $\sigma=5.474$", "purple", "<"),
+        "sd0p3611": ("ftedge_s14_wsd0p3611_ee_ttbar_nlo/trial_107", ("00", "01", "02"), r"own $\mu$, $\sigma=0.361$", "#bcbddc", "D"),
+        "sd0p8938": ("ftedge_s14_wsd0p8938_ee_ttbar_nlo/trial_107", ("10", "11", "12"), r"own $\mu$, $\sigma=0.894$", "#9e9ac8", "v"),
+        "sd2p212": ("ftedge_s14_wsd2p212_ee_ttbar_nlo/trial_107", ("20", "21", "22"), r"own $\mu$, $\sigma=2.21$", "#756bb1", "^"),
+        "sd5p474": ("ftedge_s14_wsd5p474_ee_ttbar_nlo/trial_107", ("30", "31", "32"), r"own $\mu$, $\sigma=5.474$", "#54278f", "<"),
         "SP": ("ftedge_s13_spsrch_ee_ttbar_nlo/trial_105", ("50", "51", "52"), r"parent's $\mu=0.220$, $\sigma=5.474$", "vermillion", "s")}
 sys.path.insert(0, ROOT)
 from tools.cache_guard import ARTIFACTS   # noqa: E402   site fetch's store

@@ -17,14 +17,14 @@
    "line": ""
   },
   "FatS": {
-   "label": "fine-tuned, lr 0.0018, earlier runs",
+   "label": "fine-tuned, batch 385, lr 0.0018, earlier runs",
    "color": "green",
    "marker": "D",
    "ms": 4,
    "line": ""
   },
   "C": {
-   "label": "fine-tuned, lr 0.0018, rerun",
+   "label": "fine-tuned, batch 385, lr 0.0018, rerun",
    "color": "grey",
    "marker": "P",
    "ms": 4,
@@ -46,7 +46,7 @@
   },
   "SR": {
    "label": "rerun, $\\sigma$ row zeroed",
-   "color": "purple",
+   "color": "#882255",
    "marker": "<",
    "ms": 4,
    "line": ""
@@ -138,16 +138,6 @@
    "yerr": [
     4.759525646440911e-06,
     2.744418337947426e-06
-   ]
-  },
-  {
-   "panel": 0,
-   "arm": "LP",
-   "x": 4,
-   "y": 8.644328872010594e-05,
-   "yerr": [
-    6.183713930561077e-06,
-    4.582814394865663e-06
    ]
   },
   {

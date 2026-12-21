@@ -23,7 +23,7 @@
    "band": true
   },
   "FatS": {
-   "label": "fine-tuned, lr 0.0018, earlier runs",
+   "label": "fine-tuned, batch 385, lr 0.0018, earlier runs",
    "color": "green",
    "marker": null
   },
@@ -33,7 +33,7 @@
    "band": true
   },
   "C": {
-   "label": "fine-tuned, lr 0.0018, rerun",
+   "label": "fine-tuned, batch 385, lr 0.0018, rerun",
    "color": "grey",
    "marker": null
   },
@@ -64,12 +64,12 @@
   },
   "SR": {
    "label": "rerun, $\\sigma$ row zeroed",
-   "color": "purple",
+   "color": "#882255",
    "marker": null
   },
   "SR_b": {
    "label": null,
-   "color": "purple",
+   "color": "#882255",
    "band": true
   },
   "FZ": {
@@ -13698,7 +13698,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13706,7 +13720,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13714,7 +13742,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13722,7 +13764,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13730,7 +13786,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13738,7 +13808,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13746,7 +13830,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   },
   {
    "label": "",
@@ -13754,7 +13852,21 @@
    "yscale": "log",
    "vlines": [
     850
-   ]
+   ],
+   "xtop": {
+    "ticks": [
+     885,
+     1882,
+     5830,
+     8500
+    ],
+    "ticklabels": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
   }
  ]
 }
