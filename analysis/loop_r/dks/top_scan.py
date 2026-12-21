@@ -332,8 +332,6 @@ def scan_compare(scan=SCAN, pred=PRED, verbose=True):
     else:
         row = "D" if f2 else "A"
     lines.append(f"ROW {row} (status 100 {s1}, 172.5 {status[172.5]}, 500 {s5})")
-    if verbose:
-        print("\n".join(lines))
     return row, lines, status
 
 
@@ -438,6 +436,6 @@ if __name__ == "__main__":
         open(os.path.join(DATA, "top_scan_pred4_read.txt"), "w").write(t + "\n")
         print(t)
     elif cmd == "compare":
-        scan_compare()
+        print("\n".join(scan_compare(verbose=False)[1]))   # every return path, the early "no read" ones too
     else:
         sys.exit(__doc__)
