@@ -1,0 +1,55 @@
+{
+ "kind": "ranked",
+ "out": "/home/joaquin/work/FA/analysis/finetune_mechanism/figs/zng4g_d1e3",
+ "records": [
+  {
+   "arm": "mean",
+   "row": "g0|0",
+   "x": 0.12950783278899677,
+   "xerr": [
+    0.006533376899783949,
+    0.006880481616824419
+   ],
+   "label": "from scratch, 3 seeds (1 blew up)"
+  },
+  {
+   "arm": "mean",
+   "row": "g0|1",
+   "x": 0.06299882004374466,
+   "xerr": [
+    0.001961994168545915,
+    0.002025061358921748
+   ],
+   "label": "fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs, 3 seeds"
+  },
+  {
+   "arm": "mean",
+   "row": "g0|2",
+   "x": 0.08263465302166667,
+   "xerr": [
+    0.001690278372862855,
+    0.0017255747228583085
+   ],
+   "label": "fine-tuned, 9-process parent\nwithout log-rescaled momenta and pair logs, 3 seeds"
+  }
+ ],
+ "arms": {
+  "mean": {
+   "label": "geometric mean over seeds, bar: one seed s.d. in log",
+   "color": "black",
+   "marker": "o",
+   "line": ""
+  }
+ },
+ "order": "given",
+ "headings": [],
+ "xscale": "log",
+ "h_mult": 2.2,
+ "xlabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$ on $q\\bar q\\to Z+4g$",
+ "xticks": [
+  0.06,
+  0.08,
+  0.1,
+  0.12
+ ]
+}

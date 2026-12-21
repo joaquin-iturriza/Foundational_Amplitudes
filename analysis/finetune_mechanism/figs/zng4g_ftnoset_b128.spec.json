@@ -1,0 +1,74 @@
+{
+ "kind": "ranked",
+ "out": "/home/joaquin/work/FA/analysis/finetune_mechanism/figs/zng4g_ftnoset_b128",
+ "records": [
+  {
+   "arm": "mean",
+   "row": "g0|0",
+   "x": 0.00938045714672612,
+   "xerr": [
+    0.0008608723937670194,
+    0.0009478603514949755
+   ],
+   "label": "from scratch, 3 seeds"
+  },
+  {
+   "arm": "mean",
+   "row": "g0|1",
+   "x": 0.027678428387053703,
+   "xerr": [
+    0.0008853431832346222,
+    0.0009145982147525378
+   ],
+   "label": "from scratch, log-rescaled momenta and pair logs, 3 seeds"
+  },
+  {
+   "arm": "mean",
+   "row": "g0|2",
+   "x": 0.0301153088475531,
+   "xerr": [
+    0.004147484638987266,
+    0.004809905513854445
+   ],
+   "label": "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs, 3 seeds"
+  },
+  {
+   "arm": "mean",
+   "row": "g0|3",
+   "x": 0.014095179564085122,
+   "xerr": [
+    0.003260000873679598,
+    0.00424084355288732
+   ],
+   "label": "fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs, 3 seeds (1 blew up)"
+  },
+  {
+   "arm": "mean",
+   "row": "g0|4",
+   "x": 0.009182682211071932,
+   "xerr": [
+    0.00014227371459158734,
+    0.00014451275167399157
+   ],
+   "label": "fine-tuned, 9-process parent\nwithout log-rescaled momenta and pair logs, 3 seeds"
+  }
+ ],
+ "arms": {
+  "mean": {
+   "label": "geometric mean over seeds, bar: one seed s.d. in log",
+   "color": "black",
+   "marker": "o",
+   "line": ""
+  }
+ },
+ "order": "given",
+ "headings": [],
+ "xscale": "log",
+ "h_mult": 2.2,
+ "xlabel": "$\\mathrm{MSE}_{\\rm val,\\,best}(\\ln|\\mathcal{M}|^2)$ on $q\\bar q\\to Z+4g$, batch 128",
+ "xticks": [
+  0.01,
+  0.02,
+  0.03
+ ]
+}

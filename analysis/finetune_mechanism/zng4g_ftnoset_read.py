@@ -129,9 +129,9 @@ def main():
 
 def plot(res, curves):
     """Each arm's seed geometric mean with a one-s.d. bar, one named row per arm (means_fig)."""
-    from means_fig import ranked_means, XLABEL
+    from means_fig import ranked_means, curves_fig, XLABEL
     b = res["batch"]
-    arms = [("S", "from scratch"),   # S8, the old 8-trial reference, is not drawn (no text reads it)
+    arms = [("S", "from scratch"),   # S8, the old 8-trial reference, is not drawn: the figure compares the searched arms only
             ("Sf", "from scratch, log-rescaled momenta and pair logs"),
             ("F", "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs"),
             ("Fn", "fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs"),
@@ -140,6 +140,8 @@ def plot(res, curves):
     ranked_means(os.path.join(HERE, "figs", f"zng4g_ftnoset_b{b}"),
                  [(None, rows)], xlabel=XLABEL + f", batch {b}",
                  xticks=[0.01, 0.02, 0.03] if b == "128" else [0.02, 0.05, 0.1])
+    curves_fig(os.path.join(HERE, "figs", f"zng4g_ftnoset_curves_b{b}"),
+               [(lab, curves[k]) for k, lab in arms if k in curves])
 
 if __name__ == "__main__":
     main()

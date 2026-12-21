@@ -148,12 +148,14 @@ def main():
 
 def plot(res, curves):
     """Each arm's seed geometric mean with a one-s.d. bar, one named row per arm (means_fig)."""
-    from means_fig import ranked_means
+    from means_fig import ranked_means, curves_fig
     names = {"S1k": "from scratch", "Fn1k": "fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs",
              "Fg1k": "fine-tuned, 9-process parent\nwithout log-rescaled momenta and pair logs"}
     rows = [(names[k], r["best"], len(r["blowups"])) for k, r in res["arms"].items()]
     ranked_means(os.path.join(HERE, "figs", "zng4g_d1e3"), [(None, rows)],
                  xticks=[0.06, 0.08, 0.1, 0.12])
+    curves_fig(os.path.join(HERE, "figs", "zng4g_d1e3_curves"),
+               [(names[k], list(curves[k].values())) for k in res["arms"]])
 
 if __name__ == "__main__":
     main()
