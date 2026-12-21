@@ -626,3 +626,105 @@ own directory; refuses to label if datagen.virt_backend_ready("v4_bbx_wpwm_nlo")
 3. Rev 14c's "builds both standalones" is replaced. The job stops if datagen.virt_backend_ready("v4_bbx_wpwm_nlo")
    fails, and it then goes to a site where that check passes, read with `site run` before submission. The job never
    builds the existing standalone.
+
+== rev 15 (2026-12-21): the top side after verdict C: the (B1) literature search, the m_t dependence read pointwise ==
+Honest order: rev 14e's verdict (C) stands; fwd_top is not adopted. Item (2) below was found by looking at the held-out
+data after its read (analysis/loop_r/dks/top_dmt.py, this commit): it is a reading, not a test. The bar in (3) is set
+before any new point exists.
+(1) Searches (one general web-search tool, US index, standard mode; arXiv PDFs fetched and read as text; no INSPIRE):
+   - "one-loop quark-Reggeon vertex massive Reggeized quark impact factor Fadin Fiore Kotsky Papa quark mass"
+   - "massification heavy quark factor Z_m high energy factorization ln m^2 Mitov Moch internal massive quark"
+   - "backward scattering heavy quark exchange high energy logarithms quark mass Reggeized W boson top quark exchange"
+   - "one-loop effective vertex Reggeized quark photon or electroweak boson emission massive quark Nefedov Saleev"
+   - "Bogdan Fadin Reggeization quark exchange massive quarks proof reggeized form amplitudes with quark exchanges"
+   - "Mitov Moch massification internal heavy quark loop closed heavy quark loops factorization small mass limit"
+   - "Sen Asymptotic behavior of the fermion and gluon exchange amplitudes in massive ... 1983"
+  Texts saved (given/, gitignored): mitov_moch_hep-ph_0612149, massification_hq_loops_2312.12242,
+  bogdan_fadin_hep-ph_0601117, bogdan_grabovsky_hep-ph_0701144, nefedov_saleev_1709.06246,
+  msvz_fermionic_glauber_1709.09174, penin_mass_suppressed_1809.04950, ellis_zanderighi_qcdloop_0712.1851 (+ rev 14b's).
+  What they hold:
+   - KLPV hep-ph/0207169 compute the quark-GLUON-Reggeized-quark vertex "for the case of QCD with massive quarks": the
+     incoming quark and the Reggeon have the same mass (a gluon keeps the flavour). In b -> W+ + top*, m_b = 0 and
+     m_t != 0. Their vertex does not apply. Only their trajectory eq. (1.3) depends on the Reggeon alone.
+   - Bogdan-Grabovsky hep-ph/0701144 give the quark trajectory as eq. (5), delta(q) = g^2 C_F (m - q^_perp)
+     int d^(D-2)r / [(2 pi)^(D-1) (m - r^_perp)(q - r)^2_perp], and a one-loop quark-PHOTON-Reggeized-quark vertex (the
+     closest to a W): "We perform calculations for massless quarks, but for generality we give the main formulae with
+     m kept". One mass for both quark lines again.
+   - Bogdan-Fadin hep-ph/0601117 (LLA proof of quark Reggeization), Nefedov-Saleev 1709.06246 (one-loop gamma Q q
+     vertex) and Moult-Stewart-Vita-Zhu 1709.09174 (fermionic Glauber operators): massless quarks. The word "mass"
+     appears in none of their results. The last cites McCoy-Wu (fermion exchange in massive QED) and Sen, PRD 27 (1983)
+     2997 (e+e- -> gamma gamma, massive QED, Regge limit). Both are pre-arXiv. Only Sen's abstract was read: a
+     Reggeized fermion up to next-to-leading log. Its electron mass is on the external legs too.
+   - Mitov-Moch hep-ph/0612149, the massification factor Z_[m]: "in this limit we require that all masses in the
+     amplitude are either zero or equal to a common value m and much smaller than the characteristic hard scale Q".
+     Z is one factor per external massive leg. Heavy-quark loops are excluded, and Wang-Xia-Yang-Ye (given/massification_hq_loops_*) add them at two loops,
+     again for external legs. Here no coloured external leg is massive, so Z = 1. The top is internal, and in the
+     Regge region its own virtuality |u| is the small scale. So massification does not apply, and it predicts no
+     ln m_t^2 L term.
+   - Penin et al. 1809.04950: double logs from soft-quark exchange at the leading power of m/Q (power suppressed).
+     Not our leading-power L term.
+   - Two loops: none of the texts has a massive-exchanged-quark vertex or trajectory at two loops. KLPV's conclusion
+     still holds ("to be applied for the determination of two-loop Regge trajectory of massive Reggeized quark").
+     Wang-Xia-Yang-Ye have two-loop massification with heavy-quark loops (external legs only).
+  Result: no published one-loop vertex for a massless quark -> W + a Reggeized massive quark was found. The literature
+  does not fix c. No literature bar for c can be written, and none is claimed.
+(2) Pointwise reading (top_dmt.py). Dc0 = c0(m_t 300) - c0(m_t 172.5) on the same momenta. U_dl is identical on both
+  builds (asserted), so every m_t-independent term cancels and no window fit is used. The local slope
+  c_loc = (dDc0/dL) / ln(300^2/172.5^2), at 1000 TeV:
+  1.13 / 1.14 / 1.15 / 1.16 / 1.17 / 1.18 / 1.20 for |u|/m_t(300)^2 = 2e4 ... 1e3 (v = 2e-3 ... 1e-4). The median over
+  v <= 1e-3 and |u| >= 1e3 m_t^2 is 1.172 (1.153 .. 1.202).
+  - c_loc falls at larger v (0.97 at v = 8e-3), from the v power terms. It rises toward |u| ~ 30 m_t^2 (1.69), from
+    the m_t^2/|u| terms, then turns over in the transition. 300 TeV and 100 TeV show the same curve (1.13-1.25 and
+    1.09-1.45), with no flat part.
+  - So the single-log coefficient's m_t dependence is c ~ 1.15-1.2. This is an estimate: the true asymptote lies between
+    the two power corrections and is not resolved better than ~0.05. Rev 14e's window values (+0.54, +0.83, +0.45)
+    are biased low: a quadratic in L over two decades absorbs part of this curved Dc0.
+  - On this pair: (C_F/2) ln m_t^2 (0.667) and c = 0 are excluded, and C_F ln m_t^2 (1.333) is 0.15 above.
+    C_F ln(m_t^2 + M_W^2) L gives 1.180. That form was found by trying scales on this pair after the read, so it is a
+    hypothesis (H1), not a result.
+  - The absolute light-regime b (+6.8 .. +7.2 at 172.5, s-independent within 0.4) is not explained by any of these.
+    As C_F ln((m_t^2 + M_W^2)/Lambda^2) it would need Lambda ~ 14 GeV, which is no scale of the process.
+  - Transition: Dc0 - D(fwd_top) is -0.6 in the deep regime and peaks at +11 to +15 at |u| ~ 3 m_t(172.5)^2. At
+    100 TeV, Dc0 = +1.7 where D(fwd_top) = -9.7. The truth's m_t dependence switches at larger |u| than ln(|u| + m_t^2)
+    puts it. A single log of one scale cannot give the transition.
+(3) Next attempt (held-out, bar fixed here). The literature leaves c open, so it is measured where the hypotheses
+  separate: two more builds on the same momenta, m_t = 100 GeV (WT = 0: t -> bW is closed, and top_width_lo(100)
+  must be checked before use) and m_t = 500 GeV. Same job path as top_heldout.py with MT taken from a list; one CC CPU
+  job through `site run --job --item loop_r`. Cost from rev 14d's job: 42 s per build, about 2 x 150 labels per build;
+  under 1 CPU-hour. Energies 1000 and 3000 TeV: at 500 GeV the plateau region |u| >= 1e3 m_t^2 with v <= 1e-3 needs
+  sqrt s >= 500 TeV. n_bad (7 of 51 at 1000 TeV now) is counted per point.
+  Predictions, apparent c = plateau median of c_loc (top_dmt.py's definition, per pair, at each energy where it
+  exists):
+             pair 100 -> 172.5   172.5 -> 500   (172.5 -> 300, read: 1.172)
+    H1 C_F ln(m_t^2 + M_W^2)     0.964           1.226           1.180
+    H2 C_F ln m_t^2              1.333           1.333           1.333
+    H0 c = const (1.17)          1.17            1.17            1.17
+  Bar: a hypothesis passes when every plateau median is within max(0.05, half its plateau range) of its prediction on
+  both new pairs. 0.05 is the 1000 TeV plateau's present half-range.
+  Outcomes and next steps:
+  (A) H1 passes, and H2 and H0 fail: the m_t dependence of the top side's single log is C_F ln(m_t^2 + M_W^2) L.
+      This is not a published result. Next: derive it, then fix the absolute b (+7) and the transition shape from the
+      one-loop diagrams with an exchanged top: the b-b~ box I4D(0, 0, M_W^2, M_W^2; s, u; 0, 0, 0, m_t^2), Ellis-
+      Zanderighi 0712.1851 Box 8 (closed form there); the two b-W-top triangles; the top self-energy; the on-shell mass
+      counterterm (1103.0621 eq. B.9). Their Regge expansion is checked on these Dc0 points. Only a derived form goes
+      into loop_factor's top gate, with m_t from the entry.
+  (B) H2 passes: c = C_F, the full mass-singular log. Next: the same derivation, reading where the 0.15 offset on
+      the 172.5 -> 300 pair comes from.
+  (C) H0 passes (c independent of m_t, within 0.05): the coefficient is a pure number near 1.17, which neither C_F
+      nor C_F/2 gives. Next: the same derivation decides it.
+  (D) none passes: the m_t dependence is not a single log. Next: go straight to the derivation, using the four-mass
+      Dc0 curves as its check.
+  In every case the top gate keeps U_amp until a derived form passes. A form fitted to these points is never adopted.
+  This scan is needed because the literature has no number for c. If Joaquin prefers the derivation first, the scan
+  can wait; the derivation's check then uses only the 172.5 / 300 pair.
+(4) For Joaquin, in plain words. On the top-exchange side of b b~ -> W+W- we keep the massless double log and single
+  log (U_amp), as before. The forward form built from the published massive-quark Regge trajectory (Kotsky-Lipatov-
+  Principe-Vyazovsky 2002) removes the double log where |u| is far below m_t^2 at every energy tested. It failed one
+  deep window narrowly at m_t = 300 GeV, and it gets the region near |u| ~ m_t^2 wrong. Where |u| is far above
+  m_t^2, the exact one-loop result also carries a single log whose size grows with ln m_t^2, about 1.15-1.2 per unit
+  of ln m_t^2. Read directly from the difference of the two top masses on the same events, that is roughly 7/8 of
+  C_F. No paper we found has this term: the published massive-quark vertices (KLPV; Bogdan-Grabovsky 2007) keep the
+  incoming quark as heavy as the exchanged one, and the Mitov-Moch mass factor covers only heavy external quarks.
+  Nothing for two loops either. So the term is not added yet. Two more top masses on the same events (under an hour
+  of one CPU) decide between C_F ln(m_t^2 + M_W^2), C_F ln m_t^2 and a plain constant. Whichever passes is then
+  derived from the five one-loop diagrams before it enters U.
