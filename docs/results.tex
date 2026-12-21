@@ -13598,7 +13598,7 @@ against that network (Fig.~\ref{fig:ftedge_s15_traj}) does not come from leaving
 \caption{The fine-tune at the fine-tune search's pick (black) moves every parameter group of the parent by more
 than its own norm by the end of the warmup; the fine-tune at batch 385 (green) ends closer to the parent in every
 group than the from-scratch network at the same batch and learning rate (blue) moves from its initialization, and
-along the straight line to the selected weights no network crosses a barrier. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
+along the straight line to the selected weights no network crosses a barrier, a rise of the error above its value at the start of the line. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
 standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup. Blue
 circles: trained from scratch with the target's own $\mu=3.256$, $\sigma=0.146$; vermillion squares: from scratch with
 the parent's $\mu=0.220$, $\sigma=5.474$; green diamonds, reddish-purple down triangles and black triangles: fine-tuned from
@@ -13615,7 +13615,7 @@ best}-\theta_0)$ on the straight line from the start to the checkpoint of lowest
 $\alpha$.}
 \label{fig:ftedge_s15_weights}
 % allow: 3162 8500 850 3.256 0.146 0.220 5.474 385 0.0018 285 0.012 1339 0.055 42 879 43 44 885 21 290 0.0028 because they are the training size, the schedule, the standardizations, the arms' batch sizes and learning rates, the blown run's seed and step and the plotted steps and line points
-% figure: analysis/ft_edge/data/s15_weights_spec.json drawn by tools/plot.py @818faffa7
+% figure: analysis/ft_edge/data/s15_weights_spec.json drawn by tools/plot.py @a38daf6e2
 \end{figure}
 
 \paragraph{How the width of the target standardization acts along the training on one-loop $e^+e^-\to t\bar t$ (2026-12-21).}\label{par:ftedge_s14traj}
@@ -13665,7 +13665,7 @@ parent's. Blue circles: the target's own $\mu=3.256$ and
 $\sigma=0.146$; sky-blue diamonds, green down triangles, orange triangles and reddish-purple left triangles: the target's
 own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and $5.474$; vermillion squares: the parent's $\mu=0.220$ and
 $\sigma=5.474$. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the lowest and highest
-seed; the arms are offset slightly in $k$ so that their bars do not cover each other. From left to right: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; the same for a
+seed, drawn faint in the CKA panel; the arms are offset slightly in $k$ so that their bars do not cover each other. From left to right: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; the same for a
 ridge-regression head refit on the frozen last representation; linear CKA of each of the eight blocks'
 representation against the initialization, averaged over the blocks; relative distance of the weights
 $\theta_k$ at step $k$ from the initialization $\theta_0$,
@@ -13676,7 +13676,7 @@ step 1, so drawn from step 2). The checkpoints are log-spaced, the last two at s
 % claim: refit_common_last=43
 % claim: refit_common_ratio=1.2
 % allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 43 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
-% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @818faffa7
+% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @a38daf6e2
 \end{figure}
 
 \begin{figure}[t]
