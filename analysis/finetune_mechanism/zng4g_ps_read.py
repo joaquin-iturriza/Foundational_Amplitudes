@@ -93,6 +93,8 @@ def read_cell(c, arms, raw, own, res):
             cv = np.array(v["val_mse_curve"], float) * v["std"] ** 2
             if np.any(cv > 10 * np.minimum.accumulate(cv)):
                 res["blowups"].append(f"{c}|{a}|{s}")
+                res.setdefault("blowup_at", {})[f"{c}|{a}|{s}"] = float(   # where: first point above 10x its best so far
+                    (np.argmax(cv > 10 * np.minimum.accumulate(cv)) + 1) / len(cv))
             vals[s] = float(cv.min())
         best[a] = vals
     full = {a: v for a, v in best.items() if len(v) == len(seeds(c, a))}   # an arm is read only with every seed
@@ -162,9 +164,9 @@ ARMS = [  # (key, row label): one start per row, the same order in every group; 
     ("Fg", "fine-tuned, 9-process parent before cooldown"),   # its best checkpoint, before its cooldown
     ("Fn", "fine-tuned, 28-process parent"),
     ("Fn_pre", "fine-tuned, 28-process parent before cooldown"),
-    ("F", "fine-tuned, 28-process parent with\nlog-rescaled momenta and pair logs"),
+    ("F", "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs"),
 ]
-PANELS = [("1e4_b128", r"$D_{\rm train}=10^4$, batch 128"), ("1e3_b128", r"$D_{\rm train}=10^3$, batch 128"),
+PANELS = [("1e3_b128", r"$D_{\rm train}=10^3$, batch 128"), ("1e4_b128", r"$D_{\rm train}=10^4$, batch 128"),
           ("1e4_b2048", r"$D_{\rm train}=10^4$, batch 2048")]
 
 

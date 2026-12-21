@@ -4,6 +4,46 @@
  "records": [
   {
    "arm": "mean",
+   "row": "1e3_b128|S_seed",
+   "label": "from scratch, 3 seeds",
+   "x": 0.1441516028017759,
+   "xerr": [
+    0.0072148311384993835,
+    0.007594961235950909
+   ]
+  },
+  {
+   "arm": "mean",
+   "row": "1e3_b128|Fg",
+   "label": "fine-tuned, 9-process parent before cooldown, 3 seeds",
+   "x": 0.08435297889202804,
+   "xerr": [
+    0.0008231994743159582,
+    0.0008313122381618243
+   ]
+  },
+  {
+   "arm": "mean",
+   "row": "1e3_b128|Fn",
+   "label": "fine-tuned, 28-process parent, 3 seeds",
+   "x": 0.06215581670240153,
+   "xerr": [
+    0.0007705828559992148,
+    0.0007802561585306539
+   ]
+  },
+  {
+   "arm": "mean",
+   "row": "1e3_b128|Fn_pre",
+   "label": "fine-tuned, 28-process parent before cooldown, 3 seeds",
+   "x": 0.074444442759752,
+   "xerr": [
+    0.0054058389421824116,
+    0.0058291252349648714
+   ]
+  },
+  {
+   "arm": "mean",
    "row": "1e4_b128|S_seed",
    "label": "from scratch, 11 seeds",
    "x": 0.009772879971554686,
@@ -45,51 +85,11 @@
   {
    "arm": "mean",
    "row": "1e4_b128|F",
-   "label": "fine-tuned, 28-process parent with\nlog-rescaled momenta and pair logs, 3 seeds",
+   "label": "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs, 3 seeds",
    "x": 0.027088949393438158,
    "xerr": [
     0.0007543697920571468,
     0.0007759791661873724
-   ]
-  },
-  {
-   "arm": "mean",
-   "row": "1e3_b128|S_seed",
-   "label": "from scratch, 3 seeds",
-   "x": 0.1441516028017759,
-   "xerr": [
-    0.0072148311384993835,
-    0.007594961235950909
-   ]
-  },
-  {
-   "arm": "mean",
-   "row": "1e3_b128|Fg",
-   "label": "fine-tuned, 9-process parent before cooldown, 3 seeds",
-   "x": 0.08435297889202804,
-   "xerr": [
-    0.0008231994743159582,
-    0.0008313122381618243
-   ]
-  },
-  {
-   "arm": "mean",
-   "row": "1e3_b128|Fn",
-   "label": "fine-tuned, 28-process parent, 3 seeds",
-   "x": 0.06215581670240153,
-   "xerr": [
-    0.0007705828559992148,
-    0.0007802561585306539
-   ]
-  },
-  {
-   "arm": "mean",
-   "row": "1e3_b128|Fn_pre",
-   "label": "fine-tuned, 28-process parent before cooldown, 3 seeds",
-   "x": 0.074444442759752,
-   "xerr": [
-    0.0054058389421824116,
-    0.0058291252349648714
    ]
   },
   {
@@ -115,7 +115,7 @@
   {
    "arm": "mean",
    "row": "1e4_b2048|F",
-   "label": "fine-tuned, 28-process parent with\nlog-rescaled momenta and pair logs, 3 seeds",
+   "label": "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs, 3 seeds",
    "x": 0.09775232926224077,
    "xerr": [
     0.0022085427289303405,
@@ -134,12 +134,12 @@
  "order": "given",
  "headings": [
   [
-   "1e4_b128|S_seed",
-   "$D_{\\rm train}=10^4$, batch 128"
-  ],
-  [
    "1e3_b128|S_seed",
    "$D_{\\rm train}=10^3$, batch 128"
+  ],
+  [
+   "1e4_b128|S_seed",
+   "$D_{\\rm train}=10^4$, batch 128"
   ],
   [
    "1e4_b2048|S_seed",
