@@ -429,25 +429,42 @@ Step 13 revision, FIX applied (design-reviewer 2026-12-21):
   d(pred, P*), the networks zero shot and at D = 10, 1000 (and from scratch at those D), each histogram at unit area.
 - repo-reviewer FIX at 22255d589 (open): the fine-tunes of the other four pretrainings (228 reads) restore the brief's
   "every pretraining s11c_c had"; the two linear PDG-id inputs lean toward P* zero shot and have no fine-tuned panel.
-Step 15 (2026-12-21): the fine-tunes of the four other pretrainings, so copy_dist covers every pretraining at every D
-(repo-reviewer FIX at 22255d589, restoring the 2026-12-21 brief's "every pretraining s11c_c had", which the step 13
-design-reviewer FIX had cut to two; the two linear PDG-id inputs lean toward P* zero shot, 11 and 10 of 15, and had no
-fine-tuned panel).
+Step 15 (2026-12-21): the fine-tunes of the four other pretrainings, so copy_dist has every pretraining at every D.
+Why: D632's question ("is it just mimicking a close example?") asked of these four pretrainings' fine-tunes: the two
+linear PDG-id pretrainings lie nearer P* than the truth zero shot (11 and 10 of 15 t t~ H + X targets); does that lean
+survive fine-tuning? This widens s11c_c (which fine-tuned only all QN and PDG id, token); repo-reviewer FIX at
+22255d589 asked for it. The full grid (not D = 10 only, not the two linear inputs only) is kept: "an investigation
+includes every configuration that tests it, within budget", and it costs a few GPU-h.
 - States: no_BL, no_BL_spin, species, species_mass at d10, d100, d1000 (s11c.FT_REST4), the 19 new targets: 228 reads
-  of step 10's best trials (s4bft_cells), nothing retrained.
+  of step 10's best trials (s4bft_cells), nothing retrained. The fine-tunes' own preds_test.npz are on the VEGAS
+  mixture pool, not the MadEvent pool, so new reads are needed.
 - Placement: 215 of the 228 checkpoints are on Jean Zay, 13 on CC-IN2P3. Jean Zay is not used this turn (not asked);
-  the 215 sigma_stage folders (129 MB) are site-copied to CC $SCRATCH/zz_s11c_ckpt/runs/<sweep>/<trial>/sigma_stage
-  (new folder, nothing overwritten; the runs/<sweep> part keeps ZS_SAVE_PER_PARENT's folder name); every pool (19
-  dsigma test pools and 19 own test pools) checked present on CC 2026-12-21. site pick FA --jobs 19: ccin2p3 19 jobs,
-  done in ~0.4 h. 19 jobs of scripts/job_zero_shot_parent.sh, one per target, 12 parents each, reads to
-  $SCRATCH/zz_s11c_ft/<sweep>/ (new subfolders); the own test pool added to a job for each arm's first cell (the
-  self-check: these four arms' fine-tunes were never read before).
-- Cost: step 14's CC jobs (1-3 parents, ~1 min setup + ~15-45 s a parent and pool); 12 parents x 1-2 pools: ~10-20
-  min; --hdr=--time=00:45:00; upper 19 x 0.75 = 14 GPU-h at the limit, expected ~4 GPU-h.
+  the 215 sigma_stage folders (1.8 GB on CC, 8.4 MB each) are site-copied to CC $SCRATCH/zz_s11c_ckpt/runs/<sweep>/
+  <trial>/sigma_stage (new folder, nothing overwritten; the runs/<sweep> part keeps ZS_SAVE_PER_PARENT's folder name);
+  every pool (19 dsigma test pools and 19 own test pools) checked present on CC 2026-12-21. site pick FA --jobs 19:
+  ccin2p3 19 jobs. 19 jobs of scripts/job_zero_shot_parent.sh (s11c.py jobs_rest4), one per target, 12 parents each,
+  reads to $SCRATCH/zz_s11c_ft/<sweep>/ (new subfolders; no two parents of a job share a sweep folder).
+- Self-check: 5 of the 19 jobs carry the target's own test pool (each arm's first cell), so all 12 parents of those
+  jobs read it (60 own-pool reads); s11c.py own_check compares every one with the cell's recorded
+  m = med|ln|M|^2_pred - ln|M|^2_true| on its own test pool (data/s4bft_m_*.json), s4bft_dsigma's rule |dm| <= 1e-4,
+  and refuses if one fails or an arm has none; it runs before hist_fetch.
+- Cost: job_zero_shot_parent.sh runs zero_shot_parent.py once a parent, so the ~1 min setup is paid 12 times:
+  12 x (1 min + 1-2 x 15-45 s) ~ 15-30 min a job; --hdr=--time=00:45:00 (<= 2x); upper 19 x 0.75 = 14 GPU-h at the
+  limit, expected ~5-10 GPU-h; disk 1.8 GB of checkpoints + < 1 GB of reads (90 GB free).
 - Then: copy_dist.py hist_fetch on the new states (CC CPU jobs), FT_ARMS = ARMS6 in copy_dist.py (from scratch only
   beside all QN and PDG id, token, the two inputs that have one, said in the caption), redraw copy_dist with six
   columns, cold read 2, repo-reviewer and notes-editor re-review, words-check. No verdict written (his open question).
+- Noise: each cell is one fine-tune (its sweep's best trial), no seed replicate; columns are told apart only by the
+  bootstrap over targets (15; 2 for H H t t~), said in the caption; a count "k of 15" difference inside that interval
+  is not read as an arm effect.
+- Expected outcomes: (no, expected from all QN and PDG id, token: 0 of 17 nearer P* at D = 10) the linear inputs'
+  lean is gone after fine-tuning, and results.tex's "no prediction lies nearer P* than the truth" extends to every
+  pretraining; (yes) species / species_mass still nearer P* on some targets at D = 10: the sentence is narrowed to the
+  inputs it holds for and the open verdict question to Joaquin gains that panel. Either way the text says whether the
+  zero-shot lean toward P* survives fine-tuning, per input.
 - Cases: a read job failing (triaged; reads per parent, idempotent, resubmitted); a copied checkpoint missing or
   incomplete (zero_shot_parent fails on the missing parent, job_zero_shot_parent.sh exits on ZERO_SHOT_MISSING);
-  a self-check far from the fine-tune's own recorded test loss (the read path is wrong: stop, nothing drawn); a site
-  down (wait, said).
+  own_check failing (the read path is wrong: stop, nothing drawn); a site down (wait, said).
+Step 15, design-reviewer FIX 2026-12-21 applied: purpose restated (a widening on D632, not a restoration); own_check
+with s4bft_dsigma's 1e-4 rule before hist_fetch; expected outcomes; noise; disk 1.8 GB; time per job with the setup
+per parent, expected 5-10 GPU-h; the 60 own-pool reads all used as self-checks.

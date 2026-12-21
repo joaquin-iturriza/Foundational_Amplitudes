@@ -77,6 +77,41 @@ def jobs_on(states, site, ckpt_root):
     return list(out.values())
 
 
+OWN_SRC = r"""
+import glob, json, os, sys
+import numpy as np
+import siteconf
+out = {}
+for k in sys.argv[2:]:
+    f = glob.glob(os.path.join(siteconf.SCRATCH, sys.argv[1], k, "*.npz"))
+    out[k] = {os.path.basename(x)[:-4]: float(np.median(np.abs(np.load(x)["q"] - np.load(x)["t"]))) for x in f}
+print("S11C_OWN " + json.dumps(out))
+"""
+
+
+def own_check(states=FT_REST4):
+    """(local; a CC CPU job, call again) the self-check of step 15's reads, s4bft_dsigma's rule: every own-test-pool
+    read in $SCRATCH/FT_SAVE/<cell>/<t>.npz reproduces the cell's recorded m = med|ln|M|^2_pred - ln|M|^2_true| on its
+    own test pool (data/s4bft_m_*.json) within 1e-4; refuses if an arm has none"""
+    import re
+    from analysis.common.readers import site_python
+    os.environ.setdefault("SITE_PYTHON_ITEM", "extrap_explain")
+    ref = {}
+    for site in ("ccin2p3", "jeanzay"):
+        ref.update(json.load(open(os.path.join(HERE, "data", f"s4bft_m_{site}.json"))))
+    D = {"2": "d10", "4": "d100", "6": "d1000"}
+    nt = new_targets()
+    ks = sorted(k for k in json.load(open(os.path.join(HERE, "data", "s4bft_cells.json")))
+                if (m := re.match(r"s4bft_(.+?)_((?:v4|dc)_.+)_d(\d)_t\d+$", k)) and m.group(2) in nt and (m.group(1), D[m.group(3)]) in states)
+    got = site_python(OWN_SRC, [FT_SAVE] + ks, "S11C_OWN", job_timeout=1800)
+    rows = {k: (got[k][t], ref[k]["m"]) for k in ks for t in got.get(k, {}) if t == re.match(r"s4bft_.+?_((?:v4|dc)_.+)_d\d_t\d+$", k).group(1)}
+    bad = {k: v for k, v in rows.items() if abs(v[0] - v[1]) > 1e-4}
+    arms = {re.match(r"s4bft_(.+?)_(?:v4|dc)_", k).group(1) for k in rows}
+    print(json.dumps({"checked": len(rows), "bad": bad, "arms": sorted(arms)}))
+    assert not bad and arms == {a for a, _ in states}, ("own-pool check fails", bad, arms)
+    return rows
+
+
 def _register():
     """the catalogue's recipe variants (the __mt mass variants) into mg.PROCESSES, as generation registers them"""
     import yaml
@@ -787,8 +822,8 @@ def pools():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pools", "jobs", "jobs_rest", "jobs_rest4", "selftest", "label_fetch", "v3diff", "step8_fetch", "step8_counts", "where", "read", "claims", "draw"])
-    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "step8_counts": step8_counts, "where": where, "read": read, "claims": claims, "draw": lambda: print(draw() + draw_ds()), "jobs": lambda: print(__import__("json").dumps(jobs())),
+    ap.add_argument("cmd", choices=["pools", "jobs", "jobs_rest", "jobs_rest4", "own_check", "selftest", "label_fetch", "v3diff", "step8_fetch", "step8_counts", "where", "read", "claims", "draw"])
+    {"pools": pools, "selftest": selftest, "label_fetch": label_fetch, "v3diff": v3diff, "step8_fetch": step8_fetch, "step8_counts": step8_counts, "where": where, "read": read, "claims": claims, "draw": lambda: print(draw() + draw_ds()), "own_check": own_check, "jobs": lambda: print(__import__("json").dumps(jobs())),
      # step 13 (copy_dist): FT_REST; revision 1 already self-checked every (site, arm) of qn and pid
      "jobs_rest": lambda: print(__import__("json").dumps(jobs(FT_REST, zs=False, selfcheck=False))),
      # step 15: every parent on CC-IN2P3, Jean Zay's from their copy under $SCRATCH (CKPT_ROOT)
