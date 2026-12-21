@@ -1,5 +1,5 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py f93079309a6fe7a39418a86ba640f7dae1185be5
-# data: 4f23acf5393154800ab7dcf601943d35bfa773eb
+# producer: <interactive> 
+# data: 725e9b78b0b20805d1013c8b05f26d01d7c8d2c2
 ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
 ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$
 ylabel: $d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$

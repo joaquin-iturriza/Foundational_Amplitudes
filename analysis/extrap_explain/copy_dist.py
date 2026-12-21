@@ -288,10 +288,11 @@ def draw():
     s = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))["summary"]
     recs, panels = [], []
     tk = {"xticks": [0, 1, 2, 3], "xticklabels": ["zero shot", "10", "100", "1000"]}
-    for g in GROUPS:
+    for g in ("tth", "scr", "multih"):   # the from-scratch targets (2 of the 15) under the 15 (cold read 2)
+        st = "median, 95% interval" if len(s[g]["targets"]) > 2 else "mean, range of the 2"
         for a in FT_ARMS:
             i = len(panels)
-            panels.append({"label": glabel(g, s[g]) + "\n" + ARMN[a], **tk})
+            panels.append({"label": glabel(g, s[g]) + f"\n{st}\n" + ARMN[a], **tk})
             for src, pre in (("pt", ""), ("scr", "scr_")):
                 for d in DS:
                     v = s[g].get(f"{pre}{a}_{d}")
