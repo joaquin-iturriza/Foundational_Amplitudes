@@ -1119,8 +1119,8 @@ stable 100/100); the param cards carry MT = ymt = 100 / 500, WT = 0.093931 / 40.
 2. n_bad at 500 is MadLoop's per-point double-pole guard, not instability. label_events drops a point when
    |c2_ML - c2_pred| > 1e-3 |c2_pred| (= 2.67e-3) with c2_pred = -8/3 at zero width; the labels run at the card width.
    top_pv's own c2 at the build width crosses 2.67e-3 exactly between the last dropped and the first kept point at all
-   four energies, at |u| = 0.23 .. 0.25 m^2 (triage (iv)). The width shifts c2 at O((Gamma/m)^2) with |u|: 8e-5
-   relative at 172.5, 6.7e-3 at 500, so only 500 crosses. The guard thus removes the whole transition and plateau at
+   four energies, at |u| = 0.23 .. 0.25 m^2 (triage (iv)). The shift grows with |u| up to 1.78e-2 at v = 0.1 (500).
+   (Gamma/m)^2 is 7.5e-5 at 172.5 and 6.7e-3 at 500, which is why only 500 crosses (172.5's c2 not computed). The guard thus removes the whole transition and plateau at
    500 (every |u| >= 0.25 m^2); what is judged there (11 + 1 points) is the deep regime, and the 172.5 -> 500 pair
    has 0 readouts. (1b)'s 2.877e-4 against 3.478e-4 is read on those 12 deep points only. The small-v drops at
    1000 / 3000 TeV (v <= 1.6e-9) are below the judged limits.
