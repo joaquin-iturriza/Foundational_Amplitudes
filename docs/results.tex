@@ -13572,7 +13572,9 @@ validation median along the straight line from the start to the selected weights
 the search's pick replaces the parent in every group by the end of the warmup: each group has moved by $1.2$ to
 $3.97$ times its own norm, most in the last block, while the fine-tune at batch 385 has moved no group by more than
 $0.0871$. At the last step this fine-tune sits closer to its start in every group than the from-scratch network at
-the same standardization moves from its initialization, between $0.0971$ and $0.541$ against $0.238$ to $1.7$.
+the same standardization moves from its initialization, at batch 290 and learning rate 0.0028, between $0.0971$
+and $0.541$ against $0.238$ to $1.7$, and closer in every group than the from-scratch network at its own batch and
+learning rate.
 Along the straight line no arm rises more than a factor $1.05$ above its start, and at $\alpha=0.9$ every arm's
 median is still $65.1$ to $1120$ times its value at the selected weights. Finally, the fine-tune at batch 385 stays
 closer to the parent in every group than the from-scratch network moves from its initialization, so its shortfall
@@ -13588,14 +13590,15 @@ against that network (Fig.~\ref{fig:ftedge_s15_traj}) does not come from leaving
 % claim: F655.line_rise=1.05
 % claim: F.line_09_over_end=65.1
 % claim: SP.line_09_over_end=1120
-% allow: 385 0.9 because they are an arm's batch size and the line's position
+% allow: 385 0.9 290 0.0028 because they are arms' batch sizes and learning rate (data/step15r_runs.json hp) and the line's position
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s15_weights.pdf}
 \caption{The fine-tune at the fine-tune search's pick (black) moves every parameter group of the parent by more
-than its own norm by the end of the warmup, the fine-tune at batch 385 (green) less than the from-scratch network
-at the same standardization (vermillion) moves from its initialization. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
+than its own norm by the end of the warmup; the fine-tune at batch 385 (green) ends closer to the parent in every
+group than the from-scratch network at the same batch and learning rate (blue) moves from its initialization, and
+along the straight line to the selected weights no network crosses a barrier. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$
 standardized as $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup. Blue
 circles: trained from scratch with the target's own $\mu=3.256$, $\sigma=0.146$; vermillion squares: from scratch with
 the parent's $\mu=0.220$, $\sigma=5.474$; green diamonds, reddish-purple down triangles and black triangles: fine-tuned from
@@ -13629,8 +13632,8 @@ validation median of $9.66\times10^{-6}$, like its siblings, but its validation 
 $3.81\times10^{-9}$ and $1.01\times10^{-7}$ (Fig.~\ref{fig:ftedge_s14_s43}). Finally, the checkpoint of lowest
 validation loss for this seed has a slightly smaller MSE, $2.86\times10^{-6}$, and a median $71.1$ times larger:
 when a run's MSE is set by a tail far above its median, selection on the validation loss, here the standardized
-MSE of the mean (the run's recorded selection loss, $3.58\times10^{-6}$, is that MSE), picks a checkpoint that
-is worse on the bulk.
+MSE of the mean ($3.58\times10^{-6}$ at this seed's selected checkpoint), picks a checkpoint that is worse on the
+bulk.
 % src: python3 analysis/ft_edge/s14_traj.py --claims @cfda71d5f
 % claim: s43.best_val_loss=3.58e-6
 % claim: sd0p3611.refit_8500=2.02e-5
@@ -13650,9 +13653,10 @@ is worse on the bulk.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_traj.pdf}
-\caption{The wider the target's standardization at the target's own mean, the higher a network trained from scratch
-sits in its validation median at step 5830 and in the error of a head refit on its features at step 8500; before
-step 100 the refit head is the same for all. One-loop
+\caption{The wider the target's standardization at the target's own mean, each width at its own searched batch size
+and learning rate, the higher a network trained from scratch sits in its validation median at step 5830 and in the
+error of a head refit on its features at step 8500, where widths 0.146 and 0.361 tie; before step 100 the refit
+error is the same for all. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup, every network trained
 from scratch at its own width's searched batch size and learning rate: 385 and 0.0018 at $\sigma=0.146$, 2639 and
