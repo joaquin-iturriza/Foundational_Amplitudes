@@ -123,6 +123,9 @@ def level():
                 d[f"{fk}_{k}_med_abs"] = round(float(np.median([abs(M[(fk, k, n)]) for n in ns])), 2)
             o = [off[n]["g"]["bias"] for n in ns]
             d[f"{fk}_rho_offg"] = round(float(spearmanr(o, [M[(fk, "T_g", n)] for n in ns]).statistic), 2)
+        # the F_g network's level against the count fit's guess T_hat - med T (fig. second row, right): its slope
+        d["add_slope_offg"] = round(float(np.polyfit([-M[("add", "T_g", n)] for n in ns],
+                                                     [off[n]["g"]["bias"] for n in ns], 1)[0]), 2)
         print(json.dumps(d))
     for n in F.NAMED[:3]:
         print(json.dumps({"probe": n, **{f"{fk}_{k}": round(M[(fk, k, n)], 2) for fk in ("add", "glu")
