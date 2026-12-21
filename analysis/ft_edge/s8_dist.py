@@ -84,17 +84,33 @@ def spec(s):
 
 
 def claims(s):
-    """per arm: the geometric mean over seeds of the test median |r|, and the largest |N_pred/N_true - 1| of the
-    seed-mean counts over the bins holding at least 50 true events (the bulk of the truepred figure)"""
-    _, truep = spec(s)
+    """per arm, a property of that arm alone (the bins fixed by the true test events, not by the set's other arms):
+    gmed      the geometric mean over seeds of the test median |r|
+    dev_pct   the largest |N_pred / N_true - 1| (percent) of the seed-mean counts of ln(V/B) over every bin with true events
+    pull      the largest |N_pred - N_true| / sqrt(N_true) over those bins: the deviation in units of the true count's
+              Poisson error, so a tail bin of 3 events and a bulk bin of 200 are judged on one scale (no event threshold)
+    mode_seeds  each seed's modal bin of log10|r| (its peak, on the set's delta-plot bins) and its peak density"""
+    by = per_arm(s)
+    seeds = {}
+    for key in sorted(R.load(s)[1]):   # the same order per_arm reads them in
+        seeds.setdefault(key.split("|")[3].rsplit("_t", 1)[0], []).append(int(key.rsplit("|s", 1)[1]))
+    delta, _ = spec(s)
+    lnt = next(iter(by.values()))[0]["lnt"].astype(float)
+    et = np.linspace(lnt.min(), lnt.max() + 1e-9, NB + 1)
+    tr = np.histogram(lnt, et)[0].astype(float)
+    k = tr > 0
+    x = sorted({d["x"] for d in delta["records"] if d["panel"] == 0 and "y" in d})
+    ed = np.r_[x[0] - (x[1] - x[0]) / 2, (np.array(x[1:]) + np.array(x[:-1])) / 2, x[-1] + (x[1] - x[0]) / 2]
     out = {}
-    for a, vs in per_arm(s).items():
-        out[a] = {"gmed": float("%.3g" % np.exp(np.mean([np.log(np.median(np.abs(v["r"]))) for v in vs]))), "n": len(vs)}
-    for d in truep["records"]:
-        t, q = np.asarray(d["truth"], float), np.asarray(d["pred"], float)
-        k = t >= 50
-        out[d["arm"]]["bulk_ratio_dev"] = float("%.3g" % np.abs(q[k] / t[k] - 1).max())
-        out[d["arm"]]["bulk_ratio_dev_pct"] = float("%.3g" % (100 * np.abs(q[k] / t[k] - 1).max()))
+    for a, vs in by.items():
+        q = np.mean([np.histogram(lnt + v["r"].astype(float), et)[0] for v in vs], 0)
+        modes = {}
+        for sd, v in zip(seeds[a], vs):
+            h = np.histogram(np.log10(np.maximum(np.abs(v["r"].astype(float)), FLOOR)), ed)[0] / len(v["r"]) / np.diff(ed)
+            modes[f"s{sd}"] = {"mode": float("%.2g" % x[int(h.argmax())]), "peak": float("%.3g" % h.max())}
+        out[a] = {"gmed": float("%.3g" % np.exp(np.mean([np.log(np.median(np.abs(v["r"]))) for v in vs]))), "n": len(vs),
+                  "dev_pct": float("%.3g" % (100 * np.abs(q[k] / tr[k] - 1).max())),
+                  "pull": float("%.3g" % (np.abs(q[k] - tr[k]) / np.sqrt(tr[k])).max()), "mode_seeds": modes}
     return out
 
 
