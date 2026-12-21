@@ -710,12 +710,22 @@ def _queued_sweep(w, with_log=True, pid=None):
     return d
 
 
+def _live_wrapper(w):
+    """A live process whose argv carries the driver log path, as the detach wrapper's does."""
+    import subprocess, sys
+    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", os.path.join(w.tmp, "driver.log")])
+
+
 def test_w7b_quiet_live_driver_is_not_stuck(world):
-    # drive.py logs only on events: nothing moves for 3.5 h, but the wrapper pid is alive (or, no pid known, trials fly)
-    for with_log, pid in ((True, os.getpid()), (False, None)):
+    # drive.py logs only on events: nothing moves for 3.5 h, but the wrapper is alive (or, no pid known, trials fly)
+    for with_log in (True, False):
         w = world()
-        d = _queued_sweep(w, with_log=with_log, pid=pid)
-        code, h = w.wait(sweep=[d])
+        pr = _live_wrapper(w) if with_log else None
+        try:
+            d = _queued_sweep(w, with_log=with_log, pid=pr.pid if pr else None)
+            code, h = w.wait(sweep=[d])
+        finally:
+            pr and pr.kill()
         assert code == 0 and h >= 3.5, (with_log, code, h)
 
 
@@ -766,3 +776,25 @@ def test_w7f_second_quiet_stretch_is_told_again(world):
     w.c.commit()
     code, h = w.wait(sweep=[d])
     assert code == 5 and 2.5 <= h < 2.55, (code, h)
+
+
+def test_w7e_live_pid_of_another_process_is_dead(world):
+    w = world()
+    d = _queued_sweep(w, pid=os.getpid())       # alive, but its argv does not carry the driver log (a reused pid)
+    w.timeline = []
+    code, h = w.wait(sweep=[d])
+    assert code == 7 and h < 0.1, (code, h)
+
+
+def test_w7g_done_written_between_the_reads_is_an_end(world, monkeypatch):
+    w = world()
+    d = _queued_sweep(w, pid=os.getpid())
+    w.timeline = []
+    log = os.path.join(w.tmp, "driver.log")
+
+    def gone(pid, lp):      # the wrapper writes <log>.done and exits just after the first read
+        json.dump({"rc": 0, "log": log}, open(log + ".done", "w"))
+        return False
+    monkeypatch.setattr(w.m, "_driver_alive", gone)
+    code, h = w.wait(sweep=[d])
+    assert code == 0 and h < 0.1, (code, h)
