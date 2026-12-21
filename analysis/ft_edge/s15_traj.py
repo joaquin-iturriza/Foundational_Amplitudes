@@ -1,0 +1,68 @@
+"""ft_edge step 15 (design 2026-12-21): the training trajectories of the fine-tunes and the from-scratch networks on
+e+e- -> t t~ one loop (V/B), D_train 3162, from data/step15r_traj.json (trajectory.py, 24 log-spaced checkpoints).
+
+Per arm and checkpoint: the geometric mean over its seeds with a min-max bar (D254), of the val median
+|ln((V/B)_pred/(V/B)_true)|, the val median of a ridge head refit on the frozen representation, the CKA of each block's
+representation against the start (averaged over the blocks) and the relative distance of the weights from the start
+(quadrature sum over parameter groups). A seed that blew up (F seed 42, step 879) is drawn up to its last checkpoint.
+    python3 analysis/ft_edge/s15_traj.py   -> data/s15_traj_spec.json, figs/ft_edge_s15_traj, drawn by tools/plot.py
+"""
+import json, os, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+# arm: (run dir prefix, trial indices, legend, colour, marker), best to worst on the final test median
+ARMS = {"S": ("ftedge_s11_scr_ee_ttbar_nlo/trial_103", ("00", "01", "02"), r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
+        "FatS": ("ftedge_s11_ft_ee_ttbar_nlo/trial_103", ("30", "31", "32"), "fine-tuned, batch 385, lr 0.0018", "green", "D"),
+        "SP": ("ftedge_s13_spsrch_ee_ttbar_nlo/trial_105", ("50", "51", "52"), r"from scratch, parent's $\mu$, $\sigma$", "vermillion", "s"),
+        "F655": ("ftedge_s15_ft_ee_ttbar_nlo/trial_109", ("00", "01", "02"), "fine-tuned, batch 285, lr 0.012", "purple", "v"),
+        "F": ("ftedge_s11_ft_ee_ttbar_nlo/trial_103", ("10", "11", "12"), "fine-tuned, batch 1339, lr 0.055", "black", "^")}
+Q = {"val": lambda s: s["val"]["med_r"], "refit": lambda s: s["refit_val"]["med_r"],
+     "cka": lambda s: float(np.mean(list(s["cka"].values()))),
+     "dist": lambda s: float(np.sqrt(sum(v ** 2 for v in s["dist_rel"].values())))}
+MED = r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"
+YL = {"val": MED, "refit": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge}/(V/B)_{\rm true})|$",
+      "cka": r"$\frac{1}{8}\sum_b \mathrm{CKA}(h_b^{(k)}, h_b^{(0)})$",
+      "dist": r"$\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$"}
+g = lambda x: float(np.exp(np.mean(np.log(x))))
+
+
+def series(d):
+    """{arm: {quantity: [(step, gmean, min, max)]}} over the seeds present at each step (step 0 left out of the log x)"""
+    out = {}
+    for a, (pre, idx, *_) in ARMS.items():
+        runs = [next(v for k, v in d.items() if k.endswith(pre + i)) for i in idx]
+        steps = sorted({s["step"] for r in runs for s in r["steps"] if s["step"] > 0})
+        for q, f in Q.items():
+            rows = []
+            for k in steps:
+                x = [f(s) for r in runs for s in r["steps"] if s["step"] == k]
+                x = [v for v in x if v > 0] if q != "cka" else x
+                if x:
+                    m = g(x) if q != "cka" else float(np.mean(x))
+                    rows.append((k, m, min(x), max(x)))
+            out.setdefault(a, {})[q] = rows
+    return out
+
+
+def main():
+    d = json.load(open(os.path.join(HERE, "data", "step15r_traj.json")))
+    s = series(d)
+    arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3} for a, (_, _, lab, c, m) in ARMS.items()}
+    rec = [{"panel": p, "arm": a, "x": k, "y": m, "yerr": [m - lo, hi - m]}
+           for p, q in enumerate(Q) for a in ARMS for k, m, lo, hi in s[a][q]]
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s15_traj", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
+            "panels": [{"label": "", "ylabel": YL[q], "yscale": "linear" if q == "cka" else "log"} for q in Q]}
+    p = os.path.join(HERE, "data", "s15_traj_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    print(json.dumps({a: {q: [(k, float("%.3g" % m)) for k, m, *_ in v if k in (92, 416, 885, 1882, 5830, 8500)]
+                          for q, v in s[a].items()} for a in ARMS}))
+
+
+if __name__ == "__main__":
+    main()
