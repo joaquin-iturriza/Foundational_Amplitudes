@@ -763,7 +763,7 @@ class BaseExperiment:
             if (
                 ft is not None
                 and ft.get("pretrained_path", None) is not None
-                and (ft.get("layer_decay", 1.0) != 1.0 or ft.get("freeze_blocks", []) or ft.get("head_lr_scale", 1.0) != 1.0)
+                and (ft.get("layer_decay", 1.0) != 1.0 or ft.get("freeze_blocks", []))
             ):
                 from fine_tune import build_ft_param_groups
                 param_groups = build_ft_param_groups(
@@ -771,7 +771,6 @@ class BaseExperiment:
                     base_lr=self.cfg.training.lr,
                     lr_scale=ft.get("lr_scale", 1.0),
                     layer_decay=ft.get("layer_decay", 1.0),
-                    head_lr_scale=ft.get("head_lr_scale", 1.0),
                 )
             elif ft is not None and ft.get("pretrained_path", None) is not None:
                 # Fine-tuning without LLRD: global lr_scale only
@@ -901,7 +900,38 @@ class BaseExperiment:
                 LOGGER.warning(
                     f"Cannot load optimizer from {model_path}, starting from scratch"
                 )
+        self._init_mu_row_scale()
 
+    def _init_mu_row_scale(self):
+        """fine_tune.head_lr_scale (ft_edge step 17): the mu row of linear_out (row 0 of its weight and bias, the row
+        fine_tune.linear_probe writes) moves s times its optimizer update; _step writes it back after optimizer.step.
+        Exact as an lr scale for AdamW without weight decay (the update is elementwise, the moments do not see the lr),
+        so the row must sit in such a group; the sigma row and the body are untouched."""
+        ft = self.cfg.get("fine_tune", None)
+        s = float(ft.get("head_lr_scale", 1.0)) if ft is not None else 1.0
+        self._mu_rows, self._mu_row_scale = [], None
+        if s == 1.0:
+            return
+        lins = [m for n, m in self.model.named_modules()   # the net's readout, not a block's attention output
+                if n.split(".")[-1] == "linear_out" and "blocks" not in n.split(".")]
+        assert len(lins) == 1, f"head_lr_scale: expected one linear_out, found {len(lins)}"
+        head = getattr(lins[0], "readout_s", None) or lins[0]   # L-GATr slim's MuPReadout holds its scalar rows there
+        rows = [t for t in (head.weight, getattr(head, "bias", None)) if t is not None]
+        for t in rows:
+            g = next(g for g in self.optimizer.param_groups if any(p is t for p in g["params"]))
+            assert not g.get("use_muon", False) and float(g.get("weight_decay", 0.0)) == 0.0, \
+                "head_lr_scale is exact only for an AdamW group without weight decay"
+        self._mu_rows, self._mu_row_scale = rows, s
+        LOGGER.info(f"Fine-tuning: the mu row of linear_out moves {s:g} x its update (fine_tune.head_lr_scale)")
+
+    def _optimizer_step(self):
+        """optimizer.step, then fine_tune.head_lr_scale's mu row set back to s x its update (_init_mu_row_scale)"""
+        rows = getattr(self, "_mu_rows", [])
+        before = [t.detach()[0].clone() for t in rows]
+        self.optimizer.step()
+        with torch.no_grad():
+            for t, b in zip(rows, before):
+                t[0].copy_(b + self._mu_row_scale * (t[0] - b))
 
     def _init_scheduler(self):
         if self.cfg.training.scheduler is None:
@@ -2393,7 +2423,7 @@ class BaseExperiment:
         if getattr(self, "_adamw_warmup", 0) > 0:
             self.optimizer.adamw_lr_mult = min(1.0, step / self._adamw_warmup)
         with torch.profiler.record_function("step_optimizer"):
-            self.optimizer.step()
+            self._optimizer_step()
         if self.ema is not None:
             self.ema.update()
 

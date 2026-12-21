@@ -205,7 +205,6 @@ def build_ft_param_groups(
     base_lr: float,
     lr_scale: float,
     layer_decay: float,
-    head_lr_scale: float = 1.0,
 ) -> list:
     """Build parameter groups with layer-wise LR decay for fine-tuning.
 
@@ -221,8 +220,6 @@ def build_ft_param_groups(
         Global fine-tuning LR multiplier.
     layer_decay : float
         Decay factor per depth level. 1.0 = no decay.
-    head_lr_scale : float
-        Extra multiplier on the readout's (linear_out, depth 0) lr; 0 freezes it in place (fine_tune.head_lr_scale).
     """
     # LLoCa: wrapper.net (LLOCAMuPTransformer) .net (MuPTransformer); the L-GATr nets hold blocks/linear_in/linear_out
     # directly under wrapper.net (models/lgatr_slim_mup.py), so the same depths read one level up
@@ -254,7 +251,7 @@ def build_ft_param_groups(
 
     param_groups = []
     for depth in sorted(groups):
-        lr = base_lr * lr_scale * (layer_decay ** depth) * (head_lr_scale if depth == 0 else 1.0)
+        lr = base_lr * lr_scale * (layer_decay ** depth)
         param_groups.append({"params": groups[depth], "lr": lr})
         LOGGER.debug(f"LLRD depth={depth}: lr={lr:.2e}, n_param_tensors={len(groups[depth])}")
 

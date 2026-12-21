@@ -321,16 +321,45 @@ def test_llrd_param_groups_on_slim():
     assert all(lr[id(p)] == 0.25 for p in w.net.blocks[-2].parameters() if p.requires_grad)
 
 
-def test_head_lr_scale_param_groups():
-    """fine_tune.head_lr_scale (ft_edge step 17): only the readout's lr is scaled, 0 included; the blocks keep theirs."""
-    from fine_tune import build_ft_param_groups
-    torch.manual_seed(0)
-    w = _slim("HETEROSC", sign=True)
-    for hs in (0.0, 0.1):
-        g = build_ft_param_groups(w, base_lr=1.0, lr_scale=0.5, layer_decay=1.0, head_lr_scale=hs)
-        lr = {id(p): x["lr"] for x in g for p in x["params"]}
-        assert all(lr[id(p)] == 0.5 * hs for p in w.net.linear_out.parameters())
-        assert all(lr[id(p)] == 0.5 for b in w.net.blocks for p in b.parameters() if p.requires_grad)
+def test_head_lr_scale_mu_row():
+    """fine_tune.head_lr_scale (ft_edge step 17): the mu row of the readout moves s x its AdamW update, the sigma row and
+    the body as without the key; s = 1 is bit-identical to no key; a Muon or weight-decayed group is refused."""
+    from base_experiment import BaseExperiment
+    from omegaconf import OmegaConf
+
+    def run(ft, wd=0.0):
+        torch.manual_seed(0)
+        w = _slim("HETEROSC")
+        stub = type("S", (), {"_init_mu_row_scale": BaseExperiment._init_mu_row_scale,
+                              "_optimizer_step": BaseExperiment._optimizer_step})()
+        stub.cfg, stub.model = OmegaConf.create({"fine_tune": ft}), w.net
+        stub.optimizer = torch.optim.AdamW(w.net.parameters(), lr=1e-2, weight_decay=wd)
+        stub._init_mu_row_scale()
+        torch.manual_seed(1)
+        x = torch.randn(4, 3, w.net.linear_out.readout_s.in_features)
+        out = w.net.linear_out.readout_s(x)   # rows [mu, sigma]; the body's grads enter through the blocks' own test
+        (out[..., 0].square().mean() + out[..., 1].exp().mean()).backward()
+        return stub, w.net.linear_out.readout_s
+
+    def step(ft, wd=0.0):
+        stub, rs = run(ft, wd)
+        w0, b0 = rs.weight.detach().clone(), rs.bias.detach().clone()
+        stub._optimizer_step()
+        return w0, b0, rs.weight.detach().clone(), rs.bias.detach().clone()
+    w0, b0, w1, b1 = step({})
+    a = step({"head_lr_scale": 1.0})
+    assert torch.equal(a[2], w1) and torch.equal(a[3], b1), "scale 1 not bit-identical to no key"
+    z = step({"head_lr_scale": 0.0})
+    assert torch.equal(z[2][0], w0[0]) and torch.equal(z[3][0], b0[0]), "scale 0 moved the mu row"
+    assert torch.equal(z[2][1], w1[1]) and not torch.equal(z[2][1], w0[1]), "the sigma row did not move as without the key"
+    t = step({"head_lr_scale": 0.1})
+    assert torch.allclose(t[2][0] - w0[0], 0.1 * (w1[0] - w0[0]), atol=1e-7), "scale 0.1 is not a tenth of the update"
+    try:
+        step({"head_lr_scale": 0.0}, wd=0.1)
+    except AssertionError as e:
+        assert "weight decay" in str(e)
+    else:
+        raise AssertionError("a weight-decayed readout group was not refused")
 
 
 def test_slim_asym_factor_head():
