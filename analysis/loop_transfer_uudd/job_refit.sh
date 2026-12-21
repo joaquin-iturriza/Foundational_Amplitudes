@@ -11,10 +11,11 @@
 # in the CC CPU partition's memory (FA-ccin2p3-23b5e79d, 2026-12-21). Each read writes into this job's own directory
 # ($SCRATCH/zz_ltu_refit_<job id>/<run name>.json, its work dir beside it): trajectory.py refuses a work dir that exists,
 # so a job killed mid-read (as 23b5e79d) never blocks the next one (FA-ccin2p3-3f466f9e).
-#   job_refit.sh <finished run dir> ...
+#   job_refit.sh <finished run dir> ...   (or LTR_REFIT_DIRS="<dir> ..." in the environment)
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
+[ $# -eq 0 ] && set -- $LTR_REFIT_DIRS   # site submit passes no arguments: the run dirs come by --env LTR_REFIT_DIRS="<dir> ..."
 OUT="$SCRATCH/zz_ltu_refit_${SLURM_JOB_ID:-$$}"; mkdir -p "$OUT"
 for d in "$@"; do
     python analysis/ft_edge/trajectory.py "$d" --best-only --out "$OUT/$(basename "$d").json" || exit $?
