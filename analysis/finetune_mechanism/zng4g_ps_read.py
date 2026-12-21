@@ -155,7 +155,7 @@ def main():
     for c, arms in CELLS.items():
         res["cells"][c] = read_cell(c, arms, raw, own, res)
     json.dump(res, open(os.path.join(HERE, "data", "zng4g_ps.json"), "w"), indent=1)
-    print(json.dumps(res))   # one line: verify_claims reads the last {...} line
+    print(json.dumps(res), flush=True)   # one line: verify_claims reads the last {...} line (flushed before plot.py writes)
     plot(res)
 
 
