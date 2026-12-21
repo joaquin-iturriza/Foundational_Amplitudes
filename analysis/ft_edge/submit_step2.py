@@ -206,7 +206,7 @@ def main():
             print("  " + " ".join(cmd)); continue
         r = subprocess.run(cmd, capture_output=True, text=True)
         m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
-        done.append(dict(j, run_dir=rd, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-400:]))
+        done.append(dict(j, run_dir=rd, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[:2000]))
         print("  ", done[-1]["rid"] or done[-1]["err"])
     if done:
         out = f"{R}/analysis/ft_edge/data/{'step2_smoke.json' if a.smoke else runs_json}"
