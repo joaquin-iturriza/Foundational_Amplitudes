@@ -1,4 +1,4 @@
-loop_transfer_uudd step [40] rev 3 (2026-12-21; rev 2 and rev 1 below): a config check at submission, for every study
+loop_transfer_uudd step [40] rev 3 (2026-12-21; rev 2 and rev 1 below): a config check at run start, with an item-level read check, for every study
 
 Purpose. A fine-tune and the run it is compared with (its parent, its from-scratch control) must see the same data and
 preprocessing except where the study means them to differ. 2026-12-14 (e5f25c1fb, D630) changed the default
