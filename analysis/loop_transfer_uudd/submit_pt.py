@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(R, "sweep"))
 from submit_fixed_batch import missing  # noqa: E402
+import cfg_pairs  # noqa: E402
 
 P = "uubar_ddbarg_qcdborn_nlo"
 SEEDS = (42, 43, 44)
@@ -94,6 +95,8 @@ def main():
                    "--hdr=--time=%02d:%02d:00" % divmod(round(1.5 * (W_S if a.arm == "Scc" else W_F)[k] + 15), 60),   # the F controls' rule (submit_fixed_batch.py): 1.5 x work + 15 min
                    "--est-gpu-hours", f"{h:.2f}", "--disk-gb", "0.1",
                    "--", t, a.parent or "-", *([tag] if a.arm == "Scc" else [f"{tag}s{s}", f"seed={s}", f"training.batchsize={b2}"]), *EXTRA[a.arm]]
+            ctl, csite, dec = cfg_pairs.pt(a.arm, t0, s, ca)   # tools/cfg_check.py reads them in the run (step 40)
+            cmd = cfg_pairs.add_env(cmd, ctl, dec)
             if a.dry:
                 print(" ".join(cmd)); continue
             r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
@@ -101,6 +104,8 @@ def main():
             rec = dict(arm=a.arm, k=k, seed=s, trial=t, B2=b2, run_dir=rd, site=a.site, rid=m.group(1) if m else None,
                        err=None if m else r[-400:])
             print(rd, rec["rid"] or rec["err"], flush=True)
+            if rec["rid"]:
+                cfg_pairs.record("loop_transfer_uudd", rd, a.site, ctl, csite, dec)
             old = json.load(open(OUT)) if os.path.exists(OUT) else []   # after every submission: a killed batch keeps its record
             json.dump(old + [rec], open(OUT, "w"), indent=1)
 

@@ -19,6 +19,7 @@ R = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, R)
 sys.path.insert(0, HERE)
 import submit_edge as E  # noqa: E402
+from tools.cfg_check import BOOK, flat, same  # noqa: E402  (moved there, step 40)
 
 OWN = {"Sinp": {"data.input_stats_from", "data.input_stats_parts", "data.offshell_stats"},   # FnoLD: submit_pt.py, one override on its control
        "SPT": {"data.target_stats_from"}, "Sb2": set()}
@@ -27,28 +28,6 @@ REPAIR = {"S": {"data.drop_properties"}, "SP": {"data.drop_properties"}, "SatF":
 # P_T against L22ddg: the new pool (recipe), the cache rule, its own name
 PT_OWN = {"data.processes_file", "data.require_cache", "sweep_name"}
 # data.train_draw: L22ddg predates D907 (no key: the first rows); P_T pins prefix
-# the run's bookkeeping: where it writes, its names and indices, its checkpoint steps, the step count it is told twice
-BOOK = ("run_dir", "base_dir", "exp_name", "run_name", "warm_start_idx", "training.result_path", "training.is_dyhpo_run",
-        "training.increment_steps", "training.save_model_at_steps", "training.save_model_at_steps_dir", "plot",
-        "data.dataset", "data.amp_orders", "data.memmap_in_ram", "run_idx",   # filled at run time (first run of this script)
-        "mlflow.")   # paths under base_dir/exp_name (resolved here, interpolations in a saved config)
-
-
-def same(k, a, b):
-    """equal as written; training.lr to 1e-6 relative (the control's config rounds it, 1e-9 apart on the first run)"""
-    if k == "training.lr" and a is not None and b is not None:
-        return abs(float(a) - float(b)) <= 1e-6 * abs(float(a))
-    if k == "data.train_draw" and {str(a), str(b)} <= {"None", "prefix"}:   # no key (pre-D907) reads the first rows
-        return True
-    root = lambda v: re.sub(r"^\S*?/(runs|recipes)/", r"\1/", str(v))   # a site's absolute checkout path = ${PROJECT_DIR}/
-    return root(a) == root(b)
-
-
-def flat(d, p=""):
-    out = {}
-    for k, v in d.items():
-        out.update(flat(v, f"{p}{k}.") if isinstance(v, dict) else {f"{p}{k}": v})
-    return out
 
 
 def resolved(j):

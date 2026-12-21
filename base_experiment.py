@@ -1,4 +1,5 @@
 import numpy as np
+import yaml
 import random
 import torch
 import torch.nn as nn
@@ -265,6 +266,12 @@ class BaseExperiment:
         # implement all ml boilerplate as private methods (_name)
         t0 = time.time()
 
+        # a resumed segment: the previous segment's config.yaml, read before this one overwrites it (tools/cfg_check.py)
+        prev_cfg = None
+        prev_path = os.path.join(str(self.cfg.run_dir), "config.yaml")
+        if getattr(self, "warm_start", False) and os.path.exists(prev_path):
+            prev_cfg = OmegaConf.to_container(OmegaConf.load(prev_path), resolve=False)
+
         # save config
         LOGGER.debug(OmegaConf.to_yaml(self.cfg))
         self._save_config("config.yaml")
@@ -290,6 +297,7 @@ class BaseExperiment:
         self._save_config("config.yaml", to_mlflow=True)
         if self.cfg.run_idx:        # see above: config_0.yaml duplicated config.yaml in every run (inode quota)
             self._save_config(f"config_{self.cfg.run_idx}.yaml")
+        self._cfg_check(prev_cfg)   # before any step: the parent and control comparisons (tools/cfg_check.py)
         self.init_geometric_algebra()
         src = getattr(self, "_reuse_data_from", None)
         if src is not None:
@@ -340,6 +348,7 @@ class BaseExperiment:
             self._init_scheduler()
             self.train()
             self._save_last_model()
+            self._cfg_check(None, "end")   # a control that started since: recorded, never a stop
 
         if self.device == torch.device("cuda"):
             peak = torch.cuda.max_memory_allocated()
@@ -382,6 +391,21 @@ class BaseExperiment:
             f"Finished experiment {self.cfg.exp_name}/{self.cfg.run_name} after {dt/60:.2f}min = {dt/60**2:.2f}h"
         )
     
+    def _cfg_check(self, prev=None, when="start"):
+        """tools/cfg_check.py: compare this run's config with its parent's (property table, input keys), its CFG_CONTROL
+        runs' and the previous segment's; cfg_check.json in the run dir. cfg_check.stop true stops the run on an
+        undeclared difference (default false: record only, until calibrated). An error in the check never stops it."""
+        from tools.cfg_check import check_run
+        try:
+            rec = check_run(yaml.safe_load(OmegaConf.to_yaml(self.cfg)), prev, self.cfg.run_dir if self.cfg.save else None, when)
+        except Exception as e:
+            LOGGER.warning(f"CFG_CHECK error (the run goes on): {e!r}")
+            return
+        if when == "start" and rec["stop"]:
+            LOGGER.warning(f"CFG_CHECK STOP {rec['stop']}")
+            if self.cfg.get("cfg_check", {}).get("stop", False):
+                raise RuntimeError(f"CFG_CHECK: undeclared differences {[x[:3] for x in rec['stop']]} (cfg_check.json)")
+
     def init_geometric_algebra(self):
         lgatr.primitives.linear.USE_FULLY_CONNECTED_SUBGROUP = (
             self.cfg.ga_settings.use_fully_connected_subgroup

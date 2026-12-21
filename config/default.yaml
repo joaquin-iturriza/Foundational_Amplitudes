@@ -257,6 +257,9 @@ BS_finding:          # find_BS: the gradient noise scale (McCandlish et al. 2018
 
 count_flops: false
 
+cfg_check:      # tools/cfg_check.py: the run's config against its parent's, CFG_CONTROL's and the previous segment's (step 40)
+ stop: false    # true: stop the run at its start on an undeclared difference; false = record only in cfg_check.json (until calibrated)
+
 plot: true
 plotting:
  loss: true

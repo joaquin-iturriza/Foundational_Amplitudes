@@ -37,6 +37,8 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(R, "sweep"))
+import cfg_pairs  # noqa: E402
 import uuddg_read as U  # noqa: E402
 
 P = U.P
@@ -127,6 +129,7 @@ def main():
         gone = missing(a.site, need)
         assert not gone, f"{a.site} lacks {gone}"
     done = []
+    allj = jobs()   # a second list: the loop below shifts its own jobs' idx
     for j in jobs():
         tag = f"d{j['k']} {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
@@ -143,6 +146,8 @@ def main():
                "--", rd, *(["--source", j["source"]] if a.site == "jeanzay" else []),
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
+        ctl, csite, dec = cfg_pairs.edge(j, allj, a.idx_add)   # tools/cfg_check.py reads them in the run (step 40)
+        cmd = cfg_pairs.add_env(cmd, ctl, dec)
         if a.site == "ccin2p3":
             cmd.insert(cmd.index("--hdr=--cpus-per-task=4"), "--hdr=--mem=16G")
         for key, v in hp.items():
@@ -164,6 +169,8 @@ def main():
         m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
         done.append(dict(j, run_dir=rd, site=a.site, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-400:]))
         print("  ", done[-1]["rid"] or done[-1]["err"], flush=True)
+        if done[-1]["rid"]:
+            cfg_pairs.record("loop_transfer_uudd", rd, a.site, ctl, csite, dec)
         # written after every submission: a submitter killed mid-batch (2026-12-14: 19 of 36 out, none recorded) keeps its record
         old = json.load(open(OUT)) if os.path.exists(OUT) else []
         json.dump(old + done[-1:], open(OUT, "w"), indent=1)

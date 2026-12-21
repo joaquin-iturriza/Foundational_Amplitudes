@@ -36,6 +36,8 @@ import subprocess
 import sys
 from collections import Counter, defaultdict
 
+import cfg_pairs
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 P43 = "runs/ho2_pre_T_s43/trial_0000_r1/models/model_run0_best.pt"   # sweep/gen_ho2.py ft_u2_p43_cells' parent
@@ -350,11 +352,15 @@ def main():
         args += ["--env", "FA_RUNS_ON_SCRATCH=1"] if site in scratch_sites else []
         args += ["--", c["trial"], P43 if p else "-", f"{ARMS[arm]}{p}s{s}", f"seed={s}"]
         args += {"F": [f"training.batchsize={c['B2']}"], "K": [], "M": ["training.heterosc_select=mu_mse"]}[arm]
+        ctl, csite, dec = cfg_pairs.fixed_batch(arm, c["trial"], p, s)   # tools/cfg_check.py reads them in the run (step 40)
+        args = cfg_pairs.add_env(args, ctl, dec)
         if dry:
             print(" ".join(args))
             continue
         out = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
         m = re.search(r"\brun\s+(FA-\S+)", out)
+        if m and ctl:
+            cfg_pairs.record("kit_twoloop_data", f"{c['trial']}_rerun{ARMS[arm]}{p}s{s}", site, ctl, csite, dec)
         print(f"{c['sweep']} {arm} {p}s{s}: {m.group(1) if m else 'NO RUN ID: ' + out[-400:]}", flush=True)
 
 
