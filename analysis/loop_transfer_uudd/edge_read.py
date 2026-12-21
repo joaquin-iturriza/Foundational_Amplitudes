@@ -52,7 +52,8 @@ def collect(site="jeanzay"):
     assert old in T.REMOTE
     remote = T.REMOTE.replace(old, 'os.path.join(t, "sigma_stage", "preds_test.npz")')   # t: the run dir
     have = dict(np.load(NPZ)) if os.path.exists(NPZ) else {}
-    runs = [r for r in live().values() if r["site"] == site]
+    runs = [r for r in live().values() if r["site"] == site
+            and str(have.get(f"{key(r)}/rid", "")) != r["rid"]]   # only runs not yet held: a run read while unfinished is read again
     n = max(1, len(runs)) if site == "ccin2p3" else 6   # CC: one CPU job for all (call again to read); else a login read under a minute per call (D544)
     for i in range(0, len(runs), n):
         part = runs[i:i + n]
@@ -465,7 +466,7 @@ def read_b2():
     for new, old in (("d4_F_CC", "d4_F"), ("d4_Fb2CC", "d4_Fb2")):
         if 42 in per.get(new, {}):
             q = per[new][42]["all"] / per[old][42]["all"]
-            out["drift"][new] = {"ratio": q, "pass": abs(np.log(q)) < np.log(DRIFT)}
+            out["drift"][new] = {"ratio": q, "pass": bool(abs(np.log(q)) < np.log(DRIFT))}
     for c, d in per.items():
         out["cells"][c] = {g: {"median": float(np.median([v[g] for v in d.values()])), "n": len(d),
                                "seeds": {s: v[g] for s, v in d.items()}} for g in next(iter(d.values()))}
