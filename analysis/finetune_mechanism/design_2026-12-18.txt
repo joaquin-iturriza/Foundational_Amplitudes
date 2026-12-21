@@ -291,3 +291,84 @@ Cost (estimate: v5's measured 1.06 h per b128 run on A100/H100, 0.5 h per b2048 
 2 x 8 x 0.5 = 41.9 GPU-h; seeds 4 x 2 x 1.06 + 2 x 2 x 0.5 = 10.5; total ~52 GPU-h (range extensions up to +12.7).
 Shrunk from ~100 (16 trials per arm, the earlier searches' size) to D244's 8 trials and one searched HP; fewer steps
 would change the cell being explained. Over 30 h after shrinking: D520 says send.
+
+Step D, design v6.1 (2026-12-21, after the design-reviewer's FIX on v6, agent ad5e47b8ea8032769; v6 above is kept as
+the record) -- own searches at his training defaults
+-------------------------------------------------------------------------------------------
+Question (D519 "how is it possible that fine tuning with our current setup is so much worse?"; D529 "it's never a
+question then if you should send a run"): at Z+4g 1e4 events, does each fine-tune that v5 left above scratch still lose
+to scratch when both run at his training defaults with the lr searched the same way, best against best?
+What the arms are (FIX 1). Each arm keeps the parents' network (LLoCa muP, models.lloca.LLOCAMuPTransform) and the
+kit_A_uq_zgggg me2 target; scratch is matched to that network. That departs from config/decided.yaml's model row (D721,
+lgatr_slim), named in each config's decided_exempt: a fine-tune cannot change its parent's architecture, and the
+parents predate D721. "The current setup" is therefore read as "his training defaults" (D685, D711, D738): the claim is
+about the training setup, never about the network.
+Why scratch is searched again (FIX 1). CLAUDE.md judges a feature against the existing baseline, never retrained. The
+existing scratch searches ran WSD and searched Muon weight decay, eta_min, warm-up and EMA, which D685/D738 now fix and
+forbid searching (sweep/lr_law.require_audit refuses such a config). A best-against-best read at his defaults needs
+scratch in the same space, so S_seed is searched again; v5's S_seed stays the v5 reference.
+Fg_ps (pre-registered, FIX 1). Fg_ps was not triggered (v5 Fg_ps/S_seed 1.08 [0.82,1.41]). If v6's S_seed best at
+1e4/b128 (geometric mean over seeds 42-52) falls below v5's S_seed interval, 9.77e-3 [8.78e-3, 1.09e-2] (11 seeds,
+2 sd/sqrt(n), data/zng4g_ps.json), Fg_ps's v5 tie no longer holds against the new scratch and Fg_ps gets the same
+search and seeds (8 trials + seeds 43-52, ~26 GPU-h), sized then; otherwise Fg_ps is read from v5 only.
+What changes from v5 (FIX 2). v5 to v6 changes scheduler (WSD -> cosine), EMA, Muon weight decay, warm-up, eta_min,
+L2, layer decay (1.0 -> 0.9, fine-tunes) and the lr together. Every outcome is worded "at his defaults with lr
+searched", never as the effect of one of them.
+Configs (FIX 3), committed: sweep/sweep_config_ftmech_zng4g_deflr_{scrseed_b128, ftnosetps_b128, ftnosetpreps_b128,
+ftps_b128, scrseed_b2048, ftps_b2048}.yaml. Each is the v5 arm's config with the chunk pins in fixed_params
+(data.train_draw seed, training.allow_tf32 false, data.drop_properties [], data.species_onehot false,
+model.input_soft_eps / input_pair_logs 0/0 or, for F_ps, 1e-8/7), his defaults fixed, training.lr the only searched
+key, 8 trials, waves 3,3,2, seed 42, single fidelity at the run's steps (31250 at b128, 1953 at b2048). Launch check
+(analysis/finetune_mechanism/v6_launch_check.py, 2026-12-21): each arm's trial command (run_trial.build_command) under
+Hydra --cfg job, composed on runs/kit/kit_A_uq_zgggg_me2_n500000_t12500/config.yaml read from CC, against its v5
+run's config.yaml (runs/ftmech_zng4g_{scrseed_b128_s42, ftnosetps_b128_s48, ftnosetpreps_b128_s45, ftps_b128_s42,
+scrseed_b2048_s43, ftps_b2048_s42}), key by key: the only differences are training.scheduler, cosanneal_warmup_frac,
+regularization_lambda, ema (and its inert ema_decay), muon_weight_decay, cosanneal_eta_min, fine_tune.layer_decay,
+training.lr and seed, plus, in scratch only, fine_tune.lr_scale and target_stats (inert without a parent). drive.py
+--dry-run passes all six (no decided-settings refusal).
+lr windows (FIX 6). b2048 uses sweep/lr_law.py (1953 steps, inside Muon's 533-8500): scratch [6.74e-3, 6.07e-2]
+(contains v5's 2.03e-2), fine-tune [2.79e-3, 2.51e-2] (contains F_ps's earlier 3.23e-3, near the low edge). b128 by
+hand, [c/3, 3c] around each arm's earlier chosen lr (S 9.24e-3, Fn_ps and Fn_pre_ps 7.26e-3, F_ps 1.02e-2): lr_law's
+31250-step scratch window [5.5e-4, 4.9e-3] extrapolates Muon's factor and excludes scratch's known optimum.
+range_extension is inert under drive.py, so the extension is manual and pre-registered: an arm whose best lies in the
+outer tenth of its log window gets 3 more trials past that edge (sweep/extend_sweep.py, then the same drive.py
+command), before its seeds run.
+Seeds (FIX 5). After the searches, the best trial of each arm (lowest aggregate val_loss_no_reg at its best
+checkpoint) runs at more seeds by run_fixed_hp.py chunks (scripts/job_seed_batch.sh, as v5): S_seed, Fn_ps, Fn_pre_ps
+at 1e4/b128 seeds 43-52 (v5's 3-seed reads covered 1, so 11 seeds per arm, as v5); F_ps at 1e4/b128 and both b2048
+arms seeds 43-44 (v5's F_ps reads sat far from 1: 2.49 [1.79,3.46], 1.56 [1.55,1.58]).
+Read. r = X_best/S_best per cell, paired by seed against S_seed's best at the same seeds (zng4g_ps_read.paired, 2 sd
+of the per-seed log ratios over sqrt(n)), with the t(n-1) interval beside it; reported with and without seed 42 (the
+search picked each best on seed 42); blow-ups counted as in v5 (kept at their best checkpoint, named). The v5 r of the
+same cell is drawn beside it: Fn_ps 1.47 [1.25,1.73], Fn_pre_ps 1.57 [1.32,1.87], F_ps b128 2.49 [1.79,3.46], F_ps
+b2048 1.56 [1.55,1.58].
+Outcomes per arm (FIX 4), each with its next step:
+  (a) interval above 1: at his defaults with lr searched the fine-tune still loses: the cost is the start's. That cell's
+      D519 answer is "the parent's start, not its HPs"; the next design asks what of the start (stage: Fn_pre_ps
+      against Fn_ps; settings: F_ps against Fn_ps; breadth: Fg_ps), read first from these runs.
+  (b) interval covers 1 (or is below it) and excludes the v5 r: at his defaults with lr searched the gap closes: v5's
+      cost came with the inherited HPs and the old training setup, not the start. Reported so; no further run for
+      that cell.
+  (c) interval covers 1 and the v5 r: unresolved; seeds 53-58 of the arm and of S_seed's best (b128; b2048 seeds
+      45-52), stated now, then read again; still unresolved is reported unresolved.
+Site, time and disk (FIX 7). CC only (`site pick FA --jobs 24`, 2026-12-21: ccin2p3, queue estimate ~39 h; lxplus
+fits no 32G job; Jean Zay excluded by the brief; v5 ran on CC, whose parents and pools are there). Measured walls, submit to end on CC V100s: v5 scratch b128
+0.97 h (FA-ccin2p3-3cb5c886 and 15 more), fine-tune b128 1.38 h (FA-ccin2p3-4a85f889 and 6 more; 1.89 h with queue),
+b2048 0.54 h (FA-ccin2p3-e1f6870d, 40cbb628). cluster.time per config: 01:30 scratch b128, 02:00 fine-tune b128,
+00:50 b2048 (drive.py sets the job limit to 1.55x). Disk: 49 MB per run (v5 run dirs), ~90 runs ~4.5 GB, against
+90 GB free on CC (read 2026-12-21).
+Cost: searches 8 x 1.0 + 24 x 1.4 + 16 x 0.55 = 50.4 GPU-h; seeds 10 x 1.0 + 20 x 1.4 + 2 x 1.4 + 4 x 0.55 = 43.0;
+total ~93 GPU-h expected; +18.9 if all six arms extend (worst ~112); outcome (c) seeds and the Fg_ps branch are sized
+when read. Study total before v6 ~150 GPU-h (step A 35.2, step B v4/v5 ~58 + 39.6, step C 15.3). D511's "unless you
+propose something over 100h" is met by v6's expected 93; D520 ("only if then it's still somehow more than 30h, send it
+anyway") covers sending above 30 h after shrinking (shrunk from ~100 at 16 trials and every HP searched). Above the
+auto-mode check's 30 GPU-h, so the command and this estimate go to Joaquin before submission:
+  python3 tools/detach.py --entry finetune_mechanism --name ftmech_deflr \
+    --sweep sweeps_local/ftmech_zng4g_deflr_scrseed_b128 --sweep sweeps_local/ftmech_zng4g_deflr_ftnosetps_b128 \
+    --sweep sweeps_local/ftmech_zng4g_deflr_ftnosetpreps_b128 --sweep sweeps_local/ftmech_zng4g_deflr_ftps_b128 \
+    --sweep sweeps_local/ftmech_zng4g_deflr_scrseed_b2048 --sweep sweeps_local/ftmech_zng4g_deflr_ftps_b2048 -- \
+    .venv-driver/bin/python sweep/drive.py --config sweep/sweep_config_ftmech_zng4g_deflr_scrseed_b128.yaml \
+    --config sweep/sweep_config_ftmech_zng4g_deflr_ftnosetps_b128.yaml --config sweep/sweep_config_ftmech_zng4g_deflr_ftnosetpreps_b128.yaml \
+    --config sweep/sweep_config_ftmech_zng4g_deflr_ftps_b128.yaml --config sweep/sweep_config_ftmech_zng4g_deflr_scrseed_b2048.yaml \
+    --config sweep/sweep_config_ftmech_zng4g_deflr_ftps_b2048.yaml --item finetune_mechanism --sites ccin2p3 --disk-gb 3 --yes
+  (the 48 search trials, ~50 GPU-h; the seed chunks, ~43 GPU-h, are submitted from the searches' bests afterwards)

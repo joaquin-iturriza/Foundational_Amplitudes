@@ -1,0 +1,70 @@
+# finetune_mechanism step [4], design v6 (analysis/finetune_mechanism/design_2026-12-18.txt step D; D519 "get to the
+# bottom of what's happening", D529, D520): scrseed_b2048 searched at Joaquin's training defaults (D685, D711, D738), training.lr
+# the only searched HP (the template's space), best against best with scratch searched the same way. Every other key is
+# the v5 run of the same arm (runs/ftmech_zng4g_*_s42 config.yaml on CC, read 2026-12-21: identical but for the HPs
+# below); the network and target are the parents' (LLoCa muP, kit_A_uq_zgggg me2), see decided_exempt.
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 32G
+  cpus_per_task: 4
+  time: "00:50:00"   # v5 b2048 runs: 0.54 h submit-to-end on V100 (FA-ccin2p3-e1f6870d, 40cbb628)
+paths: null
+sweep_name: ftmech_zng4g_deflr_scrseed_b2048
+base_config: ${PROJECT_DIR}/runs/kit/kit_A_uq_zgggg_me2_n500000_t12500
+n_trials: 8
+dyhpo:
+  surrogate: gp
+  n_candidates: 2000
+  objective_scale: auto
+  seed: 42
+  n_startup: 3
+  total_budget: 10000
+  waves: [3, 3, 2]
+fidelity_schedule:
+  t_steps: [1953]
+decided_exempt:
+  model: "the parents' network (LLoCa muP, models.lloca.LLOCAMuPTransform): a fine-tune keeps its parent's architecture, and scratch is matched to it; the parents predate D721"
+fixed_params:
+  data.source: recipes
+  data.processes_file: ${PROJECT_DIR}/runs/kit/recipes/kit_A_uq_zgggg_me2_n500000_t12500.yaml
+  data.train_subsample: 10000
+  data.internal_mass_pdgs: '[23,6,25,24]'
+  data.eval_subsample: 'null'
+  data.memmap: 'false'
+  data.train_draw: seed
+  data.drop_properties: '[]'
+  data.species_onehot: 'false'
+  training.allow_tf32: 'false'
+  training.dtype: float64
+  training.heterosc_select: mu_mse
+  evaluation.train_subsample: 2000
+  seed: 42
+  plot: 'true'
+  warm_start_idx: 'null'
+  fine_tune.pretrained_path: 'null'
+  fine_tune.target_stats: parent_shared
+  fine_tune.offshell_stats: parent
+  fine_tune.lr_scale: 1.0
+  model.input_soft_eps: 0.0
+  model.input_pair_logs: 0
+  training.validate_frac: 0.02
+  training.batchsize: 2048
+  # Joaquin's defaults (D685, D711, D738), fixed
+  training.optimizer: MuonAdamW
+  training.scheduler: CosineAnnealingLR
+  training.cosanneal_warmup_frac: 0.10
+  training.regularization_lambda: 1e-8
+  ema: 'false'
+  training.muon_weight_decay: 0.01
+  training.cosanneal_eta_min: 1.0e-8
+  fine_tune.layer_decay: 0.9   # inert without fine_tune.pretrained_path
+range_extension:
+  enabled: false   # inert under drive.py; the design's manual extension (sweep/extend_sweep.py, +3 trials) when the best sits in the outer tenth
+lr_law:
+  setting: scratch
+  d_train: 10000
+  n_processes: 1
+search_space:
+- {name: training.lr, type: float_log}   # low/high from lr_law (1953 steps, inside Muon's 533-8500)
