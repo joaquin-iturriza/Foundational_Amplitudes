@@ -36,8 +36,9 @@ MTS = (100.0, 172.5, 500.0)
 SQ = ("100000", "300000", "1000000", "3000000")
 # judged ranges (rev 16b item 4): one decade above each energy's MadLoop onset
 # (the grid's "4e-8" and "4e-7" points are 10^-7.4 and 10^-6.4, included)
-VMIN = {"100000": 10 ** -7.4, "300000": 10 ** -6.4, "1000000": 1e-6, "3000000": 1e-5}
-TOL_1A = 0.01               # rev 15e's onset criterion, about the mass's own median offset
+# 1000 TeV: 10^-5.8 = 1.6e-6, one decade above 172.5's onset 1.6e-7 (rev 16c item 2; rev 16b had 1e-6)
+VMIN = {"100000": 10 ** -7.4, "300000": 10 ** -6.4, "1000000": 10 ** -5.8, "3000000": 1e-5}
+TOL_1A = 0.01               # rev 15e's onset criterion, pointwise about dhv_i + (o_m - dhv_m) (rev 16c item 1)
 TOL_1B = (0.05, 5e-6)       # |o_m - dhv_m| <= max(5% of dhv_m, 5e-6): 5e-6 is 5x MadLoop's stable-region scatter (offset_read)
 TOL_2 = 0.05                # rev 15b's readout tolerance
 NOV = 7 / 12
@@ -108,7 +109,8 @@ def offset_read():
     for m, xs in by_m.items():
         dev, d = np.concatenate([x[0] for x in xs]), np.concatenate([x[1] for x in xs])
         o, dm = float(np.median(dev)), float(np.median(d))
-        lines.append(f"  bars on m_t {m:g} (100-1000 TeV judged): (1a) max |dev - o_m| = {np.abs(dev - o).max():.1e} "
+        lines.append(f"  bars on m_t {m:g} (100-1000 TeV judged): (1a) max |dev - dhv - (o_m - dhv_m)| = "
+                     f"{np.abs(dev - d - (o - dm)).max():.1e} (old |dev - o_m|: {np.abs(dev - o).max():.1e}) "
                      f"(<= {TOL_1A}); (1b) o_m {o:+.4e}, dhv_m {dm:+.4e}, |diff| {abs(o - dm):.1e} "
                      f"(<= {max(TOL_1B[0] * abs(dm), TOL_1B[1]):.1e})")
     return "\n".join(lines)
@@ -264,21 +266,22 @@ def scan_compare(scan=SCAN, pred=PRED, verbose=True):
         jh = np.concatenate([h[J[(mt, rs)]] for h, rs in zip(dh, SQ)])
         o, hm = float(np.median(jd)), float(np.median(jh))
         fails = []
-        for d, rs in zip(devs, SQ):
+        for d, h, rs in zip(devs, dh, SQ):
             v = np.array(ks[rs]["v"])
-            bad = J[(mt, rs)] & (np.abs(d - o) > TOL_1A)
-            fails += [(rs, float(x), float(y - o)) for x, y in zip(v[bad], d[bad])]
-            # the onset, unjudged: first v going down with |dev - o_m| > 0.01 among MadLoop's returned points
-            fin = np.isfinite(d)
-            on = next((x for x, y in zip(v[fin], d[fin]) if abs(y - o) > TOL_1A), None)
+            r = d - h - (o - hm)   # (1a) pointwise: dhv's shape is predicted, only the constant o_m - dhv_m is free
+            bad = J[(mt, rs)] & (np.abs(r) > TOL_1A)
+            fails += [(rs, float(x), float(y)) for x, y in zip(v[bad], r[bad])]
+            # the onset, unjudged: first v going down with |r| > 0.01 among MadLoop's returned points
+            fin = np.isfinite(r)
+            on = next((x for x, y in zip(v[fin], r[fin]) if abs(y) > TOL_1A), None)
             nb = int(ks[rs].get("n_bad", (~fin).sum()))
             lines.append(f"  m_t {mt:g} {int(rs) // 1000} TeV: judged {int(J[(mt, rs)].sum())} (v >= {VMIN[rs]:g}), "
-                         f"n_bad {nb}, onset (|dev - o_m| > 0.01) at v {'none' if on is None else '%.1e' % on}")
+                         f"n_bad {nb}, onset (|dev - dhv - (o_m - dhv_m)| > 0.01) at v {'none' if on is None else '%.1e' % on}")
         ok1b = abs(o - hm) <= max(TOL_1B[0] * abs(hm), TOL_1B[1])
         # a failure in the lowest judged decade of its energy only reads as the onset sitting higher than the estimate
         low = bool(fails) and all(x < 10 * VMIN[rs] for rs, x, _ in fails)
         status[mt] = "P" if not fails and ok1b else "B" if not fails else "Alow" if low else "A"
-        lines.insert(len(lines) - len(SQ), f"m_t {mt:g}: (1a) {len(fails)} judged points beyond {TOL_1A} of o_m "
+        lines.insert(len(lines) - len(SQ), f"m_t {mt:g}: (1a) {len(fails)} judged points beyond {TOL_1A} of dhv_i + (o_m - dhv_m) "
                      f"{'(' + ', '.join('%s TeV v %.1e %+.3f' % (int(r) // 1000, x, y) for r, x, y in fails[:8]) + ')' if fails else ''}; "
                      f"(1b) o_m {o:+.3e} against dhv_m {hm:+.3e}: {'ok' if ok1b else 'FAIL'}; status {status[mt]}")
     # (2) readouts on judged points: MadLoop against top_pv + dhv, by the same readers
@@ -388,6 +391,17 @@ def selftest():
     row, _, st = scan_compare(S, P, False)
     assert row == "D" and st[500.0] == "P", (row, st)
     assert scan_compare({"stop": "x"}, P, False)[0] == "no read"
+    # rev 16c: Gaussian noise sigma 2e-3 on the judged 500 GeV / 100 TeV points over top_pv + dhv is P and row A
+    # pointwise; the old |dev - o_m| <= 0.01 (dhv's own 0 .. 8.9e-3 spread plus the noise) fails it
+    rng = np.random.default_rng(7)
+    def noisy(mt, rs, v):
+        return np.where((mt == 500.0) & (rs == "100000") & (v >= VMIN[rs] / 1.0001), rng.normal(0, 2e-3, len(v)), 0)
+    S = _fake(P, noisy)
+    row, _, st = scan_compare(S, P, False)
+    assert row == "A" and st[500.0] == "P", (row, st)
+    d = np.concatenate([np.array(S[key(500.0)][rs]["c0"]) - np.array(P[key(500.0)][rs]["c0"]) for rs in SQ])
+    jj = np.concatenate([np.array(P[key(500.0)][rs]["v"]) >= VMIN[rs] / 1.0001 for rs in SQ])
+    assert (np.abs(d[jj] - np.median(d[jj])) > TOL_1A).any(), "the old (1a) should fail on this case"
     # dhv at one point of top_pv.json (m_t 300, 100 TeV, v = 10^-3.4): c0_MadLoop - c0_top_pv there is +1.1050e-3
     d = dhv((300.0, 1e5, 10 ** -3.4))
     assert abs(d - 1.1049e-3) < 2e-7, d

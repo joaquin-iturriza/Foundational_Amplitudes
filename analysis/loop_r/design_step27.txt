@@ -1038,3 +1038,28 @@ compare per term with top_pv's b_rest (scratch split of gs.graphs). The same for
 Two loops: the top side's two-loop follow-up has no published massive-quark trajectory to start from (rev 17, given/).
    It goes into this file as the rev after (A), as the two-loop Regge expansion built on rev 17's one-loop classes.
    STUDIES.md loop_r should list it as the top side's next step after the scan (that is the main session's edit).
+
+== rev 16c (2026-12-21): design-reviewer FIX on rev 16b (dks/top_scan.py) ==
+1. Bar (1a) is now pointwise about dhv. Rev 16b took |dev - o_m| about the median, so dhv's own predicted shape counted
+   against the 0.01. At 500 GeV, 100 TeV, dhv runs from 2.77e-5 to 8.91e-3 over the judged points, which uses up to
+   88% of the tolerance before MadLoop's noise. Now:
+     (1a) |c0_ML - c0_pv - dhv_i - (o_m - dhv_m)| <= 0.01 at every judged point. Only the constant o_m - dhv_m is
+          free; dhv's shape is predicted.
+   The onset line uses the same residual. (1b) is unchanged. Selftest: Gaussian noise of sigma 2e-3 on the judged
+   500 GeV / 100 TeV points, over top_pv + dhv, gives status P and row A. The selftest also asserts that rev 16b's
+   |dev - o_m| criterion fails on the same input.
+   Replayed on top_pv.json (data/top_scan_offset.txt, with item 2's limit):
+     172.5: (1a) max 1.6e-3 (the old criterion gives 1.6e-3); (1b) |o_m - dhv_m| 1.1e-6.
+     300:   (1a) max 9.3e-4 (old 1.6e-3); (1b) 3.2e-7.
+   Both pass. Rev 16b item 1's 2.5e-3 / 1.6e-3 are replaced.
+2. 1000 TeV limit: VMIN = 10^-5.8 = 1.6e-6 (rev 16b had 1e-6, only 0.8 decades above 172.5's onset of 1.6e-7). Both
+   choices keep the light-regime plateau: it needs v >= 2.5e-4 at 1000 TeV for 172.5 -> 500, and the plateau medians
+   in data/top_scan_pred4_read.txt are unchanged (3.496; 0.830). 1.6e-6 was taken because 500's onset is not
+   measured. Its cost is the 1000 TeV k6 transition window at each mass. The transition is still judged at 100 and
+   300 TeV, by DB and by the windows there. data/top_scan_pred4_read.txt is reprinted with this limit.
+3. Row (C)'s read: a `site run` (read only) of the built standalone's Cards/param_card.dat, lines DECAY 6 and the
+   MT / ymt entries of v4_bbx_wpwm_mt100, against new_entry(100) (MT = ymt = 100, WT = 0.093931). This replaces
+   "through the job's log tail".
+4. Two loops (Joaquin 2026-12-05T00:14: "Also try to find as much for two loop too, since that comes next for
+   sure"). The top side's two-loop step follows the scan whatever row the scan gives. Only rows (E) and (C) delay it:
+   they make the closed form's input suspect. The two-loop step is the next rev of this file after the scan's read.
