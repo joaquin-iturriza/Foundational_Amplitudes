@@ -9,6 +9,9 @@ interference, ln(I/X) what F_g's coupling x denominator products miss of each di
 polarisations). Single colour flow only (q q~ -> electroweak bosons): C / I is then free of colour factors.
 
     python analysis/fg_preproc/interference.py fetch [--procs a,b] [--n N]   CPU job on CC (call again once ended)
+    python analysis/fg_preproc/interference.py fetch --read --n 0 --procs a,b  the same on the pair's zero-shot pools,
+                                              every row -> data/interf_read_<proc>.json (matched by pool row in
+                                              interf_read.py)
     python analysis/fg_preproc/interference.py selftest
 """
 import argparse
@@ -69,6 +72,7 @@ from data_mmap import load_alphas
 from interference import patch_matrix, DRIVER
 
 N = int(sys.argv[2])
+POOLS = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}   # name -> pool file name (the zero-shot read's)
 base = os.path.join(os.environ["SCRATCH"], "fg_interf")
 os.makedirs(base, exist_ok=True)
 
@@ -76,10 +80,14 @@ def one(name):
     pc = mg.PROCESSES[name]
     d = os.path.join(base, name)
     if not glob.glob(f"{d}/SubProcesses/P*/matrix.f"):
-        cmd = "\n".join(pc["mg5_generate"]) + f"\noutput standalone {d}\n"
+        model = [] if "lhe" in pc else [f"import model {pc.get('model', 'sm')}"]   # a catalog_v4 entry's own model
+        cmd = "\n".join(model + list(pc["mg5_generate"])) + f"\noutput standalone {d}\n"
         r = subprocess.run([mg.MG5_BIN], input=cmd, text=True, capture_output=True)
         assert glob.glob(f"{d}/SubProcesses/P*/matrix.f"), r.stdout[-1500:]
-    shutil.copy2(os.path.join(pc["lhe"]["cards_dir"], pc["lhe"]["param_card"]), f"{d}/Cards/param_card.dat")
+    if "lhe" in pc:
+        shutil.copy2(os.path.join(pc["lhe"]["cards_dir"], pc["lhe"]["param_card"]), f"{d}/Cards/param_card.dat")
+    else:   # the generator's card: the model's default with the entry's patches (lnANS against lnM2 checks it)
+        mg.patch_param_card_slha(f"{d}/Cards/param_card.dat", pc.get("param_card_patches") or {})
     (sub,) = glob.glob(f"{d}/SubProcesses/P*/")
     mf = os.path.join(sub, "matrix.f")
     src = open(mf).read()
@@ -88,9 +96,9 @@ def one(name):
     open(os.path.join(sub, "check_sa.f"), "w").write(DRIVER)
     r = subprocess.run(["make", "check"], cwd=sub, text=True, capture_output=True)
     assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
-    pool = find_pool(name, role="test")
+    pool = os.path.join(os.environ["DATA_DIR"], POOLS[name]) if name in POOLS else find_pool(name, role="test")
     mom, pid, amp = split_pool(np.load(pool), len(pc["pdg_ids"]))
-    keep = np.random.default_rng(0).permutation(len(amp))[:N]
+    keep = np.arange(len(amp)) if N <= 0 else np.random.default_rng(0).permutation(len(amp))[:N]   # N <= 0: every row, in pool order
     mom, amp = mom[keep], amp[keep]
     a = np.asarray(load_alphas(pool), dtype=np.float64)[keep]
     np.savetxt(os.path.join(sub, "moms.txt"), mom.reshape(len(mom), -1), fmt="%.17e")
@@ -102,7 +110,7 @@ def one(name):
     lX = tf.log_X(mom, a, proc)
     tot = mom[:, 0] + mom[:, 1]
     ncol = open(mf).read().upper().count("JAMP(1) =") + 0
-    return {"n_diag": len(proc["diagrams"]), "dir": d,
+    return {"n_diag": len(proc["diagrams"]), "dir": d, "pool": pool,
             "ncolor_line": [l.strip() for l in open(mf) if "PARAMETER (NCOLOR" in l.upper().replace("  ", " ")][:1],
             "lnM2": np.log(amp).tolist(), "lnANS": np.log(out[:, 0]).tolist(), "lnC": np.log(out[:, 1]).tolist(),
             "lnI": np.log(out[:, 2]).tolist(), "lnX": lX.tolist(), "lnFg": lf["F_g"].tolist(),
@@ -123,11 +131,18 @@ def fetch(a):
     sys.path.insert(0, ROOT)
     from analysis.common.readers import site_python
     os.makedirs(DATA, exist_ok=True)
-    res = site_python(REMOTE, [a.procs, str(a.n)], "FGINT", job=True, timeout=3600, job_timeout=3600)
+    pools, pre = {}, "interf_"
+    if a.read:   # the zero-shot read's own pools (data/per_event.json), every row, so its events are matched by pool row
+        pe = json.load(open(os.path.join(DATA, "per_event.json")))["probes"]
+        pools = {k.split("/")[1]: os.path.basename(v["pool"]) for k, v in pe.items() if k.split("/")[1] in a.procs.split(",")}
+        pre = "interf_read_"
+    os.environ.setdefault("SITE_PYTHON_ITEM", "fg_preproc")
+    res = site_python(REMOTE, [a.procs, str(a.n), "'" + json.dumps(pools) + "'"], "FGINT", job=True, timeout=3600,
+                      job_timeout=5400)
     for k, v in res.items():
         if "error" in v:
             print(k, "ERROR", v["error"]); continue
-        json.dump(v, open(os.path.join(DATA, f"interf_{k}.json"), "w"))
+        json.dump(v, open(os.path.join(DATA, f"{pre}{k}.json"), "w"))
         r = {x: np.array(v[x]) for x in ("lnM2", "lnANS", "lnC", "lnI", "lnX", "lnFg")}
         Tg = r["lnM2"] - r["lnFg"]
         lCI, lIX = r["lnC"] - r["lnI"], r["lnI"] - r["lnX"]
@@ -191,5 +206,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["fetch", "fig", "selftest"])
     ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
     ap.add_argument("--n", type=int, default=3000)
+    ap.add_argument("--read", action="store_true", help="on the zero-shot read's pools (per_event.json), every row "
+                    "(use with --n 0) -> data/interf_read_<proc>.json")
     a = ap.parse_args()
     {"fetch": fetch, "fig": fig, "selftest": lambda a: selftest()}[a.cmd](a)

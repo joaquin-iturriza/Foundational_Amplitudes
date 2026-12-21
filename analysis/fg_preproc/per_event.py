@@ -28,7 +28,12 @@ PROBES = [("H5", "v4_gg_zh_loop"), ("HD5", "hd_gg_zh_loop"),                    
           ("H2p5", "v4_ucx_dggsxz"),                                                # 2->5 with gluons, F_g loses
           ("H2p5", "v4_epem_aaavmvmx"), ("H2p5", "v4_epem_ccxgvevex"),             # 2->5, F_g wins
           ("DAN", "dc_gs_swpwm"), ("H2", "v4_uux_gzzz"), ("H2", "v4_ucx_cxghu"),   # gluons inside the trained span
-          ("DAN", "dc_ssx_gddx"), ("DAN", "dc_ddx_zzz")]                            # outside; Joaquin's ZZZ
+          ("DAN", "dc_ssx_gddx"), ("DAN", "dc_ddx_zzz"),                            # outside; Joaquin's ZZZ
+          # single colour flow (no coloured final state), for interference.py's C and I on the same pool rows: the
+          # three such tree probes F_g loses beyond the seed band, the other ZZZ, and wins and draws beside them
+          ("H1", "v4_uux_wpwm"), ("DAN", "dc_dux_wpwmwm"), ("H2", "v4_ddx_aahz"),
+          ("DAN", "dc_uux_zzz"), ("DAN", "dc_ssx_zzz"), ("DAN", "dc_ccx_zzz"),
+          ("DAN", "dc_udx_wpwpwm"), ("DAN", "dc_ssx_wpemvex"), ("H2", "v4_ddx_wpwmzz"), ("DAN", "dc_ccx_zhh")]
 
 REMOTE = r'''
 import json, os, sys
@@ -50,7 +55,8 @@ for ax, p in probes:
     assert np.allclose(lm, rec["g"]["true"], atol=2e-3), (ax, p, float(np.abs(lm - rec["g"]["true"]).max()))
     P = rows[:, :8].reshape(-1, 2, 4).sum(1)
     out[f"{ax}/{p}"] = {"lnM2": lm.tolist(), "pred_g": rec["g"]["pred"].tolist(), "pred_R": rec["R"]["pred"].tolist(),
-                        "ln_shat": np.log(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1)).tolist(), "pool": rec["g"]["pool"]}
+                        "ln_shat": np.log(P[:, 0] ** 2 - (P[:, 1:] ** 2).sum(1)).tolist(), "pool": rec["g"]["pool"],
+                        "rows": rec["g"]["rows"].tolist()}
 print("PEREVENT " + json.dumps(out))
 '''
 
