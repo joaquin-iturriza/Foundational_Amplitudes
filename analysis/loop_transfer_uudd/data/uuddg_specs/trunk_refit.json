@@ -113,28 +113,28 @@
 ],
 "arms": {
 "S": {
-"label": "1. fresh weights",
+"label": "fresh weights",
 "color": "blue",
 "marker": "o",
 "ms": 5,
 "line": null
 },
 "NatS": {
-"label": "2. fresh weights, the five-process\nparent's input preprocessing",
+"label": "fresh weights, the five-process\nparent's input preprocessing",
 "color": "green",
 "marker": "^",
 "ms": 5,
 "line": null
 },
 "F": {
-"label": "3. the parent on five one-loop\n$2\\to2$ processes",
+"label": "the parent on five one-loop\n$2\\to2$ processes",
 "color": "vermillion",
 "marker": "s",
 "ms": 5,
 "line": null
 },
 "PT": {
-"label": "4. that parent with tree $u\\bar u\\to d\\bar dg$ added",
+"label": "that parent with tree $u\\bar u\\to d\\bar dg$ added",
 "color": "purple",
 "marker": "D",
 "ms": 5,
@@ -164,12 +164,11 @@
 4
 ],
 "xticklabels": [
-"1",
-"2",
-"3",
-"4"
-],
-"xlabel": "frozen trunk (legend)"
+"fresh",
+"fresh,\nparent's\ninputs",
+"five-\nprocess\nparent",
+"parent\n+ tree"
+]
 },
 {
 "label": "$D_{\\rm train}=10^3$",
@@ -180,12 +179,11 @@
 4
 ],
 "xticklabels": [
-"1",
-"2",
-"3",
-"4"
-],
-"xlabel": "frozen trunk (legend)"
+"fresh",
+"fresh,\nparent's\ninputs",
+"five-\nprocess\nparent",
+"parent\n+ tree"
+]
 }
 ],
 "sharey": false,

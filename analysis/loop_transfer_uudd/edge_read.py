@@ -371,7 +371,7 @@ def figs2():
         e[[0, -1]] *= [0.999, 1.001]
         specs.append({"kind": "truepred", "out": os.path.join(FIG, f"edge_truepred_d{D}"), "arms": arms,
                       "process": LAB + f", $D_{{\\rm train}}=10^{D // 2}$", "xlabel": REG["x_g"], "ylabel": r"$\sum|V|$ per bin",
-                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.1, 1.1], 6: [0.8, 1.1]}[D], "ratio_ticks": {4: [0.25, 0.5, 0.75, 1], 6: [0.8, 0.9, 1]}[D],   # every bin inside (asserted after)
+                      "ratio_label": "pred/true", "legend_cell": True, "ratio_lim": {4: [0.1, 1.1], 6: [0.8, 1.1]}[D], "ratio_ticks": {4: [0.2, 0.6, 1], 6: [0.8, 0.9, 1]}[D],   # every bin inside (asserted after)
                       "records": [{"arm": a, "edges": e.tolist(),
                                    "pred": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vp"]) for k in v]))[0].tolist(),
                                    "truth": np.histogram(xg[a], e, weights=np.concatenate([np.abs(z[f"{k}/vt"]) for k in v]))[0].tolist()}
@@ -571,25 +571,27 @@ PT_REFIT = os.path.join(DATA, "pt_refit.json")
 
 
 def pt_refit(rid="FA-ccin2p3-deee37d3"):
-    """P_T's step-0 ridge refit (step37_design.txt rev 3.3 (4)): the job_refit.sh job's own log (site logs), each
-    trajectory.py --best-only read's TRAJ lines and its REFIT_DONE <run dir> -> data/pt_refit.json
-    {d<k>_PT_s<seed>: {step0: {val, refit}, best: {val, refit}}} (val: the model's own val med|ln|; refit: the ridge
-    refit of the frozen trunk on the run's training rows, read on val)."""
+    """Step-0 ridge refits read by a job_refit.sh job (step37_design.txt rev 3.3 (4); the same-rows reads of the B2
+    controls, repo-reviewer item 2 at 71c011555): the job's own log (site logs), each trajectory.py --best-only read's
+    TRAJ lines and its REFIT_DONE <run dir>, matched to its run in data/pt_runs.json or edge_runs.json -> merged into
+    data/pt_refit.json {d<k>_<PT|Fb2CC|Sb2>_s<seed>: {step0: {val, refit}, best: {val, refit}}} (val: the model's own
+    val med|ln|; refit: the ridge refit of the frozen trunk on the run's training rows, read on val)."""
     import re, subprocess
-    _saved_job_after(rid, [r["rid"] for r in json.load(open(PT_RUNS)) if r["arm"] == "PT" and r["k"] in (4, 6) and r.get("rid")])   # repo-reviewer item 4 at 71c011555
+    runs = {r["run_dir"]: dict(r, arm=PTARM.get(r["arm"], r["arm"])) for r in json.load(open(PT_RUNS)) + json.load(open(RUNS)) if r.get("rid")}
     log = subprocess.run(["site", "logs", rid, "-n", "100000"], capture_output=True, text=True, check=True).stdout
-    out, cur = {}, {}
+    done = [l.split()[1] for l in log.splitlines() if l.startswith("REFIT_DONE ")]
+    _saved_job_after(rid, [runs[d]["rid"] for d in done])   # every read run had ended (repo-reviewer item 4 at 71c011555)
+    out = json.load(open(PT_REFIT)) if os.path.exists(PT_REFIT) else {}
+    cur = {}
     for l in log.splitlines():
         m = re.match(r"^TRAJ step (\w+) val (\S+) train \S+ refit (\S+)$", l)
         if m:
             cur[m[1] if m[1] == "best" else "step" + m[1]] = {"val": float(m[2]), "refit": float(m[3])}
-        m = re.match(r"^REFIT_DONE runs/\S+_d(\d)/trial_\d+_rerunfbPTs(\d+) ", l)
-        if m:
+        if l.startswith("REFIT_DONE "):
             assert set(cur) == {"step0", "best"}, (l, cur)
-            out[f"d{m[1]}_PT_s{m[2]}"], cur = cur, {}
-    assert sorted(out) == [f"d{k}_PT_s{s}" for k in (4, 6) for s in SEEDS], sorted(out)
-    out["rid"] = rid
+            out[key(runs[l.split()[1]])], cur = dict(cur, rid=rid), {}
     json.dump(out, open(PT_REFIT, "w"), indent=1)
+    print(len(done), "reads of", rid)
     T = json.load(open(os.path.join(DATA, "edge_trajsum.json")))
     for k in (4, 6):
         pt = [out[f"d{k}_PT_s{s}"]["step0"]["refit"] for s in SEEDS]
@@ -645,8 +647,7 @@ def figs4():
         b = T[f"d{k}"]["S_refit_final"]
         recs += [{"panel": i, "arm": "band", "x": x, "lo": min(b), "hi": max(b)} for x in (0.5, len(TR) + 0.5)]
     specs.append({"kind": "panels", "out": os.path.join(FIG, "trunk_refit"), "records": recs, "arms": arms,
-                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3, 4], "xticklabels": ["fresh", "fresh,\nparent's\ninputs", "five-\nprocess\nparent", "parent\n+ tree"],
-                              "xlabel": "network read, frozen"} for lab in ("10^2", "10^3")],
+                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3, 4], "xticklabels": ["fresh", "fresh,\nparent's\ninputs", "five-\nprocess\nparent", "parent\n+ tree"],} for lab in ("10^2", "10^3")],
                   "sharey": False, "yscale": "log", "ylabel": r"ridge refit $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$",
                   "process": LAB, "legend_spare": True, "ncols": 3, "spare_h_mult": 1.3, "panel_loc": "upper left"})
     os.makedirs(SPECS, exist_ok=True)
