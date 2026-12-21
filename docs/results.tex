@@ -13637,7 +13637,8 @@ Fig.~\ref{fig:ftedge_selection_arms} we compare every network of Fig.~\ref{fig:f
 of lowest validation loss with its final weights. We find that on the final weights
 this fine-tune's validation median is $0.681$ times that of the from-scratch network and at the selected checkpoints
 $1.94$ times; neither separates beyond the larger of the two seed spreads ($2.81$ and $5.66$, both above the band of
-$2.38$ for three seeds at this training size), so the selection
+$2.38$, the seed-and-search spread of best-against-best fine-tunes at $3162$ training events,
+\code{readout.py}, \code{band(3162)}), so the selection
 reverses the order of the geometric means but not the verdict. Over every pair of networks this
 study compares, on $b\bar b\to ZZ$ at tree level and on one-loop $e^+e^-\to t\bar t$, the selection changes the
 verdict of $3$ of $62$ comparisons (Fig.~\ref{fig:ftedge_selection_pairs}), $1$ of them over two fine-tune seeds. We leave out $9$ runs: on $b\bar
@@ -13662,6 +13663,7 @@ from-scratch network, each at its own search's pick, $3$ of which rest on fewer 
 % claim: n_fs=6
 % claim: n_fs_flips=0
 % allow: 385 because it is the arm's batch size (data/step15r_runs.json hp)
+% allow: 3162 because it is the training size
 
 \begin{figure}[t]
 \centering
@@ -13701,7 +13703,7 @@ side is always the fine-tune at its search's pick or the from-scratch network at
 rate; with one seed, $s$ is the other network's spread alone. $\bar m$ is the geometric mean over the seeds of the validation median
 $|\ln(\text{pred}/\text{true})|$, at the checkpoint of lowest validation loss $\theta_{\rm sel}$ (horizontal) and at
 the final weights $\theta_{8500}$ (vertical). The verdict is $A$ better (ratio below $1/t$), $B$ better (above $t$) or
-neither, with $t=\max(s, 2.38)$ and 2.38 the band of three seeds at this training size, with $s$ the larger of the two networks' seed spreads (highest over lowest seed). Blue: the
+neither, with $t=\max(s, 2.38)$, $s$ the larger of the two networks' seed spreads (highest over lowest seed) and $2.38$ the seed-and-search spread of best-against-best fine-tunes at $3162$ training events (\code{readout.py}, \code{band(3162)}). Blue: the
 verdict is the same at both, vermillion: it changes; filled circles and squares: $e^+e^-\to t\bar t$, open triangles and
 diamonds: $b\bar b\to ZZ$; dotted line: equal ratios. Because $s$ differs from pair to pair, a point far from the line
 can keep its verdict.}
@@ -13726,7 +13728,8 @@ training in Fig.~\ref{fig:ftedge_s14_traj}. We find that the cost is in the repr
 last step a ridge head refit on the frozen features reaches $2.01\times10^{-5}$ at the target's own width and
 $1.58\times10^{-4}$ at width 5.474, and the validation median at step 5830 grows with the width from
 $6.11\times10^{-4}$ to $7.07\times10^{-3}$. At width 0.361, trained at the largest batch size and learning rate
-(2639 and 0.014), the weights move furthest, to a relative distance of $6.91$, with a refit head at the last step at
+(2639 and 0.014), the weights move furthest, to a relative distance of $6.91$, a distance that comes with its
+learning rate as much as with its width, with a refit head at the last step at
 $2.02\times10^{-5}$, as at the target's own width.
 The one seed whose test median breaks the trend of Fig.~\ref{fig:ftedge_s14_dose}, seed 43 at width 0.894, ends at a
 validation median of $9.66\times10^{-6}$, like its siblings, but its validation MSE is $3.26\times10^{-6}$ against
@@ -13760,7 +13763,7 @@ checkpoint before the low learning-rate tail) and the error of a head refit on i
 0.146 and 0.361 tie; up to step 43 the refit errors' seed ranges overlap and their means lie within a factor of 1.2.
 The narrowest width changes its representation most (mean CKA to the initialization 0.706 at step 8500, against
 0.817 to 0.853 at widths 0.894 to 5.474) without moving its weights further (distance 1.17, against 0.965 to 2.37);
-width 0.361 moves its weights furthest (6.91), at a learning rate 0.014 against the others' 0.0012 to 0.0028, so its distance
+width 0.361 moves its weights furthest (6.91), at a learning rate of 0.014 against the others' 0.0012 to 0.0028, so its distance
 and its excursions near step 1300 come with its learning rate as much as with its width. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup, every network trained
