@@ -149,33 +149,40 @@ def level():
     # F_g-target run (y), one panel without and one with external gluons
     recs = [{"panel": int(gl[n]), "arm": key(n), "x": round(off[n]["R"]["bias"], 3), "y": round(off[n]["g"]["bias"], 3)}
             for n in tree]
-    net = {k: (dict(v, label=None) if k in ("glu", "nog") else v) for k, v in arms.items() if k not in ("cfit", "sfit")}   # the panels name them
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_net"), "arms": net, "records": recs,
-                    "panels": [{"label": "without an external gluon"}, {"label": "with external gluons"}],
+    # third panel: the F_g network's level against the count fit's guess of it, T_hat - med T (guess minus truth, as
+    # med Delta is), so the fit's miss is read against the network's on each probe
+    recs += [{"panel": 2, "arm": key(n), "x": round(-M[("add", "T_g", n)], 3), "y": round(off[n]["g"]["bias"], 3)}
+             for n in tree]
+    net = {k: v for k, v in arms.items() if k not in ("cfit", "sfit")}
+    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_net"), "arms": net, "records": recs, "ncols": 2,
+                    "legend_spare": True,
+                    "panels": [{"label": "without an external gluon"}, {"label": "with external gluons"},
+                               {"label": "network trained with $F_g$,\nagainst the count fit's guess",
+                                "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$, count fit"}],
                     "xlabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_R$",
                     "ylabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_g$"},
                    room=ROOM, legend_panel=1, panel_loc="upper left"))
     # figure A2, the stand-in: per held-out tree probe, the miss med T - T_hat of the particle-count fit (x) against
     # the same fit with gluon-dependent terms (y), one panel per target
-    recs = [{"panel": i, "arm": key(n), "x": round(M[("add", k, n)], 3), "y": round(M[("glu", k, n)], 3)}
+    recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(-M[("glu", k, n)], 3)}
             for i, k in enumerate(("T_R", "T_g")) for n in tree]
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_gluon"), "arms": dict(arms), "records": recs, "ncols": 3, "legend_spare": True,
                     "panels": [{"label": r"$T=\ln(|\mathcal{M}|^2/F_R)$"}, {"label": r"$T=\ln(|\mathcal{M}|^2/F_g)$"}],
-                    "xlabel": r"$\mathrm{med}\,T-\hat T$, count fit",
-                    "ylabel": r"$\mathrm{med}\,T-\hat T$, split fit"},
+                    "xlabel": r"$\hat T-\mathrm{med}\,T$, count fit",
+                    "ylabel": r"$\hat T-\mathrm{med}\,T$, split fit"},
                    room=0.03, legend_panel=0, legend="upper left", panel_loc="lower right", top=0.2))
     # figure A3: per held-out tree probe, each part's particle-count-fit miss (y) against T_g's (x), one panel per part
     # of T_g = T_R + (ln F_R - ln F_P) + (ln F_P - ln F_g): a part on y = x carries T_g's miss
     pa = {"T_R": (r"$P=\ln(|\mathcal{M}|^2/F_R)$", None), "prop": ("$P=\\ln(F_R/F_g)$,\nfrom the propagators alone", None),
           "coup": ("$P=\\ln(F_R/F_g)$,\nfrom the couplings alone", None)}
     have = [n for n in tree if ("add", "prop", n) in M]
-    recs = [{"panel": i, "arm": key(n), "x": round(M[("add", "T_g", n)], 3), "y": round(M[("add", k, n)], 3)}
+    recs = [{"panel": i, "arm": key(n), "x": round(-M[("add", "T_g", n)], 3), "y": round(-M[("add", k, n)], 3)}
             for i, k in enumerate(pa) for n in have]
     draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_parts"), "arms": {k: v for k, v in arms.items() if k != "sfit"}, "records": recs, "ncols": 2,
                     "legend_spare": True,
                     "panels": [{"label": v[0]} for v in pa.values()],
-                    "xlabel": r"$\mathrm{med}\,T-\hat T$ of $T=\ln(|\mathcal{M}|^2/F_g)$",
-                    "ylabel": r"$\mathrm{med}\,P-\hat P$, count fit"},
+                    "xlabel": r"$\hat T-\mathrm{med}\,T$ of $T=\ln(|\mathcal{M}|^2/F_g)$",
+                    "ylabel": r"$\hat P-\mathrm{med}\,P$, count fit"},
                    room=ROOM))
     for gi in (1, 2):   # how much of T_g's miss each part carries: median |miss| and the least-squares slope on T_g's
         ns = [n for n, g in grp.items() if g == gi and ("add", "prop", n) in M]
@@ -312,14 +319,17 @@ def interf():
     recs = []
     for x in per:
         recs.append({"panel": 0, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"], "y": x["sd_Tg"]})
-        recs.append({"panel": 3, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"],
+        recs.append({"panel": 2, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"],
                      "y": x["m_g"] / x["m_R"]})
+        if x["proc"] == "dc_ddx_zzz":   # the process that raised the question, marked where it sits
+            recs += [{"panel": 0, "arm": "zzz", "x": x["sd_CI"], "y": x["sd_Tg"]},
+                     {"panel": 2, "arm": "zzz", "x": x["sd_CI"], "y": x["m_g"] / x["m_R"]}]
         for a in "gR":
             recs += [{"panel": 1, "arm": a, "x": x["sd_CI"], "y": x["m_" + a]},
-                     {"panel": 2, "arm": a, "x": x["sd_CI"], "y": x["mse_" + a]}]
+                     {"panel": 3, "arm": a, "x": x["sd_CI"], "y": x["mse_" + a]}]
     hi = max(max(x["sd_CI"], x["sd_Tg"]) for x in per) * 1.1
     recs += [{"panel": 0, "arm": "diag", "x": 0, "y": 0}, {"panel": 0, "arm": "diag", "x": hi, "y": hi},
-             {"panel": 3, "arm": "one", "x": 0, "y": 1}, {"panel": 3, "arm": "one", "x": hi, "y": 1}]
+             {"panel": 2, "arm": "one", "x": 0, "y": 1}, {"panel": 2, "arm": "one", "x": hi, "y": 1}]
     ytop = 1.6 * max(x["sd_Tg"] for x in per)   # the data's range, with room for the legend
     sp = "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$"
     draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_spread"), "records": recs, "ncols": 2,
@@ -327,14 +337,15 @@ def interf():
           "xlim": [-0.3, hi],
           "panels": [{"label": "", "ylabel": r"$(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$", "ylim": [0, ytop]},
                      {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$", "yscale": "log"},
-                     {"label": "", "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"},
-                     {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$", "yscale": "log"}],
+                     {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$", "yscale": "log"},
+                     {"label": "", "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"}],
           "arms": {"probe": {"label": "held-out process", "color": "black", "marker": "o", "line": "", "ms": 3},
-                   "lose": {"label": "held-out process where the $F_g$\nnetwork is worse beyond seed spread", "color": "black", "marker": "o",
+                   "lose": {"label": "process where the $F_g$ network\nis worse beyond seed spread", "color": "black", "marker": "o",
                             "line": "", "ms": 6, "open": True},
                    "g": {"label": r"network trained on $\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "ms": 3},
                    "R": {"label": r"network trained on $\ln(|\mathcal{M}|^2/F_R)$", "color": "C1", "marker": "s", "line": "",
                          "ms": 3, "open": True},
+                   "zzz": {"label": r"$d\bar d\to ZZZ$", "color": "C3", "marker": "*", "line": "", "ms": 9},
                    "one": {"label": "equal errors", "color": "grey", "marker": None, "line": ":"},
                    "diag": {"label": "$y=x$", "color": "grey", "marker": None, "line": "--"}}})
     # figure B2: per sqrt(s_hat) quintile (the digit, 1 the lowest), med|Delta| of each run against the spread of

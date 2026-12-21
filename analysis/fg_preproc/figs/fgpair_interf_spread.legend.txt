@@ -1,19 +1,20 @@
 # producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
-# data: cfd5044e3476ba758a9260e4204ceba478d16078
+# data: af3ff75be32c77f26a6972cb5cf88dc79250a1ac
 ylabel: $(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$
 ylabel: $\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$
-ylabel: MSE$(\ln|\mathcal{M}|^2)$
 ylabel: $\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$
+ylabel: MSE$(\ln|\mathcal{M}|^2)$
 xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
 xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
 xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
 xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$(q_{84}-q_{16})/2$ of $\\ln(|\\mathcal{M}|^2/F_g)$"}
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$\\mathrm{med}\\,|\\Delta|,\\ \\Delta=\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$"}
-axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "MSE$(\\ln|\\mathcal{M}|^2)$"}
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$\\mathrm{med}\\,|\\Delta_{F_g}|\\,/\\,\\mathrm{med}\\,|\\Delta_{F_R}|$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "MSE$(\\ln|\\mathcal{M}|^2)$"}
 held-out process
-held-out process where the $F_g$\nnetwork is worse beyond seed spread
+process where the $F_g$ network\nis worse beyond seed spread
+$d\bar d\to ZZZ$
 $y=x$
 network trained on $\ln(|\mathcal{M}|^2/F_g)$
 network trained on $\ln(|\mathcal{M}|^2/F_R)$
