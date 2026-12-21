@@ -13626,7 +13626,7 @@ $\alpha$.}
 % figure: analysis/ft_edge/data/s15_weights_spec.json drawn by tools/plot.py @ef63aed6c
 \end{figure}
 
-\paragraph{Whether the checkpoint selection changes the fine-tune comparisons on one-loop $e^+e^-\to t\bar t$ (2026-12-21).}\label{par:ftedge_selection}
+\paragraph{Whether the checkpoint selection changes the fine-tune comparisons (2026-12-21).}\label{par:ftedge_selection}
 We want to know whether the fine-tune at batch 385 loses its early lead over the from-scratch network at the
 parent's standardization during the training or in the choice of its checkpoint, so in
 Fig.~\ref{fig:ftedge_selection_arms} we compare every network of Fig.~\ref{fig:ftedge_s15_traj} at the checkpoint
@@ -13635,10 +13635,16 @@ this fine-tune's validation median is $0.681$ times that of the from-scratch net
 $1.94$ times; neither separates beyond the larger of the two seed spreads ($2.81$ and $5.66$), so the selection
 reverses the order of the geometric means but not the verdict. Over every pair of networks this
 study compares, on $b\bar b\to ZZ$ at tree level and on one-loop $e^+e^-\to t\bar t$, the selection changes the
-verdict of $4$ of $62$ comparisons (Fig.~\ref{fig:ftedge_selection_pairs}), with the $10$ runs that blew up or
-carry no trajectory left out. Finally, the selection changes none of the $6$
-comparisons of a fine-tune against a from-scratch network, each at its own search's pick.
-% src: python3 analysis/ft_edge/selection_flips.py @e253bd75b
+verdict of $4$ of $62$ comparisons (Fig.~\ref{fig:ftedge_selection_pairs}). We leave out $9$ runs: on $b\bar
+b\to ZZ$ three seeds of the fine-tune at its search's pick carry no trajectory and two more blew up after step 607;
+on $e^+e^-\to t\bar t$ two seeds of the from-scratch network at the fine-tune's batch size and learning rate blew up
+after steps 1882 and 885, and two fine-tunes at the search's pick after steps 1291 and 607 (each the last checkpoint
+before the run blew up). Finally, the selection changes none of the $6$ comparisons of a fine-tune against a
+from-scratch network, each at its own search's pick, $3$ of which rest on fewer than three fine-tune seeds.
+% src: python3 analysis/ft_edge/selection_flips.py @e53694fef
+% claim: n_dropped_distinct=9
+% claim: n_fs_fewer=3
+% allow: 607 1882 885 1291 because they are the dropped runs' last checkpoints (selection_flips.py DROPPED lines)
 % claim: 15r_ee_ttbar_nlo_FatS_over_SP.final=0.681
 % claim: 15r_ee_ttbar_nlo_FatS_over_SP.best=1.94
 % claim: 15r_ee_ttbar_nlo_FatS_over_SP.s_final=2.81
@@ -13647,7 +13653,6 @@ comparisons of a fine-tune against a from-scratch network, each at its own searc
 % claim: n_pairs=62
 % claim: n_fs=6
 % claim: n_fs_flips=0
-% claim: n_dropped=10
 % allow: 385 because it is the arm's batch size (data/step15r_runs.json hp)
 
 \begin{figure}[t]
@@ -13680,7 +13685,10 @@ $B$ that differ in one part of the fine-tune (its weights, its path through the 
 rate, the target's standardization or input statistics), $A$ the one with that part; one point is the fine-tune at its
 search's pick against the from-scratch network at its own, $A$ the fine-tune. On $b\bar b\to ZZ$ at tree level or
 one-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, 8500
-steps, three seeds each (runs that blew up or carry no trajectory left out, so some ratios are over two seeds); $\bar m$ is the geometric mean over the seeds of the validation median
+steps, three seeds each, less the runs that blew up or carry no trajectory: $51$ comparisons are over three seeds on
+both sides, $6$ over two on one side and $5$ over a single seed on one side, all of them with the fine-tune at its
+search's pick or the from-scratch network at that pick's batch size and learning rate on the short side (with one seed,
+$s$ is the other network's spread alone); $\bar m$ is the geometric mean over the seeds of the validation median
 $|\ln(\text{pred}/\text{true})|$, at the checkpoint of lowest validation loss $\theta_{\rm sel}$ (horizontal) and at
 the final weights $\theta_{8500}$ (vertical). The verdict is $A$ better, $B$ better or neither, by whether the ratio
 lies beyond $s$ or $1/s$, with $s$ the larger of the two networks' seed spreads (highest over lowest seed). Blue: the
@@ -13688,6 +13696,10 @@ verdict is the same at both, vermillion: it changes; filled circles and squares:
 diamonds: $b\bar b\to ZZ$; dotted line: equal ratios. Because $s$ differs from pair to pair, a point far from the line
 can keep its verdict.}
 \label{fig:ftedge_selection_pairs}
+% src: python3 analysis/ft_edge/selection_flips.py @e53694fef
+% claim: n_seeds.3=51
+% claim: n_seeds.2=6
+% claim: n_seeds.1=5
 % allow: 3162 8500 1 because they are the training size, the schedule and the reciprocal of the band
 % figure: analysis/ft_edge/data/selection_pairs_spec.json drawn by tools/plot.py @e253bd75b
 \end{figure}
