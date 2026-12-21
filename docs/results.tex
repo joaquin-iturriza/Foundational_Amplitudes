@@ -1409,52 +1409,66 @@ $T_g$'s miss.}
 % allow: 0 because the line y = 0
 % allow: 2 because the square of |M|^2
 
-\paragraph{Is $T_g$ the interference term? (2026-12-21)} $F_g$ sums the diagrams incoherently, so per event
-$T_g=\ln(C/I)+[T_g-\ln(C/I)]$, with $C=\sum_{\rm hel}|\sum_d A_d|^2$ and $I=\sum_{\rm hel}\sum_d|A_d|^2$ the coherent
-and incoherent sums of MadGraph's helicity amplitudes $A_d$ of the tree diagrams. If $F_g$ followed each diagram's own
-square, the second term would be flat, $T_g$ would be the interference $\ln(C/I)$, and processes with large
-interference would be harder to learn. We compute $C$ and $I$ on every event the pair read on $11$ held-out tree
-probes with one colour flow, quarks to electroweak bosons and leptons: the $3$ such probes on which $T_g$ loses beyond
-the seed spread, $d\bar d\to\gamma\gamma HZ$, $d\bar u\to W^+W^-W^-$ and $u\bar u\to W^+W^-$, the $4$ $q\bar q\to
-ZZZ$, and $4$ others on which it ties or wins (\code{analysis/fg\_preproc/interference.py}; MadGraph's
-$|\mathcal M|^2$ equals the pools' on every event). The reading needs the spread of $T_g$ over events, half its $16$--$84\%$ range, to be that of
-$\ln(C/I)$, and the $T_g$ run's zero-shot error to grow with $\ln(C/I)$ more than the $T_R$ run's, per process, per
-$\sqrt{\hat s}$ region and per event. $T_g$ is not the interference term: on all $11$ the spread of $\ln(C/I)$ over
-events is $1.3$ to $6.8$ times that of $T_g$, and $\ln(C/I)$ and $T_g-\ln(C/I)$ anticorrelate, correlation $-0.97$
-to $-0.66$ (Fig.~\ref{fig:fgpair_interf}). Where diagrams cancel, $C\ll I$, the diagrams' own squares, numerators and
-polarisations included, exceed what $F_g$'s couplings and propagators give, and the two deviations cancel in $T_g$.
-Per process the reading holds in part: $T_g$ loses where the cancellation is strong, Spearman $0.75$ between
-$\log_{10}(m_g/m_R)$ and the spread of $\ln(C/I)$ over the $11$. The three losses have spreads $4.89$, $1.92$ and
-$6.04$ and median $\ln(C/I)$ of $-5.42$, $-2.47$ and $-7.02$, the $ZZZ$ probes spreads of $1.44$ to $1.62$ and
-medians of $-0.96$ to $-0.66$, but $d\bar d\to W^+W^-ZZ$ has the largest, $9.6$ and $-14.95$, and no loss, $m_g=0.317$
-against $m_R=0.296$. Within a process it does not hold consistently: from the lowest to the highest $\sqrt{\hat s}$ quintile $m_g$
-of $d\bar u\to W^+W^-W^-$ rises from $0.355$ to $0.994$ as the spread of $\ln(C/I)$ rises from $0.9$ to $2.91$, $m_R$
-staying between $0.251$ and $0.335$, but $m_g$ of $d\bar d\to\gamma\gamma HZ$ falls from $1.257$ to $0.802$ as the
-spread rises from $1.05$ to $2.23$; per event the Spearman correlation of $|\Delta-\mathrm{med}\,\Delta|$ with
-$|\ln(C/I)-\mathrm{med}\ln(C/I)|$ lies between $-0.09$ and $0.31$ for the $T_g$ run and between $-0.07$ and $0.25$ for
-the $T_R$ run. Nothing makes $d\bar d\to ZZZ$ harder: its spread, $1.56$, is among the smallest of the $11$, $m_g$ is
-flat over its quintiles, $0.211$ to $0.213$, and $T_g$ wins, $m_g=0.215$ against $m_R=0.624$; the loss on
-$u\bar u\to ZZZ$ that raised the question does not occur in this pair beyond the single-probe seed spread, $m_g=0.027$ against $m_R=0.020$.
-% src: python3 analysis/fg_preproc/pair_why.py claims @e97d8074c
-% claim: interf.procs=11
-% claim: interf.n_sdCI_gt_sdTg=11
-% claim: interf.sd_ratio_CI_Tg_min=1.3
-% claim: interf.sd_ratio_CI_Tg_max=6.8
-% claim: interf.corr_CI_rest_min=-0.97
-% claim: interf.corr_CI_rest_max=-0.66
-% claim: interf.rho_lr_sdCI=0.75
+\paragraph{Is $T_g$ the interference term? (2026-12-21)} The question (2026-12-08), the supervisor's reading as
+reported: ``now we are basically training only on the interference terms? Or something like that? So some processes
+may become somehow harder.'' $F_g$ sums the diagrams incoherently, so per event $T_g=\ln(C/I)+[T_g-\ln(C/I)]$, with
+$C=\sum_{\rm hel}|\sum_d A_d|^2$ and $I=\sum_{\rm hel}\sum_d|A_d|^2$ the coherent and incoherent sums of MadGraph's
+helicity amplitudes $A_d$ of the tree diagrams. If $F_g$ followed each diagram's own square, the second term would be
+flat, $T_g$ would be the interference $\ln(C/I)$, and processes with large interference would be harder to learn. We
+test it where $C/I$ is free of colour factors: the $69$ held-out tree probes with quark or antiquark beams and only
+colourless final states, one colour flow, every event of the pair's zero-shot read
+(\code{analysis/fg\_preproc/interference.py}). MadGraph's per-diagram amplitudes are in unitary gauge, as $F_g$'s
+diagrams are, and on all $69$ its diagram count equals $F_g$'s; its $|\mathcal M|^2$ equals the pools' on every event,
+to below $5\cdot10^{-5}$ in $\ln|\mathcal M|^2$. On $11$ probes the diagrams never interfere, $C=I$. The reading
+needs the spread of $T_g$ over events, half its $16$--$84\%$ range, to be that of $\ln(C/I)$, and the error of the run
+trained on $T_g$ to grow with $\ln(C/I)$ more than that of the run trained on $T_R$, per process, per $\sqrt{\hat s}$
+region and per event. $T_g$ is not the interference term: on $44$ of the $58$ with interference the spread of
+$\ln(C/I)$ exceeds that of $T_g$, by up to a factor $7.0$, and on the same number $\ln(C/I)$ and $T_g-\ln(C/I)$
+anticorrelate below $-0.5$, down to $-0.98$ (Fig.~\ref{fig:fgpair_interf}, top left). Where diagrams cancel, $C\ll
+I$, the diagrams' own squares, numerators and polarisations included, exceed what $F_g$'s couplings and propagators
+give, and the two deviations cancel in $T_g$. Per process the reading holds in a weaker form: interference removes the
+$T_g$ target's gain rather than making it lose. With $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal
+M|^2_\text{true})$, the ratio $\mathrm{med}|\Delta|_{F_g}/\mathrm{med}|\Delta|_{F_R}$ of the run trained on $T_g$ to the run trained on $T_R$ has a median of
+$0.17$ on the $24$ probes with a spread of $\ln(C/I)$ below $1$ and of $0.89$ on the $30$ above $2$, Spearman $0.74$
+between its logarithm and the spread over all $69$, and $0.75$ for the ratio of the two runs' MSE$(\ln|\mathcal
+M|^2)$ (Fig.~\ref{fig:fgpair_interf}, top right and bottom left and right). The $T_g$ run loses beyond the seed spread
+on $3$ probes and wins on $31$; on the MSE it is the worse on $11$. The three losses, $d\bar d\to\gamma\gamma HZ$,
+$d\bar u\to W^+W^-W^-$ and $u\bar u\to W^+W^-$, have spreads $4.89$, $1.92$ and $6.04$, but $30$ probes with a
+larger spread than $1.92$ do not lose, $d\bar d\to W^+W^-ZZ$ with $9.6$, $\mathrm{med}|\Delta|$ of $0.317$ against $0.296$, among them.
+Within a process the reading does not hold consistently. From the lowest to the highest $\sqrt{\hat s}$ quintile the
+$T_g$ run's $\mathrm{med}|\Delta|$ on $d\bar u\to W^+W^-W^-$ rises from $0.355$ to $0.994$ as the spread of $\ln(C/I)$
+rises from $0.9$ to $2.91$, the $T_R$ run's staying between $0.251$ and $0.335$, but on $d\bar d\to\gamma\gamma HZ$ it
+falls from $1.257$ to $0.802$ as the spread rises from $1.05$ to $2.23$ (Fig.~\ref{fig:fgpair_interf_q}). Per event the
+Spearman correlation of $|\Delta-\mathrm{med}\,\Delta|$ with $|\ln(C/I)-\mathrm{med}\ln(C/I)|$ lies between $-0.17$ and
+$0.49$ for the $T_g$ run and between $-0.07$ and $0.37$ for the $T_R$ run. Nothing makes $d\bar d\to ZZZ$ harder: its
+spread, $1.56$, is below the median of $2.21$, its $\mathrm{med}|\Delta|$ is flat over the quintiles, $0.211$ to
+$0.226$, and the $T_g$ run wins, $0.215$ against $0.624$; the loss on $u\bar u\to ZZZ$ that raised the question does
+not occur in this pair beyond the single-probe seed spread, $0.027$ against $0.020$. This means that the gain of
+$F_g$ comes from the processes whose diagrams barely interfere; on the others a factor built from squared diagrams
+cannot follow the cancellations, and its gain over $F_R$ vanishes.
+% src: python3 analysis/fg_preproc/pair_why.py claims @7b75d120e
+% claim: interf.procs=69
+% claim: interf.n_ngraphs_eq_ndiag=69
+% claim: interf.ans_check_max=0.0
+% claim: interf.n_with_interference=58
+% claim: interf.n_sdCI_gt_sdTg_wi=44
+% claim: interf.n_anticorr_05=44
+% claim: interf.sd_ratio_CI_Tg_max=7.0
+% claim: interf.corr_CI_rest_min=-0.98
+% claim: interf.med_ratio_lt1=0.17
+% claim: interf.n_lt1=24
+% claim: interf.med_ratio_gt2=0.89
+% claim: interf.n_gt2=30
+% claim: interf.rho_lr_sdCI=0.74
+% claim: interf.rho_lmse_sdCI=0.75
+% claim: interf.n_lose=3
+% claim: interf.n_win=31
+% claim: interf.n_mse_lose=11
 % claim: proc.v4_ddx_aahz.sd_CI=4.89
 % claim: proc.dc_dux_wpwmwm.sd_CI=1.92
 % claim: proc.v4_uux_wpwm.sd_CI=6.04
-% claim: proc.v4_ddx_aahz.med_CI=-5.42
-% claim: proc.dc_dux_wpwmwm.med_CI=-2.47
-% claim: proc.v4_uux_wpwm.med_CI=-7.02
-% claim: proc.dc_ccx_zzz.sd_CI=1.44
-% claim: proc.dc_uux_zzz.sd_CI=1.62
-% claim: proc.dc_ddx_zzz.med_CI=-0.96
-% claim: proc.dc_ccx_zzz.med_CI=-0.66
+% claim: interf.n_sdCI_gt_lose_min=30
 % claim: proc.v4_ddx_wpwmzz.sd_CI=9.6
-% claim: proc.v4_ddx_wpwmzz.med_CI=-14.95
 % claim: proc.v4_ddx_wpwmzz.m_g=0.317
 % claim: proc.v4_ddx_wpwmzz.m_R=0.296
 % claim: proc.dc_dux_wpwmwm.region.0.m_g=0.355
@@ -1467,42 +1481,63 @@ $u\bar u\to ZZZ$ that raised the question does not occur in this pair beyond the
 % claim: proc.v4_ddx_aahz.region.4.m_g=0.802
 % claim: proc.v4_ddx_aahz.region.0.sd_CI=1.05
 % claim: proc.v4_ddx_aahz.region.4.sd_CI=2.23
-% claim: interf.rho_absdg_absCI_min=-0.09
-% claim: interf.rho_absdg_absCI_max=0.31
+% claim: interf.rho_absdg_absCI_min=-0.17
+% claim: interf.rho_absdg_absCI_max=0.49
 % claim: interf.rho_absdR_absCI_min=-0.07
-% claim: interf.rho_absdR_absCI_max=0.25
+% claim: interf.rho_absdR_absCI_max=0.37
 % claim: proc.dc_ddx_zzz.sd_CI=1.56
+% claim: interf.sd_CI_med=2.21
 % claim: proc.dc_ddx_zzz.region.0.m_g=0.211
-% claim: proc.dc_ddx_zzz.region.4.m_g=0.213
+% claim: proc.dc_ddx_zzz.region.2.m_g=0.226
 % claim: proc.dc_ddx_zzz.m_g=0.215
 % claim: proc.dc_ddx_zzz.m_R=0.624
 % claim: proc.dc_uux_zzz.m_g=0.027
 % claim: proc.dc_uux_zzz.m_R=0.020
-% allow: 3 because the three losing probes named in the same sentence
-% allow: 4 because the four ZZZ probes and the four others named, 11 less 3 less 4
-% allow: 10 because the base of log10
-% allow: 2 because the square of |M|^2 and |A_d|^2
+% allow: 11 because the 69 probes less the 58 with interference
+% allow: 5 because the tolerance 5e-5 of the MadGraph check
+% allow: 10 because the base of the tolerance's power
+% allow: 1 because a spread boundary of the comparison
+% allow: 2 because a spread boundary of the comparison and the square of |M|^2
+% allow: 0.5 because the anticorrelation boundary
 % allow: 16 because a quantile level
 % allow: 84 because a quantile level
 
 \begin{figure}[t]
 \centering
-\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_spread.pdf}\\
-\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_error.pdf}}
-\caption{Whether $T_g=\ln(|\mathcal M|^2/F_g)$ is the interference term, on held-out tree probes with one colour
-flow, the $2000$ events of the catalog\_v4 pretrainings' zero-shot read. $C$ and $I$ are the coherent and incoherent
-sums over diagrams of MadGraph's helicity amplitudes. Top: per probe, the spread over events of $T_g$, of the
-interference $\ln(C/I)$ and of their difference, each minus its median (box the quartiles, whiskers the extremes,
-symlog axis), probes ordered by $m_g/m_R$, the ratio of the median $|\Delta|$ of the run trained on $T_g$ to that of
-the run trained on $T_R$. Bottom: per $\sqrt{\hat s}$ quintile of four probes, the median $|\Delta|$ of each run
-against the spread $(q_{84}-q_{16})/2$ of $\ln(C/I)$ in that quintile, the three probes on which $T_g$ loses and
-$d\bar d\to ZZZ$.}
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_spread.pdf}}
+\caption{Whether $T_g=\ln(|\mathcal M|^2/F_g)$ is the interference term, on the $69$ held-out tree probes with quark
+or antiquark beams and only colourless final states (one colour flow, no external gluon), every event of the
+zero-shot read of catalog\_v4 pretrainings identical but for the target, $T_g$ or $T_R=\ln(|\mathcal M|^2/F_R)$.
+$C$ and $I$ are the coherent and incoherent sums over diagrams of MadGraph's helicity amplitudes, $\ln(C/I)$ the
+interference; a spread is $(q_{84}-q_{16})/2$ over a process's events. Each point is one process, against the spread
+of $\ln(C/I)$. Top left: the spread of $T_g$, on $y=x$ if $T_g$ were the interference; open circles are the probes
+where the run trained on $T_g$ loses beyond the seed spread. Top right: each run's median $|\Delta|$, with
+$\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$. Bottom left: each run's MSE$(\ln|\mathcal M|^2)$.
+Bottom right: the ratio $\mathrm{med}|\Delta|_{F_g}/\mathrm{med}|\Delta|_{F_R}$ of the run trained on $T_g$ to the
+run trained on $T_R$.}
 \label{fig:fgpair_interf}
 \end{figure}
-% allow: 2000 because the number of test events read, a set value
-% allow: 84 because a quantile level
+% allow: 69 because the probe count claimed in the paragraph above
+% allow: 2 because the square of |M|^2
 % allow: 16 because a quantile level
-% allow: 2 because half the 16-84% range
+% allow: 84 because a quantile level
+
+\begin{figure}[t]
+\centering
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_error.pdf}}
+\caption{Whether the zero-shot error grows with the interference within a process, catalog\_v4 pretrainings
+identical but for the target, $T_g=\ln(|\mathcal M|^2/F_g)$ or $T_R=\ln(|\mathcal M|^2/F_R)$, on quark-antiquark
+initial states with only colourless final states. Per $\sqrt{\hat s}$ quintile of the process's events (the digit, 1
+the lowest), each run's median $|\Delta|$, $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$,
+against the spread $(q_{84}-q_{16})/2$ of the interference $\ln(C/I)$ in that quintile; the lines join the quintiles
+in the order of the spread. The three probes where the run trained on $T_g$ loses beyond the seed spread, and
+$d\bar d\to ZZZ$ for contrast.}
+\label{fig:fgpair_interf_q}
+\end{figure}
+% allow: 1 because the digit of the lowest quintile
+% allow: 2 because the square of |M|^2
+% allow: 16 because a quantile level
+% allow: 84 because a quantile level
 
 \subsection{Fine-tuning from the $F_g$ target against the $F_R$ target, and from Daniel's catalogue against ours (2026-12-21)}\label{sec:fg-ft}
 A foundation model is judged by how it fine-tunes on a new process, not by its zero-shot level. Joaquin asked
