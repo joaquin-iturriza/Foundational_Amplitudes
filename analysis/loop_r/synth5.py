@@ -1888,6 +1888,13 @@ def _order_b(o):
     return (o.get("QCD", 0) - 2) / 2
 
 
+def _pure_qcd(so):
+    """1-based column of the pure-QCD squared order: the highest QCD power among orders with no QED (MadLoop lists
+    split orders as {"QCD": k} alone when the total coupling order is fixed, so QED absent is not QED 0 alone)"""
+    c = [(o.get("QCD", 0), k + 1) for k, o in enumerate(so) if o.get("QED", 0) == 0]
+    return max(c)[1] if c else None
+
+
 def mov_release(raw, ref=None):
     """the split-order read and its release rule (design rev 5b, pre-registered before the job). Per 2 -> 2 side and
     squared split order k: c0_k over the order's own Born, D_k(v) = c0_k(100 TeV) - c0_k(1 TeV), fitted as top_vp.py.
@@ -1911,7 +1918,7 @@ def mov_release(raw, ref=None):
             conf.append("not run")
             continue
         so = e["split_orders"] or []
-        qcd = next((k + 1 for k, o in enumerate(so) if o.get("QED", 0) == 0), None)
+        qcd = _pure_qcd(so)
         c0 = np.array(e["c0"], float)
         idx = {tuple(k.split(":")): i for i, k in enumerate(e["keys"])}
         pdg = {"v4_ds_ds": [1, 3, 1, 3], "v4_dd_dd": [1, 1, 1, 1], "v4_bb_bb": [5, 5, 5, 5], "v4_db_bd": [1, 5, 5, 1]}[nm]
@@ -1959,10 +1966,14 @@ def mov_release(raw, ref=None):
             fq = rec["per_order"].get(" ".join(f"{a}^{v}" for a, v in so[qcd - 1].items())) if qcd else None
             follows = next((c for c in (4.0, 0.0, -4.0) if fq and abs(fq["coef"] - c) <= MOV_TOL
                             and fq["max_resid"] <= MOV_TOL), None)
-            mixed = [lab for lab, f in rec["per_order"].items() if lab != "sum" and "QED^0" not in lab]
-            rec["gluon_exchange"] = pdg[0] == pdg[X]
+            qlab = " ".join(f"{a}^{v}" for a, v in so[qcd - 1].items()) if qcd else None
+            mixed = [lab for lab in rec["per_order"] if lab not in ("sum", qlab)]
             rec["qcd_follows"] = follows
-            v = ["pure-QCD order follows +4: confirmed" if follows == 4.0 else
+            rec["gluon_exchange"] = pdg[0] == pdg[X]
+            v = [f"not a gluon-exchange side (rule 2 does not apply): pure-QCD order follows "
+                 f"{follows:+g}" if follows is not None else "not a gluon-exchange side: pure-QCD order listed"]
+            if rec["gluon_exchange"]:
+                v = ["pure-QCD order follows +4: confirmed" if follows == 4.0 else
                  f"pure-QCD order follows {follows:+g}: contradicts both rules and arXiv:1103.0621 (B.5, B.7)"
                  if follows is not None else "pure-QCD order unexplained: listed"]
             v += [f"{lab} follows 2 (b_k - n_g) = {rec['per_order'][lab]['predicted']:+g}" if
@@ -1974,7 +1985,8 @@ def mov_release(raw, ref=None):
     every = "contradicts" in conf
     released = bool(conf) and all(c == "+4" for c in conf)
     l1 = {nm: {"points": len(e.get("keys") or []), "errors": e.get("errors"),
-               "qcd_order": next((o for o in (e.get("split_orders") or []) if o.get("QED", 0) == 0), None)}
+               "qcd_order": (lambda so, q: so[q - 1] if q else None)(e.get("split_orders") or [],
+                                                                      _pure_qcd(e.get("split_orders") or []))}
           for nm, e in raw["entries"].items() if nm not in FOUR_Q}
     return {"sides": sides, "quark_quark_spacelike": 4.0 if released else None, "list_every_case": every,
             "release": "the quark-quark space-like case is set to +4 at the rev 6 freeze; L1 on the 22 pools is read "
@@ -2185,6 +2197,9 @@ def selftest():
     assert rel["quark_quark_spacelike"] == 4.0 and not rel["list_every_case"], rel["release"]
     assert rel["sides"]["v4_dd_dd:t"]["verdict"] == ("pure-QCD order follows +4: confirmed; QCD^4 QED^2 follows "
                                                      "2 (b_k - n_g) = +2")
+    # the job's own format: orders as {"QCD": k} alone, pure QCD the highest power, listed last (2026-12-21 misfire)
+    assert _pure_qcd([{"QCD": 2}, {"QCD": 4}, {"QCD": 6}]) == 3
+    assert _pure_qcd([{"QCD": 6, "QED": 0}, {"QCD": 4, "QED": 2}]) == 1 and _pure_qcd([]) is None
     rel = mov_release(*raw_of(-4.0, 0.7))
     assert rel["quark_quark_spacelike"] is None and rel["list_every_case"]
     assert rel["sides"]["v4_dd_dd:t"]["verdict"].endswith("QCD^4 QED^2 listed (not 2 (b_k - n_g))")
