@@ -29,7 +29,7 @@ from analysis.common.readers import site_python  # noqa: E402
 from zng4g_d1e3_read import ratio  # noqa: E402
 from d374rep_read import REMOTE  # noqa: E402
 
-SEEDS = {"off": range(42, 48), "soft": range(42, 48), "pair": range(42, 48), "softpair": range(42, 45)}
+SEEDS = {"off": range(42, 48), "soft": range(42, 48), "pair": range(42, 48), "softpair": range(42, 48)}   # softpair 45-47: the pre-registered extension
 RATIOS = (("softpair", "soft"), ("pair", "off"), ("softpair", "off"))
 MEASURES = ("coll", "bulk", "soft", "val")
 LN10SQ = float(np.log(10) ** 2)
