@@ -13634,7 +13634,7 @@ validation loss for this seed has a slightly smaller MSE, $2.86\times10^{-6}$, a
 when a run's MSE is set by a tail far above its median, selection on the validation loss, here the standardized
 MSE of the mean ($3.58\times10^{-6}$ at this seed's selected checkpoint), picks a checkpoint that is worse on the
 bulk.
-% src: python3 analysis/ft_edge/s14_traj.py --claims @cfda71d5f
+% src: python3 analysis/ft_edge/s14_traj.py --claims @818faffa7
 % claim: s43.best_val_loss=3.58e-6
 % claim: sd0p3611.refit_8500=2.02e-5
 % claim: S.refit_8500=2.01e-5
@@ -13655,8 +13655,8 @@ bulk.
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_traj.pdf}
 \caption{The wider the target's standardization at the target's own mean, each width at its own searched batch size
 and learning rate, the higher a network trained from scratch sits in its validation median at step 5830 and in the
-error of a head refit on its features at step 8500, where widths 0.146 and 0.361 tie; up to step 63 the refit
-error is the same for all. One-loop
+error of a head refit on its features at step 8500, where widths 0.146 and 0.361 tie; up to step 43 the refit
+errors' seed ranges overlap and their means lie within a factor of 1.2. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup, every network trained
 from scratch at its own width's searched batch size and learning rate: 385 and 0.0018 at $\sigma=0.146$, 2639 and
@@ -13665,15 +13665,18 @@ parent's. Blue circles: the target's own $\mu=3.256$ and
 $\sigma=0.146$; sky-blue diamonds, green down triangles, orange triangles and reddish-purple left triangles: the target's
 own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and $5.474$; vermillion squares: the parent's $\mu=0.220$ and
 $\sigma=5.474$. Markers: geometric mean over three seeds (arithmetic for the CKA); bars: the lowest and highest
-seed. Upper left: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; upper middle: the same for a
-ridge-regression head refit on the frozen last representation; upper right: linear CKA of each of the eight blocks'
-representation against the initialization, averaged over the blocks; lower left: relative distance of the weights
+seed; the arms are offset slightly in $k$ so that their bars do not cover each other. From left to right: validation median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; the same for a
+ridge-regression head refit on the frozen last representation; linear CKA of each of the eight blocks'
+representation against the initialization, averaged over the blocks; relative distance of the weights
 $\theta_k$ at step $k$ from the initialization $\theta_0$,
 $\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$ (zero at
 step 1, so drawn from step 2). The checkpoints are log-spaced, the last two at steps 5830 and 8500.}
 \label{fig:ftedge_s14_traj}
-% allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 63 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
-% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @cfda71d5f
+% src: python3 analysis/ft_edge/s14_traj.py --claims @818faffa7
+% claim: refit_common_last=43
+% claim: refit_common_ratio=1.2
+% allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 43 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
+% figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @818faffa7
 \end{figure}
 
 \begin{figure}[t]
