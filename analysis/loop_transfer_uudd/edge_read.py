@@ -400,6 +400,89 @@ def figs2():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 
+PT_RUNS = os.path.join(DATA, "pt_runs.json")
+B2_OUT = os.path.join(DATA, "edge_b2_read.json")
+PTARM = {"PT": "PT", "noLD": "noLD", "CC": "Fb2CC"}   # submit_pt.py's arms; CC: the B2 F control replayed on CC
+DRIFT = 1.12   # source: step37_design.txt rev 3.3, |ln(med_CC/med_JZ)| < ln 1.12 per same-seed pair
+
+
+def collect_b2(site="ccin2p3"):
+    """collect_b2: step 37's scripts/job_rerun_trial.sh runs (data/pt_runs.json, the last submission per cell), test
+    preds from $SCRATCH/zz_delta/<sweep>__<run dir> (transfer_read's REMOTE as the B2 controls were read) -> NPZ as
+    d<k>_<PT|noLD|Fb2CC>_s<seed>. CC: one CPU job (call again to read)."""
+    from common.readers import site_python
+    import transfer_read as T
+    last = {}
+    for r in json.load(open(PT_RUNS)):
+        if r.get("rid") and r["site"] == site:
+            last[(r["k"], r["arm"], r["seed"])] = dict(r, arm=PTARM[r["arm"]])
+    tag = lambda r: r["run_dir"].split("/")[1] + "__" + os.path.basename(r["run_dir"])
+    got = site_python(T.REMOTE, [f"{tag(r)}@{PROBE}" for r in last.values()], "LTREAD", site=site, timeout=600,
+                      job=None, job_timeout=3600)
+    have = dict(np.load(NPZ))
+    for r in last.values():
+        rec = got.get(tag(r))
+        if not rec or rec.get("pool") is None:
+            print(key(r), tag(r), "no preds_test.npz or no pool match"); continue
+        zz = np.load(io.BytesIO(base64.b64decode(rec["arrays"])))
+        for k in ("vt", "vp", "mom"):
+            have[f"{key(r)}/{k}"] = zz[k]
+        have[f"{key(r)}/rid"] = np.array(r["rid"])
+        print(key(r), r["rid"], "collected", rec["raw"])
+    np.savez_compressed(NPZ, **have)
+
+
+def b2_controls():
+    """{d<k>_Sb2 | d<k>_Fb2: {seed: {all, mse}}}: the B2 controls of step 37 (from scratch and the L22 fine-tune, the
+    ftLvbpropsrch / scrvbpropsrch searches' kept trials rerun at B2, Jean Zay, data/transfer_read_batch.json); arm F,
+    or K where the search kept B2 itself (from scratch at d5)."""
+    J = json.load(open(os.path.join(DATA, "transfer_read_batch.json")))
+    out = {}
+    for a, fam in (("Sb2", "scrvbpropsrch"), ("Fb2", "ftLvbpropsrch")):
+        for k in range(4, 9):
+            sw = f"ltumk_shstd_{fam}{'16k' if k >= 7 else ''}_{PROBE}_d{k}"
+            rs = [x for x in J if x["sweep"] == sw and not x["p43"]]
+            arm = "F" if any(x["arm"] == "F" for x in rs) else "K"
+            out[f"d{k}_{a}"] = {x["seed"]: {"all": x["med_abs_ln"], "mse": x["mse_ln"]} for x in rs if x["arm"] == arm}
+            assert sorted(out[f"d{k}_{a}"]) == list(SEEDS), (sw, arm)
+    return out
+
+
+def read_b2():
+    """read_b2: step 37's read (step37_design.txt rev 3.3) -> data/edge_b2_read.json. Drift gate first (CC replay over
+    its Jean Zay twin, same seed); then the pairs, edge_read's band rule, on med|ln| ('all') and MSE(ln|V|) ('mse'):
+    PT/Sb2 and PT/Fb2 at d4..d8, PT/SPT and SPT/Sb2 at d4, d6 (P_T's mu,sigma alone); Part B noLD/Fb2 (layer decay at
+    F's lr and batch) and Sinp/Sb2 (the parent's inputs alone) at d4, d6."""
+    import re
+    z = np.load(NPZ)
+    per = {c: {s: dict(v) for s, v in d.items()} for c, d in b2_controls().items()}
+    for f in z.files:
+        m = re.match(r"^d(\d)_(PT|noLD|Fb2CC|Sinp|SPT|F_CC|F)_s(4\d)/vt$", f)
+        if m:
+            k = f[:-3]
+            per.setdefault(f"d{m[1]}_{m[2]}", {})[int(m[3])] = run_measures(z[f"{k}/vt"], z[f"{k}/vp"], z[f"{k}/mom"])
+    out = {"drift": {}, "cells": {}, "pairs": {}}
+    for new, old in (("d4_F_CC", "d4_F"), ("d4_Fb2CC", "d4_Fb2")):
+        if 42 in per.get(new, {}):
+            q = per[new][42]["all"] / per[old][42]["all"]
+            out["drift"][new] = {"ratio": q, "pass": abs(np.log(q)) < np.log(DRIFT)}
+    for c, d in per.items():
+        out["cells"][c] = {g: {"median": float(np.median([v[g] for v in d.values()])), "n": len(d),
+                               "seeds": {s: v[g] for s, v in d.items()}} for g in next(iter(d.values()))}
+    pairs = [(f"d{k}", a, b) for k in range(4, 9) for a, b in (("PT", "Sb2"), ("PT", "Fb2"))]
+    pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("Sinp", "Sb2"))]
+    for D, a, b in pairs:
+        A, B = per.get(f"{D}_{a}", {}), per.get(f"{D}_{b}", {})
+        if len(A) == 3 and len(B) == 3:
+            out["pairs"][f"{D} {a}/{b}"] = {g: verdict([v[g] for v in A.values()], [v[g] for v in B.values()])
+                                           for g in ("all", "mse")}
+    json.dump(out, open(B2_OUT, "w"), indent=1)
+    print("drift:", {k: (round(v["ratio"], 3), v["pass"]) for k, v in out["drift"].items()})
+    for n, p in out["pairs"].items():
+        print(f"{n:16s}", {g: (round(v["ratio"], 3), round(v["band"], 3), v["verdict"]) for g, v in p.items()})
+    print("missing cells:", sorted({f"{D}_{x}" for D, a, b in pairs for x in (a, b) if len(per.get(f"{D}_{x}", {})) < 3}))
+
+
 def _self_check():
     assert verdict([1.0, 1.0, 1.0], [2.0, 2.0, 2.0])["verdict"] == "below"
     assert verdict([1.0, 1.3, 1.1], [1.0, 1.0, 1.0])["verdict"] == "within"   # 1.1 < band 1.3
@@ -409,4 +492,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "traj": traj, "read": read, "trajsum": trajsum, "claims": claims, "figs": figs, "figs2": figs2, "collect_b2": collect_b2, "read_b2": read_b2}[sys.argv[1]](*sys.argv[2:])
