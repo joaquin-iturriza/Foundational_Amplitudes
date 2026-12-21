@@ -13824,7 +13824,7 @@ learning rate $0.055$ highest ($5.53\times10^{-4}$), its two seeds peaking near 
 (Fig.~\ref{fig:ftedge_s14r_delta}); the one second peak, near $10^{-3.2}$ at width 0.894, is the seed whose selected
 checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ no network misses a part of it, tails included: in every bin with true events the
 seed-mean predicted count lies within $1.5$ standard deviations of the true count's Poisson error, the largest
-deviation for the fine-tune at learning rate $0.055$ (Fig.~\ref{fig:ftedge_s15r_truepred}), and within $0.833$ along
+deviation for the fine-tune at learning rate $0.055$ (Fig.~\ref{fig:ftedge_s15r_truepred}), and within $0.833$ standard deviations along
 the widths (Fig.~\ref{fig:ftedge_s14r_truepred}).
 % src: python3 analysis/ft_edge/s8_dist.py s15r --claims @b0db0abd8
 % claim: S.gmed=8.95e-6
@@ -13977,7 +13977,7 @@ fitted head, $\theta_0$ is the parent before the fit). Blue: trained from scratc
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s16_arms.pdf}
 \caption{With the head's $\sigma$ row zeroed the fine-tune selects its final weights and is the best fine-tune at the
-selected checkpoint; on the final weights the head fitted on the frozen parent is lowest; none reaches the
+selected checkpoint; on the final weights the head fitted on the frozen parent is the lowest fine-tune; none reaches the
 from-scratch network at the target's own standardization. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup, three seeds each. Validation median
 $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ at the checkpoint of lowest validation loss $\theta_{\rm sel}$ (left) and at
 the final weights $\theta_{8500}$ (right); markers: geometric mean over the seeds; bars: lowest and highest seed.
