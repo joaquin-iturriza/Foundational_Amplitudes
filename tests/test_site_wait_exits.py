@@ -751,3 +751,18 @@ def test_w7e_driver_pid_dead_without_done_file(world):
     w.timeline = []
     code, h = w.wait(sweep=[d])
     assert code == 7 and h < 0.1, (code, h)
+
+
+def test_w7f_second_quiet_stretch_is_told_again(world):
+    """The idle told key follows what last moved: a trial transition (driver_state.json untouched) then quiet again
+    gives a second stuck exit, not the first one's suppression."""
+    w = world()
+    d = _queued_sweep(w)        # no pid known
+    w.timeline = []
+    code, h = w.wait(sweep=[d])
+    assert code == 5 and 2 <= h < 2.05, (code, h)
+    # the trial was seen running 0.5 h in: last moves, driver_state.json does not
+    w.c.execute("UPDATE runs SET running_seen=? WHERE id='FA-ccin2p3-000000a0'", (int(T0 + 1800),))
+    w.c.commit()
+    code, h = w.wait(sweep=[d])
+    assert code == 5 and 2.5 <= h < 2.55, (code, h)
