@@ -726,3 +726,16 @@ def test_w7c_nothing_moving_anywhere_is_stuck(world):
     w.timeline = []
     code, h = w.wait(sweep=[d])
     assert code == 5 and 2 <= h < 2.05, (code, h)
+
+
+def test_w7d_driver_end_from_its_log_done(world):
+    """2026-12-21 fgft_full: the sweep dirs had no detach.done; the driver's <log>.done (rc 0) was its end."""
+    for rc, want, ownlog in ((0, 0, True), (0, 5, False)):     # a stale .done of another log is not this driver's end
+        w = world()
+        d = _queued_sweep(w, log_moves=False)
+        w.timeline = []
+        os.remove(os.path.join(d, "driver_state.json")) if False else None
+        log = os.path.join(w.tmp, "driver.log")
+        json.dump({"rc": rc, "log": log if ownlog else "/other/x.log"}, open(log + ".done", "w"))
+        code, h = w.wait(sweep=[d])
+        assert code == want, (ownlog, code, h)
