@@ -70,6 +70,16 @@ def main():
         out[a]["val_gain_5830_8500"] = r(v[5830] / v[8500])
         rf = [m for k, m, *_ in s[a]["refit"] if k in (885, 1882)]
         out[a]["refit_885_1882_min"], out[a]["refit_885_1882_max"] = r(min(rf)), r(max(rf))
+    # F's refit rise: per surviving seed, the first checkpoint whose refit exceeds every plotted run's step-0 refit,
+    # and the checkpoint before it
+    runs = {a: [next(v for k, v in d.items() if k.endswith(p + i)) for i in idx] for a, (p, idx, *_) in ARMS.items()}
+    top0 = max(st["refit_val"]["med_r"] for rr in runs.values() for x in rr for st in x["steps"] if st["step"] == 0)
+    out["F"]["refit_top_start"] = r(top0)
+    for seed, x in enumerate(runs["F"], start=42):
+        st = [(t["step"], t["refit_val"]["med_r"]) for t in x["steps"]]
+        j = next((n for n, (_, v) in enumerate(st) if v > top0), None)
+        if j is not None and st[-1][0] == 8500:   # a seed that ran to the end
+            out["F"][f"refit_rise_from_s{seed}"], out["F"][f"refit_rise_to_s{seed}"] = st[j - 1][0], st[j][0]
     # the test median at the best checkpoint (step2_read, data/step15r_read.json) and the final weights' val median
     rd = json.load(open(os.path.join(HERE, "data", "step15r_read.json")))["ee_ttbar_nlo"]["arms"]
     for a in ARMS:
