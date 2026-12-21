@@ -1,4 +1,4 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py f93079309a6fe7a39418a86ba640f7dae1185be5
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py bc65f0cba0c2067657a4abb1ea94a9cc2b6cebd8
 # data: a3aab2e3b7bf239afc836e7b6e3e514a376f69ee
 ylabel: $(1/N)\,dN/dx$
 xlabel: $\sqrt{\hat s}$ [GeV]
