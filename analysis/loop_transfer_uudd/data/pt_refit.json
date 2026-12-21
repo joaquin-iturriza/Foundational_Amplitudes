@@ -65,5 +65,137 @@
   },
   "rid": "FA-ccin2p3-deee37d3"
  },
- "rid": "FA-ccin2p3-deee37d3"
+ "rid": "FA-ccin2p3-deee37d3",
+ "d4_Fb2CC_s42": {
+  "step0": {
+   "val": 1.39,
+   "refit": 0.621
+  },
+  "best": {
+   "val": 0.602,
+   "refit": 0.651
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d4_Fb2CC_s43": {
+  "step0": {
+   "val": 1.39,
+   "refit": 0.746
+  },
+  "best": {
+   "val": 0.692,
+   "refit": 0.643
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d4_Fb2CC_s44": {
+  "step0": {
+   "val": 1.39,
+   "refit": 0.637
+  },
+  "best": {
+   "val": 0.656,
+   "refit": 0.598
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d6_Fb2CC_s42": {
+  "step0": {
+   "val": 1.39,
+   "refit": 0.647
+  },
+  "best": {
+   "val": 0.276,
+   "refit": 0.282
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d6_Fb2CC_s43": {
+  "step0": {
+   "val": 1.39,
+   "refit": 0.637
+  },
+  "best": {
+   "val": 0.301,
+   "refit": 0.328
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d6_Fb2CC_s44": {
+  "step0": {
+   "val": 1.39,
+   "refit": 0.615
+  },
+  "best": {
+   "val": 0.229,
+   "refit": 0.224
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d4_Sb2_s42": {
+  "step0": {
+   "val": 0.621,
+   "refit": 0.621
+  },
+  "best": {
+   "val": 0.622,
+   "refit": 0.621
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d4_Sb2_s43": {
+  "step0": {
+   "val": 0.643,
+   "refit": 0.643
+  },
+  "best": {
+   "val": 0.695,
+   "refit": 0.691
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d4_Sb2_s44": {
+  "step0": {
+   "val": 0.606,
+   "refit": 0.667
+  },
+  "best": {
+   "val": 0.607,
+   "refit": 0.606
+  },
+  "rid": "FA-ccin2p3-539d7c76"
+ },
+ "d6_Sb2_s42": {
+  "step0": {
+   "val": 0.617,
+   "refit": 0.652
+  },
+  "best": {
+   "val": 0.196,
+   "refit": 0.193
+  },
+  "rid": "FA-ccin2p3-222ca1e4"
+ },
+ "d6_Sb2_s43": {
+  "step0": {
+   "val": 0.614,
+   "refit": 0.669
+  },
+  "best": {
+   "val": 0.139,
+   "refit": 0.134
+  },
+  "rid": "FA-ccin2p3-222ca1e4"
+ },
+ "d6_Sb2_s44": {
+  "step0": {
+   "val": 0.603,
+   "refit": 0.649
+  },
+  "best": {
+   "val": 0.205,
+   "refit": 0.176
+  },
+  "rid": "FA-ccin2p3-222ca1e4"
+ }
 }

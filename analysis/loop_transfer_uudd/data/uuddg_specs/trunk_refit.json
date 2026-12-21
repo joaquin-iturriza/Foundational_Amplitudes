@@ -4,38 +4,28 @@
 "records": [
 {
 "panel": 0,
-"arm": "S",
+"arm": "Sb2",
 "x": 1,
-"y": 0.7224764543522055,
+"y": 0.643,
 "yerr": [
-0.032450557078505415,
-0.03868193163079503
+0.02200000000000002,
+0.02400000000000002
 ]
 },
 {
 "panel": 0,
-"arm": "NatS",
+"arm": "Fb2CC",
 "x": 2,
-"y": 0.7213986001289927,
+"y": 0.637,
 "yerr": [
-0.02198561068487881,
-0.04271990793589642
-]
-},
-{
-"panel": 0,
-"arm": "F",
-"x": 3,
-"y": 0.7429756339918203,
-"yerr": [
-0.060341985806745324,
-0.0035398834447752936
+0.016000000000000014,
+0.10899999999999999
 ]
 },
 {
 "panel": 0,
 "arm": "PT",
-"x": 4,
+"x": 3,
 "y": 0.621,
 "yerr": [
 0.015000000000000013,
@@ -46,50 +36,40 @@
 "panel": 0,
 "arm": "band",
 "x": 0.5,
-"lo": 0.4341810305712463,
-"hi": 0.4582060200487454
+"lo": 0.606,
+"hi": 0.691
 },
 {
 "panel": 0,
 "arm": "band",
-"x": 4.5,
-"lo": 0.4341810305712463,
-"hi": 0.4582060200487454
+"x": 3.5,
+"lo": 0.606,
+"hi": 0.691
 },
 {
 "panel": 1,
-"arm": "S",
+"arm": "Sb2",
 "x": 1,
-"y": 0.6622649180681921,
+"y": 0.652,
 "yerr": [
-0.00249103783598581,
-0.003924384613824938
+0.0030000000000000027,
+0.017000000000000015
 ]
 },
 {
 "panel": 1,
-"arm": "NatS",
+"arm": "Fb2CC",
 "x": 2,
-"y": 0.6650624886262582,
+"y": 0.637,
 "yerr": [
-0.02024525493619289,
-0.005673162775819529
-]
-},
-{
-"panel": 1,
-"arm": "F",
-"x": 3,
-"y": 0.6412663674065475,
-"yerr": [
-0.006272931270033588,
-0.0032864127848921676
+0.02200000000000002,
+0.010000000000000009
 ]
 },
 {
 "panel": 1,
 "arm": "PT",
-"x": 4,
+"x": 3,
 "y": 0.663,
 "yerr": [
 0.0030000000000000027,
@@ -100,33 +80,26 @@
 "panel": 1,
 "arm": "band",
 "x": 0.5,
-"lo": 0.046585205052227574,
-"hi": 0.05669105915125337
+"lo": 0.134,
+"hi": 0.193
 },
 {
 "panel": 1,
 "arm": "band",
-"x": 4.5,
-"lo": 0.046585205052227574,
-"hi": 0.05669105915125337
+"x": 3.5,
+"lo": 0.134,
+"hi": 0.193
 }
 ],
 "arms": {
-"S": {
+"Sb2": {
 "label": "fresh weights",
 "color": "blue",
 "marker": "o",
 "ms": 5,
 "line": null
 },
-"NatS": {
-"label": "fresh weights, the five-process\nparent's input preprocessing",
-"color": "green",
-"marker": "^",
-"ms": 5,
-"line": null
-},
-"F": {
+"Fb2CC": {
 "label": "the parent on five one-loop\n$2\\to2$ processes",
 "color": "vermillion",
 "marker": "s",
@@ -141,7 +114,7 @@
 "line": null
 },
 "band": {
-"label": "from scratch after training\n(its final refit), 3-seed range",
+"label": "from scratch after training (refit\nat its selected checkpoint), 3 seeds",
 "color": "blue",
 "band": true
 },
@@ -160,12 +133,10 @@
 "xticks": [
 1,
 2,
-3,
-4
+3
 ],
 "xticklabels": [
 "fresh",
-"fresh,\nparent's\ninputs",
 "five-\nprocess\nparent",
 "parent\n+ tree"
 ]
@@ -175,12 +146,10 @@
 "xticks": [
 1,
 2,
-3,
-4
+3
 ],
 "xticklabels": [
 "fresh",
-"fresh,\nparent's\ninputs",
 "five-\nprocess\nparent",
 "parent\n+ tree"
 ]

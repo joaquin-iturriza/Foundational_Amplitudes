@@ -506,8 +506,10 @@ def claims_b2():
         out[D].update({f"drift_{a}_min": f(min(v.values())), f"drift_{a}_max": f(max(v.values()))})
     P = json.load(open(PT_REFIT))   # P_T's step-0 refit (pt_refit) and its own head's step-0 val, per seed
     for D in ("d4", "d6"):
-        for k, (st, m) in {"refit0_PT": ("step0", "refit"), "val0_PT": ("step0", "val")}.items():
-            v = [P[f"{D}_PT_s{s}"][st][m] for s in SEEDS]
+        for k, (a, st, m) in {"refit0_PT": ("PT", "step0", "refit"), "val0_PT": ("PT", "step0", "val"),
+                              "refit0_Fb2": ("Fb2CC", "step0", "refit"), "val0_Fb2": ("Fb2CC", "step0", "val"),
+                              "refit0_Sb2": ("Sb2", "step0", "refit"), "refitbest_Sb2": ("Sb2", "best", "refit")}.items():
+            v = [P[f"{D}_{a}_s{s}"][st][m] for s in SEEDS]
             out[D].update({f"{k}_min": f(min(v)), f"{k}_max": f(max(v))})
     print(json.dumps(out))
 
@@ -632,22 +634,23 @@ def figs4():
     specs = [{"kind": "panels", "out": os.path.join(FIG, "pt_transfer"), "records": recs, "arms": arms,
               "panels": [{"label": ""}], "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$",
               "ylabel": YLAB + r" (test)", "process": LAB, "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
-    TR = {"S": ("fresh weights", "blue", "o"), "NatS": ("fresh weights, the five-process\nparent's input preprocessing", "green", "^"),
-          "F": ("the parent on five one-loop\n$2\\to2$ processes", "vermillion", "s"),
+    # every trunk read on the same seed-drawn training rows: the fixed-batch runs (repo-reviewer item 2 at 71c011555)
+    TR = {"Sb2": ("fresh weights", "blue", "o"),
+          "Fb2CC": ("the parent on five one-loop\n$2\\to2$ processes", "vermillion", "s"),
           "PT": ("that parent with tree $u\\bar u\\to d\\bar dg$ added", "purple", "D")}
     arms = {a: {"label": l, "color": c, "marker": m, "ms": 5, "line": None} for a, (l, c, m) in TR.items()}
-    arms["band"] = {"label": "from scratch after training\n(its final refit), 3-seed range", "color": "blue", "band": True}
+    arms["band"] = {"label": "from scratch after training (refit\nat its selected checkpoint), 3 seeds", "color": "blue", "band": True}
     arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
     recs = []
     for i, k in enumerate((4, 6)):
         for j, a in enumerate(TR):
-            v = [P[f"d{k}_PT_s{s}"]["step0"]["refit"] for s in SEEDS] if a == "PT" else T[f"d{k}"]["refit0"][a]
+            v = [P[f"d{k}_{a}_s{s}"]["step0"]["refit"] for s in SEEDS]
             m = float(np.median(v))
             recs.append({"panel": i, "arm": a, "x": j + 1, "y": m, "yerr": [m - min(v), max(v) - m]})
-        b = T[f"d{k}"]["S_refit_final"]
+        b = [P[f"d{k}_Sb2_s{s}"]["best"]["refit"] for s in SEEDS]
         recs += [{"panel": i, "arm": "band", "x": x, "lo": min(b), "hi": max(b)} for x in (0.5, len(TR) + 0.5)]
     specs.append({"kind": "panels", "out": os.path.join(FIG, "trunk_refit"), "records": recs, "arms": arms,
-                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3, 4], "xticklabels": ["fresh", "fresh,\nparent's\ninputs", "five-\nprocess\nparent", "parent\n+ tree"],} for lab in ("10^2", "10^3")],
+                  "panels": [{"label": f"$D_{{\\rm train}}={lab}$", "xticks": [1, 2, 3], "xticklabels": ["fresh", "five-\nprocess\nparent", "parent\n+ tree"]} for lab in ("10^2", "10^3")],
                   "sharey": False, "yscale": "log", "ylabel": r"ridge refit $\mathrm{med}\,|\ln(|V_{\rm fit}|/|V_{\rm true}|)|_{\rm val}$",
                   "process": LAB, "legend_spare": True, "ncols": 3, "spare_h_mult": 1.3, "panel_loc": "upper left"})
     os.makedirs(SPECS, exist_ok=True)
