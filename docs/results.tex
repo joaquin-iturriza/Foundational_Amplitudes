@@ -1432,8 +1432,22 @@ $4.17\times10^{-4}$), the new processes' $2.30$, $4.11$ and $2.29$, all below it
 level with it. On the floor Daniel's distribution of $|\Delta|$ sits higher and carries more events above
 $|\Delta|\approx0.1$ (Fig.~\ref{fig:fgft_catalogue_ours_events_both}), and the MSE weights those events most. On the two new tree processes Daniel's distribution of $|\Delta|$ is shifted up as a whole, and on $gg\to ZH$ the two distributions coincide (Fig.~\ref{fig:fgft_catalogue_ours_events_new}). So on
 the median, overall and per quintile, the $u\bar u\to d\bar dZ$ gap survives fine-tuning and the floor's does not; on
-the MSE, the floor's gap is as large as that on $u\bar u\to d\bar dZ$ and larger than on any new process.
-% src: python3 analysis/fg_preproc/ft_read.py claims @8e7d9cf91
+the MSE, the floor's gap is as large as that on $u\bar u\to d\bar dZ$ and larger than on any new process. Without
+fine-tuning, one read at seed $42$ on the test events of Sec.~\ref{par:catcase_design} (in distribution for the floor
+and $u\bar u\to d\bar dZ$, zero-shot for the three new processes), the same two pretrainings differ far more: Daniel's $m$ over ours
+is $52.1$ on the floor ($0.806$ against $0.0155$), $214$ on $u\bar u\to d\bar dZ$ ($2.19$ against $0.0102$), and
+$9.82$, $1.11$ and $3.45$ on the three new processes. Fine-tuning on $3162$ events thus brings the floor from $52.1$
+to $1.79$ and every new process level with it, and leaves $3.40$ of the $214$ on $u\bar u\to d\bar dZ$.
+% src: python3 analysis/fg_preproc/ft_read.py claims @aceb1bb11
+% claim: zero_shot_catalogue_our_pools.v4_udx_dxhu.G=52.1
+% claim: zero_shot_catalogue_our_pools.v4_udx_dxhu.m_A=0.806
+% claim: zero_shot_catalogue_our_pools.v4_udx_dxhu.m_B=0.0155
+% claim: zero_shot_catalogue_our_pools.v4_uux_ddxz.G=214
+% claim: zero_shot_catalogue_our_pools.v4_uux_ddxz.m_A=2.19
+% claim: zero_shot_catalogue_our_pools.v4_uux_ddxz.m_B=0.0102
+% claim: zero_shot_catalogue_our_pools.v4_epem_hvmvmxz.G=9.82
+% claim: zero_shot_catalogue_our_pools.v4_uux_addxgz.G=1.11
+% claim: zero_shot_catalogue_our_pools.v4_gg_zh_loop.G=3.45
 % claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_m_A=0.00586
 % claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_m_B=0.00327
 % claim: catalogue_our_pools.G0=1.79
@@ -1537,7 +1551,17 @@ $G_{\rm MSE}$ is $7.63$ ($0.0115$ against $1.51\times10^{-3}$), $gg\to gt\bar t$
 s\bar sH$'s $3.43$. On the floor both catalogues' distributions of $|\Delta|$ peak at the same place, and Daniel's
 carries more events in the tail above $|\Delta|\approx0.1$ (Fig.~\ref{fig:fgft_catalogue_daniel_events}): the floor's
 MSE gap comes from Daniel's tails. So the $\bar s\bar s\to\bar s\bar sH$ lead holds on the median, overall and per
-quintile, and not on the MSE. Read together with our pools, no lead of either catalogue holds beyond its floor on both
+quintile, and not on the MSE. Without fine-tuning (the same read) the relabel went the other way: Daniel's $m$ over
+ours is $0.0369$ on $\bar s\bar s\to\bar s\bar sH$ ($0.0124$ against $0.337$; zero-shot, a relabel of a process his
+catalogue trained), $0.252$ on the floor (in distribution) and $2.35$ on $gg\to gt\bar t$ (zero-shot). Fine-tuning removes his zero-shot lead on the relabel, and on the median ours then
+leads by $3.95$.
+% src: python3 analysis/fg_preproc/ft_read.py claims @aceb1bb11
+% claim: zero_shot_catalogue_daniel_pools.dc_sxsx_sxsxh.G=0.0369
+% claim: zero_shot_catalogue_daniel_pools.dc_sxsx_sxsxh.m_A=0.0124
+% claim: zero_shot_catalogue_daniel_pools.dc_sxsx_sxsxh.m_B=0.337
+% claim: zero_shot_catalogue_daniel_pools.dc_udx_wpvevex.G=0.252
+% claim: zero_shot_catalogue_daniel_pools.dc_gg_gttx.G=2.35
+Read together with our pools, no lead of either catalogue holds beyond its floor on both
 pool sets: on the median the one lead, ours on $\bar s\bar s\to\bar s\bar sH$, is on Daniel's pools only, and on
 the MSE there is none. On the median, overall and per quintile, ours leads on $\bar s\bar s\to\bar s\bar sH$ and
 $u\bar u\to d\bar dZ$ keeps its gap; on the MSE neither stands beyond its floor. The verdict on the catalogue waits on
