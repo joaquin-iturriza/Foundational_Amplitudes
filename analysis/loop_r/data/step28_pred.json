@@ -1,6 +1,14 @@
 {
- "design": "analysis/loop_r/design_step28.txt rev 4 (design-reviewer FIX of 2026-12-20 applied; rev 4 to review)",
- "frozen_with": "analysis/loop_r/synth5.py at the same commit, the functions of frozen_sha256 (sha256 of inspect.getsource; check_frozen asserts them); P is never edited after step 3",
+ "design": "analysis/loop_r/design_step28.txt rev 5 (the design-reviewer's FIX of 2026-12-21 on rev 4 and the repo-reviewer's FIX at 58a899f6a applied; rev 5 to review)",
+ "freeze_rev": "rev 5",
+ "supersedes": [
+  {
+   "commit": "58a899f6a",
+   "freeze_rev": null,
+   "design": "analysis/loop_r/design_step28.txt rev 4 (design-reviewer FIX of 2026-12-20 applied; rev 4 to review)"
+  }
+ ],
+ "frozen_with": "analysis/loop_r/synth5.py at the same commit, the functions of frozen_sha256 (sha256 of inspect.getsource; check_frozen asserts them) and the files of FROZEN_SOURCES; P is never edited after step 3",
  "U": [
   "Urun",
   "Uamp",
@@ -83,6 +91,20 @@
  "two_loop_poles": "Catani hep-ph/9802439 eq. (iop2loop): I^(2) with H^(2) = O(1/eps), 'we cannot give an explicit expression for H^(2) that is valid for any QCD amplitude'; Aybat-Dixon-Sterman hep-ph/0607309: the two-loop soft anomalous dimension is proportional to the one-loop one; the dipole formula is exact at two loops for massless partons (first correction three loops)",
  "two_loop_decoupling": "rev 4: Chetyrkin-Kniehl-Steinhauser hep-ph/9706430 eqs. (9)-(10), pole mass M_h, a = alpha_s/pi, L_h = ln(mu^2/M_h^2): a^(n_l)/a^(n_f) = 1 - a L_h/6 + a^2 (L_h^2/36 - (19/24) L_h + C_2), C_2 = -7/24 (MS-bar mass: eqs. (6)-(7), c_2 = 11/72). They state their c_2 agrees with Larin-van Ritbergen-Vermaseren (Nucl. Phys. B438 (1995) 278) and disagrees with Bernreuther-Wetzel (Nucl. Phys. B197 (1982) 228), the reviewer's citation, not on arXiv, not read here.",
  "notes": "texts read from arXiv TeX sources (scratchpad p/src_*); equation names are the TeX \\label names; readings marked 'ours' are inferences, not quotes",
+ "top_term": {
+  "measured_2to2": {
+   "time q q": 4.0,
+   "time g q": 0.0,
+   "space g q": 0.0,
+   "space g g": -4.0
+  },
+  "source": "data/top_vp.json @22048cc60 (top_vp.py): c0(100 TeV) - c0(1 TeV) at equal |t|/s",
+  "rule_a": "+4 per internal gluon propagator minus 4 per three-gluon vertex at its ends",
+  "rule_b": "2 (b - n_g), b the g_s power of the Born amplitude, n_g the external gluons: the zero-momentum heavy-flavour UV counterterms of MadLoop (Hirschi et al. arXiv:1103.0621 eqs. (B.5), (B.7)); defined on pure-QCD-order Borns",
+  "used": "a propagator's measured case where rule (b) is defined and agrees; else listed at 100 TeV, d + a_bound(1e4) per propagator at 10 TeV, left out at 1 TeV",
+  "a_bound_10TeV": 0.0031972956653088438,
+  "open": "the cause of the per-case signs is not established here; the published decoupling VP alone has one sign both sides of q^2 = 0"
+ },
  "local": {
   "v4_bbx_aag_nlo": [
    {
@@ -7255,14 +7277,35 @@
      4
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
-     "P": 0.5818,
-     "dP": 0.0071,
-     "P_b": -5.148,
-     "dP_b": 0.145,
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.15,
      "aG": [
       0.0003,
-      0.0036
+      0.0039
      ],
      "aU": {
       "soft": [
@@ -7272,13 +7315,13 @@
      }
     },
     "Uamp": {
-     "P": 0.5818,
-     "dP": 0.0071,
-     "P_b": -5.148,
-     "dP_b": 0.145,
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.15,
      "aG": [
       0.0003,
-      0.0036
+      0.0039
      ],
      "aU": {
       "soft": [
@@ -7288,13 +7331,13 @@
      }
     },
     "Uamp_sl": {
-     "P": 0.5818,
-     "dP": 0.0068,
+     "P": 0.5819,
+     "dP": 0.0071,
      "P_b": -5.648,
-     "dP_b": 0.139,
+     "dP_b": 0.144,
      "aG": [
       0.0003,
-      0.0036
+      0.0039
      ],
      "aU": {
       "sl": [
@@ -7322,6 +7365,27 @@
      4
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
      "P": 2.3234,
      "dP": 0.0003,
@@ -12063,14 +12127,35 @@
      4
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
-     "P": 0.5818,
-     "dP": 0.0071,
-     "P_b": -5.148,
-     "dP_b": 0.145,
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.15,
      "aG": [
       0.0003,
-      0.0036
+      0.0039
      ],
      "aU": {
       "soft": [
@@ -12080,13 +12165,13 @@
      }
     },
     "Uamp": {
-     "P": 0.5818,
-     "dP": 0.0071,
-     "P_b": -5.148,
-     "dP_b": 0.145,
+     "P": 0.5819,
+     "dP": 0.0074,
+     "P_b": -5.149,
+     "dP_b": 0.15,
      "aG": [
       0.0003,
-      0.0036
+      0.0039
      ],
      "aU": {
       "soft": [
@@ -12096,13 +12181,13 @@
      }
     },
     "Uamp_sl": {
-     "P": 0.5818,
-     "dP": 0.0068,
+     "P": 0.5819,
+     "dP": 0.0071,
      "P_b": -5.648,
-     "dP_b": 0.139,
+     "dP_b": 0.144,
      "aG": [
       0.0003,
-      0.0036
+      0.0039
      ],
      "aU": {
       "sl": [
@@ -12130,6 +12215,27 @@
      4
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
      "P": 2.3234,
      "dP": 0.0003,
@@ -16737,11 +16843,32 @@
      3
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
      "P": 0.5813,
      "dP": 0.0027,
      "P_b": -4.974,
-     "dP_b": 0.055,
+     "dP_b": 0.056,
      "aG": [
       0.0002,
       0.0017
@@ -16757,7 +16884,7 @@
      "P": 0.5813,
      "dP": 0.0027,
      "P_b": -4.974,
-     "dP_b": 0.055,
+     "dP_b": 0.056,
      "aG": [
       0.0002,
       0.0017
@@ -16771,9 +16898,9 @@
     },
     "Uamp_sl": {
      "P": 0.5813,
-     "dP": 0.0026,
+     "dP": 0.0027,
      "P_b": -5.474,
-     "dP_b": 0.054,
+     "dP_b": 0.055,
      "aG": [
       0.0002,
       0.0017
@@ -16804,6 +16931,27 @@
      3
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
      "P": 2.3234,
      "dP": 0.0001,
@@ -19132,11 +19280,32 @@
      2
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
      "P": 0.5813,
      "dP": 0.0027,
      "P_b": -4.974,
-     "dP_b": 0.055,
+     "dP_b": 0.056,
      "aG": [
       0.0002,
       0.0017
@@ -19152,7 +19321,7 @@
      "P": 0.5813,
      "dP": 0.0027,
      "P_b": -4.974,
-     "dP_b": 0.055,
+     "dP_b": 0.056,
      "aG": [
       0.0002,
       0.0017
@@ -19166,9 +19335,9 @@
     },
     "Uamp_sl": {
      "P": 0.5813,
-     "dP": 0.0026,
+     "dP": 0.0027,
      "P_b": -5.474,
-     "dP_b": 0.054,
+     "dP_b": 0.055,
      "aG": [
       0.0002,
       0.0017
@@ -19199,6 +19368,27 @@
      2
     ],
     "stratum": "L4",
+    "top": {
+     "props": [
+      {
+       "timelike": true,
+       "ends": [
+        "q",
+        "?"
+       ],
+       "measured": null,
+       "rule_a": null,
+       "rule_b": 0.0,
+       "used": false
+      }
+     ],
+     "d_top": 0.0,
+     "a_rule_a": null,
+     "a_rule_b": [
+      0.0,
+      0.0
+     ]
+    },
     "Urun": {
      "P": 2.3234,
      "dP": 0.0001,
@@ -21516,10 +21706,10 @@
   ]
  },
  "directions_file": "analysis/loop_r/data/step28_directions.json",
- "parent_commit": "7efd73cb4f97ff70bc8df1fde573484e1d0ba1ac",
+ "parent_commit": "c1fa10d66c0e2af1db1691f3183b39b18d081000",
  "frozen_sha256": {
   "functions": {
-   "guess": "7d1075a921d0821472f0640935b695573409a02ea9887aff76bef43bf4894bda",
+   "guess": "412f2a0d42f1301d03b3a9c6435ca5a18b60fe8157f30aab7f3b45dcea7bb6af",
    "pred_soft": "f562d98ae5d78381a0c55366da474aa2e65777e2835ef30258f7ff7c05188fd9",
    "pred_regge": "38f14fe4557ef057448f54babeb9664d5e5b94744c868844155245f43da60214",
    "pred_forward22": "3a404c8811b6da89a3a6c559381e8722d0a0412fe664287396f4fc571c8cfd40",
@@ -21529,7 +21719,19 @@
    "stratum": "98ff77a58176e53b6831bec2143187b27e60bb02d67f2e447b72ee21221259d5",
    "name_of": "2ece0dbeca796fd0fd67ba09dfbeb000678887d32bdeea357efbfc085d4323b5",
    "combine": "82ed1413cd90540362477ca3168830381b2ce2fa70b4a45d2b14817b03e70794",
-   "outcome": "6695043649726cfc78fcb611f73ed958b6bb3c12a3e500660d10b8789dc59082"
+   "outcome": "6695043649726cfc78fcb611f73ed958b6bb3c12a3e500660d10b8789dc59082",
+   "top_vp": "f5bc1d28aa41e068207ad71d35c8fb6b7ce243772e006ab4a2aef2e4793eeca1",
+   "top_case": "a29f65f8f4ee2b21a32ad62d8c9f16c494cc66c1f6bae3494bbbcc8c829580a6",
+   "top_rules": "653471b9739a0969753252fa6620036238485538708e3a7641408f7538603c52",
+   "_coll_props": "b992a09ed7d2f07ca8bd0522942605f6deaa3ba04e189c07e248096937569a04",
+   "l6_kind": "e94650409acb89f01afa5073f3675f4ba6ef4f4462079b0c0503d720aae09bd2",
+   "b_verdicts": "38db0e74da6eeefcdaf143295b4fbd8a3701cc5e45143060fdf90be00d59645b",
+   "renamed_with_masses": "16f90a93be8ae401afcde4197a8bc45133de6b0b78c42caa4630d987500f1622",
+   "born_gs_power": "7fcf897880b4a9484adafed2736322bdd8496a3c1a1c67ac68ff8f8550d1fa4f"
+  },
+  "sources": {
+   "analysis/loop_r/top_vp.py": "e5042bd1f6bcf262018adcbabcb7350adb86a6220bd95987bfe50a88a7b8b05a",
+   "loop_factor.py": "e10f9c37093e9c6174ab3dddbefa582a1d774caf42e67a827525f0eec68abe0a"
   },
   "directions_file": "15378a24a7958ddd6b2ebe6808e64a6de6fe5c6f455ac2419484cc3016496b58"
  }
