@@ -147,6 +147,10 @@ DEC = re.compile(r"(?<![\w.])[-+]?(?:\d*\.\d+|\d+\.?\d*[eE][-+]?\d+)(?![\w.])")
 OVERFLOW = re.compile(r"(?<![\w.])\d+[eE]\+?(\d+)(?![\w.])")
 
 
+# arXiv identifier, with or without "arXiv:" and vN: 2312.12242, 2312.12242v2, hep-ph/0507011 (a source, never a value)
+ARXIV = re.compile(r"(?:arXiv:\s*)?(?<![\w.])(?:\d{4}\.\d{4,5}(?:v\d+)?|[a-z-]+(?:\.[A-Z]{2})?/\d{7}(?:v\d+)?)(?![\w.])", re.I)
+
+
 def _no_overflow(line):
     return OVERFLOW.sub(lambda m: "" if int(m.group(1)) > 308 else m.group(0), line)
 CONSTANTS = "twoloop_constants.py"
@@ -181,7 +185,7 @@ def unsourced(fn, line, kit_section=True):
     published-constants file is checked by constants_unreviewed instead). The name is kept for the callers."""
     if fn == CONSTANTS:
         return False
-    line = _no_overflow(re.sub(r"arXiv:\s*\d{4}\.\d{4,5}(?:v\d+)?", "", line))   # an arXiv id is a source, not a value
+    line = _no_overflow(ARXIV.sub("", line))   # an arXiv id is a source, not a value
     ok = generic_ok()
     if ok:   # a reviewed generic tolerance (rtol, floor, alpha) is no KIT value: dropped before the decimal test
         line = DEC.sub(lambda m: "" if m.group(0).lstrip("+-") in ok else m.group(0), line)

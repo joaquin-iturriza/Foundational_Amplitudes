@@ -277,3 +277,13 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             v()
     print("ok")
+
+
+def test_arxiv_id_is_no_two_loop_value():
+    """2312.12242 beside "two loops" (loop_r design_step27.txt, 2026-12-21) is an arXiv id, not a value."""
+    for l in ("two-loop factorisation with massive loops, arXiv:2312.12242 (abstract only)",
+              "two loops: 2312.12242 and 2312.12242v2, hep-ph/0507011",
+              "two loops: 2312.12242 and hep-ph/0507011v2"):
+        assert not kf.unsourced("analysis/loop_r/design_step27.txt", l), l
+    assert kf.unsourced("analysis/loop_r/design_step27.txt", "two loops, arXiv:2312.12242, value %s" % W)
+    assert kf.unsourced("analysis/loop_r/design_step27.txt", "two loops: 2312.12242 and %s" % W)
