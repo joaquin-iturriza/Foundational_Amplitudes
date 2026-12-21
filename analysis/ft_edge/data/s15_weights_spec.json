@@ -2166,7 +2166,7 @@
    "yscale": "log",
    "xscale": "linear",
    "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
-   "xlabel": "$\\alpha$, $\\theta(\\alpha)=\\theta_0+\\alpha(\\theta_{\\rm best}-\\theta_0)$"
+   "xlabel": "$\\alpha$, $\\theta(\\alpha)=\\theta_0+\\alpha(\\theta_{\\rm sel}-\\theta_0)$"
   }
  ]
 }

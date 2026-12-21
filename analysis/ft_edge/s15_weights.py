@@ -82,7 +82,7 @@ def main():
                         "xlabel": "parameter group $g$ (embedding, block, head)", **xt},
                        {"label": "", "yscale": "log", "xscale": "linear",
                         "ylabel": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",   # at theta(alpha): in the caption
-                        "xlabel": r"$\alpha$, $\theta(\alpha)=\theta_0+\alpha(\theta_{\rm best}-\theta_0)$"}]}
+                        "xlabel": r"$\alpha$, $\theta(\alpha)=\theta_0+\alpha(\theta_{\rm sel}-\theta_0)$"}]}
     if "--claims" not in sys.argv:
         p = os.path.join(HERE, "data", "s15_weights_spec.json")
         json.dump(spec, open(p, "w"), indent=1)
