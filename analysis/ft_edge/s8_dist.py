@@ -26,10 +26,10 @@ SETS = {"s15r": {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue"),
                  "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion"),
                  "FatS": (FT, "green"), "F655": ("fine-tuned, batch 285, lr 0.012", "purple"),
                  "F": ("fine-tuned, batch 1339, lr 0.055", "black", "--")},
-        "s14r": {"S": (r"own $\mu$, $\sigma=0.146$", "blue"), "sd0p3611": (r"own $\mu$, $\sigma=0.361$", "#bcbddc"),
-                 "sd0p8938": (r"own $\mu$, $\sigma=0.894$", "#9e9ac8"), "sd2p212": (r"own $\mu$, $\sigma=2.21$", "#756bb1"),
-                 "sd5p474": (r"own $\mu$, $\sigma=5.474$", "#54278f"),
-                 "SP": (r"parent's $\mu=0.220$, $\sigma=5.474$", "vermillion")},
+        "s14r": {"S": (r"from scratch, own $\mu$, $\sigma=0.146$", "blue"), "sd0p3611": (r"from scratch, own $\mu$, $\sigma=0.361$", "#a29dd1"),
+                 "sd0p8938": (r"from scratch, own $\mu$, $\sigma=0.894$", "#7f72bd"), "sd2p212": (r"from scratch, own $\mu$, $\sigma=2.21$", "#5b3a9e"),
+                 "sd5p474": (r"from scratch, own $\mu$, $\sigma=5.474$", "#3b0f70"),
+                 "SP": (r"from scratch, parent's $\mu=0.220$, $\sigma=5.474$", "vermillion")},
 }
 import s16_read  # noqa: E402   step 16's arms in its figures' names and colours
 SETS["s16r"] = {a: (lab, c) for a, (lab, c, _) in s16_read.ARMS.items()}

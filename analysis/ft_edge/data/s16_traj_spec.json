@@ -63,7 +63,7 @@
    "band": true
   },
   "SR": {
-   "label": "rerun, $\\sigma$ row zeroed",
+   "label": "rerun, head's $\\sigma$ output zeroed",
    "color": "#882255",
    "marker": null
   },
@@ -13688,6 +13688,10 @@
  "legend_spare": true,
  "spare_h_mult": 0.7,
  "xscale": "log",
+ "xlim": [
+  0.8,
+  12000.0
+ ],
  "xlabel": "training step $k$",
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
  "process_loc": "lower left",

@@ -45,7 +45,7 @@
    "line": ""
   },
   "SR": {
-   "label": "rerun, $\\sigma$ row zeroed",
+   "label": "rerun, head's $\\sigma$ output zeroed",
    "color": "#882255",
    "marker": "<",
    "ms": 4,

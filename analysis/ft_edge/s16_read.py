@@ -27,7 +27,7 @@ ARMS = {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
         "C": ("fine-tuned, batch 385, lr 0.0018, rerun", "grey", "P"),
         "LP": ("rerun, head fitted on frozen parent", "sky", "v"),
         "HR": ("rerun, head zeroed", "orange", "^"),
-        "SR": (r"rerun, $\sigma$ row zeroed", "#882255", "<"),   # wine: purple is s15r's batch-285 fine-tune
+        "SR": (r"rerun, head's $\sigma$ output zeroed", "#882255", "<"),   # wine: purple is s15r's batch-285 fine-tune
         "FZ": ("rerun, blocks 0-7 frozen", "yellow", ">")}
 READS = (885, 1882, 5830, 8500)
 # arms whose models/ best checkpoint is not their trained network: LP's sigma stage re-ran fine_tune.linear_probe on the
@@ -156,7 +156,7 @@ def figs(s, res, by):
                             {"panel": 4 * r + p, "arm": a + "_b", "x": k, "lo": lo, "hi": hi}]
     proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
     t = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_traj", "arms": arms_t, "records": rec,
-         "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log",
+         "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log", "xlim": [0.8, 1.2e4],   # one k range in every panel (cold read)
          "xlabel": "training step $k$", "process": proc, "process_loc": "lower left",
          "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "vlines": [850],   # the warmup's end
                      "xtop": {"ticks": list(READS), "ticklabels": [""] * len(READS)}}   # the read steps, as ticks on top

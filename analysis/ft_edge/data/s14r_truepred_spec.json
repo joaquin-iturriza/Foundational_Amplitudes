@@ -1289,27 +1289,27 @@
  ],
  "arms": {
   "S": {
-   "label": "own $\\mu$, $\\sigma=0.146$",
+   "label": "from scratch, own $\\mu$, $\\sigma=0.146$",
    "color": "blue"
   },
   "sd0p3611": {
-   "label": "own $\\mu$, $\\sigma=0.361$",
-   "color": "#bcbddc"
+   "label": "from scratch, own $\\mu$, $\\sigma=0.361$",
+   "color": "#a29dd1"
   },
   "sd0p8938": {
-   "label": "own $\\mu$, $\\sigma=0.894$",
-   "color": "#9e9ac8"
+   "label": "from scratch, own $\\mu$, $\\sigma=0.894$",
+   "color": "#7f72bd"
   },
   "sd2p212": {
-   "label": "own $\\mu$, $\\sigma=2.21$",
-   "color": "#756bb1"
+   "label": "from scratch, own $\\mu$, $\\sigma=2.21$",
+   "color": "#5b3a9e"
   },
   "sd5p474": {
-   "label": "own $\\mu$, $\\sigma=5.474$",
-   "color": "#54278f"
+   "label": "from scratch, own $\\mu$, $\\sigma=5.474$",
+   "color": "#3b0f70"
   },
   "SP": {
-   "label": "parent's $\\mu=0.220$, $\\sigma=5.474$",
+   "label": "from scratch, parent's $\\mu=0.220$, $\\sigma=5.474$",
    "color": "vermillion"
   }
  },
