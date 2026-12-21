@@ -186,12 +186,18 @@ def curve_figure(name, c, cases, cv):
 # ---------------------------------------------------------------- home half
 def load():  # dup-ok: one split per run and its own file family (readout.load keys <tag>/<split>/...)
     runs, meta = {}, {}
-    for f in sorted(glob.glob(os.path.join(DATA, "ft_read_*.npz")), key=os.path.getmtime):   # a re-read wins
+    nmatch = lambda d: int(np.isfinite(d["sqrts"]).sum()) if "sqrts" in d else -1
+    for f in sorted(glob.glob(os.path.join(DATA, "ft_read_*.npz"))):
         z = np.load(f)
         for t, m in json.loads(str(z["_meta"])).items():
-            meta[t] = m
-            if f"{t}/r" in z.files:
-                runs[t] = {k: z[f"{t}/{k}"] for k in ("r", "lnt", "sqrts") if f"{t}/{k}" in z.files}
+            if f"{t}/r" not in z.files:
+                meta.setdefault(t, m)
+                continue
+            new = {k: z[f"{t}/{k}"] for k in ("r", "lnt", "sqrts") if f"{t}/{k}" in z.files}
+            # two reads of one run: the one with more events matched to their sqrt(s_hat) wins, by content, never file
+            # order or time (the u d~ -> d~ H u re-read of 2026-12-21 recovered 1998 events an older read missed)
+            if t not in runs or nmatch(new) > nmatch(runs[t]):
+                runs[t], meta[t] = new, m
     return meta, runs
 
 
