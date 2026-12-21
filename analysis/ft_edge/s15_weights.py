@@ -53,6 +53,14 @@ def main():
         out.setdefault(a, {})["line_max"] = float("%.3g" % max(line.values()))
         out[a]["line_argmax"] = float("%.2g" % max(line, key=line.get))
         out[a]["line_end"] = float("%.3g" % line[max(line)])
+        out[a]["line_start"] = float("%.3g" % line[min(line)])
+        out[a]["line_09"] = float("%.3g" % next(v for x, v in line.items() if abs(x - 0.9) < 1e-9))
+        out[a]["line_rise"] = float("%.3g" % (max(line.values()) / line[min(line)]))
+        for k in STEPS:   # every group's distance, to state ranges
+            v = [out[a].get(f"dist_{grp}_{k}") for grp in GROUPS]
+            v = [x for x in v if x]
+            if v:
+                out[a][f"dist_min_{k}"], out[a][f"dist_max_{k}"] = min(v), max(v)
     arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3} for a, (_, _, lab, c, m) in ARMS.items()}
     xt = {"xticks": list(range(len(GROUPS))), "xticklabels": GLAB}
     dl = r"$\|\theta_{k,g}-\theta_{0,g}\|/\|\theta_{0,g}\|$"
