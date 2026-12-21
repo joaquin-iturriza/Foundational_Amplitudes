@@ -185,12 +185,13 @@ def draw():
 
 
 EX = {"truth": ("truth", "k", "--"), "P": (r"$P^*$, the closest trained process", "orange", None),
-      "qn_zs": ("pretrained, zero shot", "blue", None), "qn_d1000": ("pretrained, fine-tuned on $D=1000$", "green", None)}
+      "qn_zs": ("pretrained, zero shot", "blue", None), "qn_d10": ("pretrained, fine-tuned on $D=10$", "vermillion", None),
+      "qn_d1000": ("pretrained, fine-tuned on $D=1000$", "green", None)}
 
 
 def draw_ex():
-    """figs/copy_dist_ex: the histograms behind figs/copy_dist on two targets: the one where the zero-shot prediction
-    is most nearer P* than the truth (largest d(pred, truth) - d(pred, P*)) and the median target by that difference;
+    """figs/copy_dist_ex: the histograms behind figs/copy_dist on two targets: the median target by d(pred, truth) - d(pred, P*)
+    zero shot, then the one where it is largest (the zero shot most nearer P* than the truth);
     per target the (energy, observable) cell where the zero-shot prediction differs most from the truth; each histogram over the truth's ten
     equal-population bins as (N/N_tot)/(N_t/N_t,tot) against the truth's cumulative fraction F_t"""
     import numpy as np
@@ -202,7 +203,7 @@ def draw_ex():
     g = lambda t: pt[t]["qn_zs"]["d_truth"] - pt[t]["qn_zs"]["d_P"]
     ts = sorted(pt, key=g)
     recs, panels = [], []
-    for i, t in enumerate([ts[-1], ts[(len(ts) - 1) // 2]]):
+    for i, t in enumerate([ts[(len(ts) - 1) // 2], ts[-1]]):
         P, cs = pt[t]["P"], cells(lab[t])
         (E, o), c = max(cs.items(), key=lambda kv: dist(kv[1]["truth"], kv[1]["pred"]["qn_zs"]))
         tr = np.asarray(c["truth"], float) / np.sum(c["truth"])
@@ -215,10 +216,11 @@ def draw_ex():
         nm = {"shat": r"$\sqrt{\hat s}$", "msys": r"$m_{t\bar t}$" if S.family(t) == "tth" else r"$m_{HH}$",
               "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$", "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$",
               **{k: v.replace(" [GeV]", "") for k, v in S.XLAB.items()}}
-        panels.append({"label": f"{tex(t)}{en}\n$P^*$: {tex(P)}", "xlabel": f"$F_t$, truth's cumulative fraction of {nm.get(o, o)}"})
+        panels.append({"label": ("median target" if i == 0 else "most copy-like target") + f"\n{tex(t)}{en}\n$P^*$: {tex(P)}",
+                       "xlabel": r"$F_{\rm truth}(" + nm.get(o, o).strip("$") + ")$"})
     base = os.path.join(HERE, "figs", "copy_dist_ex")
     pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "panel_loc": "upper left",
-           "legend_spare": True, "ylabel": r"$(N/N_{\rm tot})/(N_t/N_{t,\rm tot})$",
+           "legend_spare": True, "ylabel": r"$h/h_{\rm truth}$",
            "arms": {k: {"label": v[0], "color": v[1], "step": True, **({"linestyle": v[2], "zorder": 5} if v[2] else {})}
                     for k, v in EX.items()}})
     return base
