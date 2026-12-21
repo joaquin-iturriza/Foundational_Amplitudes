@@ -197,5 +197,71 @@
    "refit": 0.176
   },
   "rid": "FA-ccin2p3-222ca1e4"
+ },
+ "d4_S_s42": {
+  "step0": {
+   "val": 0.605,
+   "refit": 0.761
+  },
+  "best": {
+   "val": 0.696,
+   "refit": 0.572
+  },
+  "rid": "FA-ccin2p3-bb945f8e"
+ },
+ "d4_S_s43": {
+  "step0": {
+   "val": 0.605,
+   "refit": 0.722
+  },
+  "best": {
+   "val": 0.743,
+   "refit": 0.658
+  },
+  "rid": "FA-ccin2p3-bb945f8e"
+ },
+ "d4_S_s44": {
+  "step0": {
+   "val": 0.605,
+   "refit": 0.69
+  },
+  "best": {
+   "val": 0.527,
+   "refit": 0.574
+  },
+  "rid": "FA-ccin2p3-bb945f8e"
+ },
+ "d6_S_s42": {
+  "step0": {
+   "val": 0.606,
+   "refit": 0.662
+  },
+  "best": {
+   "val": 0.102,
+   "refit": 0.107
+  },
+  "rid": "FA-ccin2p3-bb945f8e"
+ },
+ "d6_S_s43": {
+  "step0": {
+   "val": 0.606,
+   "refit": 0.66
+  },
+  "best": {
+   "val": 0.0741,
+   "refit": 0.0757
+  },
+  "rid": "FA-ccin2p3-bb945f8e"
+ },
+ "d6_S_s44": {
+  "step0": {
+   "val": 0.606,
+   "refit": 0.666
+  },
+  "best": {
+   "val": 0.107,
+   "refit": 0.0914
+  },
+  "rid": "FA-ccin2p3-bb945f8e"
  }
 }

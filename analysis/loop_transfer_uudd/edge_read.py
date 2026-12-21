@@ -270,6 +270,10 @@ def claims():
         o.update(S_refit_final_min=f(min(q["S_refit_final"])), S_refit_final_max=f(max(q["S_refit_final"])),
                  S_val_step1=f(q["S_val_step1"]), F_val0=f(q["val0"]["F"]), S_val0=f(q["val0"]["S"]), meet_step=q["meet_step"],
                  F_val_meet=f(q["F_val_meet"]), S_val_meet=f(q["S_val_meet"]))
+        # from scratch's refit at its selected checkpoint (job_refit.sh FA-ccin2p3-bb945f8e, pt_refit; notes-editor FIX
+        # at 7edddb07b item 2: the test reads that checkpoint, so the step-0 refits are set against it)
+        rb = [json.load(open(PT_REFIT))[f"d{D}_S_s{s}"]["best"]["refit"] for s in SEEDS]
+        o.update(S_refit_best_min=f(min(rb)), S_refit_best_max=f(max(rb)))
     z = np.load(NPZ)
     for D in (4, 6):   # the test set's region shares (one test set: asserted the same in every run) and the |Delta| floor
         ks = [f"d{D}_{a}_s{s}" for a in ARMS for s in SEEDS]
