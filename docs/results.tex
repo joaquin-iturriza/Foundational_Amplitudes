@@ -24040,6 +24040,43 @@ process with their final state and masses.
 % claim: s11.b.ds.bound=0.2
 % allow: 13 2 10 100 1000 because they are the collider energy, the square of the norm and the design's D
 
+\paragraph{Distance to the truth and to the closest trained process.}
+The question is if the prediction for a never-trained process looks like the closest trained process rather than
+like the truth. We bring every trained process with the target's final-state multiplicity onto the target's events
+as below, weight the events by its $|\mathcal M|^2$ over the truth's, and call $P^*$ the one whose normalised
+histograms lie nearest the truth's. For normalised 10-bin histograms $h_a$, $h_b$ of one observable,
+$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_\text{bins}}$, per target the median over the observables listed
+below. For the pretraining with all quantum numbers on the 22 $t\bar tH$ targets, the zero-shot prediction lies at
+$d=0.15$ $[0.11, 0.19]$ from the truth and $0.22$ $[0.15, 0.26]$ from $P^*$, while $P^*$ lies $0.20$ from the
+truth, Fig.~\ref{fig:copy_dist}: it is nearer $P^*$ than the truth on 8 of 22 targets. Fine-tuned on $D=10$ and
+$1000$ events it is nearer $P^*$ on none, at $d=0.09$ and $0.010$ from the truth and $0.17$ and $0.20$ from $P^*$.
+A network trained from scratch on $D=10$ events of $d\bar d\to t\bar tH$ or $gg\to t\bar tH$ is also nearer
+$P^*$ than its truth, $d=0.40$ and $0.20$ from the truth against $0.32$ and $0.13$ from $P^*$, a network that
+never saw $P^*$, so being nearer $P^*$ alone does not show a copy. Fig.~\ref{fig:copy_dist_ex} shows the
+histograms: on the median target the zero-shot error has the shape of $P^*$'s difference from the truth at about
+half its size, and on the target where it is nearest $P^*$, $d\bar d\to HHt\bar t$, it follows $P^*$ bin by bin.
+% src: python3 analysis/extrap_explain/copy_dist.py claims @3b9edf2ba
+% claim: n=22
+% claim: qn_zs.d_truth.0=0.15
+% claim: qn_zs.d_truth.1=0.11
+% claim: qn_zs.d_truth.2=0.19
+% claim: qn_zs.d_P.0=0.22
+% claim: qn_zs.d_P.1=0.15
+% claim: qn_zs.d_P.2=0.26
+% claim: d_truth_P.0=0.2
+% claim: qn_zs.nearer_P=8
+% claim: qn_d10.nearer_P=0
+% claim: qn_d1000.nearer_P=0
+% claim: qn_d10.d_truth.0=0.09
+% claim: qn_d1000.d_truth.0=0.01
+% claim: qn_d10.d_P.0=0.17
+% claim: qn_d1000.d_P.0=0.2
+% claim: scratch.v4_ddx_httx.scr_qn_d10.0=0.4
+% claim: scratch.v4_gg_httx.scr_qn_d10.0=0.2
+% claim: scratch.v4_ddx_httx.scr_qn_d10.1=0.32
+% claim: scratch.v4_gg_httx.scr_qn_d10.1=0.13
+% allow: 10 1000 2 because they are the bin count, the design's D and the square in d
+
 \paragraph{Copying on the distributions of $t\bar tH{+}X$.}
 No trained process shares a $t\bar tH{+}X$ final state, so we bring each member $P$ of the truth's set $S_\text{true}$
 with the target's final-state multiplicity onto the target's events: we rescale their momenta at fixed $\sum m_f/\sqrt s$ to $P$'s
@@ -24447,6 +24484,36 @@ particle, never trained on the target; PDG id, linear, zero shot: the pretrainin
 a linear embedding; all quantum numbers, $D=1000$: the first of these fine-tuned on 1000 events of the target, drawn
 under the truth line where the two coincide.}\label{fig:s11c_ds}
 % allow: 1000 1 because they are the design's D and the truth's ratio to itself
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/copy_dist.pdf}
+\caption{Distance of the prediction for a never-trained process to its truth and to the closest trained process
+$P^*$. Network: pretrained with all quantum numbers of each particle as input, read with no events of the target
+(zero shot) and fine-tuned on $D$ of its events; in the right panel also trained from scratch on $D$ events. Left:
+22 never-trained processes containing $t\bar tH$ (19 $t\bar tH{+}X$, 3 $HHt\bar t$); right: $d\bar d\to t\bar tH$
+and $gg\to t\bar tH$ at 13~TeV, the two with from-scratch networks. Each target on its MadEvent test events; for
+each observable ($\sqrt{\hat s}$, $m_{t\bar t}$, the transverse momenta and rapidities of $H$ and the top,
+$\sum m_f/\sqrt s$, $\ln y_\text{min}$, $\ln t_\text{min}$; each $e^+e^-$ energy apart) $h$ are normalised 10-bin
+histograms of the truth, of the prediction (the events weighted by $|\mathcal M|^2_\text{pred}/|\mathcal
+M|^2_\text{true}$) and of $P^*$, the trained process whose $|\mathcal M|^2$ on the target's events, their momenta
+rescaled at fixed $\sum m_f/\sqrt s$ to its masses, gives the histograms nearest the truth's. Per target the median
+of $d$ over observables. Filled markers, solid: pretrained; open, dashed: from scratch. Blue: $d$(prediction,
+truth); orange: $d$(prediction, $P^*$); dotted: $d$(truth, $P^*$). Left: markers the median over targets, bars its
+95\% bootstrap over targets; right: the mean of the two targets, bars spanning them. A copy of $P^*$ puts orange
+near zero and blue on the dotted line.}\label{fig:copy_dist}
+% allow: 22 19 3 13 10 95 because they are the target counts, the collider energy, the bin count and the interval's level
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/copy_dist_ex.pdf}
+\caption{Histograms of the prediction for two never-trained processes beside the truth and the closest trained
+process $P^*$. Left: $gg\to gHt\bar t$ at 13~TeV, of 22 never-trained $t\bar tH$ processes the median in how much nearer $P^*$ than the truth
+its zero-shot histograms lie; right: $d\bar d\to HHt\bar t$, the one where they lie nearest $P^*$. Each on the observable where the zero-shot prediction differs most from the truth, $y_t$ and
+$\sqrt{\hat s}$. Each normalised histogram $h$ over the truth's ten equal-population bins as $h/h_\text{truth}$,
+against $F_\text{truth}$, the truth's cumulative fraction of the observable. Black: truth; orange: $P^*$, named in
+the panel, its $|\mathcal M|^2$ on the target's events rescaled to its masses; blue: the network pretrained with all
+quantum numbers, zero shot; red and green: the same fine-tuned on $D=10$ and $1000$ events of the target (green on
+the truth line where they coincide).}\label{fig:copy_dist_ex}
+% allow: 13 22 10 1000 because they are the collider energy, the target count, the bin count and the design's D
 \end{figure}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{../analysis/extrap_explain/figs/s4b_delta_v4_gg_httx_qn.pdf}
