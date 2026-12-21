@@ -92,13 +92,15 @@ def jobs():
     return out
 
 
-# B2 arms: the B2 controls' registry hours (F reruns of the same picks, V100) per D_train; wall 1.5 x (work + 0.25 h start-up
-# and read; CC's ft_edge step-2 job_traj runs ended <= 0.41 h after submission). Step 35's own arms keep their 1 h.
-B2_H = {4: 0.16, 6: 0.29}
+# B2 arms (Sinp, SPT): the S controls' rule (submit_fixed_batch.py), 1.5 x work + 15 min, work = the S controls' training
+# (max over seeds 42-44 of 'Finished training', both stages, Jean Zay trial_1352/1871_rerunfbs4*: 6.6 / 16.7 min) plus the
+# trajectory read (step 35's F d6 trial_0010: training end to trajectory.json 5.7 min; 6 min). Step 35's own arms keep the
+# 1 h their read runs had.
+W_B2 = {4: 6.6 + 6, 6: 16.7 + 6}
 
 
 def wall(j):
-    return "%02d:%02d:00" % divmod(round(1.5 * (B2_H[j["k"]] + 0.25) * 60), 60) if j["arm"] in B2_ARMS else "01:00:00"
+    return "%02d:%02d:00" % divmod(round(1.5 * W_B2[j["k"]] + 15), 60) if j["arm"] in B2_ARMS else "01:00:00"
 
 
 def main():
@@ -115,7 +117,8 @@ def main():
     assert a.site in ("jeanzay", "ccin2p3"), a.site
     taken = {r["run_dir"] for r in json.load(open(OUT))} if os.path.exists(OUT) else set()
     sel = {j["arm"] for j in jobs() if not a.only or re.search(a.only, f"d{j['k']} {j['arm']} {j['seed']}")}
-    need = ({f"{L22}/data_stats.json"} if "Sinp" in sel else set()) | ({f"{PT}/data_stats.json"} if "SPT" in sel else set())
+    need = ({f"{L22}/data_stats.json"} if sel & {"Sinp", "F", "NatS", "FatS"} else set()) | (
+        {f"{L22}/models/model_run0_best.pt*"} if sel & {"F", "FatS"} else set()) | ({f"{PT}/data_stats.json"} if "SPT" in sel else set())
     if need and not (a.dry or a.adopt):   # the runs read these at start: refuse before the queue time is spent
         sys.path.insert(0, os.path.join(R, "sweep"))
         from submit_fixed_batch import missing

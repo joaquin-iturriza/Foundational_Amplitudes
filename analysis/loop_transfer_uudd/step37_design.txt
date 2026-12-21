@@ -289,3 +289,33 @@ repair, 18 runs on CC at 58d016168 (STUDIES.md in flight). Its config diff (belo
 Reader: edge_read.py gets the Part B / PT / CC arms before the read (zz_delta for the job_rerun_trial.sh runs), not before
 submission.
 Cost now: noLD 6 + Sinp 6 + drift 2: ~3.2 GPU-h; P_T 3.4 after the pool job; later PT 15 (~5.0) and SPT 6 (~1.35).
+
+
+==========================================================================================================
+loop_transfer_uudd step [37] design rev 3.3 (2026-12-21), after the design-reviewer's FIX on rev 3.2 (ad38d92fb7fc8c44a)
+
+(3a) partb_cfgdiff.py PT_OWN no longer allows training.allow_tf32 (it does not differ; pt mode still ok).
+(3b) One `site sync ccin2p3 FA` at the reviewed commit right before the batch; the submission report names that commit.
+(3c) sweep config comments back on their own lines.
+(4) Drift gate, same seed and same training rows: each replay against its Jean Zay twin at the band floor,
+    |ln(med_CC / med_JZ)| < ln 1.12 on test med|ln(|V_pred|/|V_true|)| (and MSE(ln|V|) printed). Pairs: the B2 F control
+    d4 s42 (CC fbCCs42 vs JZ trial_0288_rerunfbs42) and step 35's F d4 s42 (CC trial_0210 vs JZ trial_0110). Both inside:
+    the measured drift is printed beside every cross-site ratio. Either outside: the controls (B2 F and S, step 35's F,
+    NatS, FatS at d4/d6) are rerun on CC before any cross-site ratio is read (~4 GPU-h, a rerun, its own batch).
+(6a/b) Walls from the controls' own work, the F-rerun rule of sweep/submit_fixed_batch.py (1.5 x work + 15 min), work =
+    max over seeds 42-44 of the controls' 'Finished training' lines (both stages, Jean Zay out_0.log read 2026-12-21):
+    F controls d4 4.9, d5 6.5, d6 11.7, d7 28.5, d8 22.6 min -> PT/noLD/CC walls 00:22, 00:25, 00:33, 00:58, 00:49;
+    S controls d4 6.6, d6 16.7 min plus the trajectory read (step 35's F d6 trial_0010: training end to trajectory.json
+    5.7 min; 6 min taken) -> Sinp/SPT 00:34, 00:49. Step 35's own arms (repair, drift F) keep the 1 h their read twins had.
+(6c) FA-ccin2p3-5128c168 (step 35 d6 FatS s44), the one earlier CC job_traj failure: the log (scratchpad fats44.log;
+    labllm triage could not read a local file, read by hand) stops after 'Val loss ... step 2720' with no traceback, no
+    OOM or signal line; .err holds only the nvml clock warning. The section records it as an interactive run (an srun step
+    inside an interactive allocation that FAILED at 8 min). The batch path is sound on CC: the registry holds 78 COMPLETED
+    job_traj.sh runs on CC (ft_edge steps 2, 6, 8, 14), 26 FAILED all in ft_edge steps 2/6 (their own triaged causes), and
+    this one TIMEOUT. Cause class: the interactive allocation losing its step; none of this batch runs interactive.
+    Case added: a CC run that stops mid-training without a traceback -> site wait reports it (stuck/failed); sacct state
+    and the log are read, labllm triage on `site logs`, the cause fixed where every run picks it up, then resubmitted;
+    this covers the 18 repair runs already out.
+(small) submit_edge.py checks L22's data_stats.json (Sinp and every fine-tune arm) and L22's checkpoint (F, FatS) on
+    the site before submitting.
+Cost unchanged: now noLD 6 + Sinp 6 + drift 2 ~3.2 GPU-h (estimates), later P_T 3.4, PT 5.0, SPT 1.35.

@@ -31,6 +31,9 @@ FAM = {"PT": "ftLvbpropsrch", "noLD": "ftLvbpropsrch", "CC": "ftLvbpropsrch"}
 EXTRA = {"PT": [], "noLD": ["fine_tune.layer_decay=1.0"], "CC": []}
 TAG = {"PT": "fbPT", "noLD": "fbnoLD", "CC": "fbCC"}
 OUT = os.path.join(HERE, "data", "pt_runs.json")
+# the F controls' work, minutes: max over seeds 42-44 of their 'Finished training' lines, both stages (Jean Zay out_0.log of
+# trial_<k>_rerunfbs4*, read 2026-12-21)
+W_F = {4: 4.9, 5: 6.5, 6: 11.7, 7: 28.5, 8: 22.6}
 L22 = "runs/ltu_pre_vb_L22/trial_0000/models/model_run0_best.pt"
 
 
@@ -76,7 +79,7 @@ def main():
             cmd = ["site", "submit", a.site, "FA", "scripts/job_rerun_trial.sh", "--item", "loop_transfer_uudd",
                    "--no-sync", "--allow-dirty", "--allow-stale",   # synced once before (site sync --allow-dirty): others' WIP stays local
                    "--note", f"loop_transfer_uudd step 37 {a.arm} d{k} s{s}: {t} at B2={b2}",
-                   "--hdr=--time=%02d:%02d:00" % divmod(round(1.5 * (h + 0.25) * 60), 60),   # 1.5 x (work + 0.25 h start-up and Delta read; CC's step-2 edge jobs ended <= 0.41 h after submission)
+                   "--hdr=--time=%02d:%02d:00" % divmod(round(1.5 * W_F[k] + 15), 60),   # the F controls' rule (submit_fixed_batch.py): 1.5 x work + 15 min
                    "--est-gpu-hours", f"{h:.2f}", "--disk-gb", "0.1",
                    "--", t, a.parent or "-", f"{tag}s{s}", f"seed={s}", f"training.batchsize={b2}", *EXTRA[a.arm]]
             if a.dry:

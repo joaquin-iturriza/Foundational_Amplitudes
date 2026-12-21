@@ -25,8 +25,8 @@ fidelity_schedule:
 fixed_params:
   data.source: recipes
   data.require_cache: 'true'
-  ++data.drop_properties: '[]'
-  ++data.train_draw: prefix   # L22ddg predates D907 (no key, its rows the pools' first); partb_cfgdiff.py pt   # L22 and the B2 controls ran with [] (the default changed 2026-12-14, e5f25c1fb)
+  ++data.drop_properties: '[]'   # L22 and the B2 controls ran with [] (the default changed 2026-12-14, e5f25c1fb)
+  ++data.train_draw: prefix   # L22ddg predates D907 (no key, its rows the pools' first); partb_cfgdiff.py pt
   data.eval_subsample: 10000
   data.phase_space_on_pool: 'true'
   data.preprocess_per_dataset: 'true'
