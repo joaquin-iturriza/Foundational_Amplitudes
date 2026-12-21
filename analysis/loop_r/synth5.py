@@ -1,4 +1,4 @@
-"""loop_r step 28 (design analysis/loop_r/design_step28.txt rev 4, the design-reviewer's FIX of 2026-12-20): is the list of
+"""loop_r step 28 (design analysis/loop_r/design_step28.txt rev 5, both FIXes of 2026-12-21 on rev 4): is the list of
 universal one-loop terms complete? Every limit of the 2 -> 3 one-loop pools, read on placed points.
 
 Placement (design C3): Byckling-Kajantie variables at fixed sqrt s (s = 1 here, momenta scaled by sqrt s):
@@ -35,7 +35,11 @@ per-stratum quadratic-form check; size_depth() the record sent with every (P), (
     SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/synth5.py controls <pool|K4> ...   # the keys a first call skipped,
                                                                                     # merged into the same file
     python3 analysis/loop_r/synth5.py pred       # P -> data/step28_pred.json with its hashes (refused once frozen)
+    python3 analysis/loop_r/synth5.py pred --refreeze "<rev>"   # the explicit, recorded re-freeze (rev 5)
+    python3 analysis/loop_r/synth5.py mov_points  # the split-order job's placed points -> data/step28_mov_points/
+    SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/synth5.py mov_read   # its output, read per squared split order
 """
+import contextlib
 import itertools
 import json
 import os
@@ -74,9 +78,16 @@ U_READ = (("Urun", dict(soft_x0=0.7, forward=True)), ("Uamp", dict(soft_x0=0.7, 
 VARS = ("s1", "s2", "t1", "t2")
 # the freeze of P (design step 2): the functions P is evaluated by, hashed into step28_pred.json at its commit
 FROZEN_FUNCS = ("guess", "pred_soft", "pred_regge", "pred_forward22", "pred_collinear", "pred_constant", "predict",
-                "stratum", "name_of", "combine", "outcome")
+                "stratum", "name_of", "combine", "outcome", "top_vp", "top_case", "top_rules", "_coll_props", "l6_kind",
+                "b_verdicts", "renamed_with_masses", "born_gs_power")
+# the files P is evaluated from; FROZEN_SOURCES are hashed whole into step28_pred.json (rev 5, the design-reviewer's
+# item 3: top_vp.py's P, P_T, m_t and a_bound; loop_factor.py's U)
+FROZEN_SOURCES = ("analysis/loop_r/top_vp.py", "loop_factor.py")
 FROZEN_FILES = ("analysis/loop_r/synth5.py", "analysis/loop_r/data/step28_pred.json",
-                "analysis/loop_r/data/step28_directions.json", "analysis/loop_r/data/step28_step0.json")
+                "analysis/loop_r/data/step28_directions.json", "analysis/loop_r/data/step28_step0.json",
+                *FROZEN_SOURCES)
+# results read on a freeze: once one is on disk P is never re-frozen (write_pred)
+READ_FILES = ("analysis/loop_r/data/step28_controls.json", "analysis/loop_r/data/step28_split_order.json")
 JOB_LIMIT = 21600     # the controls job's wall limit (s); no item starts within WALL_MARGIN of it
 WALL_MARGIN = 3600    # no new item after 5 h (the design-reviewer's rev 4 ruling)
 
@@ -983,34 +994,67 @@ def tt(col, M, i, j):
     return M[:, col.index(i), col.index(j)]
 
 
-VP_LISTED_ABOVE = 1.5e3   # sqrt s (GeV) above which a top VP of unmeasured sign makes P "listed"
+VP_LISTED_ABOVE = 1.5e4   # sqrt s (GeV) above which a top VP not fixed by a measured case makes P "listed" (100 TeV)
+VP_BOUNDED_ABOVE = 1.5e3  # above this (10 TeV) it adds top_vp.a_bound(1e4) per propagator to d; at 1 TeV left out
+# the top effect in c0(100 TeV) - c0(1 TeV) measured on the 2 -> 2 sides (data/top_vp.json @22048cc60), per gluon
+# propagator: (time-like or space-like, the kinds at its two ends: "q" a quark line, "g" a three-gluon vertex) ->
+# its coefficient of P (space-like) or Re P_T (time-like). Not the published VP alone (one sign both sides of q^2 = 0)
+TOP_CASE = {("time", "q", "q"): 4.0,     # q q~ -> q' q~' (pure-QCD Born), s channel: +4 dRe P_T to 4e-9
+            ("time", "g", "q"): 0.0,     # g g -> b b~:t, d d~ -> g g:t, spread 1.8e-7, 1.2e-7
+            ("space", "g", "q"): 0.0,    # d g -> d g:t, b g -> b g:t, spread 1.6e-4, 1.7e-4
+            ("space", "g", "g"): -4.0}   # g g -> g g:t, coef -3.994, residual 0.013
+_A_BOUND = {}
 
 
-def top_vp(P, props):
-    """the top-quark vacuum polarisation of the internal gluon propagators whose virtuality runs along the direction
-    (rev 4, the decoupling scheme MadLoop renormalizes the top in: subtracted at zero momentum), per point; props
-    [(|q^2| per point, time-like, both legs at the space-like propagator's end gluons)]:
-      time-like: +4 Re P_T(q^2/m_t^2) (the sign and size measured on q q~ -> q' q~': D = c0(100 TeV) - c0(1 TeV) =
-        +4 dRe P_T(s/m_t^2) to 4e-9, top_vp.py s_channel_check, where the s-channel gluon's is the only top loop);
-      space-like between gluons: -4 P(|q^2|/m_t^2) (gg -> gg:t, coef -3.994, top_vp.py);
-      space-like with a quark leg: no measurement of its sign (the two above are opposite), so None (P listed) when
-        sqrt s > VP_LISTED_ABOVE; at 1 TeV the term is left out (|q^2| <= 1e-4 s = 100 GeV^2 << m_t^2 in the
-        window read).
-    Our inference: P and P_T are the published one-loop heavy-quark VP; the signs are the measurements above."""
-    from analysis.loop_r.top_vp import P as Psp, P_T, MT
+def top_case(timelike, ends):
+    """the measured coefficient of a propagator's case (TOP_CASE), None if unmeasured (quark-quark space-like,
+    gluon-gluon time-like) or an end is not known ('?')"""
+    return TOP_CASE.get(("time" if timelike else "space", *sorted(ends)))
+
+
+def top_rules(timelike, ends, b, n_g):
+    """the two empirical rules that fit every measured 2 -> 2 case (rev 5): (a) +4 per propagator minus 4 per
+    three-gluon vertex at its ends; (b) 2 (b - n_g), b the g_s power of the Born amplitude (pure-QCD Borns only, None
+    otherwise) and n_g the external gluons, the coefficient of MadLoop's zero-momentum heavy-flavour UV counterterms
+    (Hirschi et al. arXiv:1103.0621 eqs. (B.5), (B.7)); rule (b) as first written, 4 - 2 n_g, is (b) at b = 2"""
+    ra = None if "?" in ends else 4.0 - 4.0 * ends.count("g")
+    return ra, (None if b is None else 2.0 * (b - n_g))
+
+
+def top_vp(P, props, b=None, n_g=0):
+    """(term, d_top, recs, by_rule) of the top quark loops in the internal gluon propagators whose virtuality runs
+    along the direction, per point; term None (P listed) where a propagator is not fixed by a measured case at
+    sqrt s > VP_LISTED_ABOVE. props [(|q^2| per point, time-like, (kind at one end, kind at the other))]. A
+    propagator is fixed when its case is measured (TOP_CASE) and rule (b) is defined and agrees with it (rule (a)
+    equals every measured case by construction): its term is coef x P(|q^2|/m_t^2) space-like, coef x Re P_T(q^2/m_t^2)
+    time-like, the shape measured on 2 -> 2. Else at 10 TeV it adds top_vp.a_bound(1e4) to d (d_top), at 1 TeV it
+    is left out (|q^2| <= 1e-4 s = 100 GeV^2 << m_t^2 in the window read). recs: per propagator its case, both
+    rules' coefficients, whether used; by_rule: the term under each rule where it is defined (recorded, never used)"""
+    from analysis.loop_r.top_vp import P as Psp, P_T, MT, a_bound
     rs = np.sqrt(_s(P, 0, 1).max())
-    tot = np.zeros(len(P))
-    for q2, timelike, gg in props:
-        if timelike:
-            tot = tot + 4 * np.array([P_T(x / MT ** 2) for x in q2])
-        elif gg:
-            tot = tot - 4 * np.array([Psp(x / MT ** 2) for x in q2])
+    tot, d_top, recs = np.zeros(len(P)), 0.0, []
+    by = {"a": np.zeros(len(P)), "b": np.zeros(len(P))}
+    listed = False
+    for q2, timelike, ends in props:
+        F = np.array([(P_T if timelike else Psp)(x / MT ** 2) for x in q2])
+        c = top_case(timelike, ends)
+        ra, rb = top_rules(timelike, ends, b, n_g)
+        use = c is not None and rb is not None and rb == c
+        recs.append({"timelike": bool(timelike), "ends": list(ends), "measured": c, "rule_a": ra, "rule_b": rb,
+                     "used": use})
+        for k, r in (("a", ra), ("b", rb)):
+            by[k] = None if r is None or by[k] is None else by[k] + r * F
+        if use:
+            tot = tot + c * F
         elif rs > VP_LISTED_ABOVE:
-            return None
-    return tot
+            listed = True
+        elif rs > VP_BOUNDED_ABOVE:
+            d_top += _A_BOUND.setdefault(1e4, a_bound(1e4))
+    return (None if listed else tot), d_top, recs, by
 
 
 def _u_dl(P, pdg, cc=None, legs=None):
+
     """U_dl on the points (loop_factor's dl part: the I operator's pole-induced double logs)"""
     import loop_factor as LF
     parts = {}
@@ -1018,25 +1062,32 @@ def _u_dl(P, pdg, cc=None, legs=None):
     return np.broadcast_to(np.asarray(parts.get("dl", 0.0), float), (len(P),))
 
 
-def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
-    """(G, has_b, rule) of one placed series: c0's predicted growing part for its stratum (pred_*), None where step 1
+def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None, b_born=None):
+    """(G, has_b, rule, top) of one placed series: c0's predicted growing part for its stratum (pred_*), None where step 1
     found no form evaluable here (L6 on one beam, a QMRK whose cluster changes shape, a gap that is neither a single
     gluon nor a single quark exchange, a top VP of unmeasured sign above 1.5 TeV). cc: the points' own
     colour-correlated Borns (or loop_factor's closed form); cc_red: the reduced entry's, for a soft gluon on a
-    multi-dipole Born. Every internal gluon whose virtuality runs carries its top VP (top_vp, rev 4)"""
+    multi-dipole Born. Every internal gluon whose virtuality runs carries its top term (top_vp, rev 5): b_born the
+    g_s power of a pure-QCD Born amplitude (None for a Born that mixes QCD and EW); top = {d: what the top adds to d,
+    props: per propagator its case and both rules, by_rule: the term under each rule}, None with no propagator"""
     st = stratum(d, perm, pdg)
     t = d["tags"]
     row = lambda slot: slot if slot < 2 else perm[slot - 2]
     fwd_red = d["name"].split("+")[0] in ("forward", "MRK", "QMRK")   # the reduced 2 -> 2 is in its own forward limit
     ty = lambda k: _ty(pdg[k])
 
+    n_g = sum(int(x) == 21 for x in pdg)
+
     def with_vp(G, props, b):
-        vp = top_vp(P, props)
-        return (None, False, st) if vp is None or G is None else (G + vp, b, st)
+        if not props:
+            return (None, False, st, None) if G is None else (G, b, st, None)
+        vp, d_top, recs, by = top_vp(P, props, b_born, n_g)
+        top = {"d": d_top, "props": recs, "by_rule": by}
+        return (None, False, st, top) if vp is None or G is None else (G + vp, b, st, top)
     if st == "L7":
-        return "zero", True, st   # no theorem: P = P_b = 0 for c0 - U itself, whatever U holds
+        return "zero", True, st, None   # no theorem: P = P_b = 0 for c0 - U itself, whatever U holds
     if st == "L3" and not fwd_red:
-        return pred_constant(P), True, st
+        return pred_constant(P), True, st, None
     if st in ("L2", "L3", "L5") and t["soft"]:
         q = row(t["soft"][0])
         red = [x for k, x in enumerate(pdg) if k != q]
@@ -1044,7 +1095,7 @@ def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
             try:
                 rc, rM = _cmat(red)
             except (ValueError, AssertionError):
-                return None, False, st
+                return None, False, st, None
             cc_red, red_legs = np.broadcast_to(rM, (len(P),) + rM.shape[1:]), rc
         G = pred_soft(P, q, cc_red, red_legs) if st != "L3" else pred_constant(P)
         props = []
@@ -1054,8 +1105,8 @@ def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
             G = G + pred_forward22(Pr, red, cc_red, red_legs)
             tr, ur = _s(Pr, 0, 2), _s(Pr, 0, 3)
             X = 2 if tr[-1] < ur[-1] else 3   # the forward side at the deepest point
-            if LF.exchange_casimir(red, X) == CA_:   # a gluon exchanged on the reduced forward side
-                props.append((np.minimum(tr, ur), False, _ty(red[0]) == _ty(red[X]) == "g"))
+            if LF.exchange_casimir(red, X) == CA_:   # a gluon exchanged on the reduced forward side, between the beams' lines
+                props.append((np.minimum(tr, ur), False, (_ty(red[0]), _ty(red[1]))))
         return with_vp(G, props, not fwd_red)
     if st == "L1":
         g0 = t["gaps"]
@@ -1065,7 +1116,7 @@ def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
             cl = _s(P, perm[1], perm[2]) if g == 1 else _s(P, perm[0], perm[1])
             r = np.log(cl / tg[g])
             if abs(r[-1] - r[0]) > 2:
-                return None, False, st
+                return None, False, st, None
         col, M = _cmat(pdg, cc, legs)
         kinds = [_ty(pdg[k]) for k in (0, 1, *perm)]
         C = lambda i: CAS_[_ty(pdg[i])]
@@ -1074,38 +1125,45 @@ def guess(d, perm, pdg, P, cc=None, legs=None, cc_red=None, red_legs=None):
         if G is None and len(g0) == 2:   # rev 4 gap 6: H0 per gap whatever the exchange, c0 - U_dl -> sum C_x L_g^2
             single = lambda x: np.allclose(x, CA_, atol=1e-6) or np.allclose(x, CF_, atol=1e-6)
             if not all(single(Cx[g]) for g in g0):
-                return None, False, st
+                return None, False, st, None
             sg = {1: _s(P, perm[0], perm[1]), 2: _s(P, perm[1], perm[2])}
             G = _u_dl(P, pdg, cc, legs) + sum(Cx[g] * np.log(sg[g] / tg[g]) ** 2 for g in g0)
             b = False
-        gl = {1: (0, perm[0]), 2: (1, perm[2])}
-        props = [(tg[g], False, ty(gl[g][0]) == ty(gl[g][1]) == "g") for g in g0 if np.allclose(Cx[g], CA_, atol=1e-6)]
+        # a gluon gap's ends: its beam's line, and the central final's (MRK: "g" a gluon, "q" a quark) or, with one
+        # gap (QMRK), a cluster whose attachment is not known ("?": listed above 10 TeV)
+        inner = lambda: {"g": "g", "q": "q"}.get(ty(perm[1]), "?") if len(g0) == 2 else "?"
+        props = [(tg[g], False, (ty(g - 1), inner())) for g in g0 if np.allclose(Cx[g], CA_, atol=1e-6)]
         return with_vp(G, props, b)
     if st == "L4":
         a, b = t["coll"][0]
         i, j = row(a), row(b)
         G = pred_collinear(P, i, j, ty(i), ty(j), a < 2)
-        return with_vp(G, _coll_props(P, i, j, ty(i), ty(j), a < 2), True)
+        return with_vp(G, _coll_props(P, i, j, pdg, a < 2), True)
     if st == "L6":   # rev 4 gap 4: one final collinear to each beam is two independent space-like splittings
         if l6_kind(d) != "two beams":
-            return None, False, st
+            return None, False, st, None
         G, props = 0.0, []
         for a, b in t["coll"]:
             i, j = row(a), row(b)
             if not _splits(ty(i), ty(j), True):
-                return None, False, st
+                return None, False, st, None
             G = G + pred_collinear(P, i, j, ty(i), ty(j), True)
-            props += _coll_props(P, i, j, ty(i), ty(j), True)
+            props += _coll_props(P, i, j, pdg, True)
         return with_vp(G, props, True)
-    return None, False, st
+    return None, False, st, None
 
 
-def _coll_props(P, i, j, ki, kj, initial):
-    """the gluon propagator of a collinear splitting whose virtuality is s_ij: time-like when final-final with a gluon
-    parent; space-like when initial and a gluon enters the hard process (both legs gluons: g -> g g)"""
+def _coll_props(P, i, j, pdg, initial):
+    """the gluon propagator of a collinear splitting whose virtuality is s_ij, with its ends: time-like when
+    final-final with a gluon parent, space-like when initial and a gluon enters the hard process. The splitting end
+    is "g" for g -> g g, "q" for a quark line; the hard end is "q" when the reduced Born (the parent gluon in place of
+    the pair) has no other gluon, else "?" (not known: listed above 10 TeV)"""
+    ki, kj = _ty(pdg[i]), _ty(pdg[j])
     if _parent(ki, kj, initial) != "g":
         return []
-    return [(_s(P, i, j), not initial, ki == kj == "g")]
+    split = "g" if (ki == kj == "g" if not initial else ki == "g") else "q"
+    others = [k for k, x in enumerate(pdg) if k not in (i, j) and _ty(x) == "g"]
+    return [(_s(P, i, j), not initial, (split, "?" if others else "q"))]
 
 
 def u_parts(pdg, P, cc=None, legs=None, split=False):
@@ -1120,6 +1178,27 @@ def u_parts(pdg, P, cc=None, legs=None, split=False):
     return (out, by) if split else out
 
 
+def born_gs_power(name):
+    """b, the g_s power of the pool's Born amplitude (B ~ alpha_s^b), None when the Born mixes QCD and EW exchanges
+    (step0.json born_mixes_qcd_ew): rule (b) of the top term is defined on pure-QCD-order Borns only"""
+    o = json.load(open(os.path.join(DATA, "step28_step0.json")))["pools"][name]
+    return None if o["born_mixes_qcd_ew"] else int(o["born_gs_power"])
+
+
+def _top_record(Gs, lams):
+    """the top term of a direction as pred.json records it (rev 5): per propagator its case and both rules (first c
+    set), the d it adds, and a (L^2 coefficient, combine()) of the term under rule (a) and rule (b) where defined"""
+    tops = [g[3] for g in Gs]
+    if not tops[0]:
+        return None
+    rec = {"props": tops[0]["props"], "d_top": tops[0]["d"]}
+    for k in ("a", "b"):
+        ys = [t["by_rule"][k] for t in tops]
+        r = None if any(y is None for y in ys) else combine(list(zip(lams, ys)))
+        rec[f"a_rule_{k}"] = [round(v, 5) for v in r[0]] if r else None
+    return rec
+
+
 def local_predictions(name, sqrts=1e3, check=True):
     """P and P_b per direction, ordering and U on a pool whose Born has one colour structure (loop_factor's closed
     form: no cc needed), from the placed momenta alone: the frozen numbers of step28_pred.json for those pools.
@@ -1129,6 +1208,7 @@ def local_predictions(name, sqrts=1e3, check=True):
     e = pools()[name]
     pdg = [int(x) for x in e["pdg_ids"]]
     dd = load_directions()
+    b_born = born_gs_power(name)
     out = []
     for perm in orderings(pdg):
         m_slot = [e["m_finals"][k - 2] / sqrts for k in perm]
@@ -1136,15 +1216,19 @@ def local_predictions(name, sqrts=1e3, check=True):
             pl = [place(sd, perm, e["m_finals"], sqrts) for sd in d["sets"]]
             if any(len(x[0]) < 12 for x in pl):
                 continue
-            Gs = [guess(d, perm, pdg, x[1]) for x in pl]
+            Gs = [guess(d, perm, pdg, x[1], b_born=b_born) for x in pl]
+            top = _top_record(Gs, [x[0] for x in pl])
             if Gs[0][0] is None:
-                out.append({"dir": d["bk"], "perm": list(perm), "stratum": Gs[0][2], "P": None})
+                out.append({"dir": d["bk"], "perm": list(perm), "stratum": Gs[0][2], "P": None,
+                            **({"top": top} if top else {})})
                 continue
             Us = [u_parts(pdg, x[1], split=True) for x in pl]
             rec = {"dir": d["bk"], "name": d["name"], "perm": list(perm), "stratum": Gs[0][2]}
             lams = [x[0] for x in pl]
             if d["name"] == "double unresolved":
                 rec["l6"] = l6_kind(d)
+            if top:
+                rec["top"] = top
             for tag, _ in U_READ:
                 r = predict([g[0] for g in Gs], [u[0][tag] for u in Us], lams)
                 if r:   # a(G - U_dl) and each other U part's a, for outcome()'s (P) / (iv) split (rev 4)
@@ -1152,7 +1236,7 @@ def local_predictions(name, sqrts=1e3, check=True):
                     aG = None if isinstance(Gs[0][0], str) else \
                         combine([(l, g[0] - dl(u)) for l, g, u in zip(lams, Gs, Us)])
                     aU = {k: combine([(l, u[1][tag][k]) for l, u in zip(lams, Us)]) for k in Us[0][1][tag] if k != "dl"}
-                    rec[tag] = {"P": round(r[0][0], 4), "dP": round(r[0][1], 4),
+                    rec[tag] = {"P": round(r[0][0], 4), "dP": round(r[0][1] + (top["d"] if top else 0.0), 4),
                                 **({"P_b": round(r[1][0], 3), "dP_b": round(r[1][1], 3)} if Gs[0][1] else {}),
                                 "aG": [round(v, 4) for v in aG[0]] if aG else None,
                                 "aU": {k: [round(v, 4) for v in x[0]] for k, x in aU.items() if x}}
@@ -1171,13 +1255,16 @@ def _pool_file(name, role):
     return find_pool(name, None, role=role, data_dir=d, any_window=True)
 
 
-def _label(name, P, prep=None, legs=None, build=False):
-    """label_points on P; refuses (LookupError) a pool whose MadLoop backend is absent unless build (rev 4: the
-    controls job builds backends only on the timing pools)"""
+def _label(name, P, prep=None, legs=None):
+    """label_points on P, only on a MadLoop standalone that datagen.virt_backend_ready certifies (read-only), so the
+    evaluator's own ensure_virt_backend reuses it as is: a shared standalone on the site is never rebuilt, re-certified
+    or rmtree'd by this job (the repo-reviewer's blocking item at 58a899f6a; the timing block builds a standalone
+    only where none exists, _build_if_absent). Refusal: LookupError, recorded as the item's "skipped" """
     import datagen
     from analysis.loop_r.forward_synth import label_points
-    if not build and not os.path.isdir(datagen._virt_standalone_dir(name)):
-        raise LookupError(f"no backend: {name} (built only on the timing pools)")
+    ok, why = datagen.virt_backend_ready(name)
+    if not ok:
+        raise LookupError(f"backend not ready, not labelled (never rebuilt here): {name}: {why}")
     pdg = [int(x) for x in pools()[name]["pdg_ids"]] if name in pools() else None
     if pdg is None:
         import mg5_pipeline_final as mg
@@ -1186,6 +1273,39 @@ def _label(name, P, prep=None, legs=None, build=False):
     r["born"] = np.asarray(born, float).tolist()
     r["p"] = np.asarray(P).round(12).tolist()
     return r
+
+
+def _build_if_absent(name):
+    """the timing pools' backends (rev 4 item 2): built and certified only where no standalone exists at all, so the
+    build (and ensure_virt_backend's one clean --force-build retry) touches only what this call made; a present one,
+    ready or not, is left as it is (_label then refuses one that is not ready). Returns the build's seconds, 0 if none"""
+    import time
+    import datagen
+    if os.path.exists(datagen._virt_standalone_dir(name)):
+        return 0.0
+    t0 = time.time()
+    datagen.ensure_virt_backend(name)
+    return time.time() - t0
+
+
+@contextlib.contextmanager
+def _term_exits(out):
+    """SIGTERM (Slurm at the wall limit or scancel; SIGKILL follows after its KillWait) raises SystemExit in the main
+    thread, so the caller's finally (SYNTH5C) runs; a second SIGTERM is ignored so it cannot cut that finally short.
+    Without it Python dies on SIGTERM with no finally (the repo-reviewer at 58a899f6a, item 2)"""
+    import signal
+    import time
+    t0 = time.time()
+
+    def h(sig, frame):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        out["terminated"] = f"SIGTERM after {time.time() - t0:.0f} s"
+        raise SystemExit(143)
+    old = signal.signal(signal.SIGTERM, h)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, old)
 
 
 def _git_state():
@@ -1242,7 +1362,9 @@ def controls(only=()):
     backends' disk; every item in try/except, keyed by pool (case 9). only: pool names (and "K4") to restrict every
     item to, for a second call on what a first one skipped. Each item checks the wall budget (JOB_LIMIT - WALL_MARGIN
     from the start) and is recorded "skipped": "time budget" past it, named in "skipped". Prints SYNTH5P <json> after
-    each item (kept in the job's log if it dies) and SYNTH5C <json> at the end, whatever happened."""
+    each item (kept in the job's log if it dies) and SYNTH5C <json> at the end, whatever happened, a SIGTERM at the
+    wall limit included (_term_exits). Order (rev 5): the frozen check, the timing block (the only backends the job
+    builds, then the deep-lambda series), the pools, K1, K2, K4."""
     import subprocess
     import time
     import traceback
@@ -1266,16 +1388,51 @@ def controls(only=()):
         if pool not in out["skipped"]:
             out["skipped"].append(pool)
 
-    try:
+    with _term_exits(out):
+      try:
         try:
             out["frozen_check"] = check_frozen()
         except Exception:
             out["frozen_error"] = traceback.format_exc()[-400:]
+        done("frozen", {k: out[k] for k in ("frozen_check", "frozen_error") if k in out})
         import datagen
         import colour_born as CB
         from experiment import AmplitudeExperiment as E
         dd = load_directions()
         P0 = pools()
+        # time per point, one pool per class (rev 5: first, before the pool loop); the only backends the job builds,
+        # where none exists (_build_if_absent), K4's v4_bbx_aag_nlo among them
+        d0 = next(d for d in dd["directions"] if d["name"] == "soft")
+        for n in CLASS_TIMING:
+            if not want(n):
+                continue
+            if late():
+                skip(out["timing"].setdefault(n, {}), n)
+                continue
+            try:
+                e = P0[n]
+                b_s = _build_if_absent(n)
+                t1 = time.time()
+                lam, P, _ = place(d0["sets"][0], orderings(e["pdg_ids"])[0], e["m_finals"], 1e3)
+                r = _label(n, P)
+                out["timing"][n] = {"build_s": b_s, "label_s": time.time() - t1, "n": len(P),
+                                    "s_per_point": (time.time() - t1) / len(P), "n_bad": r["n_bad"]}
+            except LookupError as x:
+                out["timing"][n] = {"skipped": str(x)}
+            except Exception:
+                out["timing"][n] = {"error": traceback.format_exc()[-600:]}
+            done(f"timing:{n}", out["timing"][n])
+        if want(DEEP_POOL):
+            if late():
+                skip(out.setdefault("timing_deep", {}), DEEP_POOL)
+            else:
+                try:
+                    out["timing_deep"] = timing_deep(dd, P0)
+                except LookupError as x:
+                    out["timing_deep"] = {"skipped": str(x)}
+                except Exception:
+                    out["timing_deep"] = {"error": traceback.format_exc()[-600:]}
+                done("timing_deep", out["timing_deep"])
         for name, e in P0.items():
             if not want(name):
                 continue
@@ -1356,27 +1513,6 @@ def controls(only=()):
             except Exception:
                 o["k3_error"] = traceback.format_exc()[-400:]
             done(name, o)
-        # time per point, one pool per class (backend build timed apart); first: the only backends the job builds, which
-        # K4 (v4_bbx_aag_nlo) then labels on
-        d0 = next(d for d in dd["directions"] if d["name"] == "soft")
-        for n in CLASS_TIMING:
-            if not want(n):
-                continue
-            if late():
-                skip(out["timing"].setdefault(n, {}), n)
-                continue
-            try:
-                e = P0[n]
-                t_0 = time.time()
-                datagen.ensure_virt_backend(n)
-                t1 = time.time()
-                lam, P, _ = place(d0["sets"][0], orderings(e["pdg_ids"])[0], e["m_finals"], 1e3)
-                r = _label(n, P, build=True)
-                out["timing"][n] = {"build_s": t1 - t_0, "label_s": time.time() - t1, "n": len(P),
-                                    "s_per_point": (time.time() - t1) / len(P), "n_bad": r["n_bad"]}
-            except Exception:
-                out["timing"][n] = {"error": traceback.format_exc()[-600:]}
-            done(f"timing:{n}", out["timing"][n])
         # K1: pools with no massive line at all (sidecar) and massless finals: one configuration, sqrt s 1 -> 100 TeV
         k1 = [n for n, o in out["pools"].items() if o.get("sidecar") and "massive_internal" in o
               and not o["massive_internal"] and not any(P0[n]["m_finals"])]
@@ -1447,9 +1583,9 @@ def controls(only=()):
                 except Exception:
                     out["K4"] = {"error": traceback.format_exc()[-600:]}
                 done("K4", out["K4"])
-    except Exception:
+      except Exception:
         out["error"] = traceback.format_exc()[-1000:]
-    finally:
+      finally:
         try:
             out["provenance"] = [_provenance(t0, head0, st0)]
         except Exception:
@@ -1458,10 +1594,64 @@ def controls(only=()):
     return out
 
 
+DEEP_POOL = "v4_bbx_zzz_nlo"
+N_DEEP = 1.2e5   # the deeper points of the 100 TeV massive series (design rev 4's cost), sized from timing_deep
+
+
+def timing_deep(dd, P0):
+    """rev 5 (the design-reviewer's item 6): the deep-lambda series on v4_bbx_zzz_nlo at 100 TeV (LAM_DEEP to 1e-9),
+    a soft and an MRK direction, both c sets: n_bad and time per point per lambda band (> 1e-6, (1e-7, 1e-6],
+    <= 1e-7), each band labelled apart. MadLoop rescues an unstable point in quadruple precision by default, so the
+    rescue at lambda <= 1e-7 shows as that band's n_bad (rescue failed) and its time per point against the shallow
+    band's (the evaluator stores no return codes). sizing: N_DEEP points at the deep bands' mean time, CPU-h"""
+    import time
+    e = P0[DEEP_POOL]
+    perm = orderings(e["pdg_ids"])[0]
+    ds = directions_for([e["m_finals"][k - 2] / 1e5 for k in perm], dd, 1e5)
+    pick = [next(d for d in ds if d["name"] == nm) for nm in ("soft", "MRK")]
+    bands = {"gt1e-6": lambda l: l > 1e-6 * 1.0001, "1e-7_1e-6": lambda l: 1e-7 * 1.0001 < l <= 1e-6 * 1.0001,
+             "le1e-7": lambda l: l <= 1e-7 * 1.0001}
+    rec = {"pool": DEEP_POOL, "sqrts": 1e5, "directions": [d["bk"] for d in pick],
+           "bands": {b: {"n": 0, "n_bad": 0, "s": 0.0} for b in bands}, "n_bad_by_lambda": {}}
+    for d in pick:
+        for sd in d["sets"]:
+            lam, P, _ = place(sd, perm, e["m_finals"], 1e5)
+            for b, f in bands.items():
+                m = np.array([f(x) for x in lam], bool)
+                if not m.any():
+                    continue
+                t1 = time.time()
+                r = _label(DEEP_POOL, P[m])
+                o = rec["bands"][b]
+                o["n"], o["n_bad"], o["s"] = o["n"] + int(m.sum()), o["n_bad"] + r["n_bad"], o["s"] + time.time() - t1
+                for x, c in zip(lam[m], r["c0"]):
+                    k = f"{np.log10(x):.1f}"
+                    rec["n_bad_by_lambda"][k] = rec["n_bad_by_lambda"].get(k, 0) + int(not np.isfinite(c))
+    for o in rec["bands"].values():
+        o["s_per_point"] = o["s"] / o["n"] if o["n"] else None
+    deep = [rec["bands"][b] for b in ("1e-7_1e-6", "le1e-7") if rec["bands"][b]["n"]]
+    if deep:
+        spp = sum(o["s"] for o in deep) / sum(o["n"] for o in deep)
+        rec["sizing"] = {"n_deep": N_DEEP, "s_per_point": spp, "cpu_h": N_DEEP * spp / 3600}
+    return rec
+
+
+RECORD_ITEMS = ("K4", "timing_deep")   # items whose dict is one record: a second call's replaces it whole
+
+
 def merge_controls(old, new):
-    """a second controls call's output (on the keys the first skipped) into the first's"""
+    """a second controls call's output (on the keys the first skipped, new["only"]) into the first's: keyed items
+    (pools, K1, K2, K3, timing) per key; one-record items (K4, timing_deep) replaced whole, so no stale "skipped"
+    stays beside the new record (the repo-reviewer at 58a899f6a, item 4); "skipped" keeps the first call's keys the
+    second did not name, plus what the second skipped"""
+    named = set(new.get("only") or [])
     for k, v in new.items():
-        if isinstance(v, dict) and isinstance(old.get(k), dict):
+        if k in RECORD_ITEMS:
+            old[k] = v
+        elif k == "skipped":
+            keep = [x for x in old.get(k, []) if named and x not in named]
+            old[k] = keep + [x for x in v if x not in keep]
+        elif isinstance(v, dict) and isinstance(old.get(k), dict):
             old[k].update(v)
         elif k == "K1_pools":
             old[k] = sorted(set(old.get(k, [])) | set(v))
@@ -1472,6 +1662,53 @@ def merge_controls(old, new):
     if old.get("K1_pools"):
         old.pop("K1_error", None)
     return old
+
+
+def from_partial(lines):
+    """the output of a controls job killed before SYNTH5C (SIGKILL after Slurm's KillWait, a node lost), assembled
+    from its SYNTH5P lines ({key: record}, key a pool, "frozen", "timing:<pool>", "timing_deep", "K1:<pool>",
+    "K2:<key>", "K4"); marked "partial", with what it lacks (provenance) absent"""
+    out = {"partial": "no SYNTH5C line: assembled from the SYNTH5P lines", "pools": {}, "K1": {}, "K2": {}, "K3": {},
+           "K4": {}, "timing": {}, "skipped": []}
+    for rec in lines:
+        for key, v in rec.items():
+            item, _, sub = key.partition(":")
+            if key == "frozen":
+                out.update(v)
+            elif key in RECORD_ITEMS:
+                out[key] = v
+            elif sub and item in ("timing", "K1", "K2"):
+                out[item][sub] = v
+            else:
+                out["pools"][key] = v
+            if isinstance(v, dict) and v.get("skipped") == "time budget":
+                out["skipped"].append(sub or key)
+    return out
+
+
+def accept_controls(d):
+    """refuse (ValueError) a controls output that was not computed with the frozen P: a frozen_error, no frozen
+    check at all (a partial output killed before it), or a freeze other than this checkout's (the repo-reviewer at
+    58a899f6a, item 3)"""
+    if d.get("frozen_error"):
+        raise ValueError("controls output refused: P was not the frozen one on the site:\n" + d["frozen_error"])
+    if not d.get("frozen_check"):
+        raise ValueError("controls output refused: it carries no frozen check")
+    if d["frozen_check"] != freeze_commit():
+        raise ValueError(f"controls output refused: computed on the freeze {d['frozen_check']}, this checkout's is "
+                         f"{freeze_commit()}")
+    return d
+
+
+def read_controls(d, only, f):
+    """the local reader: d the job's SYNTH5C record, or {"partial_lines": [...]} from its SYNTH5P lines; refused
+    unless accept_controls; merged into f's earlier output when only names the keys a first call skipped"""
+    if "partial_lines" in d:
+        d = from_partial(d["partial_lines"])
+    accept_controls(d)
+    if only and os.path.exists(f):
+        d = merge_controls(json.load(open(f)), d)
+    return d
 
 
 def born_minimum(prep, m_finals, sqrts=1e3, n_start=5, seed=3, n_try=20000):
@@ -1556,11 +1793,247 @@ def k4(soft=1e-3):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ the split-order job
+MOV_DIR = os.path.join(DATA, "step28_mov_points")
+MOV_OUT = "zz_mixed_order_virt_step28"
+FOUR_Q = ["v4_ds_ds", "v4_dd_dd", "v4_bb_bb", "v4_db_bd"]   # the q q' 2 -> 2 sides whose c0(100) - c0(1 TeV) runs
+MOV_SQRTS = (1e3, 1e5)
+MOV_TOL = 0.05   # ours: a fit "follows" c* when |coef - c*| and its largest residual are within it (gg -> gg: 0.006, 0.013)
+
+
+def mov_points():
+    """the split-order job's placed points (design rev 5, item 5), data/step28_mov_points/<entry>.npz, p in the
+    entry's row order and a key per point: the four q q' 2 -> 2 entries on forward_synth's v grid, both sides, at 1 and
+    100 TeV (key side:sqrt s:log10 v); the 22 mixed-order 2 -> 3 pools' L1 series (every L1 direction, ordering and c
+    set; LAM at both energies, so the two pair at equal lambda; key bk:ordering:set:sqrt s:log10 lambda)"""
+    import yaml
+    from analysis.loop_r.forward_synth import events, V
+    virt = yaml.safe_load(open(os.path.join(ROOT, "recipes", "catalog_v4_loops.yaml")))["virt"]
+    st0 = json.load(open(os.path.join(DATA, "step28_step0.json")))
+    os.makedirs(MOV_DIR, exist_ok=True)
+    dd = load_directions()
+    n_all = {}
+    for nm in FOUR_Q:
+        p, k = [], []
+        for rs in MOV_SQRTS:
+            for side in "tu":
+                q, v = events(rs, side, 0.0, 0.0, V)
+                p.append(q)
+                k += [f"{side}:{rs:g}:{np.log10(x):.1f}" for x in v]
+        np.savez_compressed(os.path.join(MOV_DIR, f"{nm}.npz"), p=np.concatenate(p), key=np.array(k))
+        n_all[nm] = len(k)
+    for name in st0["mixed_order"]:
+        e = pools()[name]
+        nm = e["virt_base"]
+        pdg = [int(x) for x in e["pdg_ids"]]
+        assert pdg == [int(x) for x in virt[nm]["pdg_ids"]], f"{name}: the pool's row is not {nm}'s"
+        p, k = [], []
+        for rs in MOV_SQRTS:
+            for perm in orderings(pdg):
+                for d in directions_for([e["m_finals"][j - 2] / rs for j in perm], dd, rs):
+                    if stratum(d, perm, pdg) != "L1":
+                        continue
+                    bk = ",".join(f"{x:g}" for x in d["bk"])
+                    for si, sd in enumerate(d["sets"]):
+                        lam, P, _ = place(sd, perm, e["m_finals"], rs, lam=LAM)
+                        p.append(P)
+                        k += [f"{bk}:{''.join(map(str, perm))}:{si}:{rs:g}:{np.log10(x):.1f}" for x in lam]
+        np.savez_compressed(os.path.join(MOV_DIR, f"{nm}.npz"), p=np.concatenate(p), key=np.array(k))
+        n_all[nm] = len(k)
+    assert sorted(n_all) == sorted(st0["split_order_job"]["entries"])
+    json.dump(n_all, open(os.path.join(MOV_DIR, "counts.json"), "w"), indent=1)
+    print(json.dumps({"points": sum(n_all.values()), "max_per_entry": max(n_all.values())}))
+
+
+MOV_SITE = r'''
+import json, os, sys
+import numpy as np
+r = json.load(open(os.path.join(os.environ["SCRATCH"], sys.argv[1], "results.json")))
+a = 0.118 / (2 * np.pi)
+out = {}
+for nm, e in r["evals"].items():
+    A = np.array([x["ans"] for x in e.get("rows", [])], float)   # (points, columns, born/fin/e1/e2)
+    if not len(A):
+        out[nm] = {"errors": e.get("errors"), "points": 0}
+        continue
+    with np.errstate(all="ignore"):
+        c0 = np.where(A[:, :, 0] != 0, A[:, :, 1] / A[:, :, 0] / a, np.nan)
+        share = A[:, :, 0] / A[:, :1, 0]
+    out[nm] = {"keys": e["keys"], "split_orders": e.get("split_orders"), "errors": e.get("errors"),
+               "rc": [x["rc"] for x in e["rows"]], "c0": np.round(c0, 9).tolist(), "share": np.round(share, 9).tolist()}
+print("SYNTH5M " + json.dumps({"builds": {k: {x: v.get(x) for x in ("built", "why", "du_kb", "build_s")}
+                                          for k, v in r["builds"].items()}, "entries": out}).replace("NaN", "null"))
+'''
+
+
+def _fit_vp(lv, D):
+    """top_vp.py's fit, D = c [P(v s_100/m_t^2) - P(v s_1/m_t^2)] + k on log10 v: (coef, const, max_resid, spread)"""
+    from analysis.loop_r.top_vp import P as Psp, MT
+    F = np.array([Psp(10 ** x * 1e10 / MT ** 2) - Psp(10 ** x * 1e6 / MT ** 2) for x in lv])
+    A = np.vstack([F, np.ones_like(F)]).T
+    c, k = np.linalg.lstsq(A, D, rcond=None)[0]
+    return {"coef": float(c), "const": float(k), "max_resid": float(np.abs(A @ [c, k] - D).max()),
+            "spread": float(np.ptp(D)), "n": len(lv)}
+
+
+def mov_release(raw, ref=None):
+    """the split-order read and its release rule (design rev 5, item 5). Per 2 -> 2 side: D_k(v) = c0_k(100 TeV) -
+    c0_k(1 TeV) per squared split order k (c0 over the order's own Born; column 0 the sum), fitted as top_vp.py. Rule,
+    in order: the sum's fit must reproduce top_vp.json's (coef and const within 1e-3; else "inconsistent: not
+    read"); on a quark-quark gluon-exchange side (beam and final of one flavour) the pure-QCD order (QED = 0) follows
+    c* in {+4, 0, -4} when |coef - c*| <= MOV_TOL and its residual <= MOV_TOL: the quark-quark space-like case is set
+    to c* when every such side agrees (applied at the next freeze), and L1 on the 22 pools is read on the pure-QCD
+    order's c0 of this job; a residual of the sum beyond the pure-QCD order's share-weighted D (spread > MOV_TOL)
+    sits in the EW-mixed orders and is listed with them named; otherwise unexplained (listed)"""
+    ref = ref or json.load(open(os.path.join(DATA, "top_vp.json")))
+    sides, cases = {}, []
+    for nm in FOUR_Q:
+        e = raw["entries"].get(nm)
+        if not e or not e.get("keys"):
+            sides[nm] = {"verdict": "not run", "errors": (e or {}).get("errors")}
+            continue
+        so = e["split_orders"] or []
+        qcd = next((k + 1 for k, o in enumerate(so) if o.get("QED", 0) == 0), None)
+        c0, sh = np.array(e["c0"], float), np.array(e["share"], float)
+        idx = {tuple(k.split(":")): i for i, k in enumerate(e["keys"])}
+        pdg = {"v4_ds_ds": [1, 3, 1, 3], "v4_dd_dd": [1, 1, 1, 1], "v4_bb_bb": [5, 5, 5, 5], "v4_db_bd": [1, 5, 5, 1]}[nm]
+        for side, X in (("t", 2), ("u", 3)):
+            lv = sorted({float(k[2]) for k in idx if k[0] == side})
+            pair = [(idx.get((side, "1000", f"{x:.1f}")), idx.get((side, "100000", f"{x:.1f}"))) for x in lv]
+            ok = [(x, i, j) for x, (i, j) in zip(lv, pair) if i is not None and j is not None]
+            lvv = np.array([x for x, _, _ in ok])
+            Dk = lambda col, w=False: np.array([c0[j, col] * (sh[j, col] if w else 1) - c0[i, col] * (sh[i, col] if w
+                                                else 1) for _, i, j in ok])
+            rec = {"orders": so, "per_order": {}}
+            for col in range(c0.shape[1]):
+                lab = "sum" if col == 0 else " ".join(f"{o}^{v}" for o, v in so[col - 1].items()) if col - 1 < len(so) \
+                    else f"col {col}"
+                if np.all(np.isfinite(Dk(col))):
+                    rec["per_order"][lab] = _fit_vp(lvv, Dk(col))
+            s0, r0 = rec["per_order"].get("sum"), ref.get(f"{nm}_nlo:{side}")
+            key = f"{nm}:{side}"
+            if not s0 or not r0 or abs(s0["coef"] - r0["coef"]) > 1e-3 or abs(s0["const"] - r0["const"]) > 1e-3:
+                rec["verdict"] = "inconsistent with top_vp.json: not read"
+                sides[key] = rec
+                continue
+            gl = pdg[0] == pdg[X]
+            q = Dk(qcd, w=True) if qcd is not None and np.all(np.isfinite(Dk(qcd, w=True))) else None
+            fq = rec["per_order"].get(" ".join(f"{o}^{v}" for o, v in so[qcd - 1].items())) if qcd else None
+            follows = [c for c in (4.0, 0.0, -4.0) if fq and abs(fq["coef"] - c) <= MOV_TOL
+                       and fq["max_resid"] <= MOV_TOL]
+            resid = None if q is None else float(np.ptp(Dk(0) - q))
+            ew = [lab for lab in rec["per_order"] if lab not in ("sum",) and "QED^0" not in lab]
+            rec.update(gluon_exchange=gl, qcd_follows=follows[0] if follows else None, ew_residual_spread=resid)
+            v = [f"pure-QCD order follows {follows[0]:+g}"] if follows else []
+            if resid is not None and resid > MOV_TOL:
+                v.append(f"residual in the EW-mixed orders ({', '.join(ew)}): listed with them")
+            rec["verdict"] = "; ".join(v) or "unexplained: listed"
+            if gl:
+                cases.append(rec["qcd_follows"])
+            sides[key] = rec
+    qq = cases[0] if cases and all(c is not None and c == cases[0] for c in cases) else None
+    l1 = {nm: {"points": len(e.get("keys") or []), "errors": e.get("errors"),
+               "qcd_order": next((o for o in (e.get("split_orders") or []) if o.get("QED", 0) == 0), None)}
+          for nm, e in raw["entries"].items() if nm not in FOUR_Q}
+    return {"sides": sides, "quark_quark_spacelike": qq,
+            "release": ("the quark-quark space-like case is set to %+g at the next freeze; L1 on the 22 pools is read "
+                        "on the pure-QCD order's c0 of this job" % qq) if qq is not None else
+                       "not released: the quark-quark space-like case stays listed (sides above)",
+            "l1_entries": l1}
+
+
 SITE = r'''
 import sys
 from analysis.loop_r.synth5 import controls
 controls(sys.argv[1:])   # prints SYNTH5C itself, whatever happens
 '''
+
+
+def _selftest_controls_fixes():
+    """the repo-reviewer's FIX at 58a899f6a, items 1-4, each replayed on what it found"""
+    import subprocess
+    import sysconfig
+    import tempfile
+    for d in (ROOT, os.path.join(ROOT, "tools")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+    import datagen
+    import mg5_pipeline_final as mg
+    from nlo_virtual_pipeline import VIRT_PROCESSES
+    # (1) a shared standalone is never rebuilt: _label refuses one not ready, and nothing calls a build on it
+    name = "v4_bbx_aag_nlo"
+    want = VIRT_PROCESSES[mg.PROCESSES[name]["virt_base"]]["mg5"].strip()
+    builds, wd0, ens0 = [], mg.WORK_DIR, datagen.ensure_virt_backend
+    with tempfile.TemporaryDirectory() as tmp:
+        mg.WORK_DIR = tmp
+        datagen.ensure_virt_backend = lambda n: builds.append(n) or os.makedirs(datagen._virt_standalone_dir(n))
+        try:
+            sa = datagen._virt_standalone_dir(name)
+            refused = lambda: _raises(LookupError, _label, name, np.zeros((1, 5, 4)))
+            assert refused() and not os.path.exists(sa) and not builds                # absent: refused, not built
+            os.makedirs(os.path.join(sa, "SubProcesses", "P0_x"))
+            open(os.path.join(sa, "SubProcesses", "P0_x", "matrix2py" + sysconfig.get_config_var("EXT_SUFFIX")),
+                 "w").close()
+            assert refused() and not builds                                           # uncertified: refused
+            open(os.path.join(sa, ".certified"), "w").write("generate x > y [virt=QCD]\n")
+            assert refused() and "certified for" in datagen.virt_backend_ready(name)[1]    # certified for another
+            open(os.path.join(sa, ".certified"), "w").write(want + "\n")
+            open(os.path.join(sa, ".mg5_string"), "w").write("generate x > y\n")
+            assert refused() and "built from" in datagen.virt_backend_ready(name)[1]   # built from another string
+            open(os.path.join(sa, ".mg5_string"), "w").write(want + "\n")
+            assert datagen.virt_backend_ready(name) == (True, "")
+            assert _build_if_absent(name) == 0.0 and not builds                       # present: never rebuilt
+            import shutil
+            shutil.rmtree(sa)
+            _build_if_absent(name)
+            assert builds == [name]                                                   # absent: built once
+        finally:
+            mg.WORK_DIR, datagen.ensure_virt_backend = wd0, ens0
+    # (2) SIGTERM at the wall limit still prints SYNTH5C (the finally runs), and a second one cannot stop it
+    code = ("import json, sys, time\nsys.path.insert(0, %r)\nfrom analysis.loop_r import synth5 as S\nout = {}\n"
+            "with S._term_exits(out):\n    try:\n        print('READY', flush=True)\n        time.sleep(60)\n"
+            "    finally:\n        import os, signal\n        os.kill(os.getpid(), signal.SIGTERM)\n"
+            "        print('SYNTH5C ' + json.dumps(out), flush=True)\n" % ROOT)
+    pr = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    assert pr.stdout.readline().strip() == "READY"
+    pr.terminate()
+    o = pr.communicate(timeout=30)[0]
+    assert pr.returncode == 143 and json.loads(o.split("SYNTH5C ", 1)[1])["terminated"].startswith("SIGTERM"), o
+    # the reader falls back to the SYNTH5P lines of a killed job
+    fc = freeze_commit()
+    part = from_partial([{"frozen": {"frozen_check": fc}}, {"timing:v4_bbx_aag_nlo": {"n": 3}},
+                         {"v4_bg_abg_nlo": {"skipped": "time budget"}}, {"K4": {"t": {"pass": True}}}])
+    assert part["timing"]["v4_bbx_aag_nlo"] == {"n": 3} and part["skipped"] == ["v4_bg_abg_nlo"] and part["partial"]
+    assert accept_controls(part) is part
+    # (3) an output carrying frozen_error, no frozen check, or another freeze is refused
+    for bad in ({"frozen_error": "AssertionError"}, {"frozen_check": fc, "frozen_error": "x"}, {}, {"frozen_check": "0"}):
+        assert _raises(ValueError, accept_controls, bad), bad
+    assert _raises(ValueError, read_controls, {"partial_lines": [{"K4": {}}]}, [], "/nonexistent")
+    # (4) K4 replaced whole (no stale "skipped"); "skipped" keeps the first call's keys the second did not name
+    m = merge_controls({"K4": {"skipped": "time budget"}, "skipped": ["a", "b", "K4"], "pools": {"a": {"x": 1}}},
+                       {"K4": {"t": {"pass": True}}, "only": ["a", "K4"], "skipped": [], "pools": {"a": {"x": 2}}})
+    assert m["K4"] == {"t": {"pass": True}} and m["skipped"] == ["b"] and m["pools"]["a"] == {"x": 2}
+    assert merge_controls({"skipped": ["a"]}, {"only": [], "skipped": ["c"]})["skipped"] == ["c"]
+    # the re-freeze path: refused without --refreeze, and after results were read on the freeze
+    global READ_FILES
+    rf = READ_FILES
+    try:
+        assert _raises(SystemExit, write_pred)
+        with tempfile.NamedTemporaryFile(dir=DATA) as t:
+            READ_FILES = (os.path.relpath(t.name, ROOT),)
+            assert _raises(SystemExit, write_pred, "rev test")
+    finally:
+        READ_FILES = rf
+
+
+def _raises(exc, f, *a):
+    try:
+        f(*a)
+    except exc:
+        return True
+    return False
+
+
 
 
 def selftest():
@@ -1617,14 +2090,59 @@ def selftest():
     tg = lambda coll, soft=(): {"tags": {"coll": coll, "soft": list(soft)}}
     assert l6_kind(tg([[0, 2], [1, 4]])) == "two beams" and l6_kind(tg([[0, 2], [0, 3]])) == "one beam"
     assert l6_kind(tg([[0, 2], [2, 3]])) == "one beam" and l6_kind(tg([[2, 3]], [4])) == "other"
-    # the top VP: time-like +4 Re P_T, space-like gg -4 P, a space-like quark gluon listed above 1.5 TeV
-    from analysis.loop_r.top_vp import P as Psp, P_T, MT
+    # rev 5, the top term per measured case: q-q time-like +4 Re P_T, q-g 0, g-g space-like -4 P, where rule (b)
+    # 2 (b - n_g) agrees; the rest listed at 100 TeV, d + a_bound at 10 TeV, left out at 1 TeV
+    from analysis.loop_r.top_vp import P as Psp, P_T, MT, a_bound
     Ph = np.zeros((1, 5, 4))
     Ph[0, 0], Ph[0, 1] = [5e4, 0, 0, 5e4], [5e4, 0, 0, -5e4]
     q2 = np.array([1e6])
-    assert abs(top_vp(Ph, [(q2, True, False)])[0] - 4 * P_T(1e6 / MT ** 2)) < 1e-12
-    assert abs(top_vp(Ph, [(q2, False, True)])[0] + 4 * Psp(1e6 / MT ** 2)) < 1e-12
-    assert top_vp(Ph, [(q2, False, False)]) is None and top_vp(Ph / 100, [(q2, False, False)])[0] == 0
+    assert abs(top_vp(Ph, [(q2, True, ("q", "q"))], 2, 0)[0][0] - 4 * P_T(1e6 / MT ** 2)) < 1e-12
+    assert abs(top_vp(Ph, [(q2, False, ("g", "g"))], 2, 4)[0][0] + 4 * Psp(1e6 / MT ** 2)) < 1e-12
+    assert top_vp(Ph, [(q2, False, ("q", "g"))], 2, 2)[0][0] == 0 and top_vp(Ph, [(q2, True, ("g", "q"))], 2, 2)[0][0] == 0
+    assert top_vp(Ph, [(q2, True, ("q", "q"))], 3, 1)[0] is not None       # q q~ -> q' q~' g: (a) = (b) = +4
+    for props, b, ng in (([(q2, False, ("q", "q"))], 2, 0), ([(q2, True, ("q", "q"))], None, 0),
+                         ([(q2, True, ("q", "q"))], 2, 2), ([(q2, False, ("g", "?"))], 2, 2)):
+        assert top_vp(Ph, props, b, ng)[0] is None   # unmeasured, rule (b) undefined, (a) != (b), an end unknown
+        t10 = top_vp(Ph / 10, props, b, ng)
+        assert t10[0][0] == 0 and abs(t10[1] - a_bound(1e4)) < 1e-12 and 0.003 < t10[1] < 0.0035
+        t1 = top_vp(Ph / 100, props, b, ng)
+        assert t1[0][0] == 0 and t1[1] == 0.0
+    r = top_vp(Ph, [(q2, True, ("q", "q")), (q2, False, ("q", "q"))], 2, 0)
+    assert r[0] is None and [x["used"] for x in r[2]] == [True, False] and r[2][1]["rule_a"] == 4.0
+    assert r[3]["b"] is not None and abs(r[3]["a"][0] - 4 * P_T(1e6 / MT ** 2) - 4 * Psp(1e6 / MT ** 2)) < 1e-12
+    assert _coll_props(Ph, 2, 3, [2, -2, 21, 21, 23], False)[0][1:] == (True, ("g", "q"))
+    assert _coll_props(Ph, 2, 3, [21, 21, 21, 21, 23], False)[0][2] == ("g", "?")
+    assert _coll_props(Ph, 0, 2, [2, -2, 2, 23, 23], True)[0][1:] == (False, ("q", "q"))
+    # the repo-reviewer's FIX at 58a899f6a, each finding replayed
+    _selftest_controls_fixes()
+    # rev 5 item 5: the split-order read's release rule on made-up columns (pure-QCD order at -4 dP; then an EW residual)
+    from analysis.loop_r.top_vp import P as Psp, MT
+    from analysis.loop_r.forward_synth import V
+
+    def raw_of(ew_slope):
+        ent, ref = {}, {}
+        for nm in FOUR_Q:
+            keys, c0, sh = [], [], []
+            for rs in MOV_SQRTS:
+                for side in "tu":
+                    for v in V:
+                        q = -4 * Psp(v * rs ** 2 / MT ** 2) + 1.0
+                        w = ew_slope * np.log10(v) * (rs > 1e3)
+                        keys.append(f"{side}:{rs:g}:{np.log10(v):.1f}")
+                        c0.append([0.9 * q + 0.1 * w, q, w])
+                        sh.append([1.0, 0.9, 0.1])
+            ent[nm] = {"keys": keys, "split_orders": [{"QCD": 6, "QED": 0}, {"QCD": 4, "QED": 2}], "c0": c0, "share": sh}
+            lv = np.round(np.log10(V), 1)
+            for side in "tu":
+                D = np.array([0.9 * (-4 * (Psp(10 ** x * 1e10 / MT ** 2) - Psp(10 ** x * 1e6 / MT ** 2))) + 0.1 * ew_slope * x
+                              for x in lv])
+                ref[f"{nm}_nlo:{side}"] = _fit_vp(lv, D)
+        return {"entries": ent}, ref
+    rel = mov_release(*raw_of(0.0))
+    assert rel["quark_quark_spacelike"] == -4.0 and rel["sides"]["v4_dd_dd:t"]["verdict"] == "pure-QCD order follows -4"
+    rel = mov_release(*raw_of(1.0))
+    assert rel["quark_quark_spacelike"] == -4.0 and "; residual in the EW" in rel["sides"]["v4_dd_dd:t"]["verdict"]
+    assert rel["sides"]["v4_dd_dd:t"]["verdict"].endswith("(QCD^4 QED^2): listed with them")
     # the controls job's pieces: the sidecar resolver on a fake tree, the chunked reach, the merge, K4's placement
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -1680,7 +2198,7 @@ def selftest():
     d = D[(0.0, 1.0, 0.0, 1.0)]   # soft gluon on q q~ -> gamma gamma g: P = 0 under U with its soft term
     pdg = [5, -5, 22, 22, 21]
     pl = [place(sd, (2, 3, 4), [0, 0, 0], 1e3) for sd in d["sets"]]
-    G = [guess(d, (2, 3, 4), pdg, x[1])[0] for x in pl]
+    G = [guess(d, (2, 3, 4), pdg, x[1], b_born=1)[0] for x in pl]
     U = [u_parts(pdg, x[1])["Urun"] for x in pl]
     r = predict(G, U, [x[0] for x in pl])
     assert abs(r[0][0]) < 1e-3, r
@@ -1821,19 +2339,50 @@ LIT = {
              "readings marked 'ours' are inferences, not quotes"}
 
 
-def write_pred():
+def write_pred(refreeze=None):
     """data/step28_pred.json: per stratum the published term, its completeness claim, P and P_b (the rule and the
-    function of this file that evaluates it on the stored points against each U), the two-loop record; and the numbers
-    on the pools whose Born has one colour structure (loop_factor's closed form), placed at sqrt s = 1 TeV"""
+    function of this file that evaluates it on the stored points against each U), the top term's record, the two-loop
+    record; and the numbers on the pools whose Born has one colour structure (loop_factor's closed form), placed at
+    sqrt s = 1 TeV. Refused once a committed pred.json carries its hashes, except as an explicit re-freeze
+    (refreeze = the new rev's label): recorded in pred.json with the superseded freeze's commit and rev, so the old P
+    stays in git history and the change is visible; refused too once results were read on a freeze (READ_FILES)"""
     import subprocess
-    head = subprocess.run(["git", "show", f"HEAD:{os.path.relpath(PRED, ROOT)}"], capture_output=True, text=True, cwd=ROOT)
-    if head.returncode == 0 and "frozen_sha256" in json.loads(head.stdout):
-        sys.exit(f"write_pred: {os.path.relpath(PRED, ROOT)} is committed with its hashes at {freeze_commit()}: P is "
-                 "frozen and never rewritten")
-    pred = {"design": "analysis/loop_r/design_step28.txt rev 4 (design-reviewer FIX of 2026-12-20 applied; rev 4 to review)",
+    rel = os.path.relpath(PRED, ROOT)
+    head = subprocess.run(["git", "show", f"HEAD:{rel}"], capture_output=True, text=True, cwd=ROOT)
+    old = json.loads(head.stdout) if head.returncode == 0 else {}
+    sup = list(old.get("supersedes", []))
+    if "frozen_sha256" in old:
+        if not refreeze:
+            sys.exit(f"write_pred: {rel} is committed with its hashes at {freeze_commit()}: P is frozen; a re-freeze "
+                     "is explicit: python3 analysis/loop_r/synth5.py pred --refreeze <rev label>")
+        read = [f for f in READ_FILES if os.path.exists(os.path.join(ROOT, f))]
+        if read:
+            sys.exit(f"write_pred: results were read on the freeze {freeze_commit()} ({read}): P is never re-frozen "
+                     "after its results are seen")
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+            sys.exit(f"write_pred: {rel} differs from HEAD's: commit or restore it before a re-freeze")
+        if refreeze == old.get("freeze_rev"):
+            sys.exit(f"write_pred: the freeze {freeze_commit()} already carries the label {refreeze!r}")
+        sup.append({"commit": freeze_commit(), "freeze_rev": old.get("freeze_rev"), "design": old.get("design")})
+    from analysis.loop_r.top_vp import a_bound
+    pred = {"design": "analysis/loop_r/design_step28.txt rev 5 (the design-reviewer's FIX of 2026-12-21 on rev 4 and "
+                      "the repo-reviewer's FIX at 58a899f6a applied; rev 5 to review)",
+            "freeze_rev": refreeze or "rev 5", "supersedes": sup,
             "frozen_with": "analysis/loop_r/synth5.py at the same commit, the functions of frozen_sha256 (sha256 of "
-                           "inspect.getsource; check_frozen asserts them); P is never edited after step 3",
+                           "inspect.getsource; check_frozen asserts them) and the files of FROZEN_SOURCES; P is never "
+                           "edited after step 3",
             "U": [t for t, _ in U_READ], **LIT,
+            "top_term": {"measured_2to2": {" ".join(k): v for k, v in TOP_CASE.items()},
+                         "source": "data/top_vp.json @22048cc60 (top_vp.py): c0(100 TeV) - c0(1 TeV) at equal |t|/s",
+                         "rule_a": "+4 per internal gluon propagator minus 4 per three-gluon vertex at its ends",
+                         "rule_b": "2 (b - n_g), b the g_s power of the Born amplitude, n_g the external gluons: the "
+                                   "zero-momentum heavy-flavour UV counterterms of MadLoop (Hirschi et al. "
+                                   "arXiv:1103.0621 eqs. (B.5), (B.7)); defined on pure-QCD-order Borns",
+                         "used": "a propagator's measured case where rule (b) is defined and agrees; else listed at "
+                                 "100 TeV, d + a_bound(1e4) per propagator at 10 TeV, left out at 1 TeV",
+                         "a_bound_10TeV": a_bound(1e4),
+                         "open": "the cause of the per-case signs is not established here; the published "
+                                 "decoupling VP alone has one sign both sides of q^2 = 0"},
             "local": {n: local_predictions(n, check=False) for n in ("v4_bbx_aag_nlo", "v4_epem_ccxg_nlo")},
             "directions_file": os.path.relpath(DIRS, ROOT),
             "parent_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
@@ -1853,6 +2402,7 @@ def frozen_hashes(ns, directions=None):
     file's bytes (directions: those bytes; default the file on disk)"""
     import inspect
     return {"functions": {f: _sha(inspect.getsource(ns[f])) for f in FROZEN_FUNCS},
+            "sources": {f: _sha(open(os.path.join(ROOT, f), "rb").read()) for f in FROZEN_SOURCES},
             "directions_file": _sha(directions if directions is not None else open(DIRS, "rb").read())}
 
 
@@ -1868,7 +2418,8 @@ def check_frozen():
     want = json.load(open(PRED)).get("frozen_sha256")
     assert want, "step28_pred.json carries no frozen_sha256: P is not frozen (python3 analysis/loop_r/synth5.py pred)"
     have = frozen_hashes(globals())
-    bad = [f for f in FROZEN_FUNCS if have["functions"][f] != want["functions"][f]]
+    bad = [f for f in FROZEN_FUNCS if have["functions"][f] != want["functions"].get(f)]
+    bad += [f for f in FROZEN_SOURCES if have["sources"][f] != want.get("sources", {}).get(f)]
     bad += ["directions file"] * (have["directions_file"] != want["directions_file"])
     assert not bad, f"P's frozen pieces changed since {freeze_commit()}: {bad}"
     return freeze_commit()
@@ -1884,17 +2435,24 @@ if __name__ == "__main__":
         step0()
     elif cmd == "selftest":
         selftest()
-    elif cmd == "pred":
-        write_pred()
+    elif cmd == "pred":   # pred --refreeze <rev label>: the explicit, recorded re-freeze
+        write_pred(sys.argv[3] if sys.argv[2:3] == ["--refreeze"] and len(sys.argv) > 3 else None)
+    elif cmd == "mov_points":   # the split-order job's placed points, committed before it is submitted
+        mov_points()
+    elif cmd == "mov_read":   # SITE_PYTHON_ITEM=loop_r ... mov_read: the split-order job's output, read on the site
+        from analysis.common.readers import site_python
+        raw = site_python(MOV_SITE, [MOV_OUT], "SYNTH5M", job=True, timeout=600, job_timeout=3600)
+        raw["read"] = mov_release(raw)
+        json.dump(raw, open(os.path.join(DATA, "step28_split_order.json"), "w"))
+        print(json.dumps({k: v for k, v in raw["read"].items() if k != "l1_entries"}, indent=1))
     elif cmd == "controls":   # step 3: SITE_PYTHON_ITEM=loop_r ... controls (submits, then reads on the next call)
         from analysis.common.readers import site_python
         only = sys.argv[2:]   # the keys a first call skipped: merged into its file
-        d = site_python(SITE, only, "SYNTH5C", job=True, timeout=600, job_timeout=JOB_LIMIT)
+        d = site_python(SITE, only, "SYNTH5C", job=True, timeout=600, job_timeout=JOB_LIMIT, partial="SYNTH5P")
         f = os.path.join(DATA, "step28_controls.json")
-        if only and os.path.exists(f):
-            d = merge_controls(json.load(open(f)), d)
+        check_frozen()   # this checkout's P is the frozen one, before anything is written
+        d = read_controls(d, only, f)   # refuses an output not computed with the frozen P
         json.dump(d, open(f, "w"), indent=1)
-        check_frozen()
         print(json.dumps({k: d.get(k) for k in ("commit", "K1", "K3", "K4", "timing", "skipped", "provenance")}))
 
     else:

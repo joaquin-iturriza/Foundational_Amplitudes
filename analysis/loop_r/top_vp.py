@@ -4,7 +4,9 @@ D = c x [P(v s_100/m_t^2) - P(v s_1/m_t^2)] + k, P(x) = int_0^1 z(1-z) ln(1 + z(
 vacuum polarisation at spacelike |t| (a top loop in a t-channel gluon gives c = -8 T_F = -4 in V/B's units).
 The s-channel check (step 28 rev 4): on q q~ -> q' q~' with a pure-QCD Born the only top loop at one loop is the
 s-channel gluon's, so D is constant in v; it is set against +-4 [Re P_T(s_100/m_t^2) - Re P_T(s_1/m_t^2)], P_T(x) =
-int_0^1 z(1-z) ln|1 - z(1-z) x| dz the time-like real part, and against the space-like P at s.
+int_0^1 z(1-z) ln|1 - z(1-z) x| dz the time-like real part, and against the space-like P at s. Excluded from it: the
+legacy uubar_ddbar_qcdborn_nlo (not catalog_v4, default param card), whose constant 12.414 is neither 4 dRe P_T
+(6.274) nor twice it (12.548); listed open (step 28 rev 5).
     python3 analysis/loop_r/top_vp.py   -> data/top_vp.json, one line per side whose D varies by more than 0.01
 """
 import json
@@ -30,6 +32,22 @@ def P_T(x):
     f = lambda z: z * (1 - z) * np.log(abs(1 - z * (1 - z) * x))
     pts = [(1 - np.sqrt(1 - 4 / x)) / 2, (1 + np.sqrt(1 - 4 / x)) / 2] if x > 4 else None
     return quad(f, 0, 1, points=pts, limit=200)[0]
+
+
+def a_bound(sqrts, lam=None, c_range=(0.05, 0.9)):
+    """the largest |a| (L^2 coefficient over synth5's fit window, the last two decades, forward_synth.coeffs) that
+    4 P or 4 Re P_T of one gluon propagator at q^2 = c lambda^e s (e = 1, 2; c over synth5's C_RANGE) adds along a
+    direction at sqrt s: the d term an unmeasured top VP adds at 10 TeV (step 28 rev 5, 0.0032 there)"""
+    from analysis.loop_r.forward_synth import coeffs, settle
+    if lam is None:
+        lam = np.concatenate([[1e-1, 1e-2], 10.0 ** -np.arange(3, 6.0001, 0.2)])   # synth5.LAM
+    worst = 0.0
+    for c in np.exp(np.linspace(np.log(c_range[0]), np.log(c_range[1]), 9)):
+        for e in (1, 2):
+            for f in (P, P_T):
+                dec = coeffs(lam, np.array([4 * f(c * x ** e * sqrts ** 2 / MT ** 2) for x in lam]), full=True)
+                worst = max(worst, abs(settle(dec, 0)[0]))
+    return worst
 
 
 def s_channel(out):

@@ -570,3 +570,171 @@ data/step28_pred.json). 31757e1f2's freeze is superseded; nothing had been read 
  5.667 on the central-gluon one, where U's soft term adds -3.0 (it reads "P+iv: soft" if matched). Of the other 351
  records, 339 agree under all three U (P within 2e-4, P_b within 1e-3, its rounding) and 12 stay unset.
 
+
+==== rev 5 (2026-12-21) ====
+The design-reviewer's FIX on rev 4 (freeze 58a899f6a; ruling: the main session's scratchpad step28_rev4_design_fix.txt,
+items 1-6 and the re-freeze path) and the repo-reviewer's FIX at 58a899f6a (items 1-5), all applied before either job
+goes out. P is re-frozen at the commit that carries this rev, as an explicit re-freeze (item R below) recorded in
+step28_pred.json with 58a899f6a as the freeze it supersedes. Nothing had been read on 58a899f6a's freeze.
+Also used: a literature agent's note of 2026-12-21 (not a reviewer ruling), checked here against the text of
+arXiv:1103.0621 (eqs. (B.5), (B.7) and the paragraph citing them, sect. 4): see C1/C2 below.
+
+== Design-reviewer item 1: C1/C2 rewritten (the top effect in c0 is not the published VP) ==
+ C1. The published one-loop term is the top-quark vacuum polarisation in the decoupling scheme MadLoop renormalizes
+  the top in (massive modes subtracted at zero momentum, arXiv:1103.0621 sect. 3.2.2 and App. B.2). Its form
+  P(x) = int_0^1 z(1-z) ln(1 + z(1-z) x) dz at space-like |q^2| = x m_t^2, Re P_T(x) time-like (top_vp.py). It has one
+  sign on both sides of q^2 = 0 (+4 in V/B's units per internal gluon).
+  The top effect in c0 does not follow it. Measured on 2 -> 2 (data/top_vp.json @22048cc60: D = c0(100 TeV) -
+  c0(1 TeV) at equal |t|/s, fitted as D = c dP + k):
+    propagator, its ends                 side (top_vp.json)                       D
+    quark-quark, time-like               q q~ -> q' q~' pure-QCD Born, s channel   +4 dRe P_T to 4e-9 (const 6.273886)
+    quark-gluon, space-like              v4_dg_dg:t, v4_bg_bg:t                    0 (spread 1.6e-4, 1.7e-4; coef -7e-6)
+    quark-gluon, time-like               v4_gg_bbx:t, v4_ddx_gg:t                  0 (spread 1.8e-7, 1.2e-7)
+    gluon-gluon, space-like              v4_gg_gg:t                                -4 (coef -3.994, residual 0.013)
+    quark-quark, space-like              the four-quark sides (Born mixes QCD, EW) not measured (the split-order job)
+    gluon-gluon, time-like               none                                      not measured
+  Two empirical rules fit every measured 2 -> 2 case and differ on 2 -> 3:
+   (a) +4 P per internal gluon propagator minus 4 P per three-gluon vertex at its ends;
+   (b) 4 - 2 x (number of external gluons).
+  The literature note: MadLoop's zero-momentum heavy-flavour UV counterterms carry b (the g_s power of the Born
+  amplitude) in the alpha_s counterterm (B.5) and -n_g (external gluons) in the gluon wave function (B.7), which
+  cancel when b = n_g (the sentence citing (B.5), (B.7)). So their coefficient is 2(b - n_g) in P's units, and (b)
+  as written is that at b = 2. Rule (b) is carried as 2(b - n_g), defined on pure-QCD-order Borns.
+  The shape (which q^2 enters P) is kept to what is measured. Whether the counterterms with the top-loop diagrams give
+  the measured per-case signs is not established here: the cause is OPEN. Next reading: MadLoop's top UV counterterms
+  in Hirschi et al. arXiv:1103.0621 App. B and MG5_aMC arXiv:1405.0301 (near eq. (2.81), App. D). Optional:
+  Larin-van Ritbergen-Vermaseren hep-ph/9411260 in place of Bernreuther-Wetzel for the two-loop decoupling constant.
+  No stratum carrying the top term is called "the published term" in (P): outcome() names it "P" only as G's term.
+ C2. The growing term along m_t^2/q^2 is listed as this measured, per-case term, not as the published VP.
+ This is a candidate answer to his 00:04 "Why exactly wouldn't there be another one?": a term the published list
+ lacks, found by measurement, its cause open.
+
+== Design-reviewer item 2: G's top term per measured case (synth5.top_vp, top_case, top_rules, guess, _coll_props) ==
+ Each running internal gluon propagator carries (|q^2|, time-like or space-like, the kinds at its two ends: "q" a quark
+ line, "g" a three-gluon vertex, "?" not known). Its case is TOP_CASE: quark-quark time-like +4 Re P_T; one end a
+ three-gluon vertex 0 (either sign of q^2); both ends three-gluon space-like -4 P. A propagator's term enters G only
+ when its case is measured and rule (b) is defined and agrees (rule (a) equals every measured case by construction).
+ Ends, per stratum (ours):
+  - L1 gluon gap: its beam's line, and on the other side the central final's kind (MRK) or "?" (QMRK: a cluster
+    whose attachment is not known);
+  - L4 / L6: the splitting end ("g" for g -> g g, else "q"); the hard end "q" when the reduced Born has no other
+    gluon, else "?";
+  - L2/L5 on a forward reduced 2 -> 2: the two beams' lines.
+ Everything else is listed at 100 TeV: quark-quark space-like, gluon-gluon time-like, an unknown end, a Born that
+ mixes QCD and EW (b undefined), and the 2 -> 3 strata where (a) and (b) differ. At 10 TeV such a propagator adds
+ top_vp.a_bound(1e4) = 0.0032 to d instead of being listed. This is the largest |a| over the fit window that 4P or
+ 4 Re P_T of one propagator at q^2 = c lambda^e s (e = 1, 2; c over C_RANGE) gives. At 1 TeV it is left out, as in
+ rev 4 (0.00003 there).
+ pred.json records per direction (guess()'s top): per propagator its case, rule (a)'s and rule (b)'s coefficients,
+ whether used, the d it adds, and the a of the term under each rule (_top_record); the main read records the same.
+ It also records a top_term block with the 2 -> 2 table, both rules, the use rule, a_bound and the open cause.
+
+== Design-reviewer item 3: the freeze widened ==
+ FROZEN_FUNCS += top_vp, top_case, top_rules, _coll_props, l6_kind, b_verdicts, renamed_with_masses, born_gs_power.
+ FROZEN_SOURCES = analysis/loop_r/top_vp.py and loop_factor.py, hashed whole into frozen_sha256["sources"] and checked
+ by check_frozen. Both are in FROZEN_FILES, the provenance's git diff.
+
+== Design-reviewer item 4: the s-channel check's sides ==
+ The check reads only catalog_v4's pure-QCD-Born s-channel sides (v4_bbx_ccx, v4_ddx_bbx, v4_ddx_ccx _qcdborn). The
+ legacy uubar_ddbar_qcdborn_nlo:t/u gives a constant 12.414, neither 4 dRe P_T = 6.274 nor twice it (12.548). It is
+ excluded because it is not catalog_v4: the legacy entry runs on the default param card (no V4_TOP_PATCHES) under
+ the legacy pipeline. It is named in top_vp.py's docstring. Its constant is not explained here and is listed as open.
+
+== Design-reviewer item 5: the split-order job on placed points ==
+ tools/mixed_order_virt_check.py run --points <dir>: <entry>.npz (p in the entry's row order, a key per point) in
+ place of eval_one's random points at sqrt s 50-1000 GeV. Implementation:
+  - the points are evaluated in chunks of 400 (eval_points), each entry's first chunk alone and the rest side by
+    side;
+  - each chunk's result is written under <out>/evals/ when it ends, so a timeout loses only the chunks in flight and
+    the same command resumes (a failed chunk runs again);
+  - each column's squared split orders are read from loop_matrix.f (split_orders_of);
+  - each standalone's disk is logged (DISK).
+ The points (synth5.mov_points, data/step28_mov_points/, committed with this rev), at 1 and 100 TeV:
+  - v4_ds_ds, v4_dd_dd, v4_bb_bb, v4_db_bd: forward_synth's v grid (26 points, 1e-1 .. 1e-6), both sides;
+  - the 22 mixed-order 2 -> 3 pools: every L1 direction, ordering and c set, on LAM at both energies, so that the
+    series pair at equal lambda.
+ The read (synth5.mov_read: reduced on the site, MOV_SITE; mov_release here) works per squared split order k, with
+ c0_k = fin_k / B_k / (alpha_s/2pi) over the order's own Born and its share B_k/B. On each 2 -> 2 side it takes
+ D_k(v) = c0_k(100 TeV) - c0_k(1 TeV), fitted as top_vp.py.
+ Release rule, in order (MOV_TOL = 0.05 is ours; it is about 4x gg -> gg's misfit of 0.006 in coef and 0.013 in
+ residual):
+  1. the sum's fit must reproduce top_vp.json's (coef and const within 1e-3), else "inconsistent: not read";
+  2. on a quark-quark gluon-exchange side, the pure-QCD order (QED = 0) follows c* in {+4, 0, -4} (|coef - c*| and
+     its residual <= MOV_TOL). When every such side agrees, the quark-quark space-like case is set to c* at the next
+     freeze (rev 6), and L1 on the 22 pools is read on the pure-QCD order's c0 from this job's series;
+  3. if the sum's D exceeds the pure-QCD order's share-weighted D (spread > MOV_TOL), the residual is in the EW-mixed
+     orders: listed, with the orders named as the cause;
+  4. otherwise unexplained, listed.
+ This split-order read is also the next attempt for the mixed-order four-quark sides of par:loopr_forward_amp (its
+ two largest |a_inf| left).
+
+== Design-reviewer item 6 and the repo-reviewer's items: the controls job ==
+ The order is now: frozen check (printed as SYNTH5P), then the timing block (before the pool loop), then the deep
+ series, the pools, K1, K2, K4.
+ Deep series (synth5.timing_deep):
+  - pool and points: v4_bbx_zzz_nlo at 100 TeV on LAM_DEEP to 1e-9, a soft and an MRK direction, both c sets;
+  - read per lambda band (> 1e-6, (1e-7, 1e-6], <= 1e-7), each band labelled apart: n_bad, time per point, n_bad per
+    lambda. MadLoop rescues an unstable point in quadruple precision by default, so the rescue at lambda <= 1e-7
+    shows as that band's n_bad (rescue failed) and as its time per point against the shallow band's (the evaluator
+    stores no return codes);
+  - sizing: the 1.2e5 deep points at the deep bands' measured time per point, in CPU-h, replacing rev 4's assumed
+    0.9 s (about 30 CPU-h).
+ Repo-reviewer items:
+  1. (blocking) A shared standalone is never rebuilt. datagen.virt_backend_ready(process) is read-only and returns
+     (ready, why). Ready means:
+     - a matrix2py module for this Python;
+     - .mg5_string equal to the entry's generate string, where written;
+     - .certified holding that string (v4_*);
+     - the steering tree backend built, for a mixture pool.
+     So ensure_virt_backend, which lhe_label_virt calls, returns at once on a ready standalone. _label refuses
+     (LookupError, recorded "skipped") unless ready. The timing pools are built only where no standalone exists
+     (_build_if_absent); a present one is never rebuilt.
+  2. SIGTERM: _term_exits installs a handler that records "terminated" and raises SystemExit, so the finally prints
+     SYNTH5C; a second SIGTERM is ignored. The local reader falls back to the SYNTH5P lines when the job died
+     before SYNTH5C (site_python(partial="SYNTH5P"), from_partial).
+  3. The reader refuses (accept_controls) an output with a frozen_error, with no frozen check, or computed on another
+     freeze. It runs check_frozen locally before writing.
+  4. merge_controls replaces the one-record items (K4, timing_deep) whole. "skipped" keeps the first call's keys that
+     the second did not name.
+  5. Wall time and disk: under Cost below.
+ Case list, the guard (item 1):
+  - ready standalone: labelled; ensure_virt_backend returns without building;
+  - absent, non-timing pool: refused, nothing built;
+  - absent, timing pool: built and certified by this job; its --force-build retry removes only what this job made;
+  - present but uncertified, certified for another string, built from another string, built for another Python, or
+    a mixture pool whose steering tree is not built: refused, nothing touched;
+  - two jobs at once: another job building the same absent timing standalone at the same moment is not handled (no
+    lock is shared with the catalog's builders). Not fixed; the five timing pools are catalog entries normally
+    present on CC.
+  - restart: a second call reads the same files and decides the same way.
+ Case list, SIGTERM (item 2):
+  - the wall limit or scancel during an item: SystemExit, the finally prints SYNTH5C with "terminated" and what was
+    done;
+  - a second SIGTERM during the finally: ignored;
+  - SIGKILL (KillWait over, node lost): no SYNTH5C; the reader assembles the SYNTH5P lines ("partial"), refused if
+    the frozen line is missing;
+  - an item past 5 h: not started ("skipped": "time budget"); a second call on the skipped keys is merged.
+ Tests replaying each finding: synth5 selftest (_selftest_controls_fixes, the top-term cases, mov_release) and
+ tests/test_mixed_order_points.py (split_orders_of on MadGraph's own loop_matrix.f lines, chunk resume).
+
+== Item R: the re-freeze path ==
+ write_pred refuses once a committed pred.json carries its hashes. The one way past that is
+ `synth5.py pred --refreeze <rev label>`, and it is itself refused:
+  - when results were read on the freeze (data/step28_controls.json or step28_split_order.json on disk);
+  - when pred.json differs from HEAD's;
+  - when the label repeats.
+ A re-freeze records freeze_rev and appends the superseded freeze (its commit, rev and design line) to "supersedes".
+ The old P stays in git history at its commit, and a later change shows in pred.json itself.
+
+== Cost (rev 5) ==
+ - Controls job: one CC CPU job, 1 CPU, 6 h wall limit (JOB_LIMIT), no item started after 5 h: at most 6 CPU-h, 0 GPU.
+ - Split-order job: one CC CPU job, 16 CPUs, 6 h:
+   - points: 67805 (data/step28_mov_points/counts.json), 416 on the four 2 -> 2 entries and at most 4752 per entry,
+     5 MB committed;
+   - 26 standalones built: 2026-10-26's run built 8 entries with every variant inside 6 h on 8 CPUs;
+   - evaluation at 1-2 s per point with MadLoop's forced stability check (an estimate; the job logs each chunk's
+     time): 19-38 CPU-h, 1.2-2.4 h on 16 CPUs, beside the builds;
+   - a run past 6 h resumes on resubmission (chunks).
+   Disk: 26 standalones at an assumed <= 0.5 GB each, <= 13 GB under $SCRATCH/zz_mixed_order_virt_step28 (an
+   estimate; each standalone's du is logged), plus the chunk results (about 0.1 GB). 0 GPU.
+ - The main read: rev 4's 7.9e5 points, with the deep share re-sized from timing_deep before its submission.
