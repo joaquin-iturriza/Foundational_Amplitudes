@@ -229,7 +229,8 @@ setup; that existing read is stated as the Z+4g answer.
 Reads (step A's measure, unpaired: d374rep_read's zng4g_d1e3_read.ratio, the 2-sigma interval from each arm's own seed
 log-sd; no paired read: mode A fixes the data across seeds and the pair arm's input width changes the init, and step A's
 per-seed correlations of the two arms are negative, -0.60 bulk); the t(2)/t(5) interval reported beside; a branch that
-differs between the two widths gets more seeds. Measures: deepest collinear bin, bulk_test, deepest soft bin, best
+differs between the two widths gets more seeds (softpair up to 45-47; the pair arm stops at 6 seeds, a branch
+still differing there is reported unresolved). Measures: deepest collinear bin, bulk_test, deepest soft bin, best
 validation.
   softpair/soft: what the pair logs add to the rescale (what the current setup carries over the rescale alone).
   pair/off: the pair logs on their own, as the rescale was read.
@@ -241,7 +242,9 @@ Outcomes, for collinear and bulk of softpair/soft and pair/off each:
   above 1 -> a cost.
 Next step: "not reproduced" or "cost" on both collinear and bulk of softpair/soft means the pair logs in today's parents
 (set by ++ flags, config default 0) carry no measured gain: that goes to Joaquin as a finding with that implication
-(par:ftm_d374rep extended, the figure gains the two arms); "reproduced" keeps them, justified for the collinear limit.
+(par:ftm_d374rep extended, the figure gains the two arms); "reproduced" keeps them, justified for the collinear limit; a mixed result (collinear reproduced, bulk not) keeps
+them for the collinear limit only, with no bulk gain, said so.
+Design reviewed 2026-12-21: PASS (step C v2, after one FIX round).
 Commit pin: training-path commits after 7a9fa4331: 5ec0609af and b01b01830 (loop_factor, loop targets only) and
 5a04a3f50, 57a33dedb (cfg_check: a run-time config check in full_run, stop default false, it writes cfg_check.json and
 changes no training key); checked by Hydra --cfg job before submission against a d374rep_soft run's config.yaml, key by
