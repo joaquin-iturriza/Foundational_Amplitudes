@@ -1,11 +1,10 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 219abb752a7263d2c81b5617603d41d34df8e0ea
-# data: 1a3781075cb4a44fd8b0a95ff0fcdc9a495de001
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 8d9eb4e52d1f5cce78f0122a047ff6b997c80666
+# data: db24602d836ff4c20da7512bfd7f400f89eeb59c
 ylabel: $(1/N)\,dN/dx$
-xlabel: $\sqrt{\hat s}$ [GeV]
-axes: {"x": "$\\sqrt{\\hat s}$ [GeV]", "y": "$(1/N)\\,dN/dx$"}
+xlabel: $\ln y_{\min}$
+axes: {"x": "$\\ln y_{\\min}$", "y": "$(1/N)\\,dN/dx$"}
 truth
 $P^*$ = $u \bar d \to H H H W^+$
 pretrained, zero shot
 pretrained, fine-tuned on $D=10$
-pretrained, fine-tuned on $D=100$
 pretrained, fine-tuned on $D=1000$

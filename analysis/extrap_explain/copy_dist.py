@@ -308,11 +308,9 @@ def draw():
 
 
 EX = {"P": (r"$P^*$, the closest trained process", "orange", "-"),
-      "qn_zs": ("pretrained, zero shot", "blue", "-"), "qn_d10": ("pretrained, fine-tuned on $D=10$", "vermillion", "-"),
-      "qn_d100": ("pretrained, fine-tuned on $D=100$", "purple", "-"),
+      "qn_zs": ("pretrained, zero shot", "blue", "-"), "qn_d10": ("pretrained, fine-tuned on $D=10$", "purple", "-"),
       "qn_d1000": ("pretrained, fine-tuned on $D=1000$", "green", "-"),
-      "scr_qn_d10": ("from scratch, $D=10$", "vermillion", "--"), "scr_qn_d100": ("from scratch, $D=100$", "purple", "--"),
-      "scr_qn_d1000": ("from scratch, $D=1000$", "green", "--")}
+      "scr_qn_d10": ("from scratch, $D=10$", "purple", "--"), "scr_qn_d1000": ("from scratch, $D=1000$", "green", "--")}
 
 
 def ex_targets(pt):
@@ -327,8 +325,8 @@ def ex_targets(pt):
 
 
 def draw_ex():
-    """figs/copy_dist_ex_<k>: per example target the (energy, observable) cell where the all-QN zero-shot prediction
-    differs most from the truth: the truth's, P*'s and the predictions' histograms over the truth's ten
+    """figs/copy_dist_ex_<k>: per example target the (energy, observable) cell at its median of d(pred, truth) -
+    d(pred, P*) zero shot: the truth's, P*'s and the predictions' histograms over the truth's ten
     equal-population bins as (1/N) dN/dx, each normalised to unit area, with the ratio to the truth below"""
     import numpy as np
     import storyline4b as S
@@ -341,7 +339,11 @@ def draw_ex():
     bases = []
     for k, (role, t) in enumerate(ex_targets(pt)):
         P, cs = pt[t]["P"], cells(lab[t], pool(t))
-        (E, o), c = max(cs.items(), key=lambda kv: dist(kv[1]["truth"], kv[1]["pred"]["qn_zs"]))
+        # the cell at the target's median of d(pred, truth) - d(pred, P*) zero shot: the observable that represents
+        # the target's choice (cold read 2026-12-21: the worst cell of a target picked as nearest P* showed no copy)
+        gap = lambda kv: dist(kv[1]["pred"]["qn_zs"], kv[1]["truth"]) - dist(kv[1]["pred"]["qn_zs"], kv[1]["P"][P])
+        srt = sorted(cs.items(), key=gap)
+        (E, o), c = srt[(len(srt) - 1) // 2]
         ed = np.asarray(H[t][E][o]["edges"], float)
         w = np.diff(ed)
         dens = lambda h: (np.asarray(h, float) / np.sum(h) / w).tolist()

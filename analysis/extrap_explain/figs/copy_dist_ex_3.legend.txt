@@ -1,5 +1,5 @@
-# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 219abb752a7263d2c81b5617603d41d34df8e0ea
-# data: 894e33771e2c45179b30e74f1d01b97ff0152428
+# producer: /home/joaquin/work/FA/analysis/extrap_explain/copy_dist.py 8d9eb4e52d1f5cce78f0122a047ff6b997c80666
+# data: e6c21f4c321eb853af59928f687d4ec3bc6a6b7a
 ylabel: $(1/N)\,dN/dx$
 xlabel: $y_t$
 axes: {"x": "$y_t$", "y": "$(1/N)\\,dN/dx$"}
@@ -7,8 +7,6 @@ truth
 $P^*$ = $g g \to t \bar t Z$ ($m_t=50$ GeV)
 pretrained, zero shot
 pretrained, fine-tuned on $D=10$
-pretrained, fine-tuned on $D=100$
 pretrained, fine-tuned on $D=1000$
 from scratch, $D=10$
-from scratch, $D=100$
 from scratch, $D=1000$
