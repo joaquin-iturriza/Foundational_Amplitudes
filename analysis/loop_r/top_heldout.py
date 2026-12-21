@@ -29,9 +29,9 @@ MT_OLD, MT_NEW, MW = 172.5, 300.0, 80.419
 SQRTS = (1e5, 3e5, 1e6)
 V = 10.0 ** -np.arange(1, 11.0001, 0.2)
 FLOOR = 0.05
-# c's floor: on an exact-L_m truth with c = 0 the light windows read |c| <= 0.033 (selftest), the m_t^2/|u| <= 1/30
-# power terms the fit's misfit d does not cover; 3x that. A proposed addition to rev 14c's rule, not reviewed.
-C_FLOOR = 0.1
+# c's floor (rev 14e): 3 x the largest |c| the light windows read on synthetic c = 0 truths whose m_t power terms differ
+# (selftest: exact fwd_top and the massless double log; c_floor_measured() recomputes it, selftest asserts it holds)
+C_FLOOR = 0.6
 
 
 def _paths():
@@ -181,8 +181,15 @@ def verdict(res):
                 b0, db0 = w0["fwd_top"][2:]
                 c, dc = (b1 - b0) / lnr, np.hypot(db1, db0) / lnr
                 cs.append((rs, k, c, dc, abs(c) > max(3 * dc, C_FLOOR)))
-    dp, tp = bool(deep) and all(x[-1] for x in deep), bool(trans) and all(x[-1] for x in trans)
-    v = "adopt (amp v+1, b open)" if dp and tp else ("C" if not dp else "D")
+    # windows counted are those coeffs fits (>= 6 finite points, top_chk.main's keys); none of a kind: no verdict
+    if not deep:
+        v = "no verdict: no deep window"
+    elif not all(x[-1] for x in deep):
+        v = "C"
+    elif not trans:
+        v = "no verdict: no transition window"
+    else:
+        v = "adopt (amp v+1, b open)" if all(x[-1] for x in trans) else "D"
     return {"deep": deep, "transition": trans, "c": cs, "verdict": v,
             "c_reading": ("c != 0 beyond max(3 errors, C_FLOOR) on a light window: (B1) vertex search" if any(x[-1] for x in cs)
                           else "c within max(3 errors, C_FLOOR) of 0: b to the constants' readings in order") if cs else "no light window"}
@@ -209,6 +216,16 @@ def read(path=OUT):
                                                                       x[2], x[3], "(beyond max(3 err, C_FLOOR))" if x[4] else ""))
     print("VERDICT:", r["verdict"], "|", r["c_reading"])
     return r
+
+
+def c_floor_measured(fake):
+    """3 x the largest |c| on the synthetic c = 0 truths (exact fwd_top, massless double log)"""
+    global C_FLOOR
+    keep, C_FLOOR = C_FLOOR, float("inf")
+    try:
+        return 3 * max(abs(x[2]) for f in (fake(0.0), fake(0.0, massless=True)) for x in read(f)["c"])
+    finally:
+        C_FLOOR = keep
 
 
 def selftest():
@@ -244,7 +261,15 @@ def selftest():
     assert r["verdict"].startswith("adopt") and r["c"] and not any(x[4] for x in r["c"]), r["c"]
     r = read(fake(CF))   # a quasi-collinear c ln(m_t^2) L: c = C_F read back on the light windows
     assert r["c"] and all(abs(x[2] - CF) < 0.15 and x[4] for x in r["c"]), r["c"]
-    assert read(fake(0.0, massless=True))["verdict"] == "C"
+    r = read(fake(0.0, massless=True))
+    assert r["verdict"] == "C" and r["c"] and not any(x[4] for x in r["c"]), r["c"]
+    assert c_floor_measured(fake) <= C_FLOOR + 1e-9
+    w = lambda reg: {"regime": reg, "fwd_top": [0.0, 0.01, 0.0, 0.1], "U_amp": [-1.3, 0.01, 0.0, 0.1]}
+    assert verdict({"x": (MT_OLD, {"1": {"3": w("light")}}), "y": (MT_NEW, {"1": {"3": w("light")}})})["verdict"] \
+        == "no verdict: no deep window"
+    assert verdict({"x": (MT_OLD, {"1": {"9": w("deep")}}), "y": (MT_NEW, {"1": {"9": w("deep")}})})["verdict"] \
+        == "no verdict: no transition window"
+    print("C_FLOOR", C_FLOOR, "measured 3 x max |c| on c = 0 truths:", round(c_floor_measured(fake), 3))
     print("SELFTEST DONE")
 
 

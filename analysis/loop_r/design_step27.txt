@@ -612,3 +612,17 @@ c counts as nonzero only beyond max(3 errors, 0.1) (C_FLOOR in the code; 0.1 = 3
 ours); c = C_F still reads 1.34-1.47 on the synthetic injection, far above it. Everything else in 14c unchanged.
 Job: `top_heldout.py collect` (site run --job on CC, one CPU, 2 h timeout; new standalone v4_bbx_wpwm_mt300 in its
 own directory; refuses to label if datagen.virt_backend_ready("v4_bbx_wpwm_nlo") fails, never rebuilds it).
+
+== rev 14e (2026-12-21): design-reviewer FIX on rev 14d / top_heldout.py (c8c555851) ==
+1. c's floor: C_FLOOR = 0.6 (it was 0.1). The source is 3 x the largest |c| the light windows read on the synthetic
+   c = 0 truths, recomputed by top_heldout.c_floor_measured. The two truths are exact fwd_top (|c| <= 0.033) and the
+   massless double log C_F L^2 - 3 C_F L, whose m_t power terms differ from fwd_top's (c = -0.117 +- 0.033 at 300 TeV
+   k3, -0.187 +- 0.050 at 1000 TeV k4). The measured value is 0.562, and selftest asserts it stays within C_FLOOR.
+   The massless case now asserts that no light window is flagged. An injected c = C_F still reads 1.34 to 1.47 and is
+   flagged. The job cannot resolve |c| below 0.6.
+2. verdict(): no deep window gives "no verdict: no deep window" (not C), and no transition window gives "no verdict:
+   no transition window" (not D). Both are tested in selftest. A window counts only when forward_synth.coeffs fits
+   it (>= 6 finite points; top_chk.main keeps only those).
+3. Rev 14c's "builds both standalones" is replaced. The job stops if datagen.virt_backend_ready("v4_bbx_wpwm_nlo")
+   fails, and it then goes to a site where that check passes, read with `site run` before submission. The job never
+   builds the existing standalone.
