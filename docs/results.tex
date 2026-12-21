@@ -1304,12 +1304,12 @@ antenna depends on the momenta alone. $F_g$ changes form with the gluons (Eq.~\e
 gluon every internal line enters with its propagator factor, with one the antenna $R$ takes the lines between quark
 lines and $F_g$ keeps only the rest. A $Z$, $W$, $H$ or photon line then moves $\ln F_g$ by its propagator factor
 where no gluon is external and by nothing where one is, and an additive guess carries the first into the second. Two
-checks follow. Refitting with every species count also multiplied by $[n_g>0]$, the indicator of an external gluon,
+checks follow. Refitting with every species count also multiplied by $[n_g>0]$, the indicator of an external gluon (the split fit of Fig.~\ref{fig:fgpair_level}),
 must remove $T_g$'s miss and leave $T_R$'s; and of the three parts of $T_g=T_R+(\ln F_R-\ln F_P)+(\ln F_P-\ln F_g)$,
 with $F_P$ the factor with $F_R$'s coupling powers and $F_g$'s propagators, each fitted in the same way, the
 propagator part $\ln F_R-\ln F_P$ must carry the miss. $T_R$ missing as much, or the coupling part
-$\ln F_P-\ln F_g$ carrying the miss, would refute it (\code{analysis/fg\_preproc/pair\_why.py}). This is the fit's
-miss of each part, not the part's size at the probe that the paragraph above gives: at a probe with an external gluon
+$\ln F_P-\ln F_g$ carrying the miss, would refute it (\code{analysis/fg\_preproc/pair\_why.py}). The checks use the fit's
+miss of each part, not the part's size at the probe given in the paragraph above: at a probe with an external gluon
 the propagator part is near zero, while the fit, carried over from the processes without one, expects its full size. On the $1137$
 trained processes the additive fit leaves an rms of $2.56$ in median $T_g$ on the $388$ with an external gluon
 against $1.55$ on the others, and $1.73$ and $1.77$ in $T_R$; with the gluon terms $T_g$'s falls to $1.32$ and
@@ -1400,20 +1400,26 @@ content it is to reach.
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_gluon.pdf}}\\
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_parts.pdf}}
 \caption{Why the zero-shot level of a held-out process holds for the network trained with $F_R$ and breaks for the
-network trained with $F_g$. The two catalog\_v4 pretrainings are identical but for the target,
+network trained with $F_g$. The answer the rows build: where no pretraining process has the same final-state particle
+counts, the network trained with $F_g$ guesses about what a fit linear in the particle counts of the pretraining
+processes guesses (second row, right, open markers on $y=x$); that fit misses $\ln(|\mathcal M|^2/F_g)$ on processes
+with an external gluon, because $F_g$ changes form with one (third row), and the miss sits in $F_g$'s propagator
+denominators (last two rows). The same fit misses $\ln(|\mathcal M|^2/F_R)$ less on those processes, so the network
+trained with $F_R$ stays close. The two catalog\_v4 pretrainings are identical but for the target,
 $\ln(|\mathcal M|^2/F_R)$, with $F_R$ the coupling powers times the colour antenna, or $\ln(|\mathcal M|^2/F_g)$, with
 $F_g$ Suprio's incoherent sum over tree diagrams of couplings squared times propagator denominators (Eq.~\eqref{eq:fg});
-one seed each. Each point is one held-out tree process, green squares without and purple circles with an external
-gluon; an open marker means no pretraining process has the same final-state particle counts; the dashed line is
+one seed each. Each point is one held-out tree process, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
+trained at, predicted zero-shot; green
+squares without and purple circles with an external gluon; an open marker means no pretraining process has the same final-state particle counts; the dashed line is
 $y=x$. Every axis is a guess minus the truth. First row: the network's level, the median over the process's events of
 $\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, of the network trained with $F_R$ (x) against that
 trained with $F_g$ (y); left without, right with external gluons. Second row: each network's level (y) against the
-guess of a count fit of its own target (x), left trained with $F_g$, right with $F_R$; a network that guessed the
+guess of a count fit of its own target (x), left trained with $F_R$, right with $F_g$; a network that guessed the
 count fit's level would lie on $y=x$. The count fit $\hat T$ is a linear fit of the pretraining processes' median
 target $T$ on their counts of each final-state and beam particle species and their multiplicity;
-$\hat T-\mathrm{med}\,T$ is its miss on the held-out process, a held-out process being one neither pretraining
-trained on, read zero-shot. Third row: the count fit's miss (x) against that of the
-split fit (y), which has a second set of the same coefficients for processes with an external gluon; left
+$\hat T-\mathrm{med}\,T$ is its miss on the held-out process. Third row: the count fit's miss (x) against that of the
+split fit (y), which has a second set of the same coefficients for processes with an external gluon, so a
+target whose dependence on the counts changes with a gluon lies off $y=x$; left
 $T=\ln(|\mathcal M|^2/F_R)$, right $T=\ln(|\mathcal M|^2/F_g)$. Last two rows: the count fit's miss $\hat P-\mathrm{med}\,P$
 of each part $P$ of $\ln(|\mathcal M|^2/F_g)$ (y) against that of $\ln(|\mathcal M|^2/F_g)$ itself (x). With $F_P$
 the factor of $F_R$'s coupling powers and $F_g$'s propagator denominators, the parts are $\ln(|\mathcal M|^2/F_R)$,
@@ -1432,8 +1438,8 @@ helicity amplitudes $A_d$ of the tree diagrams. If $F_g$ followed each diagram's
 flat, $T_g$ would be the interference $\ln(C/I)$, and processes with large interference would be harder to learn. We
 test it where $C/I$ is free of colour factors: the $69$ held-out tree probes with quark or antiquark beams and only
 colourless final states, one colour flow, every event of the pair's zero-shot read
-(\code{analysis/fg\_preproc/interference.py}). They are $64$ processes: $5$ of them enter twice, at another energy
-window and at another cut. MadGraph's per-diagram amplitudes are in unitary gauge, as $F_g$'s
+(\code{analysis/fg\_preproc/interference.py}). They are $64$ processes: $5$ pretraining processes enter twice, each at an energy
+window and at a cut it was not trained at. MadGraph's per-diagram amplitudes are in unitary gauge, as $F_g$'s
 diagrams are, and on all $69$ its diagram count equals $F_g$'s; its $|\mathcal M|^2$ equals the pools' on every event,
 to below $5\cdot10^{-5}$ in $\ln|\mathcal M|^2$. On $11$ probes the diagrams never interfere, $C=I$. The reading
 needs the spread of $T_g$ over events, half its $16$--$84\%$ range, to be that of $\ln(C/I)$, and the error of the run
@@ -1534,7 +1540,8 @@ $C=\sum_\text{hel}|\sum_d A_d|^2$ and $I=\sum_\text{hel}\sum_d|A_d|^2$ are the c
 diagrams $d$ of MadGraph's helicity amplitudes, $\ln(C/I)$ the interference; a spread is $(q_{84}-q_{16})/2$ over a
 process's events, half the width that holds its central $68\%$, so it measures how much the interference varies
 between events, not its size; the points at zero spread are the $11$ probes whose diagrams never interfere, $C=I$.
-Each point is one probe, a process neither pretraining trained on, read zero-shot, against the spread of
+Each point is one held-out probe, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
+trained at, predicted zero-shot, against the spread of
 $\ln(C/I)$; the star is $d\bar d\to ZZZ$, on which the network trained with $F_g$ wins here, unlike the $ZZZ$ loss
 that raised the question in other runs. Top left: the spread of
 $\ln(|\mathcal M|^2/F_g)$, on the dashed line $y=x$ if the target were the interference; large open circles are the
