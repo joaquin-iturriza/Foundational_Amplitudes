@@ -1,4 +1,4 @@
-"""The words log (C1), the outbox and its batch holder (C5) and the question-list check (C6) of
+"""The words log (C1) and the outbox and its batch holder (C5) of
 plan/design_2026-12.txt, each replayed on transcript fixtures shaped like the harness's records (2.1.347).
 
     .venv-cpu/bin/python -m pytest tests/test_words_outbox.py -q
@@ -25,7 +25,6 @@ class World:
         open(self.tr, "w").close()
         self.env = {"OUTBOX_DIR": os.path.join(self.d, "outbox"), "OUTBOX_PAUSE": os.path.join(self.d, "pause"),
                     "OUTBOX_RUNS_DB": os.path.join(self.d, "runs.db"), "OUTBOX_STUDIES": os.path.join(self.d, "S.md"),
-                    "OUTBOX_QUESTIONS_CMD": "printf 'Open questions: none\\n[questions 0 abc123]\\n'",
                     "OUTBOX_NOTICES": os.path.join(self.d, "notices.pending"), "WORDS_LOG": os.path.join(self.d, "log.txt"),
                     "BATCH_POLL": "0.1", "CLAUDE_PROJECT_DIR": ROOT,
                     "OUTBOX_SUPERVISOR_LOCK": os.path.join(self.d, "supervisor.lock"),
@@ -238,7 +237,7 @@ def test_c5_holder_running_holds_then_its_exit_carries_the_batch():
     assert p.returncode == 0 and "HOLDER: window, 2 report(s) held" in stdout and "outbox.py take" in stdout
     assert not os.path.exists(w.ob.pid_path(S))
     msg = w.ob.take([S], w.tr)
-    assert "per-region figure is ready" in msg and "second study's result" in msg and "[questions 0 abc123]" in msg
+    assert "per-region figure is ready" in msg and "second study's result" in msg and "Open questions" not in msg
     assert "Restart the holder" in msg and all(e["state"] == "sent" for e in w.entries())
     assert "per-region" not in w.ob.take([S], w.tr)                       # once each
 
@@ -461,43 +460,6 @@ def test_c10_dispatcher_notice_reaches_the_next_prompt_once():
     out = w.prompt("hello")
     assert "Tell Joaquin in one line" in out["hookSpecificOutput"]["additionalContext"]
     assert w.prompt("hello again") is None
-
-
-# ------------------------------------------------------------------ C6 the question list
-def q(w, reply, cmd="printf 'list\\n[questions 2 deadbeef]\\n'"):
-    """the question fact alone through the turn-end check (design H2: question_check.py moved into outbox.stop); the
-    pause takes the holder fact out"""
-    w.say(reply)
-    open(w.env["OUTBOX_PAUSE"], "w").write("test pause\n")
-    env = dict(os.environ, **dict(w.env, OUTBOX_QUESTIONS_CMD=cmd))
-    r = subprocess.run([sys.executable, os.path.join(HOOKS, "outbox_hook.py"), "stop"],
-                       input=J({"session_id": S, "transcript_path": w.tr, "hook_event_name": "Stop"}),
-                       capture_output=True, text=True, env=env)
-    return r.returncode, r.stderr
-
-
-def test_c6_question_without_list_refused_once():
-    w = World()
-    w.typed("status?")
-    rc, err = q(w, "Joaquin, the runs ended.\nShould I rerun at 8k?")
-    assert rc == 2 and "studies_index.py --questions" in err
-    assert q(w, "still no list")[0] == 0                                 # once per turn
-
-
-def test_c6_with_current_marker_passes_old_marker_fails():
-    w = World()
-    w.typed("status?")
-    assert q(w, "Should I rerun?\n\nlist\n[questions 2 deadbeef]")[0] == 0
-    w.typed("next")
-    assert q(w, "Should I rerun?\n\nlist\n[questions 1 0ldmark]")[0] == 2
-
-
-def test_c6_no_question_or_broken_tool_passes():
-    w = World()
-    w.typed("status?")
-    assert q(w, "Joaquin, the runs ended. Nothing waits on you.")[0] == 0
-    w.typed("again")
-    assert q(w, "## Questions\n1. which?", cmd="exit 3")[0] == 0
 
 
 def now_ts(dt_s=0):
@@ -827,14 +789,15 @@ def test_h2_orphan_hung_supervisor_told_once():
     w.close()
 
 
-def test_h2_no_holder_no_supervisor_no_list_one_refusal_naming_all_three():
+def test_h2_no_holder_no_supervisor_one_refusal_naming_both_and_a_question_is_no_fact():
+    """a question without the open list is no fact (Joaquin, 2026-12-21: the list goes only when he asks)"""
     w = World()
     w.supervisor(None)
     w.typed("status?")
     w.say("Joaquin, the runs ended.\nShould I rerun at 8k?")
     rc, _, err = stop(w)
-    assert rc == 2 and "3 fact(s)" in err and "batch_timer.py" in err and "site supervise" in err
-    assert "QUESTION LIST" in err
+    assert rc == 2 and "2 fact(s)" in err and "batch_timer.py" in err and "site supervise" in err
+    assert "QUESTION LIST" not in err and "questions" not in err
     assert stop(w)[0] == 0
 
 

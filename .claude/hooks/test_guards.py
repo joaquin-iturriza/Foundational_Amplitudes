@@ -116,7 +116,6 @@ def new_guards(d):
     env = {"WORDS_LOG": log, "OUTBOX_DIR": os.path.join(d, "outbox"), "OUTBOX_PAUSE": os.path.join(d, "pause"),
            "OUTBOX_RUNS_DB": os.path.join(d, "runs.db"), "OUTBOX_STUDIES": os.path.join(d, "S.md"),
            "OUTBOX_NOTICES": os.path.join(d, "notices.pending"),
-           "OUTBOX_QUESTIONS_CMD": "printf '1. x\\n[open questions: 1, set abc123]\\n'",
            "OUTBOX_SUPERVISOR_LOCK": os.path.join(d, "sup.lock"),
            "OUTBOX_SUPERVISOR_HEARTBEAT": os.path.join(d, "sup.hb"),
            "OUTBOX_SUPERVISOR_OFF": os.path.join(d, "supervisor_off")}
@@ -157,17 +156,11 @@ def new_guards(d):
     ok.append(say("refused only once per turn", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
     ok.append(say("its own error exits 0", run_x(["outbox_hook.py", "prompt"], "not json", env)[0] == 0))
 
-    print("\nthe turn-end question list (outbox_hook.py stop; question_check.py retired, design H2) — a question "
-          "without the current list marker is refused once, with it passes:")
+    print("\na question without the open-question list is no turn-end fact (Joaquin, 2026-12-21):")
     open(env["OUTBOX_PAUSE"], "w").write("selftest: the holder fact out\n")
     typed("u1b", "status, selftest")
     reply("r1", "Joaquin, the runs ended.\nShould I rerun at 8k?")
-    rc, _, err = run_x(["outbox_hook.py", "stop"], base, env)
-    ok.append(say("question without the list refused", rc == 2 and "QUESTION LIST" in err))
-    ok.append(say("refused only once per turn", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
-    typed("u2", "next, selftest")
-    reply("r2", "Should I rerun at 8k?\n\n1. x\n[open questions: 1, set abc123]")
-    ok.append(say("question with the current marker passes", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
+    ok.append(say("question without the list passes", run_x(["outbox_hook.py", "stop"], base, env)[0] == 0))
     return ok
 
 

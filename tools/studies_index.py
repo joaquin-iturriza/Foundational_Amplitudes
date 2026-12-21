@@ -11,12 +11,11 @@ with no `- folder:` line (H6); done sections as one count; active or held site i
     python3 tools/studies_index.py [STUDIES.md]
     python3 tools/studies_index.py --questions [STUDIES.md]
 
---questions (design C6): every open question of every section's "questions to Joaquin" field, numbered and in full,
-then a marker line holding a hash of the open-question set, always the last line. The hash lives here only:
-question_hash() / marker() (the turn-end question check reads the marker this command prints).
+--questions: every open question of every section's "questions to Joaquin" field, numbered, its text only (a
+question's indented sub-bullets, "- why his:" and the like, are its record and are not printed); for the main session when Joaquin asks for the open list.
 STUDIES_RUNS_DB, STUDIES_HEARTBEAT, STUDIES_OUTBOX_CMD, STUDIES_DISABLED (colon-separated disabled.json paths) and
 STUDIES_SUPERVISOR_OFF override the sources (tests)."""
-import datetime as dt, hashlib, json, os, re, sqlite3, subprocess, sys, time
+import datetime as dt, json, os, re, sqlite3, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
@@ -180,7 +179,8 @@ def supervisor_off_line():
 
 
 def open_questions(text):
-    """[(study, question text)]: the bullets under each section's "questions to Joaquin:" field, in file order."""
+    """[(study, question text)]: the bullets under each section's "questions to Joaquin:" field, in file order; a
+    bullet's indented sub-bullets ("    - why his: ...", and their continuation lines) are its record, not the question."""
     out = []
     for head, sec in sections(text):
         lines = sec.splitlines()
@@ -191,24 +191,18 @@ def open_questions(text):
             inline = m.group(1).strip()
             if inline and inline.lower() not in ("none", "none."):
                 out.append((head, inline))
+            rec = False
             for l2 in lines[i + 1:]:
                 if not l2.startswith("  "):
                     break
                 if l2.startswith("  - "):
                     out.append((head, l2[4:].strip()))
-                elif out and out[-1][0] == head:          # a continuation line of the bullet above
+                    rec = False
+                elif l2.lstrip().startswith("- "):
+                    rec = True
+                elif out and out[-1][0] == head and not rec:   # a continuation line of the bullet above
                     out[-1] = (head, out[-1][1] + " " + l2.strip())
     return out
-
-
-def question_hash(qs):
-    """The hash of an open-question set: order-free, whitespace-insensitive, over (study, text)."""
-    norm = sorted("%s\0%s" % (s, " ".join(q.split())) for s, q in qs)
-    return hashlib.sha1("\n".join(norm).encode()).hexdigest()[:12]
-
-
-def marker(qs):
-    return "[open questions: %d, set %s]" % (len(qs), question_hash(qs))
 
 
 def print_questions(text):
@@ -217,7 +211,6 @@ def print_questions(text):
         print("No open questions to Joaquin.")
     for i, (s, q) in enumerate(qs, 1):
         print("%d. (%s) %s" % (i, s, q))
-    print(marker(qs))
 
 
 def in_flight(studies):

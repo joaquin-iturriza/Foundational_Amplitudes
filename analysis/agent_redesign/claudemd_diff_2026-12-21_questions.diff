@@ -1,0 +1,49 @@
+diff --git a/.claude/context/fa-hooks.txt b/.claude/context/fa-hooks.txt
+index 2daef3d71..4e3540cfc 100644
+--- a/.claude/context/fa-hooks.txt
++++ b/.claude/context/fa-hooks.txt
+@@ -27,8 +27,8 @@ cmds: \bhook_incident\.py\b
+   `send_check.py` (a png without its pdf twin, an identical resend [D857], a figure in
+   `.claude/forbidden_figs.txt`, TF32 in a caption or legend file [D885]; run ids and internal codes are notes),
+   `studies_write_guard.py` (a Write of an existing STUDIES.md), `outbox_hook.py stop` (the one turn-end check,
+-  refused once per turn: no batch holder running, no live or a hung supervisor, a question to Joaquin without the
+-  open-question list's marker line; passing when broken, paused or told not to restart). Mechanics: `words_log.py`
++  refused once per turn: no batch holder running, no live or a hung supervisor; passing when broken, paused or told
++  not to restart). Mechanics: `words_log.py`
+   (UserPromptSubmit and Stop: his words into `plan/joaquin_log.txt`), `outbox_hook.py prompt|live` (the outbox, the
+   two empty notices, the live marker), `auto_push.sh` (Stop: pushes every committed trunk commit),
+   `edit_owner.py` (PostToolUse Edit|MultiEdit|Write: who wrote each line, in <git-dir>/fa_owners/, read by
+diff --git a/.claude/hooks/no_blocking_question.sh b/.claude/hooks/no_blocking_question.sh
+index 7051ac025..a687626fe 100755
+--- a/.claude/hooks/no_blocking_question.sh
++++ b/.claude/hooks/no_blocking_question.sh
+@@ -3,5 +3,5 @@
+ # message, and when I come back I answer, not prompt a choice for me to make that stops the turn until I answer"):
+ # the interactive question prompt ends the turn until the user replies, so it is refused here. A question goes into
+ # the study's STUDIES.md section (design C6) and reaches him in the message; only what needs the answer waits.
+-echo "no_blocking_question: AskUserQuestion is refused in this project (CLAUDE.md, Talking to Joaquin: never AskUserQuestion). Put the question into the study's STUDIES.md section under \"questions to Joaquin\" (plain words, the date, why it is his), mark only the step that needs it \"waits on Joaquin\", and continue with everything else." >&2
++echo "no_blocking_question: AskUserQuestion is refused in this project (CLAUDE.md, Talking to Joaquin: never AskUserQuestion). Put the question into the study's STUDIES.md section under \"questions to Joaquin\" (as CLAUDE.md says), mark only the step that needs it \"waits on Joaquin\", and continue with everything else." >&2
+ exit 2
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 8bc2eb0e2..626fc8d1f 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -62,12 +62,14 @@ whole, and really make sure that it won't have a problem in the future."
+   iterating on it or asked for it quickly (the main session alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
+   not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
+   nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
+-- A question to him lives in its study's section with its plain-words text, the date, and why it is his (the log and
+-  `site decisions` searched, both named); one they settle is not asked. When he answers, his words go into the
++- A question to him lives in its study's section: the date and its text, at most three plain sentences (what is
++  asked, the options, what waits on it), then an indented `- why his:` line (the log and `site decisions` searched,
++  both named); one they settle is not asked. When he answers, his words go into the
+   section and the question goes; after "What?" or "no idea" it is rewritten from scratch. An open question is
+   argued once, again only with something new.
+-- Every message that has a question for him ends with every question still open to him, as printed by
+-  `tools/studies_index.py --questions`, numbered and in full (2026-12-18). Work they do not block goes on.
++- A message asks only its own new questions, as their sections word them; the open list
++  (`tools/studies_index.py --questions`) goes to him only when he asks for it (2026-12-21). Work they do not block
++  goes on.
+ - A new run's design passes the design-reviewer before it is submitted. Before a finding
+   goes to him its section shows `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), and `words-check <date>` after
+   the report; a `docs/results.tex` change goes through notes-editor; a change to the rules files through

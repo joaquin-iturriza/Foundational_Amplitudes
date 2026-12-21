@@ -62,12 +62,14 @@ whole, and really make sure that it won't have a problem in the future."
   iterating on it or asked for it quickly (the main session alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
   not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
   nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
-- A question to him lives in its study's section with its plain-words text, the date, and why it is his (the log and
-  `site decisions` searched, both named); one they settle is not asked. When he answers, his words go into the
+- A question to him lives in its study's section: the date and its text, at most three plain sentences (what is
+  asked, the options, what waits on it), then an indented `- why his:` line (the log and `site decisions` searched,
+  both named); one they settle is not asked. When he answers, his words go into the
   section and the question goes; after "What?" or "no idea" it is rewritten from scratch. An open question is
   argued once, again only with something new.
-- Every message that has a question for him ends with every question still open to him, as printed by
-  `tools/studies_index.py --questions`, numbered and in full (2026-12-18). Work they do not block goes on.
+- A message asks only its own new questions, as their sections word them; the open list
+  (`tools/studies_index.py --questions`) goes to him only when he asks for it (2026-12-21). Work they do not block
+  goes on.
 - A new run's design passes the design-reviewer before it is submitted. Before a finding
   goes to him its section shows `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), and `words-check <date>` after
   the report; a `docs/results.tex` change goes through notes-editor; a change to the rules files through

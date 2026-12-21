@@ -1,11 +1,11 @@
 """tools/studies_index.py (design C3, C5, C6, C11): the session-start index lists the studies with runs not ended (runs.db
 by item), the unsent outbox reports and the supervisor heartbeat; --questions prints every open question of the
-sections with a marker line holding a hash of the set, as its last line.
+sections, its text only.
 
   Q1  every bullet of every "questions to Joaquin" field (and the older "open questions to Joaquin"), in file order;
       "none" lists nothing
-  Q2  the marker changes when a question is added, removed or reworded; not when sections are reordered or rewrapped
-  Q3  the marker is the last line --questions prints (what the turn-end check compares)
+  Q2  a question's indented sub-bullets ("- why his:", "- details:") and their continuations are not the question
+  Q3  --questions prints the questions numbered, nothing else
   I1  runs not ended are listed by item, ended ones are not; an item with no section says so
   I2  unsent outbox reports are listed; a stale heartbeat says STALE
   H1  a study held in its section but active in the item ledger, or the reverse, is flagged; agreeing ones, done
@@ -31,6 +31,10 @@ DOC = """# Studies
   - (2026-12-15) Scope: first question?
   - (2026-12-16) Second question,
     wrapped onto a second line?
+    - why his: the record,
+      continued here.
+    - details: more record.
+  - (2026-12-17) Third?
 - checks: none
 
 ## b: study b
@@ -48,34 +52,22 @@ DOC = """# Studies
 """
 
 
-def test_q1_questions():
+def test_q1_q2_questions():
     qs = si.open_questions(DOC)
     assert qs == [("a", "(2026-12-15) Scope: first question?"),
                   ("a", "(2026-12-16) Second question, wrapped onto a second line?"),
+                  ("a", "(2026-12-17) Third?"),
                   ("c", "(2026-12-01) Old-style field question?")], qs
 
 
-def test_q2_hash():
-    h = si.marker(si.open_questions(DOC))
-    head, *secs = DOC.split("\n## ")
-    reordered = head + "\n## " + "\n## ".join(s.rstrip("\n") + "\n" for s in (secs[2], secs[0], secs[1]))
-    assert [s for s, _ in si.sections(reordered)] == ["c", "a", "b"]
-    assert si.marker(si.open_questions(reordered)) == h
-    assert si.marker(si.open_questions(DOC.replace("first question?", "first  question?"))) == h
-    assert si.marker(si.open_questions(DOC.replace("first question?", "first question, reworded?"))) != h
-    assert si.marker(si.open_questions(DOC.replace("  - (2026-12-01) Old-style field question?\n", ""))) != h
-    assert si.marker(si.open_questions(DOC.replace("- questions to Joaquin: none",
-                                                   "- questions to Joaquin:\n  - (2026-12-18) New?"))) != h
-
-
-def test_q3_marker_last_line():
+def test_q3_prints_questions_only():
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
         f.write(DOC)
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "studies_index.py"), "--questions", f.name],
                          capture_output=True, text=True, check=True).stdout
     lines = [l for l in out.splitlines() if l.strip()]
-    assert lines[-1] == si.marker(si.open_questions(DOC)) and lines[0].startswith("1. (a) (2026-12-15)"), out
-    assert len(lines) == 4
+    assert len(lines) == 4 and lines[0].startswith("1. (a) (2026-12-15)") and lines[-1].startswith("4. (c)"), out
+    assert "why his" not in out and "record" not in out
 
 
 def test_i1_i2_index():

@@ -10,7 +10,7 @@ background with no notice of its end since, and its pid file names a live proces
 it goes through (fail open). Joaquin's pause (.claude/pause) holds every report with no holder required. A live
 worker's reports are never held. A broken holder (.claude/outbox/<session>.broken) holds nothing.
 
-    python3 tools/outbox.py take [--all]       the window message: every unsent report once, then the open questions;
+    python3 tools/outbox.py take [--all]       the window message: every unsent report once;
                                                marks them sent (--all: every session's, after a restart)
     python3 tools/outbox.py show <id>...       entries in full
     python3 tools/outbox.py unsent [--all]     one line per unsent report (for the session-start index)
@@ -23,10 +23,11 @@ worker's reports are never held. A broken holder (.claude/outbox/<session>.broke
 A report also goes through at once while its study's section holds `- at once: "<his words>" (<date>)` (design H4).
 take also prints the GUARD, MAINTAIN and ALERT events opened since the last take and each reporting study's open
 `told Joaquin` lines (design H2, H5). stop() is the main session's one turn-end check: the holder, the supervisor (its
-lock's process and heartbeat, read never taken) and the question list, refused together once per turn.
+lock's process and heartbeat, read never taken), refused together once per turn (the question-list fact was removed
+on Joaquin's 2026-12-21 words, agent_redesign step 55).
 
 The hook (.claude/hooks/outbox_hook.py) calls prompt(), live_pre() and stop() from here. OUTBOX_DIR, OUTBOX_PAUSE,
-OUTBOX_RUNS_DB, OUTBOX_STUDIES, OUTBOX_QUESTIONS_CMD, OUTBOX_NOTICES, OUTBOX_SUPERVISOR_LOCK, OUTBOX_SUPERVISOR_HEARTBEAT,
+OUTBOX_RUNS_DB, OUTBOX_STUDIES, OUTBOX_NOTICES, OUTBOX_SUPERVISOR_LOCK, OUTBOX_SUPERVISOR_HEARTBEAT,
 OUTBOX_SUPERVISOR_OFF and OUTBOX_EVENTS_SEEN override paths (tests). The session is
 $CLAUDE_CODE_SESSION_ID unless --session is given."""
 import argparse, datetime as dt, fcntl, glob, hashlib, json, os, re, shlex, sqlite3, subprocess, sys, time
@@ -39,8 +40,6 @@ DIR = os.environ.get("OUTBOX_DIR") or os.path.join(ROOT, ".claude", "outbox")
 PAUSE = os.environ.get("OUTBOX_PAUSE") or os.path.join(ROOT, ".claude", "pause")
 RUNS_DB = os.environ.get("OUTBOX_RUNS_DB") or os.path.expanduser("~/.local/share/ccorch/runs.db")
 STUDIES = os.environ.get("OUTBOX_STUDIES") or os.path.join(ROOT, "STUDIES.md")
-QUESTIONS_CMD = os.environ.get("OUTBOX_QUESTIONS_CMD") or "python3 %s --questions" % shlex.quote(
-    os.path.join(ROOT, "tools", "studies_index.py"))
 # the dispatcher's lines for Joaquin (a check switched off and back on): the project's and the user-level copy's
 NOTICES = (os.environ.get("OUTBOX_NOTICES") or "%s:%s" % (os.path.join(ROOT, ".claude", "hooks", "notices.pending"),
            os.path.expanduser("~/.claude/hooks/notices.pending"))).split(":")
@@ -713,52 +712,8 @@ def supervisor_fact(session, transcript, t=None):
             % (pid, ago))
 
 
-# ------------------------------------------------------------------ the question list (design C6, was question_check)
-HEADING = re.compile(r"^\s*(?:#+\s*|\*\*)?(?:open\s+)?questions?\b", re.I)
-
-
-def reply_of(transcript):
-    """(the turn's start uuid, the text the main session wrote since it)."""
-    start, texts = None, []
-    for r in words_log.tail_records(transcript):
-        k = words_log.classify(r)
-        if not k:
-            continue
-        if k[0] in ("human", "start"):
-            start, texts = r.get("uuid"), []
-        elif k[0] == "assistant" and k[1]:
-            texts.append(k[1])
-    return start, "\n\n".join(texts)
-
-
-def asks(reply):
-    for line in reply.splitlines():
-        if line.rstrip().endswith("?") or HEADING.match(line):
-            return line.strip()
-    return None
-
-
-def question_fact(inp):
-    """a reply that asks Joaquin something carries the current open-question list's marker line (the last line of
-    `studies_index.py --questions`, a hash of the set, so an old pasted list fails); else the fact. The list tool
-    failing or printing nothing is no fact."""
-    _, reply = reply_of(inp.get("transcript_path"))
-    reply = reply or str(inp.get("last_assistant_message") or "")
-    line = asks(reply)
-    if not line:
-        return None
-    out = questions()
-    lines = [l for l in out.splitlines() if l.strip()]
-    if out.startswith("(the open-question list could not be printed") or not lines or lines[-1].strip() in reply:
-        return None
-    return ("this reply asks something (%r) but does not end with the open-question list. Run `python3 "
-            "tools/studies_index.py --questions` and put its whole output, its last line included, at the end of the "
-            "message." % line[:120])
-
-
 def stop(inp):
-    """(exit code, message) for the main session's turn end: the holder, the supervisor and the question list are
-    judged together on the turn's first Stop and refused in one message naming each, once per turn (Claude Code
+    """(exit code, message) for the main session's turn end: the holder and the supervisor are judged together on the turn's first Stop and refused in one message naming each, once per turn (Claude Code
     runs separate Stop hooks in parallel, so two hooks could not share the marker)."""
     if inp.get("agent_id"):
         return 0, ""
@@ -772,8 +727,7 @@ def stop(inp):
             return 0, ""        # refused once this turn already; judged no further, so no told-once marker is spent
     except OSError:
         pass
-    facts = [("OUTBOX", holder_fact(session, transcript)), ("SUPERVISOR", supervisor_fact(session, transcript)),
-             ("QUESTION LIST", question_fact(inp) if transcript else None)]
+    facts = [("OUTBOX", holder_fact(session, transcript)), ("SUPERVISOR", supervisor_fact(session, transcript))]
     facts = [(k, f) for k, f in facts if f]
     if not facts:
         return 0, ""
@@ -962,16 +916,6 @@ def review_checks(e, study):
         study, " | ".join(out))
 
 
-def questions():
-    try:
-        r = subprocess.run(QUESTIONS_CMD, shell=True, capture_output=True, text=True, timeout=60, cwd=ROOT)
-        if r.returncode == 0 and r.stdout.strip():
-            return r.stdout.rstrip()
-        return "(the open-question list could not be printed: %s)" % (r.stderr or r.stdout).strip()[-200:]
-    except Exception as e:
-        return "(the open-question list could not be printed: %r)" % (e,)
-
-
 TOLD = re.compile(r"told Joaquin (\d{4}-\d{2}-\d{2})")
 EVENT_KINDS = ("GUARD", "MAINTAIN", "ALERT")
 EVENTS_SEEN = os.environ.get("OUTBOX_EVENTS_SEEN") or os.path.join(DIR, "events_seen.FA.json")
@@ -1045,8 +989,7 @@ def take(sessions, transcript):
     if notes:
         out += [""] + notes
     tail = [] if paused() else ["Restart the holder now: Bash with run_in_background, `python3 tools/batch_timer.py`."]
-    return "\n".join([head] + out + ["", "Open questions (end the message with this list, marker line included):",
-                                     questions(), ""] + tail)
+    return "\n".join([head] + out + [""] + tail)
 
 
 NEEDS_CMD = os.environ.get("OUTBOX_NEEDS_CMD") or "python3 %s --told" % shlex.quote(
