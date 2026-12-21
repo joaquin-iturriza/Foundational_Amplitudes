@@ -137,6 +137,53 @@ def read():
     return out
 
 
+XT = {"qn_zs": 0, "qn_d10": 1, "qn_d100": 2, "qn_d1000": 3, "scr_qn_d10": 1, "scr_qn_d100": 2, "scr_qn_d1000": 3}
+ARMS = {"pt_truth": {"label": r"pretrained: $d$(prediction, truth)", "color": "blue", "marker": "o"},
+        "pt_P": {"label": r"pretrained: $d$(prediction, $P^*$)", "color": "orange", "marker": "s"},
+        "scr_truth": {"label": r"from scratch: $d$(prediction, truth)", "color": "blue", "marker": "o",
+                      "open": True, "line": "--"},
+        "scr_P": {"label": r"from scratch: $d$(prediction, $P^*$)", "color": "orange", "marker": "s",
+                  "open": True, "line": "--"},
+        "ref": {"label": r"$d$(truth, $P^*$)",
+                "color": "grey", "marker": None, "line": ":"}}
+
+
+def draw():
+    """figs/copy_dist: (a) the 22 targets, median over targets (95% bootstrap over targets) of d(prediction, truth) and
+    d(prediction, P*) for the all-QN pretraining at zero shot and fine-tuned on D = 10, 1000 events; (b) the two targets
+    with from-scratch networks, their mean, bars spanning the two, fine-tuned and from scratch at D = 10, 100, 1000; the
+    dotted line d(truth, P*) in each"""
+    import numpy as np
+    from tools.plot import draw as pdraw
+    d = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))
+    s, recs = d["summary"], []
+    for st in MAIN:
+        for k, arm in (("d_truth", "pt_truth"), ("d_P", "pt_P")):
+            m, lo, hi = s[st][k]
+            recs.append({"panel": 0, "arm": arm, "x": XT[st], "y": m, "yerr": [m - lo, hi - m]})
+    recs += [{"panel": 0, "arm": "ref", "x": x, "y": s["d_truth_P"][0]} for x in (-0.3, 3.3)]
+    sc = d.get("scratch")
+    if sc:
+        for st in SCR_STATES:
+            for k, kk in (("d_truth", "truth"), ("d_P", "P")):
+                v = [sc[t][st][k] for t in SCR_TARGETS]
+                arm = ("scr_" if st.startswith("scr_") else "pt_") + kk
+                recs.append({"panel": 1, "arm": arm, "x": XT[st], "y": float(np.mean(v)),
+                             "yerr": [float(np.mean(v) - min(v)), float(max(v) - np.mean(v))]})
+        ref = float(np.mean([sc[t]["d_truth_P"] for t in SCR_TARGETS]))
+        recs += [{"panel": 1, "arm": "ref", "x": x, "y": ref} for x in (-0.3, 3.3)]
+    tk = {"xticks": [0, 1, 2, 3], "xticklabels": ["zero shot", "10", "100", "1000"], "xlabel": r"$D$, events of the target in training"}
+    panels = [{"label": f"{s['n']} never-trained processes with $t\\bar tH$", **tk}]
+    if sc:
+        panels.append({"label": r"$d\bar d\to t\bar tH$ and $gg\to t\bar tH$", **tk})
+    base = os.path.join(HERE, "figs", "copy_dist")
+    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
+           "panel_loc": "lower left",
+           "ylabel": r"$d(a,b)=\sqrt{\langle(\ln h_{a,i}-\ln h_{b,i})^2\rangle_i}$",
+           "arms": {k: v for k, v in ARMS.items() if sc or not k.startswith("scr")}})
+    return base
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw"])
