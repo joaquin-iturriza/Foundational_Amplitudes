@@ -59,3 +59,12 @@ def test_sigma_stage_after_mu_only_run():
     with open_dict(c):
         c.training.loss = "MSE"
     assert sigma_stage_cfg(c) is None
+
+
+def test_sigma_stage_clears_linear_probe_and_head_lr_scale():
+    """the sigma stage of an LP-FT run re-ran the probe on the trained trunk and replaced its trained mu row by the ridge
+    read-out (ft_edge step 16, FA-ccin2p3-6ed409e2 log: 'linear probe head fitted' inside sigma_stage)"""
+    from run import sigma_stage_cfg
+    s = sigma_stage_cfg(_cfg(linear_probe=True, head_lr_scale=0.0))
+    assert s.fine_tune.linear_probe is False
+    assert s.fine_tune.head_lr_scale == 1.0

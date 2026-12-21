@@ -132,6 +132,9 @@ def clear_start_only(ft):
     ft.load_optimizer_state = False
     ft.moment_fill_steps = 0
     ft.reset_sigma_head = False
+    ft.linear_probe = False   # else the sigma stage re-fits the trained mu row by ridge (ft_edge step 16 LP, FA-ccin2p3-6ed409e2)
+    if "head_lr_scale" in ft:
+        ft.head_lr_scale = 1.0
 
 
 def _ckpt_live_state(ck):
