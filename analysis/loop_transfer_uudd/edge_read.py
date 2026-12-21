@@ -635,6 +635,8 @@ def figs4():
             m = float(np.median(v))
             for arm in (a, "JZ") if jz else (a,):
                 recs.append({"panel": 0, "arm": arm, "x": 10 ** (k / 2 + dx[a]), "y": m, "yerr": [m - min(v), max(v) - m]})
+    if not any(r["arm"] == "JZ" for r in recs):   # every size has its CC twin ([39]): no cross-site marker to explain
+        del arms["JZ"]
     arms["how"] = {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}
     specs = [{"kind": "panels", "out": os.path.join(FIG, "pt_transfer"), "records": recs, "arms": arms,
               "panels": [{"label": ""}], "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$",
