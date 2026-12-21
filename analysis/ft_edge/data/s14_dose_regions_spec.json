@@ -1,0 +1,200 @@
+{
+ "kind": "metric",
+ "out": "analysis/ft_edge/figs/ft_edge_s14_dose_regions",
+ "arms": {
+  "top10_M2": {
+   "label": "10% largest $V/B$",
+   "color": "vermillion",
+   "marker": "o"
+  },
+  "top10_M2_p": {
+   "label": null,
+   "color": "vermillion",
+   "marker": "s",
+   "line": ""
+  },
+  "bottom50_M2": {
+   "label": "50% smallest $V/B$",
+   "color": "green",
+   "marker": "o"
+  },
+  "bottom50_M2_p": {
+   "label": null,
+   "color": "green",
+   "marker": "s",
+   "line": ""
+  },
+  "singular10_ymin": {
+   "label": "10% smallest $\\mathrm{min}_{ij}s_{ij}/\\hat s$",
+   "color": "blue",
+   "marker": "o"
+  },
+  "singular10_ymin_p": {
+   "label": null,
+   "color": "blue",
+   "marker": "s",
+   "line": ""
+  },
+  "rest": {
+   "label": "all other events",
+   "color": "purple",
+   "marker": "o"
+  },
+  "rest_p": {
+   "label": null,
+   "color": "purple",
+   "marker": "s",
+   "line": ""
+  },
+  "key_p": {
+   "label": "parent's mean",
+   "color": "black",
+   "marker": "s",
+   "line": "",
+   "key": true
+  }
+ },
+ "records": [
+  {
+   "arm": "top10_M2",
+   "x": 0.1459,
+   "y": 1.786310392048228e-05
+  },
+  {
+   "arm": "top10_M2",
+   "x": 0.3611,
+   "y": 2.2212768901300154e-05
+  },
+  {
+   "arm": "top10_M2",
+   "x": 0.8938,
+   "y": 7.836716201569275e-05
+  },
+  {
+   "arm": "top10_M2",
+   "x": 2.212,
+   "y": 5.5901460750346905e-05
+  },
+  {
+   "arm": "top10_M2",
+   "x": 5.474,
+   "y": 6.937387647299423e-05
+  },
+  {
+   "arm": "top10_M2_p",
+   "x": 5.474,
+   "y": 6.359788662366887e-05
+  },
+  {
+   "arm": "bottom50_M2",
+   "x": 0.1459,
+   "y": 7.946164244018197e-06
+  },
+  {
+   "arm": "bottom50_M2",
+   "x": 0.3611,
+   "y": 1.7967963815084447e-05
+  },
+  {
+   "arm": "bottom50_M2",
+   "x": 0.8938,
+   "y": 4.980497214463808e-05
+  },
+  {
+   "arm": "bottom50_M2",
+   "x": 2.212,
+   "y": 4.5178856614850234e-05
+  },
+  {
+   "arm": "bottom50_M2",
+   "x": 5.474,
+   "y": 5.157777146020094e-05
+  },
+  {
+   "arm": "bottom50_M2_p",
+   "x": 5.474,
+   "y": 5.4191313309421217e-05
+  },
+  {
+   "arm": "singular10_ymin",
+   "x": 0.1459,
+   "y": 1.4586777336551212e-05
+  },
+  {
+   "arm": "singular10_ymin",
+   "x": 0.3611,
+   "y": 2.063500276104439e-05
+  },
+  {
+   "arm": "singular10_ymin",
+   "x": 0.8938,
+   "y": 6.891668863475927e-05
+  },
+  {
+   "arm": "singular10_ymin",
+   "x": 2.212,
+   "y": 7.683832978503913e-05
+  },
+  {
+   "arm": "singular10_ymin",
+   "x": 5.474,
+   "y": 6.377915447069943e-05
+  },
+  {
+   "arm": "singular10_ymin_p",
+   "x": 5.474,
+   "y": 9.212674797654991e-05
+  },
+  {
+   "arm": "rest",
+   "x": 0.1459,
+   "y": 7.950505174967218e-06
+  },
+  {
+   "arm": "rest",
+   "x": 0.3611,
+   "y": 1.5471091013053456e-05
+  },
+  {
+   "arm": "rest",
+   "x": 0.8938,
+   "y": 4.8537502003738606e-05
+  },
+  {
+   "arm": "rest",
+   "x": 2.212,
+   "y": 4.113000115169539e-05
+  },
+  {
+   "arm": "rest",
+   "x": 5.474,
+   "y": 5.015570558052978e-05
+  },
+  {
+   "arm": "rest_p",
+   "x": 5.474,
+   "y": 5.1993561014219775e-05
+  }
+ ],
+ "xscale": "log",
+ "yscale": "log",
+ "xlabel": "$\\sigma$ in $y=(\\ln(V/B)-\\mu)/\\sigma$",
+ "ylabel": "$\\mathrm{med}_{\\rm test}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "lower right",
+ "room": true,
+ "xticks": [
+  0.1459,
+  0.3611,
+  0.8938,
+  2.212,
+  5.474
+ ],
+ "xticklabels": [
+  "0.146",
+  "0.361",
+  "0.894",
+  "2.21",
+  "5.47"
+ ]
+}
