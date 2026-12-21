@@ -69,7 +69,16 @@ def main():
     for a in ARMS:
         out[a]["test_gmean"] = r(rd["arm"][a]["all"]["gmean"])
         out[a]["test_spread"] = r(rd["arm"][a]["all"]["spread"])
-    out["F655"]["test_seeds"] = [r(v["all"]) for t, v in sorted(rd["per_run"].items()) if "|F655_" in t]
+        out[a]["mse_gmean"] = r(rd["arm"][a]["mse_gmean"])
+    # seed 42 against the search trial it repeats (trial 655): the recorded val loss (cells.json, from each run's
+    # RESULT_JSON) and the test median (search_read_s7.json for the trial, step15r_read.json for the rerun)
+    cj = json.load(open(os.path.join(HERE, "data", "cells.json")))
+    val = lambda st, arm: next(c["recorded"]["val_mse_std"] for c in cj if c["set"] == st and c["arm"] == arm and c["seed"] == 42)
+    t655 = json.load(open(os.path.join(HERE, "data", "search_read_s7.json")))["s7|ee_ttbar_nlo"]["trials"]["s7|ee_ttbar_nlo|3162|ft_t655|s42"]
+    rerun = next(v["all"] for t, v in rd["per_run"].items() if "|F655_t10900|" in t)
+    out["T655"] = {"val": r(val("s7", "ft_t655")), "test": r(t655["test"]["all"]), "rerun_val": r(val("s15r", "F655_t10900")),
+                   "rerun_test": r(rerun), "rerun_over_trial": r(rerun / t655["test"]["all"])}
+    out["F655"]["test_seeds"] =[r(v["all"]) for t, v in sorted(rd["per_run"].items()) if "|F655_" in t]
     bf = {x["run"].split("/")[-1]: x for x in json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["15r"]}
     out["F655"]["best_over_final_s43"] = r(bf["trial_10901"]["best_over_final"])
     out["F655"]["final_val_seeds"] = [r(bf[f"trial_1090{i}"]["final_val_med"]) for i in range(3)]
