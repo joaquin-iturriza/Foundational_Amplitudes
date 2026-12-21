@@ -13818,24 +13818,26 @@ therefore draw the distribution of $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ ov
 checkpoint of lowest validation loss, together with the predicted and true distributions of $\ln(V/B)$. We find that
 the whole distribution moves with the median: the from-scratch network at the target's own standardization lies
 lowest (geometric mean over the seeds of the test median $8.95\times10^{-6}$), the one at the parent's standardization and the fine-tune at the
-from-scratch network's batch size and learning rate ($385$ and $0.0018$) lie about a decade higher ($5.53\times10^{-5}$ and $1.09\times10^{-4}$), and the fine-tune at
-learning rate $0.055$ highest ($5.53\times10^{-4}$), its two seeds peaking at different places
+from-scratch network's batch size and learning rate ($385$ and $0.0018$) lie higher ($5.53\times10^{-5}$ and $1.09\times10^{-4}$), and the fine-tune at
+learning rate $0.055$ highest ($5.53\times10^{-4}$), its two seeds peaking near $10^{-2.8}$ and $10^{-3.6}$
 (Fig.~\ref{fig:ftedge_s15r_delta}). Along the width of the standardization, again the whole distribution moves
 (Fig.~\ref{fig:ftedge_s14r_delta}); the one second peak, near $10^{-3.2}$ at width 0.894, is the seed whose selected
-checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ no network misses the bulk: over the bins with at least $50$ true events the
-predicted counts differ from the true ones by at most $0.847\%$ for the from-scratch network at the target's own
-standardization and $3.16\%$ for the fine-tune at learning rate $0.055$ (Fig.~\ref{fig:ftedge_s15r_truepred}), and
-by at most $3.56\%$ along the widths, at width 0.894 (Fig.~\ref{fig:ftedge_s14r_truepred}).
-% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @825521658
+checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ no network misses a part of it, tails included: in every bin with true events the
+seed-mean predicted count lies within $1.5$ standard deviations of the true count's Poisson error, the largest
+deviation for the fine-tune at learning rate $0.055$ (Fig.~\ref{fig:ftedge_s15r_truepred}), and within $0.833$ along
+the widths (Fig.~\ref{fig:ftedge_s14r_truepred}).
+% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @b0db0abd8
 % claim: S.gmed=8.95e-6
 % claim: SP.gmed=5.53e-5
 % claim: FatS.gmed=1.09e-4
 % claim: F.gmed=5.53e-4
-% claim: S.bulk_ratio_dev_pct=0.847
-% claim: F.bulk_ratio_dev_pct=3.16
-% allow: 5000 50 385 0.0018 0.055 0.894 3.2 3 because they are the test-set size, the bin threshold of the claim, the arms' batch size, learning rates and width, and the peak's position read off the figure
-% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @825521658
-% claim: sd0p8938.bulk_ratio_dev_pct=3.56
+% claim: F.pull=1.5
+% claim: F.mode_seeds.s43.mode=-2.8
+% claim: F.mode_seeds.s44.mode=-3.6
+% allow: 5000 385 0.0018 0.055 0.894 10 because they are the test-set size, the arms' batch size, learning rates and width, and the base of the peaks' positions
+% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @b0db0abd8
+% claim: sd2p212.pull=0.833
+% claim: sd0p8938.mode_seeds.s43.mode=-3.2
 
 \begin{figure}[t]
 \centering
@@ -13845,13 +13847,16 @@ standardization, as a whole and not through a tail. Each seed's distribution is 
 fine-tune sit at different places (the narrow peaks of the bands near $10^{-3.6}$ and $10^{-3.1}$ are one seed each),
 so the mean is wider than any seed. One-loop $e^+e^-\to t\bar t$, the target $V/B$,
 $D_{\rm train}=3162$ training events, 8500 steps, the $5000$ test events at the checkpoint of lowest validation loss.
-Each line is the mean over three seeds (two for the fine-tune at learning rate $0.055$, whose third blew up) of the
+Each line is the mean over three seeds (two for the fine-tune at learning rate $0.055$, whose seed 42 blew up at step 879) of the
 fraction of events per unit $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$, the shaded band the lowest and
 highest seed, in $40$ bins. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width
 $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green, pink and black dashed: fine-tuned from
 the parent at batch size $385$ and learning rate $0.0018$, at $285$ and $0.012$, and at $1339$ and $0.055$.}
 \label{fig:ftedge_s15r_delta}
-% allow: 3162 8500 5000 40 385 0.0018 285 0.012 1339 0.055 3.6 3.1 because they are the training size, the schedule, the test-set size, the display bins, the arms' batch sizes and learning rates and the peaks' positions read off the figure
+% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @b0db0abd8
+% claim: FatS.mode_seeds.s43.mode=-3.6
+% claim: F655.mode_seeds.s43.mode=-3.1
+% allow: 3162 8500 5000 40 385 0.0018 285 0.012 1339 0.055 42 879 10 because they are the training size, the schedule, the test-set size, the display bins, the arms' batch sizes and learning rates, the blown seed and its step, and the base of the peaks' positions
 % figure: analysis/ft_edge/data/s15r_delta_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
@@ -13861,13 +13866,13 @@ the parent at batch size $385$ and learning rate $0.0018$, at $285$ and $0.012$,
 \caption{Every fine-tune and from-scratch network reproduces the distribution of the target. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, 8500 steps, the $5000$ test events at the checkpoint of
 lowest validation loss. Upper panel: events per bin of $\ln(V/B)$, true (black) and predicted, the predicted counts
-the mean over three seeds (two for the fine-tune at learning rate $0.055$); lower panel: predicted over true counts per
+the mean over three seeds (two for the fine-tune at learning rate $0.055$, whose seed 42 blew up at step 879); lower panel: predicted over true counts per
 bin, the shaded band the lowest and highest seed. Blue: trained from scratch with the target standardized by its own
 mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; green, pink and black
 dashed: fine-tuned from the parent at batch size $385$ and learning rate $0.0018$, at $285$ and $0.012$, and at
 $1339$ and $0.055$.}
 \label{fig:ftedge_s15r_truepred}
-% allow: 3162 8500 5000 385 0.0018 285 0.012 1339 0.055 because they are the training size, the schedule, the test-set size and the arms' batch sizes and learning rates
+% allow: 3162 8500 5000 385 0.0018 285 0.012 1339 0.055 42 879 because they are the training size, the schedule, the test-set size, the arms' batch sizes and learning rates, and the blown seed and its step
 % figure: analysis/ft_edge/data/s15r_truepred_spec.json drawn by tools/plot.py @825521658
 \end{figure}
 
@@ -13886,7 +13891,7 @@ orange and pink: the target's own $\mu$ with $\sigma=0.361$, $0.894$, $2.21$ and
 $\mu=0.220$ and $\sigma=5.474$.}
 \label{fig:ftedge_s14r_delta}
 % allow: 3162 8500 5000 40 3.256 0.146 0.361 0.894 2.21 5.474 0.220 3.2 because they are the training size, the schedule, the test-set size, the display bins, the standardizations and a peak's position read off the figure
-% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @825521658
+% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @b0db0abd8
 % claim: sd0p8938.gmed=5.19e-5
 % claim: sd2p212.gmed=4.41e-5
 % figure: analysis/ft_edge/data/s14r_delta_spec.json drawn by tools/plot.py @825521658
