@@ -13655,7 +13655,7 @@ bulk.
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_traj.pdf}
 \caption{The wider the target's standardization at the target's own mean, each width at its own searched batch size
 and learning rate, the higher a network trained from scratch sits in its validation median at step 5830 and in the
-error of a head refit on its features at step 8500, where widths 0.146 and 0.361 tie; before step 100 the refit
+error of a head refit on its features at step 8500, where widths 0.146 and 0.361 tie; up to step 63 the refit
 error is the same for all. One-loop
 $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ standardized as
 $y=(\ln(V/B)-\mu)/\sigma$, 8500 steps with a cosine learning rate after an 850-step warmup, every network trained
@@ -13672,7 +13672,7 @@ $\theta_k$ at step $k$ from the initialization $\theta_0$,
 $\left(\sum_g \|\theta_{k,g}-\theta_{0,g}\|^2/\|\theta_{0,g}\|^2\right)^{1/2}$ over parameter groups $g$ (zero at
 step 1, so drawn from step 2). The checkpoints are log-spaced, the last two at steps 5830 and 8500.}
 \label{fig:ftedge_s14_traj}
-% allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 100 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
+% allow: 3162 8500 850 3.256 0.146 0.361 0.894 2.21 5.474 0.220 1 2 5830 63 385 0.0018 2639 0.014 536 0.0017 166 0.0012 316 0.0022 290 0.0028 because they are the arms' batch sizes and learning rates (data/step14r_runs.json hp), a plotted step, and they are the training size, the schedule, the standardizations, the exponents of the distance formula and the first plotted steps, and the plotted checkpoints
 % figure: analysis/ft_edge/data/s14_traj_spec.json drawn by tools/plot.py @cfda71d5f
 \end{figure}
 
