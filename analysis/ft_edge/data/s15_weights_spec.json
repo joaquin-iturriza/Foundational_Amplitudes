@@ -2086,7 +2086,7 @@
   }
  ],
  "sharey": false,
- "ncols": 3,
+ "ncols": 4,
  "legend_spare": true,
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
  "process_loc": "lower right",
@@ -2096,6 +2096,10 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "xscale": "linear",
+   "ylim": [
+    0.02,
+    20.0
+   ],
    "xlabel": "parameter group $g$ (embedding, block, head)",
    "xticks": [
     0,
