@@ -13254,15 +13254,16 @@ On one-loop $e^+e^-\to t\bar t$ with $D_{\rm train}=3162$ events of $V/B$, the n
 parent ends at a test median $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ of $5.53\times10^{-4}$, $61.8$ times the network
 trained from scratch at $8.95\times10^{-6}$. A fine-tune standardizes its target as $y=(\ln(V/B)-\mu)/\sigma$ with the
 parent's pooled $\mu=0.220$ and $\sigma=5.474$ (D746), while the target's own spread is $\sigma=0.146$. To learn whether
-this standardization alone costs accuracy, we train from scratch with $\mu$ at the target's own mean and $\sigma$ from
+this standardization alone raises the error, we train from scratch with $\mu$ at the target's own mean and $\sigma$ from
 $0.146$ to $5.474$ in geometric steps, and once with the parent's $\mu$ and $\sigma$. Each standardization runs at the
 best learning rate and batch size of its own search, at three seeds, read at the checkpoint of lowest validation loss.
-We find that the width costs and the mean does not, the design's outcome (a). In Fig.~\ref{fig:ftedge_s14_dose} the
-error grows with $\sigma$, leaves the noise band of $2.38$ from $\sigma=0.894$ on and reaches $5.88$ times the
+We find that the width raises the error and the mean does not. In Fig.~\ref{fig:ftedge_s14_dose} the error grows
+with $\sigma$, lies beyond the noise band of $2.38$ (the seed-and-search spread of Sec.~\ref{sec:fg-ft}) from
+$\sigma=2.21$ on and reaches $5.88$ times the
 own-standardization error at $\sigma=5.474$; at that width the parent's mean changes the error by a factor $1.05$,
-inside the band. The point at $\sigma=0.894$ rests on one seed: its three seeds spread by a factor $53.6$, and the ratio
+inside the band. The excess at $\sigma=0.894$ rests on one seed: its three seeds spread by a factor $53.6$, and the ratio
 of its median seed to the own-standardization median seed is $1.77$, inside the band, against $5.80$ for the geometric
-mean. The width at which the cost sets in therefore lies between $\sigma=0.361$ and $2.21$. Every region of phase space
+mean. The width at which the error leaves the band therefore lies between $\sigma=0.361$ and $2.21$. Every region of phase space
 loses, the events with the largest $V/B$ least (Fig.~\ref{fig:ftedge_s14_dose_regions}). Finally, the parent's
 standardization accounts for a factor $6.18$ of the fine-tune's $61.8$, less than half of it on a logarithmic scale: the
 rest of the fine-tune's loss lies in its other parts.
@@ -13282,8 +13283,8 @@ rest of the fine-tune's loss lies in its other parts.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s14_dose.pdf}
-\caption{Widening the target standardization costs a network trained from scratch accuracy; the parent's mean does
-not. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ (the one-loop virtual over its
+\caption{A network trained from scratch loses accuracy as its target standardization widens; the parent's mean adds
+nothing. One-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$ training events, the target $V/B$ (the one-loop virtual over its
 Born) standardized as $y=(\ln(V/B)-\mu)/\sigma$. Blue circles: trained from scratch with $\mu$ at the target's own mean
 and $\sigma$ from the target's own spread ($0.146$) to the parent's pooled width ($5.474$); orange squares: trained
 from scratch with the parent's $\mu$ and $\sigma$, the standardization a fine-tune from that parent uses; black
