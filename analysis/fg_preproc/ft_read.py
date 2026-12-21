@@ -258,7 +258,7 @@ def verdict(G, B, G0=1.0):
     return "B better" if G > B * G0 else "A better" if G < G0 / B else "level"
 
 
-def analyse(best=False):
+def analyse(best=False, draw=True):
     """best: each search's best trial alone (one seed, before the reruns; key \"best\")"""
     seeds, sfx = (("best",), "_best") if best else (SEEDS, "")
     meta, runs = load()
@@ -287,6 +287,8 @@ def analyse(best=False):
                 f = rows[c[role]]
                 f["verdict"] = role + ": " + ("gap survives" if not (1 / f["band"] <= f["G"] <= f["band"]) else "level")
         res[name] = {"A": c["A"], "B": c["B"], "G0": G0, "cases": rows, "runs": R}
+        if not draw:   # claims: numbers only; figures and ft_read.json are made by analyse alone
+            continue
         figure(name + sfx, c, R, cases)
         if not best:   # the beside-the-median figures (CLAUDE.md "Results and reporting") of the seed reruns
             figure(name, c, R, cases, key="mse")
@@ -295,7 +297,8 @@ def analyse(best=False):
                 event_figures(name, c, runs, case)
         if best and cv:
             curve_figure(name + sfx, c, cases, cv)
-    json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
+    if draw:
+        json.dump(res, open(os.path.join(DATA, f"ft_read{sfx}.json"), "w"), indent=1)
     for name, v in res.items():
         print(name, f"A={v['A']} B={v['B']} G0={v['G0']}")
         for case, w in v["cases"].items():
@@ -308,7 +311,7 @@ def analyse(best=False):
 def claims():
     """one JSON line: analyse()'s cases without the per-run lists (counts in their place), the per-seed m, and the
     zero-shot m_g, m_R of comparison (i)'s cases from the F_g/F_R pair read (pair_read.py, data/pair_fgpre_v4_summary.json)"""
-    res, out = analyse(), {}
+    res, out = analyse(draw=False), {}
     for name, v in res.items():
         o = out[name] = {"G0": v["G0"], "cases": {}}
         for case, w in v["cases"].items():
