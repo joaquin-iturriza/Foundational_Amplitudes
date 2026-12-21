@@ -35,7 +35,7 @@ import json, sys
 sys.path.insert(0, "analysis/extrap_explain")
 import copy_dist
 print("CHIST " + json.dumps(copy_dist.hist(sys.argv[1:])))
-# FT_ARMS = ARMS6 (step 15)
+# FT_ARMS = ARMS6 (step 15): this line changes the command, so site_python does not read the earlier two-arm result
 """
 
 
