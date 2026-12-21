@@ -264,6 +264,10 @@ def scan_compare(scan=SCAN, pred=PRED, verbose=True):
             dh.append(np.array(kp[rs]["dhv"]))
         jd = np.concatenate([d[J[(mt, rs)]] for d, rs in zip(devs, SQ)])
         jh = np.concatenate([h[J[(mt, rs)]] for h, rs in zip(dh, SQ)])
+        if jd.size == 0:   # no judged point came back finite: no physics row can be read for this mass
+            status[mt] = "none"
+            lines.append(f"m_t {mt:g}: no judged point returned a finite c0: status none")
+            continue
         o, hm = float(np.median(jd)), float(np.median(jh))
         fails = []
         for d, h, rs in zip(devs, dh, SQ):
@@ -310,6 +314,10 @@ def scan_compare(scan=SCAN, pred=PRED, verbose=True):
                 if 3 * d < NOV and abs(a - q["fwd_top"][0]) > max(3 * d, TOL_2):
                     f2.append(f"m_t {mt:g} {int(rs) // 1000} TeV k{k} a {a:+.3f}/{q['fwd_top'][0]:+.3f}")
     lines.append(f"(2) {len(f2)} readouts beyond tolerance" + (": " + "; ".join(f2[:12]) if f2 else ""))
+    if "none" in status.values():
+        bad = [f"{m:g}" for m, x in status.items() if x == "none"]
+        return "no read", lines + [f"no read: m_t {', '.join(bad)} returned no finite judged point; rerun the job "
+                                   "after reading its log"], status
     s1, s5 = status[100.0], status[500.0]
     if status[172.5] != "P" or (s1 in ("A",) and s5 in ("A",)):
         row = "E"
@@ -391,6 +399,9 @@ def selftest():
     row, _, st = scan_compare(S, P, False)
     assert row == "D" and st[500.0] == "P", (row, st)
     assert scan_compare({"stop": "x"}, P, False)[0] == "no read"
+    # a mass whose judged points all come back NaN is no read, not a physics row (repo-reviewer FIX 087242723)
+    row, _, st = scan_compare(_fake(P, lambda mt, rs, v: np.where(mt == 500.0, np.nan, 0)), P, False)
+    assert row == "no read" and st[500.0] == "none", (row, st)
     # rev 16c: Gaussian noise sigma 2e-3 on the judged 500 GeV / 100 TeV points over top_pv + dhv is P and row A
     # pointwise; the old |dev - o_m| <= 0.01 (dhv's own 0 .. 8.9e-3 spread plus the noise) fails it
     rng = np.random.default_rng(7)
