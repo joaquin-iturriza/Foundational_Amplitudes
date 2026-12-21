@@ -173,14 +173,54 @@ def draw():
         ref = float(np.mean([sc[t]["d_truth_P"] for t in SCR_TARGETS]))
         recs += [{"panel": 1, "arm": "ref", "x": x, "y": ref} for x in (-0.3, 3.3)]
     tk = {"xticks": [0, 1, 2, 3], "xticklabels": ["zero shot", "10", "100", "1000"], "xlabel": r"$D$, events of the target in training"}
-    panels = [{"label": f"{s['n']} never-trained processes with $t\\bar tH$", **tk}]
+    panels = [{"label": f"{s['n']} unseen $t\\bar tH$ processes", **tk}]
     if sc:
         panels.append({"label": r"$d\bar d\to t\bar tH$ and $gg\to t\bar tH$", **tk})
     base = os.path.join(HERE, "figs", "copy_dist")
     pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "legend_spare": True,
            "panel_loc": "lower left",
-           "ylabel": r"$d(a,b)=\sqrt{\langle(\ln h_{a,i}-\ln h_{b,i})^2\rangle_i}$",
+           "ylabel": r"$d(a,b)=\sqrt{\langle(\ln h_a-\ln h_b)^2\rangle_{\rm bins}}$",
            "arms": {k: v for k, v in ARMS.items() if sc or not k.startswith("scr")}})
+    return base
+
+
+EX = {"truth": ("truth", "k", "--"), "P": (r"$P^*$, the closest trained process", "orange", None),
+      "qn_zs": ("pretrained, zero shot", "blue", None), "qn_d1000": ("pretrained, fine-tuned on $D=1000$", "green", None)}
+
+
+def draw_ex():
+    """figs/copy_dist_ex: the histograms behind figs/copy_dist on two targets: the one where the zero-shot prediction
+    is most nearer P* than the truth (largest d(pred, truth) - d(pred, P*)) and the median target by that difference;
+    per target the (energy, observable) cell where the zero-shot prediction differs most from the truth; each histogram over the truth's ten
+    equal-population bins as (N/N_tot)/(N_t/N_t,tot) against the truth's cumulative fraction F_t"""
+    import numpy as np
+    import storyline4b as S
+    from mimic_figs import tex
+    from tools.plot import draw as pdraw
+    lab = json.load(open(os.path.join(HERE, "data", "s11c_label.json")))
+    pt = json.load(open(os.path.join(HERE, "data", "copy_dist.json")))["per_target"]
+    g = lambda t: pt[t]["qn_zs"]["d_truth"] - pt[t]["qn_zs"]["d_P"]
+    ts = sorted(pt, key=g)
+    recs, panels = [], []
+    for i, t in enumerate([ts[-1], ts[(len(ts) - 1) // 2]]):
+        P, cs = pt[t]["P"], cells(lab[t])
+        (E, o), c = max(cs.items(), key=lambda kv: dist(kv[1]["truth"], kv[1]["pred"]["qn_zs"]))
+        tr = np.asarray(c["truth"], float) / np.sum(c["truth"])
+        F = list(np.arange(len(tr) + 1) / len(tr))
+        for arm in EX:
+            h = c["truth"] if arm == "truth" else c["P"][P] if arm == "P" else c["pred"][arm]
+            y = list(np.asarray(h, float) / np.sum(h) / tr)
+            recs += [{"panel": i, "arm": arm, "x": float(f), "y": float(v)} for f, v in zip(F, y + y[-1:])]
+        en = "" if E == "None" else f", $\\sqrt{{s}}={float(E):g}$ GeV"
+        nm = {"shat": r"$\sqrt{\hat s}$", "msys": r"$m_{t\bar t}$" if S.family(t) == "tth" else r"$m_{HH}$",
+              "sum_m_over_sqrt_s": r"$\sum m_f/\sqrt{s}$", "ln_y_min": r"$\ln y_{\min}$", "ln_t_min": r"$\ln t_{\min}$",
+              **{k: v.replace(" [GeV]", "") for k, v in S.XLAB.items()}}
+        panels.append({"label": f"{tex(t)}{en}\n$P^*$: {tex(P)}", "xlabel": f"$F_t$, truth's cumulative fraction of {nm.get(o, o)}"})
+    base = os.path.join(HERE, "figs", "copy_dist_ex")
+    pdraw({"kind": "panels", "out": base, "panels": panels, "records": recs, "yscale": "log", "panel_loc": "upper left",
+           "legend_spare": True, "ylabel": r"$(N/N_{\rm tot})/(N_t/N_{t,\rm tot})$",
+           "arms": {k: {"label": v[0], "color": v[1], "step": True, **({"linestyle": v[2], "zorder": 5} if v[2] else {})}
+                    for k, v in EX.items()}})
     return base
 
 
@@ -197,4 +237,4 @@ def selftest():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["scratch_fetch", "read", "draw", "selftest"])
-    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: draw(), "selftest": selftest}[ap.parse_args().cmd]()
+    {"scratch_fetch": scratch_fetch, "read": read, "draw": lambda: (draw(), draw_ex()), "selftest": selftest}[ap.parse_args().cmd]()
