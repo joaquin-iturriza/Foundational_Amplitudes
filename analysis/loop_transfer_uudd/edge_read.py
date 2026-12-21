@@ -462,37 +462,42 @@ def b2_controls():
 
 
 def read_b2():
-    """read_b2: step 37's read (step37_design.txt rev 3.3) -> data/edge_b2_read.json. Drift gate first (CC replay over
-    its Jean Zay twin, same seed); then the pairs, edge_read's band rule, on med|ln| ('all') and MSE(ln|V|) ('mse'):
-    PT/Sb2 and PT/Fb2 at d4..d8, PT/SPT and SPT/Sb2 at d4, d6 (P_T's mu,sigma alone); Part B noLD/Fb2 (layer decay at
-    F's lr and batch) and Sinp/Sb2 (the parent's inputs alone) at d4, d6."""
+    """read_b2: step 37's read (step37_design.txt rev 3.3) -> data/edge_b2_read.json. The drift gate failed (CC over its
+    Jean Zay twin 0.866 and 0.865, same seed and rows), so every ratio is read on CC (design (4)): Sb2 = from scratch at
+    B2 (submit_edge.py arm Sb2, d4/d6), Fb2 = the L22 fine-tune at B2 (submit_pt.py --arm CC, d4-d8). From scratch at d5,
+    d7, d8 has no CC twin: there PT/Sb2JZ is a cross-site ratio, flagged. Drift: each CC twin over its Jean Zay control,
+    per seed. Pairs, edge_read's band rule, on med|ln| ('all') and MSE(ln|V|) ('mse'): PT/Sb2, PT/Fb2 (d4-d8), PT/SPT,
+    SPT/Sb2 (P_T's mu,sigma alone), noLD/Fb2 (layer decay at F's lr and batch), Sinp/Sb2 (the parent's inputs alone)."""
     import re
     z = np.load(NPZ)
-    per = {c: {s: dict(v) for s, v in d.items()} for c, d in b2_controls().items()}
+    per = {c.replace("b2", "b2JZ"): {s: dict(v) for s, v in d.items()} for c, d in b2_controls().items()}
     for f in z.files:
-        m = re.match(r"^d(\d)_(PT|noLD|Fb2CC|Sinp|SPT|F_CC|F)_s(4\d)/vt$", f)
+        m = re.match(r"^d(\d)_(PT|noLD|Fb2CC|Sinp|SPT|Sb2)_s(4\d)/vt$", f)
         if m:
             k = f[:-3]
-            per.setdefault(f"d{m[1]}_{m[2]}", {})[int(m[3])] = run_measures(z[f"{k}/vt"], z[f"{k}/vp"], z[f"{k}/mom"])
+            per.setdefault(f"d{m[1]}_{'Fb2' if m[2] == 'Fb2CC' else m[2]}", {})[int(m[3])] = run_measures(z[f"{k}/vt"], z[f"{k}/vp"], z[f"{k}/mom"])
     out = {"drift": {}, "cells": {}, "pairs": {}}
-    for new, old in (("d4_F_CC", "d4_F"), ("d4_Fb2CC", "d4_Fb2")):
-        if 42 in per.get(new, {}):
-            q = per[new][42]["all"] / per[old][42]["all"]
-            out["drift"][new] = {"ratio": q, "pass": bool(abs(np.log(q)) < np.log(DRIFT))}
+    for k in range(4, 9):
+        for a in ("Fb2", "Sb2"):
+            cc, jz = per.get(f"d{k}_{a}", {}), per[f"d{k}_{a}JZ"]
+            if cc:
+                out["drift"][f"d{k}_{a}"] = {s: cc[s]["all"] / jz[s]["all"] for s in sorted(cc)}
     for c, d in per.items():
         out["cells"][c] = {g: {"median": float(np.median([v[g] for v in d.values()])), "n": len(d),
                                "seeds": {s: v[g] for s, v in d.items()}} for g in next(iter(d.values()))}
-    pairs = [(f"d{k}", a, b) for k in range(4, 9) for a, b in (("PT", "Sb2"), ("PT", "Fb2"))]
-    pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("Sinp", "Sb2"))]
+    pairs = [(f"d{k}", "PT", "Sb2" if k in (4, 6) else "Sb2JZ") for k in range(4, 9)] + [(f"d{k}", "PT", "Fb2") for k in range(4, 9)]
+    pairs += [(f"d{k}", a, b) for k in (4, 6) for a, b in (("PT", "SPT"), ("SPT", "Sb2"), ("noLD", "Fb2"), ("Sinp", "Sb2"), ("Fb2", "Sb2"))]
     for D, a, b in pairs:
         A, B = per.get(f"{D}_{a}", {}), per.get(f"{D}_{b}", {})
         if len(A) == 3 and len(B) == 3:
             out["pairs"][f"{D} {a}/{b}"] = {g: verdict([v[g] for v in A.values()], [v[g] for v in B.values()])
-                                           for g in ("all", "mse")}
+                                           for g in ("all", "mse", "soft", "coll", "hard") if g in A[42] and g in B[42]}
     json.dump(out, open(B2_OUT, "w"), indent=1)
-    print("drift:", {k: (round(v["ratio"], 3), v["pass"]) for k, v in out["drift"].items()})
+    print("drift (CC/JZ per seed):", {k: [round(x, 3) for x in v.values()] for k, v in out["drift"].items()})
+    for c in sorted(out["cells"]):
+        print(f"  {c:10s} med|ln| {out['cells'][c]['all']['median']:.4g}  mse {out['cells'][c]['mse']['median']:.4g}")
     for n, p in out["pairs"].items():
-        print(f"{n:16s}", {g: (round(v["ratio"], 3), round(v["band"], 3), v["verdict"]) for g, v in p.items()})
+        print(f"{n:18s}", {g: (round(v["ratio"], 3), round(v["band"], 3), v["verdict"]) for g, v in p.items()})
     print("missing cells:", sorted({f"{D}_{x}" for D, a, b in pairs for x in (a, b) if len(per.get(f"{D}_{x}", {})) < 3}))
 
 
