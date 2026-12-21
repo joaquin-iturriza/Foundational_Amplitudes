@@ -1286,28 +1286,31 @@ $\ln F_R-\ln F_g$.}
 \end{figure}
 % allow: 2 because half the 16-84% range
 
-\subsection{Fine-tuning from $T_g$ against $T_R$, and from Daniel's catalogue against ours (2026-12-21)}\label{sec:fg-ft}
+\subsection{Fine-tuning from the $F_g$ target against the $F_R$ target, and from Daniel's catalogue against ours (2026-12-21)}\label{sec:fg-ft}
 A foundation model is judged by how it fine-tunes on a new process, not by its zero-shot level. Joaquin asked
 (2026-12-14) to ``compare how they fine tune on a few representative cases, F\_g vs F\_R and daniel's catalog vs our
 catalog with quantum numbers'', as two separate comparisons (D944). In (i) the two pretrainings of
-Sec.~\ref{sec:fg-pair}, identical but for the target, are fine-tuned on three processes neither trained, one per
-zero-shot behaviour there: $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ (colourless, where $T_g$ won), $u\bar u\to\gamma d\bar dgZ$
-(an external gluon and no trained process of its particle counts, where $T_g$ lost) and $gg\to ZH$ at one loop
-(loop-induced, where $T_g$ lost). In (ii) the two large-width pretrainings with the quantum-number embedding of
+Sec.~\ref{sec:fg-pair}, identical but for the target, $\ln(|\mathcal M|^2/F_g)$ (the $F_g$ target) or $\ln(|\mathcal M|^2/F_R)$ (the $F_R$ target), are fine-tuned on three processes neither trained, one per
+zero-shot behaviour there: $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ (colourless, where the $F_g$ target won), $u\bar u\to\gamma d\bar dgZ$
+(an external gluon and no trained process of its particle counts, where it lost) and $gg\to ZH$ at one loop
+(loop-induced, where it lost). In (ii) the two large-width pretrainings with the quantum-number embedding of
 Sec.~\ref{par:catcase_design}, on Daniel's catalogue and on ours, are fine-tuned on the same three processes on our
 pools, and on Daniel's 13\,TeV pools on $gg\to gt\bar t$, a new process of his held-out split, and $\bar s\bar s\to\bar s\bar sH$,
 a relabel of a process he trained; neither process itself is in either catalogue's training recipe (\code{recipes/catalog\_v4\_train.yaml} and \code{recipes/catalog\_daniel\_train\_nob.yaml}); $d\bar d\to ZZZ$ is left out (D947). Every fine-tune trains all weights for $8500$
 steps on $3162$ events of one process, with the target standardized by the parent's statistics. The heteroscedastic
 network is selected, and searched, on the validation MSE of its predicted mean of the standardized
-$\ln|\mathcal M|^2$ (\code{training.heterosc\_select mu\_mse}, under which \code{val\_loss\_no\_reg} is that MSE), as in
-the fine-tune searches this setup copies (\code{sweep/sweep\_config\_ftedge\_s7\_ft\_bbx\_zz.yaml}), and not on the
-Gaussian NLL of the default (D62), which rises after its minimum in most of these runs (last paragraph). Its
+$\ln|\mathcal M|^2$ (\code{training.heterosc\_select mu\_mse}, under which \code{val\_loss\_no\_reg} is that MSE), and not on
+the Gaussian NLL of the default (D62). The setting comes from the fine-tune searches this setup copies
+(\code{sweep/sweep\_config\_ftedge\_s7\_ft\_bbx\_zz.yaml}, 2026-12-14), which carry it from the first fine-tune study's
+stage-2 configs (\code{sweep/sweep\_config\_ftedge\_s2\_*}, 2026-11-30), copies of the data-saving study's
+(\code{sweep/sweep\_config\_dsave\_s2\_*}, where it first appears, 2026-11-11); no decision of Joaquin's sets it for
+fine-tunes (\code{site decisions} holds only D62 on \code{heterosc\_select}). Its
 learning-rate scale and batch size are the best of an $8$-trial DyHPO search, separate for each pretraining and
 process, and that best setting is rerun at seeds $42$, $43$ and $44$. Each test read is the network after its $\sigma$
 fit, the final part of its training, with the predicted mean of its best checkpoint (lowest validation MSE of the
 mean, \code{training.es\_load\_best\_model} true) held fixed through that fit (D276), on the process's test events
 (\code{analysis/fg\_preproc/ft\_read.py}). With $m$ as in Sec.~\ref{sec:fg-pair} and $\bar m$ its geometric mean over
-the three seeds, $G=\bar m_A/\bar m_B$, with $A$ the $T_R$ or Daniel's pretraining and $B$ the $T_g$ or ours, counts
+the three seeds, $G=\bar m_A/\bar m_B$, with $A$ the $F_R$-target or Daniel's pretraining and $B$ the $F_g$-target one or ours, counts
 as a difference only outside the band $\max(2.38,s)$, where $2.38$ is the seed-and-search spread of best-against-best
 fine-tunes at $3162$ training events measured in an earlier fine-tune study (\code{analysis/ft\_edge/readout.py},
 \code{band(3162)}) and $s$ the larger of the two arms' max/min of $m$ over seeds. In (ii) each pool set carries a floor
@@ -1320,26 +1323,26 @@ $\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$, its geometric mean
 $G_{\rm MSE}$; the two measure different things, and no band was measured for $G_{\rm MSE}$, so in (ii) it is read
 against the floor's $G_{\rm MSE}$ alone. Per region, $G_q$ is $G$ on each of five equal-count quintiles of
 $\sqrt{\hat s}$ of the test events.
-% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
+% src: python3 analysis/fg_preproc/ft_read.py claims @8e7d9cf91
 % claim: target.cases.v4_epem_hvmvmxz.band=2.38
 % allow: 8500 3162 8 42 43 44 13 because set values of the fine-tune design and the pools' collider energy in TeV
 % allow: 2 because the square of |M|^2
 % allow: 125 because the processes both catalogues trained of par:catcase_floors
 
 \paragraph{The target: level on every case and in every region.} Neither target fine-tunes better
-(Fig.~\ref{fig:fgft_target}). For $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $\bar m$ is $0.0577$ under $T_g$ against
-$0.0803$ under $T_R$, $G=1.39$; for $u\bar u\to\gamma d\bar dgZ$, $0.164$ against $0.159$, $G=0.97$; for $gg\to ZH$,
+(Fig.~\ref{fig:fgft_target}). For $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, $\bar m$ is $0.0577$ under the $F_g$ target against
+$0.0803$ under the $F_R$ target, $G=1.39$; for $u\bar u\to\gamma d\bar dgZ$, $0.164$ against $0.159$, $G=0.97$; for $gg\to ZH$,
 $3.82\times10^{-4}$ against $3.66\times10^{-4}$, $G=0.96$; all three inside the band $2.38$ (largest seed spread
 $1.93$). $G_{\rm MSE}$ is $1.40$, $0.88$ and $1.81$; with no floor in (i) and no band measured for it, it carries no verdict. Every quintile of $\sqrt{\hat s}$ agrees
 (Fig.~\ref{fig:fgft_target_region}): $G_q$ runs from $1.09$ to $1.78$ on $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$, larger at
 low $\sqrt{\hat s}$, from $0.93$ to $0.99$ on $u\bar u\to\gamma d\bar dgZ$ and from $0.76$ to $1.09$ on $gg\to ZH$, and
 the two targets' error distributions and predicted $\ln|\mathcal M|^2$ distributions lie on top of each other
 (Fig.~\ref{fig:fgft_target_events}). Zero-shot, on the $2000$ test events of Sec.~\ref{sec:fg-pair}, the same pair
-differs by more: $m_R/m_g=3.56$ ($m_g=0.441$, $m_R=1.57$), $0.11$ ($5.33$ against $0.599$) and $0.28$ ($6.85$ against
-$1.91$). So $T_g$'s zero-shot losses on $u\bar u\to\gamma d\bar dgZ$ and $gg\to ZH$ are levels that fine-tuning
+differs by more: with $m_g$ and $m_R$ its $m$ under the $F_g$ and $F_R$ targets, $m_R/m_g=3.56$ ($m_g=0.441$, $m_R=1.57$), $0.11$ ($5.33$ against $0.599$) and $0.28$ ($6.85$ against
+$1.91$). So the $F_g$ target's zero-shot losses on $u\bar u\to\gamma d\bar dgZ$ and $gg\to ZH$ are levels that fine-tuning
 corrects, and its zero-shot win on $e^+e^-\to H\nu_\mu\bar\nu_\mu Z$ does not survive fine-tuning: the target changes
 where the network starts, not where fine-tuning ends.
-% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
+% src: python3 analysis/fg_preproc/ft_read.py claims @8e7d9cf91
 % claim: target.cases.v4_epem_hvmvmxz.gmean_m_B=0.0577
 % claim: target.cases.v4_epem_hvmvmxz.gmean_m_A=0.0803
 % claim: target.cases.v4_epem_hvmvmxz.G=1.39
@@ -1420,17 +1423,17 @@ floor, $u\bar u\to d\bar dZ$, trained by both catalogues and one of the processe
 orders differ between them (Sec.~\ref{par:catcase_cause}), keeps a gap after fine-tuning: $\bar m=0.0189$ from
 Daniel's catalogue against $0.00555$ from ours, $G=3.40$, outside its band $2.38$ (Daniel's seed spread $2.09$) though
 inside the bar $4.27$ that a new process must pass. The quintiles of $\sqrt{\hat s}$ give the same verdicts
-(Fig.~\ref{fig:fgft_catalogue_ours_region}): on the floor $G_q$ rises with $\sqrt{\hat s}$ from $1.54$ to $2.21$, on
+in every quintile but one, the third of $gg\to ZH$ (Fig.~\ref{fig:fgft_catalogue_ours_region}): on the floor $G_q$ rises with $\sqrt{\hat s}$ from $1.54$ to $2.21$, on
 $u\bar u\to d\bar dZ$ every quintile lies outside the band, $G_q$ from $2.93$ to $3.88$, and on the new processes
-$G_q$ runs from $1.73$ to $1.85$, from $1.68$ to $1.96$ and from $0.74$ to $1.41$, the one quintile below $G_0/2.38$
-being the third of $gg\to ZH$, at $0.74$ against the whole-process floor. On $\mathrm{MSE}(\ln|\mathcal M|^2)$ no
+$G_q$ runs from $1.73$ to $1.85$, from $1.68$ to $1.96$ and from $0.74$ to $1.41$, where that third quintile, at $0.74$, lies just below $G_0/2.38$ of the
+whole-process floor, on Daniel's side. On $\mathrm{MSE}(\ln|\mathcal M|^2)$ no
 process stands beyond the floor: the floor's $G_{\rm MSE}$ is $9.05$ ($3.77\times10^{-3}$ against
 $4.17\times10^{-4}$), the new processes' $2.30$, $4.11$ and $2.29$, all below it, and $u\bar u\to d\bar dZ$'s $8.60$,
 level with it. On the floor Daniel's distribution of $|\Delta|$ sits higher and carries more events above
 $|\Delta|\approx0.1$ (Fig.~\ref{fig:fgft_catalogue_ours_events_both}), and the MSE weights those events most. On the two new tree processes Daniel's distribution of $|\Delta|$ is shifted up as a whole, and on $gg\to ZH$ the two distributions coincide (Fig.~\ref{fig:fgft_catalogue_ours_events_new}). So on
 the median, overall and per quintile, the $u\bar u\to d\bar dZ$ gap survives fine-tuning and the floor's does not; on
 the MSE, the floor's gap is as large as that on $u\bar u\to d\bar dZ$ and larger than on any new process.
-% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
+% src: python3 analysis/fg_preproc/ft_read.py claims @8e7d9cf91
 % claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_m_A=0.00586
 % claim: catalogue_our_pools.cases.v4_udx_dxhu.gmean_m_B=0.00327
 % claim: catalogue_our_pools.G0=1.79
@@ -1536,9 +1539,11 @@ carries more events in the tail above $|\Delta|\approx0.1$ (Fig.~\ref{fig:fgft_c
 MSE gap comes from Daniel's tails. So the $\bar s\bar s\to\bar s\bar sH$ lead holds on the median, overall and per
 quintile, and not on the MSE. Read together with our pools, no lead of either catalogue holds beyond its floor on both
 pool sets: on the median the one lead, ours on $\bar s\bar s\to\bar s\bar sH$, is on Daniel's pools only, and on
-the MSE there is none. On these cases, then, $T_g$ gives fine-tuning no gain over $T_R$, and fine-tuning gives the
-switch to our catalogue no support beyond what the processes both catalogues trained already show: these fine-tunes settle neither the choice of target nor that of catalogue.
-% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
+the MSE there is none. On the median, overall and per quintile, ours leads on $\bar s\bar s\to\bar s\bar sH$ and
+$u\bar u\to d\bar dZ$ keeps its gap; on the MSE neither stands beyond its floor. The verdict on the catalogue waits on
+which measure is read. On the target, the $F_g$ target gives fine-tuning no gain over the $F_R$ target on the median,
+overall and per quintile; on the MSE no verdict is drawn.
+% src: python3 analysis/fg_preproc/ft_read.py claims @8e7d9cf91
 % claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.gmean_m_A=0.00765
 % claim: catalogue_daniel_pools.cases.dc_udx_wpvevex.gmean_m_B=0.00657
 % claim: catalogue_daniel_pools.G0=1.16
@@ -1612,7 +1617,7 @@ $\tfrac12\ln10$ above its step-$500$ value after its minimum. The validation MSE
 checkpoint is chosen, never exceeds $10$ times its step-$500$ value in any of them ($0$ blow-ups in each comparison),
 so no run is set apart. The runs without the rise are the $12$ fine-tunes on $gg\to ZH$ and one seed of ours on
 $\bar s\bar s\to\bar s\bar sH$.
-% src: python3 analysis/fg_preproc/ft_read.py claims @c3e73ab86
+% src: python3 analysis/fg_preproc/ft_read.py claims @8e7d9cf91
 % claim: target.nll_rise=12
 % claim: target.n_runs=18
 % claim: catalogue_our_pools.nll_rise=24
