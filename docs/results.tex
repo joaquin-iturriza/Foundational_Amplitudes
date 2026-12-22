@@ -15402,14 +15402,16 @@ of the log ratio from the seeds) and $18.6$ times on the final validation median
 above the earlier choice (band $1.52$) and $2.68$ times above the control (band $1.58$), which itself ends
 $6.34$ times above (band $1.51$). The smallest cost we have at $34000$ steps therefore remains $3.57$ on the test median
 and $4.00$ on the validation median. The search does not exclude that better hyperparameters exist. The mean squared
-logarithm does not resolve any of these differences: the selected choice over the target's own standardization is $2.19$ on
+error of $\ln(V/B)$ does not resolve any of these differences: the selected choice over the target's own standardization is $2.19$ on
 the test set with a band of $10.8$, and over the earlier choice $1.40$ with a band of $9.25$. The search ranks its trials
-on a squared error at one seed, so it is blind to the median by which the choice is worse.
-The fine-tune's edge over scratch depends on the hyperparameters. At batch $385$ the fitted-head fine-tune ends at $0.370$ times
-the final validation median of the network from scratch at the same standardization and hyperparameters (band $1.40$). At the selected hyperparameters, which were
+on a squared error at one seed, so it does not select on the median, the measure on which its choice is worse.
+On the final validation median, the fine-tune's edge over scratch depends on the hyperparameters. At batch $385$ the fitted-head fine-tune ends at $0.370$ times
+the final validation median of the network from scratch at the same standardization and hyperparameters (band $1.40$). On the final validation mean squared error
+of $\ln(V/B)$ it ends $5.25$ times above that network (band $2.24$), so the edge is one of the median only; on the test set neither
+is resolved ($1.21$, band $9.74$, and $3.95$, band $5.05$). At the selected hyperparameters, which were
 searched for the network from scratch, the ratio is $1.28$ (band $1.57$) and the edge is gone. The two measures
 disagree on which setting suits this fine-tune: from batch $385$ to the selected choice its final validation median rises $11.8$ times
-(band $1.46$) while its mean squared logarithm falls to $0.139$ (band $1.60$). At the selected checkpoint neither
+(band $1.46$) while its final validation mean squared error of $\ln(V/B)$ falls to $0.139$ times its value (band $1.60$). At the checkpoint of lowest validation loss neither
 change is resolved on the test set ($3.90$, band $9.74$, and $0.783$, band $3.15$).
 % src: python3 analysis/ft_edge/s22b_read.py --claims @a9320fa8c
 % claim: ratios.SP/S.test.ratio=3.57
@@ -15430,6 +15432,12 @@ change is resolved on the test set ($3.90$, band $9.74$, and $0.783$, band $3.15
 % claim: ratios.SP*/SP.test_mse.band=9.25
 % claim: ratios.LP/SPatS.val.ratio=0.370
 % claim: ratios.LP/SPatS.val.band=1.40
+% claim: ratios.LP/SPatS.val_mse.ratio=5.25
+% claim: ratios.LP/SPatS.val_mse.band=2.24
+% claim: ratios.LP/SPatS.test.ratio=1.21
+% claim: ratios.LP/SPatS.test.band=9.74
+% claim: ratios.LP/SPatS.test_mse.ratio=3.95
+% claim: ratios.LP/SPatS.test_mse.band=5.05
 % claim: ratios.LP*/SP*.val.ratio=1.28
 % claim: ratios.LP*/SP*.val.band=1.57
 % claim: ratios.LP*/LP.val.ratio=11.8
@@ -15446,8 +15454,8 @@ change is resolved on the test set ($3.90$, band $9.74$, and $0.783$, band $3.15
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_settings.pdf}
 \caption{At the parent's target standardization none of the four settings read brings a network trained from scratch to the
 median error it reaches at the target's own, and the one selected by a search at $34000$ steps has the largest median of the
-four. The fine-tune with the fitted head ends below scratch at the same standardization and setting (batch $385$, open markers), but not
-at the searched one. One-loop
+four. The fine-tune with the fitted head ends below scratch at the same standardization and setting (batch $385$) at the last step
+(open markers), not at the lowest-loss checkpoint (filled) and not at the searched setting, and stays above scratch at the target's own standardization. One-loop
 $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps. Each row is one batch size and learning rate (lr),
 grouped by the network's start and by the mean $\mu$ and width $\sigma$ that standardize the target. ``Fitted head'': the
 output layer is first fitted to the target with the parent's other
@@ -15463,13 +15471,14 @@ bars of the fine-tunes come from one seed each whose lowest validation loss fall
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_settings_mse.pdf}
-\caption{The mean squared error of $\ln V/B$ does not separate the settings of training from scratch: the seeds of one setting spread over up to
-three and a half decades. Among the fine-tunes with the fitted head (see text) the searched setting has the lower error at the last
-step, the reverse of the median. Same networks, rows and markers as Fig.~\ref{fig:ftedge_s22b_settings}: one-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$,
+\caption{The mean squared error of $\ln V/B$ does not separate the settings of training from scratch: the seeds of one setting spread over up to three and a half
+decades at the target's own standardization and up to two at the parent's. Among the fine-tunes with the fitted head (the output layer first fitted to the target with the parent's other
+weights fixed, then every weight trained) the searched setting has the lower error at the last
+step, the reverse of the median; at batch $385$ this fine-tune ends above scratch at the same setting, again the reverse of the median. Same networks, rows and markers as Fig.~\ref{fig:ftedge_s22b_settings}: one-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$,
 $34000$ steps; filled, the test events at the checkpoint of lowest validation loss; open, the validation events at the last
 step; geometric means over seeds, bars the lowest and highest seed.}
 \label{fig:ftedge_s22b_settings_mse}
-% allow: 34000 3162 because the horizon and the training size
+% allow: 34000 3162 385 because the horizon, the training size and a batch size
 % figure: analysis/ft_edge/data/s22b_settings_mse_spec.json (s22b_fig.py @a9320fa8c) drawn by tools/plot.py
 \end{figure}
 
