@@ -140,3 +140,11 @@ Launch: analysis/ft_edge/submit_step2.py --picks s21 --disk-gb 0.5 (trials 11700
 sweep/sweep_config_ftedge_s21_{scr,spats,sp,ft}_ee_ttbar_nlo.yaml (= the 1x configs, sweep_name only).
 Step 20 Part B: dropped (design review agrees): with E1 on the test median at theta_sel every fine-tune ends within the
 band of SP whatever its start, so the start does not order the end gap.
+Cases (words-check 2026-12-22): a run killed at the wall or crashed: its log read (labllm triage), the cause fixed where
+later runs pick it up, then resubmitted under --idx-add; a divergence before the anneal is listed apart with its step
+and its best val before it, never dropped (par:ladder's two at 4x); a run whose theta_sel is not its last step is read
+both at theta_sel and at its final weights (best_vs_final); a site down: the runs' inputs (the parent, the pools) are on
+CC and Jean Zay, Jean Zay only by his word; Joaquin away: the read goes on and the result waits in the batch; his answer
+to the D746 question arriving mid-run changes no running arm (the reads stand under either answer). The reference for
+'the edge' stays S (the target's own standardization, as every earlier step); SP and SPatS are read beside it to split
+the gap, not in its place.
