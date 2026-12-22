@@ -14737,8 +14737,8 @@ $\ln(V/B)$ (Figs.~\ref{fig:ftedge_s18r_delta}, \ref{fig:ftedge_s18r_truepred}).
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s18_start.pdf}
 \caption{Does training the mean on its squared error alone keep the start a head fitted on the parent gives the
-fine-tune? No: the training median of the fitted start leaves the band around its step-1 value (that value times the larger of
-its seed spread and $2.38$) at the first update, sooner than on the likelihood, with $\sigma$ unchanged,
+fine-tune? No: the training median of the fitted start passes its step-1 value times the larger of its seed spread and $2.38$
+(dotted sky-blue line, $1.97\times10^{-3}$) at the first update, sooner than on the likelihood, with $\sigma$ unchanged,
 and the first update raises the squared error it descends to first order, $1.61$-fold at the full step. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
 three seeds each.
@@ -14747,7 +14747,7 @@ warmup's learning rate is 0 at step 0), the training median of $|\ln((V/B)_{\rm 
 mean of $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$ and the mean of $\ln\sigma$; the validation median at the 24 read
 checkpoints from 1 to 8500 (dotted: the end of the warmup); the training squared error of the standardized mean
 $L_{\rm MSE}$ at $\theta_1+\alpha d_1$, $d_1$ the first update, over its value at $\theta_1$, at $\alpha=0.5$, 1, 2.
-Lines and markers: geometric mean over the seeds (for $\ln\sigma$ the mean); bands, and the faint bars of the $\langle\ln\sigma\rangle$ panel and the bars of the right panel: lowest and highest seed (the grey arm's seeds nearly coincide through step 92, so its band is hidden by its line). Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+Lines and markers: geometric mean over the seeds (for $\ln\sigma$ the mean); bands, the faint bars in each arm's colour in the $\langle\ln\sigma\rangle$ panel and the bars of the right panel: lowest and highest seed (the grey arm's seeds nearly coincide through step 92, so its band is hidden by its line). Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size
 385 and learning rate 0.0018; sky blue: the same with the head fitted by ridge regression on the frozen parent. NLL
 (solid, filled): the mean and $\sigma$ trained on the Gaussian negative log-likelihood; MSE (dashed, open): the mean
@@ -14757,6 +14757,7 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 % allow: 0.220 5.474 3162 8500 850 1 92 0 24 0.5 2 385 0.0018 2.38 because they are the standardization, the training size, the schedule, the read steps, the step fractions, the arms' settings and the band of par:ladder_relmeasure
 % src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
 % claim: line.LPmu.1.0=1.61
+% claim: start.LPmu.threshold=1.97e-3
 % figure: analysis/ft_edge/data/h8_s18_fig_spec.json drawn by tools/plot.py @bd1e01406
 \end{figure}
 
@@ -14799,7 +14800,9 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 \caption{Does the squared error change the shape of the error distribution or only its position? Mostly its position:
 from scratch each network's distribution of $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the 5000 test
 events at the selected checkpoint keeps its shape on either loss, while the fine-tunes' lie at larger errors than the
-from-scratch network's at the target's own standardization (blue) on either loss. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
+from-scratch network's at the target's own standardization (blue) on either loss; on the squared error the fitted-head
+fine-tune's distribution moves to larger errors and the parent's-head fine-tune's, broad on the likelihood, narrows to
+one peak. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
 three seeds each. Left: the from-scratch networks; middle: the fine-tunes on the NLL; right: the fine-tunes on the squared error; in the middle and right panels the from-scratch network at the target's own standardization on the same loss is repeated as the reference, without its band.
 Lines: the mean density over the seeds; bands: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
@@ -14823,7 +14826,7 @@ with the fitted head), where single seeds stray further. The
 errors, $10^{-5}$ to $10^{-4}$, lie far below the bin width, so this checks the networks, it does not separate them. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
 three seeds each. Upper panel: the counts of the true (black) and predicted
-$\ln(V/B)$; lower panel: predicted over true, with $1\pm1/\sqrt{N_{\rm true}}$ dotted. Lines: the mean count over the
+$\ln(V/B)$; lower panel: predicted over true, with $1\pm1/\sqrt{N_{\rm true}}$ dotted; a band past the frame is cut at it. Lines: the mean count over the
 seeds; bands: lowest and highest seed. Every network here trains the mean on its squared error alone, $\sigma$
 without gradient until it is fitted after the training; the same networks on the Gaussian negative log-likelihood are
 in Fig.~\ref{fig:ftedge_s17r_truepred}. Blue: trained from scratch with the target standardized by its own mean
