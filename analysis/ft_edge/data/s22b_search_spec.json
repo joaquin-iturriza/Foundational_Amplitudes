@@ -1,0 +1,217 @@
+{
+ "kind": "panels",
+ "out": "analysis/ft_edge/figs/ft_edge_s22b_search",
+ "records": [
+  {
+   "panel": 0,
+   "arm": "pick",
+   "x": 0.029046925895130596,
+   "y": 2.9146559427317698e-05
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 0.03253627804793421,
+   "y": 4.887375507678371e-05
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 0.05226382948525926,
+   "y": 8.892613186617382e-05
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 0.0002035017219024737,
+   "y": 0.0001318656504736282
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 0.0289514504377623,
+   "y": 7.70739461586345e-05
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 0.018194741453323893,
+   "y": 0.000152901433466468
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 4.501792637579356e-05,
+   "y": 0.0002303358996869065
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 3.1840258402410736e-05,
+   "y": 0.00022346985497279093
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 2.864072205549516e-05,
+   "y": 0.00022550767607754096
+  },
+  {
+   "panel": 0,
+   "arm": "trial",
+   "x": 0.0001134235814110292,
+   "y": 0.0003946919459849596
+  },
+  {
+   "panel": 1,
+   "arm": "pick",
+   "x": 0.029046925895130596,
+   "y": 1.6097508666045364e-08
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 0.03253627804793421,
+   "y": 2.8484424501198843e-08
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 0.05226382948525926,
+   "y": 4.338816216712648e-08
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 0.0002035017219024737,
+   "y": 1.5552198457689622e-07
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 0.0289514504377623,
+   "y": 3.380165699463659e-07
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 0.018194741453323893,
+   "y": 5.590303779021076e-07
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 4.501792637579356e-05,
+   "y": 7.66903015794182e-07
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 3.1840258402410736e-05,
+   "y": 8.125746577233198e-07
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 2.864072205549516e-05,
+   "y": 1.0816140999052709e-06
+  },
+  {
+   "panel": 1,
+   "arm": "trial",
+   "x": 0.0001134235814110292,
+   "y": 2.340143682560462e-06
+  },
+  {
+   "panel": 0,
+   "arm": "SP",
+   "x": 0.00283,
+   "y": 8.73e-06
+  },
+  {
+   "panel": 0,
+   "arm": "SPatS",
+   "x": 0.00183,
+   "y": 9.79e-06
+  },
+  {
+   "panel": 0,
+   "arm": "SPc",
+   "x": 0.00111,
+   "y": 1.17e-05
+  },
+  {
+   "panel": 1,
+   "arm": "SP",
+   "x": 0.00283,
+   "y": 1.77e-08
+  },
+  {
+   "panel": 1,
+   "arm": "SPatS",
+   "x": 0.00183,
+   "y": 4.16e-08
+  },
+  {
+   "panel": 1,
+   "arm": "SPc",
+   "x": 0.00111,
+   "y": 1.02e-07
+  }
+ ],
+ "ncols": 3,
+ "legend_spare": true,
+ "sharey": false,
+ "xscale": "log",
+ "arms": {
+  "trial": {
+   "label": "batch 237 to 2751",
+   "color": "grey",
+   "marker": "o",
+   "line": ""
+  },
+  "pick": {
+   "label": "batch 710, lowest MSE\nof the filled points",
+   "color": "purple",
+   "marker": "X",
+   "line": ""
+  },
+  "SP": {
+   "label": "batch 290, lr $2.8\\times10^{-3}$",
+   "color": "vermillion",
+   "marker": "s",
+   "line": "",
+   "open": true
+  },
+  "SPatS": {
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "color": "green",
+   "marker": "D",
+   "line": "",
+   "open": true
+  },
+  "SPc": {
+   "label": "batch 290, lr $1.1\\times10^{-3}$",
+   "color": "orange",
+   "marker": "^",
+   "line": "",
+   "open": true
+  }
+ },
+ "panels": [
+  {
+   "label": "",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
+   "yscale": "log",
+   "xlabel": "learning rate"
+  },
+  {
+   "label": "",
+   "ylabel": "MSE$_{\\rm val}(\\ln V/B)$",
+   "yscale": "log",
+   "xlabel": "learning rate"
+  }
+ ],
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "lower left"
+}
