@@ -15057,6 +15057,77 @@ bars: lowest and highest seed.}
 % figure: analysis/ft_edge/data/s20_fig_spec.json (s20_fig.py @61080f679) drawn by tools/plot.py
 \end{figure}
 
+\paragraph{The end gap at four times the steps on one-loop $e^+e^-\to t\bar t$ (2026-12-22).}\label{par:ftedge_horizon}
+At $8500$ steps every fine-tune ends within the seed band of the network trained from scratch at the parent's
+standardization, and that network ends above the one at the target's own (Sec.~\ref{par:ftedge_mse}); none of them has
+converged, as the validation median still falls steeply over the cosine tail. The question is whether the
+standardization's cost is a floor or a pace that more steps close, and whether the fine-tune's edge over scratch at the
+same standardization grows with compute. We rerun five arms at $T=34000$ steps, four times the horizon, with every
+other setting unchanged (the cosine schedule stretched, its warmup a tenth of the run): from scratch at the target's own
+$\mu$, $\sigma$; from scratch at the parent's, once at the first arm's hyperparameters and once at its own search's
+pick; the fine-tune with the head's mean row fitted on the frozen parent; the fine-tune with the parent's head. Seeds
+42 to 44, and 45 to 47 for the first two arms. Three of the long runs select a checkpoint well before their last step,
+whose validation median is $37.2$, $22.2$ and $1.90$ times the final one (one seed each of the two fine-tunes and of
+the first arm), so we read both the test median at $\theta_{\rm sel}$ and the validation median at $k=T$
+(Fig.~\ref{fig:ftedge_s21_horizon}). Every arm improves with the steps: at $k=T$ the median falls to $0.342$ of its
+$8500$-step value for the first arm and $0.192$ to $0.231$ for the four at the parent's standardization. The
+standardization's cost shrinks but does not close: at the first arm's hyperparameters it falls from $7.02$ to $4.97$
+on the test median and from $8.37$ to $5.44$ at $k=T$, a ratio of ratios $q_2=0.708$ and $0.650$ against noise bands of
+$2.31$ and $1.88$ (two standard errors of $\ln q_2$ from the seeds); at the arm's own pick $q_2=0.654$ (band $1.97$) and
+$0.562$ (band $1.63$), the latter beyond its band. The rule fixed before the read therefore gives no single outcome
+(the two scratch arms disagree, one within its band, one beyond), and the cost stays above $3.5$ at both reads. The
+fitted-head fine-tune keeps its edge over scratch at the same hyperparameters and standardization unchanged: $0.370$
+at $k=T$ at both horizons, beyond the band, while against the target's own standardization it moves from $3.09$ to
+$2.02$, within the band at $34000$, and the fine-tune with the parent's head from $6.01$ to $4.06$. Finally, the
+pretraining's edge that four times the steps leave is the one over scratch at the same standardization, about a
+factor of three; what is lost against the target's own standardization is the standardization, and it does not close
+at this horizon.
+% src: python3 analysis/ft_edge/s21_read.py --claims @45b608a9d
+% claim: early_sel.11730=37.2
+% claim: early_sel.11741=22.2
+% claim: early_sel.11701=1.90
+% claim: R1.S.val_T.ratio=0.342
+% claim: R1.SP.val_T.ratio=0.192
+% claim: R1.C.val_T.ratio=0.231
+% claim: R2.SPatS.all.ratio_8.5k=7.02
+% claim: R2.SPatS.all.ratio_34k=4.97
+% claim: R2.SPatS.val_T.ratio_8.5k=8.37
+% claim: R2.SPatS.val_T.ratio_34k=5.44
+% claim: R2.SPatS.all.q2=0.708
+% claim: R2.SPatS.val_T.q2=0.650
+% claim: R2.SPatS.all.band=2.31
+% claim: R2.SPatS.val_T.band=1.88
+% claim: R2.SP.all.q2=0.654
+% claim: R2.SP.all.band=1.97
+% claim: R2.SP.val_T.q2=0.562
+% claim: R2.SP.val_T.band=1.63
+% claim: R3.LP/SPatS.34k.val_T.ratio=0.370
+% claim: R3.LP/S.8.5k.val_T.ratio=3.09
+% claim: R3.LP/S.34k.val_T.ratio=2.02
+% claim: R3.C/S.8.5k.val_T.ratio=6.01
+% claim: R3.C/S.34k.val_T.ratio=4.06
+% allow: 8500 34000 42 44 45 47 3.5 three because they are the horizons, the seeds, and 3.5 is a bound below every q_2 cost (ratio_34k 3.57 to 5.44)
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s21_horizon.pdf}
+\caption{Does the end gap close with four times the steps? Every arm improves, and the cost of the parent's
+standardization shrinks from about $7$ to about $5$ but stays; the fitted-head fine-tune's edge over scratch at the
+same standardization holds. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
+$|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; each arm trained for $T=34000$ steps (solid lines, filled markers) and
+$T=8500$ (dashed, open), the cosine schedule stretched with $T$. Arms: blue circles, from scratch with the target's own
+$\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's
+hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles, fine-tuned with the head's
+mean row fitted on the frozen parent; grey crosses, fine-tuned with the parent's head. Left: validation median against
+$k/T$, $k$ the step. Second: test median at $\theta_{\rm sel}$, the checkpoint of lowest validation loss. Fourth: the
+validation median at the final step $k=T$. Third and right: each arm's median over the first arm's at the same $T$, from
+the panel before. Markers: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44),
+bars and bands the lowest and highest seed; in the ratio panels the bars are two standard errors of the log ratio.}
+\label{fig:ftedge_s21_horizon}
+% allow: 7 5 34000 8500 3162 42 47 44 because the panel's ratios read 7.02/8.37 at 8500 and 4.97/5.44 at 34000 (claims above), the horizons, the training size and the seeds
+% figure: analysis/ft_edge/data/s21_fig_spec.json (s21_fig.py @b22929987) drawn by tools/plot.py
+\end{figure}
+
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
 
 The question (D831, D837, D840): at the small training sets, does the heteroscedastic loss cost the one-loop
