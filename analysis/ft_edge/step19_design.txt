@@ -40,3 +40,71 @@ measured job; k_r, theta_sel test median against Smu at batch 3162.
 
 Not a few lr tests (D631): Part A changes no hyperparameter; Part B or (c)'s arm only on the outcome that names it.
 Cost: Part A ~0.3 GPU-h; Part B, if run, 6 runs, its time per step to be measured (batch 8x step 17's).
+
+=== Revision 2 (2026-12-22), after design review FIX (design-reviewer at 07f141e10) ===
+Replaces Part A's (ii)/(iii) and the outcomes above; Part B kept only as below.
+
+Measured first update (data/h8_read_s18.json, step 1 -> 2): |d_adamw| LPmu 2.65e-4, 3.54e-4, 3.86e-4 against Cmu's
+9.45e-4 (0.28-0.41x at the same lr), |d_muon| LPmu 1.66e-4 to 2.57e-4 against Cmu's 9.3e-5 (1.8-2.8x). So the
+optimizers do not move every coordinate by ~lr (the "sign(g)" and "fixed spectrum" sentences above are withdrawn): at
+step 1 Adam is at t=2 (step 0 ran optimizer.step at lr 0, base_experiment.py _step), its moments mixing two mini-batches
+g0, g1, and Muon's orthogonalized step on M = g1 + 0.95 buf (Nesterov, buf = g0) is larger the more directions a
+noise-dominated M spreads over. Clipping: clip_grad_norm 5 (config/default.yaml); every replay clips as _step does.
+
+Question (unchanged): at the fitted start, is the rise of the training MSE at the first update its mini-batch noise
+(H7), the normalized optimizers' direction even without noise (H6'), or any step of that size (H6)?
+
+Part A, revision 2: an exact optimizer replay at the step-1 checkpoint (h8_read.py --step1, no step 0-92 rereads, no
+step 5/10 gradients: those are in h8_read_s18.json / h8_read.json). Per run: the rebuild, the run's own optimizer and
+scheduler (exp._init_optimizer, _init_scheduler: the fine-tune groups, layer decay, head_lr_scale, Muon/AdamW as in
+training), the step-1 checkpoint's model_live weights, optimizer state (g0's moments, step-1 lrs) and scheduler state.
+A replay sets p.grad to a test gradient, clips (exp._clip_grad_norm at training.clip_grad_norm), calls
+exp._optimizer_step, reads d = theta - theta_1, then restores weights and state. Directions, each read as the training
+MSE (standardized; LP also the NLL) along theta_1 + a d on all 3162 training events, a = 0.25, 0.5, 1, 2:
+  d_1      the run's own first update (from the step-2 checkpoint), as before;
+  (iv)     K = 8 replays of the training loss's gradient on random mini-batches of the run's own batch size from its
+           training loader: the distribution d_1 is one draw of; B = [min, max] of their alpha-1 ratios and d_1's;
+  (iii)    the replay of the full-batch gradient of the optimizer's loss (MSE or NLL, + L2), on the step-1 state;
+  (iii')   the full batch at both steps: a fresh optimizer stepped with g_full at lr 0 (as step 0), the scheduler
+           stepped, then g_full again: no mini-batch noise in the moments either;
+  (ii)     -g_full, scaled per optimizer kind (Muon matrices, AdamW parameters) to |d_1|'s norm there: the steepest
+           descent at the update's size;
+  (r)      R = 4 random Gaussian directions, scaled per kind to |d_1|: a direction of the step's size with no gradient
+           information.
+(iii), (iii'), (iv) read at their own norm and rescaled per kind to |d_1|. Per direction also its norm per kind and
+cos(d, d_1).
+Construction check, read before any outcome: d_1 must look like a draw of (iv) in every run: its alpha-1 ratio and its
+per-kind norms inside (iv)'s min-max widened by 1.25 (8 draws); and on Cmu (a signal-dominated gradient, |g| 3.2) the
+full-batch replay (iii) has cos(d_iii, d_1) above 0.9 per kind. A failed check stops the read: the replay is wrong.
+Controls: Cmu and Smu: the check, and their full batch (iii) descends (ratio < 1) as their d_1 does; LP (NLL, the same
+start): whether the replays' rise on the MSE appears without heterosc_mu_only, with the NLL read beside it.
+
+Outcomes, per LPmu seed at alpha 1, in order (the first that holds; the seeds agree, else "mixed"):
+  (a) H7, noise: (iii) and (iii') below min(B) and below 1. Expected: (iii) ~0.96-1.0 (first order -4% at most),
+      against B ~1.4-1.8.
+  (b) H6', direction: else, (ii) below 1 (the steepest direction descends at that size; the normalized full-batch
+      step does not). Expected: (iii) inside B or above, (ii) ~0.96.
+  (c) H6, size: else ((ii) at or above 1): no direction of that size descends; (r) read beside it (expected 1 + b with
+      b ~0.7 as the quadratic fit).
+  (d) mixed: the seeds disagree; reported, Part B not run.
+Prior work (D303, par:v4_warm_start_repairs, par:v4_warm_start_ramp): on catalog warm starts of pretraining, filling the
+optimizer's moments at lr 0, damping Muon, AdamW or every group in the restart's first 168 steps did not remove the
+restart's jump in the held-out reads ("the reads do not follow the jump"). Step 19 differs: it is a fine-tune with a
+fitted head, the read is the training MSE at the first update, and no lr is changed.
+Next step per outcome, each tied to the end gap (LPmu 9.89x Smu on the test median at theta_sel, par:ftedge_mse) by
+its own end read; the start's training median 8.25e-4 is ~70x Smu's end, so whether keeping the start matters at the
+end is itself what the next step measures:
+  (a) Part B: LPmu and Smu at batch 3162 (full batch), seeds 42-44, 6 runs: k_r and LPmu/Smu at theta_sel against the
+      batch-385 pair. Confounds named: the lr is not re-tuned for batch 3162, and 8500 steps see 8.2x the events; the
+      Smu-at-3162 reference carries both, so the read is the ratio LPmu/Smu at each batch, not LPmu alone. Cost: no
+      trial of the step-7 fine-tune search at batch > 2000 to time it (to be checked in search_read_s7.json before
+      submission); estimate from step 18's 0.4 GPU-h/run x ~5 (the per-step time at 8.2x the batch, assuming
+      sub-linear scaling on a V100) = ~2 GPU-h/run, ~12 GPU-h, at most 20 at the wall.
+  (b) the body's first steps along the gradient: LPmu with fine_tune.adamw_warmup/muon replaced, for the warmup only,
+      by plain SGD at the first update's norm (an optimizer change, its own design and code), end read LPmu/Smu.
+  (c) D303's damping is the size test already run on warm starts; with (c) the step-2 rise is a property of the start
+      (the valley is narrower than any step of the fine-tune's size), and the next attempt leaves the start: the
+      885-1882 stall of par:ftedge_headbody (its own design).
+  (d) reported with the per-seed reads; no run.
+Cost: Part A one GPU job on CC, 12 runs (LPmu 11510-12, Cmu 11520-22, Smu 11530-32, LP 11300-02), ~15 directions x
+4 alphas of 3162-event passes plus 12 gradients per run: ~0.1 GPU-h, --time 01:00:00.
