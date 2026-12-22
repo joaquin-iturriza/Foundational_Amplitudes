@@ -1,6 +1,7 @@
 """ft_edge step 22 Part B's outcome (step22_design.txt, Part B; its bands as revision 3: two standard errors of the log
 ratio from the per-seed values, no floor): SP* (scratch at the parent's standardization, at its own DyHPO pick at
-34000 steps, seeds 42-47) and LP* (the linear-probe fine-tune at SP*'s HPs, 42-44), beside step 21's S (42-47), SPatS
+34000 steps, seeds 42-47) and LP* (the linear-probe fine-tune at SP*'s HPs, 42-44) and the
+control SPc (step 21's SP pick with its lr x 0.393, 42-47), beside step 21's S (42-47), SPatS
 (42-47), SP, LP, C (42-44) at 34000. Two reads per arm: the test median |ln| at theta_sel (reread s22b and step 21's
 per_run "all") and the val median at k = T = 34000 (the run's trajectory.json, data/step22_traj.json, step21_traj.json).
 Labels (Part B): (B-a) SP*/S within the band of 1; (B-b) below 3.57 (test) / 4.00 (val) beyond the band but above it
@@ -37,7 +38,7 @@ def seeds():
     meta, runs = RO.load("s22b")
     t22 = json.load(open(os.path.join(DATA, "step22_traj.json")))
     for t, m in sorted(meta.items()):
-        arm = {"SPs": "SP*", "LPs": "LP*"}[re.search(r"\|(SPs|LPs)_t", t).group(1)]
+        arm = {"SPs": "SP*", "LPs": "LP*", "SPc": "SPc"}[re.search(r"\|(SPs|LPs|SPc)_t", t).group(1)]
         assert not m.get("missing"), (t, m)
         v = out.setdefault(arm, {"test": [], "val": []})
         v["test"].append(RO.measures(runs[t]["r"])["med_r"])
@@ -65,7 +66,8 @@ def main():
     d = seeds()
     out = {"n_seeds": {a: len(v["test"]) for a, v in d.items()},
            "gm": {a: {m: r3(gm(v[m])) for m in v} for a, v in d.items()}, "ratios": {}}
-    for x, s in (("SP*", "S"), ("LP*", "SP*"), ("LP*", "S"), ("SP", "S"), ("LP*", "LP"), ("SP*", "SP")):
+    for x, s in (("SP*", "S"), ("LP*", "SP*"), ("LP*", "S"), ("SP", "S"), ("LP*", "LP"), ("SP*", "SP"),
+                 ("SPc", "S"), ("SP*", "SPc")):
         out["ratios"][f"{x}/{s}"] = {m: {"ratio": r3(gm(d[x][m]) / gm(d[s][m])), "band": r3(band(d[x][m], d[s][m]))}
                                      for m in ("test", "val")}
     out["outcome"] = {m: label(out["ratios"]["SP*/S"][m]["ratio"], out["ratios"]["SP*/S"][m]["band"], REF[m]) for m in REF}

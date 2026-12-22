@@ -285,10 +285,10 @@ def s22c():
 
 
 def s22b():
-    """step 22 Part B (step22_design.txt): SP* (the search's pick trial 1706, seeds 42-47) and LP at SP*'s HPs (42-44),
-    the submitted rows (rid set) of data/step22_runs.json; their test medians at theta_sel"""
+    """step 22 Part B (step22_design.txt): SP* (the search's pick trial 1706, seeds 42-47), LP at SP*'s HPs (42-44)
+    and the control SPc (step 21's SP pick, lr x 0.393, 42-47): the submitted rows (rid set) of data/step22_runs.json; their test medians at theta_sel"""
     for r in json.load(open(os.path.join(HERE, "data", "step22_runs.json"))):
-        if r.get("rid") and r["arm"] in ("SPs", "LPs"):
+        if r.get("rid") and r["arm"] in ("SPs", "LPs", "SPc"):
             idx = int(re.search(r"trial_(\d+)", r["run_dir"]).group(1))
             yield dict(set="s22b", target="ee_ttbar_nlo", D=3162.0, arm=f"{r['arm']}_t{idx}", seed=r["seed"],
                        run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
