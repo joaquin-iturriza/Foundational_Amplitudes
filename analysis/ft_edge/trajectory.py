@@ -205,6 +205,11 @@ def output_stats(z, zp, y, std, dk):
         dz = (z - zp) * std
         d.update(d_out_rms=float(np.sqrt(np.mean(dz ** 2))), d_out_med=float(np.median(np.abs(dz))),
                  d_out_rms_per_step=float(np.sqrt(np.mean(dz ** 2)) / dk) if dk else None)
+        rp = (zp - y) * std    # the residual left at the previous read: the change against it (design review FIX F1)
+        nr = float(np.sqrt(np.mean(rp ** 2)))
+        d["d_out_over_r_prev"] = float(np.sqrt(np.mean(dz ** 2)) / nr) if nr else None
+        nz = float(np.linalg.norm(dz) * np.linalg.norm(rp))
+        d["cos_d_out_neg_r_prev"] = float(-(dz @ rp) / nz) if nz else None
     return d
 
 

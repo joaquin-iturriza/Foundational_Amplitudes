@@ -22,3 +22,9 @@ def test_output_stats_first_read():
     y = np.zeros(10); z = np.ones(10)
     d = output_stats(z, None, y, 2.0, 0)
     assert "d_out_rms" not in d and d["med_r"] == 2.0
+
+
+def test_progress_against_residual():
+    y = np.zeros(4); zp = np.array([1.0, -1, 1, -1]); z = zp / 2    # half the residual removed, straight at the target
+    d = output_stats(z, zp, y, 1.0, 1)
+    assert np.isclose(d["d_out_over_r_prev"], 0.5) and np.isclose(d["cos_d_out_neg_r_prev"], 1.0)
