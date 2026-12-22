@@ -84,3 +84,8 @@ def test_stage_check_refuses_a_moved_mu_row_or_trunk(tmp_path):
         with pytest.raises(RuntimeError, match="not promoted"):
             check_stage_kept_mean(str(tmp_path / "pre.pt"), str(d), {"out.weight": 1, "out.bias": 1}, [])
         assert not d.exists() and (tmp_path / (d.name + "_refused") / "preds_test.npz").exists()   # no reader finds it
+        (d / "models").mkdir(parents=True)                       # the same run refused again after a resubmission
+        _ck(d / "models" / "model_run0_best.pt", **{**pre, **change})
+        with pytest.raises(RuntimeError, match="not promoted"):
+            check_stage_kept_mean(str(tmp_path / "pre.pt"), str(d), {"out.weight": 1, "out.bias": 1}, [])
+        assert not d.exists() and (tmp_path / (d.name + "_refused1")).is_dir()

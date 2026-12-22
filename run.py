@@ -136,10 +136,10 @@ so no reader takes its predictions or plots (sigma_stage/preds_*.npz) for the ru
     pre, _ = _ckpt_scored_state(_torch_load(pre_path, map_location="cpu", weights_only=False), param_names)
     merged = any(k.endswith(".lora_A") for k in pre)
     pre = _merge_lora_state(pre, pre_path)   # a LoRA run's stage loads its adapters folded in
-    rtol = 1e-5 if merged else 0.0           # the fold is float arithmetic, possibly on another device
+    rtol, atol = (1e-4, 1e-6) if merged else (0.0, 0.0)   # the fold is float arithmetic, maybe on a GPU in TF32
     bad = []
     same = lambda a, b: (torch.equal(a, b) if not torch.is_floating_point(a) or a.shape != b.shape
-                         else torch.allclose(a, b, rtol=rtol, atol=0.0, equal_nan=True))   # an unfilled nan buffer is no change
+                         else torch.allclose(a, b, rtol=rtol, atol=atol, equal_nan=True))   # an unfilled nan buffer is no change
     for f in sorted(glob.glob(os.path.join(stage_dir, "models", "model_run*.pt*"))):
         post = _torch_load(f, map_location="cpu", weights_only=False)["model"]
         for name in sorted(set(pre) | set(post)):
@@ -152,7 +152,10 @@ so no reader takes its predictions or plots (sigma_stage/preds_*.npz) for the ru
             elif torch.is_tensor(a) and name not in free and not same(a, b):
                 bad.append(f"{os.path.basename(f)}:{name}")
     if bad:
-        os.rename(stage_dir, stage_dir.rstrip("/") + "_refused")
+        base, n = stage_dir.rstrip("/") + "_refused", 0
+        while os.path.exists(base + (f"{n}" if n else "")):   # a refused rerun keeps the earlier refusal beside it
+            n += 1
+        os.rename(stage_dir, base + (f"{n}" if n else ""))
         raise RuntimeError(f"sigma stage changed more than the sigma rows (not promoted; models/ keeps the "
                            f"training's model): {bad[:10]}")
 
