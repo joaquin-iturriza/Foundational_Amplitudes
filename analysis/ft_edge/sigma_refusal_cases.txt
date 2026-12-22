@@ -79,3 +79,25 @@ Proposed changes for the open items (to the design-reviewer before any is built)
  - 4(c): promote_final_model moves the stage's files in first and removes only the old files not overwritten, so a
    kill at any point leaves a loadable best model in models/.
  - 6: not built here; recorded as a known gap of the run dir (one process per run dir is the site registry's job).
+
+Added 2026-12-22 after the design-reviewer's FIX (built: refused stage as dot dir, one check-and-promote function,
+promotion order, KIT resume guard, --retry-failed on the cause):
+ - 9. A false refusal. Data-derived buffers (asym_*, _pb_*) are filled at data load; if the stage fills them again from
+   different data or a different draw, the check refuses a stage that moved only the sigma rows, and the run fails
+   with nothing wrong in it. Handled: the refusal is loud (the _refused dir lists the tensor names in the log's
+   message, first 10), models/ keeps the training's model, --retry-failed matches the cause text
+   "sigma stage changed more than the sigma rows" so the sweep penalty is taken back. Not handled: the first real
+   HETEROSC runs after f8bbf56a3 must be read for "final model ... links to it" to show no false refusal occurred.
+ - 10. A partial stage blocks every later stage: a crash mid-stage leaves sigma_stage/ and base_experiment
+   _init_directory refuses an existing run dir (a second stage on it fails), and reread.last_attempt counts the
+   crashed attempt. Handled: tools/sigma_stage.py now skips when sigma_stage/ exists and says so (look, move aside by
+   hand); scripts/job_kit_pretrain.sh resume exits 2 on a sigma_stage/ that is not the promoted link or on a
+   .sigma_stage_refused*, so it never retrains the finished training. Open: nothing moves a partial stage aside
+   automatically.
+ - 11. A kill between the stage's evaluation and the check: sigma_stage/ holds models and preds, models/ the training's
+   model, nothing promoted, nothing refused. Same state as case 4 (case 10's handling); promote_final_model now moves
+   the stage's files in before removing old ones, so a kill inside it leaves a loadable best model.
+ - 12. A refused stage's name: .sigma_stage_refused<n> in the run dir, a dot directory (python glob '**' skips it, so
+   analysis/common/readers.run_metrics and the other glob readers never take its plots; tar, find and `site copy`
+   of the run directory carry it, so archive_runs.sh and collect keep it).
+ - 3(b) (the result-JSON marker) dropped by the reviewer; 6 is handled by _init_directory and run_trial's atomic mkdir.

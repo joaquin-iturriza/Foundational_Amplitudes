@@ -260,7 +260,7 @@ class Sweep:
         filesystem, 2026-10-23) is taken back: the failure penalty it was observed at is removed from the sampler and
         the surrogate, its config leaves the diverged set, and it is resubmitted at the same hp and t_steps under the
         same trial index. A "failed" trial (it reported a failure: diverged, NaN) keeps its penalty, unless
-        --retry-failed REGEX matches its run id and error (a crash of our code, fixed since: not a property of its hp);
+        --retry-failed REGEX matches its run id, error or cause (the run's own exception, e.g. a sigma stage refusal; a crash of our code, fixed since: not a property of its hp);
         that also takes "lost" trials. --recollect REGEX: a failed, lost or observed trial whose job did finish but whose
         log could not be read then (site access lost) or was read from another run's log goes back to "submitted", penalty removed, so collect() reads its
         RESULT_JSON again instead of rerunning it."""
@@ -272,7 +272,7 @@ class Sweep:
                 # --recollect also takes an observed trial: its value was read from another run's log (ftedge_s13)
                 sts = ("failed", "lost") + (("observed",) if out is back else ())
                 out += [t for t in self.trials(*sts) if t not in todo + back
-                        and re.search(rx, "%s %s" % (t.get("rid"), t.get("error") or ""))]
+                        and re.search(rx, "%s %s %s" % (t.get("rid"), t.get("error") or "", t.get("cause") or ""))]
         for t in todo + back:
             hp, combo = t["hp_idx"], self.sampler._to_combo(t["t_steps"])
             h = self.sampler._val_loss_history.get(hp, {})

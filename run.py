@@ -116,12 +116,17 @@ def main(cfg):
         nxt = AmplitudeExperiment(stage)
         nxt._reuse_data_from = exp
         nxt()
-        lin = _readout(nxt.model)
-        free = {n: int(stage.model.net.out_channels) for n, p in nxt.model.named_parameters()
-                if p is lin.weight or p is lin.bias}
-        check_stage_kept_mean(stage.fine_tune.pretrained_path, stage.run_dir, free,
-                              [n for n, _ in nxt.model.named_parameters()])
-        promote_final_model(exp.cfg.run_dir, stage.run_dir)
+        check_and_promote_stage(exp.cfg.run_dir, stage, nxt.model)
+
+
+def check_and_promote_stage(run_dir, stage, model):
+    """The one way a finished sigma stage becomes the run's final model: the check (refuses, raising), then the promotion.
+    Called by run.py after its own stage and by tools/sigma_stage.py, so no stage reaches models/ unchecked."""
+    lin = _readout(model)
+    free = {n: int(stage.model.net.out_channels) for n, p in model.named_parameters()
+            if p is lin.weight or p is lin.bias}
+    check_stage_kept_mean(stage.fine_tune.pretrained_path, stage.run_dir, free, [n for n, _ in model.named_parameters()])
+    promote_final_model(run_dir, stage.run_dir)
 
 
 def check_stage_kept_mean(pre_path, stage_dir, free, param_names):
@@ -152,7 +157,8 @@ so no reader takes its predictions or plots (sigma_stage/preds_*.npz) for the ru
             elif torch.is_tensor(a) and name not in free and not same(a, b):
                 bad.append(f"{os.path.basename(f)}:{name}")
     if bad:
-        base, n = stage_dir.rstrip("/") + "_refused", 0
+        sd = stage_dir.rstrip("/")
+        base, n = os.path.join(os.path.dirname(sd), "." + os.path.basename(sd) + "_refused"), 0
         while os.path.exists(base + (f"{n}" if n else "")):   # a refused rerun keeps the earlier refusal beside it
             n += 1
         os.rename(stage_dir, base + (f"{n}" if n else ""))
@@ -170,11 +176,12 @@ def promote_final_model(run_dir, stage_dir):
     if os.path.islink(src) or not os.path.isdir(src) or not os.listdir(src):
         return
     os.makedirs(dst, exist_ok=True)
-    for f in os.listdir(dst):
-        if f.startswith("model_run") and "_step" not in f:   # training.save_model_at_steps snapshots are kept
-            os.remove(os.path.join(dst, f))
-    for f in os.listdir(src):
+    new = os.listdir(src)
+    for f in new:   # the new files first: a kill at any point leaves a loadable best model in models/
         shutil.move(os.path.join(src, f), os.path.join(dst, f))
+    for f in os.listdir(dst):   # then the old ones the stage did not overwrite
+        if f.startswith("model_run") and "_step" not in f and f not in new:   # save_model_at_steps snapshots are kept
+            os.remove(os.path.join(dst, f))
     os.rmdir(src)
     os.symlink(os.path.relpath(dst, stage_dir), src)
     print(f"[run] final model (after the sigma fit) in {dst}; {src} links to it", flush=True)

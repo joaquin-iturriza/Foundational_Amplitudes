@@ -45,6 +45,11 @@ if [ "${KIT_RESUME:-}" = 1 ]; then
     if [ -L "$OUT/sigma_stage/models" ]; then
         echo "KIT_PRETRAIN_RESUME: $OUT already finished, nothing to resume"; echo "RUN_DONE $OUT"; exit 0
     fi
+    # a stage that was refused (.sigma_stage_refused*) or left unfinished (sigma_stage/ without the models link: a crash or
+    # wall kill in the stage) is not a training to resume: retraining would overwrite the finished training (run.check_stage_kept_mean)
+    if [ -n "$(ls -d "$OUT"/.sigma_stage_refused* 2>/dev/null)" ] || [ -d "$OUT/sigma_stage" ]; then
+        echo "KIT_PRETRAIN_RESUME: $OUT has a refused or unfinished sigma stage; not retraining (read the log, then tools/sigma_stage.py)"; exit 2
+    fi
     PICK=$(python - "$M" <<'PYEOF'
 import os, sys, torch
 # the best checkpoint, the one resume_seed_best's seeded loss belongs to; the last log-spaced _current.pt (an older
