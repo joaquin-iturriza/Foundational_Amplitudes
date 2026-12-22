@@ -478,7 +478,7 @@ the data (the F1 repeat rerun FA-ccin2p3-022330fb @2ae613abc, runs/ftedge_s22_va
 told as such beside every label it admits; the labels of revisions 7, 9 and 10 reported beside it. ===
 The data: F1, 51 run dirs, --repeat 3 on one build. 46 agree. 5 S runs fail: trials 11700, 11701 (|diff|/tol 1.98,
   5.78) and continuations 12100, 12101, 12103 (1.05, 2.55, 1.49). The 3 repeats on the one build spread by 0.71, 12.8,
-  1.56, 4.12, 3.08 x tol on those runs, i.e. as much as the miss in 4 of 5. In 3 of the 46 that agree the spread is
+  1.56, 4.12, 3.08 x tol on those runs, i.e. as much as the miss in 4 of 5. In 2 of the 46 that agree the spread is
   also > 1 x tol (11720 1.22, 11342 1.67), so it is not S's alone; S fails most because its val mu-MSE is the smallest
   (its relative noise ~1e-3). The forward is not deterministic. F3 (324 reads of the 18 continuations): 5 fail, all
   S's outputs-only read against the stored trajectory med_r (12100 at 23320, 28660, 28661; 12101 at 24388; 12103 at
