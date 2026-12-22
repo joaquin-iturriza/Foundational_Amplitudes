@@ -322,7 +322,7 @@
     "ratio_8.5k": 0.613,
     "q2": 2.54,
     "band": 29.1,
-    "label": "converged"
+    "label": "unresolved at these seeds"
    },
    "val_T": {
     "ratio_34k": 4.0,
@@ -334,7 +334,7 @@
   },
   "outcome": {
    "all": "HP confound",
-   "mse": "SPatS unresolved at these seeds, SP converged",
+   "mse": "unresolved at these seeds",
    "val_T": "HP confound"
   }
  },

@@ -15066,27 +15066,27 @@ same standardization grows with compute. We rerun five arms at $T=34000$ steps, 
 other setting unchanged (the cosine schedule stretched, its warmup a tenth of the run): from scratch at the target's own
 $\mu$, $\sigma$; from scratch at the parent's, once at the first arm's hyperparameters and once at its own search's
 pick; the fine-tune with the head's mean row fitted on the frozen parent; the fine-tune with the parent's head. Seeds
-42 to 44, and 45 to 47 for the first two arms. Three of the long runs select a checkpoint well before their last step,
-whose validation median is $37.2$, $22.2$ and $1.90$ times the final one (one seed each of the two fine-tunes and of
+42 to 44, and 45 to 47 for the first two arms. In three of the long runs the selected checkpoint's validation
+median is $37.2$, $22.2$ and $1.90$ times the final one (one seed each of the two fine-tunes and of
 the first arm), so we read both the test median at $\theta_{\rm sel}$ and the validation median at $k=T$
 (Fig.~\ref{fig:ftedge_s21_horizon}). At $k=T$ every arm improves: the median falls to $0.342$ of its $8500$-step value
 for the first arm and $0.192$ to $0.231$ for the four at the parent's standardization; at $\theta_{\rm sel}$ the two
-fine-tunes stay within their bands, as each has one early-selected seed. The standardization's cost shrinks but does
-not close: at the first arm's hyperparameters it falls from $7.02$ to $4.97$ on the test median and from $8.37$ to
-$5.44$ at $k=T$, a ratio of ratios $q_2=0.708$ and $0.650$ against noise bands of $2.31$ and $1.88$ (two standard
-errors of $\ln q_2$ from the seeds); at the arm's own pick $q_2=0.654$ (band $1.97$) and $0.562$ (band $1.63$), the
-latter beyond its band. The two scratch arms thus disagree, which the rule fixed before the read labels a
-hyperparameter confound, and the cost stays above $3.5$ at both reads. On MSE$(\ln)$ the seeds spread too widely to
+fine-tunes stay within their bands, as each has one early-selected seed. The standardization's cost stays. Its point estimates fall: at the first arm's hyperparameters from $7.02$ to
+$4.97$ on the test median and from $8.37$ to $5.44$ at $k=T$, a ratio of ratios $q_2=0.708$ and $0.650$ against noise
+bands of $2.31$ and $1.88$ (two standard errors of $\ln q_2$ from the seeds); at the arm's own pick $q_2=0.654$ (band
+$1.97$) and $0.562$ (band $1.63$), only the last beyond its band. The rule fixed before the read labels the first pair a
+floor on the test median and unresolved at $k=T$, the second unresolved and a pace: the two scratch arms disagree on
+both reads, which the rule calls a hyperparameter confound, and the cost stays above $3.5$ everywhere. On MSE$(\ln)$ the seeds spread too widely to
 resolve any of this (the bands of $q_2$ are $24$ and $29$). The fitted-head fine-tune's edge over scratch at the same
 hyperparameters and standardization depends on the read. At $k=T$ it stays at $0.370$ at both horizons, beyond the
 band, and against the target's own standardization it moves from $3.09$ to $2.02$, within the band at $34000$; the
 fine-tune with the parent's head moves from $6.01$ to $4.06$. At $\theta_{\rm sel}$ it is within the band at both,
 $0.413$ and $1.21$, and against the target's own standardization it moves from $2.90$ to $6.0$, because its
 early-selected seed reads $1.59\times10^{-4}$ against $4.51\times10^{-6}$ and $6.34\times10^{-6}$ for the other two.
-Finally, on the final weights four times the steps leave the pretraining an edge of about three over scratch at the
-same standardization, and what is lost against the target's own standardization is the standardization, which does
-not close at this horizon; on the selected checkpoints one seed in three of each fine-tune loses that edge to its
-checkpoint selection.
+Finally, on the final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization,
+while the fine-tune with the parent's head has none ($0.718$ and $0.746$, within the band); what is lost against the
+target's own standardization is the standardization, which four times the steps do not close. On the selected
+checkpoints one seed in three of each fine-tune loses even that edge to the checkpoint selection.
 % src: python3 analysis/ft_edge/s21_read.py --claims @45b608a9d
 % claim: early_sel.11730=37.2
 % claim: early_sel.11741=22.2
@@ -15120,13 +15120,16 @@ checkpoint selection.
 % claim: R1.LP.all.seeds_34k.1=6.34e-6
 % claim: R2.SPatS.mse.band=24
 % claim: R2.SP.mse.band=29
-% allow: 8500 34000 42 44 45 47 3.5 three because they are the horizons, the seeds, and 3.5 is a bound below every q_2 cost (ratio_34k 3.57 to 5.44)
+% claim: R3.C/SPatS.8.5k.val_T.ratio=0.718
+% claim: R3.C/SPatS.34k.val_T.ratio=0.746
+% allow: 8500 34000 42 44 45 47 3.5 because they are the horizons, the seeds, and 3.5 is a bound below every cost at 34000 (R2 ratio_34k 3.57 to 5.44)
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s21_horizon.pdf}
-\caption{Does the end gap close with four times the steps? At the final step every arm improves, and the cost of the
-parent's standardization over the target's own shrinks from $5.5$--$8.4$ to $3.6$--$5.4$ but stays; on the final weights
+\caption{Does the end gap close with four times the steps? At the final step every arm improves; the cost of the
+parent's standardization over the target's own stays, its point estimates falling from $5.5$--$8.4$ to $3.6$--$5.4$
+within the seeds' noise but one; on the final weights
 the fitted-head fine-tune keeps its edge over scratch at the same standardization, while both fine-tunes stay above the
 first arm. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
 $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; each arm trained for $T=34000$ steps (solid lines, filled markers) and
@@ -15134,7 +15137,7 @@ $T=8500$ (dashed, open), the cosine schedule stretched with $T$. Arms: blue circ
 $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's
 hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles, fine-tuned with the head's
 mean row fitted on the frozen parent; grey crosses, fine-tuned with the parent's head. Left: validation median against
-$k/T$, $k$ the step. Second: test median at $\theta_{\rm sel}$, the checkpoint of lowest validation loss. Fourth: the
+$k/T$, $k$ the step. Second: test median at $\theta_{\rm sel}$, the checkpoint of lowest validation squared error of the mean. Fourth: the
 validation median at the final step $k=T$. Third and right: each arm's median over the first arm's at the same $T$, from
 the panel before. Markers: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44),
 bars and bands the lowest and highest seed; in the arm panels the open marker ($T=8500$) sits left of the filled one;

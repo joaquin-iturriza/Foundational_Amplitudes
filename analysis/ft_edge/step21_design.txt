@@ -160,3 +160,9 @@ SPatS's 1x point: the evidence for step 11's launch path is step 16's control C 
 within step 11's FatS at every read (val ratios 1.10, 0.766, 0.812, 1.21 at 885, 1882, 5830, 8500; par:ftedge_headbody).
 Case: if SPatS(34k)/SPatS(8.5k) is the only R1 ratio out of line with S and SP, the 1x point is suspect: SPatS rerun at
 8500 for seeds 42-44 (3 runs, ~1.2 GPU-h) before q2 is read (step 15's same-config rerun was 11x off).
+=== Note 2026-12-22 (repo-review FIX at c02ea86bc): the order of the labels on R2 ===
+One label per case, checked in this order: (b') converged (none of S, SP, SPatS moves beyond its R1 band), then
+"unresolved" (q2 within the band and below 1/1.5: it leans to pace, so more seeds), then (b) floor (q2 within the band,
+S falls beyond its R1 band). The order was not written before the read; it follows the revision's intent ("leans to
+pace -> more seeds"). The reader also applies the rule to the validation median at the final step k = T, because three
+34000-step runs select a checkpoint whose validation median is far above the final one; both reads are reported.

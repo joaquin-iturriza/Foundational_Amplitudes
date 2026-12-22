@@ -92,7 +92,8 @@ def main():
             if q2 < 1 / b:
                 lab = "pace"
             elif q2 <= b:
-                lab = ("converged" if not (moved("S", key) or moved(x, key)) else "unresolved at these seeds" if q2 < 1 / 1.5
+                # order (step21_design.txt note 2026-12-22): converged, then unresolved (leans to pace), then floor
+                lab = ("converged" if not any(moved(y, key) for y in ("S", "SP", "SPatS")) else "unresolved at these seeds" if q2 < 1 / 1.5
                        else "floor" if out["R1"]["S"][key]["class"] == "falls" else "unresolved at these seeds")
             else:
                 lab = "cost grows"
@@ -142,15 +143,16 @@ def main():
                         # which the checkpoint grid does not resolve
                         "reading": None if rr is None else "last interval at both horizons (unresolved by the grid)"
                         if set(kc34) == {34000} and set(kc8) == {8500} else "schedule (same k/T)" if rr > 2 else "pace (same k)"}
-        # a divergence: a val read above 10x its own start after the warmup, listed apart
-        for h, tt in ((34, t34), (8, t8)):
-            for sd, s in tt.items():
-                v = [s[k]["val"]["med_r"] for k in sorted(s) if k > 0]
-                # a divergence: non-finite, or the final read 10x above the run's best (the early rise of a fitted
-                # head, par:ftedge_fittedhead, is no divergence)
-                if not np.all(np.isfinite(v)) or v[-1] > 10 * min(v):
-                    out["blown"][f"{a} {h}k s{sd}"] = r3(max(v))
-    # the runs whose theta_sel is not their last step (best_vs_final.py 21: val median at theta_sel over the final's)
+    # a run that blew up: the log's 'Training diverged ... at step N' as step2_read.blowups reads it (its step2_read
+    # "blown", by run id: the step), for the 34000-step runs and their 1x points (step 11's F seed 42 is no arm here)
+    ids = {r["rid"]: (r["arm"], r["seed"]) for st in ("21", "17r", "11")
+           for r in json.load(open(os.path.join(HERE, "data", f"step{st}_runs.json"))) if r.get("rid")}
+    for st in ("21", "17r", "11"):
+        for rid, k in json.load(open(os.path.join(HERE, "data", f"step{st}_read.json"))).get("blown", {}).items():
+            if ids[rid][0] in ARMS and (st != "11" or ids[rid][0] == "SP"):
+                out["blown"][f"{ids[rid][0]} s{ids[rid][1]} ({rid})"] = k
+    # the runs whose theta_sel reads above the final weights (best_vs_final.py 21: val median at theta_sel over the
+    # final's); 1.05: above the 0.3-0.8% that two forward passes of the same weights differ by (step 17's sigma_mu_check)
     bvf = json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["21"]
     out["early_sel"] = {r["run"].rsplit("_", 1)[-1]: r3(r["best_over_final"]) for r in bvf if r["best_over_final"] > 1.05}
     json.dump(out, open(os.path.join(HERE, "data", "s21_read.json"), "w"), indent=1)
