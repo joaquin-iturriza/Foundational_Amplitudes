@@ -128,3 +128,23 @@ Not a few lr tests (D631): B changes the optimizer of the first phase to one who
 mechanism Part A's curvature bounds; D303 (par:v4_warm_start_repairs, _ramp) is its prior (damped normalized steps).
 Order: Part A submitted now; Part B's code (with a test: SGD steps equal -lr g exactly, the switch at step 850 resets the
 moments) built and its runs submitted after A's lambda_1, under this review.
+
+=== Revision 3 (2026-12-22), after the re-review FIX at b36c0526c ===
+Part A (may go ahead of B):
+1. h8_read.passes(grad=False): forward only for J v and the second differences; per run ~290 gradient-equivalents
+   (H Lanczos 120, G Lanczos 60 x (2 forwards + 1 backward), checks and true residuals ~50), ~15 min for the 6 runs
+   (step 19's 12 runs took 4.5 min at ~125 forward-equivalents each); --time 00:30:00, <= 0.5 GPU-h.
+2. Outcome (a) is decided by the lambda_1(G) ratio alone: a pure change of |w_mu| scales G by |w_mu|^2 and leaves its
+   eigenvectors' group shares unchanged. T = max(2.38, s_LPmu x s_Cmu), the product of the two arms' max/min spreads of
+   lambda_1(G); 2.38 is borrowed from par:ladder_relmeasure, and the predicted ~13x against a null ~1x separate at any T
+   between ~2.4 and ~6, so its choice does not decide the outcome. (b) is every pair at or below T; else mixed.
+   The TV read is apart: the top-5 span's energy-weighted group shares (lambda_j / sum lambda), LPmu_i against Cmu_i,
+   "moved" when every pair exceeds the largest within-arm TV between seeds: whether the head's direction, not only its
+   norm, moves the stiff directions.
+3. The check is the reader's: s20_read.py marks "check failed" (no outcome) when in an LPmu run v^T H v and the central
+   second difference differ by more than 10% along g or d_1; Lanczos convergence (residual estimates of lambda_1..3
+   below 1e-2) reported. The reader and its test are committed before the results are read.
+4. hv_floor = |g - g_again| / e0 recorded beside the lambdas (an eigenvalue whose |Hv| lies under it is noise).
+Part B (not under this review; back to the design-reviewer once its code exists): the normalized phase after the SGD
+phase starts with its own 850-step warmup from 0 (the original ramp shifted to step 850); k_r is read again after the
+switch; "start kept" means the training median inside LPmu's band through the end of the second warmup.

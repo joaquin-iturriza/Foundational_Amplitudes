@@ -444,9 +444,21 @@ def hess(rd):
             for n, x in unflat(theta + v).items():
                 params[n].copy_(x.to(params[n].dtype))
 
-    def passes(v, w=None):
-        """at theta + v: (L_MSE, per-event outputs); with w (per-event weights) also grad of sum(f * w) / 1, else of
-        sum r^2 / D: one backward per batch, the MSE only (design review: not evaluate's five)"""
+    def passes(v, w=None, grad=True):
+        """at theta + v: (L_MSE, per-event outputs, gradient); the gradient of sum(f * w) with w (per-event weights),
+        else of sum r^2 / D: one backward per batch, the MSE only (design review: not evaluate's five); grad=False a
+        forward only (no backward, gradient None)"""
+        if not grad:
+            put(v)
+            f_all, L, n_ev, b = [], 0.0, 0, 0
+            with torch.no_grad():
+                for data in exp.train_eval_loader:
+                    y_pred, y, _, _, _ = exp._forward_lloca(data)
+                    f = y_pred.flatten(1).mean(1); r = f - y.flatten(1).mean(1)
+                    assert torch.equal(y_ref[b], y), "the training loader's event order changed between passes"
+                    L += float((r ** 2).double().sum()); f_all.append(f.double()); n_ev += len(r); b += 1
+            assert n_ev == D, (n_ev, D)
+            return L / n_ev, torch.cat(f_all), None
         put(v)
         acc = torch.zeros_like(theta); f_all, L, n_ev, b = [], 0.0, 0, 0
         for data in exp.train_eval_loader:
@@ -474,7 +486,7 @@ def hess(rd):
         return (passes(e * v)[2] - passes(-e * v)[2]) / (2 * e)
 
     def gv(v, e=e0):   # (2/D) J^T J v
-        jv = (passes(e * v)[1] - passes(-e * v)[1]) / (2 * e)
+        jv = (passes(e * v, grad=False)[1] - passes(-e * v, grad=False)[1]) / (2 * e)
         return 2.0 / D * passes(zero, jv)[2]
     u = torch.zeros_like(theta)
     for k in ("muon", "adamw"):
@@ -484,11 +496,12 @@ def hess(rd):
     rec = {"run_dir": os.path.relpath(rd, ROOT), "D": D, "heterosc_mu_only": bool(cfg.training.get("heterosc_mu_only", False)),
            "n_params": int(theta.numel()), "mse_1": L0, "grad_norm": float(g.norm()), "d1_norm": float(d1.norm()), "eps": e0,
            "grad_noise": float((g - g_again).norm() / g.norm()),
+           "hv_floor": float((g - g_again).norm() / (HESS_EPS[0] * float(d1.norm()))),   # |Hv| below this is the gradient's noise
            "grad_norm_kind": {k: float(g[mvec[k]].norm()) for k in ("muon", "adamw")}}
     chk = {}
     for k, v in dirs.items():
         hvv = hv(v)
-        second = (passes(e0 * v)[0] - 2 * L0 + passes(-e0 * v)[0]) / e0 ** 2
+        second = (passes(e0 * v, grad=False)[0] - 2 * L0 + passes(-e0 * v, grad=False)[0]) / e0 ** 2
         chk[k] = {"rq_H": float(v @ hvv), "second_diff": second, "rq_H_eps2": float(v @ hv(v, HESS_EPS[1] * float(d1.norm()))),
                   "rq_G": float(v @ gv(v))}
     rec["rq"] = chk
