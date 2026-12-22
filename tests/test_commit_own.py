@@ -275,3 +275,15 @@ def test_results_tex_other_studys_hunks_left_out(repo):
     assert "NEW LOOP" in c and "NEW KIT" not in c and "unmarked" not in c
     assert "unattributed" in out and "kit_benchmark" in out          # what it left out is named
     assert "NEW KIT" in p.read_text()
+
+
+def test_status_skips_ignored_file(repo):
+    """an edited file under a gitignored path (backups/status_*.txt) is not an uncommitted line to commit"""
+    r, g, agent = repo
+    a = agent("a1", "loop_r: worker")
+    (r / ".gitignore").write_text("/backups/\n")
+    (r / "backups").mkdir()
+    (r / "backups" / "s.txt").write_text("x\n")
+    co.record("backups/s.txt", "a1", {0}, root=str(r), agent_meta=a)
+    edit(r, "docs/results.tex", "para 2 line\n", "para 2 LOOP_R\n", "a1", a)
+    assert [p for p, _, _ in co.status(str(r))] == ["docs/results.tex"]

@@ -370,6 +370,8 @@ def status(root=None):
             st = json.load(open(f))
         except (OSError, ValueError):
             continue
+        if git("check-ignore", "-q", "--", st["path"], root=root).returncode == 0:
+            continue                    # gitignored (and untracked): nothing to commit
         cur = lines(read_text(os.path.join(root, st["path"])))
         rec = view(st["path"], cur, root)
         cnt = {}
