@@ -1,4 +1,4 @@
-agent_redesign [57]: outcome rules fixed before the read (design draft 3, 2026-12-22; draft 1 FIX (eight
+agent_redesign [57]: outcome rules fixed before the read (design draft 5, 2026-12-22; passed: draft 4 FIX was one phrase, applied; draft 3 FIX (mark 2's readers) applied; draft 1 FIX (eight
 changes) and draft 2 FIX (three changes) by the design-reviewer, all applied)
 
 Purpose. The rule that turns a read's numbers into a verdict (labels, thresholds, the order they are checked in) is
@@ -33,11 +33,13 @@ Mechanism (facts listed, no parsing of outcome blocks; a note, never a block).
    rewritten) falls back to today's date-only comparison, labelled "date only (no sha)", never MISSING.
 2. (b)+(d) new fourth mark "after the data": boundary B = the earliest `finished` of the named runs (registry
    column `finished`; present for every completed FA run). Lists each commit with author date after B to the
-   design file of mark 1 and to the readers that design file names (paths ending .py found in its text), falling
-   back to the folder's `*read*.py` when it names none, and says which it used (sha, date, subject, hunk
-   headers), plus `git status --porcelain` for those paths. Shared readers the design does not name (readout.py,
-   step2_read.py for step 21) are left out, so step 21's first listing is s21_read.py's commits and the design's. Then: "say per commit whether it sets or changes an outcome rule". Nothing listed: "after the data: no
-   design or reader change". It does not judge which lines are rules.
+   design file of mark 1 and to its readers, the union of two sets, each named in the mark: (i) the .py files the
+   design text names whose first commit (`git log --diff-filter=A --format=%aI`) is after the design file's own
+   first commit (older shared tools it names, readout.py, trajectory.py, submit_step2.py for step 21, are left
+   out); (ii) the folder's `*read*.py` whose first commit is after the reviewed sha's author date, or, when the line
+   has no sha, after the runs' earliest `submitted` (readers written after the runs:
+   s21_read.py). Each listing gives sha, date, subject, hunk headers, plus `git status --porcelain` for those paths.
+   For step 21 the first listing is the design's own commits and s21_read.py's.
 3. Acknowledgement silences. A section line `outcome rule after the read: <sha> (<where disclosed>)`, or
    `not an outcome rule: <sha>` or `not an outcome rule: <sha>..<sha>` (a range, by author date), drops those
    shas from later marks; so the mark lists each change once, not under
@@ -72,6 +74,8 @@ Cases.
 - Folder shared by two studies (ft_edge, meeting_plan): both see the same files; acknowledgement lines are per
   section; acceptable.
 - Runs not in the registry: said, as today.
+- Reviews recorded before this check (no sha, ft_edge step 21's line included): mark 1 is date-only and would
+  not have listed 8652c55ad on live data; the class is caught only for reviews recorded `PASS at <sha>` from now on.
 - Registry or git unreadable: the mark says "unreadable" (fail open, as today).
 - Crash or restart: stateless apart from the section's acknowledgement lines.
 
@@ -81,6 +85,7 @@ ft_edge section text (all its `design reviewed` lines, steps 16-22), with step 2
 (`PASS at 81bbccafc (analysis/ft_edge/step21_design.txt)`):
  - mark 1 picks step 21's review, not step 22's, and lists 8652c55ad;
  - an old-form line without sha reads "date only (no sha)", not MISSING;
+ - with the live step-21 line (no sha), mark 2 still lists 80dc94696;
  - mark 2 lists 41578addd (design) and 80dc94696 (s21_read.py);
  - with `outcome rule after the read: 41578addd (...)` in the section, 41578addd is no longer listed;
  - a rebased copy of a commit (new committer date, old author date) is placed by its author date.
