@@ -1,11 +1,11 @@
 """kit_benchmark step 34e: what differs between LLoCa + Maitre factor's old seed-42 runs and the step-34 seeds.
 
-    python3 analysis/kit_benchmark/drift34e.py [<collection json of the loop-line run>]
+    python3 analysis/kit_benchmark/drift34e.py [<collection json of the loop-line run> [<its curves json, kit_curves.py runs>]]   (both relative to data/)
 
 OFFSET lines, bulk core: median |ln(pred/true)|, the signed median of ln(pred/true) (a constant offset of the network)
 and the rms about it, sqrt(mean ln^2 - 2 m <ln> + m^2) with <ln> taken as the median m (kit_zoom keeps no mean).
 START lines: validation mu MSE of the same seed (42) at the first evaluations, new over old: equal inputs and code give
-1 until round-off is amplified."""
+1 until round-off is amplified. With the loop-line run's curves, a START line of it over the old t t~ run, steps 36, 72."""
 import json, math, sys
 from seed_bars import RF, TT, UUG, UUGG, load
 
@@ -33,6 +33,10 @@ def main():
         n = C[f"kit_A_{p}_n100000_t1831_hpo_asym_cont_seeds_seed42"]["val"]
         print(f"START  {p:32s} new/old - 1 of the seed-42 validation MSE at steps 36, 72, 108, 1800: "
               + ", ".join(f"{n[i] / o[i] - 1:+.2g}" for i in (0, 1, 2, 49)))
+    if len(sys.argv) > 2:
+        o = load(CUR[TT])[f"kit_A_{TT}_n100000_t1831_hpo_asym_cont"]["val"]
+        (name, c), = load(sys.argv[2]).items()
+        print(f"START  {name} over old seed 42, - 1, at steps 36, 72: " + ", ".join(f"{c['val'][i] / o[i] - 1:+.3g}" for i in (0, 1)))
 
 
 if __name__ == "__main__":

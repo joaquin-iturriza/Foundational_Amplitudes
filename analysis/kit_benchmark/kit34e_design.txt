@@ -1,5 +1,5 @@
 kit_benchmark step [34e]: which code change moved the LLoCa + Maitre factor runs on one-loop t t~
-(design v2, 2026-12-23; the design-reviewer's FIX on v1 applied; one-loop numbers only)
+(design v2, 2026-12-23; the design-reviewer's FIX on v1 and its text FIX on v2 applied; one-loop numbers only)
 
 ORIGIN
 Joaquin did not ask for this test. It follows from the reproduction rule of the reviewed step-[34] design: a new seed-42
@@ -22,8 +22,10 @@ ALREADY READ (python3 analysis/kit_benchmark/drift34e.py; seed 42 old, seeds 42,
 - Same seed, validation MSE new/old - 1 at steps 36 and 72: u u~ g +1e-6, +1e-6 (equal up to round-off; by step 1800 a
   factor 14: the end point is chaotic at a fixed seed); u u~ g g -0.05, +0.17; t t~ +0.10, -0.64. So the inputs or code
   reaching the training changed on u u~ g g and t t~ and not on u u~ g. Loop lines exist on t t~ only, so u u~ g g needs
-  another change. The suspect is the stored Laplacian position encodings (4522c3ba1, 3a5ebbffe): before them degenerate
-  eigenvectors came from the node's LAPACK. The old run dirs are gone from CC, so the old encodings cannot be read.
+  another cause, which is not identified: another change, or round-off amplified faster there than on u u~ g. The
+  Laplacian position encodings (4522c3ba1, 3a5ebbffe) are an unlikely one: the reviewer reads no stored table in the new
+  runs' logs, CC's V100 nodes give identical encodings (plan/plan.yaml:76605), and u u~ g has the same repeated
+  eigenvalues yet matches. The old run dirs are gone from CC, so the old encodings cannot be read.
 - Scoring did not drift (reviewer, 2026-12-23): sqrt(validation MSE) x prepd_std against the scored bulk rms, 8.6e-4 and
   8.5e-4 for the old t t~ run, 5.3e-4 and 5.4e-4 for the new seed 42.
 
@@ -36,7 +38,10 @@ READ
    - within 1e-3 relative at both: the loop lines are the only change that reaches this training. [34e] closes for t t~.
    - within 1e-3 at step 36 only: printed as such; equal inputs with faster amplification of round-off is possible, and
      the label is "loop lines, step 72 not reproduced".
-   - otherwise: another change reaches it too; [34e] stays open on the encodings.
+   - otherwise: not reproduced by restoring the loop lines, cause not identified. The test is one-sided: a match is
+     conclusive, a mismatch does not prove another change. Any further search is its own design.
+   First read the run's GPU, CPU and `lap_pe_basis:` line from its log: a mismatch is read only from a CC V100 node with
+   a Xeon 4214R or 4114; on any other node it says nothing.
  2 Scored step: signed median, median |ln| and rms about the offset at 1800 and 1831, on this one training. Numbers
    only, no label: one training says nothing about the spread over seeds. The old rule kept the best evaluation up to
    step 1800; that this is step 1800 here is checked in result.json. The snapshot had no sigma stage, so only mu is read.
