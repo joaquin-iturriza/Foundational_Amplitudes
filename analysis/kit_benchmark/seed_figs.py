@@ -2,7 +2,7 @@
 
     python3 analysis/kit_benchmark/seed_figs.py
 
-Each figure keeps the reviewed spec of its one-seed version (labels, colours, axes) and takes new records: per bin the
+Each figure keeps the axes of its one-seed version's reviewed spec and takes new records and the arm styles of STYLE: per bin the
 median over an arm's seeds, its error bar from the lowest to the highest seed. Arms with one run (V/B; the bulk-only
 continuations, kept at seed 42 by the design) keep their one point per bin. Specs and figures under
 figs/rerun_final/seeds/."""
@@ -28,6 +28,33 @@ FIGS = [("all/finalA_all", UUG, "coll_y", A), ("all/finalA_all", UUG, "soft_x", 
         ("tt_loopr_B/finaltt_looprB", TT, "threshold_beta", LB), ("tt_loopr_B/finaltt_looprB", TT, "sudakov_sqrts", LB),
         ("ft_qqg/finalft_qqg", UUG, "coll_y", FT), ("ft_qqg/finalft_qqg", UUG, "soft_x", FT),
         ("ft_tt_vbsu/finalft_tt_vbsu", TT, "threshold_beta", FTT), ("ft_tt_vbsu/finalft_tt_vbsu", TT, "sudakov_sqrts", FTT)]
+
+
+# one colour and marker per network in every figure; the training is the line: solid and filled +hard, dashed and open
+# bulk only (cold read 2026-12-23: colours followed neither the network nor the training)
+FINAL, VB = {"color": "vermillion", "marker": "s"}, {"color": "blue", "marker": "o"}
+FACTOR, MLP = {"color": "orange", "marker": "D"}, {"color": "grey", "marker": "v"}
+BULK = {"line": "--", "open": True}
+KEYS = {"k_hard": {"label": "+hard", "color": "black", "marker": None, "key": True},
+        "k_bulk": {"label": "bulk only", "color": "black", "marker": None, "line": "--", "key": True}}
+
+
+def key(label, st):
+    return {**st, "label": label, "line": "", "key": True}
+
+
+FACTOR_L, MLP_L = "LLoCa + Maitre factor", "MLP, log invariants"
+STYLE = {"finalA_all": {"a0": {**FINAL, "label": "slim $R$"}, "a2": {**FACTOR, "label": FACTOR_L}, "a6": {**MLP, "label": MLP_L}},
+         "finaltt_loopr": {"a0": {**FINAL, "label": "slim $V/B-U$"}, "a1": {**VB, "label": "slim $V/B$"},
+                           "a2": {**FACTOR, "label": FACTOR_L}, "a3": {**MLP, "label": MLP_L}},
+         "finalB": {"k0": key("slim $R$", FINAL), "k1": key(FACTOR_L, FACTOR), "k2": key(MLP_L, MLP), **KEYS,
+                    "a0": FINAL, "a1": {**FINAL, **BULK}, "a2": FACTOR, "a3": {**FACTOR, **BULK}, "a4": {**MLP, **BULK}},
+         "finaltt_looprB": {"k0": key("slim $V/B-U$", FINAL), "k1": key("slim $V/B$", VB), "k2": key(FACTOR_L, FACTOR),
+                            "k3": key(MLP_L, MLP), **KEYS, "a0": FINAL, "a1": {**FINAL, **BULK}, "a2": VB, "a3": {**VB, **BULK},
+                            "a4": FACTOR, "a5": {**FACTOR, **BULK}, "a6": {**MLP, **BULK}},
+         "finalft_qqg": {"a0": {"color": "green", "marker": "^", "label": "slim $R$, fine-tuned"}, "a2": {**FINAL, "label": "slim $R$, from scratch"}},
+         "finalft_tt_vbsu": {"a0": {"color": "green", "marker": "^", "label": "slim $V/B-U$, fine-tuned"},
+                             "a4": {**FINAL, "label": "slim $V/B-U$, from scratch"}}}
 
 
 def points(arm, src, p, fam):
@@ -62,6 +89,9 @@ def main():
             for k in ("legend", "legend_cell", "h_mult", "legend_pt", "fit_top", "fit_pad", "room", "ylim"):
                 spec.pop(k, None)
             spec.update(legend="upper left", h_mult=1.5, legend_pt="min", fit_top=True, fit_pad=0.06)
+        st = STYLE[os.path.basename(stem)]
+        assert {d["arm"] for d in spec["records"]} == {a for a, v in st.items() if not v.get("key")}, stem   # no arm lost
+        spec["arms"] = st
         spec["out"] = f"{F}seeds/{os.path.basename(stem)}_{p}_{fam}"
         json.dump(spec, open(os.path.join(ROOT, spec["out"] + ".spec.json"), "w"), indent=1)
         subprocess.run([sys.executable, "tools/plot.py", spec["out"] + ".spec.json"], cwd=ROOT, check=True)

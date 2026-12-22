@@ -723,7 +723,7 @@ def rows(ps, spec, recs):
     """Named rows (one per process) in panels stacked one per class, x shared: records {panel, row (the row's
     label), arm, x, xerr? ([below, above])}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row), xticks
     (+ xticklabels),
-    legend_panel, a panel's vlines (x values drawn dotted; vline_label names them in the legend); each row's arms joined by a
+    legend_panel, join (false: no joining line), ticks_every (true: x tick labels under every panel), a panel's vlines (x values drawn dotted; vline_label names them in the legend); each row's arms joined by a
     thin grey line, so which way it moved reads at a glance."""
     P = spec["panels"]
     R = [list(dict.fromkeys(d["row"] for d in recs if d["panel"] == i)) for i in range(len(P))]
@@ -733,7 +733,8 @@ def rows(ps, spec, recs):
         pos = {r: k for k, r in enumerate(R[i])}
         for r in R[i]:
             x = [d["x"] for d in recs if d["panel"] == i and d["row"] == r]
-            ax.plot([min(x), max(x)], [pos[r]] * 2, color=ps.C.grey, lw=0.6, zorder=1)
+            if spec.get("join", True):   # false: rows whose arms carry error bars, which the line would run into
+                ax.plot([min(x), max(x)], [pos[r]] * 2, color=ps.C.grey, lw=0.6, zorder=1)
         for arm, a in spec["arms"].items():
             r = [d for d in recs if d["panel"] == i and d["arm"] == arm]
             kw = dict(_style(ps, a), linestyle="None", zorder=a.get("zorder", 2), label=a.get("label") if i == spec.get("legend_panel", 0) else None)
@@ -761,6 +762,8 @@ def rows(ps, spec, recs):
         if spec.get("xticks"):   # categorical x (e.g. one column per encoding entry)
             ax.set_xticks(spec["xticks"], spec.get("xticklabels") or [f"{t:g}" for t in spec["xticks"]])
             ax.xaxis.set_minor_locator(ps.mpl.ticker.NullLocator())
+        if spec.get("ticks_every"):   # x tick labels under every panel (a long stack's upper rows were misread by decades)
+            ax.tick_params(axis="x", labelbottom=True)
         if i < len(P) - 1:
             ax.set_xlabel("")
         if pn.get("label"):

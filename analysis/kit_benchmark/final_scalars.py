@@ -15,9 +15,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 D = "analysis/kit_benchmark/data/"
 OUT = "analysis/kit_benchmark/figs/rerun_final/scalars/"
 ROWS = {"ee_uug_me2": r"$e^+e^-\to u\bar ug$", "ee_uugg_me2": r"$e^+e^-\to u\bar ugg$",
-        "ee_tt_virt_finite": r"$e^+e^-\to t\bar t$, one loop"}
+        "ee_tt_virt_finite": r"$e^+e^-\to t\bar t$, one loop"}   # its error is on |V|: the captions say so
 ARMS = {"R": {"label": r"slim $R$", "color": "vermillion", "marker": "s", "dy": -0.12},
-        "VBU": {"label": r"slim $V/B-U$", "color": "sky", "marker": "P", "dy": -0.12},
+        "VBU": {"label": r"slim $V/B-U$", "color": "vermillion", "marker": "P", "dy": -0.12},
         "VB": {"label": r"slim $V/B$", "color": "blue", "marker": "o"},
         "factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D", "dy": 0.22},   # dodged: it sat on slim R at u u~ g +hard core (cold read)
         "mlp": {"label": "MLP, log invariants", "color": "grey", "marker": "v"}}
@@ -56,7 +56,7 @@ def core():
     draw({"kind": "rows", "records": recs, "arms": {k: v for k, v in ARMS.items() if k in used},
           "panels": [{"label": p[0]} for p in panels], "xscale": "log",
           "xlabel": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
-          "row_in": 0.26, "legend": "upper left", "panel_loc": "upper right"}, "core_bulk_seeds")
+          "row_in": 0.26, "join": False, "ticks_every": True, "legend": "upper left", "panel_loc": "upper right"}, "core_bulk_seeds")
     print(json.dumps(summ))
 
 
