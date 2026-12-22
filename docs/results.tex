@@ -14948,10 +14948,10 @@ For the fitted-head fine-tune, along the gradient and along the first update the
 a relative $4.33\times10^{-4}$ or better. For the parent's-head fine-tune it agrees to $3.24\times10^{-3}$ along the gradient, while along $d_1$
 the second difference is not resolved against a loss $3.5\times10^5$ times larger (relative gaps up to $2.3$); there
 the quadratic form changes by at most $1.22\times10^{-3}$ between two finite-difference steps. In every run the top three eigenvalues of $H$ and $G$ have relative residuals
-$|Gv-\lambda v|/|\lambda|$ of at most $2.01\times10^{-3}$ ($1.06\times10^{-2}$ for $\lambda_4$ and $\lambda_5$). The
+$|Av-\lambda v|/|\lambda|$, $A$ the operator, of at most $2.01\times10^{-3}$ ($1.06\times10^{-2}$ for $\lambda_4$ and $\lambda_5$). The
 fitted head sharpens the curvature far less than its norm predicts (Fig.~\ref{fig:ftedge_s20_curv}): $\lambda_1(G)$ is
 $119$ to $131$ against $88.3$ to $89.0$, $1.35$ to $1.47$ times per seed pair, against the $13$ to $15$ times and below
-the band $2.38$ (par.~\ref{par:ladder_relmeasure}); the seeds of each fine-tune spread at most $1.10$ times. It moves
+the threshold $2.38$ we take from the spread of test medians (par.~\ref{par:ladder_relmeasure}); the seeds of each fine-tune spread at most $1.10$ times. It moves
 where the stiffest directions sit. Weighted by their eigenvalues, the top five eigenvectors of $G$ put $0.338$ to $0.375$ of their weight
 on the head's mean row, against $0.493$ to $0.498$, and $0.117$ to $0.125$ on each of the last two blocks, against
 $0.0187$ to $0.0302$; the total-variation distance between the two fine-tunes' group shares, $0.239$ to $0.262$, exceeds
@@ -14959,8 +14959,9 @@ the $0.0368$ between seeds of one fine-tune. At the fitted start $H$ equals $G$ 
 parent's head adds a residual term ($\lambda_2$ to $\lambda_5$ of $H$ $13.3$ to $22.2$, against $0.952$ to $8.69$ for
 $G$). The gradient lies in the stiff span: its share in the top five eigenvectors of $G$ is $0.878$ to $0.980$, and its
 curvature $g^{\rm T}Hg/|g|^2$ is $63.0$ to $106$, against $78.4$ to $78.9$. The first update puts only $0.0264$ to
-$0.0367$ of its squared norm there, against $0.00837$ to $0.00852$, and its curvature, $1.50$ to $3.04$ against
-$0.286$ to $0.297$, is the one fitted along it in Sec.~\ref{par:ftedge_firststep}. This means that the start, whose
+$0.0367$ of its squared norm there, against $0.00837$ to $0.00852$, and its curvature is $1.50$ to $3.04$ against
+$0.286$ to $0.297$; for the fitted head this is the value fitted over step fractions in Sec.~\ref{par:ftedge_firststep},
+where the parent's head gives $0.255$ to $0.281$, a fit over finite steps rather than the local quadratic form. This means that the start, whose
 error is close to its minimum, is lost through a small part of the first update that enters stiff directions moved
 toward the last blocks; the head's norm does not raise their curvature the predicted $13$ to $15$ times. On the test median at the selected checkpoint both fine-tunes still end $9.89$ and $13.6$ times above the
 from-scratch network at the target's own standardization (Sec.~\ref{par:ftedge_mse}), so no read so far ties the
@@ -15016,13 +15017,16 @@ start's loss to the end gap.
 % src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
 % claim: pairs_test.LPmu/Smu.all.ratio=9.89
 % claim: pairs_test.Cmu/Smu.all.ratio=13.6
+% src: python3 analysis/ft_edge/s19_read.py --claims @9d5fe8b60
+% claim: curv.Cmu.curv_d1.0=0.255
+% claim: curv.Cmu.curv_d1.1=0.281
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s20_curv.pdf}
 \caption{Does the fitted head sharpen the curvature at the fine-tune's start? Far less than its head's norm predicts: its top
 eigenvalue is $1.35$ to $1.47$ times the parent's-head fine-tune's per seed (the seeds of each spread at most $1.10$
-times), below the band $2.38$ of test medians over seeds and searches on this target (par.~\ref{par:ladder_relmeasure})
+times), below the threshold $2.38$ taken from the spread of test medians (par.~\ref{par:ladder_relmeasure})
 and far below the $13$ to $15$ times its head's norm would give; the stiff directions move toward the last blocks, and the first update puts more of itself into them.
 One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$,
 $D_{\rm train}=3162$ training events; two fine-tunes of the pretrained parent whose mean is trained on its squared
