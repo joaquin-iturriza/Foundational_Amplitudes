@@ -101,6 +101,12 @@ def s18():
                     rec.append({"panel": p, "arm": a, "x": k, "y": y, "yerr": [y - min(v), max(v) - y]})
                 else:
                     rec += [{"panel": p, "arm": a, "x": k, "y": y}, {"panel": p, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
+    # panel 1: the fitted-head fine-tunes' k_r threshold (step-1 median x max(s_1, 2.38), s18_read.start; LP's and
+    # LPmu's agree to 3 digits), the line the caption's "leaves the band" reads against (cold read 2026-12-22)
+    from s18_read import start, by_arm
+    thr = start(by_arm())["LPmu"]["threshold"]
+    arms["thr"] = {"label": None, "color": A18["LPmu"][1], "marker": "None", "line": ":", "lw": 1}
+    rec += [{"panel": 0, "arm": "thr", "x": x, "y": thr} for x in (1, 92)]
     from s18_read import by_arm   # the whole run: validation median at the 24 read checkpoints (data/step18r_traj.json)
     for a, rs in by_arm().items():
         for k in sorted({s["step"] for s in rs[0]["steps"]} - {0}):
@@ -173,7 +179,7 @@ def grad():
                        {"label": "", "ylabel": r"$g_\sigma\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_{\rm NLL}\cdot d_1$ in the group", "yscale": "symlog", "ylinthresh": lt, **yt,
                         "xlabel": r"parameter group (head rows $\mu$, $\sigma$)", "xticks": [10 ** j for j in range(len(GROUPS))],
-                        "xticklabels": [n for _, n in GROUPS]}]}
+                        "xticklabels": [("\n" if j % 2 else "") + n for j, (_, n) in enumerate(GROUPS)]}]}   # staggered: the narrow panel ran them together
     p = os.path.join(HERE, "data", "h8_grad_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
