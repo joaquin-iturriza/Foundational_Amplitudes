@@ -108,3 +108,23 @@ end is itself what the next step measures:
   (d) reported with the per-seed reads; no run.
 Cost: Part A one GPU job on CC, 12 runs (LPmu 11510-12, Cmu 11520-22, Smu 11530-32, LP 11300-02), ~15 directions x
 4 alphas of 3162-event passes plus 12 gradients per run: ~0.1 GPU-h, --time 01:00:00.
+
+=== Revision 3 (2026-12-22), after the re-review FIX at f50453565/c7cae7e5d ===
+1. Construction check, exact: step1() recovers the step-1 gradient as trained (after clipping) from the moments of the
+   step-1 and step-2 checkpoints (Muon buf2 = mu buf1 + g1; AdamW m2 = b1 m1 + (1 - b1) g1), replays it and stops the
+   read when |d_replay - d_1| / |d_1| exceeds 1e-2 in either optimizer kind (h8_read.EXACT_TOL; the measured value is
+   reported). Also cos(g1, g_full) and |g1 - g_full| / |g_full| per kind: the mini-batch noise of the step itself.
+   "d_1 inside the minis' range" and Cmu's cos(d_full, d_1) are reported descriptions, not stops (the 1.25 and 0.9
+   thresholds are dropped).
+2. Outcome (a) compares the rescaled reads: (iii) and (iii') rescaled per kind to |d_1| against B = [min, max] of the
+   rescaled mini-batch replays' alpha-1 ratios and d_1's; the own-norm reads are reported beside them.
+3. Outcome (d), mixed: the next attempt is Part A on three more LPmu seeds (45-47) trained to step 2 at the same
+   schedule (3 runs of a few steps plus one replay job, < 0.2 GPU-h), then the outcome over six seeds.
+4. The committed reader: analysis/ft_edge/s19_read.py (exact check, B, outcome per seed, from the H19 lines).
+5. Part A's --time 00:40:00: step 18's h8 job (FA-ccin2p3-89775cf8, about 165 full passes per run on 12 runs) ended
+   within 26 min of submission (its data committed 05:05 against 04:39); step1 makes about 110 passes and 12 gradients
+   per run. The #SBATCH --time line is removed from job_h8.sh (the time comes at submit). GPU cost <= 0.67 GPU-h.
+6. step1() asserts is_weight_path null, loss_aggregation_tau 0, sign_head false and no dropout (torch Dropout or
+   lgatr's _dropout_prob).
+7. Part B, only on (a): its time per step from a step-7 search trial at batch >= 2000 read with site logs, else its own
+   first jobs; batch 3162's memory on the picked GPU checked first, else training.batch_accumulation.

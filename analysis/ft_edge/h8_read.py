@@ -202,6 +202,7 @@ def run_one(rd):
 K_MINI = 8                      # source: step 19 design revision 2 (K = 8 mini-batch replays)
 R_RAND = 4                      # source: step 19 design revision 2 (R = 4 random directions)
 ALPHAS19 = [0.25, 0.5, 1.0, 2.0]   # source: step 19 design revision 2
+EXACT_TOL = 1e-2                # source: step 19 design review 2026-12-22 (rounding of the recovered g1 inside Newton-Schulz)
 
 
 def step1(rd):
@@ -222,7 +223,11 @@ def step1(rd):
     assert not tr.get("per_process_accumulation"), "per_process_accumulation"
     assert not (ft.get("ewc") or {}).get("enabled", False) and getattr(exp, "ewc", None) is None, "EWC"
     assert tr.get("max_grad_norm") is None or BE.MIN_STEP_SKIP >= 1, "the max_grad_norm skip applies at step 1"
-    assert not any(isinstance(m, torch.nn.Dropout) and m.p > 0 for m in exp.model.modules()), \
+    # the eval-mode branches that differ from training (experiment.py): importance weights, the tau floor, the sign head
+    assert tr.get("is_weight_path") is None and float(tr.get("loss_aggregation_tau", 0.0) or 0.0) == 0.0 \
+        and not tr.get("sign_head", False), "a train-mode-only loss branch is on"
+    assert not any((isinstance(m, torch.nn.Dropout) and m.p > 0) or (getattr(m, "_dropout_prob", 0) or 0) > 0
+                   for m in exp.model.modules()), \
         "a dropout layer: the eval-mode replay gradient is not the training's"
     model = exp.model
     M = masks(model)
@@ -298,6 +303,44 @@ def step1(rd):
     gfull = {n: G["train"][n] for n in exp._h8_got}   # only what the training's backward reaches
     rec = {"run_dir": os.path.relpath(rd, ROOT), "D": D, "heterosc_mu_only": bool(cfg.training.get("heterosc_mu_only", False)),
            "mse_1": s1["mse"], "nll_1": s1["nll"], "lr_1": [g["lr"] for g in exp.optimizer.param_groups], "dirs": {}}
+    # the exact check (design-review FIX 2026-12-22): the step-1 gradient as trained, after clipping, recovered from the
+    # moments of ck1 and ck2 (Muon buf2 = mu buf1 + g1; AdamW m2 = b1 m1 + (1 - b1) g1), replayed; d_1 must follow
+    opt = exp.optimizer
+    pid = {id(p): n for n, p in params.items()}
+
+    def moments(ck):
+        opt.load_state_dict(ck["optimizer"])
+        out = {}
+        for g in opt.param_groups[:opt._n_muon]:
+            for p in g["params"]:
+                if "momentum_buffer" in opt.state[p]:
+                    out[pid[id(p)]] = ("muon", g["momentum"], opt.state[p]["momentum_buffer"].double().clone())
+        for g in opt._adamw.param_groups:
+            for p in g["params"]:
+                if "exp_avg" in opt._adamw.state[p]:
+                    out[pid[id(p)]] = ("adamw", g["betas"][0], opt._adamw.state[p]["exp_avg"].double().clone())
+        return out
+    m1, m2 = moments(ck1), moments(ck2)
+    assert m2, "no moments in the step-2 checkpoint"
+    g1 = {}
+    for n, (kind, c, b2) in m2.items():
+        b1 = m1[n][2] if n in m1 else torch.zeros_like(b2)
+        g1[n] = (b2 - c * b1) if kind == "muon" else (b2 - c * b1) / (1 - c)
+    d = replay(g1)
+    ex = {}
+    for k, m in kinds.items():
+        diff = {n: d[n] - d1[n] for n in m}
+        ex[f"rel_err_{k}"] = (dot(diff, diff, m) / max(dot(d1, d1, m), 1e-300)) ** 0.5
+        gm = {n: g1.get(n, torch.zeros_like(d1[n])) for n in m}
+        gf = {n: gfull.get(n, torch.zeros_like(d1[n])) for n in m}
+        ex[f"cos_g1_gfull_{k}"] = dot(gm, gf, m) / max((dot(gm, gm, m) * dot(gf, gf, m)) ** 0.5, 1e-300)
+        dg = {n: gm[n] - gf[n] for n in m}
+        ex[f"rel_g1_gfull_{k}"] = (dot(dg, dg, m) / max(dot(gf, gf, m), 1e-300)) ** 0.5
+    rec["exact"] = ex
+    if max(ex["rel_err_muon"], ex["rel_err_adamw"]) > EXACT_TOL:   # the replay does not reproduce training: stop
+        rec["error"] = f"exact replay off: {ex}"
+        shutil.rmtree(work, ignore_errors=True)
+        return rec
     rec["dirs"]["d1"] = read(d1, ALPHAS19)
     d = replay(gfull)
     rec["dirs"]["full"] = read(d, ALPHAS19); rec["dirs"]["full_scaled"] = read(scaled(d), ALPHAS19)
