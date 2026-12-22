@@ -221,7 +221,7 @@ def cont_jobs():
 
 def submit_cont(a):
     out, done = f"{R}/analysis/ft_edge/data/step22c_runs.json", []
-    taken = {r["run_dir"] for r in json.load(open(out))} if os.path.exists(out) else set()
+    taken = {r["run_dir"] for r in json.load(open(out)) if r.get("rid")} if os.path.exists(out) else set()
     for j in cont_jobs():
         tag = f"ee_ttbar_nlo {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
