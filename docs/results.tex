@@ -14358,8 +14358,12 @@ target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in ev
 training events, 8500 steps with a cosine learning rate after an 850-step warmup (dotted), three seeds each. Lines:
 geometric mean over the seeds; bands: lowest and highest seed; markers on the 24 read checkpoints; ticks on the upper
 edge: the steps the text compares (885 and 1882 just after the warmup, 5830 and the last step 8500).
-From left to right: validation median of $|r|$, $r=\ln((V/B)_{\rm pred}/(V/B)_{\rm true})$; the same for a
-ridge-regression head refit on the training events' last representation of the network at step $k$; the network with
+From left to right: validation median of $|r|$, $r=\ln((V/B)_{\rm pred}/(V/B)_{\rm true})$, where the three
+fitted-head fine-tunes lie on one another from step 10 to 1000; the same, $r_{\rm ridge}$, for a
+ridge-regression head refit on the training events' last representation of the network at step $k$ (at step 1 the
+parent's body gives $8.46\times10^{-4}$ and a randomly initialized body $1.22\times10^{-3}$: a linear read of the
+last representation is almost as good on a random body, so the refit says the body keeps its information, not that
+the parent's features are much better read linearly); the network with
 its head (the final linear layer) from step 1 and its body from step $k$ (for the frozen head the same network as
 the first panel); the head from step $k$ on the body from step 1 (for the head fitted with a free learning rate it rises from the
 start's error to $0.0837$ by step 885, against the network's own $0.067$: the head has followed the body away from its
@@ -14371,11 +14375,13 @@ rate 0.0018, the settings of every fine-tune; sky blue: the same with the head f
 frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted head
 frozen. The final values are in Fig.~\ref{fig:ftedge_s17r_measures}.}
 \label{fig:ftedge_s17_traj}
-% allow: 0.220 5.474 3162 8500 850 885 1882 5830 1 24 385 0.0018 because they are the standardization, the training size, the schedule, the read steps and the arms' settings
+% allow: 0.220 5.474 3162 8500 850 885 1882 5830 1 10 1000 24 385 0.0018 because they are the standardization, the training size, the schedule, the read steps and the arms' settings
 % src: python3 analysis/ft_edge/s17_read.py --claims @bb82506db
 % claim: arms.LP.swap_b1_885.g=0.0837
+% claim: arms.LP.refit_1.g=8.46e-4
+% claim: arms.S.refit_1.g=1.22e-3
 % claim: arms.LP.val_885.g=0.067
-% figure: analysis/ft_edge/data/s17_traj_spec.json drawn by tools/plot.py @16e4ebb14
+% figure: analysis/ft_edge/data/s17_traj_spec.json drawn by tools/plot.py @3053c0efa
 \end{figure}
 
 \begin{figure}[t]
@@ -14419,13 +14425,14 @@ $\min_{ij}|s_{ij}|/\hat s$ (the smallest invariant mass squared of two final-sta
 collision energy), and the events in none of these three. Markers: geometric mean over the seeds; bars: lowest and
 highest seed; $s$ the larger of two arms' seed spreads (highest over lowest seed), $2.38$ the seed-and-search spread
 of best-against-best fine-tunes at this training size; grey band: the from-scratch network at the parent's
-standardization, times and over $2.38$. Colours as in Fig.~\ref{fig:ftedge_s17_traj}: blue and
+standardization, times and over $2.38$; blue band: the same around the from-scratch network at the target's own
+standardization. Colours as in Fig.~\ref{fig:ftedge_s17_traj}: blue and
 vermillion from scratch at the target's own and at the parent's $\mu$, $\sigma$; grey fine-tuned with the parent's
 head; sky blue with the head fitted on the frozen parent; reddish purple that head at a tenth of the learning rate;
 orange that head frozen.}
 \label{fig:ftedge_s17r_measures}
 % allow: 0.220 5.474 3162 10 50 2.38 because they are the standardization, the training size, the regions' shares and the band readout.band(3162)
-% figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @16e4ebb14
+% figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @3053c0efa
 \end{figure}
 
 \begin{figure}[t]
@@ -14464,24 +14471,29 @@ Fig.~\ref{fig:ftedge_s17_traj}.}
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s17_selection.pdf}
-\caption{Where the validation loss has flattened over the last evaluations, the checkpoint it selects is worse on the
-validation median than the final weights, so the test medians of Fig.~\ref{fig:ftedge_s17r_measures} favour the
-from-scratch network at the parent's standardization, whose loss still falls at the end and which selects its last
-step; the slower fitted head's loss also still falls, yet one of its seeds selects a checkpoint $2.82$ times worse. One-loop $e^+e^-\to t\bar t$, the parent's $\mu=0.220$, $\sigma=5.474$ in every
+\caption{The validation loss, a mean squared error, and the validation median disagree on which late checkpoint is
+best: in every arm but the from-scratch network at the parent's standardization, whose loss falls steeply to the
+end and which selects its last step in every seed, some seed selects an earlier checkpoint that is worse on the
+median than the final weights. That happens where the loss has flattened (the parent's head: $5.96$ times worse at
+seed 42) and also where it still falls: the slower fitted head's seed 43 selects a checkpoint $2.82$ times worse and
+the frozen fitted head's seed 43 one $4.34$ times worse, at a loss $39.9\%$ below its final one. The test medians of
+Fig.~\ref{fig:ftedge_s17r_measures} are read at these checkpoints. One-loop $e^+e^-\to t\bar t$, the parent's $\mu=0.220$, $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$, three seeds each. The selection runs over every evaluation of the run (every 170
 steps). Left: the validation loss $L_{\rm val}$, the mean squared error of the standardized target that selects the
 checkpoint, from step 7650 (learning rate below 3\% of its peak), over its value at step 8500; lines: geometric mean
-over the seeds; bands: lowest and highest seed; diamonds: the selected step, median over the seeds with the earliest
-and latest as horizontal bars, at the geometric mean of the selected loss, each arm's offset along $k$ by up to
-$0.75\%$ so that those selecting step 8500 do not cover each other. Right: the validation median of $|r|$,
+over the seeds; bands: lowest and highest seed. Middle: the selected step, median over the seeds, bars the earliest
+and latest. Right: the validation median of $|r|$,
 $r=\ln((V/B)_{\rm pred}/(V/B)_{\rm true})$, at the selected checkpoint $\theta_{\rm sel}$ over that at the final
 weights $\theta_{8500}$; markers: geometric mean over the seeds; bars: lowest and highest seed. Colours as in
 Fig.~\ref{fig:ftedge_s17_traj}.}
 \label{fig:ftedge_s17_selection}
-% allow: 0.220 5.474 3162 170 7650 8500 3 0.75 because they are the standardization, the training size, the evaluation interval, the plotted range, the lr fraction there and the markers' offset (s17_selection.py dx)
+% allow: 0.220 5.474 3162 170 7650 8500 3 42 43 because they are the standardization, the training size, the evaluation interval, the plotted range, the lr fraction there and the seeds
 % src: python3 analysis/ft_edge/s17_read.py --claims @e88a34ee4
 % claim: selection.LPH01.s43.sel_over_final=2.82
-% figure: analysis/ft_edge/data/s17_selection_spec.json drawn by tools/plot.py @16e4ebb14
+% claim: selection.LPH0.s43.sel_over_final=4.34
+% claim: selection.C.s42.sel_over_final=5.96
+% claim: selection_loss.undercut_pct_head_frozen.0=39.9
+% figure: analysis/ft_edge/data/s17_selection_spec.json drawn by tools/plot.py @3053c0efa
 \end{figure}
 
 
