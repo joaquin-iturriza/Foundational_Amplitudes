@@ -120,7 +120,7 @@ def s18():
                        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
                         "yscale": "log", "vlines": [850]},
                        {"label": "", "ylabel": r"$L_{\rm MSE}(\theta_1+\alpha d_1)/L_{\rm MSE}(\theta_1)$", "yscale": "log",
-                        "xlabel": r"step fraction $\alpha$ of the first update $d_1$", "xticks": [0.5, 1, 2],
+                        "xlabel": r"$\alpha$ in $\theta_1+\alpha d_1$", "xticks": [0.5, 1, 2],
                         "xticklabels": ["0.5", "1", "2"], "yticks": [1, 2, 4]}]}
     p = os.path.join(HERE, "data", "h8_s18_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
