@@ -270,8 +270,22 @@ def s21():
     yield from s2("step21_runs.json", "s21")
 
 
+def s22c():
+    """step 22 Part C (step22_design.txt revisions 4-5): the 18 continuations of step 21's S, SPatS (seeds 42-47), LP, C
+    (42-44) from step 23320 to 34000, data/step22c_runs.json, the latest attempt per (arm, seed); their test medians at
+    the continuation's own selection (seeded with the step-23320 validation, resume_seed_best)"""
+    last = {}
+    for r in json.load(open(os.path.join(HERE, "data", "step22c_runs.json"))):
+        if r.get("rid"):
+            last[(r["arm"], r["seed"])] = r
+    for (arm, seed), r in sorted(last.items()):
+        idx = int(re.search(r"trial_(\d+)", r["run_dir"]).group(1))
+        yield dict(set="s22c", target="ee_ttbar_nlo", D=3162.0, arm=f"{arm}_t{idx}", seed=seed, run_dir=r["run_dir"],
+                   site="ccin2p3", recorded={}, repro=None)
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
