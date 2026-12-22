@@ -60,5 +60,53 @@ def main():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
+
+
+def s18():
+    """step 18 beside step 17: the mean trained on its squared error (training.heterosc_mu_only, sigma without
+    gradient until the sigma stage; dashed) against the Gaussian NLL (solid), steps 1-92 on all training events.
+    python3 analysis/ft_edge/h8_fig.py s18   -> data/h8_s18_fig_spec.json, figs/ft_edge_s18_start.{png,pdf}"""
+    from h8_summary import ARM18
+    runs = json.load(open(os.path.join(HERE, "data", "h8_read.json")))["runs"]
+    r18 = json.load(open(os.path.join(HERE, "data", "h8_read_s18.json")))["runs"]
+    by = {}
+    for r in runs + r18:
+        assert "error" not in r, r["run_dir"]
+        a = (ARM if "ftedge_s17_" in r["run_dir"] else ARM18)[r["run_dir"][-2]]
+        if a in ("LP", "C", "S", "SP", "LPmu", "Cmu", "Smu", "SPmu"):
+            by.setdefault(a, []).append(r)
+    assert all(len(v) == 3 for v in by.values()) and len(by) == 8, {a: len(v) for a, v in by.items()}
+    names = {"S": r"scratch, own $\mu$, $\sigma$", "SP": r"scratch, parent's $\mu$, $\sigma$",
+             "C": "fine-tune, parent's head", "LP": "fine-tune, fitted head"}
+    arms = {}
+    for a in ("S", "SP", "C", "LP"):
+        lab, c, m = ARMS[a]
+        for k, ls, tag in ((a, "-", "NLL"), (a + "mu", "--", "MSE")):
+            arms[k] = {"label": f"{names[a]}; {tag}", "color": c, "marker": m, "ms": 2.5, "line": ls,
+                       **({"open": True} if ls == "--" else {})}
+            arms[k + "_b"] = {"label": None, "color": c, "band": True}
+    Q = {"med_abs_ln": r"$\mathrm{med}_{\rm train}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
+         "mse_ln": r"$\langle\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})\rangle_{\rm train}$",
+         "ln_sigma": r"$\langle\ln\sigma\rangle$"}
+    rec = []
+    for p, q in enumerate(Q):
+        for a in arms:
+            if a.endswith("_b"):
+                continue
+            for k in sorted({s["step"] for s in by[a][0]["steps"]} - {0}):
+                v = [next(s for s in r["steps"] if s["step"] == k)[q] for r in by[a]]
+                rec += [{"panel": p, "arm": a, "x": k, "y": float(np.median(v))},
+                        {"panel": p, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s18_start", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
+            "panels": [{"label": "", "ylabel": Q["med_abs_ln"], "yscale": "log"},
+                       {"label": "", "ylabel": Q["mse_ln"], "yscale": "log"},
+                       {"label": "", "ylabel": Q["ln_sigma"], "yscale": "linear"}]}
+    p = os.path.join(HERE, "data", "h8_s18_fig_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+
+
 if __name__ == "__main__":
-    main()
+    s18() if sys.argv[1:2] == ["s18"] else main()
