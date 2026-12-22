@@ -141,8 +141,11 @@ def keep_and_read(orig, new, stepdir):
     # the reader's best read and interp line end at it; the continuation saves model_run0_best (its run_idx), not run1
     # (FA-ccin2p3-b921ee43: the run1 glob copied nothing for all 18 continuations)
     best = glob.glob(os.path.join(new, "models", "model_run*_best.pt*"))
-    assert len(best) == 1, f"{new}/models: best checkpoints {best}"
-    shutil.copyfile(best[0], os.path.join(rd, "models", os.path.basename(best[0])))
+    assert len(best) <= 1, f"{new}/models: best checkpoints {best}"
+    if best:
+        shutil.copyfile(best[0], os.path.join(rd, "models", os.path.basename(best[0])))
+    else:   # a continuation that never beat its seeded 23320 validation (resume_seed_best) saves none: read it anyway
+        print(f"KEEP_NO_BEST {new}: the read has no best and no interp line", flush=True)
     return subprocess.run([sys.executable, os.path.join(R, "analysis/ft_edge/trajectory.py"), rd,
                            "--out", os.path.join(new, "trajectory.json")]).returncode
 
