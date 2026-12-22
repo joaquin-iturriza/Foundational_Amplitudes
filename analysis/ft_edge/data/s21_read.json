@@ -292,7 +292,11 @@
     "ratio_8.5k": 7.02,
     "q2": 0.708,
     "band": 2.31,
-    "label": "floor"
+    "label": "floor",
+    "reach_S_x34k": {
+     "point": 625.0,
+     "two_sigma": 6.55
+    }
    },
    "mse": {
     "ratio_34k": 1.13,
@@ -306,7 +310,11 @@
     "ratio_8.5k": 8.37,
     "q2": 0.65,
     "band": 1.88,
-    "label": "unresolved at these seeds"
+    "label": "unresolved at these seeds",
+    "reach_S_x34k": {
+     "point": 233.0,
+     "two_sigma": 9.12
+    }
    }
   },
   "SP": {
@@ -315,7 +323,11 @@
     "ratio_8.5k": 5.46,
     "q2": 0.654,
     "band": 1.97,
-    "label": "unresolved at these seeds"
+    "label": "unresolved at these seeds",
+    "reach_S_x34k": {
+     "point": 63.7,
+     "two_sigma": 4.95
+    }
    },
    "mse": {
     "ratio_34k": 1.56,
@@ -329,13 +341,39 @@
     "ratio_8.5k": 7.12,
     "q2": 0.562,
     "band": 1.63,
-    "label": "pace"
+    "label": "pace",
+    "reach_S_x34k": {
+     "point": 28.1,
+     "two_sigma": 6.08
+    }
    }
   },
   "outcome": {
    "all": "HP confound",
    "mse": "unresolved at these seeds",
    "val_T": "HP confound"
+  },
+  "pairs": {
+   "all": {
+    "q2_SPatS_over_q2_SP": 1.08,
+    "band": 2.23
+   },
+   "val_T": {
+    "q2_SPatS_over_q2_SP": 1.16,
+    "band": 2.14
+   }
+  },
+  "SPatS_s11S": {
+   "all": {
+    "ratio_8.5k": 7.64,
+    "q2": 0.65,
+    "band": 2.07
+   },
+   "val_T": {
+    "ratio_8.5k": 7.45,
+    "q2": 0.731,
+    "band": 1.9
+   }
   }
  },
  "R3": {

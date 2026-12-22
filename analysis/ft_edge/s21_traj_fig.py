@@ -22,20 +22,23 @@ gm = lambda v: float(np.exp(np.mean(np.log(v))))
 r3 = lambda x: float("%.3g" % x)
 HOR = ((8500, lambda a: S.traj(*S.ONE_X[a])), (34000, lambda a: S.traj("21", a)))
 BLOCKS = [f"block{i}" for i in range(8)]
-QTY = (("val", r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s: s["val"]["med_r"]),
-       ("val_train", r"$\mathrm{med}_{\rm val}|\ln r|/\mathrm{med}_{\rm train}|\ln r|$", lambda s: s["val"]["med_r"] / s["train"]["med_r"]),
-       ("gap", r"$\mathrm{med}_{\rm val}|\ln r|/\mathrm{med}_{\rm val}|\ln r_{\rm refit}|$", lambda s: s["val"]["med_r"] / s["refit_val"]["med_r"]),
-       ("dist_blocks", r"blocks' $\mathrm{med}_g|\theta_g(k)-\theta_g(0)|/|\theta_g(0)|$", lambda s: float(np.median([s["dist_rel"][b] for b in BLOCKS]))),
-       ("dist_head", r"head's $|\theta(k)-\theta(0)|/|\theta(0)|$", lambda s: s["dist_rel"]["head"]),
-       ("step", r"$\mathrm{med}_g|\theta_g(k)-\theta_g(k')|/|\theta_g(k')|$", lambda s: float(np.median([v for v in s["step_rel"].values() if v]))),
-       ("momentum", r"Muon momentum norm", lambda s: S._onorm(s)))
+# f(row at k, k, k' the previous checkpoint); cold read 3: two figures (output side, weights side), not seven panels a row
+OUT = (("val", r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s, k, kp: s["val"]["med_r"]),
+       ("val_train", r"$\mathrm{med}_{\rm val}|\ln r|\,/\,\mathrm{med}_{\rm train}|\ln r|$", lambda s, k, kp: s["val"]["med_r"] / s["train"]["med_r"]),
+       ("gap", r"$\mathrm{med}_{\rm val}|\ln r|\,/\,\mathrm{med}_{\rm val}|\ln r_{\rm refit}|$", lambda s, k, kp: s["val"]["med_r"] / s["refit_val"]["med_r"]))
+WTS = (("dist_blocks", r"$\mathrm{med}_{g\in{\rm blocks}}\,\Delta_g(k,0)$", lambda s, k, kp: float(np.median([s["dist_rel"][b] for b in BLOCKS]))),
+       ("dist_head", r"$\Delta_{\rm head}(k,0)$", lambda s, k, kp: s["dist_rel"]["head"]),
+       # the change between checkpoints per step in between: log-spaced checkpoints made the raw change follow the spacing
+       ("step", r"$\mathrm{med}_g\,\Delta_g(k,k')/(k-k')$", lambda s, k, kp: float(np.median([v for v in s["step_rel"].values() if v])) / (k - kp)),
+       ("momentum", r"$|m|$, Muon's momentum", lambda s, k, kp: S._onorm(s)))
+QTY = OUT + WTS
 REG = (("top10_M2", "10% largest $V/B$"), ("bottom50_M2", "50% smallest $V/B$"), ("singular10_ymin", r"10% smallest $y_{\min}$"), ("rest", "the rest"))
 
 
 def series(tr, f, T):
     """{k/T: [per-seed values]} over the steps every seed has (k > 0)"""
-    ks = sorted(set.intersection(*(set(s) for s in tr.values())) - {0})
-    return {k / T: [f(s[k]) for s in tr.values()] for k in ks}
+    ks = sorted(set.intersection(*(set(s) for s in tr.values())))
+    return {k / T: [f(s[k], k, kp) for s in tr.values()] for kp, k in zip(ks, ks[1:])}
 
 
 def draw(name, qty, ncols):
@@ -47,19 +50,53 @@ def draw(name, qty, ncols):
     for row, (T, get) in enumerate(HOR):
         for j, (key, ylab, f) in enumerate(qty):
             p = row * len(qty) + j
-            panels.append({"label": f"$T={T}$" if j == 0 else "", "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log",
-                           "xlabel": r"$k/T$, $k$ the step"})
+            panels.append({"label": f"$T={T}$", "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log",
+                           "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]})   # the warmup's end (cosanneal_warmup_frac 0.1)
             for a in S.ARMS:
                 for x, v in series(get(a), f, T).items():
                     rec += [{"panel": p, "arm": a, "x": x, "y": gm(v)}, {"panel": p, "arm": a + "b", "x": x, "lo": min(v), "hi": max(v)}]
                     claims.setdefault(key, {}).setdefault(a, {}).setdefault(str(T), {})[f"{x:.3g}"] = r3(gm(v))
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s21_{name}", "arms": arms, "records": rec,
-            "sharey": False, "ncols": ncols, "legend_spare": True, "xscale": "log", "panels": panels,
+            "sharey": False, "ncols": ncols, "legend_spare": name == "traj", "spare_h_mult": 0.7, "xscale": "log", "panels": panels,
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
     p = os.path.join(HERE, "data", f"s21_{name}_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
     return claims
+
+
+def regions_fig():
+    """per region, X/S of the val median at k = T against T, bars 2 standard errors of ln(X/S) from both arms' seeds
+    (s21_fig's ratio panels); returns {region: {arm: {T: {ratio, band}}}}"""
+    arms, rec, res = {}, [], {}
+    dx = {a: 1 + 0.02 * (i - 2) for i, a in enumerate(S.ARMS)}
+    for a in S.ARMS[1:]:
+        arms[a] = {"label": LAB[a][0], "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "-"}
+    fin = {(a, T): get(a) for a in S.ARMS for T, get in HOR}
+    for p, (reg, lab) in enumerate(REG):
+        for T, _ in HOR:
+            v = {a: [s[max(s)]["val"]["regions"][reg] for s in fin[(a, T)].values()] for a in S.ARMS}
+            for a in S.ARMS[1:]:
+                r = gm(v[a]) / gm(v["S"])
+                b = float(np.exp(2 * np.sqrt(S.se2(v[a]) + S.se2(v["S"]))))
+                rec.append({"panel": p, "arm": a, "x": T * dx[a], "y": r, "yerr": [r - r / b, r * b - r]})
+                res.setdefault(reg, {}).setdefault(a, {})[str(T)] = {"ratio": r3(r), "band": r3(b)}
+        for a in ("SPatS", "SP"):   # the cost's change between horizons: q2 against its band (s21_read's R2 rule)
+            x = [v_ for v_ in (res[reg][a]["34000"], res[reg][a]["8500"])]
+            q2 = x[0]["ratio"] / x[1]["ratio"]
+            vv = [[s[max(s)]["val"]["regions"][reg] for s in fin[(y, T)].values()] for y in (a, "S") for T, _ in HOR]
+            b = float(np.exp(2 * np.sqrt(sum(S.se2(z) for z in vv))))
+            res[reg][a]["q2"], res[reg][a]["q2_band"] = r3(q2), r3(b)
+    panels = [{"label": lab, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ at $k=T$ / first arm's",
+               "yscale": "log", "xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$",
+               "ylim": [0.8, 30], "yticks": [1, 2, 5, 10, 20], "yticklabels": ["1", "2", "5", "10", "20"]} for p, (_, lab) in enumerate(REG)]
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s21_regions", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "panels": panels, "panel_loc": "upper right",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
+    p = os.path.join(HERE, "data", "s21_regions_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    return res
 
 
 def summary(out):
@@ -74,16 +111,11 @@ def summary(out):
                                        "val_train_T": vt[last], "gap_min_before_T": min(v for k, v in gp.items() if k != last),
                                        "gap_T": gp[last], "dist_blocks_T": out["traj"]["dist_blocks"][a][T][last],
                                        "dist_head_T": out["traj"]["dist_head"][a][T][last]}
-            for reg in REG:
-                rv = out["regions"][reg[0]]
-                sm[a][T]["regionT_over_S_" + reg[0]] = r3(rv[a][T][last] / rv["S"][T][last])
     return sm
 
 
 def main():
-    out = {"traj": draw("traj", QTY, len(QTY)),
-           "regions": draw("regions", tuple((k, r"$\mathrm{med}_{\rm val}|\ln r|$, " + lab, (lambda s, k=k: s["val"]["regions"][k]))
-                                            for k, lab in REG), len(REG))}
+    out = {"traj": {**draw("traj", OUT, len(OUT)), **draw("weights", WTS, len(WTS))}, "regions": regions_fig()}
     out["summary"] = summary(out)
     json.dump(out, open(os.path.join(HERE, "data", "s21_traj_fig.json"), "w"), indent=1)
     if "--claims" in sys.argv:   # the last {...} line, read by tools/verify_claims.py

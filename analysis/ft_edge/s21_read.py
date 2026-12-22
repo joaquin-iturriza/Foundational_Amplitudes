@@ -104,6 +104,25 @@ def main():
         out["R2"].setdefault("outcome", {})[key] = (
             L["SP"] if L["SP"] == L["SPatS"] else "HP confound" if {L["SP"], L["SPatS"]} & {"pace", "floor"}
             else f"SPatS {L['SPatS']}, SP {L['SP']}")
+    # design review of step 22 (2026-12-22): do the two pairs' shrinks differ? q2(SPatS)/q2(SP), S cancels; band from
+    # the four terms. SPatS/S with step 11's S as its 1x S (the same launch path as SPatS's 1x seeds). The horizon at
+    # which the cost reaches 1, cost(T) = cost(34k) (T/34000)^-beta, beta = -ln q2 / ln 4, as a multiple of 34000, at the
+    # point estimate and at q2's lower two-sigma end q2/band (none when q2 >= 1)
+    for key in ("all", "val_T"):
+        xs = [te[("SPatS", key, 34)], te[("SPatS", key, 8)], te[("SP", key, 34)], te[("SP", key, 8)]]
+        q = (g(xs[0]) / g(xs[1])) / (g(xs[2]) / g(xs[3]))
+        out["R2"].setdefault("pairs", {})[key] = {"q2_SPatS_over_q2_SP": r3(q),
+                                                 "band": r3(float(np.exp(2 * np.sqrt(sum(se2(v) for v in xs)))))}
+        s11 = list(per_run("11", "S", key).values()) if key != "val_T" else [r[max(r)]["val"]["med_r"] for r in traj("11", "S").values()]
+        c8 = g(te[("SPatS", key, 8)]) / g(s11)
+        c34 = out["R2"]["SPatS"][key]["ratio_34k"]
+        q = c34 / c8
+        b = float(np.exp(2 * np.sqrt(sum(se2(v) for v in (te[("SPatS", key, 34)], te[("S", key, 34)], te[("SPatS", key, 8)], s11)))))
+        out["R2"].setdefault("SPatS_s11S", {})[key] = {"ratio_8.5k": r3(c8), "q2": r3(q), "band": r3(b)}
+        for x in ("SPatS", "SP"):
+            r = out["R2"][x][key]
+            reach = lambda qq: None if qq >= 1 else r3(r["ratio_34k"] ** (np.log(4) / -np.log(qq)))
+            r["reach_S_x34k"] = {"point": reach(r["q2"]), "two_sigma": reach(r["q2"] / r["band"])}
     spr = lambda v: max(v) / min(v)
     for f in FT:
         for ref in ("SPatS", "SP", "S"):
