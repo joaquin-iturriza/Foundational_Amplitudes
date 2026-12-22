@@ -34,7 +34,7 @@ PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's wei
          ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"))
 import cells  # noqa: E402
 # FTEDGE_STEP=6: step 6's read (steps 8 and 9 included), =10: step 10's (same design rules, their own files)
-SET = {"6": "s6", "10": "s10", "11": "s11", "13r": "s13r", "14r": "s14r", "15r": "s15r", "16r": "s16r", "17r": "s17r"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks;
+SET = {"6": "s6", "10": "s10", "11": "s11", "13r": "s13r", "14r": "s14r", "15r": "s15r", "16r": "s16r", "17r": "s17r", "18r": "s18r"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks;
 #   13r: step 13's SP reruns at trial 1099 beside step 11's S; 14r: step 14's width picks beside 13r's S and SP
 # step 14 (design 2026-12-15): each own-mean width against S, and the mean shift M = SP / the parent's width at own mean
 PAIRS = PAIRS + tuple((w, "S", f"the target's width {w}") for w in ("sd0p3611", "sd0p8938", "sd2p212", "sd5p474")) + (
@@ -49,6 +49,15 @@ PAIRS = PAIRS + (("C", "FatS", "the launch path at the step-16 commit on CC agai
                    ("SR", "the sigma row reset"), ("FZ", "blocks 0-7 frozen"))
     for p in ((a, "C", w), (a, "SP", w + ", against scratch at the parent's standardization"),
               (a, "S", w + ", against scratch")))
+# step 18 (step18_design.txt): the mean trained on its MSE (training.heterosc_mu_only, sigma fitted after) against the NLL
+PAIRS = PAIRS + (("LPmu", "LP", "the fitted-head fine-tune's mean on the MSE against the NLL"),
+                 ("LPmu", "Smu", "the fitted-head fine-tune against scratch, both on the MSE"),
+                 ("LPmu", "SPmu", "the fitted-head fine-tune against scratch at the parent's standardization, both on the MSE"),
+                 ("Cmu", "C", "the parent's-head fine-tune's mean on the MSE against the NLL"),
+                 ("Cmu", "LPmu", "the parent's head against the fitted head, both on the MSE"),
+                 ("Cmu", "Smu", "the parent's-head fine-tune against scratch, both on the MSE"),
+                 ("Smu", "S", "scratch at the target's standardization, the MSE against the NLL"),
+                 ("SPmu", "SP", "scratch at the parent's standardization, the MSE against the NLL"))
 RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET != "s2")
 # every submission: a resubmission replaces a run refused at start, but one that blew up stays listed apart beside its
 # repeat, never replaced by it (step 9's SP+osh seed 44, FA-jeanzay-529b15ea at step 4340, 2026-12-15)

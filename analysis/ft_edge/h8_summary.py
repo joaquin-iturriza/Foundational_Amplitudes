@@ -8,16 +8,19 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARM = {"0": "LP", "1": "LPH0", "2": "LPH01", "3": "C", "4": "S", "5": "SP"}   # step 17's trial 113<a><seed>
+ARM18 = {"1": "LPmu", "2": "Cmu", "3": "Smu", "4": "SPmu"}                    # step 18's trial 115<a><seed>
 r3 = lambda x: float("%.3g" % x)
 
 
 def main():
     runs = json.load(open(os.path.join(HERE, "data", "h8_read.json")))["runs"]
+    f18 = os.path.join(HERE, "data", "h8_read_s18.json")
+    runs += json.load(open(f18))["runs"] if os.path.exists(f18) else []
     by = {}
     for r in runs:
         assert "error" not in r, r
-        assert "ftedge_s17_" in r["run_dir"], f"{r['run_dir']}: ARM is step 17's trial numbering"
-        by.setdefault(ARM[r["run_dir"][-2]], []).append(r)
+        assert "ftedge_s17_" in r["run_dir"] or "ftedge_s18_" in r["run_dir"], f"{r['run_dir']}: arms by step 17/18's trial numbering"
+        by.setdefault((ARM if "ftedge_s17_" in r["run_dir"] else ARM18)[r["run_dir"][-2]], []).append(r)
     out = {"steps": {}, "grad": {}, "update": {}}
     for a, rs in by.items():
         med = lambda xs: r3(np.median(xs))
