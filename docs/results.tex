@@ -14690,14 +14690,14 @@ against step 7 on the likelihood. $\sigma$ plays no part in it: the mean of $\ln
 through step 43. The first update descends the squared error to first order (cosine $0.119$ between the update and
 the negative gradient, $0.109$ to $0.169$ over the seeds) and still raises it: along the update the training squared
 error grows $1.14$-fold at half the step, $1.61$-fold at the full step and $3.50$-fold at twice the step, against
-$1.05$-fold at the full step on the likelihood, while every other network lowers its own. The fitted start lies in a
+$1.05$-fold at the full step on the likelihood, while every other network lowers it along its own first update. The fitted start lies in a
 valley of the squared error narrower than the first update. On this loss too the fine-tune does not keep the
 parent's edge. On the test median at the selected checkpoint the fine-tune with the fitted head reaches
 $1.11\times10^{-4}$ and that with the parent's head $1.53\times10^{-4}$, against $1.12\times10^{-5}$ from scratch at
 the target's own standardization: $9.89$ and $13.6$ times, beyond the spreads of $4.73$ and $1.75$
-(Fig.~\ref{fig:ftedge_s18r_measures}). From scratch the loss matters little on the median, $1.15$ times the
+(Fig.~\ref{fig:ftedge_s18r_measures}). From scratch the choice of loss matters little on the median, $1.15$ times the
 likelihood's value at the target's standardization and $1.73$ at the parent's, both within the band. On the mean
-squared error of $\ln(V/B)$ the squared error is worse than the likelihood for the fine-tune with the parent's head
+squared error of $\ln(V/B)$, training on the squared error is worse than on the likelihood for the fine-tune with the parent's head
 ($13.2$ times) and from scratch at the parent's standardization ($11.5$ times), beyond the spreads. The error
 distributions move with the median, and every network trained on the squared error reproduces the distribution of
 $\ln(V/B)$ (Figs.~\ref{fig:ftedge_s18r_delta}, \ref{fig:ftedge_s18r_truepred}).
