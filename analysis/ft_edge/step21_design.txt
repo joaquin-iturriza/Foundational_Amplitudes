@@ -78,3 +78,65 @@ finds it bears on the end gap beyond that.
 
 Not a few lr tests (D631): this changes no HP; it reads the horizon, the one axis along which E3 says none of the
 networks has finished.
+
+=== Revision 2 (2026-12-22), after design review FIX on draft 1 (at ed1e1b175) ===
+Replaces the Design, Reads, Outcomes, Cost and the horizon-prior sentence above.
+
+His words on horizons (site decisions): D12 (2026-10-06) "Okay, put on hold the 32k runs for now, ... resume them only
+when I say", scoped by D7 to "the item of the list about extending horizons to 32k, not literally every run that lasts
+32k steps" (the transfer plan's horizon item, not ft_edge); D57 "before extending the horizon, perhaps a HP sweep is
+needed"; D61 "I guess we can try 16k, and 32k no sweep, and see what happens" (his precedent for a no-sweep horizon
+read, on this target). D57's caution is answered by SPatS below (every scratch/fine-tune arm at one set of HPs) and by
+reading the HP confound apart, not by a sweep.
+
+Arms (seeds 42-44, 34000 steps = 4 x 8500; everything else as the 1x runs):
+  S      from scratch, target's own standardization: its search's pick, lr 0.00183, batch 385 (step 17's S)
+  SPatS  from scratch, parent's standardization, S's HPs (lr 0.00183, batch 385): step 11's SP config
+         (sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml), whose 8500-step runs (step 11, 2026-12-14 launch path) are its
+         1x point; step 17 reproduced step 16/13r at a later commit, so the 1x point is not rerun
+  SP     from scratch, parent's standardization, its own search's pick (step 13): lr 0.00283, batch 290 (step 17's SP)
+  LP     fine-tuned, head fitted on the frozen parent: not searched; S's lr (lr_scale 0.2339 x 0.007817), batch 385,
+         layer_decay 1.0 (step 17's LP)
+  C      fine-tuned, parent's head: as LP without the probe (step 17's C)
+S, SPatS, LP and C share every HP and differ only in standardization and initialization. 15 runs.
+Schedule: cosine over the run with training.cosanneal_warmup_frac 0.1 (D685) kept, so the warmup is 3400 steps at
+34000 (850 at 8500): a uniformly stretched schedule. Early phases (LP's head undone by step 416 at 1x) are compared on
+k/T, not on k. Checkpoints 4 x step 17's (k/T equal to the 1x runs'; the first is step 4). Step checkpoints kept
+(job_traj.sh --keep-steps, as step 17) for later weight reads.
+
+Reads (test median at theta_sel, val median along k/T; trajectory.py inside each job):
+  R1  per arm X(34000)/X(8500);
+  R2  the standardization's cost at both horizons, SPatS/S and SP/S, each 34000 against 8500: the ratio of ratios
+      q2 = [SP(34k)/S(34k)] / [SP(8.5k)/S(8.5k)];
+  R3  each fine-tune over SPatS, SP and S, at 34000 against 8500;
+  R4  val median and val/train along k/T at both horizons;
+  R5  the weights along k/T at both horizons (his "what the weights do across the training"): per-group distance from
+      theta_0, update size step_rel, the Muon momentum norm, and the last representation's ridge refit against the
+      output (the output-to-feature gap, par:ftedge_selection: "the output reaches its features only in the cosine
+      tail"). Outcome: the gap closes at the same k/T at both horizons (the anneal sets when; the gap is the schedule's)
+      or at the same k (pace: it needs a number of steps); stated per arm.
+Noise for R2 (an estimate, assumption: per-seed ln test medians normal with the spread of step 17's 3 seeds, the same at
+both horizons; sigma ~ ln(max/min)/1.69 for 3 draws): S 1.95 and SP 1.89 give sigma_ln 0.395 and 0.377, so
+sigma(ln q2) = sqrt(2 (0.395^2 + 0.377^2) / 3) = 0.446 and a change of q2 below e^(2 x 0.446) = 2.4x is not resolved.
+The reader computes this from the per-seed values of both horizons and uses it in place of the estimate.
+The prior on pace (E3): val SP/S is 17.9 at step 5830 and 7.12 at 8500 (data/s21_prior.json traj): the ratio shrinks
+during the anneal.
+Outcomes (on R2, for SPatS/S and SP/S each; (a) or (b) only when both agree, else "HP confound", reported as such):
+  (a) pace: q2 below 1/2.4 (the cost shrinks with compute beyond noise). For the D746 question to Joaquin (2026-12-21)
+      this adds a third option: longer fine-tunes under D746, at the cost of the horizon at which SP reaches S; next:
+      that horizon read (8x, its own design).
+  (b) floor: q2 within [1/2.4, 2.4] while S, SP fall beyond noise (R1), or nothing falls (draft 1's (d), merged): the
+      standardization's cost does not shrink with compute; the D746 question stays as asked (a narrower width, or
+      parents whose pooled width is at most ~15x the target's spread), and the fine-tune's end edge is what it keeps
+      over SPatS/SP (R3). If S or SP move by less than 2.4x and q2 is within, the label is "unresolved at 3 seeds",
+      not floor.
+  (c) on R3, apart: a fine-tune over SPatS falls beyond noise (pulls ahead with compute): the pretraining's edge grows
+      with compute; next: whether it reaches S at a longer horizon. Can co-occur with (a) or (b).
+Cost: 15 runs x ~1.7 h (step 11's slowest 8500-step job 1464 s, x4, plus evaluations; validation stays 100 evaluations
+per run, validate_frac 0.01, so this overcounts) = ~25 GPU-h est., under 30; --time 03:00:00 (1.76x), at most
+45 GPU-h at the wall. Disk 0.5 GB per run with the kept step checkpoints (as step 17), 7.5 GB; CC free disk read at
+submission. Site: site pick (no Jean Zay).
+Launch: analysis/ft_edge/submit_step2.py --picks s21 --disk-gb 0.5 (trials 11700-11742; dry run checked),
+sweep/sweep_config_ftedge_s21_{scr,spats,sp,ft}_ee_ttbar_nlo.yaml (= the 1x configs, sweep_name only).
+Step 20 Part B: dropped (design review agrees): with E1 on the test median at theta_sel every fine-tune ends within the
+band of SP whatever its start, so the start does not order the end gap.

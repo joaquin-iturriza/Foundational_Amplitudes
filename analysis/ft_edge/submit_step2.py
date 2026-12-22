@@ -45,9 +45,10 @@ S17 = {"LP": {"fine_tune.linear_probe": "true"},
 S18 = {"LP": ("LP", {}), "LPmu": ("LP", {"training.heterosc_mu_only": "true"}), "Cmu": ("C", {"training.heterosc_mu_only": "true"}),
        "Smu": ("S", {"training.heterosc_mu_only": "true"}), "SPmu": ("SP", {"training.heterosc_mu_only": "true"})}
 # step 21 (design analysis/ft_edge/step21_design.txt): step 17's S, SP, LP, C at 4x the horizon, everything else equal
-S21 = ("S", "SP", "LP", "C")
+# plus SPatS, scratch at the parent's standardization with S's HPs (step 11's SP config; design review FIX 2026-12-22)
+S21 = ("S", "SPatS", "SP", "LP", "C")
 T21 = 4 * T
-CKPT21 = sorted({int(x) for x in np.round(np.geomspace(1, T21, 25))})   # step 17's log-spaced list over the longer run
+CKPT21 = [4 * c for c in CKPT]   # k/T as in the 1x runs (design review FIX 2026-12-22)
 SPSRCH = "ftedge_s13_spsrch_ee_ttbar_nlo"   # SP: step 13's search pick (trial 1099), as step 13r
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
 
@@ -111,6 +112,8 @@ def arm_hp(t, arm):
         base, extra = S18[arm]
         n, hp = s17_hp(t, base, s)
         return n.replace("ftedge_s17_", "ftedge_s18_"), {**hp, **extra}
+    if PICKS == "s21" and arm == "SPatS":   # step 11's SP (S's HPs, the parent's standardization) through its step-21 copy
+        return f"ftedge_s21_spats_{t}", s
     if PICKS == "s21" and arm in S21:   # step 17's arm through the step-21 copy of its config
         n, hp = s17_hp(t, arm, s)
         return n.replace("ftedge_s17_", "ftedge_s21_"), hp
@@ -161,7 +164,7 @@ def source_of(t, arm):
         return f"runs/{sweep(t, 'ft')}/trial_{F655:04d}"
     if PICKS in ("s17", "s21") and arm == "SP" or PICKS == "s18" and arm == "SPmu":
         return f"runs/{SPSRCH}/trial_{sp_pick():04d}"
-    scr = arm in ("S", "SP", "Smu", "SPmu") or arm.startswith("SP+") or arm == "SatF" or arm in S14
+    scr = arm in ("S", "SP", "Smu", "SPmu", "SPatS") or arm.startswith("SP+") or arm == "SatF" or arm in S14
     return trial_dir(t, "scr" if scr else "ft")
 
 
@@ -241,7 +244,7 @@ def main():
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "1.7" if PICKS == "s21" else "0.4",
                *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {21 if PICKS == 's21' else 18 if PICKS == 's18' else 17 if PICKS == 's17' else 16 if PICKS == 's16' else 15 if PICKS == 's15' else 14 if PICKS == 's14' else 13 if PICKS == 's13' else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
-               "--hdr=--cpus-per-task=4", "--", rd, *(["--keep-steps"] if PICKS in ("s17", "s18") else []), "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
+               "--hdr=--cpus-per-task=4", "--", rd, *(["--keep-steps"] if PICKS in ("s17", "s18", "s21") else []), "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
         if a.site == "ccin2p3":
