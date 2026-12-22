@@ -78,7 +78,7 @@ reported beside it):
       DyHPO searches of the ft and scr configs with training.heterosc_mu_only=true, best against best, before the edge
       is called lost on the MSE; beside them the trajectory read of LPmu against Smu after 885 (refit, per-block
       refit, swap), and Cmu against LPmu says whether the fitted start matters at all.
-  (c) LPmu rises like LP (k_r within one read step of LP's): H8 is not the cause of the rise. Next: the gradient split
+  (c) LPmu rises like LP (k_r at most one read step after LP's, earlier included): H8 is not the cause of the rise. Next: the gradient split
       of LPmu (its mean-term update) at steps 1-10, then H7 (the batch: a full-batch arm, batch 3162) on MSE.
   (d) LPmu keeps the start longer than LP (k_r more than one read step after LP's) but loses it within the warmup
       (k_r <= 885): the sigma term was part of the cause. Next: the gradient split of LPmu at the read steps around
@@ -95,5 +95,7 @@ Cost: 15 runs at step 17's 0.4 GPU-h est. each = 6 GPU-h est., at most 10 GPU-h 
 under 25 min), 12 runs (4.8, 8) if LP is dropped; plus the h8_read GPU job over the arms, ~0.6 GPU-h. site pick (no
 Jean Zay); --keep-steps ~0.34 GB per run plus ~0.2 GB transient: --disk-gb 0.6 (CC free disk read at submission).
 submit_step2.py --picks s18 (trial indices 11500-11542, run names ftedge_s18_*); sweep configs
-sweep/sweep_config_ftedge_s18_{ft,scr,sp}_ee_ttbar_nlo.yaml = step 17's with sweep_name only. A set s18r in cells.py
+sweep/sweep_config_ftedge_s18_{ft,scr,sp}_ee_ttbar_nlo.yaml = step 17's with sweep_name only. Launch: `site pick FA --jobs 15`; then `python analysis/ft_edge/submit_step2.py --picks s18 --site <pick> --disk-gb 0.6`,
+with `--only ' (LPmu|Cmu|Smu|SPmu) '` when the pick is ccin2p3 (the tag is '<target> <arm> <seed>': the spaces keep
+LP from matching LPmu). A set s18r in cells.py
 with step 17's C, S, SP; reread CPU job; `FTEDGE_STEP=18r readout.py traj --cat`; h8_read.py on all 15.
