@@ -1180,6 +1180,10 @@ def test_prereg_marks_replay_ft_edge_step21():
     assert "c3121d2c5" not in m1.split("design changed after its review:")[1]
     assert "41578addd" in m2 and "80dc94696" in m2 and "s21_read.py" in m2
     # an old-form line without a sha reads date only, never MISSING; mark 2 still lists the reader's commit
+    sec, runs = _s21(w, live)
+    m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
+    assert "date only (no sha)" in m1 and "design changed after" not in m1          # not step 20's sha
+    assert "analysis/ft_edge/step21_design.txt" in m2 and "step16_design" not in m2 and "step22_design" not in m2
     sec, runs = _s21(w, [re.sub(r"PASS \(?at ", "PASS (", l) for l in live])
     m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
     assert "MISSING for" not in m1 and "date only (no sha)" in m1

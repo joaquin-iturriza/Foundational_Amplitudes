@@ -945,7 +945,7 @@ def _design_records(sec):
             continue
         sh = re.match(r"\s*:?\s*PASS \(?at ([0-9a-f]{7,40})\b", txt)        # the record's own verdict, not a later reviewer's
         clause = re.split(r";|\.\s", txt[txt.index("PASS"):])[0]
-        f = re.search(r"([\w./-]*design[\w.-]*\.txt)", clause)
+        f = re.search(r"([\w./-]*design[\w.-]*\.txt)", clause) or re.search(r"([\w./-]*design[\w.-]*\.txt)", txt)
         recs.append((m.group(1), sh and sh.group(1), f and f.group(1)))
     return recs
 
@@ -969,15 +969,17 @@ def design_marks(sec, study, runs):
         for d, sh, f in _design_records(sec):
             ts = _first_commit_of(sh) if sh else None
             f = next((x for x in ([f] if f and "/" in f else [f, folder + "/" + f] if f else []) if (_git("ls-files", x) or "").strip()), None)
-            recs.append((d, sh if ts else None, ts, [f] if f else designs, sh if sh and not ts else None))
+            recs.append((d, sh if ts else None, ts, [f] if f else designs, sh if sh and not ts else None, bool(f)))
         bad, dateonly, bases, changed = [], [], [], {}
         for r in sub:
-            # the latest review (by its date; at equal dates one with a sha) at or before this run's submission
+            # the latest review at or before this run's submission: by its date, then by how recently its named design
+            # file was committed before the submission, then one with a sha; a sha-less latest record is date only
             cand = [x for x in recs if (x[2] <= sub[r] if x[2] else iso(_stamp((x[0], None))[0])[:10] <= iso(sub[r])[:10])]
             if not cand:
                 bad.append(r)
                 continue
-            b = max(cand, key=lambda x: (x[0], bool(x[2]), x[2] or 0))
+            act = lambda x: max([c[1] for c in _log(*x[3]) if c[1] <= sub[r]] or [0]) if x[5] else 0
+            b = max(cand, key=lambda x: (x[0], act(x), bool(x[2]), x[2] or 0))
             bases.append(b)
             if not b[2]:
                 dateonly.append(r)
