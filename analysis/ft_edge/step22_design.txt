@@ -459,3 +459,9 @@ F1 corrected after the re-review's FIX (at 824079de6), replacing F1's comparison
   F1c: the val loader's event count read in the job and written into each row (not 5000).
   F1d: F5's tiny run writes its own result json (best_step, val_steps, val_mse_curve); the injected class must fail F1
   under the F1b tolerance.
+F1 as built (9eb9abd70, after the repo review's FIX there; how the check is run, not an outcome rule): the best is
+  read after the sigma stage's promotion, since promote_final_model replaces the pre-stage best in models/; its mean
+  output is the selected step's because run.py check_stage_kept_mean asserts every non-sigma tensor bit-identical to
+  the pre-stage best before promoting. A run counts as promoted exactly when <run>/sigma_stage/models is the link
+  promote_final_model makes; for any other run the best's step is asserted equal to best_step - 1. A continuation's
+  read/ dir takes only the continuation's own result.json (its config.yaml is the original's), else it refuses.

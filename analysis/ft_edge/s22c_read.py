@@ -118,8 +118,10 @@ def draw(name, recs, arms, panels, ncols, spare=0.7):
 def test_sel(tr):
     """test median at theta_sel per continuation (data/reread_s22c_ccin2p3.npz, the continuation's models/<best> after its
     sigma stage, D276). theta_sel is the continuation's selection (seeded with the step-23320 validation,
-    resume_seed_best) unless the original's lowest val_loss_no_reg at k <= 23320 lies below the continuation's best:
-    then it is the original's (not read here: listed). Per arm the seed gmean with min-max, X/S with band exp(2 se)."""
+    resume_seed_best) unless the original's lowest val mu-MSE (val_mse_curve, the heterosc_select=mu_mse selection) at
+    k <= 23320 lies below the continuation's best: then it is the original's, not read here, and the read refuses
+    (revision 5(d) keeps every run; a dropped seed would shrink n silently). Per arm the seed gmean with min-max, X/S
+    with band exp(2 se) (revision 8's per-k val band carried to the test read by this reader, not by the design)."""
     import re as _re
     sys.path.insert(0, HERE)
     import readout
@@ -139,8 +141,9 @@ def test_sel(tr):
         src.append({"arm": a, "seed": sd, "cont_best_val": r3(cbest), "orig_best_val_to_23320": r3(opre),
                     "theta_sel": "continuation" if cbest <= opre else "original (not read)"})
         t = tag.get(r["run_dir"])
-        if cbest <= opre and t in runs:
-            per[a][sd] = readout.measures(runs[t]["r"])["med_r"]
+        assert cbest <= opre, f"{a} seed {sd}: theta_sel is the original's (val {opre} < {cbest}); its test median is not read"
+        assert t in runs, f"{a} seed {sd}: {r['run_dir']} not in the s22c reread"
+        per[a][sd] = readout.measures(runs[t]["r"])["med_r"]
     arms = {a: {"gm": r3(gm(list(v.values()))), "min_max": [r3(min(v.values())), r3(max(v.values()))], "n": len(v)}
             for a, v in per.items() if v}
     pairs = {}

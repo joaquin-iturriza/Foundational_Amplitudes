@@ -257,7 +257,7 @@ def outputs_only(a, rd, out):
     rel = [r["cpu_gpu_rel"] for r in rec["steps"] if "cpu_gpu_rel" in r]
     rec["cpu_gpu_rel_max"] = max(rel) if rel else None
     shutil.rmtree(work, ignore_errors=True)
-    json.dump(rec, open(out, "w"), indent=1)
+    dump(rec, out)
     print("OUTPUTS_DONE " + json.dumps({"run_dir": rd, "out": out, "cpu_gpu_rel_max": rec["cpu_gpu_rel_max"]}), flush=True)
 
 
@@ -308,9 +308,11 @@ def f1_tol(z, y, mse):
 def result_of(rd, cfg):
     """the run's result json: <run_dir>/result.json (a continuation, or a run whose inherited sweep result existed),
     for a continuation's read/ dir the continuation's, else training.result_path (a sweep trial's results file)"""
-    for f in (os.path.join(rd, "result.json"),
-              os.path.join(os.path.dirname(rd), "result.json") if os.path.basename(rd) == "read" else None,
-              cfg.training.get("result_path", None)):
+    if os.path.basename(rd) == "read":   # its config.yaml is the original's: its result_path is the original's record
+        f = os.path.join(os.path.dirname(rd), "result.json")
+        assert os.path.exists(f), f"{rd}: the continuation's {f} is missing"
+        return f
+    for f in (os.path.join(rd, "result.json"), cfg.training.get("result_path", None)):
         if f and os.path.exists(f):
             return f
     raise AssertionError(f"{rd}: no result json (result.json or training.result_path {cfg.training.get('result_path')})")
@@ -334,7 +336,9 @@ def val_check(rd, out, inject=None):
     c = load(best[0])
     # a HETEROSC run's best is the sigma stage's (promoted, run.py promote_final_model): its step is the stage's, and
     # its mean output the step's (the stage trains only the sigma row, mu detached); else its step is best_step's
-    promoted = os.path.isdir(os.path.join(rd if os.path.basename(rd) != "read" else os.path.dirname(rd), "sigma_stage"))
+    # (check_stage_kept_mean asserts every non-sigma tensor bit-identical to the pre-stage best before the promotion);
+    # promoted exactly when promote_final_model linked the stage's models/ back (a stage killed before it is not)
+    promoted = os.path.islink(os.path.join(rd if os.path.basename(rd) != "read" else os.path.dirname(rd), "sigma_stage", "models"))
     assert promoted or c.get("step") == bs - 1, f"{best[0]}: step {c.get('step')}, best_step {bs}"
     # before the load: _init_ewc re-fits a linear-probe fine-tune's head on a cold build (the class F5 injects)
     exp._init_loss(); exp._init_regularization(); exp._init_ewc()
@@ -359,7 +363,7 @@ def val_check(rd, out, inject=None):
            "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[-1]),
            "nll_abs_diff": abs(float(exp.val_loss_no_reg[-1]) - float(R["val_curve"][i])), "injected": inject is not None}
     shutil.rmtree(work, ignore_errors=True)
-    json.dump(row, open(out, "w"), indent=1)
+    dump(row, out)
     print("VALCHECK " + json.dumps(row), flush=True)
     return row
 
@@ -425,8 +429,14 @@ def probe(a, rd, out):
         rec["reads"].append(row)
         print("PROBE " + json.dumps({"run": os.path.basename(rd), **{x: row[x] for x in row if x != "df_rms_each"}}), flush=True)
     shutil.rmtree(work, ignore_errors=True)
-    json.dump(rec, open(out, "w"), indent=1)
+    dump(rec, out)
     print("PROBE_DONE " + out, flush=True)
+
+
+def dump(rec, out):
+    """the json written whole or not at all (a resubmit skips a run whose json exists)"""
+    json.dump(rec, open(out + ".tmp", "w"), indent=1)
+    os.replace(out + ".tmp", out)
 
 
 def load(path):
@@ -579,7 +589,7 @@ def main():
                 shutil.copyfileobj(fi, fo)
             rec["kept"].append(dst)
     shutil.rmtree(work, ignore_errors=True)
-    json.dump(rec, open(out, "w"), indent=1)
+    dump(rec, out)
     print("TRAJECTORY_DONE " + out, flush=True)
 
 
