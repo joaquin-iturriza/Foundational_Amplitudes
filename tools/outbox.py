@@ -30,7 +30,7 @@ The hook (.claude/hooks/outbox_hook.py) calls prompt(), live_pre() and stop() fr
 OUTBOX_RUNS_DB, OUTBOX_STUDIES, OUTBOX_NOTICES, OUTBOX_SUPERVISOR_LOCK, OUTBOX_SUPERVISOR_HEARTBEAT,
 OUTBOX_SUPERVISOR_OFF and OUTBOX_EVENTS_SEEN override paths (tests). The session is
 $CLAUDE_CODE_SESSION_ID unless --session is given."""
-import argparse, datetime as dt, fcntl, glob, hashlib, json, os, re, shlex, sqlite3, subprocess, sys, time
+import argparse, datetime as dt, fcntl, fnmatch, glob, hashlib, json, os, re, shlex, sqlite3, subprocess, sys, time
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
@@ -872,6 +872,151 @@ def run_submitted(ids):
         return {}
 
 
+def run_times(ids):
+    """{id: (submitted, finished)} from the registry, read-only; None when it cannot be read"""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=10)
+        rows = {r[0]: (r[1], r[2]) for r in c.execute(
+            "SELECT id, submitted, finished FROM runs WHERE id IN (%s)" % ",".join("?" * len(ids)), ids)}
+        c.close()
+        return rows
+    except Exception:
+        return None
+
+
+def _log(*paths):
+    """[(sha, author epoch, subject)] of the commits to paths, by author date (%aI), never --since; raises when git fails"""
+    r = _git("log", "--format=%H %aI %s", "--", *paths)
+    if r is None:
+        raise OSError("git log")
+    return [(h, dt.datetime.fromisoformat(d).timestamp(), s) for h, d, s in (l.split(" ", 2) for l in r.splitlines())]
+
+
+def _first_commit(path):
+    r = _git("log", "--diff-filter=A", "--format=%aI", "--", path) or _git("log", "--format=%aI", "--", path)
+    ts = [dt.datetime.fromisoformat(l).timestamp() for l in (r or "").split()]
+    return min(ts) if ts else None
+
+
+def _ack(sec):
+    """the section's acknowledged shas and author-date ranges (`outcome rule after the read: <sha>`, `not an outcome rule: <sha>[..<sha>]`)"""
+    one = [m for m in re.findall(r"outcome rule after the read: ([0-9a-f]{7,40})\b", sec)]
+    rng = re.findall(r"not an outcome rule: ([0-9a-f]{7,40})(?:\.\.([0-9a-f]{7,40}))?", sec)
+    spans = []
+    for x, y in rng:
+        t = [_first_commit_of(z) for z in (x, y or x)]
+        if None not in t:
+            spans.append((min(t), max(t)))
+    return one, spans
+
+
+def _first_commit_of(sha):
+    r = _git("log", "-1", "--format=%aI", sha)
+    return dt.datetime.fromisoformat(r.strip()).timestamp() if r and r.strip() else None
+
+
+def _listed(commits, ack):
+    one, spans = ack
+    return [c for c in commits if not any(c[0].startswith(a) for a in one)
+            and not any(lo <= c[1] <= hi for lo, hi in spans)]
+
+
+def _fmt(c):
+    return "%s %s %s" % (c[0][:9], dt.datetime.fromtimestamp(c[1]).astimezone().isoformat(), c[2][:70])
+
+
+def _design_records(sec):
+    """the PASS records of the section's `design reviewed <date>` lines: (date, sha or None, design file or None)"""
+    recs = []
+    for m in re.finditer(r"design reviewed " + _DAY + r"(.*?)(?=design reviewed \d{4}-|\n|$)", sec):
+        txt = m.group(3)
+        if "PASS" not in txt:
+            continue
+        sh = re.search(r"PASS \(?at ([0-9a-f]{7,40})\b", txt)
+        f = re.search(r"([\w./-]*design[\w.-]*\.txt)", txt)
+        recs.append((m.group(1), sh and sh.group(1), f and f.group(1)))
+    return recs
+
+
+def design_marks(sec, study, runs):
+    """C9 marks 1 and 2 of design prereg_design_2026-12-22 [57] for the named runs: (mark 1 text, mark 2 text);
+    notes only, and 'unreadable' when git or the registry cannot be read"""
+    times = run_times(runs)
+    if times is None:
+        return "design reviewed: unreadable (run registry)", "after the data: unreadable (run registry)"
+    unknown = [r for r in runs if not (times.get(r) or (None,))[0]]
+    sub = {r: times[r][0] for r in runs if r not in unknown}
+    note = "; not in the run registry: %s" % ", ".join(unknown) if unknown else ""
+    try:
+        if _git("rev-parse", "--git-dir") is None:
+            raise OSError("git")
+        ack = _ack(sec)
+        folder = (re.search(r"^- folder:\s*`?([^\s`]+)", sec, re.M) or [0, "analysis/%s" % study])[1].rstrip("/")
+        designs = [f for f in (_git("ls-files", folder) or "").split() if "design" in os.path.basename(f) and f.endswith(".txt")]
+        recs = []
+        for d, sh, f in _design_records(sec):
+            ts = _first_commit_of(sh) if sh else None
+            recs.append((d, sh if ts else None, ts, [f] if f else designs))
+        bad, dateonly, bases, changed = [], [], [], {}
+        for r in sub:
+            # the latest review (by its date; at equal dates one with a sha) at or before this run's submission
+            cand = [x for x in recs if (x[2] <= sub[r] if x[2] else iso(_stamp((x[0], None))[0])[:10] <= iso(sub[r])[:10])]
+            if not cand:
+                bad.append(r)
+                continue
+            b = max(cand, key=lambda x: (x[0], bool(x[2]), x[2] or 0))
+            bases.append(b)
+            if not b[2]:
+                dateonly.append(r)
+                continue
+            for c in _listed(_log(*b[3]), ack):
+                if b[2] < c[1] <= sub[r] and not c[0].startswith(b[1]):
+                    changed.setdefault(c[0], (c, b[1]))
+        m1 = "design reviewed: " + ("OK for its %d run(s)" % len(runs) if not bad else
+                                    "MISSING for %s (no design reviewed on or before submission)" % ", ".join(bad))
+        if dateonly:
+            m1 += " (date only (no sha) for %d run(s))" % len(dateonly)
+        if changed:
+            m1 += "; design changed after its review: " + "; ".join("%s (review at %s)" % (_fmt(c), b[:9]) for c, b in changed.values())
+        m1 += note
+        fin = [times[r][1] for r in sub if times[r][1]]
+        if not sub or not fin:
+            return m1, "after the data: no finished run in the registry" + note
+        B = min(fin)
+        dfiles = list(dict.fromkeys(f for b in bases for f in b[3]))
+        names = set()
+        for f in dfiles:
+            t0 = _first_commit(f)
+            try:
+                txt = open(os.path.join(GIT, f)).read()
+            except OSError:
+                continue
+            for n in re.findall(r"[\w./-]+\.py\b", txt):
+                for cand_path in (n, folder + "/" + n):
+                    if _git("ls-files", cand_path, ).strip():
+                        t1 = _first_commit(cand_path)
+                        if t0 is not None and t1 is not None and t1 > t0:
+                            names.add(cand_path)
+        thr = min([b[2] for b in bases if b[2]] or [min(sub.values())])
+        readers = [f for f in (_git("ls-files", folder) or "").split() if fnmatch.fnmatch(os.path.basename(f), "*read*.py")
+                   and (_first_commit(f) or 0) > thr]
+        files = dfiles + sorted(names | set(readers))
+        after = _listed([c for c in _log(*files) if c[1] > B], ack) if files else []
+        parts = []
+        for c in after:
+            hunks = [l[:80] for l in (_git("show", "--format=", "-U0", c[0], "--", *files) or "").splitlines() if l.startswith("@@")]
+            parts.append("%s [%s]" % (_fmt(c), " | ".join(hunks[:4])))
+        st = (_git("status", "--porcelain", "--", *files) or "").strip()
+        m2 = "after the data (first finished %s; design %s, readers %s): %s" % (
+            iso(B), ", ".join(dfiles) or "none", ", ".join(sorted(names | set(readers))) or "none",
+            ("commits after it: " + "; ".join(parts)) if parts else "none")
+        if st:
+            m2 += "; uncommitted: " + " ".join(st.split("\n"))
+        return m1, m2
+    except Exception:
+        return "design reviewed: unreadable (git)", "after the data: unreadable (git)"
+
+
 def review_checks(e, study):
     """design C9: the three marks a study's section must carry before its finding goes to Joaquin, each OK or MISSING."""
     sec = section(study) or ""
@@ -901,17 +1046,10 @@ def review_checks(e, study):
                % iso(e["time"]))
     runs = list(dict.fromkeys(RUN_ID.findall(body_text(e["body"]))))
     if runs:
-        designs = [_stamp(m)[0] for m in re.findall(r"design reviewed " + _DAY, sec)]
-        sub = run_submitted(runs)
-        unknown = [r for r in runs if not sub.get(r)]
-        bad = [r for r in runs if sub.get(r) and not any(iso(d)[:10] <= iso(sub[r])[:10] for d in designs)]
-        msg = "design reviewed: " + ("OK for its %d run(s)" % len(runs) if not bad else
-                                     "MISSING for %s (no design reviewed on or before submission)" % ", ".join(bad))
-        if unknown:
-            msg += "; not in the run registry: %s" % ", ".join(unknown)
-        out.append(msg)
+        out.extend(design_marks(sec, study, runs))
     else:
         out.append("design reviewed: no run named in the report")
+        out.append("after the data: no run named in the report")
     return "checks for %s (design C9; a MISSING one is done before this finding goes to Joaquin): %s" % (
         study, " | ".join(out))
 

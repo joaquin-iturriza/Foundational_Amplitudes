@@ -3,6 +3,7 @@ plan/design_2026-12.txt, each replayed on transcript fixtures shaped like the ha
 
     .venv-cpu/bin/python -m pytest tests/test_words_outbox.py -q
 """
+import re
 import _tmpdir  # noqa: F401
 import importlib, json, os, subprocess, sys, tempfile, time
 
@@ -556,8 +557,8 @@ def _repo(w, commits):
 def _runs(w, rows):
     import sqlite3
     c = sqlite3.connect(w.env["OUTBOX_RUNS_DB"])
-    c.execute("CREATE TABLE runs (id TEXT, project TEXT, item TEXT, state TEXT, submitted REAL)")
-    c.executemany("INSERT INTO runs VALUES (?, 'FA', 'ft_edge', 'COMPLETED', ?)", rows)
+    c.execute("CREATE TABLE runs (id TEXT, project TEXT, item TEXT, state TEXT, submitted REAL, finished REAL)")
+    c.executemany("INSERT INTO runs VALUES (?, 'FA', 'ft_edge', 'COMPLETED', ?, NULL)", rows)
     c.commit()
     c.close()
 
@@ -1133,3 +1134,90 @@ def test_h5_commit_format_is_the_rules_text():
     sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
     import words_log
     assert words_log.COMMIT_FORMAT in " ".join(open(os.path.join(ROOT, "CLAUDE.md")).read().split())
+
+
+S21 = {"f09b9ff9": (1797922964, 1797927415), "e96fc1bc": (1797922968, 1797927444), "7e96e80d": (1797922972, 1797927454),
+       "707be480": (1797922977, 1797925826), "972641b7": (1797922979, 1797927468), "f2e8449b": (1797922983, 1797927477),
+       "3eacff7c": (1797922987, 1797927484), "eba63590": (1797922992, 1797927489), "d4597293": (1797922996, 1797929000),
+       "2b3c90b0": (1797923000, 1797929027), "5a2fed83": (1797923004, 1797929038), "3490a629": (1797923007, 1797929049),
+       "f298a73f": (1797923011, 1797929058), "d38a7a0d": (1797923015, 1797929066), "860e6b4c": (1797923019, 1797929072)}
+LIVE21 = "PASS (launch path;"
+SHA21 = "PASS at 81bbccafc (analysis/ft_edge/step21_design.txt) (launch path;"
+
+
+def _s21(w, lines):
+    """the real step-21 registry rows (submitted/finished copied from the registry) and a section of `lines`"""
+    import sqlite3
+    c = sqlite3.connect(w.env["OUTBOX_RUNS_DB"])
+    c.execute("CREATE TABLE IF NOT EXISTS runs (id TEXT, submitted REAL, finished REAL)")
+    c.executemany("INSERT OR IGNORE INTO runs VALUES (?, ?, ?)", [("FA-ccin2p3-" + k, a, b) for k, (a, b) in S21.items()])
+    c.commit()
+    c.close()
+    w.ob.GIT = ROOT
+    return "## ft_edge: e\n- folder: analysis/ft_edge/\n- checks: " + "\n".join(lines) + "\n", ["FA-ccin2p3-" + k for k in S21]
+
+
+def _fixture_lines():
+    return open(os.path.join(ROOT, "tests", "fixtures", "ft_edge_design_lines.txt")).read().splitlines()
+
+
+def test_prereg_marks_replay_ft_edge_step21():
+    w = World()
+    live = _fixture_lines()
+    assert sum(LIVE21 in l for l in live) == 1
+    sha_lines = [l.replace(LIVE21, SHA21) for l in live]
+    sec, runs = _s21(w, sha_lines)
+    m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
+    assert "design reviewed: OK" in m1 and "8652c55ad" in m1 and "review at 81bbccafc" in m1   # step 21's review, not 22's
+    assert "date only" not in m1 or "81bbccafc" in m1
+    assert "41578addd" in m2 and "80dc94696" in m2 and "s21_read.py" in m2
+    # an old-form line without a sha reads date only, never MISSING; mark 2 still lists the reader's commit
+    sec, runs = _s21(w, [re.sub(r"PASS \(?at ", "PASS (", l) for l in live])
+    m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
+    assert "MISSING for" not in m1 and "date only (no sha)" in m1
+    assert "80dc94696" in m2
+    # an acknowledgement drops a sha from mark 2, and a range by author date drops its span
+    sec, runs = _s21(w, sha_lines + ["outcome rule after the read: 41578addd (design file note)"])
+    m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
+    assert "41578addd" not in m2 and "80dc94696" in m2
+    sec, runs = _s21(w, sha_lines + ["not an outcome rule: 80dc94696..41578addd"])
+    assert "80dc94696" not in w.ob.design_marks(sec, "ft_edge", runs)[1]
+    # unreadable registry or git: a note, not a failure
+    w.ob.RUNS_DB = os.path.join(w.d, "nope.db")
+    assert "unreadable" in w.ob.design_marks(sec, "ft_edge", runs)[0]
+    w.ob.RUNS_DB = w.env["OUTBOX_RUNS_DB"]
+    w.ob.GIT = os.path.join(w.d, "not_a_repo")
+    assert "unreadable" in w.ob.design_marks(sec, "ft_edge", runs)[0]
+
+
+def test_prereg_marks_rebased_copy_is_placed_by_author_date():
+    w = World()
+    g = os.path.join(w.d, "repo")
+    os.makedirs(g + "/analysis/x")
+    env = lambda a, c: dict(os.environ, GIT_AUTHOR_DATE=a, GIT_COMMITTER_DATE=c, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                            GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    git = lambda *a, e=None: subprocess.run(["git", "-C", g] + list(a), capture_output=True, text=True, check=True, env=e).stdout.strip()
+    git("init", "-q")
+
+    def commit(n, a, c):
+        open(g + "/analysis/x/step1_design.txt", "a").write("#\n")
+        git("add", "-A")
+        git("commit", "-q", "--no-verify", "-m", n, e=env(a, c))
+        return git("rev-parse", "--short", "HEAD")
+    rev = commit("review", "2026-12-20T10:00:00+00:00", "2026-12-20T10:00:00+00:00")
+    # rebased later (committer date after submission) but authored before the review: not after it
+    commit("old_rebased", "2026-12-20T09:00:00+00:00", "2026-12-22T10:00:00+00:00")
+    # authored between review and submission, committed after it: listed by author date
+    commit("between_rebased", "2026-12-20T12:00:00+00:00", "2026-12-23T10:00:00+00:00")
+    commit("after_submission", "2026-12-21T12:00:00+00:00", "2026-12-21T12:00:00+00:00")
+    import sqlite3
+    c = sqlite3.connect(w.env["OUTBOX_RUNS_DB"])
+    c.execute("CREATE TABLE runs (id TEXT, submitted REAL, finished REAL)")
+    c.execute("INSERT INTO runs VALUES ('FA-ccin2p3-0000aaaa', ?, ?)", (_ts("2026-12-21 06:00"), _ts("2026-12-21 08:00")))
+    c.commit()
+    c.close()
+    w.ob.GIT = g
+    sec = "## x: e\n- folder: analysis/x\n- checks: design reviewed 2026-12-20: PASS at %s (analysis/x/step1_design.txt)\n" % rev
+    m1, m2 = w.ob.design_marks(sec, "x", ["FA-ccin2p3-0000aaaa"])
+    assert "between_rebased" in m1 and "old_rebased" not in m1 and "after_submission" not in m1
+    assert "after_submission" in m2 and "between_rebased" not in m2
