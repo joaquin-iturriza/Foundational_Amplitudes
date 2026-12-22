@@ -1,0 +1,71 @@
+ft_edge step 22 design, draft 1 (2026-12-22), not yet reviewed. The next attempt for step 21's "HP confound".
+
+His words (D631, 2026-11-28T19:09): "if this is not it, and we really are not keeping the edge, then investigate the
+training trajectory, what the weights do across the training, really really look into anything and everything you can
+think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
+call it a day."
+
+Where step 21 left it (par:ftedge_horizon @ee6651290, data/s21_read.json @c9925ef6b/45b608a9d; one-loop e+e- -> t t~,
+V/B, D_train 3162): the parent's standardization costs a network from scratch 7.02 (SPatS, at S's HPs) and 5.46 (SP, at
+its own 8500-step search's pick) on the test median at theta_sel at T = 8500, and 4.97, 3.57 at T = 34000; on the val
+median at k = T 8.37, 7.12 -> 5.44, 4.00. The ratio of ratios q2 = cost(34k)/cost(8.5k): SPatS 0.708 (band 2.31), 0.650
+(band 1.88); SP 0.654 (1.97), 0.562 (1.63). Every point estimate falls (0.56-0.71); only SP on val at k = T is beyond its
+band. The labels the design gave (pace / floor / unresolved; the order set after the read, stated in the text) split
+the two scratch arms: "HP confound". Seeds: S and SPatS have 6 seeds at 34000 (42-47), every other term 3 (42-44).
+Per region (fig:ftedge_s21_regions, point estimates): SPatS's cost shrinks 7.75-9.59 -> 5.40-5.91 in three regions and
+not in the tenth of largest V/B (3.47 -> 3.68).
+
+Question: does the parent's standardization's cost on a network from scratch shrink with compute (pace) or not
+(floor)? Step 21's labels disagree between the HP-matched pair (SPatS/S: S's HPs on both, only the standardization
+differs) and the own-pick pair (SP/S: each at its 8500-step search's pick). Two readings: (i) the disagreement is the
+3-seed noise around the thresholds (both q2 are 0.56-0.71, inside each other's bands); (ii) the HPs, searched at 8500,
+set the pace at 34000 differently for the two pairs (D57 "before extending the horizon, perhaps a HP sweep is needed").
+(i) is cheap to test and must be ruled out before (ii)'s search, which costs far more (below).
+
+Design: every q2 term at 6 seeds (42-47), same configs and launch path as step 21's 1x and 4x points:
+  S      at 8500, seeds 45-47 (step 17's config, sweep_config_ftedge_s17_scr_ee_ttbar_nlo.yaml)   3 runs
+  SP     at 8500, seeds 45-47 (step 17's, sweep_config_ftedge_s17_sp_ee_ttbar_nlo.yaml)           3 runs
+  SPatS  at 8500, seeds 45-47 (step 11's SP config, sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml)  3 runs
+  SP     at 34000, seeds 45-47 (step 21's, sweep_config_ftedge_s21_sp_ee_ttbar_nlo.yaml)          3 runs
+12 runs. The 1x seeds 42-44 of SPatS ran at step 11's launch path (2026-12-14); seeds 45-47 at today's: if the new
+seeds' geometric mean is beyond max(s, 2.38) of the old ones, the two launch paths differ and SPatS at 8500 is rerun at
+seeds 42-44 (3 runs, 1.2 GPU-h) before q2 is read (step 15's same-config rerun was 11x off; step 16's control
+reproduced step 11's FatS within at every read).
+
+Reads (s21_read.py takes n seeds; unchanged rules for R1-R3; data/step22_runs.json joined into the 1x and 4x sets):
+  q2 and its band (two standard errors of ln q2 from the per-seed values of the four terms) for SPatS/S and SP/S, on
+  the test median at theta_sel and the val median at k = T, beside the 3-seed values; the regions' X/S at k = T with
+  their seed bands (fig:ftedge_s21_regions redrawn at 6 seeds, the top-10% region's 3.47 -> 3.68 against its band).
+Expected band at 6 seeds (estimate, assumption: the per-seed spread of step 21's terms holds): 3-seed bands / sqrt(2):
+  SPatS 2.31 -> ~1.81 (theta_sel), 1.88 -> ~1.56 (k = T); SP 1.97 -> ~1.62, 1.63 -> ~1.41.
+Outcomes, fixed now, one label per pair and read, checked in this order (no 1/1.5 lean rule; it was added after step
+21's read):
+  pace       q2 < 1/band
+  cost grows q2 > band
+  no shrink  otherwise (q2 within the band): the cost does not shrink beyond noise at 6 seeds; its upper bound
+             q2 x band is reported (how much it could still shrink)
+  Joint: both pairs pace on both reads: (a) pace: the standardization's cost shrinks with compute; next: the horizon at
+         which SPatS reaches S, if any, read by extrapolating cost(T) = c T^-beta from 3 horizons: SPatS and S at
+         68000 steps (8x), 6 runs, ~10 GPU-h (its own design), and the D746 question gains the third option (longer
+         fine-tunes under D746, at that horizon's cost).
+         both pairs no shrink on both reads: (b) floor at this resolution: the D746 question stays as asked; the
+         bound q2 x band says how much more compute could buy.
+         the pairs or the reads still disagree: (c) the HPs set the pace (reading (ii)): next, DyHPO searches at
+         34000 for S and SP over the template's space (D57, D241: a search, not a hand grid), costed in its own design
+         and handed back above 30 GPU-h; the HP-matched pair SPatS/S is the comparison reported until then.
+  Every outcome is reported with both reads and the per-region bands; a fine-tune arm is not part of this step (its
+  edge over SPatS held at k = T, 0.370 at both horizons, beyond its band).
+Not a few lr tests (D631): no HP changes; seeds only, to settle a noise question before a search.
+
+Cost: 8500-step jobs ~0.4 GPU-h (step 17), 34000-step jobs ~0.85 GPU-h (step 21's ran ~50 min); 9 x 0.4 + 3 x 0.85 =
+~6.2 GPU-h est.; at the wall (--time 00:40:00, 00:50:00 for step 11's path, 01:30:00) at most 6 x 0.67 + 3 x 0.83 +
+3 x 1.5 = ~11 GPU-h. Disk 0.25 GB per run (0.5 for the 34000-step runs with kept steps), ~3.8 GB. Site: site pick,
+no Jean Zay; CC holds the parent and pools.
+Launch (dry runs checked 2026-12-22):
+  submit_step2.py --picks s17 --site <site> --seeds 45 46 47 --idx-add 3 --only ' (S|SP) '     trials 11343-45, 11353-55
+  submit_step2.py --picks s11 --site <site> --seeds 45 46 47 --idx-add 3 --only 'ee_ttbar_nlo SP '   trials 10353-55
+  submit_step2.py --picks s21 --site <site> --seeds 45 46 47 --idx-add 3 --only ' (SP) ' --disk-gb 0.5   trials 11723-25
+Cases: a run killed at the wall or crashed: log read (labllm triage), cause fixed, resubmitted under a new --idx-add; a
+divergence listed apart with its step, never dropped; a run selecting early read at theta_sel and its final weights
+(best_vs_final); CC down: wait (the inputs are on CC and Jean Zay, Jean Zay only by his word); Joaquin away: the read
+goes on, the result waits in the batch; his D746 answer arriving mid-run changes no running arm.
