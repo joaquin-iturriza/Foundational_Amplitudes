@@ -14863,7 +14863,7 @@ mini-batches. The steepest descent at the same norm raises it $13.9$ to $33.9$-f
 leaves it at $1.00$. The parent's-head fine-tune and the from-scratch network descend along every direction except
 the random ones ($0.997$ and $0.986$ to $0.988$ along $d_1$). The curvature along the gradient is not what sets the fitted
 start apart: fitted on the four step fractions, it is $56.7$ to $107$ in the standardized squared error per squared
-parameter norm, against $63.9$ to $64.2$ for the parent's-head fine-tune. The gradient is: $1.16\times10^{-4}$ to
+parameter norm, against $63.9$ to $64.2$ for the parent's-head fine-tune. The gradient sets it apart, $1.16\times10^{-4}$ to
 $2.45\times10^{-4}$ against $2.81$ to $2.84$. The first update is therefore $152$ to $274$ times longer than the best
 step along the negative gradient, the gradient's norm over the curvature, where the parent's-head fine-tune takes
 $0.0214$ to $0.0217$ of its best step. This means that the fitted start lies close to a minimum of the training error, in
@@ -14917,7 +14917,7 @@ optimizer step replayed on eight fresh mini-batches; green, replayed on the full
 gradient at both steps 0 and 1; vermillion, the negative full-batch gradient $-g$; blue, four random Gaussian
 directions; all but $d_1$ rescaled per optimizer (Muon matrices, AdamW parameters) to the norm of $d_1$ there. Lower
 row, for the three networks trained on the squared error: left, the norm of the full-batch gradient $|g|$ of
-$L_{\rm MSE}$ at $\theta_1$; right, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
+$L_{\rm MSE}$ at $\theta_1$, the linear term of the same fit along $-g$; right, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
 $-g$ (vermillion) and of $d_1$ (black), from a quadratic fit to the four values of $\alpha$, in the standardized squared
 error per squared parameter norm (along $d_1$ from scratch the fit does not resolve it, so no point). Markers: geometric
 mean over the seeds (orange and blue: over seeds and draws); bars: lowest and highest.}
