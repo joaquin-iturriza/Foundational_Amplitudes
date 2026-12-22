@@ -449,3 +449,13 @@ Labels: fidelity holds for an arm when F1 agrees for all its runs (and S's), F2 
   by revision 7's scope, the state diff found and fixed where every reader picks it up. F3 failing: the read differs
   beyond float32's step, "check failed", the pair's rebuild read first. Reported: labels under revisions 7, 9 and 10.
 Cost: F1 ~0.1-0.2 GPU-h est.; F2, F3, F5 CPU.
+F1 corrected after the re-review's FIX (at 824079de6), replacing F1's comparison and tolerance:
+  F1a: the measure the run selected on: the val mu-MSE (standardized) at best_step's index of the result json's
+  val_steps, from its val_mse_curve (asserted present), against the rebuild's val mu-MSE at the best checkpoint; beside
+  it val_curve (val_loss_no_reg, the signed Gaussian NLL) at the same index, by its absolute difference, described only.
+  F1b: tolerance from F3's float32 step, in the same pass: per event delta_i = 4 x 2^-24 x 2^floor(log2|z_i|)
+  (standardized), tol = mean(2|r_i| delta_i + delta_i^2) + 1e-6 x mu-MSE (summation); the 4 is F3's, set after the
+  data; the build classes (880a95909, x68) stay far above it.
+  F1c: the val loader's event count read in the job and written into each row (not 5000).
+  F1d: F5's tiny run writes its own result json (best_step, val_steps, val_mse_curve); the injected class must fail F1
+  under the F1b tolerance.
