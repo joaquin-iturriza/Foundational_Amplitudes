@@ -1,0 +1,54 @@
+agent_redesign [57]: outcome rules fixed before the read (design draft 1, 2026-12-22)
+
+Purpose. A study's outcome rule (the map from a read's numbers to a verdict: labels, thresholds, the order they are
+checked in) is fixed before the data it labels exist, so a verdict cannot be fitted to its own result. When a rule
+is changed after the read (legitimately: a rule that turns out ill-posed), the result reaches Joaquin under the
+pre-stated rule's label first, with the changed rule named as a post-hoc reading beside it.
+
+The instance. ft_edge step 21 (analysis/ft_edge/step21_design.txt): the label order pace/floor/unresolved and a
+1/1.5 "lean" threshold were written after the read (a dated note in the design file says so) and decided the label
+"HP confound"; the text in docs/results.tex presented it as "the rule fixed before the read". Words-check and the
+repo-reviewer caught it; the design reviewer of step 22 then showed the label was an artefact of the threshold.
+Nothing upstream stopped it: no check compares when a rule was written with when its data existed.
+
+What exists and is kept.
+- Design files analysis/<study>/*design*.txt, committed, with an "Outcomes" block; the design-reviewer passes them
+  before submission (C7). Kept as the place a rule lives.
+- outbox.review_checks (design C9) prints, under every report, code reviewed / words-check / design reviewed, each
+  OK or MISSING, read from facts (git, the run registry's submitted time). Kept; this adds a fourth mark.
+- words-check reads the finished work against his words; kept, it caught this but late.
+
+Mechanism.
+1. C9 fourth mark "outcome rule": for the runs a report names (RUN_ID), take the earliest submitted time T from the
+   run registry. List commits after T that touch any design file of the study's folder (git log --since T --
+   analysis/<folder>/*design*.txt). For each, read its diff and keep only those whose changed lines fall inside an
+   outcome block (from a line starting "Outcome" to the next line starting a new top-level heading or a blank line
+   followed by a non-indented line). Prints "outcome rule: OK (unchanged since the runs were submitted)" or
+   "outcome rule: CHANGED after submission at <commits>: the finding leads with the pre-stated rule's label".
+   It is a note, not a block (CLAUDE.md: a hook blocks only on a fact it reads for certain; whether a changed line
+   is a rule is a judgment).
+2. study-worker.md, one line: "An outcome rule (labels, thresholds, their order) is stated in the design before its
+   runs go out; a rule set or changed after the read is reported as such, after the label the pre-stated rule
+   gives." Goes through claudemd-keeper and to Joaquin as a diff.
+3. words-check and repo-reviewer need nothing new: the mark puts the fact in front of the main session and the
+   worker at the report.
+
+Cases.
+- Normal: rule written, reviewed, runs submitted, read, no later change: OK.
+- Rule edited after submission but before any run finished (a fix the reviewer asked for late): flagged CHANGED;
+  false positive accepted (the worker says "changed before data", one sentence). Using completion time instead of
+  submit time would need the registry's end time; submitted is the earlier, safer boundary.
+- Rule changed after the read, disclosed: flagged; the worker leads with the pre-stated label (the rule line).
+- Rule changed after the read, undisclosed: flagged; the main session sends it back before relaying.
+- Rule added after the read where the design had none: the outcome block is new in a post-T commit: flagged.
+- Outcomes written outside a design file (in STUDIES.md or a reader script's constants): not caught. Covered only by
+  the study-worker line; listed as a gap.
+- Report names no run (a write-up of old runs): no T; mark says "no run named" as design reviewed does.
+- Several studies sharing a folder (ft_edge and meeting_plan): both see the same design files; acceptable.
+- Runs not in the registry: mark says so, as design reviewed does.
+- Two reads of the same runs (step 21 at 3 seeds, then 6): the second read's rule changes are after T too; flagged,
+  correct.
+- Crash/restart: stateless, read from git and the registry each time.
+
+Cost. ~40 lines in tools/outbox.py plus a test replaying ft_edge step 21 (design commit after the runs' submitted
+time); one line in study-worker.md.
