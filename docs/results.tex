@@ -14917,24 +14917,23 @@ itself; the curvature along the gradient and the Hessian's stiff directions are 
 \caption{Why does the first update lose the fitted start? Not by its mini-batch noise; the start lies close to a minimum:
 for the fine-tune with the head fitted on the frozen parent and its mean trained on the squared error, the replays of the
 first update on the full batch rise like the run's own update and the fresh mini-batches, the steepest descent at the
-same norm rises at most $33.9$-fold at the full step, and random directions stay flat; the curvature along the rescaled steepest descent (lower middle) is
-that of the parent's-head fine-tune, while the gradient (lower left) is about $10^4$ times smaller. One-loop
+same norm rises up to $33.9$-fold at $\alpha=1$ (highest seed), and random directions stay flat; the curvature along the rescaled steepest descent (lower middle) is
+that of the parent's-head fine-tune, while the gradient (lower left) is about $10^4$ times smaller and the optimizers' step, normalized by Muon and AdamW, does not shrink with it. One-loop
 $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune,
 $D_{\rm train}=3162$ training events, batch size 385, three seeds each; every read at the step-1 checkpoint (the
 warmup's learning rate is 0 at step 0), on all training events. Upper row: the training squared error of the
 standardized mean $L_{\rm MSE}$ at $\theta_1+\alpha d$ over its value at $\theta_1$, for $\alpha=0.25$ to 2, per
 network (named in each panel; MSE: the mean trained on its squared error alone, NLL: the mean and $\sigma$ trained on the
-Gaussian negative log-likelihood). The directions $d$: black, the run's own first update $d_1$; amber, the same
-optimizer step replayed on eight fresh mini-batches; green, replayed on the full-batch gradient; pink, the full-batch
-gradient at both steps 0 and 1; vermillion, the negative full-batch gradient $-g$; blue, four random Gaussian
-directions; all but $d_1$ rescaled per optimizer (Muon matrices, AdamW parameters) to the norm of $d_1$ there. Lower
+Gaussian negative log-likelihood). The directions $d$, in the legend's order: vermillion, the negative full-batch gradient $-g$; pink, the optimizer step
+replayed on the full-batch gradient at both steps 0 and 1; green, replayed on the full-batch gradient at step 1; amber,
+replayed on eight fresh mini-batches; black, the run's own first update $d_1$; blue, four random Gaussian directions; all but $d_1$ rescaled per optimizer (Muon matrices, AdamW parameters) to the norm of $d_1$ there. Lower
 row, for the networks trained on the squared error: left, the norm of the full-batch gradient $|g|$ of
 $L_{\rm MSE}$ at $\theta_1$ (the exact norm); middle, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
 $-g$ rescaled per optimizer to $d_1$'s norm (vermillion) and of $d_1$ (black), from a quadratic fit to the four values of $\alpha$, in the standardized squared
-error per squared parameter norm (from scratch the line is linear to the reads' precision and the fit does not resolve the curvature, so no point). Markers, slightly offset in $\alpha$ so they do not overlap: geometric
+error per squared parameter norm (from scratch the fit does not resolve the curvature: along $d_1$ it changes sign over the seeds, along the rescaled $-g$ when a cubic term is added; so no point). Markers, slightly offset in $\alpha$ so they do not overlap: geometric
 mean over the seeds (amber and blue: over seeds and draws); bars: lowest and highest.}
 \label{fig:ftedge_s19_dirs}
-% allow: 0.220 5.474 3162 385 0 1 0.25 2 4 10^4 because they are the standardization, the training size, the batch, the steps, the step fractions and the order of magnitude of fig. lower left (2.81/2.45e-4)
+% allow: 0.220 5.474 3162 385 0 1 0.25 2 4 10^4 because they are the standardization, the training size, the batch, the steps, the step fractions and the order of magnitude of fig. lower left (3.19/2.61e-4)
 % src: python3 analysis/ft_edge/s19_read.py --claims @9d5fe8b60
 % claim: per_run.LPmu.trial_11510.r.neg_g_scaled=33.9
 % figure: analysis/ft_edge/data/s19_fig_spec.json drawn by tools/plot.py @9d5fe8b60
