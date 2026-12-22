@@ -101,3 +101,88 @@ Part B (GPU, a DyHPO search at 34000, D57/D241): S and SP each over the template
   fine-tunes); SP*/S* >= 3: no affordable compute removes it and the D746 question stays as asked.
   Code not built: sweep configs (= s21_scr / s21_sp with the template's space at 34000), the drive.py launch line.
 Not reviewed.
+
+=== Revision 3 (2026-12-22), after design review FIX on revision 2 (at 07d0f2d55) and words-check 2026-12-22 ===
+His words, verbatim (D631, 2026-11-28T19:09): as at the top. Question in his framing: why does the fine-tune not keep
+its edge; step 21 found the end gap is the parent's standardization (a network from scratch at it, SPatS/SP, loses
+3.6-7x to S) and the fine-tunes end within SP; so: why does the parent's standardization slow every network trained
+at it, fine-tunes included, along the whole trajectory, and do HPs searched at the longer horizon remove it.
+Outcome rules below are fixed in this file, committed before any of its data are read; the commit order (this file's
+commit before the read's data commit) is the record, and a rule changed after a read is reported as such beside the
+read under both rules (the step-21 lesson; the general check is agent_redesign [57], the main session's).
+
+Part A (no GPU; first). Runs with kept step checkpoints (all 24 per run on CC, read 2026-12-22): at T=34000 S, SPatS
+(seeds 42-47), SP, LP (fitted head), C (parent's head) (42-44): step21_runs.json, 21 runs; at T=8500 S, SP, LP, C
+(42-44): step 17's 11340-42, 11350-52, 11300-02, 11330-32, 12 runs. SPatS at 8500 (step 11, no kept steps) enters
+only through its stored GPU trajectory (val, refit, dist_rel), not A1-A2. Grids match in k/T (17: 885/8500 = 0.104,
+21: 3540/34000 = 0.104).
+  A0 (zero cost, from step21_traj.json / step17r_traj.json) at matched k/T, every arm, both horizons: refit_blocks
+     b0..b7 (val median of a ridge read-out per block) and the head's refit; CKA per block against the parent (the
+     fine-tunes) or own step 0 (scratch); dist_rel and step_rel per group (embedding, block0..7, head); the scheduled lr;
+     the swap (head at k on the step-4 body; step-4 head on the body at k); val/train. Figure: one panel per measure
+     against k/T, arms as in fig:ftedge_s21_traj, seeds as geometric mean with min-max band (D254).
+  A1-A2 (new, trajectory.py --outputs-only, CPU job on CC): the mean output mu on the first 5000 val events at step 0
+     and every kept checkpoint, in target units (x prepd_std): out_std (spread of mu) beside target_std; d_out_rms
+     (rms change of mu since the previous checkpoint) and d_out_rms_per_step; the head's mean-row norm; mu saved per
+     read (npz on CC) for any later measure.
+     Proxy check, per read: |med_r(CPU) - med_r(stored GPU trajectory.json)| / med_r(GPU) <= 1e-3; any read failing
+     it is "check failed": no outcome is read from that run, its reads go to a GPU job of the same script.
+  Measure and outcome (fixed now): rho(k/T) = d_out_rms_per_step(X) / d_out_rms_per_step(S), X in SPatS, SP, LP, C,
+     geometric mean over seeds, on the post-warmup, pre-last-interval checkpoints (k/T in [0.104, 0.686], 4 reads at
+     34000: 3540, 7528, 15996, 23320; at 8500: 885, 1882, 3999, 5830); rho's band b = max(s_rho, 2.38), s_rho from the
+     per-seed values as in s21_read.py. The standardization's factor is R = 5.474/0.1459 = 37.5 (the same step in
+     standardized units moves the output 37.5x more in target units).
+     (A-i) rho >= R / b at every one of the 4 reads: the network takes the same standardized steps, so its output moves
+       ~R x more per step on the target than S's: the effective step on the target is R x larger; next: Part B with its
+       lr window extended down to 5e-5.
+     (A-ii) rho <= b at every read: the network compensates (its standardized steps shrink by ~R); the cost is not the
+       effective step; next: the representation reads of A0 at matched k/T name where SPatS falls behind S, Part B with
+       the window as below (an HP search still tests D57's caution).
+     (A-iii) otherwise: partial, reported as f = ln rho / ln R per read; next: Part B with the window extended to 5e-5.
+     Beside it, not an outcome: out_std(X)/target_std against S's along k/T (does the output reach the target's spread
+     late), and the head's mean-row norm (the fitted head's is 1.27-1.34 against the parent's 0.351, step 20).
+  Cases: the CPU job killed at its limit: each run's json is written when that run ends and the job skips runs with a
+     json, so a resubmit continues; CC's CPU queue holding the job beyond 6 h: the same script as a GPU job (~0.2 GPU-h,
+     no proxy check needed, stated); a checkpoint unreadable or non-finite: listed apart with its step, never dropped;
+     a run whose stored trajectory lacks a step: no proxy for that read, said; CC down: wait (the kept checkpoints are
+     on CC only); Joaquin away: the read goes on, the result waits in the batch.
+
+Part B (GPU, after Part A's outcome; D57 "before extending the horizon, perhaps a HP sweep is needed" is his caution,
+not a cover; D241: a search, not a hand grid). A DyHPO search at t_steps 34000 for SP (scratch at the parent's
+standardization) over the arms' own space (training.batchsize int_log [128, 3162] and training.lr float_log, step 13's
+search sweep_config_ftedge_s13_spsrch_ee_ttbar_nlo.yaml with t_steps 34000), lr window [2.05e-4, 2.92e-2] (step 13's
+[5.22e-4, 7.43e-2] x 0.393, the template's lr-law factor from 8500 to 34000 steps with Muon's factor extrapolated, an
+estimate), extended to [5e-5, 2.92e-2] under A-i or A-iii; 8 trials, waves 3, 3, 2, range extension off. Then SP*
+(its pick) at seeds 42-47 against S's 6 seeds at 34000, and LP at SP*'s HPs (the fitted-head fine-tune at the searched
+HPs; the fine-tune is the question) at seeds 42-44.
+  Outcomes (test median at theta_sel and val median at k=T, each with its band max(s, 2.38); 3.57 and 4.00 are step
+     21's SP/S on the two reads): (B-a) SP*/S within the band of 1: the cost is HPs plus compute; D746 gains an option
+     (longer, re-searched fine-tunes); next: the S search is not needed, LP*/S read for the edge. (B-b) SP*/S below 3.57
+     (4.00) beyond the band but beyond 1: HPs at 34000 reduce the cost, part remains; next: the S search (8 trials, same
+     space) so the comparison is best against best, costed then. (B-c) SP*/S within the band of 3.57 (4.00) or above:
+     HPs searched at 34000 do not remove it; the D746 question stays as asked. Every outcome: LP*/SP* and LP*/S beside it
+     (the fine-tune's edge at the searched HPs: LP*/SP* beyond the band below 1 = it keeps its edge over scratch at the
+     same standardization).
+  Cost: 8 + 6 + 3 = 17 jobs x ~0.85 GPU-h (step 21's 34000-step jobs ~50 min) = ~14.5 GPU-h est., at most 17 x 1.17 =
+     ~20 at --time 01:10:00 (step 21's slowest ~50 min x 1.4); the S search if B-b: 8 + 0 (S has 6 seeds) = ~6.8 GPU-h
+     est., costed apart. Disk ~0.25 GB per run (no kept steps) = ~4.3 GB; CC free 72 GB (2026-12-22). Site: site pick,
+     no Jean Zay (brief), CC holds the parent and pools.
+  Cases: a trial blowing up: DyHPO records it, listed apart with its step; a trial killed at the wall: read from its log
+     (labllm triage), cause fixed before any resubmission; the pick at the window's edge (edge rule as step 7's): the
+     window extended once by sweep/extend_sweep.py and continued 3 trials, costed; early selection: test at theta_sel
+     and the final weights both (best_vs_final).
+
+Part C (GPU, independent of A and B; the words-check gap "no checkpoint between k/T 0.686 and 1, where the val median
+falls ~3 decades"): S, SPatS, LP, C at 34000, seeds 42-44, step 21's configs and launch path (submit_step2.py --picks
+s21 with a denser checkpoint grid: step 21's 24 steps plus every 1068 steps from 24388 to 33000, 10 more, k/T 0.031
+apart), --keep-steps, read by job_traj.sh's trajectory.py as step 21's. Reads: the val median, val/train, val/refit,
+per-block refit and CKA, dist_rel/step_rel per group, d_out (Part A's mode on the kept steps) through the last interval,
+SPatS/S, LP/SPatS, LP/S per read with bands; the old grid's points must fall within the reruns' seed bands (else the
+reruns' launch path differs: said, read against the reruns only). Outcome (descriptive, fixed now): the k/T at which
+SPatS/S, LP/S stop shrinking, and whether the end gap opens in the anneal (ratio at k/T 0.686 below its value at 1
+beyond the band) or before it. Cost 12 x ~0.95 GPU-h (+10 reads) = ~11.4 GPU-h est., at most 12 x 1.33 = 16 at
+--time 01:20:00; disk 12 x ~0.6 GB = ~7 GB. Submitted separately from Part B (each under 30 GPU-h at the wall).
+
+Not a few lr tests (D631): Part A reads every arm's trajectory at no GPU cost; Part B is a search over the arms' own
+space at the new horizon, Part C fills the trajectory gap; no hand-picked lr.
+Not reviewed.

@@ -23,6 +23,11 @@ and once: val median |r| along theta(a) = (1 - a) theta_0 + a theta_best, N_ALPH
 <run_dir>/models); the first and the last are copied gzipped into <run_dir>/models, the rest stay transient inputs.
 --source: the trial whose config.yaml the run repeats; every key that differs is listed in the json (config_diff).
 --best-only: the measures of step 0 and of the best checkpoint of a finished run (the CKA range check of the design).
+--outputs-only (ft_edge step 22 Part A; runs on a CPU node): only the network's mean output mu on the first N_VAL val
+events at step 0 and every kept checkpoint (<run_dir>/models), in target units (x prepd_std): its spread, the change
+from the previous checkpoint, the head's mean row norm, and the val median beside the run's stored GPU trajectory.json
+value (the CPU-vs-GPU proxy check); mu of every read saved to <out>.npz.
+    python analysis/ft_edge/trajectory.py <run_dir> --outputs-only --out <json>
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -191,6 +196,58 @@ def errs(r, masks=None):
     return d
 
 
+def output_stats(z, zp, y, std, dk):
+    """the mean output's measures in target units (ln V/B): z, zp mu (standardised) now and at the previous read, y the
+    standardised target, std prepd_std, dk the steps between the two reads"""
+    d = {"out_std": float(np.std(z) * std), "target_std": float(np.std(y) * std),
+         "med_r": float(np.median(np.abs((z - y) * std)))}
+    if zp is not None:
+        dz = (z - zp) * std
+        d.update(d_out_rms=float(np.sqrt(np.mean(dz ** 2))), d_out_med=float(np.median(np.abs(dz))),
+                 d_out_rms_per_step=float(np.sqrt(np.mean(dz ** 2)) / dk) if dk else None)
+    return d
+
+
+def outputs_only(a, rd, out):
+    """--outputs-only: mu on the val events at step 0 and every kept checkpoint, no features, ridge, CKA or swap"""
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_outs_" + os.path.basename(rd))
+    exp, cfg, D = build(rd, work)
+    std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
+    ck = sorted(glob.glob(os.path.join(rd, "models", "model_run*_step*.pt*")),
+                key=lambda p: int(re.search(r"_step(\d+)\.pt", p).group(1)))
+    assert ck, f"{rd}/models: no kept step checkpoints (job_traj.sh --keep-steps)"
+    gpu = {}
+    tj = os.path.join(rd, "trajectory.json")
+    if os.path.exists(tj):
+        gpu = {r["step"]: r["val"]["med_r"] for r in json.load(open(tj))["steps"] if "val" in r}
+    reads = [(0, {k: v.detach().clone().cpu() for k, v in exp.model.state_dict().items()})]
+    reads += [(int(re.search(r"_step(\d+)\.pt", p).group(1)), p) for p in ck]
+    rec = {"run_dir": rd, "prepd_std": std, "n_val": N_VAL, "device": str(exp.device), "steps": []}
+    Z, zp, kp = {}, None, 0
+    for k, st in reads:
+        state = st if isinstance(st, dict) else load(st)["model"]
+        exp.model.load_state_dict(state)
+        z, y, _, _ = forward(exp, exp.val_loader, N_VAL, False)
+        row = {"step": k, **output_stats(z, zp, y, std, k - kp)}
+        heads = [n for n in state if group_of(n) == "head" and torch.is_floating_point(state[n]) and state[n].ndim >= 1]
+        assert heads and all(state[n].shape[0] == 2 for n in heads), f"head rows {[tuple(state[n].shape) for n in heads]}: expected [mu, sigma]"
+        row["mu_row_norm"] = float(sum(float((state[n][0].double() ** 2).sum()) for n in heads) ** 0.5)
+        if k in gpu:
+            row["gpu_med_r"] = gpu[k]
+            row["cpu_gpu_rel"] = abs(row["med_r"] - gpu[k]) / gpu[k]
+        rec["steps"].append(row)
+        Z[f"z_{k}"] = z
+        zp, kp = z, k
+        print("OUTS " + json.dumps({"run": os.path.basename(rd), **row}), flush=True)
+    Z["y"] = y
+    np.savez_compressed(out + ".npz", **Z)
+    rel = [r["cpu_gpu_rel"] for r in rec["steps"] if "cpu_gpu_rel" in r]
+    rec["cpu_gpu_rel_max"] = max(rel) if rel else None
+    shutil.rmtree(work, ignore_errors=True)
+    json.dump(rec, open(out, "w"), indent=1)
+    print("OUTPUTS_DONE " + json.dumps({"run_dir": rd, "out": out, "cpu_gpu_rel_max": rec["cpu_gpu_rel_max"]}), flush=True)
+
+
 def load(path):
     from base_experiment import _torch_load
     return _torch_load(path, map_location="cpu")
@@ -203,8 +260,12 @@ def main():
     ap.add_argument("--source", default=None)
     ap.add_argument("--best-only", action="store_true")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--outputs-only", action="store_true")
     a = ap.parse_args()
     rd = os.path.abspath(a.run_dir)
+    if a.outputs_only:
+        assert a.out, "--outputs-only writes outside the run: give --out"
+        return outputs_only(a, rd, os.path.abspath(a.out))
     out = a.out or os.path.join(rd, "trajectory.json")
     work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_traj_" + os.path.basename(rd))
     from linear_readout import ridge_loo
