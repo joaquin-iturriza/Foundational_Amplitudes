@@ -132,7 +132,9 @@ def part_b(by):
     # the refits themselves at 885 and 1882, gmean and min/max over seeds, for the figure
     out["refit"] = {a: {k: {b: (lambda v: [r3(g(v)), r3(min(v)), r3(max(v))])(
         [s["refit_blocks"][b] for _, x in rs for s in x.get("steps", []) if s["step"] == k])
-        for b in BLOCKS} for k in (1, 885, 1882)} for a, rs in by.items()}
+        for b in BLOCKS} for k in (1, 885, 1882, 8500)} for a, rs in by.items()}
+    # each arm's range of q over the blocks (gmean over seeds), the text's summary of the q panel
+    out["q_range"] = {a: [r3(min(v["g"] for v in q.values())), r3(max(v["g"] for v in q.values()))] for a, q in out["q"].items()}
     return out
 
 
@@ -171,19 +173,20 @@ def figs(s, B):
     off = {a: 0.08 * (i - (len(ARMS) - 1) / 2) for i, a in enumerate(ARMS)}   # dodge the arms along the block axis
     for a in ARMS:
         for i, b in enumerate(BLOCKS):
-            for p, k in enumerate((1, 885, 1882)):
+            for p, k in enumerate((1, 885, 1882, 8500)):
                 m, lo, hi = B["refit"][a][k][b]
                 rec2.append({"panel": p, "arm": a, "x": i + off[a], "y": m, "yerr": [max(m - lo, 0.0), max(hi - m, 0.0)]})
             qv = B["q"][a][b]
             lo, hi = min(qv["seeds"]), max(qv["seeds"])
-            rec2.append({"panel": 3, "arm": a, "x": i + off[a], "y": qv["g"], "yerr": [max(qv["g"] - lo, 0.0), max(hi - qv["g"], 0.0)]})
+            rec2.append({"panel": 4, "arm": a, "x": i + off[a], "y": qv["g"], "yerr": [max(qv["g"] - lo, 0.0), max(hi - qv["g"], 0.0)]})
     RB = r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge,\ell}/(V/B)_{\rm true})|$"
     bl = {"panel": 0, "arms": arms_b, "records": rec2, "kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s17_blocks",
-          "sharey": False, "ncols": 4, "legend_spare": True, "xscale": "linear",
+          "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "linear",
           "xlabel": r"block depth $\ell$ (0 at the input)", "process": proc, "process_loc": "upper left",
           "panels": [{"label": "$k = 1$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
                      {"label": "$k = 885$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
                      {"label": "$k = 1882$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
+                     {"label": "$k = 8500$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
                      {"label": "", "ylabel": r"$q_\ell = \mathrm{med}|r_{{\rm ridge},\ell}|_{1882}\,/\,\mathrm{med}|r_{{\rm ridge},\ell}|_{885}$",
                       "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]}]}
     bl.pop("panel")
@@ -220,9 +223,9 @@ def main():
     sl = json.load(open(os.path.join(HERE, "data", "s17_selection.json")))
     early = {k: v for k, v in sl["runs"].items() if v["best_step"] != v["final_step"]}
     uc = sorted(v["undercut"] for k, v in early.items() if "LPH0 " not in k)
-    res["selection_loss"] = {"n_early": len(early), "n_below_noise": sum(sl["noise_rule"].values()),
-                             "n_below_noise_from": {w: sum(v.values()) for w, v in sl["noise_rule_from"].items()},
-                             "above_noise": sorted(k for k, v in sl["noise_rule"].items() if not v),
+    # the tail-noise counts of s17_selection.json are not carried: its noise is the loss's own descent over the
+    # window (repo-reviewer FIX at 44ec2f464), so "below the noise" held by construction
+    res["selection_loss"] = {"n_early": len(early),
                              "undercut_pct_min": r3(100 * uc[0]), "undercut_pct_max": r3(100 * uc[-1]),
                              "undercut_pct_head_frozen": [r3(100 * v["undercut"]) for k, v in early.items() if "LPH0 " in k]}
     if "--claims" not in sys.argv:

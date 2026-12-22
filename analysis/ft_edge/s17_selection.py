@@ -70,14 +70,20 @@ def fig(J, R):
     for a, (lab, c, m) in S17.ARMS.items():
         arms[a] = {"label": lab, "color": c, "marker": m, "ms": 4}
         arms[a + "_b"] = {"label": None, "color": c, "band": True}
-    by = {}
+        arms[a + "_sel"] = {"label": None, "color": c, "marker": "D", "ms": 5, "line": "None"}
+    by, selk = {}, {}
     for i, j in J.items():
         if R[i][0] == "s17r":
             st, v = np.asarray(j["val_steps"]), np.asarray(j["val_mse_curve"], float)
             by.setdefault(R[i][1], []).append(dict(zip(st.tolist(), (v / v[-1]).tolist())))
+            selk.setdefault(R[i][1], []).append((int(j["best_step"]), float(v[st.tolist().index(int(j["best_step"]))] / v[-1])))
     for a in S17.ARMS:
+        ks, ys = [k for k, _ in selk[a]], [y for _, y in selk[a]]   # the selected step: median over seeds, bar min-max
+        km = float(np.median(ks))
+        rec.append({"panel": 0, "arm": a + "_sel", "x": km, "y": g(ys), "xerr": [km - min(ks), max(ks) - km],
+                    "yerr": [g(ys) - min(ys), max(ys) - g(ys)]})
         for k in sorted(by[a][0]):
-            if k >= 6800:   # the tail where the selecting runs' loss flattens
+            if k >= TAIL:   # the noise window, where the lr is below 3% of its peak
                 v = [d[k] for d in by[a]]
                 rec += [{"panel": 0, "arm": a, "x": k, "y": g(v)}, {"panel": 0, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
     sel = S17.selection(json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["17r"])
