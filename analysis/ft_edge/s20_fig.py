@@ -42,7 +42,7 @@ def main():
         arms[n + "H"] = {"label": lab + r"; $H$", "color": c, "marker": m, "ms": 4, "open": True, "line": "--"}
         arms[n + "c"] = dict(arms[n], label=None, line="")   # categories: no connecting line
         arms[n + "Hc"] = dict(arms[n + "H"], label=None, line="")
-    dx = {"LPmu": 0.985, "Cmu": 1.015}   # dodge on the log x axis
+    dx = {"LPmu": 0.96, "Cmu": 1.04}   # dodge on the log x axis
     for n in NETS:
         rs = by[n]
         for j in range(5):
@@ -55,13 +55,19 @@ def main():
             rec.append(pt(2, n + "c", pos(3 * i) * dx[n], [r["G"]["top_share"][v] for r in rs]))
             rec.append(pt(3, n + "Hc", pos(3 * i) * dx[n], [r["rq"][v]["rq_H"] for r in rs]))
         rec.append(pt(3, n + "Hc", pos(6) * dx[n], [r["H"]["lambda"][0] for r in rs]))
+    # the cold read's item: the prediction the caption rejects, Cmu's lambda_1(G) x (|w_mu| fitted / parent's)^2
+    wn = json.load(open(os.path.join(HERE, "data", "s20_read.json")))["summary"]
+    pred = [l * (w / wn["Cmu"]["w_mu"][0]) ** 2 for l in [r["G"]["lambda"][0] for r in by["Cmu"]] for w in wn["LPmu"]["w_mu"]]
+    arms["pred"] = {"label": "parent's-head $\\lambda_1(G)$\n$\\times(|w_\\mu|/|w_\\mu^{\\rm parent}|)^2$", "color": "black",
+                    "marker": "_", "ms": 8, "line": ""}
+    rec.append(pt(0, "pred", pos(0), pred))
     cat = lambda labs, step=1: {"xticks": [pos(step * i) for i in range(len(labs))], "xticklabels": labs}
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s20_curv", "arms": arms, "records": rec,
             "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": " ",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
             "panels": [{"label": "", "ylabel": r"eigenvalue $\lambda_j$ of $L_{\rm MSE}$ at $\theta_1$", "yscale": "log",
                         "xlabel": r"index $j$", **cat(["1", "2", "3", "4", "5"])},
-                       {"label": "", "ylabel": r"group's share $s_{\rm group}$ of the top-5 span of $G$",
+                       {"label": "", "ylabel": r"share $s_{\rm group}$ of top-5 span of $G$",
                         "yscale": "log", "yticks": [0.02, 0.05, 0.1, 0.2, 0.5], "xlabel": "parameter group", **cat(GLAB)},
                        {"label": "", "ylabel": r"$|P_5 v|^2/|v|^2$, top-5 span of $G$", "yscale": "log",
                         "xlabel": r"vector $v$", **cat(["$g$", "$d_1$"], 3)},
