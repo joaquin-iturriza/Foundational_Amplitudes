@@ -15403,8 +15403,8 @@ above the earlier choice (band $1.52$) and $2.68$ times above the control (band 
 $6.34$ times above (band $1.51$). The smallest cost we have at $34000$ steps therefore remains $3.57$ on the test median
 and $4.00$ on the validation median. The search does not exclude that better hyperparameters exist. The mean squared
 error of $\ln(V/B)$ does not resolve any of these differences: the selected choice over the target's own standardization is $2.19$ on
-the test set with a band of $10.8$, and over the earlier choice $1.40$ with a band of $9.25$. The search ranks its trials
-on a squared error at one seed, so it does not select on the median, the measure on which its choice is worse.
+the test set with a band of $10.8$, and over the earlier choice $1.40$ with a band of $9.25$. Why the search
+ends at a setting with a larger median is read in Sec.~\ref{par:ftedge_tail}.
 On the final validation median, the fine-tune's edge over scratch depends on the hyperparameters. At batch $385$ the fitted-head fine-tune ends at $0.370$ times
 the final validation median of the network from scratch at the same standardization and hyperparameters (band $1.40$). On the final validation mean squared error
 of $\ln(V/B)$ it ends $5.25$ times above that network (band $2.24$), so on these events the edge is one of the median only
@@ -15528,9 +15528,6 @@ $0.627$, and the start the fitted head provides is gone. Both networks reach the
 falls, from $6.58\times10^{-3}$ and $7.12\times10^{-3}$ at $k/T=0.686$ to $4.63\times10^{-5}$ and $5.94\times10^{-5}$. The fine-tune
 and the network from scratch then differ by less than the band, as expected if training at this learning rate erases the start. We have not tested this
 separately.
-The whole distribution of the error shifts with the median (Fig.~\ref{fig:ftedge_s22b_delta}), the order of the networks from scratch is
-the same in every region (Fig.~\ref{fig:ftedge_s22b_measures}), and the distribution of $\ln(V/B)$ is reproduced within
-$0.471$ of the statistical error of the true counts in every bin (Fig.~\ref{fig:ftedge_s22b_truepred}).
 % src: python3 analysis/ft_edge/s22b_traj_fig.py --claims @abe16336b
 % claim: peak_after_warmup.dist_blocks.SP*=5.40
 % claim: peak_after_warmup.dist_blocks.LP*=4.76
@@ -15544,14 +15541,29 @@ $0.471$ of the statistical error of the true counts in every bin (Fig.~\ref{fig:
 % claim: traj.val.LP*.0.686=7.12e-3
 % claim: traj.val.SP*.1=4.63e-5
 % claim: traj.val.LP*.1=5.94e-5
+% allow: 0.686 because the checkpoint's position
+
+The search prefers this setting for two reasons (Fig.~\ref{fig:ftedge_s22b_search}). First, none of its ten completed trials has a learning rate
+between $2.04\times10^{-4}$ and $1.82\times10^{-2}$, the range that holds the three better settings of Sec.~\ref{par:ftedge_hps34k}.
+Within its own trials the choice is also the one of lowest median. Second, its ranking would not have favoured the
+better settings: at the same seed the best of them has a median $3.34$ times below that of the choice, and a validation squared error
+$1.10$ times above it.
+% src: python3 analysis/ft_edge/s22b_search.py @d30933cfb
+% claim: lr_gap.0=2.04e-4
+% claim: lr_gap.1=1.82e-2
+% claim: known_s42.SP.pick_over_val_med=3.34
+% claim: known_s42.SP.val_mse_over_pick=1.10
+
+The whole distribution of the error shifts with the median (Fig.~\ref{fig:ftedge_s22b_delta}), the order of the networks from scratch is
+the same in every region (Fig.~\ref{fig:ftedge_s22b_measures}), and the distribution of $\ln(V/B)$ is reproduced within
+$0.471$ of the statistical error of the true counts in every bin (Fig.~\ref{fig:ftedge_s22b_truepred}).
 % src: python3 analysis/ft_edge/s8_dist.py s22b --claims @abe16336b
 % claim: SPatS.pull=0.471
-% allow: 0.686 because the checkpoint's position
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_traj.pdf}
-\caption{On the training events the fine-tune with the fitted head ends below the network from scratch at the same setting in both
-the median and the squared error; on the validation events only in the median. One-loop $e^+e^-\to t\bar t$, target
+\caption{At batch $385$ the fine-tune with the fitted head ends below the network from scratch in the squared error of the training events and
+in the median, but above it in the squared error of the validation events. One-loop $e^+e^-\to t\bar t$, target
 $V/B$, $D_{\rm train}=3162$, $T=34000$ steps, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Top: median $|\ln r|$ on the validation events.
 Middle: mean of $\ln^2 r$ on the validation events. Bottom: the same on the training events. Left column: the networks trained at batch $385$; right:
 batch $290$ and the setting selected by a search, batch $710$. The two columns of a row share the vertical range. The
@@ -15593,6 +15605,18 @@ loss falls early in training.}
 \label{fig:ftedge_s22b_tail}
 % allow: 34000 3162 385 290 710 2 because the horizon, the training size, the settings' batch sizes and the square
 % figure: analysis/ft_edge/data/s22b_tail_spec.json (s22b_traj_fig.py @abe16336b) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_search.pdf}}
+\caption{The search has no trial at the learning rates where the median is lowest, and its squared error does not tell those settings from its choice. One-loop
+$e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps, networks trained from scratch at the parent's target standardization, one seed. Each point is one
+setting of batch size and learning rate (lr), read on the validation events at the checkpoint of lowest validation loss. Left: median $|\ln r|$,
+$r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; right: mean of $\ln^2 r$. Filled: the ten completed trials of the search, the cross its choice. Open: three settings it did not
+try.}
+\label{fig:ftedge_s22b_search}
+% allow: 34000 3162 2 because the horizon, the training size and the square
+% figure: analysis/ft_edge/data/s22b_search_spec.json (s22b_search.py @d30933cfb) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
