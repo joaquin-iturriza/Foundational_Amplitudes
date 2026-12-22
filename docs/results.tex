@@ -14251,7 +14251,7 @@ Blue: trained from scratch with the target standardized by its own mean $\mu$ an
 A head fitted by ridge regression on the frozen parent starts the fine-tune at a validation median of
 $8.39\times10^{-4}$, which the warmup undoes (Sec.~\ref{par:ftedge_headbody}). To tell whether the head's own updates
 or the body moving under it undo the start, we rerun that fine-tune with its fitted head's mean row frozen (the $\sigma$ row of the head trains in every run;
-``frozen'' below means this) and with the head at a
+``head frozen'' below means this) and with the head at a
 tenth of the learning rate, beside the unchanged fine-tune and both from-scratch networks, three seeds each at one
 code version (Fig.~\ref{fig:ftedge_s17_traj}). With the head frozen the validation median rises to $0.144$ by step
 416, against $0.123$ with the head free: within the seed band at every read step, far above the threshold of
@@ -14425,7 +14425,7 @@ scratch with the target standardized by its own mean $\mu$ and width $\sigma$; v
 parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385 and learning
 rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression on the
 frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted head
-frozen. The final values are in Fig.~\ref{fig:ftedge_s17r_measures}.}
+with its mean row frozen (its $\sigma$ row trains). The final values are in Fig.~\ref{fig:ftedge_s17r_measures}.}
 \label{fig:ftedge_s17_traj}
 % allow: 0.220 5.474 3162 8500 850 885 1882 5830 1 10 1000 24 385 0.0018 because they are the standardization, the training size, the schedule, the read steps and the arms' settings
 % src: python3 analysis/ft_edge/s17_read.py --claims @bb82506db
