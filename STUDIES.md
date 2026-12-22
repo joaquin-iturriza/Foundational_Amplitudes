@@ -344,7 +344,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 - folder: analysis/loop_transfer_uudd/
 - runs: ltuudd_*, ltu_*, ltumk_*, *trial_0073_rerun_ltu*, ltu_ew_full*
-- in flight:
+- in flight: worker a53563bea21f806bf (step [40] (a)-(d), no runs)
 - status: running
 - question: Does pretraining on cheaper one-loop processes with a vertex correction on each side (e+e- -> d d~, e+e- -> Z Z) and on tree level lower the data needed for the expensive one-loop u u~ -> d d~, which has a box (D628), against scratch and against tree-only pretraining, read in median |Delta|, delta plots and kinematic distributions (D613), at several D_train, HPs around the existing fine-tune working point, several seeds (D633)? Includes the storyline's 2a (the corrected Fig. 23: for fixed legs, 2->2 tree pretraining fine-tuned to one loop on e+e- -> d d~ and u u~ -> d d~) and 2b (tree + one-loop combined pretraining, fine-tuned on the more expensive one-loop process: 'Check, please!'), whose expected outcome is that targeted pretraining solves the actual problems.
 - his words:
