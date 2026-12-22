@@ -100,7 +100,7 @@
    "dy": 0.22
   },
   "mcerr": {
-   "label": "Monte Carlo error of $\\sigma$",
+   "label": "$\\delta_{\\rm MC}\\sigma/\\sigma$, Monte Carlo",
    "color": "grey",
    "marker": "o",
    "open": true
@@ -112,7 +112,7 @@
   }
  ],
  "xscale": "log",
- "xlabel": "$|\\hat\\sigma/\\sigma-1|$; Monte Carlo error over $\\sigma$",
+ "xlabel": "$|\\hat\\sigma/\\sigma-1|$, $\\delta_{\\rm MC}\\sigma/\\sigma$",
  "row_in": 0.26,
  "band": 4,
  "join": false,

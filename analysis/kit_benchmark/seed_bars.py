@@ -9,6 +9,7 @@ CALL lines: R = ratio of the two arms' seed medians, bar = the larger of their t
 is wide) and gives no cut between them, so it is one label here and the bar is printed beside it.
 BINS lines: the same per bin of each family, the bin of largest R (READ 1, "better or level in every bin").
 REPRO lines: the reproduction rule, new seed 42 / old seed 42 against the new bar; outside = drift.
+factor_B_43_44: the t t~ factor network with hard points without its seed 42, which blew up.
 The u u~ g fine-tune's seed 42 is the earlier run (not on CC), read from its own collection.
 Last line: one JSON summary for % claim lines."""
 import json, os
@@ -20,7 +21,7 @@ RF = "rerun_final/"
 UUG, UUGG, TT = "ee_uug_me2", "ee_uugg_me2", "ee_tt_virt_finite"
 PAIRS = {UUG: [("slimR_A", "factor_A"), ("slimR_B", "factor_B"), ("slim_ft", "slimR_A")],
          UUGG: [("slimR_A", "factor_A"), ("slimR_B", "factor_B")],
-         TT: [("VBU_A", "factor_A"), ("VBU_B", "factor_B"), ("VBU_ft", "VBU_A"), ("VB_A", "factor_A")]}
+         TT: [("VBU_A", "factor_A"), ("VBU_B", "factor_B"), ("VBU_B", "factor_B_43_44"), ("VBU_ft", "VBU_A"), ("VB_A", "factor_A")]}
 # the earlier seed-42 run of each arm: (process, arm) -> (collection, its arm key)
 OLD = {**{(p, "slimR_A"): (RF + "kit_zoom_final_A.json", "final") for p in (UUG, UUGG)},
        **{(p, "factor_A"): ("kit_zoom.json", "factor") for p in (UUG, UUGG, TT)},
@@ -62,6 +63,8 @@ def main():
     C = load(RF + "kit_zoom_seeds34.json")
     V = {p: {a: rows(C[p], a) for a in C[p]["bulk"]} for p in PAIRS}
     V[TT]["VB_A"] = rows(load(RF + "kit_zoom_final_ttvirt_vb.json")[TT], "final_vb_lr")   # one seed, for READ 3
+    # factor_B seed 42 blew up at step ~2050 (tools/kit_curves.py jumps, step 34a): every call is given with and without it
+    V[TT]["factor_B_43_44"] = {f: v[1:] if f in ("core", "bulk") else (v[0], v[1][1:]) for f, v in V[TT]["factor_B"].items()}
     ft, o = V[UUG]["slim_ft"], rows(load(RF + "kit_zoom_final_ft_qqg.json")[UUG], "ft_heldout_final")
     for f in ft:
         if f in ("core", "bulk"):
@@ -73,7 +76,7 @@ def main():
     for p, pairs in PAIRS.items():
         S = summ[p] = {a: {f: stat(deep(v, f)) for f, v in R.items()} for a, R in V[p].items()}
         for a, R in S.items():
-            assert all(s["n"] == (1 if a == "VB_A" else 3) for s in R.values()), (p, a)
+            assert all(s["n"] == {"VB_A": 1, "factor_B_43_44": 2}.get(a, 3) for s in R.values()), (p, a)
         S["vs"], S["bins"], S["repro"] = {}, {}, {}
         for a, b in pairs:
             for f in S[a]:
