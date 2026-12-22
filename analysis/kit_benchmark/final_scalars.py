@@ -1,7 +1,7 @@
 """sec:kit-final's scalar numbers drawn (kit_benchmark step 35; the words-check of 2026-12-20 found them without a plot):
 
     python3 analysis/kit_benchmark/final_scalars.py core   # median |ln| on the bulk core and the whole bulk, per network: seed median, lowest to highest seed
-    python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| of the final setup against the MC error
+    python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| per network, seed median, against the MC error
 
 Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
@@ -61,21 +61,28 @@ def core():
 
 
 def mc():
-    """both networks were tested on the same 2e5 exact-distribution events (their MC errors are equal, asserted)"""
-    recs, err = [], {}
-    for f, arm in (("kit_mc_test_final_A.json", "bias"), ("kit_mc_test.json", "bias_factor")):
-        for run, r in json.load(open(os.path.join(ROOT, D, f))).items():   # kit_A_<process>_n100000_t1831_<tag>
-            row = ROWS[next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))]
-            recs.append({"panel": 0, "row": row, "arm": arm, "x": abs(r["bias"])})
-            assert err.setdefault(row, r["mc_err"]) == r["mc_err"], (run, "another MC sample")
-    recs += [{"panel": 0, "row": row, "arm": "mcerr", "x": e} for row, e in err.items()]
-    assert len(recs) == 9, recs
+    """|sigma_hat/sigma - 1| of the three seeds of each network (their median, lowest to highest) against the MC error;
+    every run was tested on the same 2e5 exact-distribution events of its process (equal MC errors, asserted)"""
+    B, err = {}, {}
+    for run, r in load(RF + "kit_mc_test_seeds34.json").items():   # kit_A_<process>_n100000_t1831_<tag>_seeds_seed<s>
+        p = next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))
+        arm = "factor" if "hpo_asym_cont" in run else "VBU" if "vbsu" in run else "R"
+        B.setdefault((p, arm), []).append(abs(r["bias"]))
+        assert err.setdefault(p, r["mc_err"]) == r["mc_err"], (run, "another MC sample")
+    assert len(B) == 6 and all(len(v) == 3 for v in B.values()), B
+    recs = []
+    for p in ROWS:
+        for (q, arm), v in B.items():
+            if q == p:
+                m = float(np.median(v))
+                recs.append({"panel": 0, "row": ROWS[p], "arm": arm, "x": m, "xerr": [m - min(v), max(v) - m]})
+        recs.append({"panel": 0, "row": ROWS[p], "arm": "mcerr", "x": err[p]})
     draw({"kind": "rows", "records": recs,
-          "arms": {"bias": {"label": r"slim $R$", "color": "vermillion", "marker": "s"},
-                   "bias_factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D"},
+          "arms": {**{k: ARMS[k] for k in ("R", "VBU", "factor")},
                    "mcerr": {"label": "Monte Carlo error of $\\sigma$", "color": "grey", "marker": "o", "open": True}},
-          "panels": [{"label": ""}], "xscale": "log", "xlabel": r"$|\hat\sigma/\sigma-1|$; Monte Carlo error over $\sigma$", "row_in": 0.2, "band": 4}, "mc_bias")
-    print(json.dumps(recs))
+          "panels": [{"label": ""}], "xscale": "log", "xlabel": r"$|\hat\sigma/\sigma-1|$; Monte Carlo error over $\sigma$",
+          "row_in": 0.26, "band": 4, "join": False}, "mc_bias_seeds")
+    print(json.dumps({f"{d['row']}.{d['arm']}": d["x"] for d in recs}))
 
 
 if __name__ == "__main__":

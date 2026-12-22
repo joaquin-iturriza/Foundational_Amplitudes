@@ -415,12 +415,22 @@ def cmd_figure(a):
     # the +-2 delta_MC band (~1e-3 of NLO) is drawn but too thin to see: no legend entry, the caption says so
     # one categorical colour per model, the same in both panels (a sequential ramp made them indistinguishable)
     cols = [ps.C.blue, ps.C.vermillion, ps.C.green, ps.C.orange, ps.C.purple, ps.C.sky]
-    sur = {k: v for k, v in d["surrogates"].items() if not a.runs or k in a.runs}
+    if a.colors:
+        cols = [getattr(ps.C, c) for c in a.colors]
+    if a.runs and any("," in r for r in a.runs):   # an entry "run1,run2,run3": one arm's seeds, drawn as median and range
+        sur = {r: {"ratio": np.array([[np.nan if x is None else x for x in d["surrogates"][q]["ratio"]] for q in r.split(",")], float)}
+               for r in a.runs}
+    else:
+        sur = {k: v for k, v in d["surrogates"].items() if not a.runs or k in a.runs}
     assert len(sur) <= len(cols), f"{len(sur)} models, {len(cols)} colours: pick them with --runs"
     names = dict(zip(a.runs, a.labels)) if a.labels else {}
     assert not a.labels or len(a.labels) == len(a.runs or []), "--labels takes one per --runs entry"
     for (name, s), col in zip(sur.items(), cols):
-        r = np.array([x if x is not None else np.nan for x in s["ratio"]])
+        r = np.array([x if x is not None else np.nan for x in s["ratio"]]) if np.ndim(s["ratio"]) == 1 else s["ratio"]
+        if r.ndim == 2:
+            for x_, f in ((ax, lambda q: nlo * (1 + q)), (rx, lambda q: q)):
+                x_.fill_between(sq[ok], f(r.min(0))[ok], f(r.max(0))[ok], color=col, alpha=0.3, lw=0)
+            r = np.median(r, axis=0)
         ax.plot(sq[ok], (nlo * (1 + r))[ok], color=col, ls=":", label=names.get(name) or label(name))
         rx.plot(sq[ok], r[ok], color=col)
     rx.axhline(0, color="k", lw=0.8)
@@ -469,7 +479,8 @@ def main():
     f = sub.add_parser("figure")
     f.add_argument("json")
     f.add_argument("--out", required=True)
-    f.add_argument("--runs", nargs="*", help="these surrogates only (run names), at most six")
+    f.add_argument("--runs", nargs="*", help="these surrogates only (run names), at most six; seeds of one arm joined by commas: median and range")
+    f.add_argument("--colors", nargs="*", help="plot_style colour names, one per --runs entry")
     f.add_argument("--labels", nargs="*", help="short legend labels, one per --runs entry")
     m = sub.add_parser("summary")
     m.add_argument("json")
