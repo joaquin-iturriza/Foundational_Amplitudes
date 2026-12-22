@@ -14871,7 +14871,7 @@ best step along it, where the parent's-head fine-tune takes $0.0214$ to $0.0217$
 the curvature is higher than for the parent's-head fine-tune, $1.50$ to $3.04$ against $0.255$ to $0.281$. This means that the optimizers' first step, whose size the
 learning rate sets rather than the gradient, overshoots a start that lies close to a minimum. The steepest-descent direction stepped here is the
 negative gradient rescaled to $d_1$'s norm separately on the Muon matrices and the AdamW parameters, not the gradient
-itself; the curvature along the gradient and the Hessian's stiff directions are not read here. On the likelihood the same start rises less ($1.04$ to $1.06$-fold along $d_1$).
+itself; the curvature along the gradient and the Hessian's stiff directions are read in Sec.~\ref{par:ftedge_curv}. On the likelihood the same start rises less ($1.04$ to $1.06$-fold along $d_1$).
 % src: python3 analysis/ft_edge/s19_read.py --claims @9d5fe8b60
 % claim: per_run.Cmu.trial_11522.exact.rel_err_muon=7.3e-4
 % claim: per_run.LPmu.trial_11510.r.d1=1.42
@@ -14945,7 +14945,9 @@ start. To test this we compute, at the step-1 checkpoint of the two fine-tunes o
 the squared error, the five largest eigenvalues of the full-batch Hessian $H$ of the training squared error of the
 standardized mean $L_{\rm MSE}$ and of its Gauss-Newton part $G$, by Lanczos iteration on finite-difference products.
 For the fitted-head fine-tune, along the gradient and along the first update the Hessian's quadratic form agrees with the loss's second difference to
-a relative $4.33\times10^{-4}$ or better. In every run the top three eigenvalues of $H$ and $G$ are converged. The fitted head does not sharpen
+a relative $4.33\times10^{-4}$ or better. For the parent's-head fine-tune it agrees to $3.24\times10^{-3}$ along the gradient, while along $d_1$
+the second difference is not resolved against a loss $3.5\times10^5$ times larger (relative gaps up to $2.3$); there
+the quadratic form changes by at most $1.22\times10^{-3}$ between two finite-difference steps. In every run the top three eigenvalues of $H$ and $G$ are converged. The fitted head does not sharpen
 the curvature (Fig.~\ref{fig:ftedge_s20_curv}): $\lambda_1(G)$ is $119$ to $131$ against $88.3$ to $89.0$, $1.35$ to
 $1.47$ times per seed pair, below the band $2.38$ (par.~\ref{par:ladder_relmeasure}). It moves where the stiffest
 directions sit. Weighted by their eigenvalues, the top five eigenvectors of $G$ put $0.338$ to $0.375$ of their weight
@@ -14957,12 +14959,15 @@ $G$). The gradient lies in the stiff span: its share in the top five eigenvector
 curvature $g^{\rm T}Hg/|g|^2$ is $63.0$ to $106$, against $78.4$ to $78.9$. The first update puts only $0.0264$ to
 $0.0367$ of its squared norm there; its curvature, $1.50$ to $3.04$, is the one fitted along it in
 Sec.~\ref{par:ftedge_firststep}. This means that the start is lost through the small part of the first update that
-enters a curvature the parent's body already has, at a start whose error is close to its minimum; neither the fitted
-head's curvature nor a sharper valley is needed. On the test median at the selected checkpoint both fine-tunes still end $9.89$ and $13.6$ times above the
+enters the stiff directions, at a start whose error is close to its minimum; their top curvature differs from the
+parent's-head fine-tune's by less than the seed band, so a fitted head that sharpens the curvature is not needed. On the test median at the selected checkpoint both fine-tunes still end $9.89$ and $13.6$ times above the
 from-scratch network at the target's own standardization (Sec.~\ref{par:ftedge_mse}), so no read so far ties the
 start's loss to the end gap.
-% src: python3 analysis/ft_edge/s20_read.py --claims @5dd42a010
+% src: python3 analysis/ft_edge/s20_read.py --claims @032848acb
 % claim: summary.LPmu.check_gap=4.33e-4
+% claim: summary.Cmu.check_gap_g=3.24e-3
+% claim: summary.Cmu.check_gap=2.3
+% claim: summary.Cmu.eps_gap=1.22e-3
 % claim: summary.LPmu.w_mu.0=1.27
 % claim: summary.LPmu.w_mu.1=1.34
 % claim: summary.Cmu.w_mu.0=0.351
@@ -14998,7 +15003,7 @@ start's loss to the end gap.
 % claim: summary.LPmu.share_d1.1=0.0367
 % claim: summary.LPmu.rq_d1.0=1.50
 % claim: summary.LPmu.rq_d1.1=3.04
-% allow: 13 15 1 2 5 because 13 to 15 = (1.27/0.351)^2 to (1.34/0.351)^2, the step and the eigenvalue count
+% allow: 13 15 1 2 5 3.5e5 because 3.5e5 = 0.0775/2.21e-7 (par:ftedge_firststep's claims), 13 to 15 = (1.27/0.351)^2 to (1.34/0.351)^2, the step and the eigenvalue count
 % src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
 % claim: pairs_test.LPmu/Smu.all.ratio=9.89
 % claim: pairs_test.Cmu/Smu.all.ratio=13.6
@@ -15026,7 +15031,7 @@ so their markers are not joined. Markers: geometric mean over three seeds, sligh
 bars: lowest and highest seed, mostly smaller than the markers.}
 \label{fig:ftedge_s20_curv}
 % allow: 0.220 5.474 3162 0 1 2 5 0 7 13 15 because they are the standardization, the training size, the steps, the indices and (1.27/0.351)^2 to (1.34/0.351)^2
-% src: python3 analysis/ft_edge/s20_read.py --claims @5dd42a010
+% src: python3 analysis/ft_edge/s20_read.py --claims @032848acb
 % claim: ratio_G.1=1.35
 % claim: ratio_G.0=1.47
 % claim: T=2.38
