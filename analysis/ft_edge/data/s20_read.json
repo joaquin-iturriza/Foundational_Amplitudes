@@ -1,0 +1,47 @@
+{
+ "outcome": "b",
+ "T": 2.38,
+ "ratio_G": {
+  "0": 1.47,
+  "1": 1.35,
+  "2": 1.43
+ },
+ "ratio_H": {
+  "0": 1.59,
+  "1": 1.46,
+  "2": 1.55
+ },
+ "tv_pair": {
+  "0": 0.256,
+  "1": 0.239,
+  "2": 0.262
+ },
+ "tv_within": 0.0368,
+ "tv": "moved",
+ "converged": {
+  "LPmu0": {
+   "H": true,
+   "G": true
+  },
+  "LPmu1": {
+   "H": true,
+   "G": true
+  },
+  "LPmu2": {
+   "H": true,
+   "G": true
+  },
+  "Cmu0": {
+   "H": true,
+   "G": true
+  },
+  "Cmu1": {
+   "H": true,
+   "G": true
+  },
+  "Cmu2": {
+   "H": true,
+   "G": true
+  }
+ }
+}
