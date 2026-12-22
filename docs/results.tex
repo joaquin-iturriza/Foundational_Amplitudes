@@ -15236,15 +15236,15 @@ arm at both horizons ($9.88$ and $10.3$).}
 \centering
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_traj.pdf}
 \caption{What does the network's output do along the run, at both horizons? The fitted-head fine-tune starts far
-below the first arm and loses that start in the warmup, before its weights have moved much: its validation median rises
+below every other arm and loses that start in the warmup, before its weights have moved much: its validation median rises
 from $8.38\times10^{-4}$ to $0.123$ at $k/T=0.049$ ($T=8500$) and from $9.18\times10^{-4}$ to $0.0826$ at $k/T=0.034$
 ($T=34000$), when the median over blocks of the distance from the parent is $0.0138$ and $0.0143$
 (fig.~\ref{fig:ftedge_s21_weights}). No arm overfits before the last checkpoint, where the validation median over the training one, as a geometric mean over seeds, rises to at most
 $1.12$. The output's median over a
 linear refit's on its own last representation falls below $1$ only at $k=T$, to $0.0758$ to $0.763$; before $k=T$ it
 is at least $8.28$ in every arm but the fitted-head fine-tune, which starts at about $1$ ($0.991$ at $T=8500$, $1.09$ at
-$T=34000$). The fine-tunes start
-apart: the fitted-head one far below every other arm, the one with the parent's head at $1.32$, between the first arm
+$T=34000$). The fine-tune
+with the parent's head starts at $1.32$, between the first arm
 ($0.141$, $0.162$) and the arms at the parent's standardization ($3.15$ to $3.47$). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
 cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (vertical dotted line); $k$ the step. $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Arms: blue circles, from
 scratch with the target's own $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$,
