@@ -119,6 +119,54 @@
    "final_val_med": 1.0114011457219068e-05,
    "best_val_med": 1.0114011457219068e-05,
    "best_over_final": 1.0
+  },
+  {
+   "run": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11703",
+   "sigma": 0.145282838813349,
+   "last_step": 34000,
+   "final_val_med": 3.3425793517799803e-06,
+   "best_val_med": 3.3425793517799803e-06,
+   "best_over_final": 1.0
+  },
+  {
+   "run": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11704",
+   "sigma": 0.14436024245147272,
+   "last_step": 34000,
+   "final_val_med": 1.824162685853971e-06,
+   "best_val_med": 1.824162685853971e-06,
+   "best_over_final": 1.0
+  },
+  {
+   "run": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11705",
+   "sigma": 0.14782130406669244,
+   "last_step": 34000,
+   "final_val_med": 2.2203307524208126e-06,
+   "best_val_med": 2.2203307524208126e-06,
+   "best_over_final": 1.0
+  },
+  {
+   "run": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11713",
+   "sigma": 5.473708220781905,
+   "last_step": 34000,
+   "final_val_med": 2.0554281348541974e-05,
+   "best_val_med": 2.0554281348541974e-05,
+   "best_over_final": 1.0
+  },
+  {
+   "run": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11714",
+   "sigma": 5.473708220781905,
+   "last_step": 34000,
+   "final_val_med": 1.4029112666465158e-05,
+   "best_val_med": 1.4029112666465158e-05,
+   "best_over_final": 1.0
+  },
+  {
+   "run": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11715",
+   "sigma": 5.473708220781905,
+   "last_step": 34000,
+   "final_val_med": 1.4355371100569e-05,
+   "best_val_med": 1.4355371100569e-05,
+   "best_over_final": 1.0
   }
  ]
 }

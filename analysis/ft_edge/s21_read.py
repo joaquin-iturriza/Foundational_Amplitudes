@@ -4,7 +4,7 @@ their 8500-step runs (step 17's S, SP, LP, C; step 11's SP config = SPatS), one-
       step11_read.json per_run "all"; the squared error "mse" beside it), geometric means over seeds; its band
       exp(2 sigma), sigma^2 = var_ln(34k)/n + var_ln(8.5k)/n (per-seed ln, ddof 1), the design's estimate replaced
   R2  q2 = [X(34k)/S(34k)] / [X(8.5k)/S(8.5k)] for X = SPatS, SP; band exp(2 sigma), sigma^2 the four arms' var_ln / n
-      summed; outcome per the design's labels (pace, floor, converged, unresolved at 3 seeds, HP confound)
+      summed; outcome per the design's labels (pace, floor, converged, unresolved at these seeds (the design: "at 3 seeds"), HP confound)
   R3  each fine-tune over SPatS, SP and S at both horizons, readout.pair_class (max(s, 2.38))
   R4  val median and val/train at matched k/T (trajectory reads of both horizons)
   R5  per-group distance from theta_0 (dist_rel), update size (step_rel), optimizer norm, and the output-to-feature gap
@@ -92,8 +92,8 @@ def main():
             if q2 < 1 / b:
                 lab = "pace"
             elif q2 <= b:
-                lab = ("converged" if not (moved("S", key) or moved(x, key)) else "unresolved at 3 seeds" if q2 < 1 / 1.5
-                       else "floor" if out["R1"]["S"][key]["class"] == "falls" else "unresolved at 3 seeds")
+                lab = ("converged" if not (moved("S", key) or moved(x, key)) else "unresolved at these seeds" if q2 < 1 / 1.5
+                       else "floor" if out["R1"]["S"][key]["class"] == "falls" else "unresolved at these seeds")
             else:
                 lab = "cost grows"
             out["R2"].setdefault(x, {})[key] = {"ratio_34k": r3(g(xs[0]) / g(xs[1])), "ratio_8.5k": r3(g(xs[2]) / g(xs[3])),

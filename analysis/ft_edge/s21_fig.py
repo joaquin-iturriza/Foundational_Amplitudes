@@ -40,7 +40,7 @@ def main():
     dx = {a: 1 + 0.02 * (i - 2) for i, a in enumerate(S.ARMS)}
     for a in S.ARMS:
         for h, (tag, T, ls, op) in H.items():
-            arms[f"{a}{h}"] = {"label": None, "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": ls, **({"open": True} if op else {})}
+            arms[f"{a}{h}"] = {"label": None, "color": LAB[a][1], "marker": LAB[a][2], "ms": 4, "line": ls, **({"open": True} if op else {})}
             arms[f"{a}{h}b"] = {"label": None, "color": LAB[a][1], "band": True}
             arms[f"{a}{h}c"] = dict(arms[f"{a}{h}"], line="")
             tr = S.traj("21", a) if h == 34 else S.traj(*S.ONE_X[a])
@@ -54,11 +54,14 @@ def main():
             off = 0.97 if h == 8 else 1.03
             for p, key in ((1, "all"), (3, "val_T")):
                 rec.append(pt(p, f"{a}{h}c", pos(i) * off, d["R1"][a][key]["seeds_" + tag]))
-        if a != "S":   # X/S of the seed geometric means against the horizon T (the seeds' spread is in the panel before)
+        if a != "S":   # X/S of the seed geometric means against the horizon T (bars: 2 standard errors of ln(X/S))
             arms[f"{a}r"] = {"label": None, "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "-"}
             for p, key in ((2, "all"), (4, "val_T")):
                 for h, (tag, T, ls, op) in H.items():
-                    rec.append({"panel": p, "arm": f"{a}r", "x": T * dx[a], "y": d["R1"][a][key][tag] / d["R1"]["S"][key][tag]})
+                    r = d["R1"][a][key][tag] / d["R1"]["S"][key][tag]
+                    # 2 standard errors of ln(X/S) from both arms' seeds (s21_read's band rule)
+                    b = float(np.exp(2 * np.sqrt(S.se2(d["R1"][a][key]["seeds_" + tag]) + S.se2(d["R1"]["S"][key]["seeds_" + tag]))))
+                    rec.append({"panel": p, "arm": f"{a}r", "x": T * dx[a], "y": r, "yerr": [r - r / b, r * b - r]})
     cat = {"xticks": [pos(i) for i in range(5)], "xticklabels": [""] * 5, "xlabel": "arm (legend)"}
     hz = {"xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$", "hlines": [1],
           "yticks": [1, 2, 3, 5, 10], "yticklabels": ["1", "2", "3", "5", "10"]}
