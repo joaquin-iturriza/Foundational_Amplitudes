@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import readout as R  # noqa: E402
 
 ARMS = ("S", "SPatS", "SP", "LP", "C")
+KEYS = ("all", "mse", "val_T")   # test median and MSE(ln) at theta_sel; val median at the final step
 FT = ("LP", "C")
 ONE_X = {"S": ("17r", "S"), "SP": ("17r", "SP"), "LP": ("17r", "LP"), "C": ("17r", "C"), "SPatS": ("11", "SP")}
 KT = (0.0047, 0.0104, 0.0490, 0.104, 0.221, 0.686, 1.0)   # k/T of step 17's checkpoints 40/8500 ... 8500 (x4: 160 ... 34000)
@@ -31,7 +32,10 @@ vln = lambda v: float(np.var(np.log(v), ddof=1))
 
 
 def per_run(st, arm, key):
-    """{seed: value} at theta_sel from step<st>_read.json"""
+    """{seed: value} at theta_sel from step<st>_read.json; key "val_T": the val median at the last step T (the final
+    weights, a fixed-step trajectory read), for the runs whose theta_sel is not their last step (best_vs_final)"""
+    if key == "val_T":
+        return {sd: rows[max(rows)]["val"]["med_r"] for sd, rows in traj(st, arm).items()}
     pr = json.load(open(os.path.join(HERE, "data", f"step{st}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
     out = {int(k.split("|s")[-1]): v[key] for k, v in pr.items() if k.split("|")[3].rsplit("_t", 1)[0] == arm}
     assert len(out) == 3, (st, arm, out)
@@ -67,41 +71,42 @@ def main():
     out = {"band": r3(BAND), "R1": {}, "R2": {}, "R3": {}, "R4": {}, "R5": {}, "blown": {}}
     te = {}
     for a in ARMS:
-        for key in ("all", "mse"):
+        for key in KEYS:
             v34, v8 = per_run("21", a, key), per_run(*ONE_X[a], key)
             te[(a, key, 34)], te[(a, key, 8)] = list(v34.values()), list(v8.values())
-        for key in ("all", "mse"):
+        for key in KEYS:
             x34, x8 = te[(a, key, 34)], te[(a, key, 8)]
             q, sig = g(x34) / g(x8), np.sqrt(vln(x34) / 3 + vln(x8) / 3)
             b = float(np.exp(2 * sig))
             out["R1"].setdefault(a, {})[key] = {"34k": r3(g(x34)), "8.5k": r3(g(x8)), "ratio": r3(q), "band": r3(b),
                                                 "class": "falls" if q < 1 / b else "rises" if q > b else "within",
                                                 "seeds_34k": [r3(x) for x in x34], "seeds_8.5k": [r3(x) for x in x8]}
-    moved = {a: out["R1"][a]["all"]["class"] != "within" for a in ARMS}
+    moved = lambda a, key: out["R1"][a][key]["class"] != "within"
     labels = {}
     for x in ("SPatS", "SP"):
-        for key in ("all", "mse"):
+        for key in KEYS:
             xs = [te[(x, key, 34)], te[("S", key, 34)], te[(x, key, 8)], te[("S", key, 8)]]
             q2 = (g(xs[0]) / g(xs[1])) / (g(xs[2]) / g(xs[3]))
             b = float(np.exp(2 * np.sqrt(sum(vln(v) for v in xs) / 3)))
             if q2 < 1 / b:
                 lab = "pace"
             elif q2 <= b:
-                lab = ("converged" if not (moved["S"] or moved[x]) else "unresolved at 3 seeds" if q2 < 1 / 1.5
-                       else "floor" if moved["S"] and out["R1"]["S"]["all"]["class"] == "falls" else "unresolved at 3 seeds")
+                lab = ("converged" if not (moved("S", key) or moved(x, key)) else "unresolved at 3 seeds" if q2 < 1 / 1.5
+                       else "floor" if out["R1"]["S"][key]["class"] == "falls" else "unresolved at 3 seeds")
             else:
                 lab = "cost grows"
             out["R2"].setdefault(x, {})[key] = {"ratio_34k": r3(g(xs[0]) / g(xs[1])), "ratio_8.5k": r3(g(xs[2]) / g(xs[3])),
                                                 "q2": r3(q2), "band": r3(b), "label": lab}
-        labels[x] = out["R2"][x]["all"]["label"]
-    out["R2"]["outcome"] = labels["SP"] if labels["SP"] == labels["SPatS"] and labels["SP"] in ("pace", "floor", "converged") \
-        else ("HP confound" if {labels["SP"], labels["SPatS"]} & {"pace", "floor"} and labels["SP"] != labels["SPatS"]
-              else labels["SPatS"] if labels["SP"] == labels["SPatS"] else f"SPatS {labels['SPatS']}, SP {labels['SP']}")
+    for key in KEYS:   # the design's outcome on "all"; the same rule on the other measures beside it
+        L = {x: out["R2"][x][key]["label"] for x in ("SPatS", "SP")}
+        out["R2"].setdefault("outcome", {})[key] = (
+            L["SP"] if L["SP"] == L["SPatS"] else "HP confound" if {L["SP"], L["SPatS"]} & {"pace", "floor"}
+            else f"SPatS {L['SPatS']}, SP {L['SP']}")
     spr = lambda v: max(v) / min(v)
     for f in FT:
         for ref in ("SPatS", "SP", "S"):
             for h in (34, 8):
-                for key in ("all", "mse"):
+                for key in KEYS:
                     A, B = te[(f, key, h)], te[(ref, key, h)]
                     q, s = g(A) / g(B), max(spr(A), spr(B))
                     out["R3"].setdefault(f"{f}/{ref}", {}).setdefault(f"{h}k" if h == 34 else "8.5k", {})[key] = {
@@ -140,7 +145,9 @@ def main():
         for h, tt in ((34, t34), (8, t8)):
             for sd, s in tt.items():
                 v = [s[k]["val"]["med_r"] for k in sorted(s) if k > 0]
-                if not np.all(np.isfinite(v)) or max(v[len(v) // 3:]) > 10 * v[0]:
+                # a divergence: non-finite, or the final read 10x above the run's best (the early rise of a fitted
+                # head, par:ftedge_fittedhead, is no divergence)
+                if not np.all(np.isfinite(v)) or v[-1] > 10 * min(v):
                     out["blown"][f"{a} {h}k s{sd}"] = r3(max(v))
     json.dump(out, open(os.path.join(HERE, "data", "s21_read.json"), "w"), indent=1)
     print(json.dumps({k: out[k] for k in ("R1", "R2", "blown")}, indent=0)[:6000])

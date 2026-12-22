@@ -191,7 +191,7 @@ def jobs(smoke, only_t=()):
             for si, seed in enumerate(SEEDS):
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800, "s13": 1000, "s14": 1200, "s15": 1400, "s16": 1600, "s17": 1800, "s18": 2000, "s21": 2200}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T21 if PICKS == "s21" else T, ckpt=CKPT21 if PICKS == "s21" else CKPT, also=[],
-                                limit="03:00:00" if PICKS == "s21" else "00:40:00" if PICKS in ("s15", "s16", "s17", "s18") else "00:50:00",   # s21: 4 x 1464 s ~ 98 min plus evaluations, ~1.8x   # s15, s16: slowest step-11 job 1464 s
+                                limit="01:30:00" if PICKS == "s21" else "00:40:00" if PICKS in ("s15", "s16", "s17", "s18") else "00:50:00",   # s21: step 21's slowest-arm job ran ~50 min (FA-ccin2p3-f09b9ff9, 47.4 min training), ~1.8x   # s15, s16: slowest step-11 job 1464 s
                                 source=source_of(t, arm)))
     if smoke:
         j = next(x for x in out if x["target"] == "ee_ttbar_nlo" and x["arm"] == "NatS" and x["seed"] == 43)
@@ -212,9 +212,13 @@ def main():
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
     ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s21"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None, help="other seeds (step 21's 'unresolved at 3 seeds': 45 46 47 under --idx-add 3)")
     a = ap.parse_args()
-    global PICKS
+    global PICKS, SEEDS
     PICKS = a.picks
+    if a.seeds:
+        assert a.idx_add >= 3, "new seeds take new trial indices (--idx-add 3)"
+        SEEDS = tuple(a.seeds)
     assert not (a.smoke and PICKS != "s2"), "steps 6 and 10 have no smoke (the launch path is step 2's)"
     assert a.idx_add == 0 or 3 <= a.idx_add <= 10 - len(SEEDS), "--idx-add: 3..7 (an arm's trials are 10 apart)"
     runs_json = {"s3": "step6_runs.json", "s7": "step10_runs.json", "s11": "step11_runs.json", "s13": "step13_runs.json", "s14": "step14_runs.json", "s15": "step15_runs.json", "s16": "step16_runs.json", "s17": "step17_runs.json", "s18": "step18_runs.json", "s21": "step21_runs.json"}.get(PICKS, "step2_runs.json")
@@ -242,7 +246,7 @@ def main():
         rd = f"runs/{j['sweep']}/trial_{j['idx']:04d}"
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
-        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "1.7" if PICKS == "s21" else "0.4",
+        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.85" if PICKS == "s21" else "0.4",
                *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {21 if PICKS == 's21' else 18 if PICKS == 's18' else 17 if PICKS == 's17' else 16 if PICKS == 's16' else 15 if PICKS == 's15' else 14 if PICKS == 's14' else 13 if PICKS == 's13' else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, *(["--keep-steps"] if PICKS in ("s17", "s18", "s21") else []), "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
