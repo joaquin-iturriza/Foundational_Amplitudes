@@ -94,8 +94,11 @@ def s18():
         for a in A18:
             for k in sorted({s["step"] for s in by[a][0]["steps"]} - {0}):
                 v = [next(s for s in r["steps"] if s["step"] == k)[q] for r in by[a]]
-                rec += [{"panel": p, "arm": a, "x": k, "y": float(np.mean(v)) if q == "ln_sigma" else gm(v)},
-                        {"panel": p, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
+                y = float(np.mean(v)) if q == "ln_sigma" else gm(v)
+                if q == "ln_sigma":   # faint bars (panel err_light): a band of SP's seeds (0 to -4) hid every line (cold read 2026-12-22)
+                    rec.append({"panel": p, "arm": a, "x": k, "y": y, "yerr": [y - min(v), max(v) - y]})
+                else:
+                    rec += [{"panel": p, "arm": a, "x": k, "y": y}, {"panel": p, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
     from s18_read import by_arm   # the whole run: validation median at the 24 read checkpoints (data/step18r_traj.json)
     for a, rs in by_arm().items():
         for k in sorted({s["step"] for s in rs[0]["steps"]} - {0}):
@@ -113,12 +116,12 @@ def s18():
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
             "panels": [{"label": "", "ylabel": Q["med_abs_ln"], "yscale": "log"},
                        {"label": "", "ylabel": Q["mse_ln"], "yscale": "log"},
-                       {"label": "", "ylabel": Q["ln_sigma"], "yscale": "linear"},
+                       {"label": "", "ylabel": Q["ln_sigma"], "yscale": "linear", "err_light": True},
                        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
                         "yscale": "log", "vlines": [850]},
                        {"label": "", "ylabel": r"$L_{\rm MSE}(\theta_1+\alpha d_1)/L_{\rm MSE}(\theta_1)$", "yscale": "log",
                         "xlabel": r"step fraction $\alpha$ of the first update $d_1$", "xticks": [0.5, 1, 2],
-                        "xticklabels": ["0.5", "1", "2"]}]}
+                        "xticklabels": ["0.5", "1", "2"], "yticks": [1, 2, 4]}]}
     p = os.path.join(HERE, "data", "h8_s18_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
@@ -157,6 +160,9 @@ def grad():
     kt = {"xticks": [1, 5, 10], "xticklabels": ["1", "5", "10"]}
     lt = 1e-5   # symlog's linear range: below the smallest first-order change the text reads (7.2e-5)
     yt = {"yticks": [-1e3, -10.0, -0.1, -1e-3, -1e-5, 0.0, 1e-5, 1e-3, 0.1]}
+    # powers of ten written as such (cold read 2026-12-22: "1e-05" read as code)
+    pw = lambda t: "$0$" if t == 0 else "$%s10^{%d}$" % ("-" if t < 0 else "", round(np.log10(abs(t))))
+    yt["yticklabels"] = [pw(t) for t in yt["yticks"]]
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_h8_grad", "arms": arms, "records": rec,
             "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",

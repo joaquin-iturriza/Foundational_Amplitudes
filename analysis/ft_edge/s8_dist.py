@@ -40,7 +40,10 @@ import s17_read  # noqa: E402   step 17's arms in its figures' names and colours
 SETS["s17r"] = {a: (lab, c) for a, (lab, c, _) in s17_read.ARMS.items()}
 import s18_read  # noqa: E402   step 18: step 17's names and colours, the mean on its squared error dashed
 SETS["s18r"] = {a: (lab, c, ls) for a, (lab, c, _, ls) in s18_read.ARMS.items()}
-PANELS["s18r"] = [("S", "Smu", "SP", "SPmu"), ("C", "Cmu", "LP", "LPmu")]   # from scratch; fine-tuned
+PANELS["s18r"] = [("S", "Smu", "SP", "SPmu"), ("C", "Cmu", "LP", "LPmu", "S", "Smu")]   # from scratch; fine-tuned
+# from scratch at the target's own standardization repeated in the fine-tunes' panel as the reference, line only
+# (cold read 2026-12-22: the right panel had nothing to read the fine-tunes against)
+REF = {"s18r": {1: ("S", "Smu")}}
 # a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
 INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
@@ -81,8 +84,9 @@ def spec(s):
                 continue
             i = 0 if pn is None else PANELS[s].index(pn)
             rec += [{"panel": i, "arm": a, "x": float(xi), "y": float(y)} for xi, y in zip(x, dens.mean(0))]
-            rec += [{"panel": i, "arm": a + "_b", "x": float(xi), "lo": float(lo), "hi": float(hi)}
-                    for xi, lo, hi in zip(x, dens.min(0), dens.max(0))]
+            if a not in REF.get(s, {}).get(i, ()):
+                rec += [{"panel": i, "arm": a + "_b", "x": float(xi), "lo": float(lo), "hi": float(hi)}
+                        for xi, lo, hi in zip(x, dens.min(0), dens.max(0))]
         pred = np.array([np.histogram(lnt + v["r"].astype(float), et)[0] for v in by[a]], float)
         tp.append({"arm": a, "edges": et.tolist(), "truth": truth.tolist(), "pred": pred.mean(0).tolist(),
                    "pred_lo": pred.min(0).tolist(), "pred_hi": pred.max(0).tolist()})
@@ -109,6 +113,7 @@ def spec(s):
         mu = {a: a[:-2] for a in arms_of if a.endswith("mu") and a in by}
         truep["records"] = [d for d in truep["records"] if d["arm"] in mu]
         truep["arms"] = {a: dict(truep["arms"][a], label=s17_read.ARMS[b][0]) for a, b in mu.items()}
+        truep["ratio_h"] = 0.6   # cold read 2026-12-22: the ratio panel too flat to read the tail bins
     return delta, truep
 
 
