@@ -229,7 +229,7 @@ def submit_cont(a):
         assert a.dry or j["run_dir"] not in taken, f"{j['run_dir']} already submitted (step22c_runs.json)"
         # 0.3 GPU-h: step 21's slowest 34000-step training 47.4 min x 10680/34000 = 15 min, plus the gate's build, the
         # sigma stage and the read of 15 checkpoints; --time 00:45:00 ~1.8x that
-        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", "0.3",
+        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", "0.3", "--allow-dirty",   # other studies' uncommitted files: the job runs the pushed commit
                *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb,
                "--note", f"ft_edge step 22 Part C {tag}", "--hdr=--time=00:45:00",
                *(["--hdr=--mem=16G"] if a.site == "ccin2p3" else []), "--hdr=--cpus-per-task=4", "--", j["orig"], j["run_dir"]]
