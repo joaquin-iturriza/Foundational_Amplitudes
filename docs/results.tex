@@ -14861,16 +14861,19 @@ the cause (Fig.~\ref{fig:ftedge_s19_dirs}): at the full step the training square
 along $d_1$ and $1.31$ to $1.93$-fold along the full-batch replays, inside the $1.02$ to $2.22$ of the fresh
 mini-batches. The steepest descent at the same norm raises it $13.9$ to $33.9$-fold, while every random direction
 leaves it at $1.00$. The parent's-head fine-tune and the from-scratch network descend along every direction except
-the random ones ($0.997$ and $0.986$ to $0.988$ along $d_1$). The curvature along the gradient is not what sets the fitted
-start apart: fitted on the four step fractions, it is $56.7$ to $107$ in the standardized squared error per squared
-parameter norm, against $63.9$ to $64.2$ for the parent's-head fine-tune. The gradient sets it apart, $1.16\times10^{-4}$ to
-$2.45\times10^{-4}$ against $2.81$ to $2.84$. The first update is therefore $152$ to $274$ times longer than the best
-step along the negative gradient, the gradient's norm over the curvature, where the parent's-head fine-tune takes
-$0.0214$ to $0.0217$ of its best step. Along $d_1$ itself the curvature is higher than for the parent's-head fine-tune, $1.50$ to $3.04$ against $0.255$
-to $0.281$: the first update puts more of its length into stiff directions. This means that the fitted start lies
-close to a minimum of the training error, with the parent's-head fine-tune's curvature along $-g$, and that the optimizers' first step, whose size the learning rate sets rather
-than the gradient, overshoots it. On the likelihood the same start rises less ($1.04$ to $1.06$-fold along $d_1$).
-% src: python3 analysis/ft_edge/s19_read.py --claims @f1a9724b0
+the random ones ($0.997$ and $0.986$ to $0.988$ along $d_1$). What sets the fitted start apart is how close it lies to a
+minimum of the training error: its standardized squared error is $2.21\times10^{-7}$ to $3.85\times10^{-7}$, against
+$0.0775$ to $0.0789$ for the parent's-head fine-tune, and the norm of its full-batch gradient is $1.30\times10^{-4}$ to
+$2.61\times10^{-4}$, against $3.19$ to $3.22$. Along the steepest-descent direction as stepped here, fitted quadratically
+on the four step fractions, the curvature is alike for the two fine-tunes, $56.7$ to $107$ against $63.9$ to $64.2$ in
+the standardized squared error per squared parameter norm, so the first update is $152$ to $274$ times longer than the
+best step along it, where the parent's-head fine-tune takes $0.0214$ to $0.0217$ of its best step. Along $d_1$ itself
+the curvature is higher than for the parent's-head fine-tune, $1.50$ to $3.04$ against $0.255$ to $0.281$: the first
+update puts more of its length into stiff directions. This means that the optimizers' first step, whose size the
+learning rate sets rather than the gradient, overshoots a start that lies close to a minimum. That direction is the
+negative gradient rescaled to $d_1$'s norm separately on the Muon matrices and the AdamW parameters, not the gradient
+itself; the curvature along the gradient and the Hessian's stiff directions are not read here. On the likelihood the same start rises less ($1.04$ to $1.06$-fold along $d_1$).
+% src: python3 analysis/ft_edge/s19_read.py --claims @9d5fe8b60
 % claim: per_run.Cmu.trial_11522.exact.rel_err_muon=7.3e-4
 % claim: per_run.LPmu.trial_11510.r.d1=1.42
 % claim: per_run.LPmu.trial_11511.r.d1=1.75
@@ -14884,33 +14887,37 @@ than the gradient, overshoots it. On the likelihood the same start rises less ($
 % claim: per_run.Cmu.trial_11520.r.d1=0.997
 % claim: per_run.Smu.trial_11532.r.d1=0.986
 % claim: per_run.Smu.trial_11530.r.d1=0.988
-% claim: curv.LPmu.curv_g.0=56.7
-% claim: curv.LPmu.curv_g.1=107
-% claim: curv.Cmu.curv_g.0=63.9
-% claim: curv.Cmu.curv_g.1=64.2
-% claim: curv.LPmu.grad.0=1.16e-4
-% claim: curv.LPmu.grad.1=2.45e-4
-% claim: curv.Cmu.grad.0=2.81
-% claim: curv.Cmu.grad.1=2.84
-% claim: curv.LPmu.step_over_opt.0=152
-% claim: curv.LPmu.step_over_opt.1=274
-% claim: curv.Cmu.step_over_opt.0=0.0214
-% claim: curv.Cmu.step_over_opt.1=0.0217
+% claim: curv.LPmu.curv_u.0=56.7
+% claim: curv.LPmu.curv_u.1=107
+% claim: curv.Cmu.curv_u.0=63.9
+% claim: curv.Cmu.curv_u.1=64.2
+% claim: curv.LPmu.grad.0=1.30e-4
+% claim: curv.LPmu.grad.1=2.61e-4
+% claim: curv.Cmu.grad.0=3.19
+% claim: curv.Cmu.grad.1=3.22
+% claim: curv.LPmu.step_over_opt_u.0=152
+% claim: curv.LPmu.step_over_opt_u.1=274
+% claim: curv.Cmu.step_over_opt_u.0=0.0214
+% claim: curv.Cmu.step_over_opt_u.1=0.0217
 % claim: per_run.LP.trial_11301.r.d1=1.04
 % claim: curv.LPmu.curv_d1.0=1.5
 % claim: curv.LPmu.curv_d1.1=3.04
 % claim: curv.Cmu.curv_d1.0=0.255
 % claim: curv.Cmu.curv_d1.1=0.281
+% claim: curv.LPmu.mse_1.0=2.21e-7
+% claim: curv.LPmu.mse_1.1=3.85e-7
+% claim: curv.Cmu.mse_1.0=0.0775
+% claim: curv.Cmu.mse_1.1=0.0789
 % claim: per_run.LP.trial_11300.r.d1=1.06
 % allow: 1 0 8 4 because they are the read step, the warmup's first step, the draws and the step fractions
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s19_dirs.pdf}
-\caption{Why does the first update lose the fitted start? Not by its mini-batch noise and not by a sharper curvature along the gradient:
+\caption{Why does the first update lose the fitted start? Not by its mini-batch noise; the start lies close to a minimum:
 for the fine-tune with the head fitted on the frozen parent and its mean trained on the squared error, the replays of the
 first update on the full batch rise like the run's own update and the fresh mini-batches, the steepest descent at the
-same norm rises at most $33.9$-fold at the full step, and random directions stay flat; the curvature along the gradient (lower middle) is
+same norm rises at most $33.9$-fold at the full step, and random directions stay flat; the curvature along the rescaled steepest descent (lower middle) is
 that of the parent's-head fine-tune, while the gradient (lower left) is about $10^4$ times smaller. One-loop
 $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune,
 $D_{\rm train}=3162$ training events, batch size 385, three seeds each; every read at the step-1 checkpoint (the
@@ -14922,15 +14929,15 @@ optimizer step replayed on eight fresh mini-batches; green, replayed on the full
 gradient at both steps 0 and 1; vermillion, the negative full-batch gradient $-g$; blue, four random Gaussian
 directions; all but $d_1$ rescaled per optimizer (Muon matrices, AdamW parameters) to the norm of $d_1$ there. Lower
 row, for the networks trained on the squared error: left, the norm of the full-batch gradient $|g|$ of
-$L_{\rm MSE}$ at $\theta_1$, the linear term of the same fit along $-g$; middle, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
-$-g$ (vermillion) and of $d_1$ (black), from a quadratic fit to the four values of $\alpha$, in the standardized squared
+$L_{\rm MSE}$ at $\theta_1$ (the exact norm); middle, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
+$-g$ rescaled per optimizer to $d_1$'s norm (vermillion) and of $d_1$ (black), from a quadratic fit to the four values of $\alpha$, in the standardized squared
 error per squared parameter norm (from scratch the line is linear to the reads' precision and the fit does not resolve the curvature, so no point). Markers, slightly offset in $\alpha$ so they do not overlap: geometric
 mean over the seeds (amber and blue: over seeds and draws); bars: lowest and highest.}
 \label{fig:ftedge_s19_dirs}
 % allow: 0.220 5.474 3162 385 0 1 0.25 2 4 10^4 because they are the standardization, the training size, the batch, the steps, the step fractions and the order of magnitude of fig. lower left (2.81/2.45e-4)
-% src: python3 analysis/ft_edge/s19_read.py --claims @f1a9724b0
+% src: python3 analysis/ft_edge/s19_read.py --claims @9d5fe8b60
 % claim: per_run.LPmu.trial_11510.r.neg_g_scaled=33.9
-% figure: analysis/ft_edge/data/s19_fig_spec.json drawn by tools/plot.py @39f5d8a5d
+% figure: analysis/ft_edge/data/s19_fig_spec.json drawn by tools/plot.py @9d5fe8b60
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
