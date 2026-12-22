@@ -66,6 +66,8 @@ class World:
         m._sleep = self.sleep
         m._log_empty = lambda rid: False            # a test replaces it; nothing here reaches a site
         m.run_ssh = m.rank_sites = self.no_site
+        # the scheduler agrees with the registry (a stuck verdict is confirmed against it); a test replaces it
+        m._sched_state = lambda sc, sid: self.c.execute("SELECT state FROM runs WHERE sched_id=?", (sid,)).fetchone()[0]
         self.c = m.ldb()
         self.beat()
 
@@ -78,7 +80,8 @@ class World:
             f.write(str(int(self.t if self.fresh else T0 - 10 * H)))
 
     def add(self, rid, site="ccin2p3", state="PENDING", wall_h=2.0, sub=0, seen=None, queue_h=None, reason=None,
-            since=0, sched="1"):
+            since=0, sched=None):
+        sched = sched or str(self.c.execute("SELECT COUNT(*) FROM runs").fetchone()[0] + 100)
         self.c.execute("INSERT INTO runs (id,project,site,state,submitted,wall_s,running_seen,sched_id,queue_s,"
                        "pend_reason,pend_since,pend_read) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (rid, "FA", site, state, int(T0 + sub), int(wall_h * H) if wall_h else None, seen, sched,
@@ -798,3 +801,33 @@ def test_w7g_done_written_between_the_reads_is_an_end(world, monkeypatch):
     monkeypatch.setattr(w.m, "_driver_alive", gone)
     code, h = w.wait(sweep=[d])
     assert code == 0 and h < 0.1, (code, h)
+
+
+def test_w17_stuck_verdict_confirmed_by_the_scheduler(world):
+    """2026-12-21 (kit_benchmark): finished runs were reported "past their requested time" because the registry,
+    read while the supervisor's heartbeat is fresh, still said RUNNING. The scheduler is asked first."""
+    w = world()
+    w.add("FA-ccin2p3-aaaaaaa1", state="RUNNING", wall_h=1, seen=T0)
+    w.m._sched_state = lambda sc, sid: "COMPLETED"          # the job ended; the supervisor has not polled yet
+    code, h = w.wait(["FA-ccin2p3-aaaaaaa1"])
+    assert code == 0 and h < 1.1, (code, h)
+    assert w.c.execute("SELECT state FROM runs").fetchone()[0] == "COMPLETED"
+    w = world()                                             # still running: the verdict stands
+    w.add("FA-ccin2p3-aaaaaaa2", state="RUNNING", wall_h=1, seen=T0)
+    w.m._sched_state = lambda sc, sid: "RUNNING"
+    code, h = w.wait(["FA-ccin2p3-aaaaaaa2"])
+    assert code == 5 and 1 <= h < 1.1, (code, h)
+
+
+def test_w18_cpu_job_pending_is_not_stuck_for_free_gpus_elsewhere(world, monkeypatch):
+    """2026-12-21: a CPU job (`site run --job`, reading CC's run directories) was flagged because lxplus had free GPUs."""
+    for job, want in (("ccj_abc123", 0), ("scripts/x.sh", 5)):
+        w = world()
+        monkeypatch.setattr(w.m, "rank_sites", lambda *a, **k: ([{"site": "lxplus", "state": "UP", "wait_now": 0,
+                                                                  "slots_now": 4}], None))
+        monkeypatch.setattr(w.m, "not_allotted_reason", lambda r: None)
+        w.add("FA-ccin2p3-bbbbbbb1", state="PENDING", wall_h=1)
+        w.c.execute("UPDATE runs SET job=?", (job,)); w.c.commit()
+        w.at(8 * H, "FA-ccin2p3-bbbbbbb1", "COMPLETED")
+        code, h = w.wait(["FA-ccin2p3-bbbbbbb1"], every=300)
+        assert code == want, (job, code, h)

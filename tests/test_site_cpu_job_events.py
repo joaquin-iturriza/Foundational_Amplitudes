@@ -30,7 +30,7 @@ def test_case4_cpu_job_registered_and_its_end_recorded(tmp_path):
     assert sched == "1494843" and item == "hp_defaults" and job.startswith("ccj_"), (rid, job)
     m.run_as_job(types.SimpleNamespace(project="FA", site="jeanzay", timeout=60, recurring=False, item=["*"]),
                  {"scheduler": "slurm", "root": "/w"}, {}, "x", "y")
-    assert c.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 1       # upkeep registers nothing
+    assert c.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 2       # upkeep is registered too (since 2026-12-19), under "*"
     sys.path.insert(0, os.path.expanduser("~/.local/bin"))
     import site_runends as R
     m.run_ssh = lambda sc, cmd, timeout=None: (0, "CCJ_RC 0\nscan: 12 dirs, 3.1 GB\n--- slurm log ---\n")
@@ -66,3 +66,28 @@ def test_stale_checkout_blocks_new_job_not_the_read(tmp_path):
         m.run_as_job(a, sc, {}, "x", "y", stale="the checkout is stale")
     m.run_ssh = lambda sc_, cmd, timeout=None: (0, "CCJ_SUBMITTED 7\n")
     assert m.run_as_job(a, sc, {}, "x", "y") == m.JOB_NONE                             # fresh checkout: submits
+
+
+def test_upkeep_cpu_job_result_saved_by_the_supervisor(tmp_path):
+    """2026-12-21 (kit_benchmark FA-ccin2p3-d7c034ea): a CPU job registered under '*' was never polled by the
+    supervisor, so its result was not saved and, unread for 24 h, was discarded by the next call, which resubmitted."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_run_done_waiter import load_site
+    m = load_site(str(tmp_path), work_events=True)
+    c = m.ldb()
+    for rid, sid in (("FA-ccin2p3-0000000a", "11"), ("FA-ccin2p3-0000000b", "12")):
+        c.execute("INSERT INTO runs (id,project,site,sched_id,state,item,submitted,job,remote_path,note) VALUES "
+                  "(?,?,?,?,?,?,?,?,?,?)", (rid, "FA", "ccin2p3", sid, "SUBMITTED", "*", 1, "ccj_k" + sid, ".ccorch/jobs", "cmd"))
+    c.commit()
+    m.cfg_projects = lambda: {"FA": {"local": str(tmp_path), "run_ends": {"enabled": True}, "maintain": [], "selftest": []}}
+    m.selftest = lambda p=None: []
+    m.site_of = lambda s: {"scheduler": "slurm", "ssh": "x"}
+    m._sched_state = lambda sc, sid: "COMPLETED"
+    m._runends_on = lambda pr: True
+    m.run_ssh = lambda sc, cmd, timeout=None: (0, "CCJ_RC %s\nKITZOOM {}\n--- slurm log ---\n" % ("0" if "k11" in cmd else "3"))
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    assert "KITZOOM" in open(m.ccj_saved("FA-ccin2p3-0000000a")).read()
+    ev = c.execute("SELECT item, kind, acked IS NULL FROM events ORDER BY id").fetchall()
+    assert ("*", "RUN", 0) in ev and not any(k == "RUN_DONE" for _, k, _ in ev), ev     # exit 0: saved, quiet
+    assert (None, "RUN", 1) in ev, ev                                                   # exit 3: an open event
+    assert c.execute("SELECT state FROM runs WHERE id='FA-ccin2p3-0000000a'").fetchone()[0] == "COMPLETED"
