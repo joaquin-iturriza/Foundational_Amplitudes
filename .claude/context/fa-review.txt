@@ -13,7 +13,9 @@ cmds: /review-now, \bgit\s+merge\b
 - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
   the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
   fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check
-  continues the same reviewer, naming the fix commits. No backlogs, watermarks or locks. `/review-now <studies>` runs
+  continues the same reviewer on the fix diff only (repo-reviewer, notes-editor; claudemd-keeper re-reads whole).
+  Nits and non-blocking notes are applied and shown to the same reviewer as one diff; a nit that changes a number,
+  a claim's scope or plotted data is a FIX. No backlogs, watermarks or locks. `/review-now <studies>` runs
   them on demand.
 - All reviewers inherit the main session's model.
 - The code reviewer reviews cost: a change to generation or to how a batch is laid out is checked for yield and wall

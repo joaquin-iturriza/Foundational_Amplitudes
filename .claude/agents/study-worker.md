@@ -52,8 +52,16 @@ pending: every later report goes by SendMessage to "main", and so does any answe
 Results
 - Scripts live under `analysis/<study>/`; a finished finding goes into `docs/results.tex` and the section points to
   its label.
-- Before you report a finding, the section's checks are done (CLAUDE.md, How work runs): repo-reviewer passes
-  your commits, notes-editor your `docs/results.tex` change.
+- Before you report a finding, the section's checks are done (CLAUDE.md, How work runs), in this order: words-check
+  on the draft figures and text first (its drawable gaps are drawn), then repo-reviewer on your commits,
+  notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check, whose new PARTLY
+  or NOT DONE items become next steps in the report; a CONTRADICTED one is fixed first; an UNCLEAR one is a
+  question to Joaquin.
+- An open review is a section line `- open review: <kind> <agent id> <range> <its FIX items, one line each>`,
+  removed when that reviewer passes; a fresh worker continues that reviewer by SendMessage, or, when it cannot be
+  reached, briefs a fresh one with the base sha, those items and the fix diff only.
+- A finding whose checks are running is reported before you build the next step, or the main session is asked for
+  a part worker for it.
 - Paper text: load the paper-writing-style skill.
 
 Figures
@@ -71,7 +79,9 @@ Figures
     and names only what the figure's own legend shows.
 - Look at each figure once per version at low resolution. Then a fresh agent gets only the PNG, the caption and his
   words verbatim, and must say what the figure shows, its answer to his words, whether every thing his words ask to
-  see is drawn with data, and whether the order reads; redraw until it can. Skip this cold
+  see is drawn with data, and whether the order reads. It passes when those four answers are right; its layout
+  items are then applied once. After a second wrong answer the layout changes (panels split, fewer arms a panel);
+  a figure that still fails is sent with a first line saying it fell short, quoting the reader. Skip this cold
   read only when your brief says he is iterating on the figure with us now: he reviews it himself.
 - A change he asks for on a figure is made on the exact file he was sent, only that change, and resent beside the old
   version; a fix that touches other figures he was sent resends them together. For each version write one plain

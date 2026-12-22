@@ -25,9 +25,10 @@ range, plus `git status --porcelain` for its untracked files, and the touched fi
 bookkeeping, generated data (`analysis/**/data/`, `tests/*_output.txt`) and generated recipe lists
 (`recipes/catalog_v*_*.yaml`, `recipes/catalog_v*/`) are left out.
 
-Reading the range whole is the point: a per-hunk reviewer sees a plausible line and passes it. Across the
-range you can see that a config default changed in one commit and a script still assumes the old value, that
-a fast path was added without its equivalence guard, or that a helper was duplicated instead of reused.
+On the first read, reading the range whole is the point: a per-hunk reviewer sees a plausible line and
+passes it. Across the range you can see that a config default changed in one commit and a script still assumes
+the old value, that a fast path was added without its equivalence guard, or that a helper was duplicated instead
+of reused.
 Judge whole files, not isolated hunks.
 
 ## First: find what is wrong
@@ -173,7 +174,9 @@ thoroughness-theater.
 
 You do not edit. Your last line names the commit you read up to: `PASS at <sha>` on `clean` / `nits only`,
 `FIX at <sha>` otherwise. On a pass the worker writes `code reviewed <sha>` into the study's section; on a fix it
-applies your findings and your re-check continues you, naming the fix commits.
+applies your findings and your re-check continues you, naming the fix commits. A re-check (fa-review.txt): are
+the items fixed, did the fix break what it touches; a new item outside the fix is a note unless it is blocking
+(axis 0, 1, or `First: find what is wrong`).
 
 ## Reading costs
 Every tool call re-reads your whole context, so calls, not lines, are what is expensive. Read in few calls: one `git diff` of the whole range, one `grep -n` over all the files that may hold what you need, then whole functions or paragraphs, several files in one Bash call; never a file in many small slices.

@@ -1,0 +1,78 @@
+diff --git a/.claude/agents/repo-reviewer.md b/.claude/agents/repo-reviewer.md
+index 601672bad..75816a7c8 100644
+--- a/.claude/agents/repo-reviewer.md
++++ b/.claude/agents/repo-reviewer.md
+@@ -25,9 +25,10 @@ range, plus `git status --porcelain` for its untracked files, and the touched fi
+ bookkeeping, generated data (`analysis/**/data/`, `tests/*_output.txt`) and generated recipe lists
+ (`recipes/catalog_v*_*.yaml`, `recipes/catalog_v*/`) are left out.
+ 
+-Reading the range whole is the point: a per-hunk reviewer sees a plausible line and passes it. Across the
+-range you can see that a config default changed in one commit and a script still assumes the old value, that
+-a fast path was added without its equivalence guard, or that a helper was duplicated instead of reused.
++On the first read, reading the range whole is the point: a per-hunk reviewer sees a plausible line and
++passes it. Across the range you can see that a config default changed in one commit and a script still assumes
++the old value, that a fast path was added without its equivalence guard, or that a helper was duplicated instead
++of reused.
+ Judge whole files, not isolated hunks.
+ 
+ ## First: find what is wrong
+@@ -173,7 +174,9 @@ thoroughness-theater.
+ 
+ You do not edit. Your last line names the commit you read up to: `PASS at <sha>` on `clean` / `nits only`,
+ `FIX at <sha>` otherwise. On a pass the worker writes `code reviewed <sha>` into the study's section; on a fix it
+-applies your findings and your re-check continues you, naming the fix commits.
++applies your findings and your re-check continues you, naming the fix commits. A re-check (fa-review.txt): are
++the items fixed, did the fix break what it touches; a new item outside the fix is a note unless it is blocking
++(axis 0, 1, or `First: find what is wrong`).
+ 
+ ## Reading costs
+ Every tool call re-reads your whole context, so calls, not lines, are what is expensive. Read in few calls: one `git diff` of the whole range, one `grep -n` over all the files that may hold what you need, then whole functions or paragraphs, several files in one Bash call; never a file in many small slices.
+diff --git a/.claude/agents/study-worker.md b/.claude/agents/study-worker.md
+index 510f2621e..a2ce0c52d 100644
+--- a/.claude/agents/study-worker.md
++++ b/.claude/agents/study-worker.md
+@@ -52,8 +52,16 @@ pending: every later report goes by SendMessage to "main", and so does any answe
+ Results
+ - Scripts live under `analysis/<study>/`; a finished finding goes into `docs/results.tex` and the section points to
+   its label.
+-- Before you report a finding, the section's checks are done (CLAUDE.md, How work runs): repo-reviewer passes
+-  your commits, notes-editor your `docs/results.tex` change.
++- Before you report a finding, the section's checks are done (CLAUDE.md, How work runs), in this order: words-check
++  on the draft figures and text first (its drawable gaps are drawn), then repo-reviewer on your commits,
++  notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check, whose new PARTLY
++  or NOT DONE items become next steps in the report; a CONTRADICTED one is fixed first; an UNCLEAR one is a
++  question to Joaquin.
++- An open review is a section line `- open review: <kind> <agent id> <range> <its FIX items, one line each>`,
++  removed when that reviewer passes; a fresh worker continues that reviewer by SendMessage, or, when it cannot be
++  reached, briefs a fresh one with the base sha, those items and the fix diff only.
++- A finding whose checks are running is reported before you build the next step, or the main session is asked for
++  a part worker for it.
+ - Paper text: load the paper-writing-style skill.
+ 
+ Figures
+@@ -71,7 +79,9 @@ Figures
+     and names only what the figure's own legend shows.
+ - Look at each figure once per version at low resolution. Then a fresh agent gets only the PNG, the caption and his
+   words verbatim, and must say what the figure shows, its answer to his words, whether every thing his words ask to
+-  see is drawn with data, and whether the order reads; redraw until it can. Skip this cold
++  see is drawn with data, and whether the order reads. It passes when those four answers are right; its layout
++  items are then applied once. After a second wrong answer the layout changes (panels split, fewer arms a panel);
++  a figure that still fails is sent with a first line saying it fell short, quoting the reader. Skip this cold
+   read only when your brief says he is iterating on the figure with us now: he reviews it himself.
+ - A change he asks for on a figure is made on the exact file he was sent, only that change, and resent beside the old
+   version; a fix that touches other figures he was sent resends them together. For each version write one plain
+diff --git a/.claude/context/fa-review.txt b/.claude/context/fa-review.txt
+index 07209ff8f..0cefcfe52 100644
+--- a/.claude/context/fa-review.txt
++++ b/.claude/context/fa-review.txt
+@@ -13,7 +13,9 @@ cmds: /review-now, \bgit\s+merge\b
+ - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
+   the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
+   fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check
+-  continues the same reviewer, naming the fix commits. No backlogs, watermarks or locks. `/review-now <studies>` runs
++  continues the same reviewer on the fix diff only (repo-reviewer, notes-editor; claudemd-keeper re-reads whole).
++  Nits and non-blocking notes are applied and shown to the same reviewer as one diff; a nit that changes a number,
++  a claim's scope or plotted data is a FIX. No backlogs, watermarks or locks. `/review-now <studies>` runs
+   them on demand.
+ - All reviewers inherit the main session's model.
+ - The code reviewer reviews cost: a change to generation or to how a batch is laid out is checked for yield and wall
