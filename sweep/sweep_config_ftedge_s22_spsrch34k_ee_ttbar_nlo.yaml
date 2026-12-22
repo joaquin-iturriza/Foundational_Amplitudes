@@ -22,7 +22,7 @@ cluster:
 paths: null
 sweep_name: ftedge_s22_spsrch34k_ee_ttbar_nlo
 base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
-n_trials: 8
+n_trials: 11
 dyhpo:
   surrogate: gp
   n_candidates: 2000
@@ -34,6 +34,7 @@ dyhpo:
   - 3
   - 3
   - 2
+  - 3
 fidelity_schedule:
   t_steps:
   - 34000
@@ -70,4 +71,7 @@ search_space:
 - name: training.lr
   type: float_log
   low: 2.0e-05
-  high: 0.0292
+  # step 22 Part B's edge rule (as step 7's): pick trial 4 (hp 1706, lr 0.02905) at 0.999 of [2.0e-5, 0.0292]'s log
+  # width, neighbour trial 3 (lr 0.0291) diverged: extended half a decade by sweep/extend_sweep.py (--n-new 316,
+  # the window's candidate density), continued 3 trials to 11
+  high: 0.0923
