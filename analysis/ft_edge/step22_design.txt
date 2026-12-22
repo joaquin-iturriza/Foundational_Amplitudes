@@ -273,3 +273,22 @@ panels); every KT value is in data/s22_read.json (blocks_all). LP's step 0 in th
 parent with the parent's head (trajectory.build applies no ridge refit): its first output interval is left out and its
 interpolation line starts there. Early selection: best_over_final only so far; k_sel/T with val, val/train, val/refit at
 k_sel needs a --best-only read on CC (next).
+
+=== Revision 6 (2026-12-22), Part A's probe outcome rule completed after the repo review of s22_probe_read.py (FIX at
+092297994), before any probe data are read (data/step22_probe.json not fetched; the probe job FA-ccin2p3-b8c0beb5 still
+running). Changed after the design's review: told beside the outcome. ===
+  Seeds: every seed of step21_runs.json / step17r_runs.json for the arm and S must have a probe row at the read; a read
+     with fewer than 2 seeds on either side, or a missing row, is "incomplete": no label for that arm and horizon.
+  Skipped probe steps (no update: non-finite or clipped to nothing) are kept: the run itself takes such steps; their
+     count per arm and read is reported beside the outcome (revision 4 named no filter).
+  Overlap: a read whose band b >= sqrt(R) (= 6.12) admits both A-i and A-ii; any such read makes the arm's label
+     "unresolved" (f = ln rho1 / ln R still reported per read). Order: incomplete, check, unresolved, A-i, A-ii, A-iii.
+  Revision 5's check, made exact: the probe also from Part C's continuation checkpoints at 24388, 28660, 33000 (n = 1
+     step), for S, SPatS, LP, C; measured: the continuation's own change of the val mean output from k to k+1
+     (trajectory.py --outputs-only on its read dir, d_out_rms between the kept pair). Per arm and k: agree when
+     gm_seeds(probe) / gm_seeds(measured) lies within [1/b_c, b_c], b_c = exp(2 sqrt(se2(ln probe) + se2(ln measured))).
+     All 4 arms x 3 pairs agree: the probe stands, labels as above for every arm and horizon. Any disagreement: every
+     label is "check failed" (the probe is one instrument; SP and the 8500 runs have no continuation to check against).
+     Until the check data exist the labels are "check pending".
+  Described beside, not outcomes: df_rms_over_r0 and cos_df_neg_r0 per arm and read (gm over seeds of the first, mean
+     of the second, with their min-max).
