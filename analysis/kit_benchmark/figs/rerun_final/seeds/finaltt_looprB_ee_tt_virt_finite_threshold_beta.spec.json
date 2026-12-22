@@ -1015,6 +1015,7 @@
   "k3": {
    "color": "grey",
    "marker": "v",
+   "open": true,
    "label": "MLP, log invariants",
    "line": "",
    "key": true
