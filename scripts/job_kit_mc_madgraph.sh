@@ -11,6 +11,7 @@
 #     ... -- tt <run_dir>        # the one-loop virtual: the threshold scan's integrated-correction bias (kit_threshold_scan)
 #     ... -- tt_bulk <run_dir>   # the same over KIT's whole tt bulk window 353-1739 GeV (kit_threshold_scan --window bulk)
 #     ... -- surr <ee_uug|ee_uugg> <dir> <N> <run_dir>   # slide 11 as written: MadEvent on the surrogate's |M_hat|^2
+#     ... -- pred <proc> <out name> <dir>[,<dir> ...] <run_dir> [...]   # more runs on samples already made, then each dir's metrics
 #     ... -- surr_part <proc> <parts_dir> <N> <run_dir> <seed>  --hdr=--array=0-K   # split over seeds (--env KIT_MC_VEC=0)
 #     ... -- surr_combine <proc> <dir> <run_dir> --expect K+1 '<parts_dir>/<proc>_s*'   # pooled, then predict, metrics
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}}"
@@ -27,6 +28,15 @@ if [ "$1" = tt_bulk ]; then
     python tools/kit_threshold_scan.py build --window bulk --dir "$D" && \
     python tools/kit_threshold_scan.py predict --dir "$D" "$2" && \
     python tools/kit_threshold_scan.py collect --dir "$D" --out "$D/kit_tt_bulk_window.json" && echo "RUN_DONE"; exit
+fi
+if [ "$1" = pred ]; then
+    P="$2"; NAME="$3"; DS="${4//,/ }"; shift 4
+    for RUN in "$@"; do [ -f "$RUN/config.yaml" ] || { echo "MISSING $RUN/config.yaml: the run is not on this site"; exit 2; }; done
+    for D in $DS; do
+        for RUN in "$@"; do python tools/kit_mc_madgraph.py predict "$P" --dir "$D" "$RUN" || exit 1; done
+        python tools/kit_mc_madgraph.py metrics --dir "$D" --out "$D/$NAME.json" || exit 1
+    done
+    echo "RUN_DONE"; exit
 fi
 if [ "$1" = surr_part ]; then     # one seed's share of a split surrogate run (one-event calls at the default card)
     # a job array (--hdr=--array=0-K): part i has seed <seed> + i and its own dir <dir>/<proc>_s<seed>
