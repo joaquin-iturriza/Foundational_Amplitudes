@@ -15026,7 +15026,7 @@ start's loss to the end gap.
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s20_curv.pdf}
 \caption{Does the fitted head sharpen the curvature at the fine-tune's start? Far less than its head's norm predicts: its top
 eigenvalue is $1.35$ to $1.47$ times the parent's-head fine-tune's per seed (the seeds of each spread at most $1.10$
-times), below the threshold $2.38$ fixed before the read and far below the $13$ to $15$ times that the square of the
+times), below the threshold $2.38$ borrowed from the spread of test medians (par.~\ref{par:ladder_relmeasure}) and far below the $13$ to $15$ times that the square of the
 head's mean-row norm ratio, $(1.27/0.351)^2$ to $(1.34/0.351)^2$, would give. What changes is where the stiff directions
 sit, toward the last blocks, and how much of the first update enters them: about $4$ times the share, at about $5$ to
 $10$ times the curvature along it.
@@ -15052,6 +15052,8 @@ bars: lowest and highest seed.}
 % claim: ratio_G.0=1.47
 % claim: T=2.38
 % claim: spread_G.LPmu=1.10
+% claim: summary.LPmu.w_mu.1=1.34
+% claim: summary.Cmu.w_mu.0=0.351
 % figure: analysis/ft_edge/data/s20_fig_spec.json drawn by tools/plot.py @f18c9dcc7
 \end{figure}
 
