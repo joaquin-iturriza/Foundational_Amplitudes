@@ -365,7 +365,154 @@ def step1(rd):
     return rec
 
 
+HESS_EPS = (0.25, 0.5)           # source: step 20 design review 2026-12-22: finite-difference step as a fraction of |d_1|, the second the check
+LANCZOS_IT = 60                  # source: step 20 design review 2026-12-22 (60 iterations, residual estimate as the convergence read)
+TOP_K = 5                        # source: step 20 design
+
+
+def lanczos(hv, n, dev, it_max=LANCZOS_IT, k=TOP_K, seed=20):
+    """top-k eigenpairs of the symmetric operator hv (flat float64 vectors of length n) by Lanczos with full
+    reorthogonalization from a seeded random start: (eigenvalues descending, Ritz vectors, top-k after each iteration,
+    the residual estimates beta_m |s_m,i| / |theta_i|); the basis stays on dev in float64"""
+    unit = lambda v: v / v.norm()
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    Q, al, be, hist = [unit(torch.randn(n, generator=gen, dtype=torch.float64).to(dev))], [], [], []
+    b = 0.0
+    for it in range(it_max):
+        z = hv(Q[-1])
+        al.append(float(Q[-1] @ z))
+        for _ in range(2):
+            for qq in Q:
+                z = z - (qq @ z) * qq
+        T = np.diag(al) + np.diag(be, 1) + np.diag(be, -1)
+        hist.append(sorted(np.linalg.eigvalsh(T).tolist(), reverse=True)[:k])
+        b = float(z.norm())
+        if b < 1e-12 or it == it_max - 1:
+            break
+        be.append(b); Q.append(z / b)
+    T = np.diag(al) + np.diag(be[:len(al) - 1], 1) + np.diag(be[:len(al) - 1], -1)
+    ev, V = np.linalg.eigh(T)
+    order = np.argsort(ev)[::-1][:k]
+    Qm = torch.stack(Q[:len(al)], 1)
+    res = [float(b * abs(V[-1, j]) / max(abs(ev[j]), 1e-300)) for j in order]
+    return [float(ev[j]) for j in order], [Qm @ torch.from_numpy(V[:, j]).to(dev) for j in order], hist, res
+
+
+def hess(rd):
+    """step 20 (analysis/ft_edge/step20_design.txt, revision 2): at the step-1 checkpoint, the full-batch training
+    L_MSE (mean r^2, standardized, as step 19's mse; the L2 penalty's 2 lambda I, lambda 1e-8, left out) and two
+    operators: H by central differences of the full-batch gradient, Hv = (g(theta + e v) - g(theta - e v)) / 2e, and
+    the Gauss-Newton G v = (2/D) J^T (J v), J v by central differences of the per-event outputs, then one backward.
+    Each operator: Lanczos top-k, Ritz residual estimates and true residuals, each Ritz vector's squared share per group
+    (blocks, embedding, head mean/sigma rows, muon/adamw), the top-k span's shares of g, d_1, u (u = step 19's -g
+    rescaled per optimizer kind to |d_1|), the Rayleigh quotients of g, d_1, u. Checks: v^T H v against the loss's
+    central second difference along v at the same e, H at e = HESS_EPS[1] |d_1|, and the gradient's noise floor (two
+    evaluations at theta)."""
+    import shutil
+    work = os.path.join(os.path.dirname(rd), "zz_h8_" + os.path.basename(rd))
+    shutil.rmtree(work, ignore_errors=True)
+    exp, cfg, D = build(rd, work)
+    torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
+    assert not any((isinstance(m, torch.nn.Dropout) and m.p > 0) or (getattr(m, "_dropout_prob", 0) or 0) > 0
+                   for m in exp.model.modules()), "a dropout layer"
+    model = exp.model
+    M = masks(model)
+    g1 = glob.glob(os.path.join(rd, "models", "model_run*_step1.pt*")); g2 = glob.glob(os.path.join(rd, "models", "model_run*_step2.pt*"))
+    assert len(g1) == 1 and len(g2) == 1, (g1, g2)
+    ck1, ck2 = load(g1[0]), load(g2[0])
+    dev = next(model.parameters()).device
+    base = {k: v.to(dev) for k, v in ck1.get("model_live", ck1["model"]).items()}
+    nxt = ck2.get("model_live", ck2["model"])
+    model.load_state_dict(base)
+    params = dict(model.named_parameters())
+    names = list(params)
+    sizes = [params[n].numel() for n in names]
+    flat = lambda t: torch.cat([t[n].reshape(-1).double().to(dev) for n in names])
+
+    def unflat(v):
+        out, i = {}, 0
+        for n, k in zip(names, sizes):
+            out[n] = v[i:i + k].view(params[n].shape); i += k
+        return out
+    mvec = {g: flat({n: (m[n] if n in m else torch.zeros(params[n].shape, dtype=torch.bool)).to(dev) for n in names}).bool()
+            for g, m in M.items()}
+    theta = flat({n: base[n] for n in names})
+    y_ref = []
+
+    def put(v):
+        with torch.no_grad():
+            for n, x in unflat(theta + v).items():
+                params[n].copy_(x.to(params[n].dtype))
+
+    def passes(v, w=None):
+        """at theta + v: (L_MSE, per-event outputs); with w (per-event weights) also grad of sum(f * w) / 1, else of
+        sum r^2 / D: one backward per batch, the MSE only (design review: not evaluate's five)"""
+        put(v)
+        acc = torch.zeros_like(theta); f_all, L, n_ev, b = [], 0.0, 0, 0
+        for data in exp.train_eval_loader:
+            y_pred, y, _, _, _ = exp._forward_lloca(data)
+            f = y_pred.flatten(1).mean(1); r = f - y.flatten(1).mean(1)
+            if len(y_ref) <= b:
+                y_ref.append(y.detach().clone())
+            assert torch.equal(y_ref[b], y.detach()), "the training loader's event order changed between passes"
+            L += float((r.detach() ** 2).double().sum()); f_all.append(f.detach().double()); n_ev += len(r)
+            obj = (r ** 2).sum() if w is None else (f * w[n_ev - len(r):n_ev].to(f.dtype)).sum()
+            gr = torch.autograd.grad(obj, [params[n] for n in names], allow_unused=True)
+            acc += torch.cat([(x if x is not None else torch.zeros_like(params[n])).reshape(-1).double() for n, x in zip(names, gr)])
+            b += 1
+        assert n_ev == D, (n_ev, D)
+        return L / n_ev, torch.cat(f_all), acc / (n_ev if w is None else 1.0)
+
+    zero = torch.zeros_like(theta)
+    L0, f0, g = passes(zero)
+    _, _, g_again = passes(zero)
+    d1 = flat({n: nxt[n].to(dev).double() - base[n].double() for n in names})
+    e0 = HESS_EPS[0] * float(d1.norm())
+    unit = lambda v: v / v.norm()
+
+    def hv(v, e=e0):   # v a unit vector
+        return (passes(e * v)[2] - passes(-e * v)[2]) / (2 * e)
+
+    def gv(v, e=e0):   # (2/D) J^T J v
+        jv = (passes(e * v)[1] - passes(-e * v)[1]) / (2 * e)
+        return 2.0 / D * passes(zero, jv)[2]
+    u = torch.zeros_like(theta)
+    for k in ("muon", "adamw"):
+        mk = mvec[k]
+        u[mk] = -g[mk] * (d1[mk].norm() / g[mk].norm().clamp_min(1e-300))
+    dirs = {"g": unit(g), "d1": unit(d1), "u": unit(u)}
+    rec = {"run_dir": os.path.relpath(rd, ROOT), "D": D, "heterosc_mu_only": bool(cfg.training.get("heterosc_mu_only", False)),
+           "n_params": int(theta.numel()), "mse_1": L0, "grad_norm": float(g.norm()), "d1_norm": float(d1.norm()), "eps": e0,
+           "grad_noise": float((g - g_again).norm() / g.norm()),
+           "grad_norm_kind": {k: float(g[mvec[k]].norm()) for k in ("muon", "adamw")}}
+    chk = {}
+    for k, v in dirs.items():
+        hvv = hv(v)
+        second = (passes(e0 * v)[0] - 2 * L0 + passes(-e0 * v)[0]) / e0 ** 2
+        chk[k] = {"rq_H": float(v @ hvv), "second_diff": second, "rq_H_eps2": float(v @ hv(v, HESS_EPS[1] * float(d1.norm()))),
+                  "rq_G": float(v @ gv(v))}
+    rec["rq"] = chk
+    for name, op in (("H", hv), ("G", gv)):
+        ev, ritz, hist, res = lanczos(op, theta.numel(), dev)
+        P = torch.stack(ritz, 1)
+        rec[name] = {"lambda": ev, "lambda_hist": hist, "res_est": res,
+                     "resid": [float((op(r) - e * r).norm() / max(abs(e), 1e-300)) for r, e in zip(ritz, ev)],
+                     "groups": [{gn: float((r[mk] ** 2).sum()) for gn, mk in mvec.items() if gn != "all"} for r in ritz],
+                     "top_share": {k: float(((P.T @ v) ** 2).sum()) for k, v in dirs.items()},
+                     "top1_cos": {k: float(ritz[0] @ v) for k, v in dirs.items()}}
+    put(zero)
+    shutil.rmtree(work, ignore_errors=True)
+    return rec
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--hess"]:   # step 20's Hessian read (analysis/ft_edge/step20_design.txt)
+        for arg in sys.argv[2:]:
+            try:
+                print("H20 " + json.dumps(hess(os.path.join(ROOT, arg))), flush=True)
+            except Exception as ex:
+                print("H20 " + json.dumps({"run_dir": arg, "error": f"{type(ex).__name__}: {ex}"}), flush=True)
+        sys.exit()
     if sys.argv[1:2] == ["--step1"]:   # step 19's replay read (analysis/ft_edge/step19_design.txt, revision 2)
         for arg in sys.argv[2:]:
             try:

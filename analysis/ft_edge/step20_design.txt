@@ -1,0 +1,130 @@
+ft_edge step 20 design, draft 1 (2026-12-22), not yet reviewed. Follows step 19's read (par:ftedge_firststep,
+fig:ftedge_s19_dirs; analysis/ft_edge/s19_read.py --claims @f1a9724b0, data/h19_read.json from FA-ccin2p3-c3c0f6a6).
+
+His words (D631, 2026-11-28T19:09): "if this is not it, and we really are not keeping the edge, then investigate the
+training trajectory, what the weights do across the training, really really look into anything and everything you can
+think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
+call it a day."
+
+What step 19 settled (one-loop e+e- -> t t~, V/B, D_train 3162, batch 385, step-1 checkpoints, all training events):
+- for the fitted-head fine-tune with the mean on its squared error (LPmu), the first update's rise of the training MSE
+  is not its mini-batch noise: full-batch replays 1.31-1.93x at alpha 1, inside the fresh mini-batches' 1.02-2.22,
+  d_1 1.42-1.75;
+- steepest descent at |d_1| raises it 13.9-33.9x, random directions at |d_1| leave it at 1.00;
+- from the quadratic fit on alpha 0.25/0.5/1/2 (s19_read.curv @9d5fe8b60): along u = -g rescaled per optimizer kind to
+  |d_1| (a direction other than -g; repo-review FIX 2026-12-22) the curvature of L_MSE (standardized, per squared
+  parameter norm) is 56.7-107 for LPmu against 63.9-64.2 for the parent's-head fine-tune (Cmu) on the same body; the
+  exact |g_full| (step-18 read) 1.30e-4 to 2.61e-4 against 3.19-3.22; start L_MSE 2.2e-7 to 3.9e-7 against 0.078;
+  curvature along the unit d_1 1.50-3.04 against 0.255-0.281; random directions 9e-5 to 1e-3. d_1 is 152-274x the
+  best step along u; Cmu's 0.021x. The curvature along g itself (g^T H g / |g|^2) is not read.
+Reading: the curvature along the rescaled steepest descent is not sharper at the fitted start; the gradient is ~1e4 smaller, i.e. the
+start sits near a minimum of the training MSE, and the normalized optimizers' step (Muon, AdamW: its size set by the
+lr, at step 1 the warmup's 2.15e-6, not by |g|) overshoots it. The random directions are flat because a least-squares
+Hessian (Gauss-Newton J^T J / D plus a residual term) has rank <= D = 3162 among ~1e6 parameters, and g = J^T r / D lies
+inside its range; that is structural, not specific to the fitted start.
+
+What the quadratic fit along three directions does not tell:
+  Q1  the Hessian's top eigenvalues at theta_1 (lambda_1..k) and whether they differ between the fitted head (LPmu)
+      and the parent's head (Cmu) on the same body: "what in the fitted head sets them";
+  Q2  which parameter groups the top eigenvectors live in (embedding, blocks 0-7, head mean row; Muon matrices vs
+      AdamW parameters): where a gradient-scaled or curvature-limited first step would have to act;
+  Q3  how much of g and of d_1 lies in the top-k eigenspace (|P_k g|^2 / |g|^2, |P_k d_1|^2 / |d_1|^2), and d_1's
+      Rayleigh quotient against lambda_1: whether d_1's 1.50-3.04 is a small share of a large lambda_1 or a spread;
+  Q4  the head's mean-row norm (fitted against the parent's): the Gauss-Newton curvature of the body scales with the
+      head weights squared, the one way the head can set the body's curvature.
+
+Part A, a GPU read, no training: h8_read.py --hess (new) at the step-1 checkpoint (model_live weights) of LPmu 11510-12,
+Cmu 11520-22, Smu 11530-32, LP 11300-02 (the step-19 job's 12 run dirs; the kept checkpoints exist only on CC):
+  - Hessian-vector products of the full-batch training L_MSE (the standardized mean's squared error; for LP the same
+    MSE, so the curvature is of one loss in every arm) by central finite differences of the full-batch gradient,
+    Hv = (g(theta + eps v) - g(theta - eps v)) / (2 eps), eps = 1e-3 / |v|-normalized (checked: Hv against the fitted
+    curvature along unit -g and d_1 from step 19 within 10%, and against eps 3e-4 within 5%; a failed check stops the
+    read for that run, "check failed"); TF32 off as in h8_read. Not double backward: the xformers attention kernels are
+    not known to support it.
+  - Lanczos, 30 iterations from a random start (seed 20) with full reorthogonalization: lambda_1..5 and their Ritz
+    vectors; convergence read as the change of lambda_1..3 between iterations 25 and 30 (< 5%, else reported unconverged).
+  - per Ritz vector its squared share in each group (trajectory.group_of; head mean and sigma rows apart; Muon/AdamW);
+    |P_5 g|^2/|g|^2, |P_5 d_1|^2/|d_1|^2 (d_1 from the step-2 checkpoint as in step 19); d_1^T H d_1 / |d_1|^2 and
+    g^T H g / |g|^2 (the gradient's own curvature, which step 19 did not read).
+  - the head's mean-row norm |w_mu| and bias at theta_1, and of the parent's head (Cmu's theta_1).
+  - the stable step for a gradient step 2/lambda_1 beside |g|/(g^T H g / |g|^2) and |d_1|.
+Cost: per run ~2 x 30 + 4 full-batch gradients (3162 events) plus the checkpoint loads; step 19's job (~110 passes and
+12 gradients per run, 12 runs) ended inside its 40-minute wall; one job, --time 00:40:00, <= 0.67 GPU-h, CC.
+
+Outcomes (LPmu against Cmu, per seed, then the seeds agree, else "mixed"):
+  (a) lambda_1 of LPmu within a factor 2 of Cmu's, and the top Ritz vectors' group shares alike: the curvature is the
+      parent body's under the parent's standardization; the fitted head does not set it (Q1, Q4 answered no). The
+      start is lost because it is near a minimum while the step's size is the lr's. Next: the first steps' size made
+      proportional to the gradient (a body update that cannot exceed |g|/lambda along g, e.g. plain SGD at lr <= 1/lambda_1
+      for the warmup), its own design with the end read LPmu/Smu at theta_sel: does keeping the start matter at the end
+      (the start's training median 8.25e-4 is ~70x Smu's end)? D303 (par:v4_warm_start_repairs, _ramp) is the prior:
+      damping the restart's first steps did not remove the warm-start jump in pretraining.
+  (b) lambda_1 of LPmu above 2x Cmu's: the fitted head sharpens the curvature; the group shares and |w_mu| say where
+      (a head-row norm above the parent's: Q4). Next: a probe fitted with a norm penalty matched to the parent's head
+      norm, its own design.
+  (c) lambda_1 of LPmu below Cmu's / 2: the fitted head flattens; then the overshoot is the gradient alone; next as (a).
+  In every outcome: Q3's shares say whether d_1's rise is a small share of d_1 in a few stiff directions (share << 1,
+  the optimizer's normalized step leaks into them) or spread.
+Controls: Smu (from scratch, far from a minimum: |g| 58) and LP (the NLL's start, the same head) beside.
+
+Not a few lr tests (D631): Part A changes no hyperparameter and trains nothing.
+
+=== Revision 2 (2026-12-22), after design review FIX (design-reviewer on draft 1) ===
+Replaces Part A's directions, checks, outcomes and cost above; adds Part B.
+
+What the end gap already says (par:ftedge_mse, s18_read.py --claims @bd1e01406): the parent's-head fine-tune on the
+squared error (Cmu) descends at its first update (r(d_1) 0.997) and still ends 13.6x above scratch (Smu) on the test
+median at theta_sel; the fitted-head one (LPmu) overshoots at step 1 and ends 9.89x (band max(s, 2.38) = 4.73); the
+parent's standardization alone costs scratch 6.18x (par:ftedge_width). So the step-1 overshoot is neither needed for the
+end gap nor shown to cause it, and LPmu's start (training median 8.25e-4) is ~70x Smu's end. Step 20 therefore asks two
+things: (A) what the start's curvature is and what the fitted head does to it (the main session's question), and
+(B) whether a start kept through the warmup changes the end gap at all, the only read that ties step 17-19's start to
+the edge (D631).
+
+Q4 answered at zero cost (data/h8_read_s18.json update.1.head_mu.norm_base): the fitted mean row |w_mu| 1.335, 1.267,
+1.319 (11510-12) against the parent's 0.351 (11520-22): 3.6-3.8x, so the head's Gauss-Newton factor on the body is
+13-14x. Expected under that factor if the head set the curvature: lambda_1(G) of LPmu ~13x Cmu's.
+
+Part A (GPU read, no training; h8_read.py --hess): LPmu 11510-12 and Cmu 11520-22 only (LP has LPmu's theta_1: mse_1 and
+head norms equal per seed, so the same MSE Hessian; Smu decided no outcome). Seed i of LPmu is paired with seed i of Cmu;
+Cmu's seeds share the parent's theta_1 and differ only in the training subsample, so its spread is the data's.
+  - full-batch L_MSE gradient with one backward per batch (not evaluate's five); its noise floor from two evaluations
+    at theta_1 (reported);
+  - H v by central differences of the gradient at e = 0.25 |d_1|; the Gauss-Newton G v = (2/D) J^T (J v), J v by
+    central differences of the per-event outputs (the loader's event order asserted equal between passes), then one
+    backward; the residual term of H is H - G, read as the difference of their Rayleigh quotients;
+  - checks (reported, a stop only if v^T H v and the loss's central second difference along the same v at the same e
+    differ by more than 10% for g or d_1 in LPmu): that pair for g, d_1, u; v^T H v at e = 0.5 |d_1|; step 19's fitted
+    curvature along u (56.7-107, 63.9-64.2) beside, not a stop;
+  - Lanczos on H and on G, 60 iterations, full reorthogonalization (basis on the GPU in float64), top 5; converged when
+    the residual estimate beta_m |s_m,i| / |theta_i| < 1e-2 for lambda_1..3 (true residuals reported beside);
+  - per Ritz vector its squared share per group (embedding, blocks 0-7, head mean and sigma rows; Muon, AdamW); the
+    top-5 span's share of g, d_1, u; cos(top-1, g), cos(top-1, d_1); the Rayleigh quotients of g, d_1, u under H and G.
+Outcomes (per seed pair, the seeds agree, else "mixed"); the threshold is the measured seed spread of the same quantity
+(max/min over LPmu's three seeds) times Cmu's, at least 2.38:
+  (a) lambda_1(G) of LPmu over Cmu's beyond that threshold (expected ~13x if the head's norm sets it) and the groups'
+      total-variation distance between LPmu's and Cmu's top Ritz vector above 0.3 (the share moved by the head row's
+      weight; 0.3 = the head's expected shift if its factor 13 entered one of ~4 equal groups, s19's group read): the
+      fitted head sets the body's curvature through its norm; Part B's step bound is LPmu's 1/lambda_1(H);
+  (b) otherwise: the curvature is the parent body's under the parent's standardization; the fitted start differs by its
+      gradient (near-minimum), and Part B reads whether that matters at the end.
+  Both outcomes feed Part B (its step bound); neither alone changes the end-gap reading, which only B gives.
+Cost: per run 2 x 60 HVP/GVP (each 2 gradient or 2 forward + 1 backward passes over 3162 events) plus ~20 for the
+checks: about 5x step 19's per-run work; step 19's job ran 4.5 min for 12 runs (FA-ccin2p3-c3c0f6a6 log), so ~11 min
+for 6; --time 00:25:00 (2x with the loads), <= 0.42 GPU-h, CC (the kept checkpoints exist only there).
+
+Part B (training, its code not yet built: an SGD first phase, fine_tune.sgd_warmup_steps): LPmu with the whole network
+stepped by plain SGD (no momentum, no normalization) at lr = 0.5/lambda_1(H) of its own seed's theta_1 (Part A) for the
+850 warmup steps, then the run's Muon/AdamW cosine schedule from step 850 with fresh moments; everything else LPmu's
+(step 18 config, batch 385, D 3162, 8500 steps); seeds 42-44, 3 runs, ~0.4 GPU-h each (step 18's runs), 1.2 GPU-h, CC.
+Reads: k_r (training median against LPmu's band, as s18_read.start), the trajectory (readout.py traj), and the end:
+test median at theta_sel LPmu-SGD/Smu against LPmu/Smu 9.89 (band 4.73) and LPmu-SGD/LPmu on max(s, 2.38).
+Outcomes: (B1) the start kept (k_r > 850) and the end within LPmu's band of 9.89x: keeping the start does not change the
+end gap; the start (steps 17-20) is closed as a cause and the next attempt goes to the stall after the warmup
+(par:ftedge_headbody's 885-1882); (B2) start kept and LPmu-SGD/Smu below 9.89/4.73: the start's loss is part of the end
+gap; next: its size against the 6.18x of the standardization; (B3) the start not kept by SGD at 0.5/lambda_1: the
+operator's lambda_1 does not bound the training's step (stochastic gradients); reported with Part A.
+Not a few lr tests (D631): B changes the optimizer of the first phase to one whose step scales with the gradient, the
+mechanism Part A's curvature bounds; D303 (par:v4_warm_start_repairs, _ramp) is its prior (damped normalized steps).
+Order: Part A submitted now; Part B's code (with a test: SGD steps equal -lr g exactly, the switch at step 850 resets the
+moments) built and its runs submitted after A's lambda_1, under this review.
