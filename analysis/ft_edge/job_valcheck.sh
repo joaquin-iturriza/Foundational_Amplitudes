@@ -23,7 +23,7 @@ for d in "$@"; do
     o="$OUT/$n.json"
     [ -e "$o" ] && { echo "VALCHECK_SKIP $o"; continue; }
     t0=$(date +%s)
-    python analysis/ft_edge/trajectory.py "$d" --val-check --repeat "${VALCHECK_REPEAT:-1}" ${VALCHECK_HASH:+--hash-frames} --out "$o"; x=$?
+    python analysis/ft_edge/trajectory.py "$d" --val-check --repeat "${VALCHECK_REPEAT:-1}" ${VALCHECK_HASH:+--hash-frames} ${VALCHECK_DET:+--deterministic} --out "$o"; x=$?
     [ "$x" -eq 137 ] && { echo "VALCHECK_OOM $d: the job stops"; exit 137; }
     [ "$x" -eq 0 ] || { echo "VALCHECK_FAIL $d rc $x"; RC=1; }
     echo "VALCHECK_TIME $d $(( $(date +%s) - t0 )) s"

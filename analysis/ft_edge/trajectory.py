@@ -312,6 +312,7 @@ def f1_tol(z, y, mse):
     return float(np.mean(2 * r * d + d ** 2) + 1e-6 * mse)
 
 
+NONDET = set()   # --deterministic: the warnings of ops without a deterministic kernel, written into the val-check row
 T_999_9 = 4.78   # source: step22_design.txt revision 11 (two-sided 0.999 Student t, 9 degrees of freedom, n = 10)
 
 
@@ -399,7 +400,8 @@ def val_check(rd, out, inject=None, repeat=1, hash_frames=False):
            "agree_r11": pred_ok(rec, reps, tol)[0] if len(reps) == 10 else None,
            "miss_sd_r11": pred_ok(rec, reps, tol)[1] if len(reps) == 10 else None,
            "rel_sd": float(np.std(reps, ddof=1) / np.mean(reps)) if len(reps) > 1 else None,
-           "val_mse_hashed": hashed, "frame_reg_per_val": frame_reg, "hashed_spread_over_tol": (max(hashed) - min(hashed)) / tol if hashed else None,
+           "val_mse_hashed": hashed, "frame_reg_per_val": frame_reg,
+           "deterministic": torch.are_deterministic_algorithms_enabled(), "nondeterministic_ops": sorted(NONDET), "hashed_spread_over_tol": (max(hashed) - min(hashed)) / tol if hashed else None,
            "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[0]),
            "nll_abs_diff": abs(float(exp.val_loss_no_reg[0]) - float(R["val_curve"][i])), "injected": inject is not None}
     shutil.rmtree(work, ignore_errors=True)
@@ -498,8 +500,17 @@ def main():
     ap.add_argument("--hash-frames", action="store_true")   # --val-check: 3 more validations with deterministic_frame_noise
     ap.add_argument("--steps", type=int, nargs="+", default=[])
     ap.add_argument("--probe-n", type=int, default=10)   # source: the design (revision 4: n = 10 optimizer steps)
+    ap.add_argument("--deterministic", action="store_true")   # revision 11's other source: deterministic CUDA kernels
     a = ap.parse_args()
     rd = os.path.abspath(a.run_dir)
+    if a.deterministic:   # before any CUDA work; warn_only names each op that has no deterministic kernel
+        import warnings
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        torch.backends.cudnn.benchmark, torch.backends.cudnn.deterministic = False, True
+        warnings.simplefilter("always")
+        _show = warnings.showwarning
+        warnings.showwarning = lambda m, c, f, l, *r: (NONDET.add(str(m)[:200]) if "deterministic" in str(m) else None, _show(m, c, f, l, *r))
     if a.probe:
         assert a.out and a.steps, "--probe writes outside the run and needs --steps"
         return probe(a, rd, os.path.abspath(a.out))

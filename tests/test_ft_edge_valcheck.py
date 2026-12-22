@@ -125,6 +125,16 @@ def test_outputs_only_repeats(runs, tmp_path):
     assert rows and all(len(r["med_r_repeats"]) == 10 and r["agree_r11"] for r in rows), rows
 
 
+def test_deterministic_flag(runs, tmp_path):
+    """--deterministic (revision 11's other source): the val check runs with deterministic kernels and says so"""
+    o = tmp_path / "det.json"
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "analysis", "ft_edge", "trajectory.py"), runs["S"], "--val-check",
+                        "--repeat", "3", "--deterministic", "--out", str(o)], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    row = json.load(open(o))
+    assert row["deterministic"] and isinstance(row["nondeterministic_ops"], list) and len(set(row["val_mse_repeats"])) == 1, row
+
+
 def test_r11_val_check_and_positive_control(runs, tmp_path):
     """revision 11 F1': 10 repeats agree with the record, the hashed-frame repeats are recorded; F5's injected class
     still fails F1' (last in the module: deterministic_frame_noise patches lloca for the process)"""

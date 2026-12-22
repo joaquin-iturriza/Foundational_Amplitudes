@@ -529,3 +529,13 @@ Revision 11, corrected after the design review's FIX (design-reviewer, at 513b82
     outputs-only forward, 16 reads per continuation): F1' 51 x (10 + 13 x 2.3) s ~ 35 min, F3' 18 x (10 + 16 x 10 x 0.7)
     s ~ 37 min; ~0.6 GPU-h a job, ~1.2 GPU-h in all, each at --time 01:15:00. Disk: json and the F3' npz (outputs_only
     always writes out + ".npz") in the new out dirs, a few MB.
+Revision 11 read (FA-ccin2p3-86dfa571, FA-ccin2p3-571ede31 @de7c098af; data/s22_r11_read.json @7e7f77b04): F1' agrees
+  for all 51 runs, F3' for all 270 reads. The confirmation fails: of the 7 runs whose 10 free repeats spread beyond
+  tol_F1b, 3 pass (11342, 11700, 11721) and 4 do not (11701 hashed 20.8 x tol against free 11.6; 12100 1.30; 12101
+  2.11; 12103 3.10). The regularizers change frame vectors only in S runs (up to 29 per validation, 0 in every other
+  arm), yet other arms' repeats also spread (11342, 11721). So lloca's frame noise is not the only source; by the rule
+  no label is read. The case's next step as revision 11 names it (a diagnostic, not an outcome rule): the same check on
+  those 7 runs with deterministic CUDA kernels (torch.use_deterministic_algorithms(True, warn_only=True),
+  CUBLAS_WORKSPACE_CONFIG=:4096:8, cudnn deterministic, the ops without a deterministic kernel named in the row), 10
+  free repeats and 3 hashed: if the hashed repeats then agree to within tol, the other source is the kernels' summation
+  order; if not, it is read further. runs/ftedge_s22_valcheck_det, ~7 x 45 s, --time 00:30:00.

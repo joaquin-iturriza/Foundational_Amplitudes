@@ -1,0 +1,7 @@
+runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11700
+runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11701
+runs/ftedge_s21_sp_ee_ttbar_nlo/trial_11721
+runs/ftedge_s17_scr_ee_ttbar_nlo/trial_11342
+runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12100/read
+runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12101/read
+runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12103/read
