@@ -94,6 +94,8 @@ def summary(runs):
                   "w_mu": rng([w for _, w in rs]), "grad": rng([r["grad_norm"] for r, _ in rs]),
                   "check_gap": r3(max(abs(r["rq"][k]["rq_H"] - r["rq"][k]["second_diff"]) / abs(r["rq"][k]["second_diff"])
                                       for r, _ in rs for k in ("g", "d1"))),
+                  "check_gap_g": r3(max(abs(r["rq"]["g"]["rq_H"] - r["rq"]["g"]["second_diff"]) / abs(r["rq"]["g"]["second_diff"]) for r, _ in rs)),
+                  "eps_gap": r3(max(abs(r["rq"][k]["rq_H"] - r["rq"][k]["rq_H_eps2"]) / abs(r["rq"][k]["rq_H"]) for r, _ in rs for k in ("g", "d1"))),
                   "sgd_lr": rng([0.5 / r["H"]["lambda"][0] for r, _ in rs]), "n": len(rs)})
         out[a] = o
     return out
