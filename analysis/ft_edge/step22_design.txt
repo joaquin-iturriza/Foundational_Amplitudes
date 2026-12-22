@@ -360,3 +360,10 @@ Rule (new, after the data): revision 7's resolution test applied to every probe 
   (step22_probe_args.txt unchanged, 33 runs, ~0.3 GPU-h at --time 01:00:00): a rerun of the passed probe with its
   floor, no new design. The cause of the non-reproducing forward (a nondeterministic GPU reduction amplified at an
   excursion: val median 0.051 between 0.019 at 7528 and 0.0037 at 23320) is a description, not tested.
+Revision 9, corrected after the repo review (FIX at c27323616), before the rerun's data exist (FA-ccin2p3-6e92a4a7
+  cancelled while queued): fidelity's tolerance is in med_r0's own unit: max(1e-3, 2 x med_r0_floor), med_r0_floor =
+  |median|r0'| / median|r0| - 1| of the repeated no-step read (trajectory.probe_from stores it), not floor_rms / r0_rms
+  (an rms ratio, ~70x looser at seed 43's read). The drop's band b_drop is the read's band over all seeds of the pair,
+  computed in one pass before the drop, written in each below-resolution row with the comparison it belongs to (an S
+  read is listed once per arm it is dropped against). A read below resolution is not fidelity-tested (its own noise
+  exceeds its step: no fidelity can be read from it) and is listed. The rerun goes out at this code.

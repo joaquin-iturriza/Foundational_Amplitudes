@@ -286,7 +286,10 @@ def probe_from(exp, ck_path, n, read):
     lr = [float(g["lr"]) for g in exp.optimizer.param_groups]
     exp.model.eval()
     z, y = read()
-    floor = float(np.sqrt(np.mean(((read()[0] - z) * float(np.asarray(exp.prepd_std[0]).ravel()[0])) ** 2)))   # no step: the read's own noise (revision 7)
+    z2, sd = read()[0], float(np.asarray(exp.prepd_std[0]).ravel()[0])
+    floor = float(np.sqrt(np.mean(((z2 - z) * sd) ** 2)))   # no step: the read's own noise (revision 7)
+    # the same noise in med_r0's own unit (revision 9): the repeated read's median |r0| against the first's
+    med_floor = float(abs(np.median(np.abs((z2 - y) * sd)) / np.median(np.abs((z - y) * sd)) - 1))
     zs = [z]
     it = iter(exp._cycle(exp.train_loader))
     n0 = len(exp.train_loss)   # grows only on a step that updated (_step returns early on a skip)
@@ -297,7 +300,7 @@ def probe_from(exp, ck_path, n, read):
         zs.append(read()[0])
     return {"step": k, **probe_stats(zs, y, float(np.asarray(exp.prepd_std[0]).ravel()[0]), lr),
             "lr_after": [float(g["lr"]) for g in exp.optimizer.param_groups],
-            "skipped": n - (len(exp.train_loss) - n0), "floor_rms": floor}   # steps that took no update (non-finite or max_grad_norm)
+            "skipped": n - (len(exp.train_loss) - n0), "floor_rms": floor, "med_r0_floor": med_floor}   # steps that took no update (non-finite or max_grad_norm)
 
 
 def run_skips(rd, k, w=500):

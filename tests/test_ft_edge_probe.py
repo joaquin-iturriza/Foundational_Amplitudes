@@ -61,6 +61,7 @@ def test_restores_and_never_writes(tmp_path):
     assert len(row["df_rms_each"]) == 10 and row["lr_after"][0] < row["lr"][0]   # the cosine went on from k
     assert hashlib.sha256(open(p, "rb").read()).hexdigest() == h
     assert not torch.equal(e.model.weight, w_k)   # it moved from the checkpoint's weights
+    assert row["floor_rms"] == 0 and row["med_r0_floor"] == 0   # a deterministic read: no noise in either unit (revision 9)
 
 
 def test_target_units():

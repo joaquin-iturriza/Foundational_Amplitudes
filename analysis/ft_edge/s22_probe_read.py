@@ -66,17 +66,17 @@ SUF = "_r9" if R9 else ""
 
 def fidelity(x, ref):
     """the probe read's med_r0 against the run's stored val med_r at its step (revision 7; revision 9: the tolerance
-    max(1e-3, 2 floor_rms / r0_rms), the read's own reproducibility); None without a reference"""
-    tol = max(TOL, 2 * x["floor_rms"] / x["r0_rms"]) if R9 and x.get("floor_rms") is not None and x.get("r0_rms") else TOL
+    max(1e-3, 2 med_r0_floor), med_r0_floor the repeated read's |median|r0'| / median|r0| - 1|, in med_r0's own unit); None without a reference"""
+    tol = max(TOL, 2 * x["med_r0_floor"]) if R9 and x.get("med_r0_floor") is not None else TOL
     return None if ref is None else abs(x["med_r0"] / ref - 1) <= tol
 
 
 def resolved(g_x, g_s):
-    """revision 9: drop reads whose floor_rms exceeds (b - 1) x their per-step size, b the read's band over all seeds;
-    returns the kept reads and the dropped ones"""
+    """revision 9: drop reads whose floor_rms exceeds (b_drop - 1) x their per-step size, b_drop the read's band over all
+    seeds in one pass before the drop; returns the kept reads, the dropped ones and b_drop"""
     b = band([step_size(x) for x in g_x], [step_size(x) for x in g_s])
     keep = lambda x: x.get("floor_rms") is None or x["floor_rms"] <= (b - 1) * step_size(x)
-    return [x for x in g_x if keep(x)], [x for x in g_s if keep(x)], [x for x in g_x + g_s if not keep(x)]
+    return [x for x in g_x if keep(x)], [x for x in g_s if keep(x)], [x for x in g_x + g_s if not keep(x)], b
 
 
 def check(c, conts):
@@ -224,16 +224,24 @@ def main():
                 n.append([len(g) for g in got]); skipped.append([sum(x["skipped"] for x in g) for g in got])
                 if any(len(g) < len(grp) or len(g) < 2 for g, grp in zip(got, (X, S))):
                     rho.append(float("nan")); b.append(float("nan")); f.append(float("nan")); desc.append(None); continue
+                dropped = set()
+                if R9:   # revision 9: resolution first; a read below it is listed, not used, and not fidelity-tested
+                    gx, gs, drop, b_drop = resolved(*got)
+                    for x, grp_arm in [(x, a) for x in drop if x in got[0]] + [(x, "S") for x in drop if x in got[1]]:
+                        dropped.add(id(x))
+                        row_ = {"arm": grp_arm, "T": T, "k": k, "run_dir": x["run_dir"], "floor_rms": x["floor_rms"],
+                                "step": step_size(x), "b_drop": r3(b_drop), "against": a}   # S's drop once per comparison: b_drop is that pair's band
+                        if row_ not in out.setdefault("below_resolution", []):
+                            out["below_resolution"].append(row_)
                 for g, grp_arm in zip(got, (a, "S")):
                     for x in g:
+                        if id(x) in dropped:
+                            continue
                         ref = {r["step"]: r["val"]["med_r"] for r in traj[T].get(x["run_dir"], {}).get("steps", []) if "val" in r}.get(k)
                         if fidelity(x, ref) is not True:
                             out["fidelity_failed"].append({"arm": grp_arm, "T": T, "k": k, "run_dir": x["run_dir"], "med_r0": x["med_r0"], "stored": ref})
                             fid_bad.add(grp_arm)
                 if R9:
-                    gx, gs, drop = resolved(*got)
-                    out.setdefault("below_resolution", []).extend({"arm": a, "T": T, "k": k, "run_dir": x["run_dir"], "floor_rms": x["floor_rms"],
-                                                                    "step": step_size(x)} for x in drop)
                     if len(gx) < 2 or len(gs) < 2:   # too few resolved seeds: no read (listed above)
                         rho.append(float("nan")); b.append(float("nan")); f.append(float("nan")); desc.append(None); continue
                     got = [gx, gs]
