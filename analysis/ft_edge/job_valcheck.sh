@@ -4,6 +4,7 @@
 # json's val_mse_curve at best_step. Then F3's input: max|z| of every outputs-only read (runs/ftedge_s22_check/*.npz).
 # Outputs runs/ftedge_s22_valcheck/<sweep>_<trial>[_read].json and maxz.json; a run with its json is skipped (a resubmit continues).
 #     site submit ccin2p3 FA analysis/ft_edge/job_valcheck.sh --env VALCHECK_ARGS=analysis/ft_edge/data/step22_valcheck_args.txt
+# revision 11 (F1'): --env VALCHECK_REPEAT=10 --env VALCHECK_HASH=1 --env VALCHECK_OUT=runs/ftedge_s22_valcheck_r3
 #SBATCH --job-name=ft_edge_valcheck
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
@@ -22,7 +23,7 @@ for d in "$@"; do
     o="$OUT/$n.json"
     [ -e "$o" ] && { echo "VALCHECK_SKIP $o"; continue; }
     t0=$(date +%s)
-    python analysis/ft_edge/trajectory.py "$d" --val-check --repeat "${VALCHECK_REPEAT:-1}" --out "$o"; x=$?
+    python analysis/ft_edge/trajectory.py "$d" --val-check --repeat "${VALCHECK_REPEAT:-1}" ${VALCHECK_HASH:+--hash-frames} --out "$o"; x=$?
     [ "$x" -eq 137 ] && { echo "VALCHECK_OOM $d: the job stops"; exit 137; }
     [ "$x" -eq 0 ] || { echo "VALCHECK_FAIL $d rc $x"; RC=1; }
     echo "VALCHECK_TIME $d $(( $(date +%s) - t0 )) s"

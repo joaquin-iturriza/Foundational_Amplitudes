@@ -15,19 +15,19 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 [ $# -eq 0 ] && [ -n "$CHECK_ARGS" ] && set -- $(cat "$CHECK_ARGS")
 [ $# -gt 0 ] || { echo "CHECK_FAIL no continuation dirs (give them or CHECK_ARGS)"; exit 2; }
-OUT=runs/ftedge_s22_check; mkdir -p "$OUT"
+OUT="${CHECK_OUT:-runs/ftedge_s22_check}"; mkdir -p "$OUT"   # revision 11 F3': its own dir, CHECK_MODES=outs, CHECK_REPEAT=10
 RC=0
 for c in "$@"; do
     r="$c/read"; n="$(basename "$(dirname "$c")")_$(basename "$c")"
     [ -d "$r/models" ] || { echo "CHECK_FAIL $c: no read/models (the continuation did not end)"; RC=1; continue; }
     [ -e "$r/trajectory.json" ] || cp "$c/trajectory.json" "$r/trajectory.json" || { echo "CHECK_FAIL $c: no trajectory.json"; RC=1; continue; }
-    for mode in probe outs; do
+    for mode in ${CHECK_MODES:-probe outs}; do
         o="$OUT/${n}_$mode.json"
         [ -e "$o" ] && { echo "CHECK_SKIP $o"; continue; }
         if [ "$mode" = probe ]; then
             python analysis/ft_edge/trajectory.py "$r" --probe --probe-n 1 --steps 24388 28660 33000 --out "$o"; x=$?
         else
-            python analysis/ft_edge/trajectory.py "$r" --outputs-only --out "$o"; x=$?
+            python analysis/ft_edge/trajectory.py "$r" --outputs-only --repeat "${CHECK_REPEAT:-1}" --out "$o"; x=$?
         fi
         [ "$x" -eq 137 ] && { echo "CHECK_OOM $c: the job stops"; exit 137; }
         [ "$x" -eq 0 ] || { echo "CHECK_FAIL $c $mode rc $x"; RC=1; }

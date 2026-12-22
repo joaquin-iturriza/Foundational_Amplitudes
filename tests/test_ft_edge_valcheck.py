@@ -102,5 +102,39 @@ def test_f1_continuation_read_dir(runs, tmp_path):
     assert row["best_file"].startswith(str(new / "models")) and len(set(row["val_mse_repeats"])) == 1, row
 
 
+def test_pred_ok():
+    """revision 11: the stored value as one more draw of 10 repeats (t 4.78), plus the float32 tolerance"""
+    reps = [1.0 + 0.001 * k for k in range(10)]   # mean 1.0045, sd 0.0030277
+    w = TJ.T_999_9 * float(np.std(reps, ddof=1)) * 1.1 ** 0.5
+    assert TJ.pred_ok(1.0045 + 0.99 * w, reps, 0.0)[0] and not TJ.pred_ok(1.0045 + 1.01 * w, reps, 0.0)[0]
+    assert TJ.pred_ok(2.0, [1.0] * 10, 1.0)[0] and not TJ.pred_ok(2.0, [1.0] * 10, 0.5)[0]   # sd 0: the tol alone
+    with pytest.raises(AssertionError):
+        TJ.pred_ok(1.0, [1.0] * 3, 0.0)
+
+
+def test_outputs_only_repeats(runs, tmp_path):
+    """revision 11 F3': --outputs-only --repeat 10 reads each step 10 times and tests the stored med_r against them"""
+    import argparse, shutil
+    rd = tmp_path / "S"
+    shutil.copytree(runs["S"], rd, symlinks=True)
+    TJ.outputs_only(argparse.Namespace(repeat=1), str(rd), str(tmp_path / "o1.json"))
+    one = json.load(open(tmp_path / "o1.json"))["steps"]
+    json.dump({"steps": [{"step": r["step"], "val": {"med_r": r["med_r"]}} for r in one]}, open(rd / "trajectory.json", "w"))
+    TJ.outputs_only(argparse.Namespace(repeat=10), str(rd), str(tmp_path / "o10.json"))
+    rows = [r for r in json.load(open(tmp_path / "o10.json"))["steps"] if r["step"]]
+    assert rows and all(len(r["med_r_repeats"]) == 10 and r["agree_r11"] for r in rows), rows
+
+
+def test_r11_val_check_and_positive_control(runs, tmp_path):
+    """revision 11 F1': 10 repeats agree with the record, the hashed-frame repeats are recorded; F5's injected class
+    still fails F1' (last in the module: deterministic_frame_noise patches lloca for the process)"""
+    from fine_tune import linear_probe_head
+    bad = TJ.val_check(runs["LP"], str(tmp_path / "inj.json"), inject=linear_probe_head, repeat=10)
+    assert bad["agree_r11"] is False, bad
+    row = TJ.val_check(runs["S"], str(tmp_path / "S.json"), repeat=10, hash_frames=True)
+    assert row["agree_r11"] and len(row["val_mse_repeats"]) == 10 and len(row["val_mse_hashed"]) == 3, row
+    assert row["hashed_spread_over_tol"] <= 1, row
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

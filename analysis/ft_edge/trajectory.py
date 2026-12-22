@@ -248,6 +248,13 @@ def outputs_only(a, rd, out):
         if k in gpu:
             row["gpu_med_r"] = gpu[k]
             row["cpu_gpu_rel"] = abs(row["med_r"] - gpu[k]) / gpu[k]
+        if a.repeat > 1:   # revision 11 F3': the same read again (the RNG free, lloca's frame noise redrawn)
+            rr = [row["med_r"]] + [float(np.median(np.abs((forward(exp, exp.val_loader, N_VAL, False)[0] - y) * std)))
+                                   for _ in range(a.repeat - 1)]
+            row["med_r_repeats"] = rr
+            if k in gpu and k:
+                t3 = 4 * 2.0 ** -24 * 2.0 ** np.floor(np.log2(np.abs(z).max())) * std   # F3's float32 tolerance
+                row["agree_r11"], row["miss_sd_r11"] = pred_ok(gpu[k], rr, float(t3))
         rec["steps"].append(row)
         Z[f"z_{k}"] = z
         zp, kp = z, k
@@ -305,6 +312,19 @@ def f1_tol(z, y, mse):
     return float(np.mean(2 * r * d + d ** 2) + 1e-6 * mse)
 
 
+T_999_9 = 4.78   # source: step22_design.txt revision 11 (two-sided 0.999 Student t, 9 degrees of freedom, n = 10)
+
+
+def pred_ok(ref, reps, tol):
+    """revision 11 (F1', F3'): the stored value as one more draw of the repeated read: |ref - mean| <= t x sd x
+    sqrt(1 + 1/n) + tol (the float32 tolerance); t is T_999_9, for n = 10. Returns (agree, miss in sd units or None)"""
+    v = np.asarray(reps, dtype=np.float64)
+    assert len(v) == 10, f"revision 11's t is for n = 10 repeats, got {len(v)}"
+    sd = float(np.std(v, ddof=1))
+    d = abs(ref - float(v.mean()))
+    return bool(d <= T_999_9 * sd * (1 + 1 / len(v)) ** 0.5 + tol), (d / sd if sd else None)
+
+
 def result_of(rd, cfg):
     """the run's result json: <run_dir>/result.json (a continuation, or a run whose inherited sweep result existed),
     for a continuation's read/ dir the continuation's, else training.result_path (a sweep trial's results file)"""
@@ -318,7 +338,7 @@ def result_of(rd, cfg):
     raise AssertionError(f"{rd}: no result json (result.json or training.result_path {cfg.training.get('result_path')})")
 
 
-def val_check(rd, out, inject=None, repeat=1):
+def val_check(rd, out, inject=None, repeat=1, hash_frames=False):
     """--val-check (step 22 revision 10 F1): the best checkpoint's val mu-MSE on the run's full val loader, by the run's
     own _validate on a build(), against the result json's val_mse_curve at best_step (the measure it selected on), with
     F1b's tolerance; val_loss_no_reg (val_curve) beside it by its absolute difference, described only. inject(exp), the
@@ -360,10 +380,24 @@ def val_check(rd, out, inject=None, repeat=1):
     z, y, _, _ = forward(exp, exp.val_loader, 10 ** 9, False)
     mse, rec = float(exp.val_mse[0]), float(R["val_mse_curve"][i])
     tol = f1_tol(z, y, rec)
+    reps = [float(v) for v in exp.val_mse]
+    hashed = None
+    if hash_frames:   # revision 11's confirmation: lloca's frame noise from a fixed hash, not the global RNG
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        from rebuild_run import deterministic_frame_noise
+        deterministic_frame_noise()
+        with torch.no_grad():
+            for _ in range(3):
+                exp._validate(0)
+        hashed = [float(v) for v in exp.val_mse[len(reps):]]
     row = {"run_dir": rd, "result_json": res, "best_file": best[0], "best_step": bs, "ckpt_step": c.get("step"),
            "promoted": promoted, "n_val": int(len(y)), "device": str(exp.device),
            "val_mse_recorded": rec, "val_mse_rebuild": mse, "val_mse_forward": float(np.mean((z - y) ** 2)),
-           "val_mse_repeats": [float(v) for v in exp.val_mse], "abs_diff": abs(mse - rec), "tol": tol, "agree": abs(mse - rec) <= tol,
+           "val_mse_repeats": reps, "abs_diff": abs(mse - rec), "tol": tol, "agree": abs(mse - rec) <= tol,
+           "agree_r11": pred_ok(rec, reps, tol)[0] if len(reps) == 10 else None,
+           "miss_sd_r11": pred_ok(rec, reps, tol)[1] if len(reps) == 10 else None,
+           "rel_sd": float(np.std(reps, ddof=1) / np.mean(reps)) if len(reps) > 1 else None,
+           "val_mse_hashed": hashed, "hashed_spread_over_tol": (max(hashed) - min(hashed)) / tol if hashed else None,
            "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[0]),
            "nll_abs_diff": abs(float(exp.val_loss_no_reg[0]) - float(R["val_curve"][i])), "injected": inject is not None}
     shutil.rmtree(work, ignore_errors=True)
@@ -458,7 +492,8 @@ def main():
     ap.add_argument("--outputs-only", action="store_true")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--val-check", action="store_true")
-    ap.add_argument("--repeat", type=int, default=1)   # --val-check: validations on the one build
+    ap.add_argument("--repeat", type=int, default=1)   # --val-check: validations on the one build; --outputs-only: reads per step
+    ap.add_argument("--hash-frames", action="store_true")   # --val-check: 3 more validations with deterministic_frame_noise
     ap.add_argument("--steps", type=int, nargs="+", default=[])
     ap.add_argument("--probe-n", type=int, default=10)   # source: the design (revision 4: n = 10 optimizer steps)
     a = ap.parse_args()
@@ -468,7 +503,7 @@ def main():
         return probe(a, rd, os.path.abspath(a.out))
     if a.val_check:
         assert a.out, "--val-check writes outside the run: give --out"
-        return val_check(rd, os.path.abspath(a.out), repeat=a.repeat)
+        return val_check(rd, os.path.abspath(a.out), repeat=a.repeat, hash_frames=a.hash_frames)
     if a.outputs_only:
         assert a.out, "--outputs-only writes outside the run: give --out"
         return outputs_only(a, rd, os.path.abspath(a.out))
