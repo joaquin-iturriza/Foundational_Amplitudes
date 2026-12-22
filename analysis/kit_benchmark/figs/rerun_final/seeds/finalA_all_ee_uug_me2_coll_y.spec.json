@@ -923,19 +923,19 @@
  ],
  "arms": {
   "a0": {
-   "label": "L-GATr slim, target $R$",
    "color": "vermillion",
-   "marker": "s"
+   "marker": "s",
+   "label": "slim $R$"
   },
   "a2": {
-   "label": "LLoCa + Maitre factor",
    "color": "orange",
-   "marker": "D"
+   "marker": "D",
+   "label": "LLoCa + Maitre factor"
   },
   "a6": {
-   "label": "MLP, log invariants",
    "color": "grey",
-   "marker": "v"
+   "marker": "v",
+   "label": "MLP, log invariants"
   }
  },
  "xscale": "log",

@@ -677,24 +677,24 @@
  ],
  "arms": {
   "a0": {
-   "label": "slim $V/B-U$",
    "color": "vermillion",
-   "marker": "s"
+   "marker": "s",
+   "label": "slim $V/B-U$"
   },
   "a1": {
-   "label": "slim $V/B$",
    "color": "blue",
-   "marker": "o"
+   "marker": "o",
+   "label": "slim $V/B$"
   },
   "a2": {
-   "label": "LLoCa + Maitre factor",
    "color": "orange",
-   "marker": "D"
+   "marker": "D",
+   "label": "LLoCa + Maitre factor"
   },
   "a3": {
-   "label": "MLP, log invariants",
    "color": "grey",
-   "marker": "v"
+   "marker": "v",
+   "label": "MLP, log invariants"
   }
  },
  "xscale": "log",

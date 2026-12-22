@@ -351,7 +351,7 @@
   },
   "VBU": {
    "label": "slim $V/B-U$",
-   "color": "sky",
+   "color": "vermillion",
    "marker": "P",
    "dy": -0.12
   },
@@ -389,6 +389,8 @@
  "xscale": "log",
  "xlabel": "$\\mathrm{med}\\,|\\log(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
  "row_in": 0.26,
+ "join": false,
+ "ticks_every": true,
  "legend": "upper left",
  "panel_loc": "upper right",
  "out": "analysis/kit_benchmark/figs/rerun_final/scalars/core_bulk_seeds"

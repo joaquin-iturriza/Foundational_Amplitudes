@@ -599,14 +599,14 @@
  ],
  "arms": {
   "a0": {
-   "label": "slim, fine-tuned",
-   "color": "vermillion",
-   "marker": "s"
+   "color": "green",
+   "marker": "^",
+   "label": "slim $R$, fine-tuned"
   },
   "a2": {
-   "label": "slim, from scratch",
-   "color": "blue",
-   "marker": "o"
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$, from scratch"
   }
  },
  "xscale": "log",

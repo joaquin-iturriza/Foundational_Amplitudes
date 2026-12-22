@@ -383,14 +383,14 @@
  ],
  "arms": {
   "a0": {
-   "label": "$V/B-U$, fine-tuned",
-   "color": "vermillion",
-   "marker": "s"
+   "color": "green",
+   "marker": "^",
+   "label": "slim $V/B-U$, fine-tuned"
   },
   "a4": {
-   "label": "$V/B-U$, scratch",
-   "color": "grey",
-   "marker": "v"
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $V/B-U$, from scratch"
   }
  },
  "xscale": "log",

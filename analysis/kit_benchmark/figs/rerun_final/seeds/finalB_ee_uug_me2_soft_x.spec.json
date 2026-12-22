@@ -1225,30 +1225,65 @@
   }
  ],
  "arms": {
+  "k0": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$",
+   "line": "",
+   "key": true
+  },
+  "k1": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre factor",
+   "line": "",
+   "key": true
+  },
+  "k2": {
+   "color": "grey",
+   "marker": "v",
+   "label": "MLP, log invariants",
+   "line": "",
+   "key": true
+  },
+  "k_hard": {
+   "label": "+hard",
+   "color": "black",
+   "marker": null,
+   "key": true
+  },
+  "k_bulk": {
+   "label": "bulk only",
+   "color": "black",
+   "marker": null,
+   "line": "--",
+   "key": true
+  },
   "a0": {
-   "label": "slim $R$ +hard",
    "color": "vermillion",
    "marker": "s"
   },
   "a1": {
-   "label": "slim $R$ bulk",
-   "color": "sky",
-   "marker": "P"
+   "color": "vermillion",
+   "marker": "s",
+   "line": "--",
+   "open": true
   },
   "a2": {
-   "label": "LLoCa + Maitre factor +hard",
-   "color": "blue",
-   "marker": "o"
-  },
-  "a3": {
-   "label": "LLoCa + Maitre factor bulk",
    "color": "orange",
    "marker": "D"
   },
+  "a3": {
+   "color": "orange",
+   "marker": "D",
+   "line": "--",
+   "open": true
+  },
   "a4": {
-   "label": "MLP, log invariants bulk",
    "color": "grey",
-   "marker": "v"
+   "marker": "v",
+   "line": "--",
+   "open": true
   }
  },
  "xscale": "log",

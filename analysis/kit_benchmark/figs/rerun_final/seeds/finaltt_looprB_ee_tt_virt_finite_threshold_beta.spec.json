@@ -991,40 +991,82 @@
   }
  ],
  "arms": {
+  "k0": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $V/B-U$",
+   "line": "",
+   "key": true
+  },
+  "k1": {
+   "color": "blue",
+   "marker": "o",
+   "label": "slim $V/B$",
+   "line": "",
+   "key": true
+  },
+  "k2": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre factor",
+   "line": "",
+   "key": true
+  },
+  "k3": {
+   "color": "grey",
+   "marker": "v",
+   "label": "MLP, log invariants",
+   "line": "",
+   "key": true
+  },
+  "k_hard": {
+   "label": "+hard",
+   "color": "black",
+   "marker": null,
+   "key": true
+  },
+  "k_bulk": {
+   "label": "bulk only",
+   "color": "black",
+   "marker": null,
+   "line": "--",
+   "key": true
+  },
   "a0": {
-   "label": "$V/B-U$ +hard",
    "color": "vermillion",
    "marker": "s"
   },
   "a1": {
-   "label": "$V/B-U$ bulk",
-   "color": "sky",
-   "marker": "P"
+   "color": "vermillion",
+   "marker": "s",
+   "line": "--",
+   "open": true
   },
   "a2": {
-   "label": "$V/B$ +hard",
-   "color": "green",
-   "marker": "^"
-  },
-  "a3": {
-   "label": "$V/B$ bulk",
-   "color": "purple",
-   "marker": "x"
-  },
-  "a4": {
-   "label": "LLoCa + Maitre factor +hard",
    "color": "blue",
    "marker": "o"
   },
-  "a5": {
-   "label": "LLoCa + Maitre factor bulk",
+  "a3": {
+   "color": "blue",
+   "marker": "o",
+   "line": "--",
+   "open": true
+  },
+  "a4": {
    "color": "orange",
    "marker": "D"
   },
+  "a5": {
+   "color": "orange",
+   "marker": "D",
+   "line": "--",
+   "open": true
+  },
   "a6": {
-   "label": "MLP, log invariants bulk",
    "color": "grey",
-   "marker": "v"
+   "marker": "v",
+   "line": "--",
+   "open": true
   }
  },
  "xscale": "log",
