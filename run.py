@@ -45,6 +45,9 @@ def sigma_stage_cfg(cfg):
         # grow it again (plan warm_start step 4: FA-ccin2p3-1b390f47, ea48ea8c failed here, 16 -> 16 heads)
         s.fine_tune.grow_width = False
         s.fine_tune.moment_fill_steps = 0   # the stage starts from this run's model; no moment fill (D303)
+        if "lora" in s.fine_tune:
+            s.fine_tune.lora.enabled = False   # the loaded model has its adapters merged; new ones would freeze sigma and move mu
+        s.training.weight_decay = 0.0       # decoupled decay would shrink the grad-zeroed mu rows
         clear_start_only(s.fine_tune)      # nor a second shrink, live start or optimizer-state load (step 14)
         if "muon_warmup_steps" in s.fine_tune:
             s.fine_tune.muon_warmup_steps = 0   # the stage is its own optimizer on sigma; no Muon warmup (D303)
@@ -116,33 +119,40 @@ def main(cfg):
         lin = _readout(nxt.model)
         free = {n: int(stage.model.net.out_channels) for n, p in nxt.model.named_parameters()
                 if p is lin.weight or p is lin.bias}
-        check_stage_kept_mean(stage.fine_tune.pretrained_path, os.path.join(stage.run_dir, "models"), free,
+        check_stage_kept_mean(stage.fine_tune.pretrained_path, stage.run_dir, free,
                               [n for n, _ in nxt.model.named_parameters()])
         promote_final_model(exp.cfg.run_dir, stage.run_dir)
 
 
-def check_stage_kept_mean(pre_path, stage_models, free, param_names):
+def check_stage_kept_mean(pre_path, stage_dir, free, param_names):
     """The sigma stage trains only the last k rows of the readout (free: {readout tensor name: k}); every other tensor
     of each model it saved must equal the run's model it loaded (pre_path, as the stage read it). Raises before
-    promote_final_model otherwise, so models/ keeps the training's model. Catches any start-time change the stage
+    promote_final_model otherwise, so models/ keeps the training's model, after moving <stage_dir> to <stage_dir>_refused
+so no reader takes its predictions or plots (sigma_stage/preds_*.npz) for the run's final model. Catches any start-time change the stage
     inherits, not only the one seen: ft_edge step 16's LP runs, whose stage re-ran fine_tune.linear_probe and replaced
     the trained mu row (FA-ccin2p3-6ed409e2), were promoted unnoticed."""
     import glob
-    from base_experiment import _torch_load, _ckpt_scored_state
+    from base_experiment import _torch_load, _ckpt_scored_state, _merge_lora_state
     pre, _ = _ckpt_scored_state(_torch_load(pre_path, map_location="cpu", weights_only=False), param_names)
+    merged = any(k.endswith(".lora_A") for k in pre)
+    pre = _merge_lora_state(pre, pre_path)   # a LoRA run's stage loads its adapters folded in
+    rtol = 1e-5 if merged else 0.0           # the fold is float arithmetic, possibly on another device
     bad = []
-    for f in sorted(glob.glob(os.path.join(stage_models, "model_run*.pt*"))):
+    same = lambda a, b: (torch.equal(a, b) if not torch.is_floating_point(a) or a.shape != b.shape
+                         else torch.allclose(a, b, rtol=rtol, atol=0.0, equal_nan=True))   # an unfilled nan buffer is no change
+    for f in sorted(glob.glob(os.path.join(stage_dir, "models", "model_run*.pt*"))):
         post = _torch_load(f, map_location="cpu", weights_only=False)["model"]
         for name in sorted(set(pre) | set(post)):
             a, b = pre.get(name), post.get(name)
             if a is None or b is None:
                 bad.append(f"{os.path.basename(f)}:{name} only in one")
             elif torch.is_tensor(a) and name in free and a.dim() > 0 and a.shape[0] > free[name]:
-                if not torch.equal(a[:-free[name]], b[:-free[name]]):
+                if not same(a[:-free[name]], b[:-free[name]]):
                     bad.append(f"{os.path.basename(f)}:{name} rows [:-{free[name]}]")
-            elif torch.is_tensor(a) and name not in free and not torch.equal(a, b):
+            elif torch.is_tensor(a) and name not in free and not same(a, b):
                 bad.append(f"{os.path.basename(f)}:{name}")
     if bad:
+        os.rename(stage_dir, stage_dir.rstrip("/") + "_refused")
         raise RuntimeError(f"sigma stage changed more than the sigma rows (not promoted; models/ keeps the "
                            f"training's model): {bad[:10]}")
 

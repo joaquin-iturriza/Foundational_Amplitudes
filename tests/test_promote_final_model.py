@@ -64,7 +64,10 @@ def test_stage_check_passes_when_only_sigma_rows_move(tmp_path):
     _ck(tmp_path / "pre.pt", **{"b.w": [1.0, 2.0], "out.weight": [[1.0, 1.0], [2.0, 2.0]], "out.bias": [0.0, 0.0]})
     _ck(tmp_path / "s" / "model_run0_best.pt",
         **{"b.w": [1.0, 2.0], "out.weight": [[1.0, 1.0], [9.0, 9.0]], "out.bias": [0.0, 5.0]})
+    (tmp_path / "s" / "models").mkdir()
+    (tmp_path / "s" / "model_run0_best.pt").rename(tmp_path / "s" / "models" / "model_run0_best.pt")
     check_stage_kept_mean(str(tmp_path / "pre.pt"), str(tmp_path / "s"), {"out.weight": 1, "out.bias": 1}, [])
+    assert (tmp_path / "s").is_dir()
 
 
 def test_stage_check_refuses_a_moved_mu_row_or_trunk(tmp_path):
@@ -75,7 +78,9 @@ def test_stage_check_refuses_a_moved_mu_row_or_trunk(tmp_path):
     _ck(tmp_path / "pre.pt", **pre)
     for change in ({"out.weight": [[1.5, 1.0], [2.0, 2.0]]}, {"b.w": [1.0, 2.5]}):
         d = tmp_path / f"s{len(list(tmp_path.iterdir()))}"
-        d.mkdir()
-        _ck(d / "model_run0_best.pt", **{**pre, **change})
+        (d / "models").mkdir(parents=True)
+        _ck(d / "models" / "model_run0_best.pt", **{**pre, **change})
+        (d / "preds_test.npz").write_text("x")
         with pytest.raises(RuntimeError, match="not promoted"):
             check_stage_kept_mean(str(tmp_path / "pre.pt"), str(d), {"out.weight": 1, "out.bias": 1}, [])
+        assert not d.exists() and (tmp_path / (d.name + "_refused") / "preds_test.npz").exists()   # no reader finds it

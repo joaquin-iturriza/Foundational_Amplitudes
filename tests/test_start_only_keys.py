@@ -68,3 +68,13 @@ def test_sigma_stage_clears_linear_probe_and_head_lr_scale():
     s = sigma_stage_cfg(_cfg(linear_probe=True, head_lr_scale=0.0))
     assert s.fine_tune.linear_probe is False
     assert s.fine_tune.head_lr_scale == 1.0
+
+
+def test_sigma_stage_drops_lora_and_weight_decay():
+    """new adapters in the stage froze the sigma rows and moved mu; decoupled decay shrinks the grad-zeroed mu rows"""
+    from run import sigma_stage_cfg
+    c = _cfg(lora={"enabled": True, "rank": 4})
+    with open_dict(c):
+        c.training.weight_decay = 0.01
+    s = sigma_stage_cfg(c)
+    assert s.fine_tune.lora.enabled is False and s.training.weight_decay == 0.0
