@@ -1,19 +1,20 @@
 diff --git a/.claude/agents/repo-reviewer.md b/.claude/agents/repo-reviewer.md
-index 07fcddd97..b6eb16a72 100644
+index 07fcddd97..ef85c93fc 100644
 --- a/.claude/agents/repo-reviewer.md
 +++ b/.claude/agents/repo-reviewer.md
-@@ -52,7 +52,8 @@ below names it. The axes that follow are additional checks, never the limit of t
+@@ -52,7 +52,9 @@ below names it. The axes that follow are additional checks, never the limit of t
       regularized loss);
     - **every filter, exclusion, threshold, cut, fallback, clamp, default substitution and
       hard-coded constant** (dropping runs, seeds, horizons or processes; "diverged" criteria;
 -     counts above a loss level; a fallback to another metric when one is missing);
 +     counts above a loss level; a fallback to another metric when one is missing); a label's thresholds and order
-+     in a reader match a design commit dated before the runs' first `finished`, else a FIX naming both commits;
++     in a reader match the design at the section's `design reviewed ... PASS at <sha>`, else a FIX naming both
++     commits;
     - **every fit law and fit range, every axis definition** (compute, events, multiplicity),
       every aggregation across processes or seeds;
     - **every default or config value** a sweep or job script sets, against the canonical
 diff --git a/.claude/agents/study-worker.md b/.claude/agents/study-worker.md
-index 6a0cdf109..2fb0aac39 100644
+index 6a0cdf109..f06ba478a 100644
 --- a/.claude/agents/study-worker.md
 +++ b/.claude/agents/study-worker.md
 @@ -20,8 +20,12 @@ Work
@@ -22,12 +23,25 @@ index 6a0cdf109..2fb0aac39 100644
    specification's text when the work is on someone else's); apply its FIX or argue it once; write
 -  `design reviewed <date>: PASS` into the section. A rerun of a passed design or a CPU check
 -  needs no review.
-+  `design reviewed <date>: PASS at <sha> (<design file>)` into the section, <sha> the design file's commit the
-+  reviewer passed. A rerun of a passed design or a CPU check needs no review.
++  `design reviewed <date>: PASS at <sha> (<design file>)` into the section, <sha> the design file's commit sent
++  to the reviewer (committed before it is sent). A rerun of a passed design or a CPU check needs no review.
 +- A study's outcome rule (labels, thresholds, the order they are checked in) is in its design before review; a rule
 +  changed after the review, or set after the data, is told as such, after every label the pre-stated rule admits.
-+  Each commit the report's `after the data` mark lists gets a section line `outcome rule after the read: <sha>
++  Each commit the report's `design changed after its review` or `after the data` mark lists gets a section line `outcome rule after the read: <sha>
 +  (<where told>)` or `not an outcome rule: <sha>[..<sha>]`.
  - Write progress into the section as you go (status, in flight, next), editing it only with Edit; a step
    `tools/needs_worker.py` listed that you leave open gets the wait that holds it.
  
+diff --git a/.claude/context/fa-review.txt b/.claude/context/fa-review.txt
+index 4153bd59e..6fdf4303d 100644
+--- a/.claude/context/fa-review.txt
++++ b/.claude/context/fa-review.txt
+@@ -7,7 +7,7 @@ cmds: /review-now, \bgit\s+merge\b
+   `~/.claude/skills/**`, `.claude/commands/**`, the hooks' refusal texts); design-reviewer for a new run's design and
+   for tool, hook, agent and rule designs. Plan bookkeeping and
+   data files are reviewed by none.
+-- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent.
++- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent; a commit those checks list with no acknowledgement line in the section sends the report back to its worker, once per commit.
+ - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
+   the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
+   fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check

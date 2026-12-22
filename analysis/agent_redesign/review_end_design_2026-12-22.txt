@@ -1,4 +1,4 @@
-agent_redesign [58]: an end condition for every review loop (design draft 2, 2026-12-22; draft 1 FIX by the
+agent_redesign [58]: an end condition for every review loop (design draft 3, 2026-12-22; draft 2 FIX (two items) applied; draft 1 FIX by the
 design-reviewer applied whole: no new vocabulary, words-check and design-reviewer untouched, C9's cause corrected)
 
 Purpose. The checks before a finding reaches Joaquin (cold read, repo-reviewer, notes-editor, words-check) make what
@@ -25,8 +25,9 @@ The instance (ft_edge step 21, 2026-12-22, from git and the section).
 - C9's `code reviewed` mark could not hold: tools/outbox.study_commits counts every commit whose subject starts
   "ft_edge:", section bookkeeping and notes-editor prose included (`study_commits('ft_edge','9f48e2783')` returns
   fac2f526c and 2b38c56c6, both "ft_edge: section: ..."), though fa-review.txt:7 says plan bookkeeping is reviewed
-  by none. Recording `code reviewed <sha>` in the section is itself a commit that makes the mark MISSING again; the
-  ft_edge report showed "MISSING, 90 commit(s)".
+  by none. Recording `code reviewed <sha>` in the section is itself a commit that makes the mark MISSING again (the
+  outbox take of the ft_edge report 2026-12-22T13:01:29Z, entry 2fcd959061: "code reviewed: MISSING, 90 commit(s)
+  of the study since b722381ee").
 
 Causes: (1) the reviews started before the substance was settled, and nothing defines settled; (2) re-checks after a
 fix re-read the whole range (fresh reviewers; repo-reviewer.md:28 "Reading the range whole is the point"); (3) the
@@ -47,8 +48,8 @@ Mechanism.
    applied nit may not change a number, a claim's scope or the plotted data; if it does, it is a FIX and its diff
    is re-read. The re-check ends `PASS at <sha>`, recorded as `code reviewed <sha>`.
 3. Hand-off (fa-review.txt, study-worker.md). The section records each open reviewer's agent id and its range
-   (`- open review: <kind> <agent id> <range>`); a fresh worker continues that reviewer with SendMessage, never
-   starts a fresh one on the full range.
+   and its open FIX items (`- open review: <kind> <agent id> <range> <its FIX items, one line each>`); a fresh
+   worker continues that reviewer with SendMessage, never starts a fresh one on the full range.
 4. Cold read end (study-worker.md:68-71). Passes when the fresh reader answers the four questions correctly; its
    layout items are applied once. After a second wrong answer, the layout changes (panels split, fewer arms per
    panel), not another round of tweaks; a figure that still fails goes with a first line saying it fell short and
@@ -70,8 +71,9 @@ Cases.
 - Cold read fails twice: layout change, then sent as falling short (4).
 - Joaquin iterating now: cold read skipped (existing rule); others unchanged.
 - Bookkeeping commits after `code reviewed`: not counted (6).
-- A reviewer's agent died (session restart): a fresh reviewer gets the last PASS sha and the fix diff only, said in
-  its brief.
+- A reviewer's agent died (session restart), or cannot be reached by SendMessage (its worker was stopped): a fresh
+  reviewer's brief carries the range's base sha, the open FIX items from the section's `open review` line, and the
+  fix diff; it judges only whether those items are fixed and what the fix touches.
 - Two studies' commits in one review range: unchanged (each study's own subject prefix).
 
 Pieces touched: study-worker.md (order, re-checks, hand-off, cold-read end, next step), repo-reviewer.md (fix-diff
