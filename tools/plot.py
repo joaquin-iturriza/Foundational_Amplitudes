@@ -456,7 +456,7 @@ def panels(ps, spec, recs):
             t.xaxis.set_minor_locator(mt.NullLocator())
             if pn["xtop"].get("label"):
                 t.set_xlabel(pn["xtop"]["label"])
-        ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+        ps.process_label(ax, pn["label"], loc=pn.get("loc", spec.get("panel_loc", "upper right")))   # a panel may place its own label
     if share:
         _axes(axs[0], spec, "y", recs)
         if spec.get("yticks"):   # only the given y ticks labelled (as kind metric): a log axis under a decade crowds its minor labels
@@ -755,7 +755,7 @@ def rows(ps, spec, recs):
         if i < len(P) - 1:
             ax.set_xlabel("")
         if pn.get("label"):
-            ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+            ps.process_label(ax, pn["label"], loc=pn.get("loc", spec.get("panel_loc", "upper right")))   # a panel may place its own label
     axs[-1].set_xlabel(spec.get("xlabel"))
     return fig, axs[spec.get("legend_panel", 0)], None
 
@@ -910,7 +910,7 @@ def bubble(ps, spec, recs):
             ax.set_yticks(spec["yticks"])
             ax.yaxis.set_minor_formatter(mpl.ticker.NullFormatter())
             ax.set_yticklabels([f"{t:g}" for t in spec["yticks"]])
-        ps.process_label(ax, pn["label"], loc=spec.get("panel_loc", "upper right"))
+        ps.process_label(ax, pn["label"], loc=pn.get("loc", spec.get("panel_loc", "upper right")))   # a panel may place its own label
         if cb:
             ps.colorbar(ax, mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cb.get("label", ""))
     for k in spec.get("keys", []):
