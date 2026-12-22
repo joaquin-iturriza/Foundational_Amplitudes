@@ -129,8 +129,8 @@ def s18():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
-GROUPS = (("embedding_frames", "embed."), ("muon", "Muon"), ("adamw", "AdamW"), ("head_mu", r"$\mu$ row"),
-          ("head_sigma", r"$\sigma$ row"))
+GROUPS = (("embedding_frames", "emb."), ("muon", "Muon"), ("adamw", "AdamW"), ("head_mu", r"$\mu$"),
+          ("head_sigma", r"$\sigma$"))   # short: the narrow panel ran "AdamW" into the head rows (cold read 2026-12-22)
 
 
 def grad():
@@ -172,7 +172,7 @@ def grad():
                        {"label": "", "ylabel": r"$g_\mu\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_\sigma\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_{\rm NLL}\cdot d_1$ in the group", "yscale": "symlog", "ylinthresh": lt, **yt,
-                        "xlabel": "parameter group", "xticks": [10 ** j for j in range(len(GROUPS))],
+                        "xlabel": r"parameter group (head rows $\mu$, $\sigma$)", "xticks": [10 ** j for j in range(len(GROUPS))],
                         "xticklabels": [n for _, n in GROUPS]}]}
     p = os.path.join(HERE, "data", "h8_grad_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
