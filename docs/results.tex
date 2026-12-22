@@ -13913,7 +13913,9 @@ learning rate $0.055$ highest ($5.53\times10^{-4}$), its two seeds peaking near 
 checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ no network misses a part of it, tails included: in every bin with true events the
 seed-mean predicted count lies at most $1.0$ standard deviation of the true count's Poisson error from it, both for the
 fine-tunes (Fig.~\ref{fig:ftedge_s15r_truepred}) and along the widths (Fig.~\ref{fig:ftedge_s14r_truepred}), the
-largest deviation in a tail bin of $4$ true events.
+largest deviation in a tail bin of $4$ true events. Each such deviation is read on its own figure's bins, which span
+the true events and the predictions of that figure's networks, so the same network's largest deviation differs from one
+figure to the next.
 % src: python3 analysis/ft_edge/s8_dist.py s15r --claims @f2eddb201
 % claim: S.gmed=8.95e-6
 % claim: SP.gmed=5.53e-5
@@ -14827,8 +14829,8 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_truepred.pdf}
 \caption{Does every network trained on the squared error reproduce the distribution of the target? Yes: the seed-mean
 predicted counts of $\ln(V/B)$ over the 5000 test events at the selected checkpoint follow the true ones in the bulk;
-the largest deviation, $3.33$ times the true count's Poisson error, lies in a tail bin of $1$ true event (the fine-tune
-with the fitted head), where single seeds stray further. The
+the largest deviation, $3.33$ times the true count's Poisson error on this figure's bins, lies in a tail bin of $1$
+true event (the fine-tune with the fitted head), where single seeds stray further. The
 errors, $10^{-5}$ to $10^{-4}$, lie far below the bin width, so this checks the networks, it does not separate them. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
 three seeds each. Upper panel: the counts of the true (black) and predicted
