@@ -6,9 +6,9 @@ probe fits only the mean row of the head; the sigma row stays the parent's. For 
 checkpoints (job_traj.sh --keep-steps) up to MAX_STEP and on theta_0 (the run's own rebuild, trajectory.build):
   per step    on all D training events: NLL, mean ln sigma, mean r^2 / sigma^2, MSE of r (standardized) and of
               ln(V/B) (x prepd_std^2), median |ln ratio|
-  step 0      the full-batch gradient of the NLL split into its mean term (sigma detached: the gradient through mu)
+  steps 1,5,10  (the step-1 checkpoint is the start: the warmup's lr is 0 at step 0) the full-batch gradient of the NLL split into its mean term (sigma detached: the gradient through mu)
               and its sigma term (mu detached: through sigma), per parameter group, with the MSE's gradient beside them
-  update      d = theta_1 - theta_0 (live weights): per group ||d||, the cosine of d to -g (NLL), -g_mu, -g_sigma,
+  update      d = theta_next - theta_base (live weights, the next kept checkpoint; 1 -> 2 is the first update): per group ||d||, the cosine of d to -g (NLL), -g_mu, -g_sigma,
               -g_mse, the first-order changes g.d of each, and the NLL and MSE at theta_0 + a d_group (d on that group
               only), a in ALPHAS
 Groups: trajectory.group_of's (embedding_frames, block<i>), the head's mean and sigma rows apart, and the optimizer's
@@ -27,6 +27,7 @@ from trajectory import build, group_of, load  # noqa: E402
 
 MAX_STEP = 92                   # source: the design review's "steps 0-92" (the rise of step17's first_steps read)
 ALPHAS = [0.5, 1.0, 2.0]        # source: this read; the first update's line, halved and doubled
+GRAD_STEPS = [1, 5, 10]         # source: this read; the start, and two steps inside the rise (step 17 first_steps)
 
 
 def head_name(model):
@@ -114,43 +115,52 @@ def run_one(rd):
     rec = {"run_dir": os.path.relpath(rd, ROOT), "D": D, "prepd_std": float(np.asarray(exp.prepd_std[0]).ravel()[0]),
            "loss": str(cfg.training.loss), "heterosc_mu_only": bool(cfg.training.get("heterosc_mu_only", False)),
            "heterosc_beta": float(cfg.training.get("heterosc_beta", 0.0) or 0.0), "steps": []}
-    s0, G = evaluate(exp, True)
-    rec["steps"].append({"step": 0, **s0})
-    rec["grad"] = {g: {f"norm_{k}": dot(G[k], G[k], m) ** 0.5 for k in G} | {
-        "cos_mu_sigma": dot(G["mu"], G["sigma"], m) / max((dot(G["mu"], G["mu"], m) * dot(G["sigma"], G["sigma"], m)) ** 0.5, 1e-300),
-        "cos_nll_mse": dot(G["nll"], G["mse"], m) / max((dot(G["nll"], G["nll"], m) * dot(G["mse"], G["mse"], m)) ** 0.5, 1e-300)}
-        for g, m in M.items()}
-    for p in ck:
-        k = int(re.search(r"_step(\d+)\.pt", p).group(1))
-        c = load(p)
-        model.load_state_dict(c["model"])
+    s0, _ = evaluate(exp, False)
+    rec["steps"].append({"step": 0, **s0})   # the rebuild: no linear probe (the run fits it at its start), for reference
+    steps = {int(re.search(r"_step(\d+)\.pt", p).group(1)): p for p in ck}
+    for k, p in steps.items():
+        model.load_state_dict(load(p)["model"])
         sk, _ = evaluate(exp, False)
         rec["steps"].append({"step": k, **sk})
-        if k == 1:
-            live = c.get("model_live", c["model"])
-            d = {n: (live[n].to(theta0[n].device).double() - theta0[n].double()) for n in M["all"]}
-            upd = {}
-            for g, m in M.items():
-                dn = dot(d, d, m) ** 0.5
-                row = {"norm_d": dn, "norm_theta0": dot(theta0, theta0, m) ** 0.5}
-                for kk in G:
-                    gn = dot(G[kk], G[kk], m) ** 0.5
-                    gd = dot(G[kk], d, m)
-                    row[f"g{kk}_dot_d"] = gd                                  # first-order change of that term along d
-                    row[f"cos_d_neg_g{kk}"] = -gd / max(gn * dn, 1e-300)
-                line = []
-                for a in ALPHAS:
-                    st = dict(theta0)
-                    for n, mk in m.items():
-                        st[n] = (theta0[n].double() + a * d[n] * mk.to(d[n].device)).to(theta0[n].dtype)
-                    model.load_state_dict(st)
-                    sa, _ = evaluate(exp, False)
-                    line.append({"alpha": a, "nll": sa["nll"], "mse": sa["mse"], "ln_sigma": sa["ln_sigma"]})
-                row["line"] = line
-                upd[g] = row
-            rec["update"] = upd
         print(f"H8STEP {os.path.basename(rd)} step {k} nll {sk['nll']:.4g} mse_ln {sk['mse_ln']:.3g} "
               f"ln_sigma {sk['ln_sigma']:.3g}", flush=True)
+    # the step-1 checkpoint is the run's start (the warmup's lr at step 0 is 0: theta_1 = the rebuild, probe written),
+    # so the first update is theta_2 - theta_1; a later base reads the update over the next checkpoint interval
+    rec["grad"], rec["update"] = {}, {}
+    ks = sorted(steps)
+    for kb in GRAD_STEPS:
+        if kb not in steps or ks.index(kb) + 1 >= len(ks):
+            continue
+        kn = ks[ks.index(kb) + 1]
+        base = {k: v.to(theta0[k].device) for k, v in load(steps[kb]).get("model_live", load(steps[kb])["model"]).items()}
+        nxt = load(steps[kn]); nxt = nxt.get("model_live", nxt["model"])
+        model.load_state_dict(base)
+        _, G = evaluate(exp, True)
+        rec["grad"][str(kb)] = {g: {f"norm_{k}": dot(G[k], G[k], m) ** 0.5 for k in G} | {
+            "cos_mu_sigma": dot(G["mu"], G["sigma"], m) / max((dot(G["mu"], G["mu"], m) * dot(G["sigma"], G["sigma"], m)) ** 0.5, 1e-300),
+            "cos_nll_mse": dot(G["nll"], G["mse"], m) / max((dot(G["nll"], G["nll"], m) * dot(G["mse"], G["mse"], m)) ** 0.5, 1e-300)}
+            for g, m in M.items()}
+        d = {n: (nxt[n].to(base[n].device).double() - base[n].double()) for n in M["all"]}
+        upd = {"to_step": kn}
+        for g, m in M.items():
+            dn = dot(d, d, m) ** 0.5
+            row = {"norm_d": dn, "norm_base": dot(base, base, m) ** 0.5}
+            for kk in G:
+                gn = dot(G[kk], G[kk], m) ** 0.5
+                gd = dot(G[kk], d, m)
+                row[f"g{kk}_dot_d"] = gd                                  # first-order change of that term along d
+                row[f"cos_d_neg_g{kk}"] = -gd / max(gn * dn, 1e-300)
+            line = []
+            for a in ALPHAS:
+                st = dict(base)
+                for n, mk in m.items():
+                    st[n] = (base[n].double() + a * d[n] * mk.to(d[n].device)).to(base[n].dtype)
+                model.load_state_dict(st)
+                sa, _ = evaluate(exp, False)
+                line.append({"alpha": a, "nll": sa["nll"], "mse": sa["mse"], "ln_sigma": sa["ln_sigma"]})
+            row["line"] = line
+            upd[g] = row
+        rec["update"][str(kb)] = upd
     import shutil
     shutil.rmtree(os.path.join(os.path.dirname(rd), "zz_h8_" + os.path.basename(rd)), ignore_errors=True)
     return rec
