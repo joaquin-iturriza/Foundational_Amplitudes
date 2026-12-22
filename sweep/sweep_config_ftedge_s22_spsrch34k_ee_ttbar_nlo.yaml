@@ -1,0 +1,72 @@
+# plan ft_edge step 22 Part B (analysis/ft_edge/step22_design.txt revision 4-5 @f0cdb9c89): sweep_config_ftedge_s21_sp_ee_ttbar_nlo.yaml with only:
+# sweep_name, t_steps 34000, n_trials 8, waves 3,3,2, the lr window [2.0e-5, 2.92e-2] (low end S's lr at 34000 over R = 37.5, high end
+# step 13's x 0.393), cluster.time, range_extension off, training.allow_tf32 'false' (D829). Wall: step time flat in batch over step 13's
+# 165-1305 trials (0.080-0.099 s/iter, FA-ccin2p3-9fe28996 batch 1305 0.0807): 0.099 x 34000 = 56 min; cluster.time is drive.py's
+# estimate (its wall limit 1.5 x + 0.1 h), set to 01:05:00 (wall 01:44) as 3162 lies beyond the measured batches
+# plan ft_edge step 21: sweep_config_ftedge_s17_sp_ee_ttbar_nlo.yaml with only sweep_name changed (step 17's arms at 4x the horizon, submit_step2.py --picks s21)
+# plan ft_edge step 17: sweep_config_ftedge_s13_spsrch_ee_ttbar_nlo.yaml with only sweep_name changed (the step-17 arms at one commit, submit_step2.py --picks s17)
+# plan ft_edge step 13: the same scratch search as step 7's (sweep_config_ftedge_s7_scr_ee_ttbar_nlo.yaml, its final window and its 11 trials) with the target standardized by the fine-tune parent's pooled (mu, sigma), best against best (the feature rule); = sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml with sweep_name, n_trials 11 and a fourth wave of 3
+# plan ft_edge step 11 SP: sweep/sweep_config_ftedge_s7_scr_ee_ttbar_nlo.yaml with the target standardized by the fine-tune parent's pooled (mu, sigma) (data.target_stats_from, as step 8's SP); nothing else differs
+# plan ft_edge step 7: sweep/sweep_config_ftedge_s3_scr_ee_ttbar_nlo.yaml re-run as a new search under the decided settings in force: target standardization
+# parent_shared for the fine-tune (D746; t t~ one loop with target_switch vb, D748), muon_weight_decay 0.01 and
+# cosanneal_eta_min 1e-8 fixed (D738), warmup 0.10, L2 1e-8, EMA off (D685), layer_decay 0.9 (D711);
+# searched: batch (D649) and the lr, windows as step 3's; same budget (8 trials, waves 3,3,2)
+cluster:
+  scheduler: slurm
+  auto_submit: false
+  request_gpus: 1
+  mem: 32G
+  cpus_per_task: 4
+  time: 01:05:00
+paths: null
+sweep_name: ftedge_s22_spsrch34k_ee_ttbar_nlo
+base_config: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
+n_trials: 8
+dyhpo:
+  surrogate: gp
+  n_candidates: 2000
+  objective_scale: auto
+  seed: 218330228
+  n_startup: 3
+  total_budget: 10000
+  waves:
+  - 3
+  - 3
+  - 2
+fidelity_schedule:
+  t_steps:
+  - 34000
+fixed_params:
+  data.source: recipes
+  data.processes_file: ${PROJECT_DIR}/recipes/catalog_v4_datasaving_ee_ttbar_nlo.yaml
+  data.train_subsample: 3162
+  data.eval_subsample: 'null'
+  data.phase_space_on_pool: 'true'
+  data.memmap: 'false'
+  training.heterosc_select: mu_mse
+  evaluation.train_subsample: 2000
+  seed: 42
+  plot: 'true'
+  warm_start_idx: 'null'
+  data.target_over_born: 'true'
+  data.target_stats_from: ${PROJECT_DIR}/runs/data_saving/dsave_parent_treesin_r4
+  data.target_physics_factor: 'false'
+  data.target_physics_orders: 'false'
+  fine_tune.pretrained_path: 'null'
+  training.muon_weight_decay: 0.01
+  training.cosanneal_eta_min: 1e-08
+  training.regularization_lambda: 1e-08
+  training.cosanneal_warmup_frac: 0.1
+  ema: 'false'
+  training.allow_tf32: 'false'
+range_extension:
+  enabled: false
+search_space:
+- name: training.batchsize
+  type: int_log
+  low: 128
+  high: 3162
+- name: training.lr
+  type: float_log
+  low: 2.0e-05
+  high: 0.0292
