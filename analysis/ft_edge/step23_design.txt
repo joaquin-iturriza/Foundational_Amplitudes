@@ -17,8 +17,8 @@ Names: S = scratch at the target's own standardization (batch 385, lr 1.83e-3, s
 scratch at the parent's. SP* = Part B's pick (batch 710, lr 2.90e-2, seeds 42-47, done).
 
 What is known of the ranking. At seed 42 SP has 3.34x SP*'s lower val median and 1.10x its higher val MSE of ln(V/B),
-which the ranking loss follows (Spearman 1.0 over the 10 trials). Per-seed val MSE at one setting spreads over 0.9 to 1.3
-decades, the val median over 0.2 to 0.55: one seed ranks settings far better on the median than on the MSE.
+which the ranking loss follows (Spearman 1.0 over the 10 trials). At the parent's standardization the seeds of
+one setting spread over 0.9 to 1.4 decades in val MSE and 0.16 to 0.55 in val median: one seed ranks settings far better on the median than on the MSE.
 
 Runs.
  1. Search: DyHPO, 8 trials, seed 42, waves 3, 3, 2, 3 random start-ups, over batch int_log [128, 3162] and lr float_log
