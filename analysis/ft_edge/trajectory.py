@@ -274,6 +274,7 @@ def main():
         return outputs_only(a, rd, os.path.abspath(a.out))
     out = a.out or os.path.join(rd, "trajectory.json")
     work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_traj_" + os.path.basename(rd))
+    shutil.rmtree(work, ignore_errors=True)   # this read's own scratch, left by a killed attempt (as --outputs-only's)
     from linear_readout import ridge_loo
     exp, cfg, D = build(rd, work)
     std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
