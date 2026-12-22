@@ -7,7 +7,9 @@ data/step22c_runs.json). SP has no continuation: not in this read.
   anneal  d = ln ratio(34000) - ln ratio(23320) (k/T 0.686 to 1), se from the paired per-seed changes
           (var(ln x34 - ln x23)/n_X + the same for S): "opens in the anneal" d > 2 se, "closes in the anneal" d < -2 se,
           else "set before the anneal" (the design's outcome; the third case is named, not an outcome of its).
-  k_stop  the first checkpoint k with k/T >= 0.1 (after the warmup) from which no later k' has
+  pairs   the step after each pair's k (24389, 28661, 33001) is drawn as open markers apart from the lines (a one-step
+          interval on a 1068-step line misreads the update size); the reads keep them.
+  k_stop  the first checkpoint k < T with k/T >= 0.1 (after the warmup) from which no later k' has
           ln ratio(k') - ln ratio(k) < -2 se(k, k') (paired per-seed changes): where the ratio stops shrinking. The
           operational form of revision 3's "the k/T at which SPatS/S, LP/S stop shrinking", written before the data.
   join    the continuation's own read at 23320 against the original's (the same checkpoint) and the continuation's
@@ -32,6 +34,7 @@ from s22_probe_read import latest_conts  # noqa: E402
 
 T, K0, KW = 34000, 23320, 0.1   # source: the design (T, the continuation's start), cosanneal_warmup_frac 0.1
 ARMS = ("S", "SPatS", "LP", "C")
+PAIR1 = (24389, 28661, 33001)   # the step after each pair's k (revision 4): drawn as their own open markers, off the lines
 RATIOS = (("SPatS", "S"), ("LP", "S"), ("LP", "SPatS"), ("C", "S"))
 SHORT = {"S": "scratch, own $\\mu$, $\\sigma$", "SPatS": "scratch, parent's $\\mu$, $\\sigma$",
          "LP": "fine-tuned, fitted head", "C": "fine-tuned, parent's head"}
@@ -67,7 +70,7 @@ def joined():
         join.append({"arm": a, "seed": s, "run_dir": r["run_dir"],
                      "rel_23320": r3(c[K0]["val"]["med_r"] / o[K0]["val"]["med_r"] - 1),
                      "cont_over_orig_34000": r3(c[T]["val"]["med_r"] / o[T]["val"]["med_r"]) if T in o else None,
-                     "best_step_abs": K0 + int(cont[r["run_dir"]]["result"]["best_step"])})
+                     "cont_best_step_abs": K0 + int(cont[r["run_dir"]]["result"]["best_step"])})
     return tr, join
 
 
@@ -92,7 +95,7 @@ def anneal_label(d, se):
 
 
 def k_stop(tr, x, s, ks):
-    for i, k in enumerate(ks):
+    for i, k in enumerate(ks[:-1]):   # at k = T no later k' exists: no stop there (None: still shrinking at T)
         if k / T >= KW and all(change(tr, x, s, k, k2)[0] >= -2 * change(tr, x, s, k, k2)[1] for k2 in ks[i + 1:]):
             return k
     return None
@@ -116,14 +119,14 @@ def main():
         fetch()
     tr, join = joined()
     ks = common(tr)
-    kd = [k for k in ks if k / T >= KW]   # drawn: after the warmup, where the question is (the early run: fig. ft_edge_s21_traj)
+    kd = [k for k in ks if k / T >= KW and k not in PAIR1]   # drawn: after the warmup, where the question is (the early run: fig. ft_edge_s21_traj)
     out = {"T": T, "k0": K0, "n_seeds": {a: len(tr[a]) for a in ARMS}, "join": join, "ratios": {}}
     for x, s in RATIOS:
         rows = {str(k): dict(zip(("ratio", "band"), map(r3, ratio(tr, x, s, k)))) for k in ks}
         d, se = change(tr, x, s, K0, T)
         ksp = k_stop(tr, x, s, ks)
         out["ratios"][f"{x}/{s}"] = {"per_k": rows, "anneal": {"d_ln": r3(d), "se": r3(se), "label": anneal_label(d, se)},
-                                     "k_stop": ksp, "k_stop_over_T": r3(ksp / T) if ksp else None}
+                                     "k_stop": ksp if ksp else "still shrinking at T", "k_stop_over_T": r3(ksp / T) if ksp else None}
     json.dump(out, open(os.path.join(HERE, "data", "s22c_read.json"), "w"), indent=1)
     # ratio figure: the arms' val medians (absolute, log) and the ratios with their 2-se bands
     arms, rec = {}, []
@@ -133,6 +136,8 @@ def main():
         for k in kd:
             v = [tr[a][s][k]["val"]["med_r"] for s in tr[a]]
             rec += [{"panel": 0, "arm": a, "x": k / T, "y": gm(v)}, {"panel": 0, "arm": a + "b", "x": k / T, "lo": min(v), "hi": max(v)}]
+        arms[a + "p"] = {"label": None, "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "", "open": True}
+        rec += [{"panel": 0, "arm": a + "p", "x": k / T, "y": gm([tr[a][s][k]["val"]["med_r"] for s in tr[a]])} for k in PAIR1]
     for x, s in RATIOS:
         n = f"{x}/{s}"
         arms[n] = {"label": f"{SHORT[x]}\nover {SHORT[s]}", "color": LAB[x][1], "marker": LAB[x][2], "ms": 2.5,
@@ -141,6 +146,8 @@ def main():
         for k in kd:
             r, b = ratio(tr, x, s, k)
             rec += [{"panel": 1, "arm": n, "x": k / T, "y": r}, {"panel": 1, "arm": n + "b", "x": k / T, "lo": r / b, "hi": r * b}]
+        arms[n + "p"] = {"label": None, "color": LAB[x][1], "marker": LAB[x][2], "ms": 3, "line": "", "open": True}
+        rec += [{"panel": 1, "arm": n + "p", "x": k / T, "y": ratio(tr, x, s, k)[0]} for k in PAIR1]
     xl, TL = r"$k/T$, $k$ the step", "$T=34000$"
     draw("ratio", rec, arms, [{"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": xl, "vlines": [K0 / T]},
                               {"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ of $X$ over that of $Y$", "yscale": "log", "xlabel": xl,
@@ -151,7 +158,8 @@ def main():
     for a in ARMS:
         arms[a] = {"label": LAB[a][0], "color": LAB[a][1], "marker": LAB[a][2], "ms": 2.5, "line": "-"}
         arms[a + "b"] = {"label": None, "color": LAB[a][1], "band": True}
-        sub = {s: {k: v for k, v in tr[a][s].items() if k in ks or k == 0} for s in tr[a]}
+        sub = {s: {k: v for k, v in tr[a][s].items() if (k in ks or k == 0) and k not in PAIR1} for s in tr[a]}
+        arms[a + "p"] = {"label": None, "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "", "open": True}
         keep = lambda xx: xx >= KW
         for p, (key, ylab, f) in enumerate(qty):
             for xx, v in series(sub, f, T).items():
@@ -160,6 +168,10 @@ def main():
                 if key != "val_train" and min(v) <= 0:
                     continue
                 rec += [{"panel": p, "arm": a, "x": xx, "y": gm(v)}, {"panel": p, "arm": a + "b", "x": xx, "lo": min(v), "hi": max(v)}]
+            for k1 in PAIR1:   # the pair's own one-step value (STEP over one step), off the 1068-step line
+                v = [f(tr[a][s][k1], k1, k1 - 1) for s in tr[a]]
+                if key == "val_train" or min(v) > 0:
+                    rec.append({"panel": p, "arm": a + "p", "x": k1 / T, "y": gm(v)})
     draw("traj", rec, arms, [{"label": TL, "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log", "xlabel": xl,
                               "vlines": [K0 / T], **({"hlines": [1]} if key in ("val_train", "gap") else {})}
                              for key, ylab, f in qty], 4)

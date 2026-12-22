@@ -51,7 +51,9 @@ T21 = 4 * T
 CKPT21 = [4 * c for c in CKPT]   # k/T as in the 1x runs (design review FIX 2026-12-22)
 # step 22 Part B (design analysis/ft_edge/step22_design.txt revision 4): the control, step 21's SP pick with its lr x 0.393
 # (the template's lr-law factor from 8500 to 34000 steps) at seeds 42-47 at 34000 steps, through a copy of step 21's SP config
-S22 = ("SPc",)
+S22 = ("SPc", "SPs", "LPs")   # the control; SP* (the 34000-step search's pick) at 42-47; LP at SP*'s HPs at 42-44 (revision 4)
+SP34 = "ftedge_s22_spsrch34k_ee_ttbar_nlo"   # step 22 Part B's search
+LR0_FT = 0.007817   # source: the fine-tune configs' fixed training.lr (revision 4: lr_scale = lr_SP* / 0.007817)
 LONG = ("s21", "s22")   # the 34000-step steps: T21, CKPT21, kept steps
 SPSRCH = "ftedge_s13_spsrch_ee_ttbar_nlo"   # SP: step 13's search pick (trial 1099), as step 13r
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
@@ -116,6 +118,12 @@ def arm_hp(t, arm):
         base, extra = S18[arm]
         n, hp = s17_hp(t, base, s)
         return n.replace("ftedge_s17_", "ftedge_s18_"), {**hp, **extra}
+    if PICKS == "s22" and arm == "SPs":
+        return SP34, hp_of(SP34, sp34_pick())
+    if PICKS == "s22" and arm == "LPs":   # step 21's LP config at SP*'s batch and lr (named "LP at SP*'s HPs", not searched)
+        sp = hp_of(SP34, sp34_pick())
+        return "ftedge_s21_ft_ee_ttbar_nlo", {**s17_hp(t, "LP", s)[1], "training.batchsize": sp["training.batchsize"],
+                                              "fine_tune.lr_scale": sp["training.lr"] / LR0_FT}
     if PICKS == "s22" and arm == "SPc":
         n, hp = s17_hp(t, "SP", s)
         return f"ftedge_s22_spc_{t}", {**hp, "training.lr": hp["training.lr"] * 0.393}
@@ -161,6 +169,13 @@ def s17_hp(t, arm, s):
     return f"ftedge_s17_ft_{t}", {**arm_hp(t, "FatS")[1], **S17[arm]}
 
 
+def sp34_pick():
+    """Part B's pick: the lowest val_loss of the 34000-step search; refused while any trial has not ended"""
+    tr = trials_of(SP34)
+    assert all(v.get("status") in ("observed", "failed") for v in tr), "the 34000-step search has not ended"
+    return min((v for v in tr if v.get("status") == "observed" and v.get("val_loss") is not None), key=lambda v: v["val_loss"])["hp_idx"]
+
+
 def sp_pick():
     return min((v for v in trials_of(SPSRCH) if v.get("status") == "observed" and v.get("val_loss") is not None),
                key=lambda v: v["val_loss"])["hp_idx"]
@@ -169,6 +184,8 @@ def sp_pick():
 def source_of(t, arm):
     if arm == "F655":
         return f"runs/{sweep(t, 'ft')}/trial_{F655:04d}"
+    if PICKS == "s22" and arm == "SPs":
+        return f"runs/{SP34}/trial_{sp34_pick():04d}"
     if PICKS in ("s17", "s21") and arm == "SP" or PICKS == "s22" and arm == "SPc" or PICKS == "s18" and arm == "SPmu":
         return f"runs/{SPSRCH}/trial_{sp_pick():04d}"
     scr = arm in ("S", "SP", "Smu", "SPmu", "SPatS") or arm.startswith("SP+") or arm == "SatF" or arm in S14
@@ -196,6 +213,8 @@ def jobs(smoke, only_t=()):
             name, hp = arm_hp(t, arm)
             name = name.replace("ftedge_s3_", "ftedge_s6_").replace("ftedge_s7_", "ftedge_s11_" if PICKS == "s11" else "ftedge_s10_").replace("dsave_s2_", "ftedge_s2_").replace("ftedge_s2r_", "ftedge_s2_").replace(f"_d7_t{T}", "")   # the run copy under ft_edge's glob
             for si, seed in enumerate(SEEDS):
+                if PICKS == "s22" and arm == "LPs" and seed > 44:
+                    continue   # LP at SP*'s HPs at seeds 42-44 (revision 4)
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800, "s13": 1000, "s14": 1200, "s15": 1400, "s16": 1600, "s17": 1800, "s18": 2000, "s21": 2200, "s22": 2400}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T21 if PICKS in LONG else T, ckpt=CKPT21 if PICKS in LONG else CKPT, also=[],
                                 limit="01:30:00" if PICKS in LONG else "00:40:00" if PICKS in ("s15", "s16", "s17", "s18") else "00:50:00",   # s21: step 21's slowest-arm job ran ~50 min (FA-ccin2p3-f09b9ff9, 47.4 min training), ~1.8x   # s15, s16: slowest step-11 job 1464 s

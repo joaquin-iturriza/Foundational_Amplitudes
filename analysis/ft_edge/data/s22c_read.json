@@ -14,7 +14,7 @@
    "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12130_r1",
    "rel_23320": 9.61e-05,
    "cont_over_orig_34000": 0.958,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "C",
@@ -22,7 +22,7 @@
    "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12131_r1",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 1.05,
-   "best_step_abs": 30800
+   "cont_best_step_abs": 30800
   },
   {
    "arm": "C",
@@ -30,7 +30,7 @@
    "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12132_r1",
    "rel_23320": 7.46e-05,
    "cont_over_orig_34000": 0.935,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "LP",
@@ -38,7 +38,7 @@
    "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12120_r1",
    "rel_23320": 6.61e-05,
    "cont_over_orig_34000": 1.0,
-   "best_step_abs": 31480
+   "cont_best_step_abs": 31480
   },
   {
    "arm": "LP",
@@ -46,7 +46,7 @@
    "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12121_r1",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 0.95,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "LP",
@@ -54,7 +54,7 @@
    "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12122_r1",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 1.0,
-   "best_step_abs": 31480
+   "cont_best_step_abs": 31480
   },
   {
    "arm": "S",
@@ -62,7 +62,7 @@
    "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12100",
    "rel_23320": -0.000416,
    "cont_over_orig_34000": 0.961,
-   "best_step_abs": 33520
+   "cont_best_step_abs": 33520
   },
   {
    "arm": "S",
@@ -70,7 +70,7 @@
    "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12101",
    "rel_23320": 0.000436,
    "cont_over_orig_34000": 0.763,
-   "best_step_abs": 33520
+   "cont_best_step_abs": 33520
   },
   {
    "arm": "S",
@@ -78,7 +78,7 @@
    "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12102",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 0.823,
-   "best_step_abs": 31480
+   "cont_best_step_abs": 31480
   },
   {
    "arm": "S",
@@ -86,7 +86,7 @@
    "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12103",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 1.02,
-   "best_step_abs": 32840
+   "cont_best_step_abs": 32840
   },
   {
    "arm": "S",
@@ -94,7 +94,7 @@
    "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12104",
    "rel_23320": 1.47e-05,
    "cont_over_orig_34000": 1.0,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "S",
@@ -102,7 +102,7 @@
    "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12105",
    "rel_23320": 1.59e-06,
    "cont_over_orig_34000": 0.909,
-   "best_step_abs": 32840
+   "cont_best_step_abs": 32840
   },
   {
    "arm": "SPatS",
@@ -110,7 +110,7 @@
    "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12110",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 1.0,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "SPatS",
@@ -118,7 +118,7 @@
    "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12111",
    "rel_23320": 0.000168,
    "cont_over_orig_34000": 1.03,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "SPatS",
@@ -126,7 +126,7 @@
    "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12112",
    "rel_23320": 0.0,
    "cont_over_orig_34000": 1.0,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "SPatS",
@@ -134,7 +134,7 @@
    "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12113",
    "rel_23320": -4.28e-05,
    "cont_over_orig_34000": 0.937,
-   "best_step_abs": 32840
+   "cont_best_step_abs": 32840
   },
   {
    "arm": "SPatS",
@@ -142,7 +142,7 @@
    "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12114",
    "rel_23320": 0.000103,
    "cont_over_orig_34000": 0.953,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   },
   {
    "arm": "SPatS",
@@ -150,7 +150,7 @@
    "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12115",
    "rel_23320": -5.54e-05,
    "cont_over_orig_34000": 0.977,
-   "best_step_abs": 34000
+   "cont_best_step_abs": 34000
   }
  ],
  "ratios": {
@@ -310,8 +310,8 @@
     "se": 0.12,
     "label": "closes in the anneal"
    },
-   "k_stop": 34000,
-   "k_stop_over_T": 1.0
+   "k_stop": "still shrinking at T",
+   "k_stop_over_T": null
   },
   "LP/S": {
    "per_k": {
@@ -469,8 +469,8 @@
     "se": 0.186,
     "label": "closes in the anneal"
    },
-   "k_stop": 34000,
-   "k_stop_over_T": 1.0
+   "k_stop": "still shrinking at T",
+   "k_stop_over_T": null
   },
   "LP/SPatS": {
    "per_k": {
