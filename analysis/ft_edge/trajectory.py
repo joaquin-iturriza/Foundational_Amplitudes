@@ -28,6 +28,10 @@ events at step 0 and every kept checkpoint (<run_dir>/models), in target units (
 from the previous checkpoint, the head's mean row norm, and the val median beside the run's stored GPU trajectory.json
 value (the cpu_gpu_rel* fields: a check against the stored read, GPU against GPU when run on a GPU; rec['device'] says which); mu of every read saved to <out>.npz.
     python analysis/ft_edge/trajectory.py <run_dir> --outputs-only --out <json>
+--probe (step 22 Part A's outcome, job_probe.sh, a GPU job): from each kept checkpoint in --steps, the model, optimizer and
+scheduler restored, --probe-n optimizer steps of the run's own _step on its training batches; per step the val mean
+output's rms change in target units, and over all n the change against the residual at the start and its cosine.
+    python analysis/ft_edge/trajectory.py <run_dir> --probe --steps K1 K2 ... --out <json> [--ckpt-dir D]
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -254,6 +258,71 @@ def outputs_only(a, rd, out):
     print("OUTPUTS_DONE " + json.dumps({"run_dir": rd, "out": out, "cpu_gpu_rel_max": rec["cpu_gpu_rel_max"]}), flush=True)
 
 
+def probe_stats(zs, y, std, lr):
+    """the one-step probe's measures (step 22 Part A, revision 4): zs the val mean outputs (standardised) at the
+    checkpoint and after each of the n optimizer steps from it, y the standardised target, std prepd_std, lr the
+    scheduled lr per group at the checkpoint. In target units: the rms change per step (each step and over all n),
+    the change over all n against the residual at the start, and its cosine with -residual (progress against jitter)."""
+    n = len(zs) - 1
+    d = [(zs[i + 1] - zs[i]) * std for i in range(n)]
+    dz, r0 = (zs[-1] - zs[0]) * std, (zs[0] - y) * std
+    rms = lambda a: float(np.sqrt(np.mean(a ** 2)))
+    nz = float(np.linalg.norm(dz) * np.linalg.norm(r0))
+    return {"n_steps": n, "lr": lr, "med_r0": float(np.median(np.abs(r0))), "r0_rms": rms(r0),
+            "df_rms_each": [rms(x) for x in d], "df_rms_per_step": rms(dz) / n,
+            "df_rms_over_r0": rms(dz) / rms(r0) if rms(r0) else None,
+            "cos_df_neg_r0": float(-(dz @ r0) / nz) if nz else None}
+
+
+def probe_from(exp, ck_path, n, read):
+    """n optimizer steps of the run's own training from one kept checkpoint (model, optimizer, scheduler restored;
+    the run's _step: its loss, clipping, mu-row scale, scheduler step), on the run's training batches; read() gives
+    (z, y) on the val events. The checkpoint is only read. Returns probe_stats plus the step and the lr after n steps."""
+    c = load(ck_path)
+    k = int(re.search(r"_step(\d+)\.pt", ck_path).group(1))
+    exp.model.load_state_dict(c.get("model_live", c["model"]))   # the live weights the run continued from (D63)
+    exp.optimizer.load_state_dict(c["optimizer"])
+    exp.scheduler.load_state_dict(c["scheduler"])
+    lr = [float(g["lr"]) for g in exp.optimizer.param_groups]
+    exp.model.eval()
+    z, y = read()
+    zs = [z]
+    it = iter(exp._cycle(exp.train_loader))
+    for i in range(n):
+        exp.model.train()
+        exp._step(next(it), k + i)
+        exp.model.eval()
+        zs.append(read()[0])
+    return {"step": k, **probe_stats(zs, y, float(np.asarray(exp.prepd_std[0]).ravel()[0]), lr),
+            "lr_after": [float(g["lr"]) for g in exp.optimizer.param_groups],
+            "skipped": int(exp._consec_skips)}
+
+
+def probe(a, rd, out):
+    """--probe: probe_from at each of --steps (kept checkpoints of the run, or of --ckpt-dir); one json per run"""
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_probe_" + os.path.basename(os.path.dirname(rd)) + "_" + os.path.basename(rd))
+    shutil.rmtree(work, ignore_errors=True)
+    exp, cfg, D = build(rd, work)
+    exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
+    exp._step_log, exp.train_loss, exp.train_lr, exp.train_grad_norm, exp.train_loss_no_reg, exp.train_mse = [], [], [], [], [], []
+    exp._consec_skips, exp._diverged, exp._diverge_patience = 0, False, cfg.training.get("diverge_patience", 50)
+    exp._muon_warmup = exp._adamw_warmup = 0   # probes start after every warmup (design: post-warmup checkpoints)
+    exp.training_start_time = __import__("time").time()
+    ckdir = a.ckpt_dir or os.path.join(rd, "models")
+    rec = {"run_dir": rd, "n_val": N_VAL, "n_steps": a.probe_n, "batchsize": int(cfg.training.batchsize), "reads": []}
+    read = lambda: forward(exp, exp.val_loader, N_VAL, False)[:2]
+    for k in a.steps:
+        p = sorted(glob.glob(os.path.join(ckdir, f"model_run*_step{k}.pt*")))
+        if not p:
+            rec["reads"].append({"step": k, "missing": True}); print(f"PROBE step {k} missing", flush=True); continue
+        row = probe_from(exp, p[0], a.probe_n, read)
+        rec["reads"].append(row)
+        print("PROBE " + json.dumps({"run": os.path.basename(rd), **{x: row[x] for x in row if x != "df_rms_each"}}), flush=True)
+    shutil.rmtree(work, ignore_errors=True)
+    json.dump(rec, open(out, "w"), indent=1)
+    print("PROBE_DONE " + out, flush=True)
+
+
 def load(path):
     from base_experiment import _torch_load
     return _torch_load(path, map_location="cpu")
@@ -267,8 +336,14 @@ def main():
     ap.add_argument("--best-only", action="store_true")
     ap.add_argument("--out", default=None)
     ap.add_argument("--outputs-only", action="store_true")
+    ap.add_argument("--probe", action="store_true")
+    ap.add_argument("--steps", type=int, nargs="+", default=[])
+    ap.add_argument("--probe-n", type=int, default=10)   # source: the design (revision 4: n = 10 optimizer steps)
     a = ap.parse_args()
     rd = os.path.abspath(a.run_dir)
+    if a.probe:
+        assert a.out and a.steps, "--probe writes outside the run and needs --steps"
+        return probe(a, rd, os.path.abspath(a.out))
     if a.outputs_only:
         assert a.out, "--outputs-only writes outside the run: give --out"
         return outputs_only(a, rd, os.path.abspath(a.out))
