@@ -417,3 +417,35 @@ Cost: 51 run dirs, one build per path per run and ~2-4 float64 forwards of 5000 
   --time 02:00:00. Disk: json only.
 Reported: each arm's label under revisions 7, 9 and 10, rho1, b and f per read, the 9 check rows, the float64 fidelity
   per read (its maximum per arm), and the float32-step description.
+
+=== Revision 10, corrected after the design review's FIX (at c953acf57); replaces revision 10's rule; still a rule set
+after the data, told as such beside every label ===
+Corrections to revision 10's account: the S differences are 1.7e-8 to 1.5e-7 (not ~1e-8); at step 0 the SPatS rows
+  differ by 161-3786 units of 2^-24 x sigma (trial_12110 2.39363 against 2.39240, 5.2e-4 relative): the rebuilt scratch
+  init does not reproduce; no probe reads step 0, so these are listed apart, not fidelity reads. The 33 x 4 probe reads
+  already pass revision 9's fidelity (s22_probe_read_r9.json fidelity_failed []); only the check continuations fail.
+Revision 10's float64 P-vs-O read is withdrawn: both paths call build(), EMA is off (no model_live, so P and O load
+  the same tensors), and the float64 path skips the attn_bias the runs trained with: it cannot see the build classes.
+  The stored trajectory med_r is itself a build() rebuild, so the float32 tests were never tied to the trained function.
+F1 (the run's own record, every one of the 51 run dirs): build() in float32 at the run's settings (its config.yaml:
+  xformers path, TF32 as set), load models/model_run*_best.pt (before the sigma stage's promotion: the step's mean
+  output; asserted against the result json's best_step), the run's own validation loss over the full val loader,
+  against the recorded val_loss_no_reg at the selected evaluation (result json val_curve at best_step's index;
+  asserted present). Agree when relative <= 1e-5 (float32 summation over 5000 events ~1e-6-1e-5; the classes move it
+  >= 1e-3, 880a95909 x68). One GPU job on CC, a build plus one val pass per run; --time from job_check.sh's measured
+  per-build time x 51, x 2 at most.
+F2 (P = O exactly): a .venv-cpu test on one tiny config per arm type (scratch, scratch at the parent's statistics,
+  linear-probe fine-tune, fine-tune with the parent's head), a checkpoint written by the code: after probe()'s _init_*
+  calls and probe_from's loads, and after outputs_only's load, torch.equal on every tensor of model.state_dict(),
+  buffers included. No tolerance.
+F5 (positive control, before any label is read): the same test with one known class injected (linear_probe re-run in
+  the rebuild, as before 3753205c0): F1's comparison must fail and F2's must pass on the clean code.
+F3 (the check's existing float32 comparisons, zero GPU): |Delta med_r| <= 4 x 2^-24 x 2^floor(log2 max|z|) x sigma per
+  read, max|z| per step from the outputs-only npz files on CC (runs/ftedge_s22_check/*_outs.json.npz, a CPU read);
+  step 0 excluded and listed. The 1e-3 relative tests stay reported beside.
+F4: revision 9's resolution drop comes first: a read below resolution (seed 43 at 15996) is not fidelity-tested.
+Labels: fidelity holds for an arm when F1 agrees for all its runs (and S's), F2 and F5 pass, and F3 holds at every
+  check pair; then revision 7's order with revision 9's drop. F1 failing for a run: that build differs, "check failed"
+  by revision 7's scope, the state diff found and fixed where every reader picks it up. F3 failing: the read differs
+  beyond float32's step, "check failed", the pair's rebuild read first. Reported: labels under revisions 7, 9 and 10.
+Cost: F1 ~0.1-0.2 GPU-h est.; F2, F3, F5 CPU.
