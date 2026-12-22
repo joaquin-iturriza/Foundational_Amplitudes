@@ -17,7 +17,8 @@ data/step22c_runs.json). SP has no continuation: not in this read.
   traj    the trajectory quantities of fig. ft_edge_s21_traj (val median, val/train, val/refit, block and head distance,
           update size per step, Muon's momentum) along k/T on the joined grid, seed geometric mean, band the lowest and
           highest seed (D254).
-Test medians at theta_sel and k_sel's val/train and val/refit need a --best-only read on CC (not in this file yet).
+--test: test medians at theta_sel from the reread (readout.py collect s22c) and data/step22c_result_jsons.txt; k_sel's
+val/train and val/refit need a --best-only read on CC (not in this file yet).
     python3 analysis/ft_edge/s22c_read.py [--fetch]   -> data/step22c_traj.json (fetch), data/s22c_read.json,
                                                         figs/ft_edge_s22c_{ratio,traj}.{png,pdf}
 """
@@ -114,6 +115,44 @@ def draw(name, recs, arms, panels, ncols, spare=0.7):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
+def test_sel(tr):
+    """test median at theta_sel per continuation (data/reread_s22c_ccin2p3.npz, the continuation's models/<best> after its
+    sigma stage, D276). theta_sel is the continuation's selection (seeded with the step-23320 validation,
+    resume_seed_best) unless the original's lowest val_loss_no_reg at k <= 23320 lies below the continuation's best:
+    then it is the original's (not read here: listed). Per arm the seed gmean with min-max, X/S with band exp(2 se)."""
+    import re as _re
+    sys.path.insert(0, HERE)
+    import readout
+    meta, runs = readout.load("s22c")
+    raw = open(os.path.join(HERE, "data", "step22c_result_jsons.txt")).read()
+    res = {m.group(1): json.loads(m.group(2)) for m in _re.finditer(r"FILE (\S+)\n(\{.*?\})\n", raw)}
+    orig_pre = {}
+    for f, d in res.items():
+        m = _re.search(r"hp(\d+)_t34000", f)
+        if m:
+            orig_pre[int(m.group(1))] = min(v for k, v in zip(d["val_steps"], d["val_mse_curve"]) if k <= K0)
+    tag = {m["run_dir"]: t for t, m in meta.items()}
+    per, src = {a: {} for a in ARMS}, []
+    for (a, sd), r in sorted(latest_conts().items()):
+        cbest = res[r["run_dir"] + "/result.json"]["val_loss"]
+        opre = orig_pre[int(_re.search(r"trial_(\d+)", r["orig"]).group(1))]
+        src.append({"arm": a, "seed": sd, "cont_best_val": r3(cbest), "orig_best_val_to_23320": r3(opre),
+                    "theta_sel": "continuation" if cbest <= opre else "original (not read)"})
+        t = tag.get(r["run_dir"])
+        if cbest <= opre and t in runs:
+            per[a][sd] = readout.measures(runs[t]["r"])["med_r"]
+    arms = {a: {"gm": r3(gm(list(v.values()))), "min_max": [r3(min(v.values())), r3(max(v.values()))], "n": len(v)}
+            for a, v in per.items() if v}
+    pairs = {}
+    for x, s_ in RATIOS:
+        lx, ls = np.log(list(per[x].values())), np.log(list(per[s_].values()))
+        if len(lx) > 1 and len(ls) > 1:
+            q = float(np.exp(lx.mean() - ls.mean()))
+            b = float(np.exp(2 * np.sqrt(lx.var(ddof=1) / len(lx) + ls.var(ddof=1) / len(ls))))
+            pairs[f"{x}/{s_}"] = {"ratio": r3(q), "band": r3(b), "beyond": bool(q > b or q < 1 / b)}
+    return {"theta_sel": src, "arms": arms, "pairs": pairs}
+
+
 def main():
     if "--fetch" in sys.argv:
         fetch()
@@ -127,6 +166,8 @@ def main():
         ksp = k_stop(tr, x, s, ks)
         out["ratios"][f"{x}/{s}"] = {"per_k": rows, "anneal": {"d_ln": r3(d), "se": r3(se), "label": anneal_label(d, se)},
                                      "k_stop": ksp if ksp else "still shrinking at T", "k_stop_over_T": r3(ksp / T) if ksp else None}
+    if "--test" in sys.argv:   # after `readout.py collect s22c`
+        out["test_sel"] = test_sel(tr)
     json.dump(out, open(os.path.join(HERE, "data", "s22c_read.json"), "w"), indent=1)
     # ratio figure: the arms' val medians (absolute, log) and the ratios with their 2-se bands
     arms, rec = {}, []
