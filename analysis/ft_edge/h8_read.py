@@ -58,12 +58,30 @@ def masks(model):
     return out
 
 
+def nll_terms(exp, y_pred, y, sigma):
+    """per event: the Gaussian NLL, its mean term (sigma detached), its sigma term (mu detached), whatever the run
+    trains (heterosc_mu_only makes _per_event_loss return the MSE: the NLL is read with the flag off), and the loss the
+    optimizer saw (the NLL, or the MSE under heterosc_mu_only)"""
+    from omegaconf import open_dict
+    mu_only = bool(exp.cfg.training.get("heterosc_mu_only", False))
+    train = exp._per_event_loss(y_pred, y, sigma=sigma)
+    with open_dict(exp.cfg):
+        exp.cfg.training.heterosc_mu_only = False
+        try:
+            nll = exp._per_event_loss(y_pred, y, sigma=sigma)
+            mu = exp._per_event_loss(y_pred, y, sigma=sigma.detach())
+            sg = exp._per_event_loss(y_pred.detach(), y, sigma=sigma)
+        finally:
+            exp.cfg.training.heterosc_mu_only = mu_only
+    return nll, mu, sg, train
+
+
 def evaluate(exp, want_grad):
     """NLL, its parts and the MSE over the training events; with want_grad the gradients (summed per event / D) of the
     NLL, its mean term, its sigma term and the MSE, as {param name: tensor}"""
     model = exp.model
     params = dict(model.named_parameters())
-    G = {k: {n: torch.zeros_like(p, dtype=torch.float64) for n, p in params.items()} for k in ("nll", "mu", "sigma", "mse")} if want_grad else None
+    G = {k: {n: torch.zeros_like(p, dtype=torch.float64) for n, p in params.items()} for k in ("nll", "mu", "sigma", "mse", "opt")} if want_grad else None
     acc = {"nll": 0.0, "ln_sigma": 0.0, "r2_over_s2": 0.0, "mse": 0.0}
     absr, n = [], 0
     std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
@@ -71,7 +89,7 @@ def evaluate(exp, want_grad):
         with torch.set_grad_enabled(want_grad):
             y_pred, y, _, sigma, _ = exp._forward_lloca(data)
             assert sigma is not None, "not a HETEROSC run"
-            nll = exp._per_event_loss(y_pred, y, sigma=sigma)
+            nll, nll_mu, nll_sig, train = nll_terms(exp, y_pred, y, sigma)
             r = (y_pred - y).flatten(1).mean(1)
             sc = torch.clamp(sigma, min=1e-15, max=1e5).flatten(1).mean(1)
         B = len(r)
@@ -79,10 +97,8 @@ def evaluate(exp, want_grad):
         acc["r2_over_s2"] += float(((r / sc) ** 2).double().sum()); acc["mse"] += float((r ** 2).double().sum())
         absr.append((r.detach().abs() * std).double().cpu().numpy()); n += B
         if want_grad:
-            terms = {"nll": nll.sum(),
-                     "mu": exp._per_event_loss(y_pred, y, sigma=sigma.detach()).sum(),
-                     "sigma": exp._per_event_loss(y_pred.detach(), y, sigma=sigma).sum(),
-                     "mse": (r ** 2).sum()}
+            terms = {"nll": nll.sum(), "mu": nll_mu.sum(), "sigma": nll_sig.sum(), "mse": (r ** 2).sum(),
+                     "opt": train.sum()}
             for k, L in terms.items():
                 gr = torch.autograd.grad(L, list(params.values()), retain_graph=True, allow_unused=True)
                 for (nm, _), g in zip(params.items(), gr):
@@ -98,7 +114,7 @@ def evaluate(exp, want_grad):
         reg = exp._reg_term(model)
         gr = torch.autograd.grad(reg, list(params.values()), allow_unused=True) if torch.is_tensor(reg) and reg.requires_grad else [None] * len(params)
         G["reg"] = {nm: (g.double() if g is not None else torch.zeros_like(p, dtype=torch.float64)) for (nm, p), g in zip(params.items(), gr)}
-        G["train"] = {nm: G["nll"][nm] + G["reg"][nm] for nm in params}
+        G["train"] = {nm: G["opt"][nm] + G["reg"][nm] for nm in params}   # the optimizer's gradient (NLL or MSE, + L2)
     out = {k: v / n for k, v in acc.items()}
     out["mse_ln"] = out["mse"] * std ** 2
     out["med_abs_ln"] = float(np.median(np.concatenate(absr)))
