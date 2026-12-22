@@ -52,7 +52,9 @@ def draw(name, qty, ncols):
     for row, (T, get) in enumerate(HOR):
         for j, (key, ylab, f) in enumerate(qty):
             p = row * len(qty) + j
-            panels.append({"label": f"$T={T}$", **({"loc": "upper left"} if key == "step" else {}),   # off the peak (cold read 5)
+            loc = {"step": "upper left", "dist_blocks": "lower right"}.get(key)   # off the peak (cold read 5), off the curves (6)
+            panels.append({"label": f"$T={T}$", **({"loc": loc} if loc else {}),
+                           "xspan": {"lo": 0.686, "hi": 1.0},   # no checkpoint in k/T 0.686-1 (cold read 6)
                            "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log",
                            "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1],   # the warmup's end (cosanneal_warmup_frac 0.1)
                            **({"hlines": [1]} if key in ("val_train", "gap") else {})})   # ratio panels: 1 marked (cold read 4)

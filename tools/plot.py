@@ -429,6 +429,9 @@ def panels(ps, spec, recs):
                 ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
             for v in pn.get("hlines", []):   # marked y values (e.g. 1 in a ratio panel)
                 ax.axhline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
+            if pn.get("xspan"):   # a shaded x range (e.g. an interval with no checkpoint), as metric's "xspan"
+                s = pn["xspan"]
+                ax.axvspan(s["lo"], s["hi"], color=ps.C.grey, alpha=0.2, lw=0, zorder=0)._ps_background = True
             if pn.get("yticks"):   # this panel's labelled y ticks (a log axis under a decade labels one tick otherwise)
                 ax.set_yticks(pn["yticks"])
                 ax.yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())
