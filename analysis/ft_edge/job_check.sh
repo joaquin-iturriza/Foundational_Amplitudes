@@ -5,6 +5,11 @@
 # the kept pairs, cpu_gpu_rel against the continuation's own trajectory.json, copied into read/ when absent).
 # Outputs runs/ftedge_s22_check/<arm dir>_<trial>_{probe,outs}.json; a run with both is skipped (a resubmit continues).
 #     site submit ccin2p3 FA analysis/ft_edge/job_check.sh ... -- <continuation dir> ...
+#SBATCH --job-name=ft_edge_check
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --output=%x_%j.out
+# a GPU job: the probe's fused AdamW step has no CPU kernel (FA-ccin2p3-8462d5dc ran without a GPU and timed out)
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
