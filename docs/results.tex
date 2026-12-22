@@ -14271,12 +14271,12 @@ training events; Fig.~\ref{fig:ftedge_h8}). The fitted head sets only the mean; 
 mean term's, and the network lowers its loss by shrinking $\sigma$ through the body: the mean of $\ln\sigma$ goes
 from $-5.24$ to $-5.80$ by step 20. At steps 5 and 10 the two terms pull apart (cosine $-0.164$ and $-0.106$
 between their gradients) and the update raises the mean term, by $1.77\times10^{-3}$ to first order from step 5 to
-7. Once $\sigma$ has fallen below the grown residual the loss turns: by step 43, $r^2/\sigma^2=9.81$ and the
+7 (Fig.~\ref{fig:ftedge_h8_grad}). Once $\sigma$ has fallen below the grown residual the loss turns: by step 43, $r^2/\sigma^2=9.81$ and the
 loss is back up at $-1.63$. With the parent's head ($r^2/\sigma^2=4910$ at the start) the two terms descend
 together (cosine $0.225$ to $0.248$ at steps 1 to 10). A slower head cannot keep the start,
 because the push comes through the body: with the mean row frozen, the first update changes $L$ to first order by
 $-7.21\times10^{-5}$ through the head's $\sigma$ row, against $-3.91\times10^{-3}$ through the AdamW groups (the
-$\sigma$ row among them) and $-1.36\times10^{-3}$ through the Muon matrices of the blocks. The body need not move far for it: by step 92 the fine-tunes with the fitted
+$\sigma$ row among them) and $-1.36\times10^{-3}$ through the Muon matrices of the blocks (Fig.~\ref{fig:ftedge_h8_grad}, right). The body need not move far for it: by step 92 the fine-tunes with the fitted
 head have moved blocks 0, 4 and 7 by $1.63\times10^{-3}$ to $2.10\times10^{-3}$ of their norm, against $3.83\times10^{-3}$ to
 $3.98\times10^{-3}$ for the unchanged fine-tune (Fig.~\ref{fig:ftedge_s17_weights}).
 On the test set at the selected checkpoint the fitted head with a tenth of the learning rate reaches
@@ -14606,6 +14606,41 @@ head with its mean row frozen (its $\sigma$ row trains).}
 
 \begin{figure}[t]
 \centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_h8_grad.pdf}
+\caption{Why does the update of the fine-tune with a head fitted on the parent raise the error of its mean while its
+loss falls? From step 5 on, the gradients of the loss's two terms point apart in the fitted-head fine-tunes (cosine
+$-0.164$ at step 5 and $-0.106$ at step 10) and the update raises the mean term to first order ($1.77\times10^{-3}$
+from step 5 to 7), while with the parent's head both terms descend together (cosine $0.225$ to $0.248$); with the
+head's mean row frozen the first update lowers the loss through the body's groups, not through the head's $\sigma$
+row. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in
+every fine-tune, all $D_{\rm train}=3162$ training events, three seeds each; the networks train the Gaussian negative
+log-likelihood $L=\langle r^2/(2\sigma^2)+\ln\sigma\rangle$, $r$ the residual of the standardized mean and $\sigma$
+the network's second output. From left to right: the cosine between the full-batch gradients of $L$ through the mean
+($\sigma$ held fixed), $g_\mu$, and through $\sigma$ (the mean held fixed), $g_\sigma$, at steps $k=1$, 5, 10; the
+first-order change $g_\mu\cdot d_k$ of $L$ through the mean over the update $d_k$ from step $k$ to the next
+checkpoint (2, 7, 14); the same through $\sigma$, $g_\sigma\cdot d_k$; the first update's first-order change of $L$,
+$g\cdot d_1$, restricted to one parameter group: the input embedding, the Muon-trained matrices of the blocks, every
+AdamW-trained parameter (the embedding and both head rows among them), the head's mean row and its $\sigma$ row.
+The last three panels have a symmetric logarithmic axis, linear within $\pm10^{-5}$. Markers: median over the seeds;
+bars: lowest and highest seed; arms offset in $x$. Blue: trained from scratch with the target standardized by its own
+mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from
+the parent with the parent's head at batch size 385 and learning rate 0.0018, the settings of every fine-tune; sky
+blue: the same with the head fitted by ridge regression on the frozen parent; reddish purple: that fitted head
+trained at a tenth of the learning rate; orange: that fitted head with its mean row frozen (its $\sigma$ row
+trains).}
+\label{fig:ftedge_h8_grad}
+% allow: 0.220 5.474 3162 1 5 10 2 7 14 385 0.0018 10^{-5} because they are the standardization, the training size, the read steps, the arms' settings and the axis's linear band
+% src: python3 analysis/ft_edge/h8_summary.py @9c52f7c99
+% claim: grad.LP.5.all.cos_mu_sigma=-0.164
+% claim: grad.LP.10.all.cos_mu_sigma=-0.106
+% claim: update.LP.5.all.gmu_dot_d=1.77e-3
+% claim: grad.C.1.all.cos_mu_sigma=0.225
+% claim: grad.C.10.all.cos_mu_sigma=0.248
+% figure: analysis/ft_edge/data/h8_grad_fig_spec.json drawn by tools/plot.py @1d34eb9dd
+\end{figure}
+
+\begin{figure}[t]
+\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s17_weights.pdf}
 \caption{What do the weights do while the fine-tune loses the start a fitted head gives it? They move little: by step
 92, when that start is lost, the fine-tunes with the fitted head have moved blocks 0, 4 and 7 by $1.63\times10^{-3}$
@@ -14643,6 +14678,150 @@ head with its mean row frozen (its $\sigma$ row trains).}
 % claim: dist.S.embedding_frames.8500=0.196
 % claim: dist.SP.embedding_frames.8500=0.214
 % figure: analysis/ft_edge/data/s17_weights_spec.json drawn by tools/plot.py @f2e588fdf
+\end{figure}
+
+\paragraph{The mean trained on its squared error on one-loop $e^+e^-\to t\bar t$ (2026-12-22).}\label{par:ftedge_mse}
+To take the $\sigma$ term's push off the body, we train the mean on its squared error alone, $\sigma$ receiving no
+gradient until it is fitted after the training, for the fine-tunes with the fitted and with the parent's head and for
+both from-scratch networks, at the settings of Sec.~\ref{par:ftedge_fittedhead}, three seeds each. The fitted start is
+lost sooner, not later (Fig.~\ref{fig:ftedge_s18_start}). Its training median of $8.25\times10^{-4}$ at step 1
+passes that value times the seed band, $1.97\times10^{-3}$, at the first update ($2.24\times10^{-3}$ at step 2),
+against step 7 on the likelihood. $\sigma$ plays no part in it: the mean of $\ln\sigma$ stays at $-5.24$ to $-5.25$
+through step 43. The first update descends the squared error to first order (cosine $0.119$ between the update and
+the negative gradient, $0.109$ to $0.169$ over the seeds) and still raises it: along the update the training squared
+error grows $1.14$-fold at half the step, $1.61$-fold at the full step and $3.50$-fold at twice the step, against
+$1.05$-fold at the full step on the likelihood, while every other network lowers its own. The fitted start lies in a
+valley of the squared error narrower than the first update. On this loss too the fine-tune does not keep the
+parent's edge. On the test median at the selected checkpoint the fine-tune with the fitted head reaches
+$1.11\times10^{-4}$ and that with the parent's head $1.53\times10^{-4}$, against $1.12\times10^{-5}$ from scratch at
+the target's own standardization: $9.89$ and $13.6$ times, beyond the spreads of $4.73$ and $1.75$
+(Fig.~\ref{fig:ftedge_s18r_measures}). From scratch the loss matters little on the median, $1.15$ times the
+likelihood's value at the target's standardization and $1.73$ at the parent's, both within the band. On the mean
+squared error of $\ln(V/B)$ the squared error is worse than the likelihood for the fine-tune with the parent's head
+($13.2$ times) and from scratch at the parent's standardization ($11.5$ times), beyond the spreads. The error
+distributions move with the median, and every network trained on the squared error reproduces the distribution of
+$\ln(V/B)$ (Figs.~\ref{fig:ftedge_s18r_delta}, \ref{fig:ftedge_s18r_truepred}).
+% src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
+% claim: start.LPmu.train_1=8.25e-4
+% claim: start.LPmu.threshold=1.97e-3
+% claim: start.LPmu.k_r=2
+% claim: start.LPmu.train_at_k_r=2.24e-3
+% claim: start.LP.k_r=7
+% claim: first_update_LPmu.ln_sigma.1=-5.24
+% claim: first_update_LPmu.ln_sigma.43=-5.25
+% claim: first_update_LPmu.cos_d_neg_gmse=0.119
+% claim: first_update_LPmu.cos_d_neg_gmse_range.0=0.109
+% claim: first_update_LPmu.cos_d_neg_gmse_range.1=0.169
+% claim: line.LPmu.0.5=1.14
+% claim: line.LPmu.1.0=1.61
+% claim: line.LPmu.2.0=3.5
+% claim: line.LP.1.0=1.05
+% claim: test.LPmu.all.g=1.11e-4
+% claim: test.Cmu.all.g=1.53e-4
+% claim: test.Smu.all.g=1.12e-5
+% claim: pairs_test.LPmu/Smu.all.ratio=9.89
+% claim: pairs_test.LPmu/Smu.all.s=4.73
+% claim: pairs_test.Cmu/Smu.all.ratio=13.6
+% claim: pairs_test.Cmu/Smu.all.s=1.75
+% claim: pairs_test.Smu/S.all.ratio=1.15
+% claim: pairs_test.SPmu/SP.all.ratio=1.73
+% claim: pairs_test.Cmu/C.mse.ratio=13.2
+% claim: pairs_test.SPmu/SP.mse.ratio=11.5
+% allow: 1 2 7 43 because they are read steps
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s18_start.pdf}
+\caption{Does training the mean on its squared error alone keep the start a head fitted on the parent gives the
+fine-tune? No: the fitted start is lost at the first update, sooner than on the likelihood, with $\sigma$ unchanged,
+and the first update raises the squared error it descends to first order, $1.61$-fold at the full step. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
+fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
+three seeds each.
+From left to right: on all training events at the step checkpoints 1 to 92 (step 1 is each run's start: the
+warmup's learning rate is 0 at step 0), the training median of $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$, the training
+mean of $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$ and the mean of $\ln\sigma$; the validation median at the 24 read
+checkpoints from 1 to 8500 (dotted: the end of the warmup); the training squared error of the standardized mean
+$L_{\rm MSE}$ at $\theta_1+\alpha d_1$, $d_1$ the first update, over its value at $\theta_1$, at $\alpha=0.5$, 1, 2.
+Lines and markers: geometric mean over the seeds (for $\ln\sigma$ the mean); bands and bars: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size
+385 and learning rate 0.0018; sky blue: the same with the head fitted by ridge regression on the frozen parent. NLL
+(solid, filled): the mean and $\sigma$ trained on the Gaussian negative log-likelihood; MSE (dashed, open): the mean
+trained on its squared error alone, $\sigma$ without gradient until it is fitted after the training. The networks on the
+NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL settings, not searched for the squared error.}
+\label{fig:ftedge_s18_start}
+% allow: 0.220 5.474 3162 8500 850 1 92 0 24 0.5 2 385 0.0018 because they are the standardization, the training size, the schedule, the read steps, the step fractions and the arms' settings
+% src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
+% claim: line.LPmu.1.0=1.61
+% figure: analysis/ft_edge/data/h8_s18_fig_spec.json drawn by tools/plot.py @bd1e01406
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_measures.pdf}
+\caption{Does a fine-tune whose mean is trained on its squared error keep the parent's edge? No: on the test median
+both fine-tunes lie $9.89$ and $13.6$ times above the from-scratch network at the target's own standardization on the
+same loss, beyond the band, while from scratch the two losses lie within the band of each other. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
+fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
+three seeds each.
+Upper row, from left to right: the test median of $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ at the selected
+checkpoint over all 5000 test events; the test mean of $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the median over the
+10\% largest $V/B$ and the 50\% smallest; lower row: over the 10\% of events with the smallest
+$\min_{ij}|s_{ij}|/\hat s$ and over all other events. Markers: geometric mean over the seeds; bars: lowest and highest
+seed; shaded: the from-scratch network at the target's own standardization on the squared error, times and over
+$2.38$, the spread of repeated seeds and searches at this training size (Sec.~\ref{par:ladder_relmeasure}). Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size
+385 and learning rate 0.0018; sky blue: the same with the head fitted by ridge regression on the frozen parent. NLL
+(solid, filled): the mean and $\sigma$ trained on the Gaussian negative log-likelihood; MSE (dashed, open): the mean
+trained on its squared error alone, $\sigma$ without gradient until it is fitted after the training. The networks on the
+NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL settings, not searched for the squared error.}
+\label{fig:ftedge_s18r_measures}
+% allow: 0.220 5.474 3162 8500 850 5000 10 50 2.38 385 0.0018 2 because they are the standardization, the training size, the schedule, the test size, the regions, the band, the arms' settings and the square
+% src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
+% claim: pairs_test.LPmu/Smu.all.ratio=9.89
+% claim: pairs_test.Cmu/Smu.all.ratio=13.6
+% figure: analysis/ft_edge/data/s18r_measures_spec.json drawn by tools/plot.py @1d34eb9dd
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_delta.pdf}
+\caption{Does the squared error change the shape of the error distribution or only its position? Only its position:
+each network's distribution of $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the 5000 test events at the
+selected checkpoint keeps its shape, and the fine-tunes' lie to the right of the from-scratch network's at the
+target's own standardization on either loss. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
+fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
+three seeds each. Left: the from-scratch networks; right: the fine-tunes.
+Lines: the mean density over the seeds; bands: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size
+385 and learning rate 0.0018; sky blue: the same with the head fitted by ridge regression on the frozen parent. NLL
+(solid, filled): the mean and $\sigma$ trained on the Gaussian negative log-likelihood; MSE (dashed, open): the mean
+trained on its squared error alone, $\sigma$ without gradient until it is fitted after the training. The networks on the
+NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL settings, not searched for the squared error.}
+\label{fig:ftedge_s18r_delta}
+% allow: 0.220 5.474 3162 8500 850 5000 385 0.0018 because they are the standardization, the training size, the schedule, the test size and the arms' settings
+% figure: analysis/ft_edge/data/s18r_delta_spec.json drawn by tools/plot.py @1d34eb9dd
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_truepred.pdf}
+\caption{Does every network trained on the squared error reproduce the distribution of the target? Yes: the predicted
+counts of $\ln(V/B)$ over the 5000 test events at the selected checkpoint follow the true ones within $0.833$ times the
+true count's Poisson error in every bin. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
+fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
+three seeds each. Upper panel: the counts of the true (black) and predicted
+$\ln(V/B)$; lower panel: predicted over true, with $1\pm1/\sqrt{N_{\rm true}}$ dotted. Lines: the mean count over the
+seeds; bands: lowest and highest seed. Every network here trains the mean on its squared error alone, $\sigma$
+without gradient until it is fitted after the training; the same networks on the Gaussian negative log-likelihood are
+in Fig.~\ref{fig:ftedge_s17r_truepred}. Blue: trained from scratch with the target standardized by its own mean
+$\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent
+with the parent's head at batch size 385 and learning rate 0.0018; sky blue: the same with the head fitted by ridge
+regression on the frozen parent.}
+\label{fig:ftedge_s18r_truepred}
+% allow: 0.220 5.474 3162 8500 850 5000 1 385 0.0018 because they are the standardization, the training size, the schedule, the test size, the ratio's unit and the arms' settings
+% src: python3 analysis/ft_edge/s8_dist.py s18r --claims @1d34eb9dd
+% claim: Cmu.pull=0.833
+% figure: analysis/ft_edge/data/s18r_truepred_spec.json drawn by tools/plot.py @1d34eb9dd
 \end{figure}
 
 
