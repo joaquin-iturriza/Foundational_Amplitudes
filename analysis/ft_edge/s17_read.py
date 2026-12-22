@@ -26,10 +26,10 @@ import readout as R  # noqa: E402
 # arm: (legend, colour, marker); from scratch first, then the fine-tune and its three fitted-head versions
 ARMS = {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
         "SP": (r"from scratch, parent's $\mu$, $\sigma$", "vermillion", "s"),
-        "C": ("fine-tuned, batch 385, lr 0.0018", "grey", "P"),
+        "C": ("fine-tuned, parent's head", "grey", "P"),
         "LP": ("fine-tuned, head fitted on frozen parent", "sky", "v"),
-        "LPH01": ("fitted head, head lr x 0.1", "purple", "<"),
-        "LPH0": ("fitted head, head frozen", "orange", "^")}
+        "LPH01": (r"fine-tuned, fitted head at $0.1\times$ the lr", "purple", "<"),
+        "LPH0": ("fine-tuned, fitted head frozen", "orange", "^")}
 READS = (1, 92, 416, 885, 1882, 5830, 8500)
 BLOCKS = tuple(f"b{i}" for i in range(8))
 BAND = R.band(3162)
@@ -132,7 +132,7 @@ def part_b(by):
     # the refits themselves at 885 and 1882, gmean and min/max over seeds, for the figure
     out["refit"] = {a: {k: {b: (lambda v: [r3(g(v)), r3(min(v)), r3(max(v))])(
         [s["refit_blocks"][b] for _, x in rs for s in x.get("steps", []) if s["step"] == k])
-        for b in BLOCKS} for k in (885, 1882)} for a, rs in by.items()}
+        for b in BLOCKS} for k in (1, 885, 1882)} for a, rs in by.items()}
     return out
 
 
@@ -151,7 +151,7 @@ def figs(s, B):
     proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
     arms_t = {}
     for a, (lab, c, m) in ARMS.items():
-        arms_t[a] = {"label": lab, "color": c, "marker": None}
+        arms_t[a] = {"label": lab, "color": c, "marker": m, "ms": 2.5}
         arms_t[a + "_b"] = {"label": None, "color": c, "band": True}
     YL = {"val": MED, "refit": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge}/(V/B)_{\rm true})|$",
           "swap_h1": r"$\mathrm{med}_{\rm val}|r|$, head at $k{=}1$ on body at $k$",
@@ -171,19 +171,20 @@ def figs(s, B):
     off = {a: 0.08 * (i - (len(ARMS) - 1) / 2) for i, a in enumerate(ARMS)}   # dodge the arms along the block axis
     for a in ARMS:
         for i, b in enumerate(BLOCKS):
-            for p, k in enumerate((885, 1882)):
+            for p, k in enumerate((1, 885, 1882)):
                 m, lo, hi = B["refit"][a][k][b]
                 rec2.append({"panel": p, "arm": a, "x": i + off[a], "y": m, "yerr": [max(m - lo, 0.0), max(hi - m, 0.0)]})
             qv = B["q"][a][b]
             lo, hi = min(qv["seeds"]), max(qv["seeds"])
-            rec2.append({"panel": 2, "arm": a, "x": i + off[a], "y": qv["g"], "yerr": [max(qv["g"] - lo, 0.0), max(hi - qv["g"], 0.0)]})
+            rec2.append({"panel": 3, "arm": a, "x": i + off[a], "y": qv["g"], "yerr": [max(qv["g"] - lo, 0.0), max(hi - qv["g"], 0.0)]})
     RB = r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge,\ell}/(V/B)_{\rm true})|$"
     bl = {"panel": 0, "arms": arms_b, "records": rec2, "kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s17_blocks",
-          "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "linear",
+          "sharey": False, "ncols": 4, "legend_spare": True, "xscale": "linear",
           "xlabel": r"block depth $\ell$ (0 at the input)", "process": proc, "process_loc": "upper left",
-          "panels": [{"label": "$k = 885$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
+          "panels": [{"label": "$k = 1$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
+                     {"label": "$k = 885$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
                      {"label": "$k = 1882$", "ylabel": RB, "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]},
-                     {"label": "", "ylabel": r"$q_\ell = \mathrm{refit}_\ell(1882)\,/\,\mathrm{refit}_\ell(885)$",
+                     {"label": "", "ylabel": r"$q_\ell = \mathrm{med}|r_{{\rm ridge},\ell}|_{1882}\,/\,\mathrm{med}|r_{{\rm ridge},\ell}|_{885}$",
                       "yscale": "log", "xticks": list(range(8)), "xticklabels": [str(i) for i in range(8)]}]}
     bl.pop("panel")
     for sp, name in ((t, "s17_traj_spec.json"), (bl, "s17_blocks_spec.json")):
@@ -212,11 +213,16 @@ def main():
                          for A, B_ in [("LPH0", "LP"), ("LPH01", "LP"), ("LP", "C"), ("LPH0", "C"), ("LPH01", "C"), ("SP", "S")]
                          + [(a, b) for a in ("LP", "LPH0", "LPH01", "C") for b in ("SP", "S")]}
     res["apart_points"] = APART
+    # step 16's reproducibility check (step17_design.txt): its C and S refit on the last representation at 885, 1882
+    s16 = json.load(open(os.path.join(HERE, "data", "s16_read.json")))["arms"]
+    res["s16_refit"] = {a: {k: s16[a][f"refit_{k}"] for k in (885, 1882)} for a in ("C", "S")}
     # Part C (s17_selection.py, data/s17_selection.json): the runs selecting before the last evaluation
     sl = json.load(open(os.path.join(HERE, "data", "s17_selection.json")))
     early = {k: v for k, v in sl["runs"].items() if v["best_step"] != v["final_step"]}
     uc = sorted(v["undercut"] for k, v in early.items() if "LPH0 " not in k)
     res["selection_loss"] = {"n_early": len(early), "n_below_noise": sum(sl["noise_rule"].values()),
+                             "n_below_noise_from": {w: sum(v.values()) for w, v in sl["noise_rule_from"].items()},
+                             "above_noise": sorted(k for k, v in sl["noise_rule"].items() if not v),
                              "undercut_pct_min": r3(100 * uc[0]), "undercut_pct_max": r3(100 * uc[-1]),
                              "undercut_pct_head_frozen": [r3(100 * v["undercut"]) for k, v in early.items() if "LPH0 " in k]}
     if "--claims" not in sys.argv:

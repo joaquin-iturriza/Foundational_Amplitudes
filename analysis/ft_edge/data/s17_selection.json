@@ -405,5 +405,33 @@
   "s17r C s43": true,
   "s17r S s42": false,
   "s17r S s43": true
+ },
+ "noise_rule_from": {
+  "7650": {
+   "s16r C s42": false,
+   "s16r C s43": true,
+   "s16r C s44": true,
+   "s17r LP s42": true,
+   "s17r LP s43": true,
+   "s17r LPH0 s43": true,
+   "s17r LPH01 s43": true,
+   "s17r C s42": false,
+   "s17r C s43": true,
+   "s17r S s42": false,
+   "s17r S s43": true
+  },
+  "5830": {
+   "s16r C s42": true,
+   "s16r C s43": true,
+   "s16r C s44": true,
+   "s17r LP s42": true,
+   "s17r LP s43": true,
+   "s17r LPH0 s43": true,
+   "s17r LPH01 s43": true,
+   "s17r C s42": true,
+   "s17r C s43": true,
+   "s17r S s42": true,
+   "s17r S s43": true
+  }
  }
 }

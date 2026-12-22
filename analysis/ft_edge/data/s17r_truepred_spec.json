@@ -1297,7 +1297,7 @@
    "color": "vermillion"
   },
   "C": {
-   "label": "fine-tuned, batch 385, lr 0.0018",
+   "label": "fine-tuned, parent's head",
    "color": "grey"
   },
   "LP": {
@@ -1305,11 +1305,11 @@
    "color": "sky"
   },
   "LPH01": {
-   "label": "fitted head, head lr x 0.1",
+   "label": "fine-tuned, fitted head at $0.1\\times$ the lr",
    "color": "purple"
   },
   "LPH0": {
-   "label": "fitted head, head frozen",
+   "label": "fine-tuned, fitted head frozen",
    "color": "orange"
   }
  },

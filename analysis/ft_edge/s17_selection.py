@@ -21,6 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "data", "step17_result_jsons.txt")
 TAIL = 7650   # cosine lr factor 0.5 (1 + cos(pi (7650 - 850) / 7650)) = 0.03 of the peak: the loss's trend has flattened
 FLAT = 1.1
+# the noise window is not in the design (it says only "evaluation-to-evaluation noise"); chosen after the data, so the
+# verdict is given for both windows: from TAIL, and from the design's last trajectory read before the end, step 5830
+TAILS = (TAIL, 5830)
 CMD = ("for f in sweeps/ftedge_s16_ft_ee_ttbar_nlo/results/hp111[0-3]?_t8500_*.json "
        "sweeps/ftedge_s17_*_ee_ttbar_nlo/results/hp11[3][0-5]?_t8500_*.json; do echo \"FILE $f\"; cat $f; echo; done")
 
@@ -45,12 +48,12 @@ def parse():
     return out
 
 
-def read(j):
+def read(j, tail=TAIL):
     v, st = np.asarray(j["val_mse_curve"], float), np.asarray(j["val_steps"])
     assert np.isfinite(v).all() and len(v) == len(st)
     i = int(np.argmin(v))
     assert st[i] == j["best_step"], (st[i], j["best_step"])   # the selection is the curve's minimum
-    t = st >= TAIL
+    t = st >= tail
     d = np.abs(np.diff(np.log(v[t])))
     return {"best_step": int(st[i]), "final_step": int(st[-1]), "sel": float(v[i]), "final": float(v[-1]),
             "sel_over_final": float(v[i] / v[-1]), "undercut": float(1 - v[i] / v[-1]),
@@ -74,7 +77,7 @@ def fig(J, R):
             by.setdefault(R[i][1], []).append(dict(zip(st.tolist(), (v / v[-1]).tolist())))
     for a in S17.ARMS:
         for k in sorted(by[a][0]):
-            if k >= 5000:
+            if k >= 6800:   # the tail where the selecting runs' loss flattens
                 v = [d[k] for d in by[a]]
                 rec += [{"panel": 0, "arm": a, "x": k, "y": g(v)}, {"panel": 0, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
     sel = S17.selection(json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["17r"])
@@ -106,6 +109,9 @@ def main():
     rows = {f"{R[i][0]} {R[i][1]} s{R[i][2]}": {"run_dir": R[i][3], **read(J[i])} for i in sorted(J)}
     res = {"tail_from": TAIL, "flat": FLAT, "runs": rows,
            "noise_rule": {k: r["undercut"] < r["tail_noise"] for k, r in rows.items() if r["best_step"] != r["final_step"]}}
+    res["noise_rule_from"] = {str(w): {k: read(J[i], w)["undercut"] < read(J[i], w)["tail_noise"]
+                                       for i in sorted(J) for k in [f"{R[i][0]} {R[i][1]} s{R[i][2]}"]
+                                       if rows[k]["best_step"] != rows[k]["final_step"]} for w in TAILS}
     json.dump(res, open(os.path.join(HERE, "data", "s17_selection.json"), "w"), indent=1)
     if "--claims" not in sys.argv:
         fig(J, R)

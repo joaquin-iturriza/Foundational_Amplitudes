@@ -5,7 +5,8 @@
   "S": {
    "label": "from scratch, target's own $\\mu$, $\\sigma$",
    "color": "blue",
-   "marker": null
+   "marker": "o",
+   "ms": 2.5
   },
   "S_b": {
    "label": null,
@@ -15,7 +16,8 @@
   "SP": {
    "label": "from scratch, parent's $\\mu$, $\\sigma$",
    "color": "vermillion",
-   "marker": null
+   "marker": "s",
+   "ms": 2.5
   },
   "SP_b": {
    "label": null,
@@ -23,9 +25,10 @@
    "band": true
   },
   "C": {
-   "label": "fine-tuned, batch 385, lr 0.0018",
+   "label": "fine-tuned, parent's head",
    "color": "grey",
-   "marker": null
+   "marker": "P",
+   "ms": 2.5
   },
   "C_b": {
    "label": null,
@@ -35,7 +38,8 @@
   "LP": {
    "label": "fine-tuned, head fitted on frozen parent",
    "color": "sky",
-   "marker": null
+   "marker": "v",
+   "ms": 2.5
   },
   "LP_b": {
    "label": null,
@@ -43,9 +47,10 @@
    "band": true
   },
   "LPH01": {
-   "label": "fitted head, head lr x 0.1",
+   "label": "fine-tuned, fitted head at $0.1\\times$ the lr",
    "color": "purple",
-   "marker": null
+   "marker": "<",
+   "ms": 2.5
   },
   "LPH01_b": {
    "label": null,
@@ -53,9 +58,10 @@
    "band": true
   },
   "LPH0": {
-   "label": "fitted head, head frozen",
+   "label": "fine-tuned, fitted head frozen",
    "color": "orange",
-   "marker": null
+   "marker": "^",
+   "ms": 2.5
   },
   "LPH0_b": {
    "label": null,
