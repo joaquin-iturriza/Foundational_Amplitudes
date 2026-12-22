@@ -1,0 +1,107 @@
+{
+ "n_seeds": {
+  "S": 6,
+  "SPatS": 6,
+  "SP": 3,
+  "LP": 3,
+  "C": 3,
+  "LP*": 3,
+  "SP*": 6
+ },
+ "gm": {
+  "S": {
+   "test": 2.76e-06,
+   "val": 2.49e-06
+  },
+  "SPatS": {
+   "test": 1.37e-05,
+   "val": 1.36e-05
+  },
+  "SP": {
+   "test": 9.84e-06,
+   "val": 9.96e-06
+  },
+  "LP": {
+   "test": 1.65e-05,
+   "val": 5.02e-06
+  },
+  "C": {
+   "test": 2.83e-05,
+   "val": 1.01e-05
+  },
+  "LP*": {
+   "test": 6.45e-05,
+   "val": 5.94e-05
+  },
+  "SP*": {
+   "test": 4.69e-05,
+   "val": 4.63e-05
+  }
+ },
+ "ratios": {
+  "SP*/S": {
+   "test": {
+    "ratio": 17.0,
+    "band": 1.59
+   },
+   "val": {
+    "ratio": 18.6,
+    "band": 1.49
+   }
+  },
+  "LP*/SP*": {
+   "test": {
+    "ratio": 1.38,
+    "band": 1.49
+   },
+   "val": {
+    "ratio": 1.28,
+    "band": 1.57
+   }
+  },
+  "LP*/S": {
+   "test": {
+    "ratio": 23.4,
+    "band": 1.42
+   },
+   "val": {
+    "ratio": 23.9,
+    "band": 1.37
+   }
+  },
+  "SP/S": {
+   "test": {
+    "ratio": 3.57,
+    "band": 1.45
+   },
+   "val": {
+    "ratio": 4.0,
+    "band": 1.35
+   }
+  },
+  "LP*/LP": {
+   "test": {
+    "ratio": 3.9,
+    "band": 9.74
+   },
+   "val": {
+    "ratio": 11.8,
+    "band": 1.46
+   }
+  },
+  "SP*/SP": {
+   "test": {
+    "ratio": 4.77,
+    "band": 1.52
+   },
+   "val": {
+    "ratio": 4.65,
+    "band": 1.55
+   }
+  }
+ },
+ "outcome": {
+  "test": "B-c",
+  "val": "B-c"
+ }
+}
