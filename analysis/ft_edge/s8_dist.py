@@ -9,7 +9,7 @@ A third figure (D613: MSE and per-region errors beside them): per arm at the sel
 MSE(ln V/B) = mean r^2 and the median |r| in the four regions of readout.REG, from data/step<set>_read.json (readout.py
 collect), each the geometric mean over seeds with the lowest-highest seed as a bar (D254).
 
-    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
+    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
 """
 import json, os, subprocess, sys
 
@@ -46,6 +46,16 @@ PANELS["s18r"] = [("S", "Smu", "SP", "SPmu"), ("C", "LP", "S"), ("Cmu", "LPmu", 
 # from scratch at the target's own standardization repeated in the fine-tunes' panel as the reference, line only
 # (cold read 2026-12-22: the right panel had nothing to read the fine-tunes against)
 REF = {"s18r": {1: ("S",), 2: ("Smu",)}}
+import s22b_traj_fig as S22B  # noqa: E402   step 22 Part B: every 34000-step network, step 21's and step 22's in one set
+SETS["s22b"] = {a: (lab, c) for a, (lab, c, _) in S22B.LAB.items()}
+PANELS["s22b"] = list(S22B.COLS)
+JOIN = {"s22b": ("s21", "s22b")}   # a set read from several rereads
+# the true-against-predicted figure's arms, where a set has more than one ratio panel shows: the fine-tune and the
+# network from scratch at the two settings compared, and the reference
+TALL = {"s22b": 1.7}   # the legend box's height in plot boxes: eight two-line names
+TP_ARMS = {"s22b": {"S": r"scratch, target's $\mu$, $\sigma$, batch 385", "SPatS": r"scratch, parent's $\mu$, $\sigma$, batch 385",
+                    "LP": "fine-tuned, fitted head, batch 385", "SP*": r"scratch, parent's $\mu$, $\sigma$, batch 710",
+                    "LP*": "fine-tuned, fitted head, batch 710"}}
 # a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
 INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
@@ -53,10 +63,10 @@ FLOOR = R.FLOOR
 
 
 def per_arm(s):
-    _, runs = R.load(s)
     by = {}
-    for t, v in runs.items():
+    for t, v in ((t, v) for x in JOIN.get(s, (s,)) for t, v in R.load(x)[1].items()):
         a = t.split("|")[3].rsplit("_t", 1)[0]
+        a = S22B.NEW.get(a, a) if s in JOIN else a
         if a not in INVALID.get(s, ()):
             by.setdefault(a, []).append(v)
     return by
@@ -106,6 +116,9 @@ def spec(s):
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
              **({"ratio_ticks": [0.5, 1, 2]} if s == "s16r" else {"ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}),   # s16r: the asinh ratio axis, linear over the bulk (cold read 2026-12-21: 0-4 flattened it)
              "truth_band": r"ratio $1\pm1/\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
+    if s in TP_ARMS:
+        truep["records"] = [d for d in tp if d["arm"] in TP_ARMS[s]]
+        truep["arms"] = {a: dict(truep["arms"][a], label=lab) for a, lab in TP_ARMS[s].items()}
     if s in KEYED:   # eight full names do not fit the legend's box: colour keys the arm, line the loss
         for a in arms:
             arms[a]["label"] = None
@@ -117,6 +130,8 @@ def spec(s):
         truep["arms"] = {a: dict(truep["arms"][a], label=s17_read.ARMS[b][0]) for a, b in mu.items()}
         truep["ratio_h"] = 0.6   # cold read 2026-12-22: the ratio panel too flat to read the tail bins
         truep["ratio_ticks"] = [0, 1, 2, 4]
+    if s in TALL:
+        delta["spare_h_mult"] = TALL[s]
     return delta, truep
 
 
@@ -137,7 +152,14 @@ MEAS = (("all", r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm tru
 
 
 def measures(s):
-    """{arm: {measure: [per-seed values]}} at the selected checkpoint, from data/step<set>_read.json"""
+    """{arm: {measure: [per-seed values]}} at the selected checkpoint, from data/step<set>_read.json (a joined
+    set: from its rereads, by readout.regions, which wrote that file)"""
+    if s in JOIN:
+        out = {}
+        for a, vs in per_arm(s).items():
+            reg = [R.regions(v["lnt"].astype(float), v["r"].astype(float), v["ymin"]) for v in vs]
+            out[a] = {m: [g["all"]["mse"] if m == "mse" else g[m]["med_r"] for g in reg] for m, *_ in MEAS}
+        return out
     pr = json.load(open(os.path.join(HERE, "data", f"step{s[1:]}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
     out = {}
     for key, v in sorted(pr.items()):
@@ -154,7 +176,7 @@ BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")], "s18r": [("Smu", "#00
 
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
-    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
+    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
     arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
             for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
     rec = []
@@ -185,7 +207,7 @@ def measures_spec(s):
         k["key_mse"] |= {"marker": "o", "ms": 4, "line": "", "color": "grey", "open": True}
         arms = {**k, **arms}
     return {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_measures", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 4 if s in KEYED else 7, "legend_spare": True, "xscale": "linear",   # keyed: its taller legend pushes one row's ticks off the canvas
+            "sharey": False, "ncols": 4 if s in KEYED or s in TALL else 7, "legend_spare": True, "spare_h_mult": TALL.get(s, 1.0), "xscale": "linear",   # keyed: its taller legend pushes one row's ticks off the canvas
            
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",
             "panels": [{"label": lab, "xticks": [], "yscale": "log",
@@ -204,8 +226,9 @@ def claims(s):
     mode_seeds  each seed's modal bin of log10|r| (its peak, on the set's delta-plot bins) and its peak density"""
     by = per_arm(s)
     seeds = {}
-    for key in sorted(R.load(s)[1]):   # the same order per_arm reads them in
-        seeds.setdefault(key.split("|")[3].rsplit("_t", 1)[0], []).append(int(key.rsplit("|s", 1)[1]))
+    for key in (k for x in JOIN.get(s, (s,)) for k in R.load(x)[1]):   # the same order per_arm reads them in
+        a = key.split("|")[3].rsplit("_t", 1)[0]
+        seeds.setdefault(S22B.NEW.get(a, a) if s in JOIN else a, []).append(int(key.rsplit("|s", 1)[1]))
     delta, tp = spec(s)
     lnt = next(iter(by.values()))[0]["lnt"].astype(float)
     # the true-against-predicted figure's own bins (they span the predictions too; cold read 2026-12-22 found the
@@ -232,12 +255,15 @@ def claims(s):
 if __name__ == "__main__":
     s = sys.argv[1]
     if "--claims" in sys.argv:
-        pr = json.load(open(os.path.join(HERE, "data", f"step{s[1:]}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
-        seeds = {}   # each seed's value per measure, for a claim about one seed
-        for key, v in pr.items():
-            seeds.setdefault(key.split("|")[3].rsplit("_t", 1)[0], {}).update(
-                {m: {**seeds.get(key.split("|")[3].rsplit("_t", 1)[0], {}).get(m, {}), key.rsplit("|", 1)[1]: float("%.3g" % v[m])}
-                 for m, *_ in MEAS})
+        if s in JOIN:   # no step<set>_read.json: the seeds in per_arm's order (their run keys sorted)
+            seeds = {a: {m: [float("%.3g" % x) for x in v] for m, v in d.items()} for a, d in measures(s).items()}
+        else:
+            pr = json.load(open(os.path.join(HERE, "data", f"step{s[1:]}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
+            seeds = {}   # each seed's value per measure, for a claim about one seed
+            for key, v in pr.items():
+                seeds.setdefault(key.split("|")[3].rsplit("_t", 1)[0], {}).update(
+                    {m: {**seeds.get(key.split("|")[3].rsplit("_t", 1)[0], {}).get(m, {}), key.rsplit("|", 1)[1]: float("%.3g" % v[m])}
+                     for m, *_ in MEAS})
         print(json.dumps(claims(s) | {"seeds": seeds, "measures": {a: {m: float("%.3g" % np.exp(np.mean(np.log(v))))
                                                             for m, v in d.items()} for a, d in measures(s).items()}}))
         sys.exit()

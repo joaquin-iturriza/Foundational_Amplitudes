@@ -14,7 +14,7 @@ geometric mean with the lowest and highest seed as its band (D254).
   early_sel  every run whose selected checkpoint scores best_over_final > 1.05 (s21_read.json), stated, no figure;
              k_sel and the val/train, val/refit there are not read yet. LP's theta_0 is the parent with the parent's
              head (trajectory.build applies no ridge refit): its first output interval is left out, its a = 0 is that.
-    python3 analysis/ft_edge/s22_read.py   -> figs/ft_edge_s22_{outputs,blocks,interp,swap}.{png,pdf}, data/s22_read.json
+    python3 analysis/ft_edge/s22_read.py [--claims]   -> figs/ft_edge_s22_{outputs,blocks,interp,swap}.{png,pdf}, data/s22_read.json
 """
 import json, os, subprocess, sys
 
@@ -190,6 +190,8 @@ def main():
     out["missing"] = MISSING
     json.dump(out, open(os.path.join(HERE, "data", "s22_read.json"), "w"), indent=1)
     print("proxy_failed", out["proxy_failed"])
+    if "--claims" in sys.argv:   # the last {...} line, read by tools/verify_claims.py
+        print(json.dumps({k: out[k] for k in ("outputs", "blocks", "interp", "swap")}))
 
 
 if __name__ == "__main__":

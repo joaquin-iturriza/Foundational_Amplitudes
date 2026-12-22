@@ -305,6 +305,14 @@ def main():
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
     print(json.dumps({k: v for k, v in out.items() if "|" in k}, indent=0))
+    if "--claims" in sys.argv:   # the last {...} line, read by tools/verify_claims.py
+        rd = {k.replace("|", "_"): v for k, v in out.items() if "|" in k}
+        coh = [d["coherence_gm"] for v in list(rd.values()) for d in v["described_X"] if d]
+        rho = [r for v in rd.values() for r in v["rho1"]]
+        if R11:   # the largest factor between revision 7's reads and these
+            r7 = json.load(open(os.path.join(HERE, "data", "s22_probe_read.json")))
+            rd["r7_over_r11_max"] = r3(max(max(x / y, y / x) for k in out if "|" in k for x, y in zip(r7[k]["rho1"], out[k]["rho1"])))
+        print(json.dumps({**rd, "all": {"rho1_min": min(rho), "rho1_max": max(rho), "coherence_min": min(coh), "coherence_max": max(coh)}}))
 
 
 if __name__ == "__main__":

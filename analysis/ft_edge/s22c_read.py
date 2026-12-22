@@ -19,7 +19,7 @@ data/step22c_runs.json). SP has no continuation: not in this read.
           highest seed (D254).
 --test: test medians at theta_sel from the reread (readout.py collect s22c) and data/step22c_result_jsons.txt; k_sel's
 val/train and val/refit need a --best-only read on CC (not in this file yet).
-    python3 analysis/ft_edge/s22c_read.py [--fetch]   -> data/step22c_traj.json (fetch), data/s22c_read.json,
+    python3 analysis/ft_edge/s22c_read.py [--fetch] [--test] [--claims]   -> data/step22c_traj.json (fetch), data/s22c_read.json,
                                                         figs/ft_edge_s22c_{ratio,traj}.{png,pdf}
 """
 import json, os, subprocess, sys
@@ -184,7 +184,8 @@ def main():
         rec += [{"panel": 0, "arm": a + "p", "x": k / T, "y": gm([tr[a][s][k]["val"]["med_r"] for s in tr[a]])} for k in PAIR1]
     for x, s in RATIOS:
         n = f"{x}/{s}"
-        arms[n] = {"label": f"{SHORT[x]}\nover {SHORT[s]}", "color": LAB[x][1], "marker": LAB[x][2], "ms": 2.5,
+        # over the first arm: the arm's own colour and marker, already in the legend; over SPatS: dashed, its own entry
+        arms[n] = {"label": f"{SHORT[x]}, over\n{SHORT[s]}" if s == "SPatS" else None, "color": LAB[x][1], "marker": LAB[x][2], "ms": 2.5,
                    "line": "--" if s == "SPatS" else "-", "open": s == "SPatS"}
         arms[n + "b"] = {"label": None, "color": LAB[x][1], "band": True}
         for k in kd:
@@ -194,7 +195,7 @@ def main():
         rec += [{"panel": 1, "arm": n + "p", "x": k / T, "y": ratio(tr, x, s, k)[0]} for k in PAIR1]
     xl, TL = r"$k/T$, $k$ the step", "$T=34000$"
     draw("ratio", rec, arms, [{"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": xl, "vlines": [K0 / T]},
-                              {"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ of $X$ over that of $Y$", "yscale": "log", "xlabel": xl,
+                              {"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ / first arm's", "yscale": "log", "xlabel": xl,
                                "vlines": [K0 / T], "hlines": [1]}], 3, 1.2)
     # trajectory figure, fig. ft_edge_s21_traj's quantities on the joined grid
     arms, rec = {}, []
@@ -221,6 +222,9 @@ def main():
                              for key, ylab, f in qty], 4)
     print(json.dumps({n: {k: v for k, v in r.items() if k != "per_k"} for n, r in out["ratios"].items()}))
     print(json.dumps(join))
+    if "--claims" in sys.argv:   # the last {...} line, read by tools/verify_claims.py
+        after = {n: [v["ratio"] for k, v in r["per_k"].items() if KW <= int(k) / T < 1] for n, r in out["ratios"].items()}
+        print(json.dumps({**out, "range_after_warmup": {n: {"min": min(v), "max": max(v)} for n, v in after.items()}}))
 
 
 if __name__ == "__main__":

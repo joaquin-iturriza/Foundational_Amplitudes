@@ -83,7 +83,7 @@
    "open": true
   },
   "SPatS/S": {
-   "label": "scratch, parent's $\\mu$, $\\sigma$\nover scratch, own $\\mu$, $\\sigma$",
+   "label": null,
    "color": "green",
    "marker": "D",
    "ms": 2.5,
@@ -104,7 +104,7 @@
    "open": true
   },
   "LP/S": {
-   "label": "fine-tuned, fitted head\nover scratch, own $\\mu$, $\\sigma$",
+   "label": null,
    "color": "sky",
    "marker": "v",
    "ms": 2.5,
@@ -125,7 +125,7 @@
    "open": true
   },
   "LP/SPatS": {
-   "label": "fine-tuned, fitted head\nover scratch, parent's $\\mu$, $\\sigma$",
+   "label": "fine-tuned, fitted head, over\nscratch, parent's $\\mu$, $\\sigma$",
    "color": "sky",
    "marker": "v",
    "ms": 2.5,
@@ -146,7 +146,7 @@
    "open": true
   },
   "C/S": {
-   "label": "fine-tuned, parent's head\nover scratch, own $\\mu$, $\\sigma$",
+   "label": null,
    "color": "grey",
    "marker": "P",
    "ms": 2.5,
@@ -2098,7 +2098,7 @@
   },
   {
    "label": "$T=34000$",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$ of $X$ over that of $Y$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$ / first arm's",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
    "vlines": [

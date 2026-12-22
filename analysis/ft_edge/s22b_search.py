@@ -1,0 +1,50 @@
+"""ft_edge step 22 Part B, step [18] (words-check 2026-12-22, item 4): is the 34000-step search's pick, the lowest validation
+loss, also the setting of lowest median |ln r|? Descriptive, after the data. Needs `readout.py collect s22srch`.
+    python3 analysis/ft_edge/s22b_search.py   -> figs/ft_edge_s22b_search.{png,pdf}, data/s22b_search.json
+"""
+import json, os, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import readout as RO  # noqa: E402
+from s22b_read import r3  # noqa: E402
+
+
+def search():
+    """per observed trial of the 34000-step search (one seed): its ranking loss (driver_state val_loss) and, at its selected
+    checkpoint, the val and test median and MSE of ln V/B (reread s22srch); the ranks of the search's choice and of the lowest median"""
+    d = json.load(open(os.path.join(ROOT, "sweeps_local", "ftedge_s22_spsrch34k_ee_ttbar_nlo", "driver_state.json")))["trials"]
+    val, test, rows = RO.load("s22srch", "val")[1], RO.load("s22srch")[1], []
+    for v in (d.values() if isinstance(d, dict) else d):
+        if v.get("status") != "observed":
+            continue
+        k = [t for t in test if f"_t{v['hp_idx']}|" in t]
+        assert len(k) == 1, (v["hp_idx"], k)
+        a, b = RO.measures(val[k[0]]["r"].astype(float)), RO.measures(test[k[0]]["r"].astype(float))
+        rows.append({"trial": v["hp_idx"], "hp": v.get("hp") or v.get("params"), "loss": v["val_loss"], "val_med": a["med_r"],
+                     "val_mse": a["mse"], "test_med": b["med_r"], "test_mse": b["mse"]})
+    rows.sort(key=lambda r: r["loss"])
+    rank = lambda k: [sorted(x[k] for x in rows).index(r[k]) for r in rows]
+    rho = lambda k: r3(np.corrcoef(rank("loss"), rank(k))[0, 1])   # Spearman's, no ties
+    best = min(rows, key=lambda r: r["val_med"])
+    rec = [{"panel": 0, "arm": "pick" if r is rows[0] else "trial", "x": r["val_mse"], "y": r["val_med"]} for r in rows]
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s22b_search", "records": rec, "ncols": 2, "legend_spare": True, "xscale": "log",
+            "arms": {"trial": {"label": "hyperparameter setting,\none seed", "color": "grey", "marker": "o", "line": ""},
+                     "pick": {"label": "lowest validation loss:\nbatch 710, lr $2.9\\times10^{-2}$", "color": "purple", "marker": "X", "line": ""}},
+            "panels": [{"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": r"MSE$_{\rm val}(\ln V/B)$"}],
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right"}
+    p = os.path.join(HERE, "data", "s22b_search_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    out = {"rows": rows, "n": len(rows), "spearman_val_med": rho("val_med"), "spearman_val_mse": rho("val_mse"), "spearman_test_med": rho("test_med"),
+            "pick_val_med_rank": 1 + rank("val_med")[0], "pick_test_med_rank": 1 + rank("test_med")[0], "pick_val_med": r3(rows[0]["val_med"]),
+            "best_val_med": r3(best["val_med"]), "best_trial": best["trial"], "pick_over_best_val_med": r3(rows[0]["val_med"] / best["val_med"])}
+    json.dump(out, open(os.path.join(HERE, "data", "s22b_search.json"), "w"), indent=1)
+    print(json.dumps(out))   # one line, read by tools/verify_claims.py
+
+
+if __name__ == "__main__":
+    search()
