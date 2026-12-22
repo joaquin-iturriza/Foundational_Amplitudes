@@ -14253,25 +14253,25 @@ $8.39\times10^{-4}$, which the warmup undoes (Sec.~\ref{par:ftedge_headbody}). T
 or the body moving under it undo the start, we rerun that fine-tune with its fitted head frozen and with the head at a
 tenth of the learning rate, beside the unchanged fine-tune and both from-scratch networks, three seeds each at one
 code version (Fig.~\ref{fig:ftedge_s17_traj}). With the head frozen the validation median rises to $0.144$ by step
-416, against $0.123$ with the head free: within the seed band at every read step, far above the start's band of
-$0.002$. With the free head, the step-1 head on the body at step 416 gives $0.112$, close to the run's own
+416, against $0.123$ with the head free: within the seed band at every read step, far above the threshold of
+$0.002$ that keeps the start. With the free head, the step-1 head on the body at step 416 gives $0.112$, close to the run's own
 error, while the head at step 416 on the step-1 body gives $0.0226$. The body moving under the head undoes the start, so a slower head cannot
 keep it. On the test set at the selected checkpoint the fitted head with a tenth of the learning rate reaches
 $2.42\times10^{-5}$ and the fitted head with a free learning rate $2.83\times10^{-5}$, against $9.63\times10^{-5}$ for
-the unchanged fine-tune, within its seed spread of $6.71$, and $9.75\times10^{-6}$ from scratch at the target's own
-standardization (Fig.~\ref{fig:ftedge_s17r_measures}). At the final weights the slower head lies $0.387$ times the
+the unchanged fine-tune, both within that run's seed spread of a factor $6.71$, and $9.75\times10^{-6}$ from scratch at the target's own
+standardization (Fig.~\ref{fig:ftedge_s17r_measures}). At the final weights the slower head lies at $0.387$ times the
 unchanged fine-tune's validation median, beyond the band, and within the band of the from-scratch network at the
 target's own standardization ($2.33$ times its median); this outcome was not stated in advance.
 The refit stall between steps 885 and 1882 does not reproduce at this code version
 (Fig.~\ref{fig:ftedge_s17_blocks}). Per block $\ell$, the ratio
-$q_\ell=\mathrm{refit}_\ell(1882)/\mathrm{refit}_\ell(885)$ of the fine-tune lies within the seed spread of the
+$q_\ell=\text{refit}_\ell(1882)/\text{refit}_\ell(885)$ of the fine-tune lies within the seed spread of the
 from-scratch network's at the target's standardization in every block ($0.702$ to $0.976$ times it), whose refits also
 stay flat ($2.40\times10^{-4}$ to $2.51\times10^{-4}$ on the last representation); only the from-scratch network at
 the parent's standardization improves its features there, from $8.4\times10^{-4}$ to $2.61\times10^{-4}$ on the last representation. No block separates,
 so the stall is not located at three seeds.
 The validation-loss selection picks a checkpoint other than the last only where the loss has flattened before the
 end of training (Fig.~\ref{fig:ftedge_s17_selection}). In every run that selects early, the selected loss lies at most
-$5.31\%$ below the final one, but for one run with the head frozen at $39.9\%$; in 8 of those 11 runs, with
+$5.31\%$ below the final one, except for one run with the head frozen, at $39.9\%$; in 8 of those 11 runs, with
 the fine-tunes of Sec.~\ref{par:ftedge_headbody} included, this is below the median change between consecutive
 evaluations after step 7650 (not drawn).
 Meanwhile the validation median keeps falling: the unchanged fine-tune's selected checkpoint is up to $5.96$ times
