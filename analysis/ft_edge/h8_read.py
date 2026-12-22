@@ -3,13 +3,14 @@
 The step-17 runs train training.loss=HETEROSC (beta 0, heterosc_mu_only false): the minimized loss is the per-event
 NLL r^2 / (2 sigma^2) + ln sigma (r = mu - y, standardized), the mean of every training event (one process). The linear
 probe fits only the mean row of the head; the sigma row stays the parent's. For each run dir, on its kept step
-checkpoints (job_traj.sh --keep-steps) up to MAX_STEP and on theta_0 (the run's own rebuild, trajectory.build):
+checkpoints (job_traj.sh --keep-steps) up to MAX_STEP, and the rebuild (trajectory.build, no probe) for reference:
   per step    on all D training events: NLL, mean ln sigma, mean r^2 / sigma^2, MSE of r (standardized) and of
               ln(V/B) (x prepd_std^2), median |ln ratio|
   steps 1,5,10  (the step-1 checkpoint is the start: the warmup's lr is 0 at step 0) the full-batch gradient of the NLL split into its mean term (sigma detached: the gradient through mu)
-              and its sigma term (mu detached: through sigma), per parameter group, with the MSE's gradient beside them
+              and its sigma term (mu detached: through sigma), per parameter group, with the MSE's gradient, the L2 penalty's
+              (reg) and the optimizer's (train = nll + reg) beside them
   update      d = theta_next - theta_base (live weights, the next kept checkpoint; 1 -> 2 is the first update): per group ||d||, the cosine of d to -g (NLL), -g_mu, -g_sigma,
-              -g_mse, the first-order changes g.d of each, and the NLL and MSE at theta_0 + a d_group (d on that group
+              -g_mse, the first-order changes g.d of each, and the NLL and MSE at theta_base + a d_group (d on that group
               only), a in ALPHAS
 Groups: trajectory.group_of's (embedding_frames, block<i>), the head's mean and sigma rows apart, and the optimizer's
 kinds (muon: optim.muon.is_muon_param; adamw: every other parameter).
@@ -91,6 +92,11 @@ def evaluate(exp, want_grad):
     assert n == D, f"{n} training events read, the run trains on {D}"
     if want_grad:
         G = {k: {nm: v / n for nm, v in g.items()} for k, g in G.items()}
+        # the penalty _batch_loss_lloca adds (lambda * L2): its own term, and in "train", the gradient the optimizer saw
+        reg = exp._reg_term(model)
+        gr = torch.autograd.grad(reg, list(params.values()), allow_unused=True) if torch.is_tensor(reg) and reg.requires_grad else [None] * len(params)
+        G["reg"] = {nm: (g.double() if g is not None else torch.zeros_like(p, dtype=torch.float64)) for (nm, p), g in zip(params.items(), gr)}
+        G["train"] = {nm: G["nll"][nm] + G["reg"][nm] for nm in params}
     out = {k: v / n for k, v in acc.items()}
     out["mse_ln"] = out["mse"] * std ** 2
     out["med_abs_ln"] = float(np.median(np.concatenate(absr)))
@@ -132,7 +138,8 @@ def run_one(rd):
         if kb not in steps or ks.index(kb) + 1 >= len(ks):
             continue
         kn = ks[ks.index(kb) + 1]
-        base = {k: v.to(theta0[k].device) for k, v in load(steps[kb]).get("model_live", load(steps[kb])["model"]).items()}
+        cb = load(steps[kb])
+        base = {k: v.to(theta0[k].device) for k, v in cb.get("model_live", cb["model"]).items()}
         nxt = load(steps[kn]); nxt = nxt.get("model_live", nxt["model"])
         model.load_state_dict(base)
         _, G = evaluate(exp, True)

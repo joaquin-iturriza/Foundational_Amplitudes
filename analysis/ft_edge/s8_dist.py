@@ -119,7 +119,7 @@ def measures(s):
     return out
 
 
-BAND_REF = {"s17r": [("SP", "#999999"), ("S", "#0072B2")]}   # step 17: the text reads every fine-tune against both from-scratch arms
+BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")]}   # step 17: the text reads every fine-tune against both from-scratch arms
 
 
 def measures_spec(s):
