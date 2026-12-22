@@ -14,7 +14,7 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 [ $# -eq 0 ] && [ -n "$PROBE_ARGS" ] && set -- $(cat "$PROBE_ARGS")
 [ $# -gt 0 ] || { echo "PROBE_FAIL no arguments (give them or PROBE_ARGS)"; exit 2; }
-OUT=runs/ftedge_s22_probe; mkdir -p "$OUT"
+OUT="${PROBE_OUT:-runs/ftedge_s22_probe}"; mkdir -p "$OUT"   # PROBE_OUT: a separate dir for a rerun of a run already probed (the skip is by name)
 RC=0; STEPS=""
 for d in "$@"; do
     case "$d" in steps=*) STEPS="${d#steps=}"; STEPS="${STEPS//,/ }"; continue;; esac

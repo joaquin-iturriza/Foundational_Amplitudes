@@ -317,3 +317,27 @@ job FA-ccin2p3-b8c0beb5 still running, data/step22_probe.json not fetched). Repl
      pick read against the predicted lr ~ S's lr / R; A-ii: the A0 representation reads at matched k/T; unresolved or
      check failed: the next attempt designed at once (why the probe's step differs from the run's own, then the probe
      fixed); incomplete: the missing reads rerun.
+
+=== Revision 8 (2026-12-22), after the reviews; told beside the outcomes ===
+Part C read's operational rules (s22c_read.py), written in the reader before its first fetch of the continuations'
+  data, after the design review (revision 3 named the outcome, not its operation): ratio X/S per k of the seed
+  geometric means of the val median, band exp(2 se) from both arms' per-seed ln (ddof 1); the anneal read
+  d = ln ratio(34000) - ln ratio(23320) with se from the paired per-seed changes: "opens in the anneal" d > 2 se
+  (revision 4's case), "closes in the anneal" d < -2 se (a third case revision 4 did not name), else "set before
+  the anneal"; k_stop = the first k with k/T >= 0.1 from which no later k' lies below it beyond 2 se of the paired
+  change.
+SP at 34000's fidelity failure (revision 7's "check failed: the next attempt designed at once"): seed 43 (trial 11721)
+  at 15996 probe med_r0 0.051212 against the stored 0.050994 (rel 4.3e-3); the other 131 probe reads are within
+  2.1e-4 (median 6e-6). The outputs-only read of the same checkpoint (a second build, CPU against GPU) agrees with the
+  stored value to 1.4e-4, so the stored read reproduces and the probe's read is the one that differs. Cases: (f1) state
+  carried from the probe's earlier reads in the same build (its 10 training steps at 5164 and 7528 change something
+  load_state_dict does not restore); (f2) the probe's build differs at this checkpoint; (f3) the probe's read does not
+  reproduce itself (non-determinism amplified at an excursion: val median 0.051 between 0.019 at 7528 and 0.0037 at
+  23320). Test: job_probe.sh at the current code (with the repeated-read floor) in two jobs, PROBE_OUT apart from the
+  original probe's: "alone" (step 15996 only, fresh build) and "seq" (5164, 7528, 15996, as the original), each on
+  SP seeds 43 and 42 (trials 11721, 11720; 42 the control that passed). Reading: seq reproduces 0.051212 and alone
+  gives the stored value: f1, the probe rebuilt per read (or the leaking state found and restored), every probe read
+  rerun; both give the stored value: f3 (the original read did not reproduce), the floor and the two reruns' spread
+  set the read's resolution; both give 0.051212: f2, the build's difference found before any label is read. No label
+  of SP is read until one of these holds. Cost 2 jobs x ~0.1 GPU-h at --time 00:30:00; no review (a read of kept
+  checkpoints, no training run; revision 5's reviews list the probe's code reviews, repo-reviewer covers this).
