@@ -3,7 +3,7 @@ F1' (runs/ftedge_s22_valcheck_r3, job_valcheck.sh with 10 repeats and --hash-fra
 one more draw of the 10 repeats, trajectory.pred_ok); the confirmation (FIX B) per run, only on runs whose 10 free
 repeats spread by more than tol_F1b: their 3 hashed repeats must spread by <= tol_F1b; per arm rel_sd and the frame
 vectors the regularizers change per validation (FIX A, described). F3' (runs/ftedge_s22_check_r11, job_check.sh outs
-with 10 repeats): per continuation and kept step (0 excluded) agree_r11.
+with 10 repeats): per continuation and kept step (0 excluded) agree_r11. F3 kept for the check's probe reads (f3_probe).
     python3 analysis/ft_edge/s22_r11_read.py [--fetch]   -> data/s22_r11_read.json
 """
 import json, os, re, subprocess, sys
@@ -31,6 +31,24 @@ def arm_of(rd):
     return f"s{m.group(1)}_{m.group(2)}"
 
 
+def f3_probe():
+    """revision 11 keeps F3 for the check's probe reads: each continuation's probe med_r0 at 24388, 28660, 33000 against
+    its stored trajectory med_r at k, within 4 x 2^-24 x 2^floor(log2 max|z_k|) x sigma (max|z| from
+    data/valcheck_r2/maxz.json, the outputs-only npz of the same continuation; sigma its prepd_std)"""
+    c = json.load(open(os.path.join(DATA, "step22c_check.json")))
+    mz = json.load(open(os.path.join(DATA, "valcheck_r2", "maxz.json")))
+    rows = []
+    for rd, p in sorted(c["probe"].items()):
+        a, t = rd.split("runs/")[-1].split("/")[:2]
+        m, sig = mz[f"runs/ftedge_s22_check/{a}_{t}_outs.json.npz"], c["outputs"][rd]["prepd_std"]
+        for x in p["reads"]:
+            k, ref = x["step"], c["traj"][rd].get(str(x["step"]))
+            tol = float(4 * 2.0 ** -24 * 2.0 ** np.floor(np.log2(m[f"z_{k}"])) * sig)
+            rows.append({"run": rd, "arm": arm_of(rd), "k": k, "over_tol": None if ref is None else abs(x["med_r0"] - ref) / tol,
+                         "agree": ref is not None and abs(x["med_r0"] - ref) <= tol})
+    return rows
+
+
 def read(raw):
     f1, conf, arms = [], [], {}
     for n, r in sorted(raw["f1"].items()):
@@ -52,7 +70,8 @@ def read(raw):
             if s["step"] and "agree_r11" in s:
                 f3.append({"run": n, "arm": arm_of(o["run_dir"]), "step": s["step"], "agree_r11": s["agree_r11"],
                            "miss_sd": s["miss_sd_r11"]})
-    return {"f1": f1, "f1_failed": [r["run"] for r in f1 if not r["agree_r11"]],
+    f3p = f3_probe()
+    return {"f3_probe": f3p, "f3_probe_failed": [r for r in f3p if not r["agree"]], "f1": f1, "f1_failed": [r["run"] for r in f1 if not r["agree_r11"]],
             "confirmation": conf, "cause_confirmed": bool(conf) and all(c["pass"] for c in conf),
             "f3_reads": len(f3), "f3_failed": [r for r in f3 if not r["agree_r11"]],
             "per_arm": {a: {"rel_sd_median": float(np.median(v["rel_sd"])), "rel_sd_max": float(max(v["rel_sd"])),
@@ -64,7 +83,7 @@ def main():
         fetch()
     res = read(json.load(open(os.path.join(DATA, "s22_r11_raw.json"))))
     json.dump(res, open(os.path.join(DATA, "s22_r11_read.json"), "w"), indent=1)
-    print(json.dumps({k: res[k] for k in ("f1_failed", "cause_confirmed", "f3_reads")}),
+    print(json.dumps({k: res[k] for k in ("f1_failed", "cause_confirmed", "f3_reads")}), f"F3 probe {len(res['f3_probe'])} reads, failed {len(res['f3_probe_failed'])}, max {max(r['over_tol'] or 0 for r in res['f3_probe']):.3g}",
           f"F3' failed {len(res['f3_failed'])}", json.dumps(res["confirmation"]), json.dumps(res["per_arm"]), sep="\n")
 
 

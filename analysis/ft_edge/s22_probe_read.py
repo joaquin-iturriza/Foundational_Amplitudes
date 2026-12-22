@@ -65,17 +65,23 @@ R9 = "--r9" in sys.argv or R11   # revision 9: the rerun with floors (runs/ftedg
 SUF = "_r11" if R11 else "_r9" if R9 else ""
 
 
-def r11_state():
-    """revision 11 (revision 10's scope with F1' and F3' in F1b's and F3's place): every arm "ok" when F1' agrees for
-    all 51 runs, F3' at every read and the check's continuation probe reads hold F3, and the other noise source is found
-    (the deterministic-kernel diagnostic: hashed repeats exact); else "failed" for the arms a failing run refuses"""
+def r11_failed():
+    """revision 11 (revision 10's scope with F1' and F3' in F1b's and F3's place): the check arms (S, SPatS, LP, C) that
+    a failing run refuses: F1' for any of the 51 runs, F3' at a continuation's read, F3 at a check probe read. Refuses
+    every label unless the other noise source is found (the deterministic diagnostic on each confirmation run: its 3
+    hashed repeats identical)"""
     r = json.load(open(os.path.join(HERE, "data", "s22_r11_read.json")))
-    det = [json.loads(l) for l in open(os.path.join(HERE, "data", "valcheck_det_rows.jsonl"))]
-    found = len(det) == len(r["confirmation"]) and all(x["deterministic"] and x["hashed_spread_over_tol"] == 0 for x in det)
-    assert found, "revision 11: the other noise source is not found; no label is read"
-    bad = {x["arm"] for x in r["f1"] if not x["agree_r11"]} | {x["arm"] for x in r["f3_failed"]}
-    assert not bad, f"revision 11: F1'/F3' fail for {bad}: map them to revision 7's scope before reading labels"
-    return {a: "ok" for a in ARMS}
+    def name(rd):   # job_valcheck.sh's json name: <sweep>_<trial>.json, a continuation's <sweep>_<trial>_read.json
+        p = rd.rstrip("/").split("/")
+        return f"{p[-3]}_{p[-2]}_read.json" if p[-1] == "read" else f"{p[-2]}_{p[-1]}.json"
+    names = {name(v["run_dir"]): v for v in map(json.loads, open(os.path.join(HERE, "data", "valcheck_det_rows.jsonl")))}
+    found = r["confirmation"] and all(c["run"] in names and names[c["run"]]["deterministic"]
+                                      and names[c["run"]]["hashed_spread_over_tol"] == 0 for c in r["confirmation"])
+    assert found, "revision 11: the other noise source is not found on every confirmation run; no label is read"
+    arm = lambda a: {"scr": "S", "S": "S", "spats": "SPatS", "SPatS": "SPatS", "sp": "SP", "LP": "LP", "C": "C"}.get(a.split("_")[1])
+    bad = {x["arm"] for x in r["f1"] if not x["agree_r11"]} | {x["arm"] for x in r["f3_failed"]} | {x["arm"] for x in r["f3_probe_failed"]}
+    # an arm the run name does not tell (s17/s21 "ft": LP or C) refuses as S does, all: the safe side
+    return sorted({arm(a) if arm(a) in SCOPE else "S" for a in bad})
 
 
 def fidelity(x, ref):
@@ -93,7 +99,7 @@ def resolved(g_x, g_s):
     return [x for x in g_x if keep(x)], [x for x in g_s if keep(x)], [x for x in g_x + g_s if not keep(x)], b
 
 
-def check(c, conts):
+def check(c, conts, r11=False):
     """revision 7's check, from data/step22c_check.json {"probe": {rd: probe json}, "outputs": {rd: outputs-only json},
     "traj": {rd: {k: val med_r}}}; conts the latest continuation per (arm, seed). Returns ({arm: "ok" | "failed" |
     "pending"}, rows): S's state and each X's against S."""
@@ -108,13 +114,15 @@ def check(c, conts):
             o = c["outputs"].get(rd)
             if o is None or rd not in c["probe"]:
                 st[arm] = "pending"; break
-            bad |= o.get("cpu_gpu_rel_max") is None or o["cpu_gpu_rel_max"] > TOL
+            if not r11:   # revision 11: F3' (s22_r11_read.py) in place of the 1e-3 tests
+                bad |= o.get("cpu_gpu_rel_max") is None or o["cpu_gpu_rel_max"] > TOL
             meas = {r["step"]: r.get("d_out_rms") for r in o["steps"]}
             for x in c["probe"][rd]["reads"]:
                 k = x.get("step")
                 if k not in PAIRS or x.get("missing"):
                     continue
-                bad |= fidelity(x, c.get("traj", {}).get(rd, {}).get(str(k))) is not True
+                if not r11:   # revision 11: F3 for these reads (s22_r11_read.py f3_probe)
+                    bad |= fidelity(x, c.get("traj", {}).get(rd, {}).get(str(k))) is not True
                 p, m = step_size(x), meas.get(k + 1)
                 if not p or not m:
                     rows.append({"arm": arm, "run_dir": rd, "k": k, "zero_change": True}); continue
@@ -220,10 +228,11 @@ def main():
         fetch_check()
     d = json.load(open(os.path.join(HERE, "data", f"step22_probe{'_r2' if R9 else ''}.json")))
     cf = os.path.join(HERE, "data", "step22c_check.json")
-    cst, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts())
-    if R11:   # revision 7's check rows stand (the probe's change against the continuations' measured one)
-        assert crows and all(r.get("agree") is not False for r in crows if "q_over_qS" in r), crows
-    state = r11_state() if R11 else refused(cst)
+    cst, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts(), r11=R11)
+    if R11:   # revision 10's scope: an arm F1'/F3'/F3 fails for is "failed" in the check state, then refused() as revision 7
+        for a in r11_failed():
+            cst[a] = "failed"
+    state = refused(cst)
     traj = {T: json.load(open(os.path.join(HERE, "data", f"step{SRC[T]}_traj.json"))) for T in READS}
     from s21_fig import LAB
     out, rec = {"R": r3(R), "check": cst, "check_rows": crows, "fidelity_failed": []}, []
