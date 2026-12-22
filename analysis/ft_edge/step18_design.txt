@@ -1,0 +1,85 @@
+ft_edge step 18 design (2026-12-22), from the step-17 read (par:ftedge_fittedhead @07e6f679e, data/s17_read.json
+@e88a34ee4).
+
+His words (D631, 2026-11-28T19:09): "if this is not it, and we really are not keeping the edge, then investigate the
+training trajectory, what the weights do across the training, really really look into anything and everything you can
+think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
+call it a day."
+
+Where step 17 left it (one-loop e+e- -> t tbar, V/B, D_train 3162, the parent's standardization mu 0.220 sigma 5.474;
+LP = the fine-tune at batch 385, lr 0.0018, layer_decay 1.0, 8500 steps, 850-step warmup, cosine, with
+fine_tune.linear_probe: its head fitted by ridge on the frozen parent):
+- LP starts at val median 8.39e-4 (C, the parent's head, at 1.32; S, from scratch at its own standardization, ends at
+  7.28e-6 val, 9.75e-6 test). With the head frozen (LPH0) the rise is the same (0.144 vs 0.123 by step 416): the body
+  moving under the head undoes the start, a slower head cannot keep it (the step-17 design's second outcome; its named
+  next attempt: "the body's lr in the warmup (a body lr scale or a longer warmup on the blocks only)").
+- The body keeps the information: LP's ridge refit on its last representation 8.46e-4 (step 1) -> 4.86e-4 (416)
+  while the network's error rises ~150x; the swap read says the body re-mixes its features under the head.
+- New, zero cost (s17_read first_steps): the loss is lost from the first steps, at tiny lr. LP's training MSE of
+  ln(V/B) (the minimized loss, up to sigma^2) 8.13e-6 (step 1, lr 2.15e-6) -> 8.56e-6 (2) -> 1.44e-5 (5, lr 1.08e-5)
+  -> 3.74e-5 (10, lr 2.15e-5) -> 1.95e-3 (92, lr 1.98e-4); LPH0 alike; over the same steps C's falls 2.35 -> 2.15,
+  S's 0.0381 -> 0.0262. The optimizer raises the very loss it descends, on the whole training set, at an lr 85-850x
+  below the peak. Per-group distance from the start at step 10 (step17r_traj.json): embedding 6e-4, every block 1e-4.
+
+Hypothesis H6 (what step 18 tests): the fitted start sits at a loss 3e5x below C's (8e-6 against 2.35), in a valley
+far narrower than the step the optimizer takes. MuonAdamW's steps are normalized: Muon's orthogonalized update and
+Adam's elementwise one have a size set by the lr, not by the gradient, so as the loss nears its floor the step does not
+shrink. A step of fixed size in a valley of width w raises the loss once lr x (update RMS) exceeds ~w, whatever the
+gradient says. Then: (i) the rise is set by the lr each parameter group reaches, not by the step count; (ii) which
+groups' lr matters says which part of the network (the Muon matrices of the blocks, or the AdamW groups: embedding,
+linear_in, norms, biases, head) the start is fragile in; (iii) holding those groups' lr down holds the start.
+Alternative H7: the batch gradient's noise (batch 385 of 3162 events) points away from the full-batch descent at the
+start, so any step, normalized or not, raises the full-set loss; then the rise follows the cumulative lr, not the lr
+reached, and no group separates.
+
+Question: does the fitted start survive when the body's lr is held down in the warmup, which groups' lr undoes it, and
+is the rise set by the lr reached (H6) or by the distance travelled (H7)?
+
+Arms (seeds 42, 43, 44, at LP's settings exactly unless said; existing keys, no new code: fine_tune.muon_warmup_steps
+and fine_tune.adamw_warmup_steps, D303, multiply the Muon / AdamW groups' lr by min(1, k / N) on top of the schedule's
+own 850-step warmup; run.py's sigma stage sets both to 0; tests/test_muon_warmup.py):
+  LP     the control at this commit (step 15's same-config rerun was 11x off; step 17's LP is the second reference).
+  LPM    LP + fine_tune.muon_warmup_steps=8500: the blocks' Muon matrices at lr x k/8500 (2.2e-6 at step 92, 1.8e-4 at
+         850, the peak only at the end): the body's matrices held down through the warmup.
+  LPA    LP + fine_tune.adamw_warmup_steps=8500: the AdamW groups (embedding, linear_in, norms, biases, head) held down.
+  LPMA   both: every group at lr x k/8500 on top of the schedule.
+12 runs (4 arms x 3 seeds). C, S, SP of step 17 are the end references (same launch path; the path's
+reproducibility is read on LP against step 17's LP).
+
+Readouts (job_traj.sh --keep-steps, the same 24 read steps as step 17; trajectory.py unchanged): val and train median
+and train MSE, the refit, per-group dist_rel and step_rel, the swap reads, at every checkpoint; the scheduled lr per
+group (the logged lr is the schedule's; the multipliers are known); test median, MSE(ln V/B), the four regions, delta and
+true-against-predicted at theta_sel and val at theta_8500; band max(s, 2.38). sigma_mu_check on runs with best 8500.
+
+Pre-stated outcomes (threshold: an arm "keeps the start" at step k while its training MSE stays below LP's step-1 value
+x max(s, 2.38), s the arm's 3-seed max/min at that step; the rise step k_r = the first read step above it; the lr at the
+rise = each group's effective lr there):
+  (a) LPM keeps the start beyond LP's k_r and LPA rises with LP: the blocks' Muon steps undo it. Next: the start is
+      fragile in the block matrices; a fine-tune that moves them only as far as the valley allows (LPM's whole run is
+      the first such fine-tune; read its end against C, S, SP) and the valley's width read directly (the loss along a
+      Muon step's direction at the start, a CPU read on the kept step-1 checkpoint).
+  (b) LPA keeps it and LPM rises with LP: the AdamW groups (embedding first, as the step-10 distances suggest) undo
+      it; next as (a) on those groups.
+  (c) only LPMA keeps it: both; next: the lr below which the start survives, read off LPMA's k_r.
+  (d) none keeps it beyond LP's k_r, LPMA included (its lr at step 10 is 2.5e-8): H6 fails; the rise does not need an
+      lr-sized step; next: H7, the batch noise (a full-batch arm, batch 3162, at LPMA's settings).
+  H6 against H7 within (a)-(c): across the held-down arms, k_r falling at matching effective lr (within one read step)
+  is H6; at matching cumulative lr sum_k lr(k) is H7; if both match within the read steps' spacing it is undecided and
+  said so.
+  At the end, every outcome: each arm's theta_sel test median and theta_8500 val against LP, C, S and SP (band
+  max(s, 2.38)). An arm that keeps the start longer and ends beyond LP (worse) has paid for it in the blocks' training
+  (its lr reaches the peak only at the end): said so, not read as "the start does not matter".
+
+Prior: (a) or (c). Muon's step has a fixed spectral size per matrix and the blocks are where the swap read puts the
+re-mixing; but the embedding moves 6x further than the blocks by step 10 (AdamW's first steps are near sign-sized), so
+(b) is not excluded. Both outcomes change what is done next (a-c: which groups a fine-tune must hold; d: the batch).
+
+Not a few lr tests (D631): the arms move no searched hyperparameter; they hold groups' lr down only to locate the
+mechanism, read with the trajectory, the per-group distances and the swap at every checkpoint, and every outcome has
+its next attempt.
+
+Cost: 12 runs, CC only (no Jean Zay), --time=00:40:00 (step 17's jobs as step 16's, under 25 min); 12 x 0.4 = 4.8 GPU-h
+est., at most 8 GPU-h at the wall. submit_step2.py --picks s18 (arms LP, LPM, LPA, LPMA, as s17's LP through
+sweep_config_ftedge_s18_ft_ee_ttbar_nlo.yaml = s17's ft config with sweep_name only), trial indices 11500-11532, run
+names ftedge_s18_* (the study's ftedge_* glob); --keep-steps (~0.34 GB per run, ~4 GB; CC free disk read first). A set
+s18r in cells.py with step 17's C, S, SP beside the four arms; reread CPU job; `FTEDGE_STEP=18r readout.py traj --cat`.
