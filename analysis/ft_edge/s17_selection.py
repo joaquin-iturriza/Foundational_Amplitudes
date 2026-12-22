@@ -70,9 +70,7 @@ def fig(J, R):
     for a, (lab, c, m) in S17.ARMS.items():
         arms[a] = {"label": lab, "color": c, "marker": m, "ms": 4}
         arms[a + "_b"] = {"label": None, "color": c, "band": True}
-        # dodged in x by the arm's order (+-0.3% of the step, ~25 steps): most arms select step 8500 itself
-        arms[a + "_sel"] = {"label": None, "color": c, "marker": "D", "ms": 5, "line": "None",
-                            "dx": 1 + 0.003 * (list(S17.ARMS).index(a) - (len(S17.ARMS) - 1) / 2)}
+
     by, selk = {}, {}
     for i, j in J.items():
         if R[i][0] == "s17r":
@@ -82,8 +80,8 @@ def fig(J, R):
     for a in S17.ARMS:
         ks, ys = [k for k, _ in selk[a]], [y for _, y in selk[a]]   # the selected step: median over seeds, bar min-max
         km = float(np.median(ks))
-        rec.append({"panel": 0, "arm": a + "_sel", "x": km, "y": g(ys), "xerr": [km - min(ks), max(ks) - km],
-                    "yerr": [g(ys) - min(ys), max(ys) - g(ys)]})
+        # its own panel, arms side by side: on the curves the selected steps' bars covered each other at L ~ 1
+        rec.append({"panel": 1, "arm": a, "x": list(S17.ARMS).index(a), "y": km, "yerr": [km - min(ks), max(ks) - km]})
         for k in sorted(by[a][0]):
             if k >= TAIL:   # the noise window, where the lr is below 3% of its peak
                 v = [d[k] for d in by[a]]
@@ -92,14 +90,16 @@ def fig(J, R):
     for n, a in enumerate(S17.ARMS):
         v = [x["sel_over_final"] for x in sel[a].values()]
         m = g(v)
-        rec.append({"panel": 1, "arm": a, "x": n, "y": m, "yerr": [max(m - min(v), 0.0), max(max(v) - m, 0.0)]})
+        rec.append({"panel": 2, "arm": a, "x": n, "y": m, "yerr": [max(m - min(v), 0.0), max(max(v) - m, 0.0)]})
     for a in S17.ARMS:   # the left panel's arms as lines, the right panel's as points
         arms[a]["line"] = "-"
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s17_selection", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 2, "legend_spare": True, "xscale": "linear",
+            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "linear",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left",
             "panels": [{"label": "", "xlabel": "training step $k$", "yscale": "log",
                         "ylabel": r"$L_{\rm val}(k)\,/\,L_{\rm val}(8500)$"},
+                       {"label": "", "xticks": [], "yscale": "linear",
+                        "ylabel": r"selected step $k_{\rm sel}$"},
                        {"label": "", "xticks": [], "yscale": "log",
                         "ylabel": r"$\mathrm{med}_{\rm val}|r|(\theta_{\rm sel})\,/\,\mathrm{med}_{\rm val}|r|(\theta_{8500})$"}]}
     p = os.path.join(HERE, "data", "s17_selection_spec.json")

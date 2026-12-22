@@ -7574,7 +7574,7 @@
  "panels": [
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|r|$",
    "yscale": "log",
    "vlines": [
     850
@@ -7596,7 +7596,7 @@
   },
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm val}\\,|\\ln((V/B)_{\\rm ridge}/(V/B)_{\\rm true})|$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|r_{\\rm ridge}|$",
    "yscale": "log",
    "vlines": [
     850

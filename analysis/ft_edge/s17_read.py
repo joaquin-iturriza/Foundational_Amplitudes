@@ -157,7 +157,7 @@ def figs(s, B):
     for a, (lab, c, m) in ARMS.items():
         arms_t[a] = {"label": lab, "color": c, "marker": m, "ms": 2.5}
         arms_t[a + "_b"] = {"label": None, "color": c, "band": True}
-    YL = {"val": MED, "refit": r"$\mathrm{med}_{\rm val}\,|\ln((V/B)_{\rm ridge}/(V/B)_{\rm true})|$",
+    YL = {"val": r"$\mathrm{med}_{\rm val}|r|$", "refit": r"$\mathrm{med}_{\rm val}|r_{\rm ridge}|$",   # r defined in the caption, one notation over the four panels
           "swap_h1": r"$\mathrm{med}_{\rm val}|r|$, head at $k{=}1$ on body at $k$",
           "swap_b1": r"$\mathrm{med}_{\rm val}|r|$, head at $k$ on body at $k{=}1$"}
     rec = []

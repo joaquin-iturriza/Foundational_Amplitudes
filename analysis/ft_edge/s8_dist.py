@@ -119,7 +119,7 @@ def measures(s):
     return out
 
 
-BAND_REF = {"s17r": "SP"}   # step 17: the text reads every fine-tune against scratch at the parent's standardization
+BAND_REF = {"s17r": [("SP", "#999999"), ("S", "#0072B2")]}   # step 17: the text reads every fine-tune against both from-scratch arms
 
 
 def measures_spec(s):
@@ -134,13 +134,15 @@ def measures_spec(s):
             assert len(ys) == len(by[a][m]), f"{s} {a} {m}: a seed without a positive value"
             g = float(np.exp(np.mean(np.log(ys))))
             rec.append({"panel": p, "arm": a, "x": i, "y": g, "yerr": [max(g - min(ys), 0.0), max(max(ys) - g, 0.0)]})
-    ref = BAND_REF.get(s)
-    if ref in arms:   # the arm the text compares the others against, times and over the band max(s, 2.38) at its least
+    n_arms = len(arms)
+    for ref, col in BAND_REF.get(s, ()):   # the arms the text compares the others against, times and over the band
+        if ref not in arms:                  # max(s, 2.38) at its least
+            continue
         b = R.band(3162)
-        arms["band"] = {"label": None, "color": "#999999", "band": True}
+        arms["band_" + ref] = {"label": None, "color": col, "band": True}
         for p, (m, *_) in enumerate(MEAS):
             g = next(d["y"] for d in rec if d["panel"] == p and d["arm"] == ref)
-            rec += [{"panel": p, "arm": "band", "x": x, "lo": g / b, "hi": g * b} for x in (-0.5, len(arms) - 1.5)]
+            rec += [{"panel": p, "arm": "band_" + ref, "x": x, "lo": g / b, "hi": g * b} for x in (-0.5, n_arms - 0.5)]
     return {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_measures", "arms": arms, "records": rec,
             "sharey": False, "ncols": 7, "legend_spare": True, "xscale": "linear",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",

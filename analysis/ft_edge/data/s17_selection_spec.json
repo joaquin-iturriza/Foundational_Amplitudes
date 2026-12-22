@@ -14,14 +14,6 @@
    "color": "blue",
    "band": true
   },
-  "S_sel": {
-   "label": null,
-   "color": "blue",
-   "marker": "D",
-   "ms": 5,
-   "line": "None",
-   "dx": 0.9925
-  },
   "SP": {
    "label": "from scratch, parent's $\\mu$, $\\sigma$",
    "color": "vermillion",
@@ -33,14 +25,6 @@
    "label": null,
    "color": "vermillion",
    "band": true
-  },
-  "SP_sel": {
-   "label": null,
-   "color": "vermillion",
-   "marker": "D",
-   "ms": 5,
-   "line": "None",
-   "dx": 0.9955
   },
   "C": {
    "label": "fine-tuned, parent's head",
@@ -54,14 +38,6 @@
    "color": "grey",
    "band": true
   },
-  "C_sel": {
-   "label": null,
-   "color": "grey",
-   "marker": "D",
-   "ms": 5,
-   "line": "None",
-   "dx": 0.9985
-  },
   "LP": {
    "label": "fine-tuned, head fitted on frozen parent",
    "color": "sky",
@@ -73,14 +49,6 @@
    "label": null,
    "color": "sky",
    "band": true
-  },
-  "LP_sel": {
-   "label": null,
-   "color": "sky",
-   "marker": "D",
-   "ms": 5,
-   "line": "None",
-   "dx": 1.0015
   },
   "LPH01": {
    "label": "fine-tuned, fitted head at $0.1\\times$ the lr",
@@ -94,14 +62,6 @@
    "color": "purple",
    "band": true
   },
-  "LPH01_sel": {
-   "label": null,
-   "color": "purple",
-   "marker": "D",
-   "ms": 5,
-   "line": "None",
-   "dx": 1.0045
-  },
   "LPH0": {
    "label": "fine-tuned, fitted head frozen",
    "color": "orange",
@@ -113,29 +73,17 @@
    "label": null,
    "color": "orange",
    "band": true
-  },
-  "LPH0_sel": {
-   "label": null,
-   "color": "orange",
-   "marker": "D",
-   "ms": 5,
-   "line": "None",
-   "dx": 1.0075
   }
  },
  "records": [
   {
-   "panel": 0,
-   "arm": "S_sel",
-   "x": 8330.0,
-   "y": 0.9955339679765545,
-   "xerr": [
+   "panel": 1,
+   "arm": "S",
+   "x": 0,
+   "y": 8330.0,
+   "yerr": [
     340.0,
     170.0
-   ],
-   "yerr": [
-    0.008709678692439438,
-    0.004466032023445532
    ]
   },
   {
@@ -217,14 +165,10 @@
    "hi": 1.0
   },
   {
-   "panel": 0,
-   "arm": "SP_sel",
-   "x": 8500.0,
-   "y": 1.0,
-   "xerr": [
-    0.0,
-    0.0
-   ],
+   "panel": 1,
+   "arm": "SP",
+   "x": 1,
+   "y": 8500.0,
    "yerr": [
     0.0,
     0.0
@@ -309,17 +253,13 @@
    "hi": 1.0
   },
   {
-   "panel": 0,
-   "arm": "C_sel",
-   "x": 8160.0,
-   "y": 0.9770444268759328,
-   "xerr": [
+   "panel": 1,
+   "arm": "C",
+   "x": 2,
+   "y": 8160.0,
+   "yerr": [
     170.0,
     340.0
-   ],
-   "yerr": [
-    0.02306811932280406,
-    0.022955573124067152
    ]
   },
   {
@@ -401,17 +341,13 @@
    "hi": 1.0
   },
   {
-   "panel": 0,
-   "arm": "LP_sel",
-   "x": 8330.0,
-   "y": 0.9968202189143157,
-   "xerr": [
+   "panel": 1,
+   "arm": "LP",
+   "x": 3,
+   "y": 8330.0,
+   "yerr": [
     0.0,
     170.0
-   ],
-   "yerr": [
-    0.002018707383985796,
-    0.0031797810856842856
    ]
   },
   {
@@ -493,17 +429,13 @@
    "hi": 1.0
   },
   {
-   "panel": 0,
-   "arm": "LPH01_sel",
-   "x": 8500.0,
-   "y": 0.9991629408960196,
-   "xerr": [
+   "panel": 1,
+   "arm": "LPH01",
+   "x": 4,
+   "y": 8500.0,
+   "yerr": [
     340.0,
     0.0
-   ],
-   "yerr": [
-    0.0016720167906306704,
-    0.0008370591039803532
    ]
   },
   {
@@ -585,17 +517,13 @@
    "hi": 1.0
   },
   {
-   "panel": 0,
-   "arm": "LPH0_sel",
-   "x": 8500.0,
-   "y": 0.8439586332676663,
-   "xerr": [
+   "panel": 1,
+   "arm": "LPH0",
+   "x": 5,
+   "y": 8500.0,
+   "yerr": [
     340.0,
     0.0
-   ],
-   "yerr": [
-    0.24283544597289308,
-    0.1560413667323337
    ]
   },
   {
@@ -677,7 +605,7 @@
    "hi": 1.0
   },
   {
-   "panel": 1,
+   "panel": 2,
    "arm": "S",
    "x": 0,
    "y": 1.3403518790756141,
@@ -687,7 +615,7 @@
    ]
   },
   {
-   "panel": 1,
+   "panel": 2,
    "arm": "SP",
    "x": 1,
    "y": 1.0,
@@ -697,7 +625,7 @@
    ]
   },
   {
-   "panel": 1,
+   "panel": 2,
    "arm": "C",
    "x": 2,
    "y": 2.17652731057144,
@@ -707,7 +635,7 @@
    ]
   },
   {
-   "panel": 1,
+   "panel": 2,
    "arm": "LP",
    "x": 3,
    "y": 1.2433244126912253,
@@ -717,7 +645,7 @@
    ]
   },
   {
-   "panel": 1,
+   "panel": 2,
    "arm": "LPH01",
    "x": 4,
    "y": 1.4128076443741249,
@@ -727,7 +655,7 @@
    ]
   },
   {
-   "panel": 1,
+   "panel": 2,
    "arm": "LPH0",
    "x": 5,
    "y": 1.6267986395957128,
@@ -738,7 +666,7 @@
   }
  ],
  "sharey": false,
- "ncols": 2,
+ "ncols": 3,
  "legend_spare": true,
  "xscale": "linear",
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
@@ -749,6 +677,12 @@
    "xlabel": "training step $k$",
    "yscale": "log",
    "ylabel": "$L_{\\rm val}(k)\\,/\\,L_{\\rm val}(8500)$"
+  },
+  {
+   "label": "",
+   "xticks": [],
+   "yscale": "linear",
+   "ylabel": "selected step $k_{\\rm sel}$"
   },
   {
    "label": "",
