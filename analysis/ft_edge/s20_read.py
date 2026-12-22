@@ -13,6 +13,10 @@ top eigenvalue, and the stiff directions' group shares apart.
            by lambda_j / sum lambda; groups embedding, blocks, head mean and sigma rows) between LPmu_i and Cmu_i, against
            the largest within-arm TV between seeds: "moved" when every pair is above it (the head's direction, not only
            its norm, moves the stiff directions), else "not moved"
+  summary  per arm, the range over seeds (the numbers the text cites, --claims): lambda_1..5 of H and G, the top-5 span's
+           group shares (as tv), the top-5 span's share of g and d_1, |cos(top-1, g)|, the Rayleigh quotients of g and
+           d_1 under H, the head mean row's norm |w_mu| (data/h8_read_s18.json, the same run dirs), |g|, and the SGD step
+           bound 0.5 / lambda_1(H) of step 20's Part B
     python3 analysis/ft_edge/s20_read.py [--log <job log> ...] [--claims]   -> data/h20_read.json, data/s20_read.json
 """
 import itertools, json, os, sys
@@ -68,6 +72,33 @@ def read(runs):
             "tv": "moved" if all(v > within for v in pair_tv.values()) else "not moved", "converged": conv}
 
 
+def head_norms():
+    p = os.path.join(HERE, "data", "h8_read_s18.json")
+    return {os.path.basename(r["run_dir"].rstrip("/")): r["update"]["1"]["head_mu"]["norm_base"] for r in json.load(open(p))["runs"]}
+
+
+def summary(runs):
+    hn, by = head_norms(), {}
+    for r in runs:
+        t = os.path.basename(r["run_dir"].rstrip("/"))
+        by.setdefault(ARM[t[6:10]], []).append((r, hn[t]))
+    rng = lambda v: [r3(min(v)), r3(max(v))]
+    out = {}
+    for a, rs in by.items():
+        sh = [shares(r["G"]) for r, _ in rs]
+        o = {f"lam_{op}": [rng([r[op]["lambda"][j] for r, _ in rs]) for j in range(5)] for op in ("H", "G")}
+        o.update({f"share_{v}": rng([r["G"]["top_share"][v] for r, _ in rs]) for v in ("g", "d1")})
+        o.update({f"rq_{v}": rng([r["rq"][v]["rq_H"] for r, _ in rs]) for v in ("g", "d1")})
+        o.update({"cos1_g": rng([abs(r["G"]["top1_cos"]["g"]) for r, _ in rs]),
+                  "groups": {k: rng([x[k] for x in sh]) for k in sh[0]},
+                  "w_mu": rng([w for _, w in rs]), "grad": rng([r["grad_norm"] for r, _ in rs]),
+                  "check_gap": r3(max(abs(r["rq"][k]["rq_H"] - r["rq"][k]["second_diff"]) / abs(r["rq"][k]["second_diff"])
+                                      for r, _ in rs for k in ("g", "d1"))),
+                  "sgd_lr": rng([0.5 / r["H"]["lambda"][0] for r, _ in rs]), "n": len(rs)})
+        out[a] = o
+    return out
+
+
 def main():
     p = os.path.join(HERE, "data", "h20_read.json")
     if "--log" in sys.argv:
@@ -77,9 +108,12 @@ def main():
                 break
             runs += [json.loads(l.split("H20 ", 1)[1]) for l in open(f) if l.startswith("H20 ")]
         json.dump({"runs": runs}, open(p, "w"), indent=1)
-    res = read(json.load(open(p))["runs"])
+    runs = json.load(open(p))["runs"]
+    res = read(runs)
+    if "outcome" in res:
+        res["summary"] = summary(runs)
     json.dump(res, open(os.path.join(HERE, "data", "s20_read.json"), "w"), indent=1)
-    print(json.dumps(res))
+    print(json.dumps(res if "--claims" in sys.argv else {k: v for k, v in res.items() if k != "summary"}))
 
 
 if __name__ == "__main__":
