@@ -15191,8 +15191,13 @@ parent's standardization over the target's own does not close: from $7.0$ and $5
 (two standard errors of the log of the ratio of ratios) only for the arm at its own search's pick on the validation
 median; on the
 final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization, while both fine-tunes'
-point estimates stay above the first arm's. At $\theta_{\rm sel}$ the fitted-head fine-tune's ratio rises to about $6$
-at $34000$ steps, above both arms from scratch at the parent's standardization; its bar spans its one early-selected seed. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
+point estimates stay above the first arm's. The left and third panels differ because $\theta_{\rm sel}$ is an early
+checkpoint in three $34000$-step runs, whose validation median there is $37.2$, $22.2$ and $1.90$ times the final one
+(seed 42 of the fitted-head fine-tune, seed 43 of the fine-tune with the parent's head, seed 43 of the first arm); the
+third panel reads every seed at its final weights. At $\theta_{\rm sel}$ the fitted-head fine-tune's ratio rises to
+about $6$ at $34000$ steps, above both arms from scratch at the parent's standardization, and its bar reaches up to its
+seed 42, at $1.59\times10^{-4}$ against $4.51\times10^{-6}$ and $6.34\times10^{-6}$ for its other two seeds; the
+fine-tune with the parent's head sits about $10$ times above the first arm at both horizons ($9.88$ and $10.3$). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
 $|\ln r|$, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; each arm trained for $T=34000$ steps (filled markers) and $T=8500$
 (open), the cosine schedule stretched with $T$. Arms: blue circles, from scratch with the target's own
 $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's
@@ -15200,31 +15205,76 @@ hyperparameters; vermillion squares, the same at its own search's pick; sky blue
 mean row fitted on the frozen parent; grey crosses, fine-tuned with the parent's head. The first two panels read the test set, the last two the
 validation set. Left: test median at $\theta_{\rm sel}$, the checkpoint of lowest validation squared error of the mean.
 Third: the validation median at the final step $k=T$. Second and right: each arm's median over the first arm's at the
-same $T$, from the panel before. Markers: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44),
+same $T$, from the panel before (dotted line: $1$). Markers: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44),
 bars the lowest and highest seed; in the arm panels the open marker ($T=8500$) sits left of the filled one;
 in the ratio panels the bars are two standard errors of the log ratio.}
 \label{fig:ftedge_s21_horizon}
+% src: python3 analysis/ft_edge/s21_read.py --claims @dcfee7d3a
+% claim: early_sel.11730=37.2
+% claim: early_sel.11741=22.2
+% claim: early_sel.11701=1.90
+% claim: R1.LP.all.seeds_34k.0=1.59e-4
+% claim: R1.LP.all.seeds_34k.2=4.51e-6
+% claim: R1.LP.all.seeds_34k.1=6.34e-6
+% claim: R3.C/S.8.5k.all.ratio=9.88
+% claim: R3.C/S.34k.all.ratio=10.3
+% allow: 1 10 43 because 1 is the ratio panels' reference line, 10 rounds R3.C/S all ratios 9.88 and 10.3 (claimed here), 43 a seed (best_vs_final.json 21 and step21_runs.json: trial_11741 C seed 43, trial_11701 S seed 43, trial_11730 LP seed 42)
 % allow: 6 7.0 5.5 5.0 3.6 8.4 7.1 5.4 4.0 34000 8500 3162 42 47 44 because 6 = R3.LP/S.34k.all.ratio 6.0 (claimed in par:ftedge_horizon), 7.0 5.5 5.0 3.6 = R2 SPatS/SP all ratio_8.5k 7.02 5.46, ratio_34k 4.97 3.57 and 8.4 7.1 5.4 4.0 = R2 val_T 8.37 7.12 5.44 4.00 (claims in par:ftedge_horizon), the horizons, the training size and the seeds
-% figure: analysis/ft_edge/data/s21_fig_spec.json (s21_fig.py @05d4c9041) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s21_fig_spec.json (s21_fig.py @a10b71482) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_traj.pdf}
 \caption{What does the network's output do along the run, at both horizons? No arm overfits before the last
-checkpoint, where the validation median rises to at most $1.12$ times the training one; in every arm the output stays
-far above a linear refit on its own last representation until the last checkpoint (the fitted-head fine-tune once its
-start is lost in the warmup). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
-cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (dotted line); $k$ the step. $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Arms: blue circles, from
+checkpoint, where the validation median rises to at most $1.12$ times the training one. The output's median over a
+linear refit's on its own last representation falls below $1$ only at $k=T$, to $0.0758$ to $0.763$, and at the
+fitted-head fine-tune's first checkpoint; before $k=T$ it is at least $8.28$ in every other arm, while the fitted-head
+fine-tune starts at the refit ($0.991$ at $T=8500$, $1.09$ at $T=34000$) and loses that start in the warmup: its validation median rises from $8.38\times10^{-4}$ at $k=1$ to $0.123$
+at $k=416$ ($k/T=0.049$) at $T=8500$, and from $9.18\times10^{-4}$ at $k=4$ to $0.0826$ at $k=1144$ ($k/T=0.034$) at
+$T=34000$. The fine-tunes start apart: the fitted-head one far below every other arm, the one with the parent's head at
+$1.32$, between the first arm ($0.141$, $0.162$) and the arms at the parent's standardization ($3.15$ to $3.47$). At
+$k=T$ the fitted-head fine-tune ends second to the first arm ($2.25\times10^{-5}$ against $7.28\times10^{-6}$ at
+$T=8500$, $5.02\times10^{-6}$ against $2.49\times10^{-6}$ at $T=34000$), the one with the parent's head at or just below
+the arms from scratch at the parent's standardization ($4.38\times10^{-5}$ against $5.19\times10^{-5}$ and
+$6.1\times10^{-5}$; $1.01\times10^{-5}$ against $9.96\times10^{-6}$ and $1.36\times10^{-5}$). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
+cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (vertical dotted line); $k$ the step. $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Arms: blue circles, from
 scratch with the target's own $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$,
 $\sigma$ at the first arm's hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles,
 fine-tuned with the head's mean row fitted on the frozen parent; grey crosses, fine-tuned with the parent's head.
 Panels, left to right: the validation median $|\ln r|$; its ratio to the training median; its ratio to the validation
-median of a ridge refit $r_{\rm refit}$ on the last representation (the head's input) at $k$. Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
+median of a ridge refit $r_{\rm refit}$ on the last representation (the head's input) at $k$; horizontal dotted line:
+$1$. Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
 lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1$, where every median falls most.}
 \label{fig:ftedge_s21_traj}
+% src: python3 analysis/ft_edge/s21_traj_fig.py --claims @a10b71482
+% claim: summary.LP.34000.gap_T=0.0758
+% claim: summary.C.8500.gap_T=0.763
+% claim: summary.S.34000.gap_min_before_T=8.28
+% claim: summary.LP.8500.gap_min_before_T=0.991
+% claim: summary.LP.34000.gap_min_before_T=1.09
+% claim: traj.val.LP.8500.0.000118=8.38e-4
+% claim: traj.val.LP.8500.0.0489=0.123
+% claim: traj.val.LP.34000.0.000118=9.18e-4
+% claim: traj.val.LP.34000.0.0336=0.0826
+% claim: traj.val.C.8500.0.000118=1.32
+% claim: traj.val.S.8500.0.000118=0.141
+% claim: traj.val.S.34000.0.000118=0.162
+% claim: traj.val.SP.34000.0.000118=3.15
+% claim: traj.val.SPatS.34000.0.000118=3.47
+% claim: traj.val.LP.8500.1=2.25e-5
+% claim: traj.val.S.8500.1=7.28e-6
+% claim: traj.val.LP.34000.1=5.02e-6
+% claim: traj.val.S.34000.1=2.49e-6
+% claim: traj.val.C.8500.1=4.38e-5
+% claim: traj.val.SP.8500.1=5.19e-5
+% claim: traj.val.SPatS.8500.1=6.1e-5
+% claim: traj.val.C.34000.1=1.01e-5
+% claim: traj.val.SP.34000.1=9.96e-6
+% claim: traj.val.SPatS.34000.1=1.36e-5
+% allow: 4 416 1144 0.049 0.034 because the checkpoints' steps: k = 1 and 4 the first at T = 8500 and 34000, 416 = 0.0489 x 8500 and 1144 = 0.0336 x 34000 the steps of the claimed k/T keys (step17r_traj.json, step21_traj.json)
 % allow: 0.1 0.686 1 1.12 3162 8500 34000 42 44 47 because the warmup fraction, the last checkpoints' k/T, 1.12 = summary.S.34000.val_train_T (claimed in par:ftedge_horizon), the training size, the horizons and the seeds
-% figure: analysis/ft_edge/data/s21_traj_spec.json (s21_traj_fig.py @08dba1c19) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s21_traj_spec.json (s21_traj_fig.py @a10b71482) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[t]
@@ -15232,7 +15282,11 @@ lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_weights.pdf}
 \caption{What do the weights do along the run, at both horizons? They move about twice as far in four times the
 steps, the fine-tunes' blocks from the parent at the low end of the range of scratch's from its random start; the update
-per step peaks just after the warmup ($k/T$ from $0.10$ to $0.22$) and falls through the anneal. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
+per step peaks just after the warmup ($k/T$ from $0.10$ to $0.22$) and falls through the anneal. The heads of the first
+arm and of the fine-tune with the parent's head move least: at $34000$ steps $1.04$ and $1.40$ of their start's norm,
+against $3.77$ to $5.7$ for the other arms. Muon's momentum norm jumps at $k=T$, from $0.171$ to $1.17$ at $k/T=0.686$ to
+$2.28$ to $8.29$, and the fine-tune with the parent's head carries the smallest after the warmup ($0.185$ and $0.171$ at
+$k/T=0.686$ against $0.279$ to $1.17$ for the other arms); no read here explains either. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
 cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (dotted line); $k$ the step. Arms: blue circles, from
 scratch with the target's own $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$,
 $\sigma$ at the first arm's hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles,
@@ -15242,11 +15296,24 @@ embedding, each of the eight blocks, the head): the median over the blocks of $\
 $\Delta(k,0)$; the median over groups of $\Delta_g(k,k')$ per step, $k'$ the previous checkpoint; $|m|$, the norm of
 Muon's momentum buffers over all its weights. $\theta(0)$ is each run's model at step $0$: a random network from
 scratch, the parent for the fine-tunes, before the head's fit (so the fitted-head arm's head sits near distance $1$
-and its first change is the fit). Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
+and its first change is the fit). At $T=8500$ every distance from the start but the fitted head's is $0$ at the first
+checkpoint, $k=1$, as the warmup's learning rate is $0$ at the first update, and is not drawn on the log axes. Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
 lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1$.}
 \label{fig:ftedge_s21_weights}
+% src: python3 analysis/ft_edge/s21_traj_fig.py --claims @a10b71482
+% claim: summary.S.34000.dist_head_T=1.04
+% claim: summary.C.34000.dist_head_T=1.40
+% claim: summary.SPatS.34000.dist_head_T=3.77
+% claim: summary.LP.34000.dist_head_T=5.7
+% claim: summary.C.34000.momentum_before_T=0.171
+% claim: summary.SPatS.8500.momentum_before_T=1.17
+% claim: summary.S.34000.momentum_T=2.28
+% claim: summary.SP.8500.momentum_T=8.29
+% claim: summary.C.8500.momentum_before_T=0.185
+% claim: summary.SP.34000.momentum_before_T=0.279
+% allow: 0 1 because Delta = 0 at k = 1 of T = 8500 (step17r_traj.json dist_rel; the first update's lr factor 0/warmup, misc.cosine_warmup_scheduler)
 % allow: 0 1 0.1 0.10 0.22 0.686 3162 8500 34000 42 44 47 because 0.10-0.22 the arms' peak k/T (traj.step in s21_traj_fig.json), theta(0) and distance 1 are definitions, the warmup fraction, the last checkpoints' k/T, the training size, the horizons and the seeds
-% figure: analysis/ft_edge/data/s21_weights_spec.json (s21_traj_fig.py @08dba1c19) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s21_weights_spec.json (s21_traj_fig.py @a10b71482) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[t]
@@ -15255,7 +15322,10 @@ lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1
 \caption{Where does the parent's standardization cost, and where do more steps reduce it? In every region the arms
 from scratch at the parent's standardization end about $3$ to $10$ times above the first arm at both horizons; the cost's
 change from $8500$ to $34000$ steps is beyond its noise only for the arm at its own search's pick, in the half of
-smallest $V/B$ and in the remaining $30\%$. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the cosine schedule stretched with
+smallest $V/B$ and in the remaining $30\%$. The fitted-head fine-tune sits lowest in every region, $2.05$ to $3.80$
+times the first arm at $8500$ steps and $1.30$ to $2.33$ at $34000$ ($1.30$ in the tenth of largest $V/B$, within its
+band $1.45$ of $1$); the fine-tune with the parent's head sits with the arms from scratch at the parent's
+standardization, $2.70$ to $9.00$ and $3.40$ to $4.24$. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the cosine schedule stretched with
 the number of steps $T$; $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Panels: the validation median $|\ln r|$ at the final
 step $k=T$ of each arm over the first arm's (from scratch with the target's own $\mu$, $\sigma$), over the events of
 four disjoint regions of the validation set: the tenth of largest true $V/B$, the half of smallest $V/B$, the tenth
@@ -15264,10 +15334,21 @@ Arms: green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the firs
 squares, the same at its own search's pick; sky blue triangles, fine-tuned with the head's mean row fitted on the
 frozen parent; grey crosses, fine-tuned with the parent's head. Markers: the ratio of the seeds' geometric means (42
 to 47 for the first two arms at $T=34000$, else 42 to 44); bars: two standard errors of the log ratio from both arms'
-seeds.}
+seeds; dotted line: $1$.}
 \label{fig:ftedge_s21_regions}
+% src: python3 analysis/ft_edge/s21_traj_fig.py --claims @a10b71482
+% claim: regions.top10_M2.LP.8500.ratio=2.05
+% claim: regions.singular10_ymin.LP.8500.ratio=3.80
+% claim: regions.top10_M2.LP.34000.ratio=1.30
+% claim: regions.rest.LP.34000.ratio=2.33
+% claim: regions.top10_M2.LP.34000.band=1.45
+% claim: regions.top10_M2.C.8500.ratio=2.70
+% claim: regions.rest.C.8500.ratio=9.00
+% claim: regions.singular10_ymin.C.34000.ratio=3.40
+% claim: regions.bottom50_M2.C.34000.ratio=4.24
+% allow: 1 because the ratio's reference value (the dotted line, a band's centre)
 % allow: 3 10 40 30 3162 8500 34000 42 44 47 because 3 to 10 is the drawn range of the parent-standardized arms' ratios (2.84 to 9.59, regions in s21_traj_fig.json), 40% and 30% the region sizes (trajectory.regions), the training size, the horizons and the seeds
-% figure: analysis/ft_edge/data/s21_regions_spec.json (s21_traj_fig.py @08dba1c19) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s21_regions_spec.json (s21_traj_fig.py @a10b71482) drawn by tools/plot.py
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
