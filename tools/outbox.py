@@ -895,15 +895,60 @@ def run_times(ids):
         return None
 
 
+_CACHE = {}
+_FOLDER_NAMES = []
+
+
+def _memo(f):
+    """one git call per distinct argument within a design_marks call (it clears the cache first)"""
+    def g(*a):
+        k = (f.__name__,) + a
+        if k not in _CACHE:
+            _CACHE[k] = f(*a)
+        return _CACHE[k]
+    g.__name__ = f.__name__
+    return g
+
+
+_FOLDER = {}      # folder -> [(sha, author epoch, subject, files)], one `git log` for all of its paths
+
+
+def _folder_log(folder):
+    if folder not in _FOLDER:
+        r = _git("log", "--format=@@C@@%H %aI %s", "--name-only", "--", folder)
+        if r is None:
+            raise OSError("git log")
+        rows = []
+        for blk in r.split("@@C@@")[1:]:
+            head, *files = blk.split("\n")
+            h, d, sj = head.split(" ", 2)
+            rows.append((h, dt.datetime.fromisoformat(d).timestamp(), sj, {f for f in files if f}))
+        _FOLDER[folder] = rows
+    return _FOLDER[folder]
+
+
+def _in_folder(paths):
+    return next((f for f in _FOLDER_NAMES if all(p.startswith(f + "/") for p in paths)), None)
+
+
+@_memo
 def _log(*paths):
     """[(sha, author epoch, subject)] of the commits to paths, by author date (%aI), never --since; raises when git fails"""
+    f = _in_folder(paths)
+    if f:
+        return [(h, t, sj) for h, t, sj, fs in _folder_log(f) if fs & set(paths)]
     r = _git("log", "--format=%H %aI %s", "--", *paths)
     if r is None:
         raise OSError("git log")
     return [(h, dt.datetime.fromisoformat(d).timestamp(), s) for h, d, s in (l.split(" ", 2) for l in r.splitlines())]
 
 
+@_memo
 def _first_commit(path):
+    f = _in_folder([path])
+    if f:
+        ts = [t for h, t, sj in _log(path)]
+        return min(ts) if ts else None
     r = _git("log", "--diff-filter=A", "--format=%aI", "--", path) or _git("log", "--format=%aI", "--", path)
     ts = [dt.datetime.fromisoformat(l).timestamp() for l in (r or "").split()]
     return min(ts) if ts else None
@@ -921,6 +966,7 @@ def _ack(sec):
     return one, spans
 
 
+@_memo
 def _first_commit_of(sha):
     r = _git("log", "-1", "--format=%aI", sha)
     return dt.datetime.fromisoformat(r.strip()).timestamp() if r and r.strip() else None
@@ -953,6 +999,9 @@ def _design_records(sec):
 def design_marks(sec, study, runs):
     """C9 marks 1 and 2 of design prereg_design_2026-12-22 [57] for the named runs: (mark 1 text, mark 2 text);
     notes only, and 'unreadable' when git or the registry cannot be read"""
+    _CACHE.clear()
+    _FOLDER.clear()
+    _FOLDER_NAMES.clear()
     times = run_times(runs)
     if times is None:
         return "design reviewed: unreadable (run registry)", "after the data: unreadable (run registry)"
@@ -963,12 +1012,14 @@ def design_marks(sec, study, runs):
         if _git("rev-parse", "--git-dir") is None:
             raise OSError("git")
         ack = _ack(sec)
+        tracked = set((_git("ls-files") or "").split())
         folder = (re.search(r"^- folder:\s*`?([^\s`]+)", sec, re.M) or [0, "analysis/%s" % study])[1].rstrip("/")
+        _FOLDER_NAMES.append(folder)
         designs = [f for f in (_git("ls-files", folder) or "").split() if "design" in os.path.basename(f) and f.endswith(".txt")]
         recs = []
         for d, sh, f in _design_records(sec):
             ts = _first_commit_of(sh) if sh else None
-            f = next((x for x in ([f] if f and "/" in f else [f, folder + "/" + f] if f else []) if (_git("ls-files", x) or "").strip()), None)
+            f = next((x for x in ([f] if f and "/" in f else [f, folder + "/" + f] if f else []) if x in tracked), None)
             recs.append((d, sh if ts else None, ts, [f] if f else designs, sh if sh and not ts else None, bool(f)))
         bad, dateonly, bases, changed = [], [], [], {}
         for r in sub:
@@ -978,7 +1029,7 @@ def design_marks(sec, study, runs):
             if not cand:
                 bad.append(r)
                 continue
-            act = lambda x: max([c[1] for c in _log(*x[3]) if c[1] <= sub[r]] or [0]) if x[5] else 0
+            act = lambda x: max([c[1] for c in _log(*x[3]) if c[1] <= sub[r]] or [0]) if x[5] else 0   # _log is memoized
             b = max(cand, key=lambda x: (x[0], act(x), bool(x[2]), x[2] or 0))
             bases.append(b)
             if not b[2]:
@@ -1009,12 +1060,12 @@ def design_marks(sec, study, runs):
                 continue
             for n in re.findall(r"[\w./-]+\.py\b", txt):
                 for cand_path in (n, folder + "/" + n):
-                    if _git("ls-files", cand_path, ).strip():
+                    if cand_path in tracked:
                         t1 = _first_commit(cand_path)
                         if t0 is not None and t1 is not None and t1 > t0:
                             names.add(cand_path)
         thr = min([b[2] for b in bases if b[2]] or [min(sub.values())])
-        readers = [f for f in (_git("ls-files", folder) or "").split() if fnmatch.fnmatch(os.path.basename(f), "*read*.py")
+        readers = [f for f in tracked if f.startswith(folder + "/") and fnmatch.fnmatch(os.path.basename(f), "*read*.py")
                    and (_first_commit(f) or 0) > thr]
         files = dfiles + sorted(names | set(readers))
         after = _listed([c for c in _log(*files) if c[1] > B], ack) if files else []
