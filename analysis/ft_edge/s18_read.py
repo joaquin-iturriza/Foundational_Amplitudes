@@ -78,6 +78,21 @@ def first():
                          for k in (1, 43, 92)}}
 
 
+def line():
+    """per arm the seed geometric mean of L_MSE(theta_1 + a d_1) / L_MSE(theta_1), a = 0.5, 1, 2 (fig. s18_start)"""
+    from h8_summary import ARM, ARM18
+    rs = json.load(open(os.path.join(HERE, "data", "h8_read.json")))["runs"] + \
+        json.load(open(os.path.join(HERE, "data", "h8_read_s18.json")))["runs"]
+    by = {}
+    for r in rs:
+        a = (ARM if "ftedge_s17_" in r["run_dir"] else ARM18)[r["run_dir"][-2]]
+        if a in ARMS:
+            m1 = next(s["mse"] for s in r["steps"] if s["step"] == 1)
+            by.setdefault(a, []).append({str(q["alpha"]): q["mse"] / m1 for q in r["update"]["1"]["all"]["line"]})
+    assert set(by) == set(ARMS) and all(len(v) == 3 for v in by.values())
+    return {a: {al: r3(g([x[al] for x in v])) for al in v[0]} for a, v in by.items()}
+
+
 def pair(A, B):
     q, s = A[0] / B[0], max(A[1], B[1])
     return {"ratio": r3(q), "s": r3(s), "class": R.pair_class(q, s)}
@@ -101,7 +116,7 @@ def end(by):
 
 def main():
     by = by_arm()
-    res = {"band": r3(BAND), "start": start(by), "first_update_LPmu": first(), **end(by)}
+    res = {"band": r3(BAND), "start": start(by), "first_update_LPmu": first(), "line": line(), **end(by)}
     json.dump(res, open(os.path.join(HERE, "data", "s18_read.json"), "w"), indent=1)
     print(json.dumps(res if "--claims" in sys.argv else {a: (v["k_r"], v["threshold"]) for a, v in res["start"].items()}))
 

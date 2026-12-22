@@ -101,14 +101,24 @@ def s18():
         for k in sorted({s["step"] for s in rs[0]["steps"]} - {0}):
             v = [next(s for s in r["steps"] if s["step"] == k)["val"]["med_r"] for r in rs]
             rec += [{"panel": 3, "arm": a, "x": k, "y": gm(v)}, {"panel": 3, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
+    for a in A18:   # the first update's line: the training MSE along theta_1 + alpha d_1 over its value at theta_1
+        for al in (0.5, 1.0, 2.0):
+            v = [next(q["mse"] for q in r["update"]["1"]["all"]["line"] if q["alpha"] == al)
+                 / next(s["mse"] for s in r["steps"] if s["step"] == 1) for r in by[a]]
+            m = gm(v)
+            rec.append({"panel": 4, "arm": a + "_l", "x": al, "y": m, "yerr": [m - min(v), max(v) - m]})
+        arms[a + "_l"] = dict(arms[a], label=None)
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s18_start", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "sharey": False, "ncols": 6, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
             "panels": [{"label": "", "ylabel": Q["med_abs_ln"], "yscale": "log"},
                        {"label": "", "ylabel": Q["mse_ln"], "yscale": "log"},
                        {"label": "", "ylabel": Q["ln_sigma"], "yscale": "linear"},
                        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
-                        "yscale": "log", "vlines": [850]}]}
+                        "yscale": "log", "vlines": [850]},
+                       {"label": "", "ylabel": r"$L_{\rm MSE}(\theta_1+\alpha d_1)/L_{\rm MSE}(\theta_1)$", "yscale": "log",
+                        "xlabel": r"step fraction $\alpha$ of the first update $d_1$", "xticks": [0.5, 1, 2],
+                        "xticklabels": ["0.5", "1", "2"]}]}
     p = os.path.join(HERE, "data", "h8_s18_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
