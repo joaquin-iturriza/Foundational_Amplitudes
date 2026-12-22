@@ -59,8 +59,8 @@ def main():
         x = 10.0 ** j
         for arm, p, key, dx in (("gnorm", 4, "grad", 1.0), ("cg", 5, "curv_g", 0.8), ("cd1", 5, "curv_d1", 1.25)):
             v = [c[key] for c in cs[n]]
-            if min(v) <= 0:   # an unresolved fit (from scratch along d_1: its line is linear to the reads' precision)
-                continue
+            if p == 5 and n == "Smu":   # unresolved: from scratch the line is linear to the reads' precision (along d_1 the
+                continue                # fitted c changes sign over seeds, along -g a cubic term flips it; notes-editor 2026-12-22)
             m = gm(v)
             rec.append({"panel": p, "arm": arm, "x": x * dx, "y": m, "yerr": [m - min(v), max(v) - m]})
     cat = {"xticks": [1, 10, 100], "xticklabels": [SHORT[n] for n in SHORT], "xlabel": " "}   # categories named by their ticks (a blank label keeps their row inside the canvas)
