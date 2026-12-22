@@ -284,8 +284,18 @@ def s22c():
                    site="ccin2p3", recorded={}, repro=None)
 
 
+def s22b():
+    """step 22 Part B (step22_design.txt): SP* (the search's pick trial 1706, seeds 42-47) and LP at SP*'s HPs (42-44),
+    the submitted rows (rid set) of data/step22_runs.json; their test medians at theta_sel"""
+    for r in json.load(open(os.path.join(HERE, "data", "step22_runs.json"))):
+        if r.get("rid") and r["arm"] in ("SPs", "LPs"):
+            idx = int(re.search(r"trial_(\d+)", r["run_dir"]).group(1))
+            yield dict(set="s22b", target="ee_ttbar_nlo", D=3162.0, arm=f"{r['arm']}_t{idx}", seed=r["seed"],
+                       run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
