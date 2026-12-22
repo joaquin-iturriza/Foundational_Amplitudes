@@ -3,7 +3,7 @@ the squared error (LPmu), on the NLL (LP), the parent's-head fine-tune (Cmu) and
 squared error of the standardized mean along theta_1 + alpha d over its value at theta_1 for six directions d (the run's
 first update d_1; the replays of the step on fresh mini-batches, on the full-batch gradient, on the full batch at
 steps 0 and 1; the steepest descent -g; random directions; all but d_1 rescaled per optimizer kind to |d_1|), then
-the squared-error arms' |g_full| and the curvature of the MSE line along g and d_1 (s19_read.curv).
+the squared-error arms' exact |g_full| and the curvature of the MSE line along the per-kind-rescaled -g and d_1 (s19_read.curv).
 Lines: geometric mean over the three seeds (mini-batch and random directions: over all seeds and draws), bars the
 lowest and highest.
     python3 analysis/ft_edge/s19_fig.py   -> data/s19_fig_spec.json, figs/ft_edge_s19_dirs.{png,pdf}
@@ -51,13 +51,14 @@ def main():
                 m = gm(v)
                 rec.append({"panel": p, "arm": d, "x": al * off[d], "y": m, "yerr": [m - min(v), max(v) - m]})
     # the squared-error networks' |g_full| and curvatures, one category each (LP's g is the NLL's: left out)
-    cs = {n: [S.curv(r) for r in by[n]] for n in SHORT}
+    G = S.gnorms()   # the exact |g_full| (the slope along the per-kind-rescaled -g is not |g|: repo-review FIX 2026-12-22)
+    cs = {n: [S.curv(r, G[os.path.basename(r["run_dir"].rstrip("/"))]) for r in by[n]] for n in SHORT}
     arms["gnorm"] = {"label": None, "color": "vermillion", "marker": "v", "ms": 3, "line": ""}
     arms["cg"] = {"label": None, "color": "vermillion", "marker": "v", "ms": 3, "line": ""}
     arms["cd1"] = {"label": None, "color": "black", "marker": "o", "ms": 3, "line": ""}
     for j, n in enumerate(SHORT):
         x = 10.0 ** j
-        for arm, p, key, dx in (("gnorm", 4, "grad", 1.0), ("cg", 5, "curv_g", 0.8), ("cd1", 5, "curv_d1", 1.25)):
+        for arm, p, key, dx in (("gnorm", 4, "grad", 1.0), ("cg", 5, "curv_u", 0.8), ("cd1", 5, "curv_d1", 1.25)):
             v = [c[key] for c in cs[n]]
             if p == 5 and n == "Smu":   # unresolved: from scratch the line is linear to the reads' precision (along d_1 the
                 continue                # fitted c changes sign over seeds, along -g a cubic term flips it; notes-editor 2026-12-22)

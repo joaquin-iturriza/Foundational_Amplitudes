@@ -36,7 +36,8 @@ def test_curv_recovers_a_quadratic():
                       "line": [{"alpha": a, "mse": 1.0 + a * s * 5 + a * a * c * 25 / 2} for a in (0.25, 0.5, 1.0, 2.0)]}
     rec = {"mse_1": 1.0, "heterosc_mu_only": True,
            "dirs": {"d1": q(-0.5, 2.0), "neg_g_scaled": q(-2.0, 8.0), "rand0_scaled": q(0.0, 0.01)}}
-    c = S.curv(rec)
-    assert abs(c["grad"] - 2.0) < 1e-9 and abs(c["curv_g"] - 8.0) < 1e-9 and abs(c["curv_d1"] - 2.0) < 1e-9
-    assert abs(c["step_over_opt"] - 5.0 / (2.0 / 8.0)) < 1e-9 and abs(c["curv_rand"][0] - 0.01) < 1e-9
-    assert "grad" not in S.curv(dict(rec, heterosc_mu_only=False))   # an NLL arm's g is not the MSE's
+    c = S.curv(rec, gnorm=7.0)
+    assert abs(c["curv_u"] - 8.0) < 1e-9 and abs(c["curv_d1"] - 2.0) < 1e-9 and abs(c["curv_rand"][0] - 0.01) < 1e-9
+    assert abs(c["step_over_opt_u"] - 5.0 / (2.0 / 8.0)) < 1e-9
+    # |g| is the exact norm passed in, never the slope along the per-kind-rescaled -g (here 2, below the true 7)
+    assert c["grad"] == 7.0 and "grad" not in S.curv(dict(rec, heterosc_mu_only=False), gnorm=7.0)
