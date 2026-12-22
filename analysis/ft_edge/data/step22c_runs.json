@@ -1,0 +1,326 @@
+[
+ {
+  "arm": "S",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11700",
+  "src_rid": "FA-ccin2p3-f09b9ff9",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12100",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "S",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11701",
+  "src_rid": "FA-ccin2p3-e96fc1bc",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12101",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "S",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11702",
+  "src_rid": "FA-ccin2p3-7e96e80d",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12102",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "SPatS",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11710",
+  "src_rid": "FA-ccin2p3-707be480",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12110",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "SPatS",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711",
+  "src_rid": "FA-ccin2p3-972641b7",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12111",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "SPatS",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11712",
+  "src_rid": "FA-ccin2p3-f2e8449b",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12112",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "LP",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "src_rid": "FA-ccin2p3-2b3c90b0",
+  "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12120",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "LP",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11731",
+  "src_rid": "FA-ccin2p3-5a2fed83",
+  "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12121",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "LP",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11732",
+  "src_rid": "FA-ccin2p3-3490a629",
+  "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12122",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "C",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11740",
+  "src_rid": "FA-ccin2p3-f298a73f",
+  "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12130",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "C",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11741",
+  "src_rid": "FA-ccin2p3-d38a7a0d",
+  "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12131",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "C",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11742",
+  "src_rid": "FA-ccin2p3-860e6b4c",
+  "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12132",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "S",
+  "seed": 45,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11703",
+  "src_rid": "FA-ccin2p3-839dedae",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12103",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "S",
+  "seed": 46,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11704",
+  "src_rid": "FA-ccin2p3-73514acf",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12104",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "S",
+  "seed": 47,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11705",
+  "src_rid": "FA-ccin2p3-fd7f99be",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12105",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "SPatS",
+  "seed": 45,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11713",
+  "src_rid": "FA-ccin2p3-99ad8217",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12113",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "SPatS",
+  "seed": 46,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11714",
+  "src_rid": "FA-ccin2p3-1fd97b0d",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12114",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "SPatS",
+  "seed": 47,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11715",
+  "src_rid": "FA-ccin2p3-9b49a0d5",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12115",
+  "rid": null,
+  "err": "site: working copy has uncommitted changes; commit first or pass --allow-dirty\n   M .claude/hooks/outbox_hook.py\n   M .gitignore\n   M analysis/agent_redesign/agent_tasks.json\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.pdf\n   M analysis/fg_preproc/figs/fgpair_level_fitnet.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon.png\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.pdf\n   M analysis/fg_preproc/figs/fgpair_level_gluon_sent876cf26.png\n   M analysis/fg_preproc/figs/fgpair_level_net.pdf\n"
+ },
+ {
+  "arm": "S",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11700",
+  "src_rid": "FA-ccin2p3-f09b9ff9",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12100",
+  "rid": "FA-ccin2p3-103d7c81",
+  "err": null
+ },
+ {
+  "arm": "S",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11701",
+  "src_rid": "FA-ccin2p3-e96fc1bc",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12101",
+  "rid": "FA-ccin2p3-1e250eec",
+  "err": null
+ },
+ {
+  "arm": "S",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11702",
+  "src_rid": "FA-ccin2p3-7e96e80d",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12102",
+  "rid": "FA-ccin2p3-add27980",
+  "err": null
+ },
+ {
+  "arm": "SPatS",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11710",
+  "src_rid": "FA-ccin2p3-707be480",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12110",
+  "rid": "FA-ccin2p3-6137f82a",
+  "err": null
+ },
+ {
+  "arm": "SPatS",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711",
+  "src_rid": "FA-ccin2p3-972641b7",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12111",
+  "rid": "FA-ccin2p3-4e306c8a",
+  "err": null
+ },
+ {
+  "arm": "SPatS",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11712",
+  "src_rid": "FA-ccin2p3-f2e8449b",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12112",
+  "rid": "FA-ccin2p3-0c74a009",
+  "err": null
+ },
+ {
+  "arm": "LP",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "src_rid": "FA-ccin2p3-2b3c90b0",
+  "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12120",
+  "rid": "FA-ccin2p3-a63abb90",
+  "err": null
+ },
+ {
+  "arm": "LP",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11731",
+  "src_rid": "FA-ccin2p3-5a2fed83",
+  "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12121",
+  "rid": "FA-ccin2p3-a8f60f0b",
+  "err": null
+ },
+ {
+  "arm": "LP",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11732",
+  "src_rid": "FA-ccin2p3-3490a629",
+  "run_dir": "runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12122",
+  "rid": "FA-ccin2p3-f037cf5c",
+  "err": null
+ },
+ {
+  "arm": "C",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11740",
+  "src_rid": "FA-ccin2p3-f298a73f",
+  "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12130",
+  "rid": "FA-ccin2p3-925648dc",
+  "err": null
+ },
+ {
+  "arm": "C",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11741",
+  "src_rid": "FA-ccin2p3-d38a7a0d",
+  "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12131",
+  "rid": "FA-ccin2p3-35e1eb3e",
+  "err": null
+ },
+ {
+  "arm": "C",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11742",
+  "src_rid": "FA-ccin2p3-860e6b4c",
+  "run_dir": "runs/ftedge_s22_cont_C_ee_ttbar_nlo/trial_12132",
+  "rid": "FA-ccin2p3-12a4d367",
+  "err": null
+ },
+ {
+  "arm": "S",
+  "seed": 45,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11703",
+  "src_rid": "FA-ccin2p3-839dedae",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12103",
+  "rid": "FA-ccin2p3-221ced9f",
+  "err": null
+ },
+ {
+  "arm": "S",
+  "seed": 46,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11704",
+  "src_rid": "FA-ccin2p3-73514acf",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12104",
+  "rid": "FA-ccin2p3-a36d09f1",
+  "err": null
+ },
+ {
+  "arm": "S",
+  "seed": 47,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11705",
+  "src_rid": "FA-ccin2p3-fd7f99be",
+  "run_dir": "runs/ftedge_s22_cont_S_ee_ttbar_nlo/trial_12105",
+  "rid": "FA-ccin2p3-6d6bbe7d",
+  "err": null
+ },
+ {
+  "arm": "SPatS",
+  "seed": 45,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11713",
+  "src_rid": "FA-ccin2p3-99ad8217",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12113",
+  "rid": "FA-ccin2p3-ecff4c51",
+  "err": null
+ },
+ {
+  "arm": "SPatS",
+  "seed": 46,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11714",
+  "src_rid": "FA-ccin2p3-1fd97b0d",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12114",
+  "rid": "FA-ccin2p3-d8c13042",
+  "err": null
+ },
+ {
+  "arm": "SPatS",
+  "seed": 47,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11715",
+  "src_rid": "FA-ccin2p3-9b49a0d5",
+  "run_dir": "runs/ftedge_s22_cont_SPatS_ee_ttbar_nlo/trial_12115",
+  "rid": "FA-ccin2p3-297ef56c",
+  "err": null
+ }
+]
