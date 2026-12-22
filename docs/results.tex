@@ -14945,9 +14945,9 @@ start. To test this we compute, at the step-1 checkpoint of the two fine-tunes o
 the squared error, the five largest eigenvalues of the full-batch Hessian $H$ of the training squared error of the
 standardized mean $L_{\rm MSE}$ and of its Gauss-Newton part $G$, by Lanczos iteration on finite-difference products.
 For the fitted-head fine-tune, along the gradient and along the first update the Hessian's quadratic form agrees with the loss's second difference to
-a relative $4.33\times10^{-4}$ or better, and every top-three eigenvalue is converged. The fitted head does not sharpen
+a relative $4.33\times10^{-4}$ or better. In every run the top three eigenvalues of $H$ and $G$ are converged. The fitted head does not sharpen
 the curvature (Fig.~\ref{fig:ftedge_s20_curv}): $\lambda_1(G)$ is $119$ to $131$ against $88.3$ to $89.0$, $1.35$ to
-$1.47$ times per seed pair, at most the band $2.38$ (par.~\ref{par:ladder_relmeasure}). It moves where the stiffest
+$1.47$ times per seed pair, below the band $2.38$ (par.~\ref{par:ladder_relmeasure}). It moves where the stiffest
 directions sit. Weighted by their eigenvalues, the top five eigenvectors of $G$ put $0.338$ to $0.375$ of their weight
 on the head's mean row, against $0.493$ to $0.498$, and $0.117$ to $0.125$ on each of the last two blocks, against
 $0.0187$ to $0.0302$; the total-variation distance between the two fine-tunes' group shares, $0.239$ to $0.262$, exceeds
@@ -14958,7 +14958,7 @@ curvature $g^{\rm T}Hg/|g|^2$ is $63.0$ to $106$, against $78.4$ to $78.9$. The 
 $0.0367$ of its squared norm there; its curvature, $1.50$ to $3.04$, is the one fitted along it in
 Sec.~\ref{par:ftedge_firststep}. This means that the start is lost through the small part of the first update that
 enters a curvature the parent's body already has, at a start whose error is close to its minimum; neither the fitted
-head's curvature nor a sharper valley is needed. Both fine-tunes still end $9.89$ and $13.6$ times above the
+head's curvature nor a sharper valley is needed. On the test median at the selected checkpoint both fine-tunes still end $9.89$ and $13.6$ times above the
 from-scratch network at the target's own standardization (Sec.~\ref{par:ftedge_mse}), so no read so far ties the
 start's loss to the end gap.
 % src: python3 analysis/ft_edge/s20_read.py --claims @5dd42a010
@@ -15006,21 +15006,30 @@ start's loss to the end gap.
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s20_curv.pdf}
-\caption{Does the fitted head sharpen the curvature at the fine-tune's start? No: it moves the stiff directions toward
-the last blocks without raising the top eigenvalue beyond the seed band. One-loop $e^+e^-\to t\bar t$, the target $V/B$
-standardized with the parent's $\mu=0.220$ and $\sigma=5.474$, $D_{\rm train}=3162$; two fine-tunes of the pretrained
-parent with the mean trained on its squared error: sky blue, triangles, the head's mean row fitted on the frozen
-parent; grey, crosses, the parent's head. Every read at the step-1 checkpoint $\theta_1$ (the warmup's learning rate is
-0 at step 0) on the full-batch training squared error of the standardized mean $L_{\rm MSE}$. Left: the five largest
-eigenvalues $\lambda_j$ of the Gauss-Newton matrix $G$ (filled, solid) and of the Hessian $H$ (open, dashed), from
-Lanczos iteration. Second: for each parameter group (e, the embedding; b0 to b7, the transformer blocks; $w_\mu$, the
-head's mean row) its share $s_{\rm group}=\sum_{j\le5}\lambda_j|v_{j,\rm group}|^2/\sum_{j\le5}\lambda_j$ of the top
-five unit eigenvectors $v_j$ of $G$. Third: the share $|P_5v|^2/|v|^2$ of the full-batch gradient $g$ and of the run's
-first update $d_1$ in the span of those eigenvectors. Right: the curvature $v^{\rm T}Hv/|v|^2$ along $g$ and $d_1$,
-beside $\lambda_1(H)$ (open). Markers: geometric mean over three seeds, slightly offset so they do not overlap; bars:
-lowest and highest seed.}
+\caption{Does the fitted head sharpen the curvature at the fine-tune's start? Not as its head's norm would: its top
+eigenvalue is $1.35$ to $1.47$ times the parent's-head fine-tune's per seed, below the band $2.38$ of seed-to-seed
+variation on this target (par.~\ref{par:ladder_relmeasure}) and far below the $13$ to $15$ times its head's norm
+would give; the stiff directions move toward the last blocks, and the first update puts more of itself into them.
+One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$,
+$D_{\rm train}=3162$ training events; two fine-tunes of the pretrained parent whose mean is trained on its squared
+error alone: sky blue, triangles, the head's mean row fitted on the frozen parent; grey, crosses, the parent's head.
+Every read at the step-1 checkpoint $\theta_1$ (the warmup's learning rate is 0 at step 0) on the full-batch training
+squared error of the standardized mean $L_{\rm MSE}$. Left: the five largest eigenvalues $\lambda_j$ (all positive) of
+the Gauss-Newton matrix $G$ (filled markers, solid line) and of the Hessian $H$ (open markers, dashed line), from
+Lanczos iteration; for the parent's head $H$ exceeds $G$ from $j=2$ on by its residual term. Second: for each parameter
+group (e, the embedding; b0 to b7, the transformer blocks; $w_\mu$, the head's mean row) its share
+$s_{\rm group}=\sum_{j\le5}\lambda_j|v_{j,\rm group}|^2/\sum_{j\le5}\lambda_j$ of the top five unit eigenvectors $v_j$
+of $G$. Third: the share $|P_5v|^2/|v|^2$ of the full-batch gradient $g$ and of the run's first update $d_1$ in the
+span of those five eigenvectors, $P_5$ the projector on it. Right: the curvature $v^{\rm T}Hv/|v|^2$ along $g$, along
+$d_1$ and along $H$'s top eigenvector $v_1$ (where it is $\lambda_1(H)$). The three right panels compare categories,
+so their markers are not joined. Markers: geometric mean over three seeds, slightly offset so they do not overlap;
+bars: lowest and highest seed, mostly smaller than the markers.}
 \label{fig:ftedge_s20_curv}
-% allow: 0.220 5.474 3162 0 1 2 5 0 7 because they are the standardization, the training size, the steps and the indices
+% allow: 0.220 5.474 3162 0 1 2 5 0 7 13 15 because they are the standardization, the training size, the steps, the indices and (1.27/0.351)^2 to (1.34/0.351)^2
+% src: python3 analysis/ft_edge/s20_read.py --claims @5dd42a010
+% claim: ratio_G.1=1.35
+% claim: ratio_G.0=1.47
+% claim: T=2.38
 % figure: analysis/ft_edge/data/s20_fig_spec.json drawn by tools/plot.py @5dd42a010
 \end{figure}
 
