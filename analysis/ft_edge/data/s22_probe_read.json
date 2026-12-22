@@ -1,12 +1,94 @@
 {
  "R": 37.5,
  "check": {
-  "S": "pending",
-  "SPatS": "pending",
-  "LP": "pending",
-  "C": "pending"
+  "S": "failed",
+  "SPatS": "failed",
+  "LP": "failed",
+  "C": "failed"
  },
- "check_rows": [],
+ "check_rows": [
+  {
+   "arm": "SPatS",
+   "k": 24388,
+   "q_over_qS": 0.995,
+   "band": 1.1,
+   "q_S": 1.01,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "SPatS",
+   "k": 28660,
+   "q_over_qS": 0.994,
+   "band": 1.08,
+   "q_S": 1.0,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "SPatS",
+   "k": 33000,
+   "q_over_qS": 0.979,
+   "band": 1.25,
+   "q_S": 1.02,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "LP",
+   "k": 24388,
+   "q_over_qS": 0.992,
+   "band": 1.1,
+   "q_S": 1.01,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "LP",
+   "k": 28660,
+   "q_over_qS": 1.0,
+   "band": 1.08,
+   "q_S": 1.0,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "LP",
+   "k": 33000,
+   "q_over_qS": 0.975,
+   "band": 1.25,
+   "q_S": 1.02,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "C",
+   "k": 24388,
+   "q_over_qS": 0.991,
+   "band": 1.1,
+   "q_S": 1.01,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "C",
+   "k": 28660,
+   "q_over_qS": 0.999,
+   "band": 1.08,
+   "q_S": 1.0,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "C",
+   "k": 33000,
+   "q_over_qS": 0.972,
+   "band": 1.25,
+   "q_S": 1.02,
+   "below_resolution": false,
+   "agree": true
+  }
+ ],
  "fidelity_failed": [
   {
    "arm": "SP",
@@ -164,7 +246,7 @@
    false,
    false
   ],
-  "outcome": "check pending"
+  "outcome": "check failed"
  },
  "SP|34000": {
   "rho1": [
@@ -438,7 +520,7 @@
    false,
    false
   ],
-  "outcome": "check pending"
+  "outcome": "check failed"
  },
  "C|34000": {
   "rho1": [
@@ -575,7 +657,7 @@
    false,
    false
   ],
-  "outcome": "check pending"
+  "outcome": "check failed"
  },
  "SP|8500": {
   "rho1": [
@@ -712,7 +794,7 @@
    false,
    false
   ],
-  "outcome": "check pending"
+  "outcome": "check failed"
  },
  "LP|8500": {
   "rho1": [
@@ -849,7 +931,7 @@
    false,
    false
   ],
-  "outcome": "check pending"
+  "outcome": "check failed"
  },
  "C|8500": {
   "rho1": [
@@ -986,6 +1068,6 @@
    false,
    false
   ],
-  "outcome": "check pending"
+  "outcome": "check failed"
  }
 }

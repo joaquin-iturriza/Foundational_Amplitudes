@@ -1,0 +1,1064 @@
+{
+ "R": 37.5,
+ "check": {
+  "S": "failed",
+  "SPatS": "failed",
+  "LP": "failed",
+  "C": "failed"
+ },
+ "check_rows": [
+  {
+   "arm": "SPatS",
+   "k": 24388,
+   "q_over_qS": 0.995,
+   "band": 1.1,
+   "q_S": 1.01,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "SPatS",
+   "k": 28660,
+   "q_over_qS": 0.994,
+   "band": 1.08,
+   "q_S": 1.0,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "SPatS",
+   "k": 33000,
+   "q_over_qS": 0.979,
+   "band": 1.25,
+   "q_S": 1.02,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "LP",
+   "k": 24388,
+   "q_over_qS": 0.992,
+   "band": 1.1,
+   "q_S": 1.01,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "LP",
+   "k": 28660,
+   "q_over_qS": 1.0,
+   "band": 1.08,
+   "q_S": 1.0,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "LP",
+   "k": 33000,
+   "q_over_qS": 0.975,
+   "band": 1.25,
+   "q_S": 1.02,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "C",
+   "k": 24388,
+   "q_over_qS": 0.991,
+   "band": 1.1,
+   "q_S": 1.01,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "C",
+   "k": 28660,
+   "q_over_qS": 0.999,
+   "band": 1.08,
+   "q_S": 1.0,
+   "below_resolution": false,
+   "agree": true
+  },
+  {
+   "arm": "C",
+   "k": 33000,
+   "q_over_qS": 0.972,
+   "band": 1.25,
+   "q_S": 1.02,
+   "below_resolution": false,
+   "agree": true
+  }
+ ],
+ "fidelity_failed": [],
+ "SPatS|34000": {
+  "rho1": [
+   11.0,
+   8.94,
+   7.39,
+   7.02
+  ],
+  "band": [
+   1.17,
+   1.11,
+   1.32,
+   1.17
+  ],
+  "f": [
+   0.662,
+   0.604,
+   0.552,
+   0.538
+  ],
+  "n_seeds_X_S": [
+   [
+    6,
+    6
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    6,
+    6
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.187,
+    "df_over_r0_min_max": [
+     0.103,
+     0.44
+    ],
+    "cos_mean": 0.258,
+    "cos_min_max": [
+     -0.376,
+     0.803
+    ],
+    "coherence_gm": 0.00997,
+    "run_skips_500": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.215,
+    "df_over_r0_min_max": [
+     0.132,
+     0.404
+    ],
+    "cos_mean": 0.228,
+    "cos_min_max": [
+     -0.0358,
+     0.55
+    ],
+    "coherence_gm": 0.0119,
+    "run_skips_500": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.211,
+    "df_over_r0_min_max": [
+     0.109,
+     0.364
+    ],
+    "cos_mean": 0.0126,
+    "cos_min_max": [
+     -0.462,
+     0.469
+    ],
+    "coherence_gm": 0.012,
+    "run_skips_500": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.352,
+    "df_over_r0_min_max": [
+     0.236,
+     0.477
+    ],
+    "cos_mean": 0.18,
+    "cos_min_max": [
+     -0.0966,
+     0.381
+    ],
+    "coherence_gm": 0.0188,
+    "run_skips_500": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ },
+ "SP|34000": {
+  "rho1": [
+   8.25,
+   6.5,
+   9.69,
+   5.77
+  ],
+  "band": [
+   1.21,
+   1.15,
+   2.4,
+   1.16
+  ],
+  "f": [
+   0.582,
+   0.516,
+   0.627,
+   0.484
+  ],
+  "n_seeds_X_S": [
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.178,
+    "df_over_r0_min_max": [
+     0.108,
+     0.394
+    ],
+    "cos_mean": 0.245,
+    "cos_min_max": [
+     -0.00144,
+     0.46
+    ],
+    "coherence_gm": 0.0101,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.164,
+    "df_over_r0_min_max": [
+     0.102,
+     0.255
+    ],
+    "cos_mean": -0.109,
+    "cos_min_max": [
+     -0.275,
+     0.092
+    ],
+    "coherence_gm": 0.0125,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.425,
+    "df_over_r0_min_max": [
+     0.238,
+     0.902
+    ],
+    "cos_mean": 0.378,
+    "cos_min_max": [
+     -0.114,
+     0.859
+    ],
+    "coherence_gm": 0.0388,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.378,
+    "df_over_r0_min_max": [
+     0.262,
+     0.47
+    ],
+    "cos_mean": -0.00421,
+    "cos_min_max": [
+     -0.468,
+     0.354
+    ],
+    "coherence_gm": 0.0186,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ },
+ "LP|34000": {
+  "rho1": [
+   4.71,
+   4.24,
+   3.97,
+   3.77
+  ],
+  "band": [
+   1.16,
+   1.08,
+   1.3,
+   1.1
+  ],
+  "f": [
+   0.427,
+   0.399,
+   0.381,
+   0.366
+  ],
+  "n_seeds_X_S": [
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.368,
+    "df_over_r0_min_max": [
+     0.228,
+     0.655
+    ],
+    "cos_mean": 0.278,
+    "cos_min_max": [
+     0.125,
+     0.556
+    ],
+    "coherence_gm": 0.0236,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.377,
+    "df_over_r0_min_max": [
+     0.276,
+     0.475
+    ],
+    "cos_mean": 0.519,
+    "cos_min_max": [
+     0.212,
+     0.838
+    ],
+    "coherence_gm": 0.0272,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.322,
+    "df_over_r0_min_max": [
+     0.298,
+     0.372
+    ],
+    "cos_mean": 0.148,
+    "cos_min_max": [
+     -0.00459,
+     0.365
+    ],
+    "coherence_gm": 0.0216,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.32,
+    "df_over_r0_min_max": [
+     0.259,
+     0.44
+    ],
+    "cos_mean": 0.304,
+    "cos_min_max": [
+     0.139,
+     0.463
+    ],
+    "coherence_gm": 0.0211,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ },
+ "C|34000": {
+  "rho1": [
+   5.12,
+   5.76,
+   6.95,
+   6.36
+  ],
+  "band": [
+   1.17,
+   1.07,
+   1.3,
+   1.1
+  ],
+  "f": [
+   0.451,
+   0.483,
+   0.535,
+   0.51
+  ],
+  "n_seeds_X_S": [
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    3,
+    6
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.232,
+    "df_over_r0_min_max": [
+     0.161,
+     0.31
+    ],
+    "cos_mean": 0.0706,
+    "cos_min_max": [
+     -0.178,
+     0.345
+    ],
+    "coherence_gm": 0.0135,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.248,
+    "df_over_r0_min_max": [
+     0.161,
+     0.43
+    ],
+    "cos_mean": -0.102,
+    "cos_min_max": [
+     -0.22,
+     0.0726
+    ],
+    "coherence_gm": 0.0158,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.281,
+    "df_over_r0_min_max": [
+     0.182,
+     0.465
+    ],
+    "cos_mean": 0.271,
+    "cos_min_max": [
+     -0.00609,
+     0.446
+    ],
+    "coherence_gm": 0.0162,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.316,
+    "df_over_r0_min_max": [
+     0.247,
+     0.442
+    ],
+    "cos_mean": 0.197,
+    "cos_min_max": [
+     0.145,
+     0.234
+    ],
+    "coherence_gm": 0.0174,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ },
+ "SP|8500": {
+  "rho1": [
+   10.4,
+   10.1,
+   7.52,
+   8.54
+  ],
+  "band": [
+   1.16,
+   1.17,
+   1.21,
+   1.26
+  ],
+  "f": [
+   0.647,
+   0.638,
+   0.557,
+   0.592
+  ],
+  "n_seeds_X_S": [
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.149,
+    "df_over_r0_min_max": [
+     0.0647,
+     0.609
+    ],
+    "cos_mean": 0.125,
+    "cos_min_max": [
+     -0.0594,
+     0.392
+    ],
+    "coherence_gm": 0.00834,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.153,
+    "df_over_r0_min_max": [
+     0.135,
+     0.176
+    ],
+    "cos_mean": 0.0628,
+    "cos_min_max": [
+     -0.241,
+     0.256
+    ],
+    "coherence_gm": 0.0106,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.41,
+    "df_over_r0_min_max": [
+     0.304,
+     0.674
+    ],
+    "cos_mean": 0.292,
+    "cos_min_max": [
+     0.0426,
+     0.465
+    ],
+    "coherence_gm": 0.0167,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.169,
+    "df_over_r0_min_max": [
+     0.0942,
+     0.289
+    ],
+    "cos_mean": 0.0848,
+    "cos_min_max": [
+     -0.125,
+     0.195
+    ],
+    "coherence_gm": 0.0105,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ },
+ "LP|8500": {
+  "rho1": [
+   5.07,
+   5.09,
+   4.28,
+   4.63
+  ],
+  "band": [
+   1.19,
+   1.14,
+   1.18,
+   1.12
+  ],
+  "f": [
+   0.448,
+   0.449,
+   0.401,
+   0.423
+  ],
+  "n_seeds_X_S": [
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.367,
+    "df_over_r0_min_max": [
+     0.253,
+     0.539
+    ],
+    "cos_mean": 0.427,
+    "cos_min_max": [
+     0.178,
+     0.694
+    ],
+    "coherence_gm": 0.0191,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.374,
+    "df_over_r0_min_max": [
+     0.29,
+     0.437
+    ],
+    "cos_mean": 0.353,
+    "cos_min_max": [
+     0.0397,
+     0.539
+    ],
+    "coherence_gm": 0.0196,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.43,
+    "df_over_r0_min_max": [
+     0.36,
+     0.587
+    ],
+    "cos_mean": 0.34,
+    "cos_min_max": [
+     0.087,
+     0.475
+    ],
+    "coherence_gm": 0.0237,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.401,
+    "df_over_r0_min_max": [
+     0.24,
+     0.563
+    ],
+    "cos_mean": 0.0798,
+    "cos_min_max": [
+     0.0103,
+     0.18
+    ],
+    "coherence_gm": 0.0196,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ },
+ "C|8500": {
+  "rho1": [
+   2.88,
+   4.02,
+   4.36,
+   4.88
+  ],
+  "band": [
+   1.1,
+   1.12,
+   1.18,
+   1.11
+  ],
+  "f": [
+   0.292,
+   0.384,
+   0.406,
+   0.437
+  ],
+  "n_seeds_X_S": [
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "skipped_X_S": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "described_X": [
+   {
+    "df_over_r0_gm": 0.368,
+    "df_over_r0_min_max": [
+     0.255,
+     0.601
+    ],
+    "cos_mean": 0.379,
+    "cos_min_max": [
+     0.0781,
+     0.615
+    ],
+    "coherence_gm": 0.0218,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.342,
+    "df_over_r0_min_max": [
+     0.259,
+     0.432
+    ],
+    "cos_mean": -0.0118,
+    "cos_min_max": [
+     -0.134,
+     0.181
+    ],
+    "coherence_gm": 0.0177,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.328,
+    "df_over_r0_min_max": [
+     0.206,
+     0.616
+    ],
+    "cos_mean": 0.166,
+    "cos_min_max": [
+     -0.202,
+     0.624
+    ],
+    "coherence_gm": 0.0182,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "df_over_r0_gm": 0.386,
+    "df_over_r0_min_max": [
+     0.273,
+     0.506
+    ],
+    "cos_mean": 0.419,
+    "cos_min_max": [
+     0.389,
+     0.456
+    ],
+    "coherence_gm": 0.0203,
+    "run_skips_500": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "wide_reads": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "outcome": "check failed"
+ }
+}
