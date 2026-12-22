@@ -1,0 +1,120 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "R",
+   "x": 0.00012766367472072382,
+   "xerr": [
+    7.83474180113819e-05,
+    0.00011454381170994399
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "factor",
+   "x": 0.00041175531819659383,
+   "xerr": [
+    4.4107195385389986e-05,
+    0.00018842103892469098
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ug$",
+   "arm": "mcerr",
+   "x": 0.012111169644295988
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "R",
+   "x": 6.627923719859652e-05,
+   "xerr": [
+    6.0688684582976826e-05,
+    0.0003783095918852286
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "factor",
+   "x": 0.00777645000183258,
+   "xerr": [
+    0.004673213002915011,
+    0.001602598925718679
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to u\\bar ugg$",
+   "arm": "mcerr",
+   "x": 0.011178974716830308
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "VBU",
+   "x": 2.4003774892200624e-06,
+   "xerr": [
+    1.3022136546858576e-07,
+    5.484118746457156e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor",
+   "x": 0.00015216086880509572,
+   "xerr": [
+    9.619437096208827e-05,
+    5.877317441171925e-06
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "mcerr",
+   "x": 0.001896024806824307
+  }
+ ],
+ "arms": {
+  "R": {
+   "label": "slim $R$",
+   "color": "vermillion",
+   "marker": "s",
+   "dy": -0.12
+  },
+  "VBU": {
+   "label": "slim $V/B-U$",
+   "color": "vermillion",
+   "marker": "P",
+   "dy": -0.12
+  },
+  "factor": {
+   "label": "LLoCa + Maitre factor",
+   "color": "orange",
+   "marker": "D",
+   "dy": 0.22
+  },
+  "mcerr": {
+   "label": "Monte Carlo error of $\\sigma$",
+   "color": "grey",
+   "marker": "o",
+   "open": true
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$|\\hat\\sigma/\\sigma-1|$; Monte Carlo error over $\\sigma$",
+ "row_in": 0.26,
+ "band": 4,
+ "join": false,
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/mc_bias_seeds"
+}
