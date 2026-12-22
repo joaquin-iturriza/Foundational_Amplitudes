@@ -14250,7 +14250,8 @@ Blue: trained from scratch with the target standardized by its own mean $\mu$ an
 \paragraph{Why the fitted head's start is lost on one-loop $e^+e^-\to t\bar t$ (2026-12-22).}\label{par:ftedge_fittedhead}
 A head fitted by ridge regression on the frozen parent starts the fine-tune at a validation median of
 $8.39\times10^{-4}$, which the warmup undoes (Sec.~\ref{par:ftedge_headbody}). To tell whether the head's own updates
-or the body moving under it undo the start, we rerun that fine-tune with its fitted head frozen and with the head at a
+or the body moving under it undo the start, we rerun that fine-tune with its fitted head's mean row frozen (the $\sigma$ row of the head trains in every run;
+``frozen'' below means this) and with the head at a
 tenth of the learning rate, beside the unchanged fine-tune and both from-scratch networks, three seeds each at one
 code version (Fig.~\ref{fig:ftedge_s17_traj}). With the head frozen the validation median rises to $0.144$ by step
 416, against $0.123$ with the head free: within the seed band at every read step, far above the threshold of
@@ -14273,7 +14274,9 @@ between their gradients) and the update raises the mean term, by $1.77\times10^{
 7. Once $\sigma$ has fallen below the grown residual the loss turns: by step 43, $r^2/\sigma^2=9.81$ and the
 loss is back up at $-1.63$. With the parent's head ($r^2/\sigma^2=4910$ at the start) the two terms descend
 together (cosine $0.225$ to $0.248$ at steps 1 to 10). A slower head cannot keep the start,
-because the push comes through the body. The body need not move far for it: by step 92 the fine-tunes with the fitted
+because the push comes through the body: with the mean row frozen, the first update changes $L$ to first order by
+$-7.21\times10^{-5}$ through the head's $\sigma$ row, against $-3.91\times10^{-3}$ through the AdamW groups (the
+$\sigma$ row among them) and $-1.36\times10^{-3}$ through the Muon matrices of the blocks. The body need not move far for it: by step 92 the fine-tunes with the fitted
 head have moved blocks 0, 4 and 7 by $1.63\times10^{-3}$ to $2.10\times10^{-3}$ of their norm, against $3.83\times10^{-3}$ to
 $3.98\times10^{-3}$ for the unchanged fine-tune (Fig.~\ref{fig:ftedge_s17_weights}).
 On the test set at the selected checkpoint the fitted head with a tenth of the learning rate reaches
@@ -14308,9 +14311,9 @@ select before their last evaluation; their selected loss lies at most $5.31\%$ b
 with the head frozen, at $39.9\%$, while their validation median keeps falling: the unchanged fine-tune's seed 42
 selects a checkpoint $5.96$ times worse on it than its final weights. Every run from scratch at the parent's
 standardization, whose loss still falls at the end, selects its last evaluation.
-The fine-tune still does not keep the parent's edge. No fine-tune reaches the network trained from scratch at the
-target's own standardization on the test median: the slower fitted head comes closest, $2.48$ times above it and within
-that pair's spread of $2.63$, and the others lie $2.90$ to $9.88$ times above it, beyond their spreads. Why the
+The fine-tune still does not keep the parent's edge. No fine-tune lies below the network trained from scratch at the
+target's own standardization on the test median: the slower fitted head is level with it ($2.48$ times, within that
+pair's spread of $2.63$), and the others lie $2.90$ to $9.88$ times above it, beyond their spreads. Why the
 parent's start is lost is not yet answered; what is answered is the first step of it, the $\sigma$ term's push through
 the body. The next attempt trains the mean on its squared error alone and fits $\sigma$ after the training, so that
 no $\sigma$ term acts on the body.
@@ -14384,6 +14387,9 @@ no $\sigma$ term acts on the body.
 % claim: steps.LP.43.nll=-1.63
 % claim: grad.C.1.all.cos_mu_sigma=0.225
 % claim: grad.C.10.all.cos_mu_sigma=0.248
+% claim: update.LPH0.1.head_sigma.gnll_dot_d=-7.21e-5
+% claim: update.LPH0.1.adamw.gnll_dot_d=-3.91e-3
+% claim: update.LPH0.1.muon.gnll_dot_d=-1.36e-3
 % src: python3 analysis/ft_edge/s8_dist.py s17r --claims @bb82506db
 % claim: LPH01.pull=0.339
 % src: python3 analysis/ft_edge/s16_weights.py 17r --claims @1203fa46d
@@ -14397,7 +14403,7 @@ no $\sigma$ term acts on the body.
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s17_traj.pdf}
 \caption{Why does a fine-tune lose the start a head fitted on the parent gives it, and with it the parent's edge?
-The start is lost within the warmup whether the head trains or not, while the body keeps the
+The start is lost within the warmup whether the head's mean row trains or not, while the body keeps the
 information it read: a head refit on the body stays at or below the start's error, and the start's head on the body at step $k$
 gives the run's own error up to the end of the warmup. One-loop $e^+e^-\to t\bar t$, the
 target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$
@@ -14427,7 +14433,7 @@ frozen. The final values are in Fig.~\ref{fig:ftedge_s17r_measures}.}
 % claim: arms.LP.refit_1.g=8.46e-4
 % claim: arms.S.refit_1.g=1.22e-3
 % claim: arms.LP.val_885.g=0.067
-% figure: analysis/ft_edge/data/s17_traj_spec.json drawn by tools/plot.py @3053c0efa
+% figure: analysis/ft_edge/data/s17_traj_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
@@ -14447,14 +14453,15 @@ fine-tunes share the parent's body. Blue: trained from scratch with the target
 standardized by its own mean $\mu$ and width $\sigma$; vermillion: from scratch with the parent's $\mu$ and $\sigma$;
 grey: fine-tuned from the parent with the parent's head at batch size 385 and learning rate 0.0018, the settings of
 every fine-tune; sky blue: the same with the head fitted by ridge regression on the frozen parent; reddish purple:
-that fitted head trained at a tenth of the learning rate; orange: that fitted head frozen.}
+that fitted head trained at a tenth of the learning rate; orange: that fitted head with its mean row frozen (its
+$\sigma$ row trains).}
 \label{fig:ftedge_s17_blocks}
 % allow: 885 1882 8500 0.220 5.474 3162 1 385 0.0018 because they are the read steps, the standardization, the training size and the arms' settings
 % src: python3 analysis/ft_edge/s17_read.py --claims @bb82506db
 % claim: blocks.q_inv_range.SP.1=1.84
 % claim: blocks.q_inv_range.SP.0=3.23
 % claim: blocks.q_inv_range.LPH01.0=2.32
-% figure: analysis/ft_edge/data/s17_blocks_spec.json drawn by tools/plot.py @b08e99b38
+% figure: analysis/ft_edge/data/s17_blocks_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
@@ -14475,14 +14482,14 @@ highest seed; $s$ the larger of two arms' seed spreads (highest over lowest seed
 independent best-of-search $e^+e^-\to\nu\bar\nu$ fine-tunes at $D_{\rm train}=3162$ (Sec.~\ref{par:ladder_relmeasure}),
 the spread a search's best has over a rerun of the search. Shaded bands: each from-scratch network's geometric mean
 multiplied and divided by $2.38$, vermillion around the one at the parent's standardization, blue around the one at the
-target's own. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+target's own; where they overlap the two shades mix. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
-head frozen.}
+head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_s17r_measures}
 % allow: 0.220 5.474 3162 10 50 2.38 385 0.0018 because they are the standardization, the training size, the regions' shares, the band readout.band(3162) and the arms' settings
-% figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @1203fa46d
+% figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
@@ -14499,13 +14506,13 @@ the shaded band the lowest and highest seed. Blue: trained from scratch with the
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
-head frozen.}
+head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_s17r_delta}
 % src: python3 analysis/ft_edge/s8_dist.py s17r --claims @bb82506db
 % claim: C.mode_seeds.s42.mode=-3.5
 % claim: LPH0.mode_seeds.s43.mode=-3.9
 % allow: 0.220 5.474 3162 5000 10 385 0.0018 because they are the standardization, the training size, the test-set size, the base of the logarithm and the arms' settings
-% figure: analysis/ft_edge/data/s17r_delta_spec.json drawn by tools/plot.py @e4518c9d9
+% figure: analysis/ft_edge/data/s17r_delta_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
@@ -14520,18 +14527,19 @@ dotted lines $1\pm1/\sqrt{N_{\rm true}}$, the true counts' Poisson error. Blue: 
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
-head frozen.}
+head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_s17r_truepred}
 % allow: 0.220 5.474 3162 5000 1 385 0.0018 because they are the standardization, the training size, the test-set size, the ratio's reference and the arms' settings
-% figure: analysis/ft_edge/data/s17r_truepred_spec.json drawn by tools/plot.py @e4518c9d9
+% figure: analysis/ft_edge/data/s17r_truepred_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s17_selection.pdf}
 \caption{Does the checkpoint the fine-tunes are read at hide an edge their final weights keep? No: on the validation
-median at the final weights too every fine-tune lies above the network trained from scratch at the target's own
-standardization, $2.33$ times (within $2.38$) with the slower fitted head and $3.09$ to $6.01$ times with the others. The
+median at the final weights too no fine-tune lies below the network trained from scratch at the target's own
+standardization; the slower fitted head is level with it ($2.33$ times, within $2.38$), the others lie $3.09$ to $6.01$
+times above it. The
 validation loss, a mean squared error, and the validation median disagree on which late checkpoint is best: in every
 arm but the from-scratch network at the parent's standardization, whose loss falls steeply to the end and which
 selects its last step in every seed, some seed selects an earlier checkpoint that is worse on the median than the
@@ -14550,7 +14558,7 @@ offset in $k$ by up to 30 steps to keep them apart. Blue: trained from scratch w
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
-head frozen.}
+head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_s17_selection}
 % allow: 0.220 5.474 3162 170 7650 8500 3 42 43 30 385 0.0018 2.38 because they are the standardization, the training size, the evaluation interval, the plotted range, the lr fraction there, the seeds, the plotted offset, the band readout.band(3162) and the arms' settings
 % src: python3 analysis/ft_edge/s17_read.py --claims @e88a34ee4
@@ -14561,14 +14569,14 @@ head frozen.}
 % claim: selection.LPH0.s43.sel_over_final=4.34
 % claim: selection.C.s42.sel_over_final=5.96
 % claim: selection_loss.undercut_pct_head_frozen.0=39.9
-% figure: analysis/ft_edge/data/s17_selection_spec.json drawn by tools/plot.py @1203fa46d
+% figure: analysis/ft_edge/data/s17_selection_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_h8.pdf}
-\caption{Why is the start a head fitted on the parent gives the fine-tune lost from the first steps, at learning rates
-far below the peak? The networks train the Gaussian negative log-likelihood $L$, and with the fitted head the parent's
+\caption{Why does the fine-tune with a head fitted on the parent lose its start in the first steps, at learning
+rates far below the peak? The networks train the Gaussian negative log-likelihood $L$, and with the fitted head the parent's
 $\sigma$ lies far above the residual: the gradient is the $\sigma$ term's, $30.5$ times the mean term's at step 1, $L$ falls
 through step 20 by shrinking $\sigma$ through the body while the squared error of the mean grows, and once $\sigma$
 has fallen below the grown residual $L$ turns up, by step 43. With the parent's head the residual is far above
@@ -14580,16 +14588,17 @@ residual of the standardized mean and $\sigma$ the network's second output (a sy
 within $\pm0.1$); the mean of $\ln\sigma$; the mean of $\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})$; the mean of
 $r^2/\sigma^2$; at steps 1, 5 and 10, the norm of the full-batch gradient of $L$ through $\sigma$ (the mean held
 fixed), $g_\sigma$, over that through the mean ($\sigma$ held fixed), $g_\mu$, over all parameters. Lines and markers:
-median over the seeds; bands and bars: lowest and highest seed; in the last panel the arms offset in $k$. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+median over the seeds; bands and bars: lowest and highest seed; in the last panel the arms offset in $k$. In every
+run the head's $\sigma$ row trains, so with the mean row frozen $\sigma$ still falls. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
-head frozen.}
+head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_h8}
 % allow: 0.220 5.474 3162 1 92 0 20 43 5 10 0.1 385 0.0018 2 because they are the standardization, the training size, the read steps, the axis's linear band, the arms' settings and the squares
 % src: python3 analysis/ft_edge/h8_summary.py @9c52f7c99
 % claim: ratio_sigma_mu.LP.1.all=30.5
-% figure: analysis/ft_edge/data/h8_fig_spec.json drawn by tools/plot.py @1203fa46d
+% figure: analysis/ft_edge/data/h8_fig_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 \begin{figure}[t]
@@ -14597,21 +14606,22 @@ head frozen.}
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s17_weights.pdf}
 \caption{What do the weights do while the fine-tune loses the start a fitted head gives it? They move little: by step
 92, when that start is lost, the fine-tunes with the fitted head have moved blocks 0, 4 and 7 by $1.63\times10^{-3}$
-to $2.10\times10^{-3}$ of their norm, about half the $3.83\times10^{-3}$ to $3.98\times10^{-3}$ of the fine-tune with the parent's head;
-later every block
-moves alike in every arm, while the fine-tunes' input embedding moves less. One-loop $e^+e^-\to t\bar t$, the target
+to $2.10\times10^{-3}$ of their norm, about half the $3.83\times10^{-3}$ to $3.98\times10^{-3}$ of the fine-tune with the parent's head
+(dotted line at step 92). By step 8500 the from-scratch network at the parent's standardization has moved its blocks
+furthest ($0.384$ to $0.669$), the other arms $0.174$ to $0.403$, and the fine-tunes' input embedding $0.0744$ to
+$0.159$ against $0.196$ and $0.214$ from scratch. One-loop $e^+e^-\to t\bar t$, the target
 $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, $D_{\rm train}=3162$ training
-events, 8500 steps with a cosine learning rate after an 850-step warmup (dotted line), three seeds each. Upper row,
+events, 8500 steps with a cosine learning rate after an 850-step warmup (dotted line at 850), three seeds each. Upper row,
 from left to right: the relative distance $\|\theta_{k,g}-\theta_{0,g}\|/\|\theta_{0,g}\|$ of the input embedding,
 blocks 0, 4 and 7 and the head at step $k$ from the start $\theta_0$ (for the fitted heads $\theta_0$ is the parent
-before the fit, so their head starts at $0.818$; the frozen fitted head freezes the mean's row only, its $\sigma$ row
-trains); the norm $\|m_k\|$ of the optimizer's momentum buffer over all groups. Lower row: the update size
-$\|\theta_{k,g}-\theta_{k',g}\|/\|\theta_{k',g}\|$ since the previous checkpoint $k'$, for the same groups. Lines:
+before the fit, so their head is at $0.818$ by step 92; with the mean row frozen the head's $\sigma$ row still trains); the norm $\|m_k\|$ of the optimizer's momentum buffer over all groups. Lower row: the update size
+$\|\theta_{k,g}-\theta_{k',g}\|/\|\theta_{k',g}\|$ since the previous checkpoint $k'$, for the same groups (the checkpoints are spaced evenly in $\log k$, so this is the
+move over a growing number of steps). Lines:
 geometric mean over the seeds; bands: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
-head frozen.}
+head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_s17_weights}
 % allow: 0 4 7 92 0.220 5.474 3162 8500 850 385 0.0018 because they are the blocks shown, the read step, the standardization, the training size, the schedule and the arms' settings
 % src: python3 analysis/ft_edge/s16_weights.py 17r --claims @1203fa46d
@@ -14620,7 +14630,15 @@ head frozen.}
 % claim: dist.LP.head.92=0.818
 % claim: dist.C.block7.92=3.83e-3
 % claim: dist.C.block4.92=3.98e-3
-% figure: analysis/ft_edge/data/s17_weights_spec.json drawn by tools/plot.py @e4518c9d9
+% claim: dist.SP.block7.8500=0.384
+% claim: dist.SP.block4.8500=0.669
+% claim: dist.C.block7.8500=0.174
+% claim: dist.S.block4.8500=0.403
+% claim: dist.C.embedding_frames.8500=0.0744
+% claim: dist.LPH0.embedding_frames.8500=0.159
+% claim: dist.S.embedding_frames.8500=0.196
+% claim: dist.SP.embedding_frames.8500=0.214
+% figure: analysis/ft_edge/data/s17_weights_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
 
