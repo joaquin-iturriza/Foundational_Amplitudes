@@ -401,7 +401,7 @@ class BaseExperiment:
     def _cfg_check(self, prev=None, when="start", prev_error=None):
         """tools/cfg_check.py: compare this run's config with its parent's (property table, input keys), its CFG_CONTROL
         runs' and the previous segment's; cfg_check.json in the run dir. A difference against a CFG_CONTROL run stops a first
-        segment; cfg_check.stop true (default false: not calibrated) stops on every kind. An error never stops it."""
+        segment only for an item in CALIBRATED_ITEMS (env CFG_ITEM), other items record; cfg_check.stop true (default false: not calibrated) stops on every kind. An error never stops it."""
         if not self.is_main_process():   # one writer of cfg_check.json
             return
         try:

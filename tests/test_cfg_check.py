@@ -163,6 +163,7 @@ def test_a_control_difference_of_an_uncalibrated_or_unknown_item_is_recorded_not
 
 def test_add_env_names_the_item_from_the_submit_command():
     assert cfg_pairs.add_env(["site", "submit", "--item", "i1", "--", "job"], "c", [])[-5:] == ["--env", "CFG_CONTROL=c", "--env", "CFG_ITEM=i1", "--", "job"][-5:]
+    assert "CFG_ITEM=i2" in cfg_pairs.add_env(["site", "submit", "--item=i2", "--", "job"], "c", [])
     assert "CFG_ITEM=i1" not in " ".join(cfg_pairs.add_env(["site", "submit", "--item", "i1", "--", "job"], None, []))
 
 

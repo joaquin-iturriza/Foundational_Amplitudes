@@ -56,7 +56,7 @@ def env_args(control, declared):
 def add_env(cmd, control, declared):
     """cmd with the env args before its first `--` (the job's own arguments)"""
     i = cmd.index("--")
-    item = cmd[cmd.index("--item") + 1] if "--item" in cmd[:i] else ""   # CFG_ITEM: how the run knows its item (cfg_check.CALIBRATED_ITEMS)
+    item = next((a.split("=", 1)[-1] if a.startswith("--item=") else cmd[j + 1] for j, a in enumerate(cmd[:i]) if a == "--item" or a.startswith("--item=")), "")   # CFG_ITEM: how the run knows its item (cfg_check.CALIBRATED_ITEMS)
     return cmd[:i] + env_args(control, declared) + (["--env", f"CFG_ITEM={item}"] if control and item else []) + cmd[i:]
 
 
