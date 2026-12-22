@@ -8,7 +8,7 @@ think of that can explain what's happening, don't run a few tests varying the lr
 call it a day."
 
 What the data already say (zero-cost, data/h8_read_s18.json, LPmu, medians over 3 seeds, step 1 -> 2, all 3162
-training events; inline read 2026-12-22, to go into s18_read.py before it is cited):
+training events; s18_read.py first() @bcdd6e2e0, data/s18_read.json first_update_LPmu.line_groups):
 - along the update the training MSE (standardized) over its start is 1.17 / 1.68 / 3.77 at alpha 0.5 / 1 / 2: nearly
   quadratic, 1 + a alpha + b alpha^2 with a ~ -0.02, b ~ 0.70; the first-order descent (g_mse . d = -9.0e-9, 4% of
   the start's MSE) is ~40x smaller than the curvature rise at the full step;
