@@ -76,7 +76,7 @@ Draft 1's 12 seed runs are withdrawn (not submitted): the reviewer showed the tw
 @dcfee7d3a, R2.pairs / SPatS_s11S / reach_S_x34k; par:ftedge_horizon @ba0150342): q2(SPatS)/q2(SP) 1.08 (band 2.23)
 test at theta_sel, 1.16 (2.14) val at k=T; SPatS/S with step 11's S (SPatS's launch path) q2 0.650 (2.07), 0.731
 (1.90); at the measured pace the cost reaches 1 at 28.1-625 x 34000 steps (4.95-9.12 x at q2's two-sigma end).
-Per region (s21_traj_fig.py @dcfee7d3a): only SP's half of smallest V/B shrinks beyond its band (q2 0.544, band 1.48).
+Per region (s21_traj_fig.py @08dba1c19): only SP shrinks beyond its band, in the half of smallest V/B (q2 0.544, band 1.48) and the remaining 30% (0.521, 1.83).
 
 So the question is no longer "pace or floor" (unaffordable to close by compute at these HPs either way) but why the
 parent's standardization slows a network from scratch (D631 "anything and everything"), and whether HPs searched at
