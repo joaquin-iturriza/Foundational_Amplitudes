@@ -207,6 +207,44 @@ def jobs(smoke, only_t=()):
     return out
 
 
+# step 22 Part C (design analysis/ft_edge/step22_design.txt revisions 4-5): each step-21 run of S, SPatS (seeds 42-47), LP, C
+# (42-44) continued from its step-23320 checkpoint to 34000 in a new run dir (job_cont.sh, cont_run.py), trial 12100 + 10 arm + seed
+S22C = ("S", "SPatS", "LP", "C")
+
+
+def cont_jobs():
+    runs = json.load(open(f"{R}/analysis/ft_edge/data/step21_runs.json"))
+    return [dict(arm=r["arm"], seed=r["seed"], orig=r["run_dir"], src_rid=r["rid"],
+                 run_dir=f"runs/ftedge_s22_cont_{r['arm']}_ee_ttbar_nlo/trial_{12100 + 10 * S22C.index(r['arm']) + r['seed'] - 42}")
+            for r in runs if r["arm"] in S22C]
+
+
+def submit_cont(a):
+    out, done = f"{R}/analysis/ft_edge/data/step22c_runs.json", []
+    taken = {r["run_dir"] for r in json.load(open(out))} if os.path.exists(out) else set()
+    for j in cont_jobs():
+        tag = f"ee_ttbar_nlo {j['arm']} {j['seed']}"
+        if a.only and not re.search(a.only, tag):
+            continue
+        assert a.dry or j["run_dir"] not in taken, f"{j['run_dir']} already submitted (step22c_runs.json)"
+        # 0.3 GPU-h: step 21's slowest 34000-step training 47.4 min x 10680/34000 = 15 min, plus the gate's build, the
+        # sigma stage and the read of 15 checkpoints; --time 00:45:00 ~1.8x that
+        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", "0.3",
+               *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb,
+               "--note", f"ft_edge step 22 Part C {tag}", "--hdr=--time=00:45:00",
+               *(["--hdr=--mem=16G"] if a.site == "ccin2p3" else []), "--hdr=--cpus-per-task=4", "--", j["orig"], j["run_dir"]]
+        print(tag, j["orig"], "->", j["run_dir"])
+        if a.dry:
+            print("  " + " ".join(cmd)); continue
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
+        done.append(dict(j, rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[:2000]))
+        print("  ", done[-1]["rid"] or done[-1]["err"])
+    if done:
+        old = json.load(open(out)) if os.path.exists(out) else []
+        json.dump(old + done, open(out, "w"), indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", required=True)
@@ -218,11 +256,13 @@ def main():
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
-    ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s21", "s22"), default="s2", help="s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
+    ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s21", "s22", "s22c"), default="s2", help="s22c: step 22 Part C's continuations; s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
     ap.add_argument("--seeds", type=int, nargs="+", default=None, help="other seeds (step 21's 'unresolved at 3 seeds': 45 46 47 under --idx-add 3)")
     a = ap.parse_args()
     global PICKS, SEEDS
     PICKS = a.picks
+    if PICKS == "s22c":
+        return submit_cont(a)
     if PICKS == "s22":   # step 22's control at seeds 42-47 under its own fresh indices (2400+)
         SEEDS = (42, 43, 44, 45, 46, 47)
     if a.seeds:

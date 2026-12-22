@@ -1029,6 +1029,11 @@ class BaseExperiment:
                 state_dict = _torch_load(model_path, map_location="cpu")["scheduler"]
                 LOGGER.info(f"Loading scheduler from {model_path}")
                 self.scheduler.load_state_dict(state_dict)
+                # the new scheduler's construction set each group's lr to the schedule's step 0 (0 in a warmup) over the
+                # loaded optimizer's; load_state_dict does not set it back, so the first resumed step ran at that lr
+                # (ft_edge step 22 Part C's gate, tests/test_ft_edge_cont_gate.py)
+                for g, lr in zip(self.optimizer.param_groups, state_dict.get("_last_lr") or ()):
+                    g["lr"] = lr
             except FileNotFoundError:
                 LOGGER.warning(
                     f"Cannot load scheduler from {model_path}, starting from scratch"

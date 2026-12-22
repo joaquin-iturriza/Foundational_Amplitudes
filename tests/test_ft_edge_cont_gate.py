@@ -1,0 +1,117 @@
+"""ft_edge step 22 Part C's local gate (design revision 5): the continuation of a step-21 run (LP seed 42, trial 11730's
+config.yaml from CC) as run.py composes it (Hydra --cfg job), the config checks (a), (c), (e), and the state checks
+(b), (d) on the real cosine-with-warmup schedule: a resume that restarts the cycle or re-applies a start is refused.
+The checks on the real checkpoint and pools (the val median against the original's at 23320) run in the job, before
+any training step (cont_run.gate)."""
+import os, shutil, subprocess, sys
+
+import pytest
+import torch
+import yaml
+from omegaconf import OmegaConf
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "analysis", "ft_edge"))
+import cont_run as CR  # noqa: E402
+from misc import cosine_warmup_scheduler  # noqa: E402
+
+FIX = os.path.join(ROOT, "tests", "fixtures", "ftedge_s21_trial_11730_config.yaml")
+NEW = "/sps/x/runs/ftedge_s22_cont_LP_ee_ttbar_nlo/trial_12120"
+
+
+def _new(tmp_path):
+    d = tmp_path / "runs" / "ftedge_s22_cont_LP_ee_ttbar_nlo" / "trial_12120"
+    d.mkdir(parents=True)
+    shutil.copyfile(FIX, d / "config.yaml")
+    return str(d)
+
+
+def test_hydra_cfg_job(tmp_path):
+    new = _new(tmp_path)
+    cmd = [sys.executable, os.path.join(ROOT, "run.py"), "--config-path", new, "--config-name", "config",
+           "hydra.output_subdir=null", "hydra.run.dir=.", "hydra/job_logging=none", "hydra/hydra_logging=none",
+           *("++" + o for o in CR.overrides(new, "/tmp/steps")), "--cfg", "job"]
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr[-2000:]
+    c = yaml.safe_load(r.stdout)
+    t, ft = c["training"], c["fine_tune"]
+    assert c["warm_start_idx"] == 0 and c["run_dir"] == new and c["seed"] == 42
+    assert t["iterations"] == 10680 and t["increment_steps"] == 34000 and t["is_dyhpo_run"] is False
+    assert t["resume_seed_best"] is True and t["result_path"] == new + "/result.json"
+    assert sorted(23320 + k for k in t["save_model_at_steps"]) == CR.GRID and CR.GRID[-1] == 34000
+    assert {24388, 24389, 28660, 28661, 33000, 33001} <= set(CR.GRID) and len(CR.GRID) == 14
+    assert ft["pretrained_path"] is None and ft["linear_probe"] is False
+    assert t["lr"] == 0.007817 and ft["lr_scale"] == 0.233911 and t["cosanneal_warmup_frac"] == 0.1   # the run's own HPs
+    assert c["data"]["train_draw"] == "seed" and c["data"]["train_subsample"] == 3162
+
+
+def test_gate_cfg(tmp_path):
+    new = _new(tmp_path)
+    orig = OmegaConf.load(FIX)
+    assert CR.gate_cfg(orig, CR.resumed_cfg(new, "/tmp/steps")) == []
+    bad = CR.resumed_cfg(new, "/tmp/steps"); bad.training.iterations = 34000; bad.seed = 43
+    msgs = CR.gate_cfg(orig, bad)
+    assert any(m.startswith("(c) end") for m in msgs) and any(m.startswith("(a) seed") for m in msgs)
+    bad = CR.resumed_cfg(new, "/tmp/steps"); bad.run_dir = orig.run_dir
+    assert any(m.startswith("(e)") for m in CR.gate_cfg(orig, bad))
+
+
+class Exp:
+    """model, optimizer and the run's schedule (cosanneal_warmup_frac 0.1 of T_max), built as a fresh setup builds them"""
+    def __init__(self, t_max, lr=1.83e-3):
+        torch.manual_seed(1)
+        self.model = torch.nn.Linear(4, 2)
+        self.optimizer = torch.optim.AdamW(self.model.parameters(), lr=lr)
+        self.scheduler = cosine_warmup_scheduler(self.optimizer, int(0.1 * t_max), T_max=t_max, eta_min=1e-8)
+
+
+def _ckpt():
+    e = Exp(34000)
+    torch.manual_seed(2)
+    with torch.no_grad():
+        e.model.weight.add_(torch.randn_like(e.model.weight))
+    for _ in range(CR.START):
+        e.scheduler.step()   # the schedule to step 23320 (the weights' moves do not enter the checks)
+    return {"model": {k: v.clone() for k, v in e.model.state_dict().items()}, "optimizer": e.optimizer.state_dict(),
+            "scheduler": e.scheduler.state_dict()}
+
+
+def _resume(ck, t_max):
+    e = Exp(t_max)
+    e.model.load_state_dict(ck["model"]); e.optimizer.load_state_dict(ck["optimizer"]); e.scheduler.load_state_dict(ck["scheduler"])
+    return e
+
+
+@pytest.mark.filterwarnings("ignore")
+def test_gate_state():
+    ck = _ckpt()
+    assert CR.gate_state(_resume(ck, 34000), ck) == []
+    # the cycle restarted at the segment's own length (a DyHPO resume's T_max = iterations): refused
+    assert any("restarted" in m for m in CR.gate_state(_resume(ck, 10680), ck))
+    # a start applied again after the warm start (a parent load, a probe refit): refused
+    e = _resume(ck, 34000)
+    with torch.no_grad():
+        e.model.bias.add_(1.0)
+    assert any(m.startswith("(b)") for m in CR.gate_state(e, ck))
+    # a fresh scheduler at step 0 (the load skipped): refused
+    e = Exp(34000); e.model.load_state_dict(ck["model"]); e.optimizer.load_state_dict(ck["optimizer"])
+    assert any("last_epoch" in m for m in CR.gate_state(e, ck))
+
+
+@pytest.mark.filterwarnings("ignore")
+def test_base_experiment_resume_restores_lr(tmp_path):
+    """the real resume order (base_experiment: optimizer loaded in _init_optimizer, then _init_scheduler builds the
+    schedule, which sets lr to its step 0, and loads its state): the groups' lr must be the stored one at the start"""
+    from base_experiment import BaseExperiment
+    ck = _ckpt()
+    os.makedirs(tmp_path / "models")
+    torch.save(ck, tmp_path / "models" / "model_run0.pt")
+    e = Exp(34000)
+    e.model.load_state_dict(ck["model"]); e.optimizer.load_state_dict(ck["optimizer"])
+    e.warm_start = True
+    e.cfg = OmegaConf.create({"run_dir": str(tmp_path), "warm_start_idx": 0, "training": {
+        "scheduler": "CosineAnnealingLR", "is_dyhpo_run": False, "increment_steps": 34000, "iterations": 10680,
+        "cosanneal_warmup_frac": 0.1, "scheduler_scale": 1, "cosanneal_eta_min": 1e-8}})
+    BaseExperiment._init_scheduler(e)
+    assert CR.gate_state(e, ck) == []

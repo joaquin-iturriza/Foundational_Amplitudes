@@ -1,0 +1,167 @@
+"""ft_edge step 22 Part C (design analysis/ft_edge/step22_design.txt revisions 4-5): one step-21 run continued from its
+kept step-23320 checkpoint (model, optimizer, scheduler) to step 34000 in a new run dir, with checkpoints every 1068
+steps and the adjacent pairs (24388, 24389), (28660, 28661), (33000, 33001); then the trajectory read of those steps.
+    python analysis/ft_edge/cont_run.py <step-21 run dir> <new run dir>     (job_cont.sh, a GPU job on the site)
+1. prepare: <new>/config.yaml, data_stats.json, particle_tokenizer.json, lap_pe_basis.npz copied from the step-21 run,
+   <new>/models/model_run0.pt the step-23320 checkpoint (warm_start_idx 0 reads it); the step-21 dir is only read.
+2. gate (revision 5, before any step; exit 3 on a failure): the experiment built as run.py builds the resumed run, save
+   off: (a) seed, data.train_draw, data.train_subsample, data.processes_file as the original's (experiment._train_rows
+   draws the rows from these alone); (b) every model tensor bit-identical to the checkpoint's after setup (no
+   fine-tune start applied again: init_model would load fine_tune.pretrained_path over the warm start, _init_ewc refit
+   the linear probe); (c) the end and the save steps at absolute 34000 and GRID; (d) the scheduler's last_epoch 23320
+   and the optimizer's lr the stored one, the next step's lr within 1e-3 of it (no warmup or cycle restart);
+   (e) the new dir a ftedge_s22_cont_* dir, not the original; and the val median of the loaded model within 1e-3 of the
+   original's trajectory.json at 23320 (data, statistics and tokenizer as the original's: Part A's proxy rule).
+3. run.py on the new dir: 10680 more steps, its HETEROSC sigma stage and val_loss_no_reg selection as every run's
+   (training.resume_seed_best: the selection starts from the step-23320 checkpoint's validation).
+4. the step checkpoints renamed to absolute steps and kept gzipped in <new>/read/models (with the 23320 start), and
+   trajectory.py on <new>/read (the original's config.yaml: theta_0, the parent and the CKA reference as the original's)
+   -> <new>/trajectory.json."""
+import glob, gzip, json, os, re, shutil, subprocess, sys
+
+START, END = 23320, 34000
+GRID = sorted({START + 1068 * j for j in range(1, 11)} | {24389, 28661, 33000, 33001})   # source: the design (rev. 4)
+COPY = ("config.yaml", "data_stats.json", "particle_tokenizer.json", "lap_pe_basis.npz")
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def overrides(new, stepdir):
+    """the dotlist that makes the copied config the continuation; each key's reason in its comment"""
+    return [f"run_dir={new}", f"run_name={os.path.basename(new)}", f"exp_name={os.path.basename(os.path.dirname(new))}",
+            "warm_start_idx=0",                           # model, optimizer, scheduler from models/model_run0.pt
+            f"training.iterations={END - START}",         # the loop counts from 0: 10680 more steps end at 34000
+            f"training.increment_steps={END}",            # the cosine's T_max and warmup as the original's (34000, 3400)
+            "training.is_dyhpo_run=false",                # a DyHPO resume starts a fresh cycle (_init_scheduler skips the load)
+            "training.resume_seed_best=true",             # the selection starts from the resumed checkpoint's validation
+            "training.save_model_at_steps=[" + ",".join(str(k - START) for k in GRID) + "]",   # loop steps; renamed after
+            f"training.save_model_at_steps_dir={stepdir}",
+            f"training.result_path={new}/result.json",    # never the step-21 trial's sweep result file
+            "fine_tune.pretrained_path=null",             # init_model loads it over the warm start (gate b)
+            "fine_tune.linear_probe=false"]               # _init_ewc refits the mu row on a fine-tune (gate b)
+
+
+def prepare(orig, new):
+    assert os.path.abspath(new) != os.path.abspath(orig) and "/ftedge_s22_cont_" in new, (orig, new)
+    assert not os.path.exists(new), f"{new} exists: a rerun takes a new trial index"
+    os.makedirs(os.path.join(new, "models"))
+    for f in COPY:
+        if os.path.exists(os.path.join(orig, f)):
+            shutil.copyfile(os.path.join(orig, f), os.path.join(new, f))
+    with gzip.open(os.path.join(orig, "models", f"model_run0_step{START}.pt.gz"), "rb") as fi, \
+            open(os.path.join(new, "models", "model_run0.pt"), "wb") as fo:
+        shutil.copyfileobj(fi, fo)
+
+
+def resumed_cfg(new, stepdir, save=True):
+    from omegaconf import OmegaConf
+    cfg = OmegaConf.merge(OmegaConf.load(os.path.join(new, "config.yaml")), OmegaConf.from_dotlist(overrides(new, stepdir)))
+    OmegaConf.set_struct(cfg, False)
+    cfg.save, cfg.use_mlflow, cfg.plot = save, False, False
+    return cfg
+
+
+def gate_cfg(orig_cfg, cfg):
+    """(a), (c), (e) on the configs: a list of failures"""
+    bad = []
+    for k in ("seed", "data.train_draw", "data.train_subsample", "data.processes_file"):
+        a, b = (_get(c, k) for c in (orig_cfg, cfg))
+        if a != b:
+            bad.append(f"(a) {k}: {a} -> {b}")
+    t = cfg.training
+    if START + int(t.iterations) != END or int(t.increment_steps) != END:
+        bad.append(f"(c) end {START} + {t.iterations}, T_max {t.increment_steps}")
+    if sorted(START + int(k) for k in t.save_model_at_steps) != GRID:
+        bad.append(f"(c) save steps {list(t.save_model_at_steps)}")
+    if "/ftedge_s22_cont_" not in str(cfg.run_dir) or str(cfg.run_dir) == str(orig_cfg.run_dir):
+        bad.append(f"(e) run_dir {cfg.run_dir}")
+    return bad
+
+
+def _get(c, k):
+    for p in k.split("."):
+        c = c.get(p) if c is not None else None
+    return c
+
+
+def gate_state(exp, ck):
+    """(b), (d) on the built experiment against the checkpoint dict: a list of failures"""
+    import torch
+    bad = []
+    live = ck.get("model_live", ck["model"])
+    st = exp.model.state_dict()
+    diff = [k for k in live if k not in st or not torch.equal(st[k].cpu(), live[k].cpu())]
+    if diff or set(st) != set(live):
+        bad.append(f"(b) {len(diff)} tensors differ from the checkpoint, e.g. {diff[:3]}")
+    s = exp.scheduler
+    lr_ck = [float(x) for x in ck["scheduler"]["_last_lr"]]
+    lr = [float(g["lr"]) for g in exp.optimizer.param_groups]
+    if s.last_epoch != ck["scheduler"]["last_epoch"] or s.last_epoch != START:
+        bad.append(f"(d) last_epoch {s.last_epoch}, stored {ck['scheduler']['last_epoch']}")
+    if lr != lr_ck:
+        bad.append(f"(d) lr {lr}, stored {lr_ck}")
+    nxt = [b * f(START + 1) for b, f in zip(s.base_lrs, s.lr_lambdas)]
+    if any(abs(n / l - 1) > 1e-3 for n, l in zip(nxt, lr_ck) if l):
+        bad.append(f"(d) next lr {nxt} against {lr_ck}: the schedule restarted")
+    return bad
+
+
+def gate(orig, new, stepdir):
+    import numpy as np, torch
+    from omegaconf import OmegaConf
+    sys.path.insert(0, R); sys.path.insert(0, os.path.join(R, "analysis", "ft_edge"))
+    import trajectory as TJ
+    from experiment import AmplitudeExperiment
+    cfg = resumed_cfg(new, stepdir, save=False)    # save off: the gate's build writes nothing
+    bad = gate_cfg(OmegaConf.load(os.path.join(orig, "config.yaml")), cfg)
+    torch.set_default_dtype(torch.float32)
+    exp = AmplitudeExperiment(cfg)
+    exp._init(); exp.init_physics(); exp.init_geometric_algebra(); exp.init_data(); exp._init_dataloader()
+    exp.init_model(); exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
+    ck = TJ.load(os.path.join(new, "models", "model_run0.pt"))
+    bad += gate_state(exp, ck)
+    exp.model.eval()
+    z, y, _, _ = TJ.forward(exp, exp.val_loader, TJ.N_VAL, False)
+    med = float(np.median(np.abs((z - y) * float(np.asarray(exp.prepd_std[0]).ravel()[0]))))
+    ref = {r["step"]: r["val"]["med_r"] for r in json.load(open(os.path.join(orig, "trajectory.json")))["steps"] if "val" in r}.get(START)
+    if ref is None or abs(med / ref - 1) > 1e-3:
+        bad.append(f"val median {med} against the original's {ref} at {START}")
+    print("CONT_GATE " + json.dumps({"orig": orig, "new": new, "val_med_r": med, "orig_val_med_r": ref, "failures": bad}), flush=True)
+    return bad
+
+
+def keep_and_read(orig, new, stepdir):
+    rd = os.path.join(new, "read"); os.makedirs(os.path.join(rd, "models"))
+    shutil.copyfile(os.path.join(orig, "config.yaml"), os.path.join(rd, "config.yaml"))
+    shutil.copyfile(os.path.join(orig, "models", f"model_run0_step{START}.pt.gz"),
+                    os.path.join(rd, "models", f"model_run0_step{START}.pt.gz"))
+    for f in glob.glob(os.path.join(stepdir, "model_run1_step*.pt")):
+        k = START + int(re.search(r"_step(\d+)\.pt", f).group(1))
+        with open(f, "rb") as fi, gzip.open(os.path.join(rd, "models", f"model_run1_step{k}.pt.gz"), "wb", compresslevel=9) as fo:
+            shutil.copyfileobj(fi, fo)
+    for f in glob.glob(os.path.join(new, "models", "model_run1_best.pt*")):   # the reader's interp line ends at it
+        shutil.copyfile(f, os.path.join(rd, "models", os.path.basename(f)))
+    return subprocess.run([sys.executable, os.path.join(R, "analysis/ft_edge/trajectory.py"), rd,
+                           "--out", os.path.join(new, "trajectory.json")]).returncode
+
+
+def main():
+    gate_only = sys.argv[1] == "--gate"
+    orig, new = (os.path.abspath(p) for p in sys.argv[1 + gate_only:3 + gate_only])
+    stepdir = os.environ.get("CONT_STEPDIR") or os.path.join(new, "zz_steps")
+    if gate_only:
+        sys.exit(3 if gate(orig, new, stepdir) else 0)
+    prepare(orig, new)
+    # the gate in its own process: its build (pools, model) is freed before run.py builds the same again
+    if subprocess.run([sys.executable, os.path.abspath(__file__), "--gate", orig, new]).returncode:
+        sys.exit(3)
+    cmd = [sys.executable, os.path.join(R, "run.py"), "--config-path", new, "--config-name", "config",
+           "hydra.output_subdir=null", "hydra.run.dir=.", "hydra/job_logging=none", "hydra/hydra_logging=none"]
+    cmd += ["++" + o for o in overrides(new, stepdir)]
+    print("CONT_CMD " + " ".join(cmd), flush=True)
+    rc = subprocess.run(cmd, cwd=R).returncode
+    trc = keep_and_read(orig, new, stepdir)   # a run that blew up is still read on what it saved
+    sys.exit(rc or trc)
+
+
+if __name__ == "__main__":
+    main()
