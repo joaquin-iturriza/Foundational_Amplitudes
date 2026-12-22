@@ -21,8 +21,8 @@ from s18_read import ARMS as A18  # noqa: E402
 NETS = ("LPmu", "LP", "Cmu", "Smu")   # the question's network first, then its NLL twin and the two controls
 # direction: (legend, colour, marker, keys in h19_read dirs); ordered from the steepest rise to none
 DIRS = {"negg": (r"steepest descent $-g$, at $|d_1|$", "vermillion", "v", ("neg_g_scaled",)),
-        "both": ("full-batch gradient at steps 0 and 1, at $|d_1|$", "purple", "D", ("full_both_scaled",)),
-        "full": ("full-batch gradient at step 1, at $|d_1|$", "green", "s", ("full_scaled",)),
+        "both": ("full-batch steps 0 and 1, at $|d_1|$", "purple", "D", ("full_both_scaled",)),
+        "full": ("full-batch step 1, at $|d_1|$", "green", "s", ("full_scaled",)),
         "mini": ("fresh mini-batch steps, at $|d_1|$ (8)", "orange", "^", tuple(f"mini{i}_scaled" for i in range(8))),
         "d1": ("the run's own first update $d_1$", "black", "o", ("d1",)),
         "rand": (r"random directions, at $|d_1|$ (4)", "blue", "X", tuple(f"rand{i}_scaled" for i in range(4)))}
