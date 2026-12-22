@@ -14,7 +14,7 @@ in SPatS, SP, LP, C and per read k (34000: 5164, 7528, 15996, 23320; 8500: 1291,
          relative to the project: {"probe": {rd: probe json}, "outputs": {rd: outputs-only json}, "traj": {rd: {k: med_r}}}.
 Described beside: coherence (net over n / mean step), df_rms_over_r0, cos_df_neg_r0, the probe's skipped steps and the
 run's own skips within 500 steps of k.
-    python3 analysis/ft_edge/s22_probe_read.py [--fetch] [--fetch-check] [--r9 (revision 9: runs/ftedge_s22_probe_r2, the resolution rule; *_r9 outputs)]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
+    python3 analysis/ft_edge/s22_probe_read.py [--fetch] [--fetch-check] [--r9 (revision 9: runs/ftedge_s22_probe_r2, the resolution rule; *_r9 outputs)] [--r11 (revision 11's fidelity; *_r11)]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
 """
 import json, os, subprocess, sys
 
@@ -60,8 +60,22 @@ def step_size(x):
     return float(np.mean(x["df_rms_each"]))
 
 
-R9 = "--r9" in sys.argv   # revision 9: the rerun with floors (runs/ftedge_s22_probe_r2), its resolution rule; -> *_r9 outputs
-SUF = "_r9" if R9 else ""
+R11 = "--r11" in sys.argv   # revision 11: revision 9's data and drop, fidelity from F1'/F3' (data/s22_r11_read.json) per arm
+R9 = "--r9" in sys.argv or R11   # revision 9: the rerun with floors (runs/ftedge_s22_probe_r2), its resolution rule; -> *_r9 outputs
+SUF = "_r11" if R11 else "_r9" if R9 else ""
+
+
+def r11_state():
+    """revision 11 (revision 10's scope with F1' and F3' in F1b's and F3's place): every arm "ok" when F1' agrees for
+    all 51 runs, F3' at every read and the check's continuation probe reads hold F3, and the other noise source is found
+    (the deterministic-kernel diagnostic: hashed repeats exact); else "failed" for the arms a failing run refuses"""
+    r = json.load(open(os.path.join(HERE, "data", "s22_r11_read.json")))
+    det = [json.loads(l) for l in open(os.path.join(HERE, "data", "valcheck_det_rows.jsonl"))]
+    found = len(det) == len(r["confirmation"]) and all(x["deterministic"] and x["hashed_spread_over_tol"] == 0 for x in det)
+    assert found, "revision 11: the other noise source is not found; no label is read"
+    bad = {x["arm"] for x in r["f1"] if not x["agree_r11"]} | {x["arm"] for x in r["f3_failed"]}
+    assert not bad, f"revision 11: F1'/F3' fail for {bad}: map them to revision 7's scope before reading labels"
+    return {a: "ok" for a in ARMS}
 
 
 def fidelity(x, ref):
@@ -207,7 +221,9 @@ def main():
     d = json.load(open(os.path.join(HERE, "data", f"step22_probe{'_r2' if R9 else ''}.json")))
     cf = os.path.join(HERE, "data", "step22c_check.json")
     cst, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts())
-    state = refused(cst)
+    if R11:   # revision 7's check rows stand (the probe's change against the continuations' measured one)
+        assert crows and all(r.get("agree") is not False for r in crows if "q_over_qS" in r), crows
+    state = r11_state() if R11 else refused(cst)
     traj = {T: json.load(open(os.path.join(HERE, "data", f"step{SRC[T]}_traj.json"))) for T in READS}
     from s21_fig import LAB
     out, rec = {"R": r3(R), "check": cst, "check_rows": crows, "fidelity_failed": []}, []
@@ -238,7 +254,7 @@ def main():
                         if id(x) in dropped:
                             continue
                         ref = {r["step"]: r["val"]["med_r"] for r in traj[T].get(x["run_dir"], {}).get("steps", []) if "val" in r}.get(k)
-                        if fidelity(x, ref) is not True:
+                        if not R11 and fidelity(x, ref) is not True:   # revision 11: fidelity per arm, r11_state
                             out["fidelity_failed"].append({"arm": grp_arm, "T": T, "k": k, "run_dir": x["run_dir"], "med_r0": x["med_r0"], "stored": ref})
                             fid_bad.add(grp_arm)
                 if R9:

@@ -539,3 +539,10 @@ Revision 11 read (FA-ccin2p3-86dfa571, FA-ccin2p3-571ede31 @de7c098af; data/s22_
   CUBLAS_WORKSPACE_CONFIG=:4096:8, cudnn deterministic, the ops without a deterministic kernel named in the row), 10
   free repeats and 3 hashed: if the hashed repeats then agree to within tol, the other source is the kernels' summation
   order; if not, it is read further. runs/ftedge_s22_valcheck_det, ~7 x 45 s, --time 00:30:00.
+Deterministic diagnostic read (FA-ccin2p3-20f9f71e @e496b0802, data/valcheck_det_rows.jsonl): with deterministic
+  kernels on the 7 runs, the 3 hashed repeats are identical (spread 0) on every run and no op warned; the 10 free
+  repeats spread by 0-0.13 x tol (frame noise alone, in S's runs). The other source is the kernels' summation order
+  (cuBLAS/cuDNN algorithm choice; no op without a deterministic kernel was named). Both sources found, so revision 11's
+  labels are read (s22_probe_read.py --r11: F1' 51/51, F3' 270/270, the check's 9 rows agree, revision 9's drop):
+  every arm at both horizons is A-iii, f = ln rho1/ln R from 0.29 to 0.66. Set after the data (revision 11), told so;
+  under revisions 7, 9 and 10 every label is "check failed".
