@@ -11,15 +11,18 @@ directions. No read ties the start to the end: the parent's-head fine-tune (C, C
 still ends 13.6x above from scratch (Smu) on the test median at theta_sel (par:ftedge_mse). The question is the edge at
 the end ("we really are not keeping the edge").
 
-What the end already says (zero cost, analysis/ft_edge/s21_prior.py @0e0a0d2e3, data/s21_prior.json; val median at
-step 8500, geometric mean of 3 seeds, one-loop e+e- -> t t~, V/B, D_train 3162, batch 385, 8500 steps):
-  E1  the end gap is mostly the parent's standardization: from scratch at the parent's mu, sigma (SP) over the target's
-      own (S) 7.12 (likelihood) and 8.10 (squared error); each fine-tune over SP: LP 0.435, LPH01 0.327, LPH0 0.738,
-      C 0.844 (likelihood), LPmu 0.726, Cmu 1.55 (squared error). So against scratch at the same standardization the
-      fine-tunes end equal or slightly ahead; what is lost against S is the standardization's cost (par:ftedge_width,
-      6.18x at step 13's settings).
-  E2  no network overfits: val/train median at steps 885, 5830, 8500 at most 1.03-1.13 in every arm.
-  E3  no network is converged at 8500: the val median falls 75x (S) to 246x (LPH01) over the last 2670 steps
+What the end already says (zero cost, analysis/ft_edge/s21_prior.py, data/s21_prior.json; one-loop e+e- -> t t~,
+V/B, D_train 3162, batch 385, 8500 steps; repo-review FIX at e0fe51f1d: E1 on the test median at theta_sel):
+  E1  the end gap is mostly the parent's standardization. Test median at theta_sel, geometric mean of 3 seeds, classed
+      on max(s, 2.38): from scratch at the parent's mu, sigma (SP) over the target's own (S) 5.46 (likelihood) and
+      8.24 (squared error), both beyond; each fine-tune over SP within the band: LP 0.532, LPH01 0.455, LPH0 1.17,
+      C 1.81 (likelihood), LPmu 1.20, Cmu 1.66 (squared error); over S LP 2.90, LPH0 6.39, C 9.88, LPmu 9.91, Cmu 13.7
+      beyond, LPH01 2.48 within. So at the end every fine-tune is where scratch at the same standardization is, within
+      the seed band; what is lost against S is the standardization's cost (par:ftedge_width, 6.18x at step 13's
+      settings).
+  E2  no network overfits (fixed-step trajectory read): val/train median at steps 885, 5830, 8500 at most 1.03-1.13
+      in every arm.
+  E3  no network is converged at 8500 (fixed-step trajectory read): the val median falls 75x (S) to 246x (LPH01) over the last 2670 steps
       (5830 -> 8500; squared error 21-56x); at 5830 every parent-standardized arm sits at 3.0e-3 to 9.8e-3 against
       S's 5.5e-4 (data/s21_prior.json val; step 15 showed the same, par:ftedge_traj).
   Prior on the horizon (par:ladder, "From D=10^3 up the curves are at fixed compute", fig:ladder_horizon,
@@ -31,7 +34,7 @@ step 8500, geometric mean of 3 seeds, one-loop e+e- -> t t~, V/B, D_train 3162, 
 
 Question: is the end gap a floor (the parent's standardization limits every network whatever its compute) or a pace
 (every parent-standardized network is slower and 8500 steps stop it early), and does the fine-tune's edge over scratch
-at the same standardization (E1, 0.33-0.84) grow, hold or vanish with compute? Both readings explain 'not keeping the
+at the same standardization (E1, 0.455-1.81, within the band) grow, hold or vanish with compute? Both readings explain 'not keeping the
 edge' differently: a floor is the standardization's (the D746 question to Joaquin, 2026-12-21, open), a pace is the
 schedule's.
 
@@ -69,7 +72,7 @@ Disk: step 17's runs at --disk-gb 0.5 with kept step checkpoints; here --keep-st
 
 Part B of step 20 (an SGD warmup bounded by 0.5/lambda_1(H)): not run now. It reads whether keeping the start changes
 the end; E1 and par:ftedge_mse already show that the start's fate does not order the end (C keeps descending at step 1
-and ends 0.844x SP, LP loses its start by step 7 and ends 0.435x SP; Cmu descends and ends worse than LPmu, which
+and ends 1.81x SP, LP loses its start by step 7 and ends 0.532x SP, both within the band (test at theta_sel); Cmu descends and ends worse than LPmu, which
 overshoots): its expected outcome is (B1) "the start does not change the end". It goes ahead only if the reviewer
 finds it bears on the end gap beyond that.
 
