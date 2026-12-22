@@ -1,63 +1,48 @@
-kit_benchmark step [34e]: why the new one-loop t t~ runs of LLoCa + Maitre factor do not reproduce the old one
-(design v1, 2026-12-23; one-loop numbers only)
+kit_benchmark step [34e]: which code change moved the LLoCa + Maitre factor runs on one-loop t t~
+(design v2, 2026-12-23; the design-reviewer's FIX on v1 applied; one-loop numbers only)
+
+ORIGIN
+Joaquin did not ask for this test. It follows from the reproduction rule of the reviewed step-[34] design: a new seed-42
+run outside the new seeds' bar is code drift, a finding. His request behind the study: "We can investigate that, but
+first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there"
+(2026-12-04). The answer to it does not depend on this test: V/B-U over this reference in the t t~ core is 0.26 on the
+new seeds and 0.10 on the old run. sec:kit-final moves to the new seeds now, under the step-[34] rule, whatever this run
+gives, and does not wait for it.
 
 QUESTION
-The step-[34] repeats of LLoCa + Maitre factor on one-loop e+e- -> t t~, protocol A (from scratch, 1e5 bulk events,
-1831 steps), have a bulk-core median |ln(|V|_pred/|V|_true)| of 2.38e-4, 2.36e-4, 3.07e-4 (seeds 42, 43, 44); the run of
-2026-11-13 behind sec:kit-final, seed 42, has 5.53e-4. This network is the reference every one-loop verdict is taken
-against, so which number is right for it, and why they differ, decides whether sec:kit-final may move to the new seeds.
+Is the loop-line fix (79c1f0257, new runs leave loop lines out of the off-shellness inputs) the only change between the
+2026-11-13 run and today that reaches the training of this network on one-loop t t~?
 
-HIS WORDS (verbatim)
-- "We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there" (2026-12-04)
-- "That's fine then." (2026-12-21, answering whether the 22 seed repeats of step [34] keep running)
-
-WHAT IS ALREADY READ
-- HPs equal (tools/kit_curves.py collections: no difference in the recorded hp of old and new seed 42). The predecessor's
-  code read: LLoCa, loss and asymptotic factor unchanged for these processes; TF32 ruled out. EMA checkpoint fix (D63)
-  is of 2026-10-15, before both.
-- Curves (data/kit_curves_hpo_arms.json against data/rerun_final/kit_curves_seeds34.json): the old validation MSE lies
-  inside the three new seeds' at step 1800 (1.41e-6 against 0.90, 1.88, 4.08e-6). In the core the old MSE is 9.0e-8
-  against 4.2, 3.8, 8.3e-8. What lies outside is the core median, whose three new values spread by 1.31 only.
-- Candidate 1, the scored step (6666a69d7): the old run kept step 1800 (the last validation on the 36-step cadence),
-  the new ones step 1831. From 1800 to 1831 the new validation MSE falls by 1.67, 1.35, 1.53, about 1.2-1.3 in the
-  error. The median at step 1800 is not known: no snapshot was kept.
-- Candidate 2, loop lines (79c1f0257): new runs leave loop lines out of the off-shellness inputs. One-loop only.
-- Not tested here: the stored Laplacian position encodings (4522c3ba1, 3a5ebbffe; before, degenerate eigenvectors came
-  from the node's LAPACK) and the other experiment.py changes. The old run dir is gone from CC, so its encodings
-  cannot be read.
-- u u~ g g also drifts (new/old 0.27-0.88 in protocol A). Candidate 2 cannot act there; candidate 1 can. Its curves
-  move by 1.07-1.15 in MSE from 1800 to 1831. This design does not settle u u~ g g.
+ALREADY READ (python3 analysis/kit_benchmark/drift34e.py; seed 42 old, seeds 42, 43, 44 new; bulk core)
+- The old excess is a constant offset. t t~ median |ln| 5.53e-4 with a signed median of +5.49e-4, against 2.38, 2.36,
+  3.07e-4 with +1.39, +1.54, +0.61e-4; the rms about the offset is 4.2e-4 old, 4.5, 4.2, 6.6e-4 new. The scatter did not
+  change. The offset's share of the median is also the largest in the old run on the trees: u u~ g 0.79 against 0.02,
+  0.20, 0.15; u u~ g g 0.60 against 0.27, 0.14, 0.06. A hint, from one old run a process, of an offset still settling at
+  step 1800, where the old runs were scored (6666a69d7 lets the new ones keep step 1831).
+- Same seed, validation MSE new/old - 1 at steps 36 and 72: u u~ g +1e-6, +1e-6 (equal up to round-off; by step 1800 a
+  factor 14: the end point is chaotic at a fixed seed); u u~ g g -0.05, +0.17; t t~ +0.10, -0.64. So the inputs or code
+  reaching the training changed on u u~ g g and t t~ and not on u u~ g. Loop lines exist on t t~ only, so u u~ g g needs
+  another change. The suspect is the stored Laplacian position encodings (4522c3ba1, 3a5ebbffe): before them degenerate
+  eigenvectors came from the node's LAPACK. The old run dirs are gone from CC, so the old encodings cannot be read.
+- Scoring did not drift (reviewer, 2026-12-23): sqrt(validation MSE) x prepd_std against the scored bulk rms, 8.6e-4 and
+  8.5e-4 for the old t t~ run, 5.3e-4 and 5.4e-4 for the new seed 42.
 
 ARM
- F: the new runs' launch with data.diagram_skip_loop_lines=false, seeds 42, 43, 44; each scored at step 1831 (its best
- checkpoint if that is the last step, as in all three new runs) and at step 1800.
- Compared with, no new run: N, the three step-[34] seeds (loop lines left out, step 1831), and O, the old run's 5.53e-4.
- F at step 1800 is the old setup in both candidates. F at 1831 against N isolates the loop lines; F at 1800 against F at
- 1831 isolates the scored step, on the same trainings.
- Fixed: everything else, at today's trunk.
+ F42: the new seed-42 run's launch with data.diagram_skip_loop_lines=false. One run. Scored at step 1831 and from its
+ step-1800 snapshot.
 
-READ (core median |ln|; the same is printed for the whole bulk and the two deepest bins, not used for the label)
- For each of F1831 and F1800: the interval of its three seeds, [min, max]; "reaches O" when max >= 5.53e-4.
- Checked in this order:
- 1 F1831 reaches O and the median of F1831 lies above N's max (3.07e-4): the loop lines account for it.
- 2 else F1800 reaches O and the median of F1800 lies above the median of F1831 by more than N's bar (1.31): the scored
-   step accounts for it (with loop lines on).
- 3 else F1800 reaches O: both together, or a seed as unlucky as the old one; stated as not separated.
- 4 else neither: the old value is not reproduced by the old setup in these two respects, and the cause is unknown.
- Every F value is reported whatever the label. A run that blew up (tools/kit_curves.py blowup) is listed apart, and
- the label is then given with and without it.
+READ
+ 1 Inputs: F42's validation MSE at steps 36 and 72 against the old run's 1.4786 and 0.03859 (kit_curves_hpo_arms.json).
+   - within 1e-3 relative at both: the loop lines are the only change that reaches this training. [34e] closes for t t~.
+   - within 1e-3 at step 36 only: printed as such; equal inputs with faster amplification of round-off is possible, and
+     the label is "loop lines, step 72 not reproduced".
+   - otherwise: another change reaches it too; [34e] stays open on the encodings.
+ 2 Scored step: signed median, median |ln| and rms about the offset at 1800 and 1831, on this one training. Numbers
+   only, no label: one training says nothing about the spread over seeds. The old rule kept the best evaluation up to
+   step 1800; that this is step 1800 here is checked in result.json. The snapshot had no sigma stage, so only mu is read.
 
-WHAT EACH OUTCOME CHANGES
- 1: the reference is trained without the loop-line artefact in the new runs; sec:kit-final moves to N and names the input
-    fix as the reason the reference improved.
- 2: sec:kit-final moves to N and says the old reference was scored before the end of its cooldown; the old slim runs
-    were scored by the same rule, which the text must then say.
- 3, 4: sec:kit-final moves to N, and says the old run is not reproduced and that the cause is not established.
-
-COMMAND, for s in 42 43 44
- site submit ccin2p3 FA scripts/job_kit.sh --allow-dirty --disk-gb 1 --item kit_benchmark --hdr=--time=01:00:00 --env KIT_SCORE_STEP=1800 -- kit_ee_tt__virt_finite 100000 1831 A data.target_physics_factor=false data.target_physics_orders=false training.scheduler=WSD ++training.wsd_cooldown_frac=0.125 training.batchsize=16384 ++model.input_asym_factor=true ++model.net.frames_gamma_max=4 training.lr=0.001783506 training.muon_weight_decay=0.00338562 training.regularization_lambda=1.367627e-09 training.cosanneal_warmup_frac=0.1987059 training.cosanneal_eta_min=3.446451e-08 ema=true training.ema_decay=0.9179619 ++data.diagram_skip_loop_lines=false ++training.save_model_at_steps=[1800] tag=hpo_asym_cont_looplines seed=$s
- KIT_SCORE_STEP (scripts/job_kit.sh, new) scores the snapshot as <run dir>_step1800.
- Site: CC, where the parent trial 1262 and the three compared runs are. 3 jobs, 1 GPU each.
-COST: training 0.32 h a run (traintime_hours of the new seed 42), about 0.45 h with set-up and two scorings: ~1.4 GPU-h,
- 3 GPU-h at the limits. Disk ~0.25 GB (63 MB a run dir).
-READING: tools/kit_zoom.py collect --runs {"ee_tt_virt_finite": {"F1831": [...], "F1800": [...]}} as a CPU job.
+COMMAND
+ site submit ccin2p3 FA scripts/job_kit.sh --allow-dirty --disk-gb 1 --item kit_benchmark --hdr=--time=00:50:00 --env KIT_SCORE_STEP=1800 -- kit_ee_tt__virt_finite 100000 1831 A data.target_physics_factor=false data.target_physics_orders=false training.scheduler=WSD ++training.wsd_cooldown_frac=0.125 training.batchsize=16384 ++model.input_asym_factor=true ++model.net.frames_gamma_max=4 training.lr=0.001783506 training.muon_weight_decay=0.00338562 training.regularization_lambda=1.367627e-09 training.cosanneal_warmup_frac=0.1987059 training.cosanneal_eta_min=3.446451e-08 ema=true training.ema_decay=0.9179619 ++data.diagram_skip_loop_lines=false ++training.save_model_at_steps=[1800] tag=hpo_asym_cont_looplines seed=42
+ KIT_SCORE_STEP (scripts/job_kit.sh) scores the snapshot, gzipped or not, as <run dir>_step1800 (checked on a stub run
+ dir holding only the .gz).
+COST: ~0.45 GPU-h, 0.83 at the limit, on CC. Disk ~0.13 GB.

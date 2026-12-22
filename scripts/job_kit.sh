@@ -131,7 +131,8 @@ fi
 # as <run dir>_step<step>, a copy of the run dir whose best checkpoint is that snapshot
 if [ $RC -eq 0 ] && [ -n "${KIT_SCORE_STEP:-}" ]; then
     S="${OUT}_step$KIT_SCORE_STEP"; mkdir -p "$S/models" && cp "$OUT"/*.yaml "$OUT"/*.json "$OUT"/*.npz "$S/" && \
-        cp "$OUT/models/model_run0_step$KIT_SCORE_STEP.pt" "$S/models/model_run0_best.pt" && python tools/kit_predict.py "$S"
+        for X in pt pt.gz; do M="$OUT/models/model_run0_step$KIT_SCORE_STEP.$X"; [ ! -e "$M" ] || cp "$M" "$S/models/model_run0_best.$X"; done && \
+        python tools/kit_predict.py "$S"   # the run gzips its models/*.pt at its end; the scorer reads either
     RC=$?
 fi
 echo "KIT_DONE rc=$RC $OUT"
