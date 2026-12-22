@@ -16,6 +16,7 @@ def main():
     by = {}
     for r in runs:
         assert "error" not in r, r
+        assert "ftedge_s17_" in r["run_dir"], f"{r['run_dir']}: ARM is step 17's trial numbering"
         by.setdefault(ARM[r["run_dir"][-2]], []).append(r)
     out = {"steps": {}, "grad": {}, "update": {}}
     for a, rs in by.items():
