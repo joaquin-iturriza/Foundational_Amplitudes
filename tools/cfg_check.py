@@ -7,8 +7,8 @@ Library (base_experiment.full_run calls check_run) and CLI:
 A pairs file is a list of {"run", "site", "control", "control_site"?, "declared": [keys]}, written by sweep/cfg_pairs.py
 when a submitter sends the run. Exit 1: a difference outside the declared keys, or a pair that could not be read.
 At run start (check_run when="start"): parent scope (property table and input keys) and each CFG_CONTROL's config.yaml
-(all keys minus BOOK minus declared) are compared; cfg.cfg_check.stop true stops the run on a difference (default false:
-recorded in <run_dir>/cfg_check.json). At the end (when="end") the controls are compared again and only recorded.
+(all keys minus BOOK minus declared) are compared, recorded in <run_dir>/cfg_check.json; a control difference stops a
+run's first segment (base_experiment._cfg_check), a parent or previous-segment one only under cfg.cfg_check.stop true. At the end (when="end") the controls are compared again and only recorded.
 """
 import argparse
 import json

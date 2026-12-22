@@ -400,8 +400,8 @@ class BaseExperiment:
     
     def _cfg_check(self, prev=None, when="start", prev_error=None):
         """tools/cfg_check.py: compare this run's config with its parent's (property table, input keys), its CFG_CONTROL
-        runs' and the previous segment's; cfg_check.json in the run dir. cfg_check.stop true stops the run on an
-        undeclared difference (default false: record only, until calibrated). An error in the check never stops it."""
+        runs' and the previous segment's; cfg_check.json in the run dir. A difference against a CFG_CONTROL run stops a first
+        segment; cfg_check.stop true (default false: not calibrated) stops on every kind. An error never stops it."""
         if not self.is_main_process():   # one writer of cfg_check.json
             return
         try:
@@ -413,8 +413,14 @@ class BaseExperiment:
             return
         if when == "start" and rec["stop"]:
             LOGGER.warning(f"CFG_CHECK STOP {rec['stop']}")
+            # a named control (CFG_CONTROL, calibrated: loop_transfer_uudd step 40) always stops a first segment, whatever
+            # a saved config's cfg_check.stop says (job_rerun_trial.sh relaunches from one); a resumed segment only records
+            # (its trained steps are kept); parent and previous-segment stops only under cfg_check.stop (not calibrated)
+            ctl = [x for x in rec["stop"] if x[0] in rec["controls"]] if not getattr(self, "warm_start", False) else []
             if self.cfg.get("cfg_check", {}).get("stop", False):
-                raise RuntimeError(f"CFG_CHECK: undeclared differences {[x[:3] for x in rec['stop']]} (cfg_check.json)")
+                ctl = rec["stop"]
+            if ctl:
+                raise RuntimeError(f"CFG_CHECK: undeclared differences {[x[:3] for x in ctl]} (cfg_check.json)")
 
     def init_geometric_algebra(self):
         lgatr.primitives.linear.USE_FULLY_CONNECTED_SUBGROUP = (

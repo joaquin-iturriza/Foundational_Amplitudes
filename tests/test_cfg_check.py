@@ -127,19 +127,41 @@ def test_end_of_run_difference_is_recorded_only(runs, capsys):
     assert "CFG_CHECK DIFF data.drop_properties" in capsys.readouterr().out
 
 
-def test_run_stops_only_when_cfg_check_stop_is_true(runs):
-    pytest.importorskip("torch")
+def _exp(cfg, run_dir, warm=False):
     from omegaconf import OmegaConf
-    import base_experiment as B
     class X:
         is_main_process = lambda self: True
-    x = X(); x.cfg = OmegaConf.create(dict(runs["S"], run_dir=runs["Sdir"], save=True))
-    os.environ.update(CFG_CONTROL=runs["Fdir"], CFG_DECLARED=",".join(FT))
-    B.BaseExperiment._cfg_check(x)   # cfg_check.stop absent/false: records
-    x.cfg.cfg_check = {"stop": True}
-    with pytest.raises(RuntimeError, match="data.drop_properties"):
-        B.BaseExperiment._cfg_check(x)
-    B.BaseExperiment._cfg_check(x, None, "end")   # the end never stops
+    x = X(); x.cfg = OmegaConf.create(dict(cfg, run_dir=run_dir, save=True)); x.warm_start = warm
+    return x
+
+
+def test_a_control_difference_stops_a_first_segment_whatever_cfg_check_stop_says(runs, monkeypatch):
+    pytest.importorskip("torch")
+    import base_experiment as B
+    monkeypatch.setenv("CFG_CONTROL", runs["Fdir"]); monkeypatch.setenv("CFG_DECLARED", ",".join(FT))
+    for blk in ({}, {"cfg_check": {"stop": False}}, {"cfg_check": {"stop": True}}):   # absent, as saved (job_rerun_trial), on
+        with pytest.raises(RuntimeError, match="data.drop_properties"):
+            B.BaseExperiment._cfg_check(_exp(dict(runs["S"], **blk), runs["Sdir"]))
+    B.BaseExperiment._cfg_check(_exp(dict(runs["S"], cfg_check={"stop": False}), runs["Sdir"], warm=True))   # resumed: records
+    B.BaseExperiment._cfg_check(_exp(runs["S"], runs["Sdir"]), None, "end")   # the end never stops
+    monkeypatch.setenv("CFG_CONTROL", str(runs["tmp"] / "no_such_control"))   # found False: no stop
+    B.BaseExperiment._cfg_check(_exp(runs["S"], runs["Sdir"]))
+
+
+def test_parent_and_segment_differences_are_recorded_not_stopped(runs, monkeypatch):
+    pytest.importorskip("torch")
+    import base_experiment as B
+    monkeypatch.delenv("CFG_CONTROL", raising=False); monkeypatch.delenv("CFG_DECLARED", raising=False)
+    F = copy.deepcopy(runs["F"]); F["data"]["drop_properties"] = SIX   # against L22's []: a parent-scope difference
+    d = str(runs["tmp"] / "Fp")
+    B.BaseExperiment._cfg_check(_exp(F, d))
+    assert json.load(open(f"{d}/cfg_check.json"))["stop"][0][0] == "parent"
+    prev = copy.deepcopy(runs["F"]); prev["training"]["lr"] = 123.0   # the previous segment's config differs
+    d2 = str(runs["tmp"] / "Fs")
+    B.BaseExperiment._cfg_check(_exp(runs["F"], d2, warm=True), prev)
+    assert any(x[0] == "previous segment" for x in json.load(open(f"{d2}/cfg_check.json"))["stop"])
+    with pytest.raises(RuntimeError):   # under cfg_check.stop true every kind stops
+        B.BaseExperiment._cfg_check(_exp(dict(F, cfg_check={"stop": True}), d))
 
 
 def test_item_mode_reports_an_unchecked_pair_and_a_difference(runs):
