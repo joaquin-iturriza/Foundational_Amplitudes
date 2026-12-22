@@ -6,12 +6,14 @@ geometric mean with the lowest and highest seed as its band (D254).
            previous checkpoint and its cosine with -residual, the head's mean-row norm, along k/T. SPatS at 8500 kept no
            checkpoints (step 11): absent there. Reads failing the proxy check (|med_r - stored GPU med_r|/stored > 1e-3)
            are drawn and listed apart (proxy_failed): no outcome rests on them.
-  blocks   A0 from the trajectory reads at k = T and k/T = 0.221: per block l the val median of a ridge read-out on that
+  blocks   A0 from the trajectory reads at k = T and k/T = 0.104: per block l the val median of a ridge read-out on that
            block's output, its CKA against the parent (fine-tunes) or the run's own step 0 (scratch), its weight distance
            |theta_l(k) - theta_l(0)|/|theta_l(0)|; and the val median along theta(a) = (1 - a) theta_0 + a theta_sel.
   swap     A0: the val median of the first step checkpoint's head on the body at k and of the head at k on that body,
            each over the run's own val median at k, along k/T.
-  early_sel  every run whose selected checkpoint scores best_over_final > 1.05 (s21_read.json), stated, no figure.
+  early_sel  every run whose selected checkpoint scores best_over_final > 1.05 (s21_read.json), stated, no figure;
+             k_sel and the val/train, val/refit there are not read yet. LP's theta_0 is the parent with the parent's
+             head (trajectory.build applies no ridge refit): its first output interval is left out, its a = 0 is that.
     python3 analysis/ft_edge/s22_read.py   -> figs/ft_edge_s22_{outputs,blocks,interp,swap}.{png,pdf}, data/s22_read.json
 """
 import json, os, subprocess, sys
@@ -63,7 +65,12 @@ def plot(name, panels, rec, xscale, ncols):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
+MISSING = []   # (key, arm, x, seeds without the measure): listed in s22_read.json, never dropped unannounced
+
+
 def add(rec, claims, p, a, x, v, key):
+    if any(u is None for u in v):
+        MISSING.append({"key": key, "arm": a, "x": r3(x), "missing": sum(u is None for u in v), "of": len(v)})
     v = [u for u in v if u is not None]
     if not v:
         return
@@ -87,9 +94,14 @@ def fig_outputs(out):
                     continue
                 ks = sorted(set.intersection(*(set(s) for s in o.values())) - {0})
                 for k in ks:
+                    # LP's first interval (step 0 -> its first checkpoint) holds the ridge refit of its head, which
+                    # trajectory.build does not apply (step 0 is the parent with the parent's head): not a training change
+                    if a == "LP" and k == ks[0] and key in ("d_out", "d_over_r", "cos"):
+                        continue
                     if j == 0:
-                        failed += [{"arm": a, "T": T, "seed": sd, "step": k, "rel": r3(o[sd][k]["cpu_gpu_rel"])}
-                                   for sd in o if (o[sd][k].get("cpu_gpu_rel") or 0) > PROXY]
+                        failed += [{"arm": a, "T": T, "seed": sd, "step": k,
+                                    "rel": r3(o[sd][k]["cpu_gpu_rel"]) if "cpu_gpu_rel" in o[sd][k] else "no proxy (no stored read)"}
+                                   for sd in o if "cpu_gpu_rel" not in o[sd][k] or o[sd][k]["cpu_gpu_rel"] > PROXY]
                     add(rec, claims, p, a, k / T, [f(o[sd][k]) for sd in o], f"{key}|{T}")
     plot("outputs", panels, rec, "log", len(OUTQ))
     out["outputs"], out["proxy_failed"] = claims, failed
@@ -100,7 +112,9 @@ def fig_blocks(out):
     Q = (("refit", r"$\mathrm{med}_{\rm val}|\ln r|$, ridge on block $\ell$", "log", lambda s, b: s["refit_blocks"][b]),
          ("cka", r"CKA of block $\ell$ against $\theta_0$'s", "linear", lambda s, b: s["cka"][b]),
          ("dist", r"$|\theta_\ell(k)-\theta_\ell(0)|/|\theta_\ell(0)|$", "log", lambda s, b: s["dist_rel"]["block" + b[1:]]))
-    rows = [(T, src, kt) for T, src in HOR for kt in (0.221, 1.0)]
+    # against depth at the first post-warmup read k/T = 0.104 (where the design's reads start) and at k = T; every KT
+    # value of s21_read is in s22_read.json (blocks_all)
+    rows = [(T, src, kt) for T, src in HOR for kt in (0.104, 1.0)]
     nc = len(Q)
     for row, (T, src, kt) in enumerate(rows):
         for j, (key, ylab, ysc, f) in enumerate(Q):
@@ -116,6 +130,16 @@ def fig_blocks(out):
                     add(rec, claims, p, a, float(i), [f(s, b) for s in rows_k], f"{key}|{T}|{kt:g}")
     plot("blocks", panels, rec, "linear", nc)
     out["blocks"] = claims
+    allk = {}
+    for T, src in HOR:
+        for a in S.ARMS:
+            tr = S.traj(*src(a))
+            for kt in S.KT:
+                rk = [S.at_kt(s, kt, T)[0] for s in tr.values()]
+                if all("refit_blocks" in s for s in rk):
+                    for key, _, _, f in Q:
+                        allk.setdefault(f"{key}|{T}|{kt:g}", {})[a] = [r3(gm([f(s, b) for s in rk])) for b in BL]
+    out["blocks_all"] = allk
 
 
 def fig_interp(out):
@@ -155,11 +179,15 @@ def fig_swap(out):
 
 
 def main():
-    out = {"early_sel": json.load(open(os.path.join(HERE, "data", "s21_read.json")))["early_sel"]}
+    # early selection: best_over_final only (s21_read); k_sel and val/train, val/refit at k_sel are not read yet
+    out = {"early_sel_best_over_final": json.load(open(os.path.join(HERE, "data", "s21_read.json")))["early_sel"],
+           "lp_step0": "LP's step 0 (theta_0, a = 0 of the interpolation) is the parent with the parent's head: "
+                       "trajectory.build does not apply the ridge refit; its first output interval is left out"}
     fig_outputs(out)
     fig_blocks(out)
     fig_interp(out)
     fig_swap(out)
+    out["missing"] = MISSING
     json.dump(out, open(os.path.join(HERE, "data", "s22_read.json"), "w"), indent=1)
     print("proxy_failed", out["proxy_failed"])
 
