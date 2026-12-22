@@ -54,7 +54,9 @@ def start(by):
         thr = tr[1][0] * max(tr[1][1], BAND)
         out[a] = {"train_1": r3(tr[1][0]), "s_1": r3(tr[1][1]), "threshold": r3(thr),
                   "k_r": next((k for k in steps if tr[k][0] > thr), None),
-                  "train": {str(k): r3(tr[k][0]) for k in steps if k <= 885}}
+                  "train": {str(k): r3(tr[k][0]) for k in steps if k <= 885},
+                  # the design's "train MSE reported beside it": the squared error of ln(V/B) on all training events
+                  "train_mse": {str(k): r3(at(runs, k, lambda s: s["train"]["mse"])[0]) for k in steps if k <= 885}}
         k = out[a]["k_r"]
         out[a]["train_at_k_r"] = r3(tr[k][0]) if k else None
     return out
