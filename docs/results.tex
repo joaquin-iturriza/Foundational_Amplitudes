@@ -15026,9 +15026,9 @@ start's loss to the end gap.
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s20_curv.pdf}
 \caption{Does the fitted head sharpen the curvature at the fine-tune's start? Far less than its head's norm predicts: its top
 eigenvalue is $1.35$ to $1.47$ times the parent's-head fine-tune's per seed (the seeds of each spread at most $1.10$
-times), below the threshold $2.38$ borrowed from the spread of test medians (par.~\ref{par:ladder_relmeasure}) and far below the $13$ to $15$ times that the square of the
-head's mean-row norm ratio, $(1.27/0.351)^2$ to $(1.34/0.351)^2$, would give. What changes is where the stiff directions
-sit, toward the last blocks, and how much of the first update enters them: about $4$ times the share, at about $5$ to
+times), below the threshold $2.38$ borrowed from the seed spread of test medians (par.~\ref{par:ladder_relmeasure}; the eigenvalues' own seed spread is smaller) and far below the $13$ to $15$ times that the square of the
+head's mean-row norm ratio, $(1.27/0.351)^2$ to $(1.34/0.351)^2$, would give (black bar in the left panel: the parent's-head $\lambda_1(G)$ times that square, its range over seeds and both norms). What changes is where the stiff directions
+sit, toward the last blocks, and how much of the first update enters them: $3$ to $4$ times the share, at about $5$ to
 $10$ times the curvature along it.
 One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$,
 $D_{\rm train}=3162$ training events; two fine-tunes of the pretrained parent whose mean is trained on its squared
@@ -15046,7 +15046,7 @@ is checked by its stability between two finite-difference steps, as the loss's s
 so their markers are not joined. Markers: geometric mean over three seeds, slightly offset so they do not overlap;
 bars: lowest and highest seed.}
 \label{fig:ftedge_s20_curv}
-% allow: 0.220 5.474 3162 0 1 2 5 0 7 13 15 4 10 1.27 0.351 1.34 because 4 = 0.0264/0.00837..0.0367/0.00852, 5 to 10 = 1.50/0.297..3.04/0.286 (claims in par:ftedge_curv), they are the standardization, the training size, the steps, the indices and (1.27/0.351)^2 to (1.34/0.351)^2
+% allow: 0.220 5.474 3162 0 1 2 5 0 7 13 15 3 4 10 1.27 0.351 1.34 because 3 to 4 = 0.0264/0.00837..0.0367/0.00852, 5 to 10 = 1.50/0.297..3.04/0.286 (claims in par:ftedge_curv), they are the standardization, the training size, the steps, the indices and (1.27/0.351)^2 to (1.34/0.351)^2
 % src: python3 analysis/ft_edge/s20_read.py --claims @1ad414f72
 % claim: ratio_G.1=1.35
 % claim: ratio_G.0=1.47
