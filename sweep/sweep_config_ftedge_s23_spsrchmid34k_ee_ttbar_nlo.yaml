@@ -1,5 +1,5 @@
 # plan ft_edge step 23 (analysis/ft_edge/step23_design.txt): sweep_config_ftedge_s22_spsrch34k_ee_ttbar_nlo.yaml with only sweep_name, n_trials 8,
-# waves 3,3,2, dyhpo.seed and the lr window, the range between that search's two neighbouring trials (hp 1941, lr 2.035e-4; hp 1066, lr 1.8195e-2)
+# waves 3,5, dyhpo.seed and the lr window, the range between that search's two neighbouring trials (hp 1941, lr 2.035e-4; hp 1066, lr 1.8195e-2)
 # where none of its trials fell
 cluster:
   scheduler: slurm
@@ -21,8 +21,7 @@ dyhpo:
   total_budget: 10000
   waves:
   - 3
-  - 3
-  - 2
+  - 5
 fidelity_schedule:
   t_steps:
   - 34000

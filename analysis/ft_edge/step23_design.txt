@@ -1,4 +1,6 @@
-ft_edge step 23 (2026-12-23): the learning rates the 34000-step search did not try, at the parent's standardization.
+ft_edge step 23 (2026-12-23; revised after the design-reviewer's FIX at fa63a3361, before any result): the learning rates the
+34000-step search did not try, at the parent's standardization. Three settings in that range already have 34000-step runs: SP
+(3 seeds), SPatS (6), SPc (6).
 One-loop e+e- -> t t~, target V/B, D_train = 3162, 34000 steps, one GPU per job.
 
 Joaquin's words (2026-11-28T19:09, D631): "if this is not it, and we really are not keeping the edge, then investigate the
@@ -9,8 +11,10 @@ grid. D613, D614, D636: the median |ln r| is the measure shown; selection and th
 val_loss_no_reg.
 
 Question. The parent's standardization costs a network from scratch 3.57x (test median at the lowest-val-loss checkpoint; band 1.45, 3 against 6
-seeds) and 4.00x (val median at the last step; band 1.35) at 34000 steps, at hyperparameters searched at 8500. Is that
-the smallest cost a search at 34000 finds? Step 22 Part B's search does not say: none of its 10 completed trials has lr
+seeds) and 4.00x (val median at the last step; band 1.35) at 34000 steps, at hyperparameters searched at 8500. The
+fitted-head fine-tune (LP) at batch 385 ends at 0.370x scratch at the same standardization and setting and ~2.02x S (final val median): it
+beats scratch only where scratch pays that cost. Is 3.57 the smallest cost a search at 34000 finds, and does the fine-tune
+keep an edge at the setting that has it? Step 22 Part B's search does not say: none of its 10 completed trials has lr
 between 2.04e-4 and 1.82e-2 (batch 742 and 735), and the three settings known to have lower medians than its pick lie
 there (SP: batch 290, lr 2.83e-3; SPatS: 385, 1.83e-3; SPc: 290, 1.11e-3). They came from 8500-step searches.
 Names: S = scratch at the target's own standardization (batch 385, lr 1.83e-3, seeds 42-47, done). The others are
@@ -21,10 +25,10 @@ which the ranking loss follows (Spearman 1.0 over the 10 trials). At the parent'
 one setting spread over 0.9 to 1.4 decades in val MSE and 0.16 to 0.55 in val median: one seed ranks settings far better on the median than on the MSE.
 
 Runs.
- 1. Search: DyHPO, 8 trials, seed 42, waves 3, 3, 2, 3 random start-ups, over batch int_log [128, 3162] and lr float_log
+ 1. Search: DyHPO, 8 trials, seed 42, waves 3, 5, 3 random start-ups, over batch int_log [128, 3162] and lr float_log
     [2.0350e-4, 1.8195e-2] (the hole, ends = the two trials that bound it). Config
     sweep/sweep_config_ftedge_s23_spsrchmid34k_ee_ttbar_nlo.yaml = Part B's config with only sweep_name, the lr window,
-    n_trials 8, waves, dyhpo.seed. A new search, not an extension: the extension tool widens a window and does not keep the
+    n_trials 8, waves (3, 5: at one seed the objective is close to noise, a third wave buys little), dyhpo.seed. A new search, not an extension: the extension tool widens a window and does not keep the
     trials inside the hole. The known settings are not folded in: folding skips the random start-ups and would
     pull the trials to them.
  2. Reruns, seeds 43-48 (seed 42 chose them, so it is left out: a pick by one seed's loss is partly a lucky seed), with
@@ -32,33 +36,57 @@ Runs.
     H = the new trial of lowest val_loss_no_reg (the standing rule);
     M = the new trial of lowest val median at its lowest-val-loss checkpoint, only if it is not H. M is never "the pick"
     and its HPs are adopted nowhere: it measures what ranking on val_loss_no_reg costs on the median.
- 3. SP at seeds 45-47, so that the best setting so far has 6 seeds as S has.
- 4. Only under labels 1 or 2 below for H: the fitted-head fine-tune (LP) at H's batch and lr, seeds 43-45, for the
-    fine-tune's edge at that setting. Under the others LP at batch 385 (inside the hole) stands.
+ 3. SP at seeds 45-47, so that the best setting so far has 6 seeds as S has. Submitted with the search's first wave.
+ 4. LP at H's batch and lr, seeds 43-45, in the same wave as H's reruns, whatever H's label will be; read on the final val median (its
+    3-seed band at the lowest-val-loss checkpoint was 9.74).
+ Gate on 2 and 4: a new setting is rerun only if its seed-42 val median at its lowest-val-loss checkpoint is at most 2.5x SP's
+    seed-42 value there (8.73e-6), i.e. <= 2.2e-5. 2.5 = exp(2 x 0.32 x sqrt 2), 0.32 the pooled seed sd of ln(val median) over
+    SPatS, SP, SPc, SP*. SP* (2.91e-5, 3.34x) would have been stopped, rightly. A gated setting is told as "worse at seed 42, not rerun".
+    M is never dropped for cost: drawing one seed per known setting, the lowest val MSE picks SP 39% and SP* 37% of the time, the lowest
+    val median SP 81% and SP* 0% (the reviewer's draw): H is near a coin toss on the median, M the informative arm.
 
 Reads, as Part B: test median at the lowest-val-loss checkpoint, and val median at k = T. X/Y = ratio of geometric means over seeds,
 b = exp(2 standard errors of ln(X/Y)) from the per-seed values, no floor. MSE(ln) on both reads is shown beside, without
 a label. Also shown: training curves, group distances from the start, delta plots, true against predicted, per region.
 SP/S is recomputed at 6 against 6 seeds and replaces 3.57 and 4.00; both are given.
 
-Outcomes, for H (and the same list for M, told as M's), each read apart, checked in this order:
- 0. unresolved: b(H/SP) >= 1.89 (= sqrt 3.57, Part B's cut).
- 1. closes: H/S <= b(H/S). The cost was the hyperparameters and the compute. D746's question to Joaquin gains an option (longer,
-    searched fine-tunes). Next: the same search for S, best against best.
- 2. reduces: H/SP < 1/b(H/SP). Part of it was the hyperparameters; the new smallest cost is H/S. Next: the S search.
- 3. worse: H/SP > b(H/SP). The search over the hole does not find SP's setting's median; SP stays the best found. Next: none
-    from the search; M's label says whether the ranking is why.
- 4. otherwise, no better: SP's cost stands as the smallest found with the hole searched. D746's question stays as asked.
+Outcomes, for H and for M, each read apart, checked in this order:
+ G. gated: worse at seed 42, not rerun.
+ 0. unresolved: b(X/SP) >= 1.89 or b(X/S) >= 1.89 (sqrt 3.57, Part B's cut).
+ 1. closes: X/S <= b(X/S).
+ 2. reduces: X/SP < 1/b(X/SP).
+ 3. worse: X/SP > b(X/SP).
+ 4. otherwise, no better.
  If the two reads give different labels both are told; if one is unresolved the other decides.
-Beside the label: U, the lowest val_loss_no_reg over both searches' trials at seed 42. If U is still batch 710 at
+Resolution: 6 against 6 seeds give b ~1.45, so label 2 needs X/SP below ~0.69 (a cost below ~2.5, a median below ~6.8e-6); label 4 covers
+costs of ~2.5 to ~5.2.
+What follows, for H and M together:
+ H at 1 or 2: the smallest cost is H/S; the hyperparameters were part (or all) of it. Next: the same search for S, best against best.
+   D746's question to Joaquin gains an option (longer, searched fine-tunes).
+ H at G, 3 or 4 and M at 1 or 2: the smallest cost is M/S and the ranking on val_loss_no_reg hid it. Next: the S search, its
+   lowest-median trial rerun too; the fact told to Joaquin, the rule not changed.
+ Both at G, 3 or 4: none of 8 seed-42 trials in this range, ranked by val_loss_no_reg or by the median, gave a better setting.
+   SP stays the best found, D746's question as asked, no further lr or batch search on this cell.
+ H or M at 0 on both reads: stop, told as unresolved.
+What each means for the fine-tune (his "not keeping the edge"), final val median: LP at H over H (does it beat scratch there) and over S
+ (does it reach the target's own standardization). If H is gated, the standing values: LP/SPatS 0.370, LP/S ~2.02.
+Expected: 4, or 3 if H is a lucky seed. The four settings rerun at the parent's standardization lie at 9.8e-6 to 4.7e-5 on the test
+ median, none below 3.57x S.
+
+The read over all settings (no GPU): the seed-42 val median and val MSE of ln(V/B) against lr for every 34000-step setting at the
+ parent's standardization (Part B's 10 trials, the 8 new, SP, SPatS, SPc), the batch marked. It tests what Parts A and C of step 22 only agree with, that the
+ step size in units of the target sets the error. Over the settings with lr in [1.1e-3, 1.82e-2] (below it training may be unfinished):
+ supports: Spearman(lr, val median) >= 0.6; against: <= 0.2; between: undecided; fewer than 5 new trials there: not read. Three known points
+ (1.17e-5, 9.79e-6, 8.73e-6 at rising lr) and the end trial (1.53e-4) were seen before this rule, so it is read on the new trials alone too.
+
+Beside the label: U, the lowest val_loss_no_reg over both searches' trials at seed 42. S and SP hold seed 42 and H, M do not: said beside each ratio. If U is still batch 710 at
 lr 2.90e-2, the standing rule selects a setting whose test median is 4.77x SP's, and that is told to Joaquin as a fact, with the MSE;
 the rule is his and is not changed here.
 What the design cannot say: S's hyperparameters were searched at 8500 only, so H/S compares a searched network with one that
 is not. A search for S could only lower S and raise the ratio: H/S is a lower bound on best against best, and is told so.
 
-Cost. ~0.85 GPU-h a job (step 21: slowest 34000-step job ~50 min). 8 + 6 + 3 = 17 jobs = 14.5 GPU-h; with M 23 = 19.6; with
-LP 26 = 22.1. Search ~3 waves of ~50 min plus queue. Disk: 8 x 0.25 + 18 x 0.5 = 11 GB on CC. CC only (parent and pools there;
-no Jean Zay).
+Cost. ~0.85 GPU-h a job (34000-step jobs ran 46 to 55 min). First 8 + 3 = 11 jobs = 9.4 GPU-h; then at most H 6 + M 6 + LP 3 = 15 = 12.8:
+22.1 at most. Three queue passes. Disk: 8 x 0.25 + 18 x 0.5 = 11 GB of 63 GB free on CC. CC only (parent and pools there; no Jean Zay).
 
 Cases. A diverged trial: DyHPO records it, listed apart with its step. A trial killed at the wall: cause from its log first.
 H at either lr end: the neighbour outside is Part B's trial, so the window is not extended. H within 5% of batch 128's log
