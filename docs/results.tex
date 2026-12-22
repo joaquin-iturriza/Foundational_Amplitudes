@@ -15228,16 +15228,12 @@ in the ratio panels the bars are two standard errors of the log ratio.}
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_traj.pdf}
 \caption{What does the network's output do along the run, at both horizons? No arm overfits before the last
 checkpoint, where the validation median rises to at most $1.12$ times the training one. The output's median over a
-linear refit's on its own last representation falls below $1$ only at $k=T$, to $0.0758$ to $0.763$, and at the
-fitted-head fine-tune's first checkpoint; before $k=T$ it is at least $8.28$ in every other arm, while the fitted-head
-fine-tune starts at the refit ($0.991$ at $T=8500$, $1.09$ at $T=34000$) and loses that start in the warmup: its validation median rises from $8.38\times10^{-4}$ at $k=1$ to $0.123$
-at $k=416$ ($k/T=0.049$) at $T=8500$, and from $9.18\times10^{-4}$ at $k=4$ to $0.0826$ at $k=1144$ ($k/T=0.034$) at
-$T=34000$. The fine-tunes start apart: the fitted-head one far below every other arm, the one with the parent's head at
-$1.32$, between the first arm ($0.141$, $0.162$) and the arms at the parent's standardization ($3.15$ to $3.47$). At
-$k=T$ the fitted-head fine-tune ends second to the first arm ($2.25\times10^{-5}$ against $7.28\times10^{-6}$ at
-$T=8500$, $5.02\times10^{-6}$ against $2.49\times10^{-6}$ at $T=34000$), the one with the parent's head at or just below
-the arms from scratch at the parent's standardization ($4.38\times10^{-5}$ against $5.19\times10^{-5}$ and
-$6.1\times10^{-5}$; $1.01\times10^{-5}$ against $9.96\times10^{-6}$ and $1.36\times10^{-5}$). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
+linear refit's on its own last representation falls below $1$ only at $k=T$, to $0.0758$ to $0.763$; before $k=T$ it
+is at least $8.28$ in every arm but the fitted-head fine-tune, which starts at the refit ($0.991$ at $T=8500$, $1.09$ at
+$T=34000$) and loses that start in the warmup, its validation median rising from $8.38\times10^{-4}$ to $0.123$ at
+$k/T=0.049$ ($T=8500$) and from $9.18\times10^{-4}$ to $0.0826$ at $k/T=0.034$ ($T=34000$). The fine-tunes start
+apart: the fitted-head one far below every other arm, the one with the parent's head at $1.32$, between the first arm
+($0.141$, $0.162$) and the arms at the parent's standardization ($3.15$ to $3.47$). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
 cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (vertical dotted line); $k$ the step. $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Arms: blue circles, from
 scratch with the target's own $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$,
 $\sigma$ at the first arm's hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles,
@@ -15262,17 +15258,7 @@ lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1
 % claim: traj.val.S.34000.0.000118=0.162
 % claim: traj.val.SP.34000.0.000118=3.15
 % claim: traj.val.SPatS.34000.0.000118=3.47
-% claim: traj.val.LP.8500.1=2.25e-5
-% claim: traj.val.S.8500.1=7.28e-6
-% claim: traj.val.LP.34000.1=5.02e-6
-% claim: traj.val.S.34000.1=2.49e-6
-% claim: traj.val.C.8500.1=4.38e-5
-% claim: traj.val.SP.8500.1=5.19e-5
-% claim: traj.val.SPatS.8500.1=6.1e-5
-% claim: traj.val.C.34000.1=1.01e-5
-% claim: traj.val.SP.34000.1=9.96e-6
-% claim: traj.val.SPatS.34000.1=1.36e-5
-% allow: 4 416 1144 0.049 0.034 because the checkpoints' steps: k = 1 and 4 the first at T = 8500 and 34000, 416 = 0.0489 x 8500 and 1144 = 0.0336 x 34000 the steps of the claimed k/T keys (step17r_traj.json, step21_traj.json)
+% allow: 0.049 0.034 because the claimed k/T keys 0.0489 and 0.0336 rounded
 % allow: 0.1 0.686 1 1.12 3162 8500 34000 42 44 47 because the warmup fraction, the last checkpoints' k/T, 1.12 = summary.S.34000.val_train_T (claimed in par:ftedge_horizon), the training size, the horizons and the seeds
 % figure: analysis/ft_edge/data/s21_traj_spec.json (s21_traj_fig.py @a10b71482) drawn by tools/plot.py
 \end{figure}
