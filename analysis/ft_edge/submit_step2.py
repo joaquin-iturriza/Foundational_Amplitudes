@@ -212,17 +212,19 @@ def jobs(smoke, only_t=()):
 S22C = ("S", "SPatS", "LP", "C")
 
 
-def cont_jobs():
+def cont_jobs(retry=0):
+    """retry n > 0: a new dir trial_<idx>_r<n> (cont_run.prepare refuses an existing dir; the refused attempt's stays)"""
     runs = json.load(open(f"{R}/analysis/ft_edge/data/step21_runs.json"))
     return [dict(arm=r["arm"], seed=r["seed"], orig=r["run_dir"], src_rid=r["rid"],
-                 run_dir=f"runs/ftedge_s22_cont_{r['arm']}_ee_ttbar_nlo/trial_{12100 + 10 * S22C.index(r['arm']) + r['seed'] - 42}")
+                 run_dir=f"runs/ftedge_s22_cont_{r['arm']}_ee_ttbar_nlo/trial_{12100 + 10 * S22C.index(r['arm']) + r['seed'] - 42}"
+                         + (f"_r{retry}" if retry else ""))
             for r in runs if r["arm"] in S22C]
 
 
 def submit_cont(a):
     out, done = f"{R}/analysis/ft_edge/data/step22c_runs.json", []
     taken = {r["run_dir"] for r in json.load(open(out)) if r.get("rid")} if os.path.exists(out) else set()
-    for j in cont_jobs():
+    for j in cont_jobs(a.retry):
         tag = f"ee_ttbar_nlo {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
             continue
@@ -254,6 +256,7 @@ def main():
     ap.add_argument("--no-sync", action="store_true", help="the site is already synced to the commit (site sync)")
     ap.add_argument("--interactive", action="store_true", help="site pick's interactive placement (a batch under 1 GPU-h)")
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
+    ap.add_argument("--retry", type=int, default=0, help="s22c: attempt n of a continuation, dir trial_<idx>_r<n>")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
     ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s21", "s22", "s22c"), default="s2", help="s22c: step 22 Part C's continuations; s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
