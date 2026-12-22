@@ -155,8 +155,8 @@ def test_item_mode_reports_an_unchecked_pair_and_a_difference(runs):
 def test_hydra_accepts_the_cfg_check_overrides():
     from hydra import compose, initialize_config_dir
     with initialize_config_dir(config_dir=f"{R}/config", version_base=None):
-        assert compose("amplitudes").cfg_check.stop is True   # live since the step-40 calibration (2026-12-22)
-        assert compose("amplitudes", overrides=["cfg_check.stop=false"]).cfg_check.stop is False
+        assert compose("amplitudes").cfg_check.stop is False
+        assert compose("amplitudes", overrides=["cfg_check.stop=true"]).cfg_check.stop is True
 
 
 def test_nothing_compared_writes_no_file_and_an_unreadable_previous_segment_is_recorded(runs):
