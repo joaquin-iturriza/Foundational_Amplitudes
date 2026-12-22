@@ -75,7 +75,8 @@ def draw(name, qty, ncols):
 
 def regions_fig():
     """per region, X/S of the val median at k = T against T, bars 2 standard errors of ln(X/S) from both arms' seeds
-    (s21_fig's ratio panels); returns {region: {arm: {T: {ratio, band}}}}"""
+    (s21_fig's ratio panels); returns {region: {arm: {T: {ratio, band}}}}, the first arm's {T: {med, lo, hi}}
+    and SPatS/SP's q2, q2_band, q2_class"""
     arms, rec, res = {}, [], {}
     dx = {a: 1 + 0.02 * (i - 2) for i, a in enumerate(S.ARMS)}
     for a in S.ARMS:   # the first arm drawn only in the bottom row, its own median (cold read 5)
@@ -114,7 +115,7 @@ def regions_fig():
 def summary(out):
     """the numbers the text cites: per arm and horizon, val/train's largest value before and at k = T, val/refit's
     smallest before k = T and its value at k = T, the block and head distance at k = T, the momentum norm at the
-    checkpoint before k = T and at k = T, the k/T of the largest update per step; per region X/S at k = T"""
+    checkpoint before k = T and at k = T, the k/T of the largest update per step, the warmup's largest val and the distances there; per region X/S at k = T"""
     sm = {}
     for a in S.ARMS:
         for T in ("8500", "34000"):
@@ -127,6 +128,11 @@ def summary(out):
                                        "momentum_before_T": out["traj"]["momentum"][a][T][max((k for k in vt if k != last), key=float)],
                                        "momentum_T": out["traj"]["momentum"][a][T][last],
                                        "step_peak_kT": float(max(out["traj"]["step"][a][T], key=lambda k: out["traj"]["step"][a][T][k]))}
+            # the warmup's worst val point (where the fitted-head fine-tune's start is lost) and the weights there (cold read 6)
+            vv = out["traj"]["val"][a][T]
+            kw = max((k for k in vv if float(k) <= 0.1), key=lambda k: vv[k])
+            sm[a][T].update(warm_val_peak_kT=float(kw), warm_val_peak=vv[kw], dist_head_at_warm_peak=out["traj"]["dist_head"][a][T][kw],
+                            dist_blocks_at_warm_peak=out["traj"]["dist_blocks"][a][T][kw])
     return sm
 
 
