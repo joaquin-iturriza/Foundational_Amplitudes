@@ -1,6 +1,6 @@
 """Follow-ups of the sigma-stage refusal (analysis/ft_edge/sigma_refusal_cases.txt): a refused stage is a dot directory
 no glob reader takes, check and promotion are one function, promotion moves the new files in first, the KIT resume
-never retrains over an unpromoted stage, --retry-failed matches the failure's cause."""
+never retrains over an unpromoted stage, --retry-failed matches the failure's cause (tests/test_drive_retry_failed.py)."""
 import json, os, shutil, subprocess, sys, types
 import pytest
 import torch
@@ -76,3 +76,25 @@ def test_item4_promotion_moves_new_files_in_before_removing_old(tmp_path, monkey
         promote_final_model(str(run), str(st))
     assert (run / "models" / "model_run0_best.pt").read_text() == "post"      # best model is loadable, never missing
     monkeypatch.undo()
+
+
+@pytest.mark.parametrize("state,rc", [("refused", 2), ("unpromoted", 2), ("promoted", 0)])
+def test_kit_resume_never_retrains_over_an_unpromoted_stage(tmp_path, state, rc):
+    """scripts/job_kit_pretrain.sh with KIT_RESUME=1 on a stub project: it sources a stub sites/activate.sh."""
+    (tmp_path / "sites").mkdir(); (tmp_path / "recipes").mkdir(); (tmp_path / "scripts").mkdir()
+    (tmp_path / "sites" / "activate.sh").write_text('export PROJECT_DIR="$_CCORCH_ROOT"\n')
+    (tmp_path / "recipes" / "catalog_v4_kit_pretrain_heldout.yaml").write_text("")
+    parent = tmp_path / "runs/catalog_v4_long/best_cov_v4_long_hpo8_cc_68224_trial_1262"
+    parent.mkdir(parents=True); (parent / "config.yaml").write_text("")
+    out = tmp_path / "runs/kit/kit_pretrain_heldout"
+    (out / "models").mkdir(parents=True)
+    if state == "refused":
+        (out / ".sigma_stage_refused").mkdir()
+    elif state == "unpromoted":
+        (out / "sigma_stage" / "models").mkdir(parents=True)
+    else:
+        (out / "sigma_stage").mkdir(); os.symlink(out / "models", out / "sigma_stage" / "models")
+    r = subprocess.run(["bash", os.path.join(ROOT, "scripts/job_kit_pretrain.sh"), "heldout"], capture_output=True, text=True,
+                       env={**os.environ, "KIT_RESUME": "1", "CCORCH_PROJECT_DIR": str(tmp_path)})
+    assert r.returncode == rc, r.stdout + r.stderr
+    assert ("RUN_DONE" in r.stdout) == (rc == 0)
