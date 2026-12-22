@@ -367,3 +367,53 @@ Revision 9, corrected after the repo review (FIX at c27323616), before the rerun
   computed in one pass before the drop, written in each below-resolution row with the comparison it belongs to (an S
   read is listed once per arm it is dropped against). A read below resolution is not fidelity-tested (its own noise
   exceeds its step: no fidelity can be read from it) and is listed. The rerun goes out at this code.
+
+=== Revision 10 (2026-12-22), the check's next attempt after revision 7's "check failed" (the check data
+FA-ccin2p3-c6916c84 and the probe rerun FA-ccin2p3-b9a69731 are read: data/s22_probe_read.json, _r9.json @5b6b1db91).
+A rule set after the data: told as such beside every label it admits; the labels of revisions 7 and 9 are reported
+beside it (every one "check failed"). ===
+What failed and why (read from the numbers, not tested): all 9 check rows agree (gm(q_X)/gm(q_S) 0.972-1.0 within
+  bands 1.08-1.25; q_S 1.00-1.02), so the probe's per-step change equals the continuations' measured change. Every
+  label is "check failed" only through the two fidelity tests at 1e-3 relative: (i) the probe's no-step med_r0
+  against the stored trajectory med_r at k; (ii) the outputs-only read's cpu_gpu_rel_max against the continuation's
+  trajectory.json (two GPU reads of one build, a repeat check, per the repo review at 1c2f7faa8). 15 of 18
+  continuations fail, all at small residuals (med_r 1.8e-6 to 3.1e-4, k >= 28660), by absolute differences of 1-2 x
+  1.63e-7 (= 2^-25 x 5.474: one float32 step of a standardized output in [0.25, 0.5) times sigma) at the parent's
+  standardization and ~1e-8 for S. A 1e-3 relative test on a float32 median of ~2e-6 asks for 1e-9: below float32's
+  step. So the tests measured float32's resolution, not the rebuild.
+Purpose of the fidelity tests (kept): the probe reads the function the run trained, not a different build (the
+  classes they exist for: a wrong standardization or off-shellness statistics, 880a95909, val median 0.0025 -> 0.17;
+  the fine-tune start re-applied on a build, e9fac00ab; a head row replaced, 3753205c0; state not restored by
+  load_state_dict; a non-reproducing forward, revision 9's seed 43 at 15996).
+Rule (replaces revision 7's two 1e-3 tests; everything else of revisions 7 and 9 stands: rho1, the check rows, the
+  resolution drop, the label order and refusal scope): fidelity is read in float64, where rounding is ~1e-16 and only
+  a different function moves the median. A GPU job on CC (the kept checkpoints are there only), job_fid64.sh calling
+  trajectory.py --fid64 per run dir and step, the rebuild with training.dtype=float64 (L-GATr slim's float64 path,
+  the KIT benchmark's padded attention, base_experiment.py:734-740; no xformers kernel), weights cast from the stored
+  float32 tensors:
+    path P: the probe's build (build + _init_loss/_init_regularization/_init_ewc/_init_optimizer/_init_scheduler, the
+      checkpoint's model_live, optimizer and scheduler loaded, exactly probe_from's restore), no step, read twice;
+    path O: the trajectory read's build (build, the checkpoint's model loaded, outputs_only's path), read once;
+  on the 5000 val events: med_r64 (P, P repeat, O) in target units. At every probe read (33 runs x 4 k) and every check
+  pair (18 continuations x 24388, 28660, 33000): fidelity holds when |med_r64(P)/med_r64(O) - 1| <= 1e-9 and
+  |P repeat / P - 1| <= 1e-9. Tolerance's source: float64's step 1.1e-16 amplified through the network's ~10^3-10^4
+  accumulations and the median's 1-Lipschitz bound gives at most ~1e-12; 1e-9 leaves 10^3 of room, and every class
+  above moves med_r by >= 1e-3 relative (880a95909: x68). Not fitted to these data (no float64 read exists yet).
+  Beside it, described (not an outcome): |med_r32 stored - med_r64(O)| in units of the float32 step of the val outputs
+  times sigma (2^-24 x 2^floor(log2 max|z|) x sigma), per read; it says whether the float32 failures sit at 1-2 steps.
+Cases: P and O agree and repeat: fidelity holds at that read; the labels are read by revision 7's order with revision
+  9's resolution drop (nothing was below resolution in the rerun); every label told as "set after the data (revision
+  10)". P differs from O beyond 1e-9: that build differs, "check failed" for the arm by revision 7's scope (S refuses
+  all), and the next attempt is the state diff tensor by tensor between P's and O's model after the load (the
+  sigma_mu_check.py method), then the cause fixed where every read picks it up. P does not repeat in float64 (seed 43 at
+  15996 included): the forward is not deterministic even in float64: "check failed", the cause read (a nondeterministic
+  kernel in the float64 path) before anything else. A checkpoint missing or unreadable: listed apart with its step,
+  that arm "incomplete" by revision 7. The float64 build refuses (a module without a float64 path): fixed in the
+  rebuild, a local CPU test first (.venv-cpu, a tiny L-GATr slim config with training.dtype=float64, P = O). The job
+  killed at its wall: it writes one json per run and skips those present on a resubmit. CC down: wait (inputs on CC
+  only). Joaquin away: the read goes on, the result waits in the batch.
+Cost: 51 run dirs, one build per path per run and ~2-4 float64 forwards of 5000 events per read; the float32 probe
+  (10 steps per read, 33 runs) took ~0.3 GPU-h; float64 at ~2-8x a float32 forward: ~0.5 GPU-h est., at most 2 at
+  --time 02:00:00. Disk: json only.
+Reported: each arm's label under revisions 7, 9 and 10, rho1, b and f per read, the 9 check rows, the float64 fidelity
+  per read (its maximum per arm), and the float32-step description.
