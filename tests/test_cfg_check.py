@@ -155,8 +155,8 @@ def test_item_mode_reports_an_unchecked_pair_and_a_difference(runs):
 def test_hydra_accepts_the_cfg_check_overrides():
     from hydra import compose, initialize_config_dir
     with initialize_config_dir(config_dir=f"{R}/config", version_base=None):
-        assert compose("amplitudes").cfg_check.stop is False
-        assert compose("amplitudes", overrides=["cfg_check.stop=true"]).cfg_check.stop is True
+        assert compose("amplitudes").cfg_check.stop is True   # live since the step-40 calibration (2026-12-22)
+        assert compose("amplitudes", overrides=["cfg_check.stop=false"]).cfg_check.stop is False
 
 
 def test_nothing_compared_writes_no_file_and_an_unreadable_previous_segment_is_recorded(runs):
@@ -300,3 +300,12 @@ def test_controls_on_other_pools_compare_raw_and_a_stale_stats_file_is_not_read_
     assert C.check_run(fresh, None, d, env=env(ctl))["stop"] == []   # the run uses True, as the control
     json.dump([1], open(os.path.join(d, "data_stats.json"), "w"))     # valid JSON, not an object
     assert C.stats_skip(d) is None
+
+
+def test_a_grow_width_fine_tune_passes_against_its_parent(runs):
+    """R6's grow_width case on L22 (no grow_width run keeps a saved config.yaml on CC or Jean Zay, 2026-12-22): the
+    doubled heads are a model.* note against the parent, fine_tune.grow_width outside the parent scope"""
+    runs["F"]["fine_tune"]["grow_width"] = True
+    runs["F"]["model"]["net"]["num_heads"] = 2 * int(runs["F"]["model"]["net"]["num_heads"])
+    rec = C.check_run(runs["F"], None, runs["tmp"] / "Fg", env=env())
+    assert rec["stop"] == [] and any("model.net.num_heads" in n for n in rec["parent"]["notes"])
