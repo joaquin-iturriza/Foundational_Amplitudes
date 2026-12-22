@@ -75,6 +75,11 @@ def first():
             "mse_1": med(lambda r: next(s for s in r["steps"] if s["step"] == 1)["mse"]),
             "mse_line": {str(a): med(lambda r, a=a: line(r, a)) for a in (0.5, 1.0, 2.0)},
             "mse_2": med(lambda r: next(s for s in r["steps"] if s["step"] == 2)["mse"]),
+            # step 19's per-group read: d_1 restricted to one group, L_MSE(theta_1 + a d_1,group) / L_MSE(theta_1)
+            "line_groups": {gr: {str(a): med(lambda r, a=a, gr=gr: next(
+                p["mse"] for p in r["update"]["1"][gr]["line"] if p["alpha"] == a) / next(
+                s["mse"] for s in r["steps"] if s["step"] == 1)) for a in (0.5, 1.0, 2.0)}
+                for gr in rs[0]["update"]["1"] if gr != "to_step"},
             "rises_at_half": all(line(r, 0.5) > next(s for s in r["steps"] if s["step"] == 1)["mse"] for r in rs),
             "ln_sigma": {str(k): med(lambda r, k=k: next(s for s in r["steps"] if s["step"] == k)["ln_sigma"])
                          for k in (1, 43, 92)}}
