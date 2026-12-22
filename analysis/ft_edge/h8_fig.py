@@ -107,7 +107,7 @@ def s18():
     thr = start(by_arm())["LPmu"]["threshold"]
     arms["thr"] = {"label": None, "color": A18["LPmu"][1], "marker": "None", "line": ":", "lw": 1}
     rec += [{"panel": 0, "arm": "thr", "x": x, "y": thr} for x in (1, 92)]
-    from s18_read import by_arm   # the whole run: validation median at the 24 read checkpoints (data/step18r_traj.json)
+    # the whole run: validation median at the 24 read checkpoints (data/step18r_traj.json)
     for a, rs in by_arm().items():
         for k in sorted({s["step"] for s in rs[0]["steps"]} - {0}):
             v = [next(s for s in r["steps"] if s["step"] == k)["val"]["med_r"] for r in rs]

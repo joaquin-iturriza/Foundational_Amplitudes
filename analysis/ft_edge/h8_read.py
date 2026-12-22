@@ -82,6 +82,7 @@ def evaluate(exp, want_grad):
     model = exp.model
     params = dict(model.named_parameters())
     G = {k: {n: torch.zeros_like(p, dtype=torch.float64) for n, p in params.items()} for k in ("nll", "mu", "sigma", "mse", "opt")} if want_grad else None
+    got = set()   # the parameters the optimizer's loss reaches (a .grad of None in training is skipped by the optimizer)
     acc = {"nll": 0.0, "ln_sigma": 0.0, "r2_over_s2": 0.0, "mse": 0.0}
     absr, n = [], 0
     std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
@@ -104,6 +105,8 @@ def evaluate(exp, want_grad):
                 for (nm, _), g in zip(params.items(), gr):
                     if g is not None:
                         G[k][nm] += g.double()
+                        if k == "opt":
+                            got.add(nm)
     D = int(exp.cfg.data.train_subsample)
     assert n == D, f"{n} training events read, the run trains on {D}"
     if want_grad:
@@ -114,6 +117,8 @@ def evaluate(exp, want_grad):
         reg = exp._reg_term(model)
         gr = torch.autograd.grad(reg, list(params.values()), allow_unused=True) if torch.is_tensor(reg) and reg.requires_grad else [None] * len(params)
         G["reg"] = {nm: (g.double() if g is not None else torch.zeros_like(p, dtype=torch.float64)) for (nm, p), g in zip(params.items(), gr)}
+        got |= {nm for nm, g in zip(params, gr) if g is not None}
+        exp._h8_got = got
         G["train"] = {nm: G["opt"][nm] + G["reg"][nm] for nm in params}   # the optimizer's gradient (NLL or MSE, + L2)
     out = {k: v / n for k, v in acc.items()}
     out["mse_ln"] = out["mse"] * std ** 2
@@ -210,6 +215,15 @@ def step1(rd):
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     ft = cfg.get("fine_tune", None) or {}
     assert not (ft.get("muon_warmup_steps") or ft.get("adamw_warmup_steps")), "replay does not set the warmup multipliers"
+    # the rest of base_experiment._step the replay does not do: each must be off (repo-review FIX at f02313458)
+    import base_experiment as BE
+    tr = cfg.training
+    assert tr.get("clip_grad_value") is None and int(tr.get("batch_accumulation", 1)) == 1, "clip_grad_value / batch_accumulation"
+    assert not tr.get("per_process_accumulation"), "per_process_accumulation"
+    assert not (ft.get("ewc") or {}).get("enabled", False) and getattr(exp, "ewc", None) is None, "EWC"
+    assert tr.get("max_grad_norm") is None or BE.MIN_STEP_SKIP >= 1, "the max_grad_norm skip applies at step 1"
+    assert not any(isinstance(m, torch.nn.Dropout) and m.p > 0 for m in exp.model.modules()), \
+        "a dropout layer: the eval-mode replay gradient is not the training's"
     model = exp.model
     M = masks(model)
     kinds = {k: M[k] for k in ("muon", "adamw")}
@@ -281,7 +295,7 @@ def step1(rd):
 
     restore()
     s1, G = evaluate(exp, True)
-    gfull = {n: G["train"][n] for n in params}
+    gfull = {n: G["train"][n] for n in exp._h8_got}   # only what the training's backward reaches
     rec = {"run_dir": os.path.relpath(rd, ROOT), "D": D, "heterosc_mu_only": bool(cfg.training.get("heterosc_mu_only", False)),
            "mse_1": s1["mse"], "nll_1": s1["nll"], "lr_1": [g["lr"] for g in exp.optimizer.param_groups], "dirs": {}}
     rec["dirs"]["d1"] = read(d1, ALPHAS19)
@@ -290,7 +304,7 @@ def step1(rd):
     d, moved = replay_both(gfull)
     rec["moved_at_lr0"] = moved
     rec["dirs"]["full_both"] = read(d, ALPHAS19); rec["dirs"]["full_both_scaled"] = read(scaled(d), ALPHAS19)
-    rec["dirs"]["neg_g_scaled"] = read(scaled({n: -gfull[n] for n in params}), ALPHAS19)
+    rec["dirs"]["neg_g_scaled"] = read(scaled({n: -gfull.get(n, torch.zeros_like(d1[n])) for n in params}), ALPHAS19)
     torch.manual_seed(19)
     it = iter(exp.train_loader)
     for i in range(K_MINI):
@@ -299,11 +313,11 @@ def step1(rd):
         gr = torch.autograd.grad(loss, list(params.values()), allow_unused=True)
         g = {n: x.double() for n, x in zip(params, gr) if x is not None}
         d = replay(g)
-        rec["dirs"][f"mini{i}"] = read(d, [1.0]); rec["dirs"][f"mini{i}_scaled"] = read(scaled(d), [1.0])
+        rec["dirs"][f"mini{i}"] = read(d, ALPHAS19); rec["dirs"][f"mini{i}_scaled"] = read(scaled(d), ALPHAS19)
     gen = torch.Generator(device="cpu").manual_seed(19)
     for i in range(R_RAND):
         rnd = {n: torch.randn(p.shape, generator=gen, dtype=torch.float64).to(dev) for n, p in params.items()}
-        rec["dirs"][f"rand{i}_scaled"] = read(scaled(rnd), [0.5, 1.0, 2.0])
+        rec["dirs"][f"rand{i}_scaled"] = read(scaled(rnd), ALPHAS19)
     shutil.rmtree(work, ignore_errors=True)
     return rec
 

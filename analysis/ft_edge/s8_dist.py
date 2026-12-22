@@ -194,7 +194,8 @@ def measures_spec(s):
 
 
 def claims(s):
-    """per arm, a property of that arm alone (the bins fixed by the true test events, not by the set's other arms):
+    """per arm, read on its set's true-against-predicted figure's own bins (spec(): they span the true events and every
+    arm's predictions in the set, so dev_pct and pull of the same runs differ between sets; gmed and mode_seeds do not):
     gmed      the geometric mean over seeds of the test median |r|
     dev_pct   the largest |N_pred / N_true - 1| (percent) of the seed-mean counts of ln(V/B) over every bin with true events
     pull      the largest |N_pred - N_true| / sqrt(N_true) over those bins (the figure's own bins; pull_ntrue that bin's
