@@ -23,7 +23,7 @@ NETS = ("LPmu", "LP", "Cmu", "Smu")   # the question's network first, then its N
 DIRS = {"negg": (r"steepest descent $-g$, at $|d_1|$", "vermillion", "v", ("neg_g_scaled",)),
         "both": ("full-batch gradient at steps 0 and 1, at $|d_1|$", "purple", "D", ("full_both_scaled",)),
         "full": ("full-batch gradient at step 1, at $|d_1|$", "green", "s", ("full_scaled",)),
-        "mini": ("fresh mini-batches at step 1, at $|d_1|$ (8)", "orange", "^", tuple(f"mini{i}_scaled" for i in range(8))),
+        "mini": ("fresh mini-batch steps, at $|d_1|$ (8)", "orange", "^", tuple(f"mini{i}_scaled" for i in range(8))),
         "d1": ("the run's own first update $d_1$", "black", "o", ("d1",)),
         "rand": (r"random directions, at $|d_1|$ (4)", "blue", "X", tuple(f"rand{i}_scaled" for i in range(4)))}
 SHORT = {"LPmu": "fitted head", "Cmu": "parent's head", "Smu": "from scratch"}
@@ -63,7 +63,7 @@ def main():
                 continue
             m = gm(v)
             rec.append({"panel": p, "arm": arm, "x": x * dx, "y": m, "yerr": [m - min(v), max(v) - m]})
-    cat = {"xticks": [1, 10, 100], "xticklabels": [SHORT[n] for n in SHORT], "xlabel": ""}   # categories named by their ticks
+    cat = {"xticks": [1, 10, 100], "xticklabels": [SHORT[n] for n in SHORT], "xlabel": " "}   # categories named by their ticks (a blank label keeps their row inside the canvas)
     al = {"xticks": [0.25, 0.5, 1, 2], "xticklabels": ["0.25", "0.5", "1", "2"]}
     yl = r"$L_{\rm MSE}(\theta_1+\alpha d)/L_{\rm MSE}(\theta_1)$"
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s19_dirs", "arms": arms, "records": rec,
