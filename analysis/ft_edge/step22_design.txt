@@ -292,3 +292,28 @@ running). Changed after the design's review: told beside the outcome. ===
      Until the check data exist the labels are "check pending".
   Described beside, not outcomes: df_rms_over_r0 and cos_df_neg_r0 per arm and read (gm over seeds of the first, mean
      of the second, with their min-max).
+
+=== Revision 7 (2026-12-22), design review FIX on revision 6 (at 751e5198f), before any probe data are read (the probe
+job FA-ccin2p3-b8c0beb5 still running, data/step22_probe.json not fetched). Replaces revision 6's labels and check. ===
+  Measure: rho1 from the mean over the n probe steps of df_rms_each (the per-step size, what the check validates);
+     coherence = df_rms_per_step (net over n, over n) / mean(df_rms_each), described beside, not an outcome.
+  Labels per arm and horizon, in this order: incomplete (a seed of the runs file without its row, < 2 seeds, or a zero
+     per-step change, listed apart); check pending / check failed (below, scoped by code path); unresolved only when
+     A-i holds at all 4 reads and A-ii also holds at all 4; else A-i (rho1 >= R/b at all 4), A-ii (rho1 <= b at all 4),
+     A-iii otherwise; reads with b >= sqrt(R) flagged. f = ln rho1 / ln R per read.
+  Fidelity (every probe read, step 21/17 runs and continuations): the probe's med_r0 within 1e-3 (relative) of the
+     run's stored trajectory val med_r at k; each continuation's outputs-only read cpu_gpu_rel_max <= 1e-3. A read that
+     fails it makes its arm "check failed".
+  Check (Part C's continuations at 24388, 28660, 33000, probe n = 1 with a no-step repeated forward as its floor, and
+     the continuations' outputs-only d_out_rms between the kept pairs; one GPU job on CC, ~0.3 GPU-h, after the 18
+     continuations end, the latest attempt per arm and seed): per seed q = probe / measured; per k and X in SPatS, LP,
+     C: gm(q_X) / gm(q_S) within [1/b_c, b_c], b_c = exp(2 sqrt(se2(ln q_X) + se2(ln q_S))); S's own gm(q_S) reported.
+     A pair whose floor (rms of the repeated forward's difference) exceeds (b_c - 1) x the measured change is "below
+     resolution": excluded and listed; each arm needs >= 1 resolved pair. A zero change (a skipped step) is listed
+     apart, not logged. Refusal scope: S failing refuses every label; SPatS failing refuses SPatS and SP (the scratch
+     path); LP or C failing refuses LP and C (the fine-tune path).
+  Skipped steps kept (revision 6); beside them the run's own non-finite skips within 500 steps of k (train_steps.npz).
+  Reporting: every label goes out with rho1, b and f per read and the check rows. Next per label: A-i / A-iii: Part B's
+     pick read against the predicted lr ~ S's lr / R; A-ii: the A0 representation reads at matched k/T; unresolved or
+     check failed: the next attempt designed at once (why the probe's step differs from the run's own, then the probe
+     fixed); incomplete: the missing reads rerun.
