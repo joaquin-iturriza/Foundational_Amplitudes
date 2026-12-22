@@ -1,0 +1,77 @@
+ft_edge step 21 design, draft 1 (2026-12-22), not yet reviewed. Starts from the end gap, not the start.
+
+His words (D631, 2026-11-28T19:09): "if this is not it, and we really are not keeping the edge, then investigate the
+training trajectory, what the weights do across the training, really really look into anything and everything you can
+think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
+call it a day."
+
+Why a new direction. Steps 17-20 read the fine-tune's start (par:ftedge_fittedhead, _mse, _firststep, _curv): the
+fitted start sits close to a minimum and the normalized first update leaves it through a small share that enters stiff
+directions. No read ties the start to the end: the parent's-head fine-tune (C, Cmu) descends at its first update and
+still ends 13.6x above from scratch (Smu) on the test median at theta_sel (par:ftedge_mse). The question is the edge at
+the end ("we really are not keeping the edge").
+
+What the end already says (zero cost, analysis/ft_edge/s21_prior.py @0e0a0d2e3, data/s21_prior.json; val median at
+step 8500, geometric mean of 3 seeds, one-loop e+e- -> t t~, V/B, D_train 3162, batch 385, 8500 steps):
+  E1  the end gap is mostly the parent's standardization: from scratch at the parent's mu, sigma (SP) over the target's
+      own (S) 7.12 (likelihood) and 8.10 (squared error); each fine-tune over SP: LP 0.435, LPH01 0.327, LPH0 0.738,
+      C 0.844 (likelihood), LPmu 0.726, Cmu 1.55 (squared error). So against scratch at the same standardization the
+      fine-tunes end equal or slightly ahead; what is lost against S is the standardization's cost (par:ftedge_width,
+      6.18x at step 13's settings).
+  E2  no network overfits: val/train median at steps 885, 5830, 8500 at most 1.03-1.13 in every arm.
+  E3  no network is converged at 8500: the val median falls 75x (S) to 246x (LPH01) over the last 2670 steps
+      (5830 -> 8500; squared error 21-56x); at 5830 every parent-standardized arm sits at 3.0e-3 to 9.8e-3 against
+      S's 5.5e-4 (data/s21_prior.json val; step 15 showed the same, par:ftedge_traj).
+  Prior on the horizon (par:ladder, "From D=10^3 up the curves are at fixed compute", fig:ladder_horizon,
+  horizon_test.py): from scratch on e+e- -> t t~ at D = 10^3.5 (this D) a 32k-step rerun at the 8k search's HPs drops
+  the median 4.3-4.5x; nearly all of the gain in the last fifth of the anneal; two other probes diverged at the largest
+  lrs before the anneal. There the user kept the 8k horizon for the ladder's curves ("longer runs come only after
+  everything else"); that choice is about the ladder's compute-matched curves, not a bar to a horizon read here (to be
+  argued by the reviewer).
+
+Question: is the end gap a floor (the parent's standardization limits every network whatever its compute) or a pace
+(every parent-standardized network is slower and 8500 steps stop it early), and does the fine-tune's edge over scratch
+at the same standardization (E1, 0.33-0.84) grow, hold or vanish with compute? Both readings explain 'not keeping the
+edge' differently: a floor is the standardization's (the D746 question to Joaquin, 2026-12-21, open), a pace is the
+schedule's.
+
+Design: the 8500-step arms of step 17 rerun at 4x the horizon, 34000 steps, every other setting unchanged (their
+searched HPs, batch 385, the cosine schedule over the run with its 850-step warmup, the likelihood loss, theta_sel by
+val_loss_no_reg): S (target's own standardization), SP (parent's), LP (fitted head; the best fine-tune on the final
+weights), C (parent's head); seeds 42-44; 12 runs. The 8500-step runs of step 17 are the 1x point (same code path; a
+control at the launch commit is not rerun: step 17 reproduced step 16/13r at a later commit, par:ftedge_fittedhead).
+Checkpoints: step 17's list scaled by 4 (4, 8, ..., 34000) for the trajectory read (readout.py traj).
+Confound: the HPs were searched at 8500 steps; at 34000 the lr law wants a lower lr (par:ladder's two divergences).
+A divergence is listed apart with its step, never dropped; no search at 34000 (an HP question goes through DyHPO; that
+would be its own design if (a)-(c) below cannot be read).
+
+Reads (test median at theta_sel and val median at the final step; class against max(s, 2.38), readout.pair_class):
+  R1  per arm X: X(34000)/X(8500);
+  R2  SP/S at 34000 against 7.12 (val) / step 17's test ratio;
+  R3  each fine-tune over SP and over S at 34000 against 8500;
+  R4  trajectory: the val median along k/T (k the step, T the horizon) for both horizons, and val/train.
+Outcomes (pre-stated):
+  (a) pace: SP/S at 34000 below its 8500 value beyond the band (the standardization's cost shrinks with compute):
+      the end gap is largely a fixed-compute effect of the standardization; next: say so with the D746 question,
+      and read whether the fine-tune over S follows (R3).
+  (b) floor: SP/S within the band of its 8500 value while every arm falls (R1 beyond band): the standardization's
+      cost is a floor at this D; the end gap is the D746 question's alone; the fine-tune's edge is what it keeps over
+      SP (R3), reported as the pretraining's end edge.
+  (c) the fine-tunes over SP fall beyond the band (pull ahead with compute): the pretraining's edge grows with
+      compute and the 8500-step end understated it; next: the horizon at which FT < S, if any.
+  (d) nothing moves (R1 within band for every arm): the end is converged in the sense that matters; E3's tail fall
+      is the anneal, not unfinished training; the gap is a floor as in (b).
+  (a) and (c) can co-occur; each is read on its own.
+Cost: step 11's slowest 8500-step job ran 1464 s (step 15 notes); 34000 steps ~98 min, with evaluations ~1.7 h; 12
+runs ~20 GPU-h est.; --time 03:00:00, at most 36 GPU-h at the wall (est. under 30). CC by site pick (no Jean Zay).
+Disk: step 17's runs at --disk-gb 0.5 with kept step checkpoints; here --keep-steps off (no Hessian read planned),
+0.5 GB per run.
+
+Part B of step 20 (an SGD warmup bounded by 0.5/lambda_1(H)): not run now. It reads whether keeping the start changes
+the end; E1 and par:ftedge_mse already show that the start's fate does not order the end (C keeps descending at step 1
+and ends 0.844x SP, LP loses its start by step 7 and ends 0.435x SP; Cmu descends and ends worse than LPmu, which
+overshoots): its expected outcome is (B1) "the start does not change the end". It goes ahead only if the reviewer
+finds it bears on the end gap beyond that.
+
+Not a few lr tests (D631): this changes no HP; it reads the horizon, the one axis along which E3 says none of the
+networks has finished.
