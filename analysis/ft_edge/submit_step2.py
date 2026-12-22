@@ -251,7 +251,7 @@ def submit_cont(a):
         # 0.3 GPU-h: step 21's slowest 34000-step training 47.4 min x 10680/34000 = 15 min, plus the gate's build, the
         # sigma stage and the read of 15 checkpoints; --time 00:45:00 ~1.8x that
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", "0.3", "--allow-dirty",   # other studies' uncommitted files: the job runs the pushed commit
-               *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb,
+               *(["--no-sync", "--allow-stale"] if a.no_sync else []), *(["--allow-dirty"] if a.allow_dirty else []), "--disk-gb", a.disk_gb,
                "--note", f"ft_edge step 22 Part C {tag}", "--hdr=--time=00:45:00",
                *(["--hdr=--mem=16G"] if a.site == "ccin2p3" else []), "--hdr=--cpus-per-task=4", "--", j["orig"], j["run_dir"]]
         print(tag, j["orig"], "->", j["run_dir"])
@@ -273,6 +273,7 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--disk-gb", default="0.25", help="peak disk per job: ~0.2 GB transient checkpoints + ~30 MB kept (design)")
     ap.add_argument("--no-sync", action="store_true", help="the site is already synced to the commit (site sync)")
+    ap.add_argument("--allow-dirty", action="store_true", help="site submit --allow-dirty: other studies' uncommitted files, this study's committed")
     ap.add_argument("--interactive", action="store_true", help="site pick's interactive placement (a batch under 1 GPU-h)")
     ap.add_argument("--targets", nargs="*", default=(), help="only these targets (t t~ one loop waits on its re-run searches)")
     ap.add_argument("--retry", type=int, default=0, help="s22c: attempt n of a continuation, dir trial_<idx>_r<n>")
@@ -318,7 +319,7 @@ def main():
         assert a.dry or rd not in taken, f"{rd} already submitted (step2_runs.json): a rerun takes another --idx-add"
         hp = {**j["hp"], "seed": j["seed"], "training.save_model_at_steps": "[" + ",".join(map(str, j["ckpt"])) + "]"}
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.85" if PICKS in LONG else "0.4",
-               *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {22 if PICKS == 's22' else 21 if PICKS == 's21' else 18 if PICKS == 's18' else 17 if PICKS == 's17' else 16 if PICKS == 's16' else 15 if PICKS == 's15' else 14 if PICKS == 's14' else 13 if PICKS == 's13' else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
+               *(["--interactive"] if a.interactive else []), *(["--no-sync", "--allow-stale"] if a.no_sync else []), *(["--allow-dirty"] if a.allow_dirty else []), "--disk-gb", a.disk_gb, "--note", f"ft_edge step {22 if PICKS == 's22' else 21 if PICKS == 's21' else 18 if PICKS == 's18' else 17 if PICKS == 's17' else 16 if PICKS == 's16' else 15 if PICKS == 's15' else 14 if PICKS == 's14' else 13 if PICKS == 's13' else 11 if PICKS == 's11' else 10 if PICKS == 's7' else (9 if j['arm'].startswith('SP+') else 8 if j['arm'] == 'SP' else 6) if PICKS == 's3' else 2} {tag}{' smoke' if a.smoke else ''}", f"--hdr=--time={j['limit']}",
                "--hdr=--cpus-per-task=4", "--", rd, *(["--keep-steps"] if PICKS in ("s17", "s18", "s21", "s22") else []), "--source", j["source"]] + sum([["--also", d] for d in j["also"]], []) + [
                "--", "--sweep-config", f"sweep/sweep_config_{j['sweep']}.yaml", "--detached",
                "--trial-idx", str(j["idx"]), "--hp-idx", str(j["idx"]), "--t-steps", str(j["t_steps"])]
