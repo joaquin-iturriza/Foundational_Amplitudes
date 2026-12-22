@@ -15076,11 +15076,13 @@ four times the steps; it shrinks beyond noise only for the arm at its own pick, 
 point estimates fall: at the first arm's hyperparameters from $7.02$ to
 $4.97$ on the test median and from $8.37$ to $5.44$ at $k=T$, a ratio of ratios $q_2=0.708$ and $0.650$ against noise
 bands of $2.31$ and $1.88$ (two standard errors of $\ln q_2$ from the seeds); at the arm's own pick $q_2=0.654$ (band
-$1.97$) and $0.562$ (band $1.63$), only the last beyond its band. The design's labels were checked in an order written only after the read (converged, then
-unresolved when $q_2<1/1.5$, then floor): in that order the first pair reads a floor on the test median and unresolved
-at $k=T$, the second unresolved and a pace, so the two scratch arms disagree on both reads, which the design calls a
-hyperparameter confound. With floor checked before unresolved, both pairs read a floor on the test median and the
-confound stands only at $k=T$. The cost stays above $3.5$ on both reads of the median. On MSE$(\ln)$ the seeds spread too widely to
+$1.97$) and $0.562$ (band $1.63$), only the last beyond its band. The two pairs shrink alike: $q_2$ of the first over $q_2$ of the second is $1.08$ (band
+$2.23$) on the test median and $1.16$ (band $2.14$) at $k=T$. The design's labels split them only because a threshold
+$q_2<1/1.5$, written after the read, falls between $0.654$ and $0.708$; the ``hyperparameter confound'' it reported is
+that rule's, not the data's. With the first arm's runs at the second pair's own launch path as its $8500$-step
+reference, $q_2$ is $0.650$ (band $2.07$) and $0.731$ (band $1.90$). Were the cost to keep shrinking at the measured pace,
+$\mathrm{cost}(T)=\mathrm{cost}(34000)\,(T/34000)^{\ln q_2/\ln 4}$, it would reach $1$ only at $28.1$ to $625$ times
+$34000$ steps, and at $4.95$ to $9.12$ times at the two-standard-error end of $q_2$. The cost stays above $3.5$ on both reads of the median. On MSE$(\ln)$ the seeds spread too widely to
 resolve any of this (the bands of $q_2$ are $24$ and $29$). The fitted-head fine-tune's edge over scratch at the same
 hyperparameters and standardization depends on the read. At $k=T$ it stays at $0.370$ at both horizons, beyond the
 band, and against the target's own standardization it moves from $3.09$ to $2.02$, within the band at $34000$; the
@@ -15089,10 +15091,10 @@ $0.413$ and $1.21$, and against the target's own standardization it moves from $
 early-selected seed reads $1.59\times10^{-4}$ against $4.51\times10^{-6}$ and $6.34\times10^{-6}$ for the other two.
 Finally, on the final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization,
 while the fine-tune with the parent's head has none ($0.718$ and $0.746$, within the band); what is lost against the
-target's own standardization is the standardization, which four times the steps do not close. On the selected
+target's own standardization is the standardization. On the selected
 checkpoints neither horizon resolves that edge ($0.413$ and $1.21$), and at $34000$ one seed in three of each fine-tune
 is selected early.
-% src: python3 analysis/ft_edge/s21_read.py --claims @41578addd
+% src: python3 analysis/ft_edge/s21_read.py --claims @dcfee7d3a
 % claim: early_sel.11730=37.2
 % claim: early_sel.11741=22.2
 % claim: early_sel.11701=1.90
@@ -15127,26 +15129,40 @@ is selected early.
 % claim: R2.SP.mse.band=29
 % claim: R3.C/SPatS.8.5k.val_T.ratio=0.718
 % claim: R3.C/SPatS.34k.val_T.ratio=0.746
-% allow: 8500 34000 42 44 45 47 3.5 1 1.5 because they are the horizons, the seeds, 3.5 is a bound below every cost at 34000 (R2 ratio_34k 3.57 to 5.44), and 1/1.5 the design's unresolved threshold (step21_design.txt, s21_read.py)
+% claim: R2.pairs.all.q2_SPatS_over_q2_SP=1.08
+% claim: R2.pairs.all.band=2.23
+% claim: R2.pairs.val_T.q2_SPatS_over_q2_SP=1.16
+% claim: R2.pairs.val_T.band=2.14
+% claim: R2.SPatS_s11S.all.q2=0.650
+% claim: R2.SPatS_s11S.all.band=2.07
+% claim: R2.SPatS_s11S.val_T.q2=0.731
+% claim: R2.SPatS_s11S.val_T.band=1.90
+% claim: R2.SP.val_T.reach_S_x34k.point=28.1
+% claim: R2.SPatS.all.reach_S_x34k.point=625
+% claim: R2.SP.all.reach_S_x34k.two_sigma=4.95
+% claim: R2.SPatS.val_T.reach_S_x34k.two_sigma=9.12
+% allow: 8500 34000 42 44 45 47 3.5 1 1.5 4 because 4 is the horizons' ratio in ln 4, they are the horizons, the seeds, 3.5 is a bound below every cost at 34000 (R2 ratio_34k 3.57 to 5.44), and 1/1.5 the design's unresolved threshold (step21_design.txt, s21_read.py), 4 the horizons' ratio
 
-Along the run the two horizons look alike on $k/T$ (Fig.~\ref{fig:ftedge_s21_traj}). No network overfits: the
-validation median stays within $1.05$ of the training median before $k=T$ and within $1.12$ at $k=T$, in every arm. The
-output lags its own last representation: in every arm but the fitted-head fine-tune, whose head starts as that
-refit, the median of a ridge refit on the representation is at least $8.28$ times below the output's at every
-checkpoint before $k=T$, and the output overtakes it only in the last interval of the checkpoint grid, $k/T$ from
-$0.686$ to $1$, at both horizons. The fitted head's start is lost in the warmup at both horizons, its validation median
-rising from $8.38\times10^{-4}$ to $0.123$ at $k/T=0.049$ ($T=8500$) and from $9.18\times10^{-4}$ to $0.0826$ at
-$k/T=0.034$ ($T=34000$). The weights move about twice as far in four times the steps: the median over blocks of
-the distance from the start grows from $0.285$--$0.591$ of the blocks' norm to $0.621$--$0.918$, the fine-tunes'
-blocks as far as scratch's. Per region (Fig.~\ref{fig:ftedge_s21_regions}) the parent's standardization at the first
-arm's hyperparameters costs, at $k=T$, $9.59$, $7.75$ and $8.46$ at $8500$ steps and $5.91$, $5.70$ and $5.40$ at
-$34000$ in the half of smallest $V/B$, the tenth of smallest $y_{\min}$ and the rest, but $3.47$ and $3.68$ in the
-tenth of largest $V/B$ (point estimates over seeds): the shrinking cost is the bulk's. What the parent's
-standardization costs at the end, and why more steps reduce it in the bulk but not at the largest $V/B$, remains open.
-% src: python3 analysis/ft_edge/s21_traj_fig.py --claims @05d4c9041
+Along the run the two horizons look alike on $k/T$ (Fig.~\ref{fig:ftedge_s21_traj}). No network overfits before
+the end: the validation median stays within $1.05$ of the training median before $k=T$ and rises to at most $1.12$ at
+$k=T$. The output lags its own last representation: in every arm from scratch and in the fine-tune with the parent's
+head, the median of a ridge refit on the representation is at least $8.28$ times below the output's at every
+checkpoint before $k=T$; the fitted-head fine-tune starts at the refit and lags the same way once its start is lost,
+up to $254$ at $k/T=0.049$ ($T=8500$). The output overtakes the refit only in the last interval of the checkpoint grid,
+$k/T$ from $0.686$ to $1$, at both horizons. The fitted head's start is lost in the warmup at both horizons, its
+validation median rising from $8.38\times10^{-4}$ to $0.123$ at $k/T=0.049$ ($T=8500$) and from $9.18\times10^{-4}$ to
+$0.0826$ at $k/T=0.034$ ($T=34000$). The weights move about twice as far in four times the steps
+(Fig.~\ref{fig:ftedge_s21_weights}): the median over blocks of the distance from the start grows from $0.285$--$0.591$
+of the blocks' norm to $0.621$--$0.918$, the fine-tunes' blocks, measured from the parent, at the low end ($0.285$ and
+$0.339$, then $0.621$ and $0.665$). Per region (Fig.~\ref{fig:ftedge_s21_regions}) the cost's shrink resolves in one
+place only: from scratch at its own pick in the half of smallest $V/B$, $q_2=0.544$ against a band of $1.48$; at the
+first arm's hyperparameters every region is within its band, the tenth of largest $V/B$ at $q_2=1.05$ (band $2.54$),
+the other three at $0.616$ to $0.732$.
+% src: python3 analysis/ft_edge/s21_traj_fig.py --claims @dcfee7d3a
 % claim: summary.SP.8500.val_train_max_before_T=1.05
 % claim: summary.S.34000.val_train_T=1.12
 % claim: summary.S.34000.gap_min_before_T=8.28
+% claim: traj.gap.LP.8500.0.0489=254
 % claim: traj.val.LP.8500.0.000118=8.38e-4
 % claim: traj.val.LP.8500.0.0489=0.123
 % claim: traj.val.LP.34000.0.000118=9.18e-4
@@ -15155,25 +15171,27 @@ standardization costs at the end, and why more steps reduce it in the bulk but n
 % claim: summary.SP.8500.dist_blocks_T=0.591
 % claim: summary.C.34000.dist_blocks_T=0.621
 % claim: summary.SP.34000.dist_blocks_T=0.918
-% claim: summary.SPatS.8500.regionT_over_S_bottom50_M2=9.59
-% claim: summary.SPatS.8500.regionT_over_S_singular10_ymin=7.75
-% claim: summary.SPatS.8500.regionT_over_S_rest=8.46
-% claim: summary.SPatS.34000.regionT_over_S_bottom50_M2=5.91
-% claim: summary.SPatS.34000.regionT_over_S_singular10_ymin=5.70
-% claim: summary.SPatS.34000.regionT_over_S_rest=5.40
-% claim: summary.SPatS.8500.regionT_over_S_top10_M2=3.47
-% claim: summary.SPatS.34000.regionT_over_S_top10_M2=3.68
-% allow: 8500 34000 0.686 1 0.049 0.034 because the horizons, 0.686 and 1 are the last two checkpoints' k/T (s21_read.KT) and 0.049, 0.034 the claimed k/T keys of the LP peaks
+% claim: summary.LP.8500.dist_blocks_T=0.339
+% claim: summary.LP.34000.dist_blocks_T=0.665
+% claim: regions.bottom50_M2.SP.q2=0.544
+% claim: regions.bottom50_M2.SP.q2_band=1.48
+% claim: regions.top10_M2.SPatS.q2=1.05
+% claim: regions.top10_M2.SPatS.q2_band=2.54
+% claim: regions.bottom50_M2.SPatS.q2=0.616
+% claim: regions.singular10_ymin.SPatS.q2=0.732
+% allow: 8500 34000 0.686 1 0.049 0.034 because the horizons, the last two checkpoints' k/T (s21_read.KT) and the claimed k/T keys of the LP peaks
 
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s21_horizon.pdf}
 \caption{Does the end gap close with four times the steps? At the final step every arm improves; the cost of the
-parent's standardization over the target's own does not close, its point estimates falling from $5.5$--$8.4$ to
-$3.6$--$5.4$, beyond the seeds' noise only for the arm at its own search's pick on the validation median at $k=T$; on the
+parent's standardization over the target's own does not close: from $7.0$ and $5.5$ to $5.0$ and $3.6$ on the test median
+(second panel), from $8.4$ and $7.1$ to $5.4$ and $4.0$ on the validation median (right), the change beyond its noise
+(two standard errors of the log of the ratio of ratios) only for the arm at its own search's pick on the validation
+median; on the
 final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization, while both fine-tunes'
 point estimates stay above the first arm's. At $\theta_{\rm sel}$ the fitted-head fine-tune's ratio rises to about $6$
-at $34000$ steps, above both arms from scratch at the parent's standardization, through its one early-selected seed. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
+at $34000$ steps, above both arms from scratch at the parent's standardization; its bar spans its one early-selected seed. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
 $|\ln r|$, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; each arm trained for $T=34000$ steps (filled markers) and $T=8500$
 (open), the cosine schedule stretched with $T$. Arms: blue circles, from scratch with the target's own
 $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's
@@ -15185,50 +15203,70 @@ same $T$, from the panel before. Markers: geometric mean over seeds (42 to 47 fo
 bars the lowest and highest seed; in the arm panels the open marker ($T=8500$) sits left of the filled one;
 in the ratio panels the bars are two standard errors of the log ratio.}
 \label{fig:ftedge_s21_horizon}
-% allow: 6 5.5 8.4 3.6 5.4 34000 8500 3162 42 47 44 because 6 = R3.LP/S.34k.all.ratio 6.0 (claimed in par:ftedge_horizon), 5.5--8.4 = 5.46..8.37 at 8500 and 3.6--5.4 = 3.57..5.44 at 34000 (R2 ratio_8.5k, ratio_34k of SPatS and SP on both reads, claims in par:ftedge_horizon), the horizons, the training size and the seeds
+% allow: 6 7.0 5.5 5.0 3.6 8.4 7.1 5.4 4.0 34000 8500 3162 42 47 44 because 6 = R3.LP/S.34k.all.ratio 6.0 (claimed in par:ftedge_horizon), 7.0 5.5 5.0 3.6 = R2 SPatS/SP all ratio_8.5k 7.02 5.46, ratio_34k 4.97 3.57 and 8.4 7.1 5.4 4.0 = R2 val_T 8.37 7.12 5.44 4.00 (claims in par:ftedge_horizon), the horizons, the training size and the seeds
 % figure: analysis/ft_edge/data/s21_fig_spec.json (s21_fig.py @05d4c9041) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_traj.pdf}
-\caption{What do the network and its weights do along the run, at both horizons? No arm overfits; in every arm but the fitted-head fine-tune the output stays
-above the ridge refit on its own last representation until the last checkpoint; the fitted head's start is lost in the
-warmup; the weights move about twice as far in four times the steps, the fine-tunes' blocks as far as scratch's.
-One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
-cosine schedule stretched with $T$; $k$ the step, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Arms: blue circles, from
+\caption{What does the network's output do along the run, at both horizons? No arm overfits before the last
+checkpoint, where the validation median rises to at most $1.12$ times the training one; in every arm the output stays
+far above a linear refit on its own last representation until the last checkpoint (the fitted-head fine-tune once its
+start is lost in the warmup). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
+cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (dotted line); $k$ the step. $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Arms: blue circles, from
 scratch with the target's own $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$,
 $\sigma$ at the first arm's hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles,
 fine-tuned with the head's mean row fitted on the frozen parent; grey crosses, fine-tuned with the parent's head.
 Panels, left to right: the validation median $|\ln r|$; its ratio to the training median; its ratio to the validation
-median of a ridge refit $r_{\rm refit}$ on the last representation (the head's input) at $k$; the median over blocks
-$g$ of the distance from $\theta(0)$ over the norm at $\theta(0)$; the same for the head; the change since the previous
-checkpoint $k'$ over the norm at $k'$, median over groups; the norm of Muon's momentum buffer. $\theta(0)$ is each run's
-model at step $0$: a random network from scratch, the parent for the fine-tunes, before the head's fit (so the
-fitted-head arm's head sits near distance $1$ and its first change is the fit). Lines: geometric mean over seeds (42 to
-47 for the first two arms at $T=34000$, else 42 to 44); bands: lowest and highest seed.}
+median of a ridge refit $r_{\rm refit}$ on the last representation (the head's input) at $k$. Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
+lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1$, where every median falls most.}
 \label{fig:ftedge_s21_traj}
-% allow: 0 1 3162 8500 34000 42 44 47 because theta(0) and distance 1 are definitions, the training size, the horizons and the seeds
-% figure: analysis/ft_edge/data/s21_traj_spec.json (s21_traj_fig.py @05d4c9041) drawn by tools/plot.py
+% allow: 0.1 0.686 1 1.12 3162 8500 34000 42 44 47 because the warmup fraction, the last checkpoints' k/T, 1.12 = summary.S.34000.val_train_T (claimed in par:ftedge_horizon), the training size, the horizons and the seeds
+% figure: analysis/ft_edge/data/s21_traj_spec.json (s21_traj_fig.py @dcfee7d3a) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_weights.pdf}
+\caption{What do the weights do along the run, at both horizons? They move about twice as far in four times the
+steps, the fine-tunes' blocks from the parent at the low end of the range of scratch's from its random start; the update
+per step peaks at the end of the warmup and falls through the anneal. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
+cosine schedule stretched with $T$, its warmup ending at $k/T=0.1$ (dotted line); $k$ the step. Arms: blue circles, from
+scratch with the target's own $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$,
+$\sigma$ at the first arm's hyperparameters; vermillion squares, the same at its own search's pick; sky blue triangles,
+fine-tuned with the head's mean row fitted on the frozen parent; grey crosses, fine-tuned with the parent's head.
+Panels, left to right, with $\Delta_g(k,k')=|\theta_g(k)-\theta_g(k')|/|\theta_g(k')|$ for a group $g$ of weights (the
+embedding, each of the eight blocks, the head): the median over the blocks of $\Delta_g(k,0)$; the head's
+$\Delta(k,0)$; the median over groups of $\Delta_g(k,k')$ per step, $k'$ the previous checkpoint; $|m|$, the norm of
+Muon's momentum buffers over all its weights. $\theta(0)$ is each run's model at step $0$: a random network from
+scratch, the parent for the fine-tunes, before the head's fit (so the fitted-head arm's head sits near distance $1$
+and its first change is the fit). Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
+lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1$, where every median falls most.}
+\label{fig:ftedge_s21_weights}
+% allow: 0 1 0.1 0.686 3162 8500 34000 42 44 47 because theta(0) and distance 1 are definitions, the warmup fraction, the last checkpoints' k/T, the training size, the horizons and the seeds
+% figure: analysis/ft_edge/data/s21_weights_spec.json (s21_traj_fig.py @dcfee7d3a) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_regions.pdf}
 \caption{Where does the parent's standardization cost, and where do more steps reduce it? In every region the arms
-from scratch at the parent's standardization end above the first arm at both horizons; in four times the steps their
-cost shrinks in the half of smallest $V/B$, the tenth of smallest $y_{\min}$ and the rest, not in the tenth of largest
-$V/B$. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$;
-$k$ the step, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Panels: the validation median $|\ln r|$ over the events of the
-tenth of largest true $V/B$, the half of smallest $V/B$, of the others the tenth of all events with the smallest
-$y_{\min}=\min_{ij}|s_{ij}|/\hat s$, and the rest. Arms: blue circles, from scratch with the target's own $\mu$, $\sigma$ (the first arm);
-green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's hyperparameters; vermillion squares,
-the same at its own search's pick; sky blue triangles, fine-tuned with the head's mean row fitted on the frozen parent;
-grey crosses, fine-tuned with the parent's head. Lines: geometric mean over seeds (42 to 47 for the first two arms at
-$T=34000$, else 42 to 44); bands: lowest and highest seed.}
+from scratch at the parent's standardization end about $3$ to $10$ times above the first arm at both horizons; the cost's
+change from $8500$ to $34000$ steps is beyond its noise only for the arm at its own search's pick in the half of
+smallest $V/B$. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the cosine schedule stretched with
+the number of steps $T$; $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Panels: the validation median $|\ln r|$ at the final
+step $k=T$ of each arm over the first arm's (from scratch with the target's own $\mu$, $\sigma$), over the events of
+four disjoint regions of the validation set: the tenth of largest true $V/B$, the half of smallest $V/B$, the tenth
+of all events with the smallest $y_{\min}=\min_{ij}|s_{ij}|/\hat s$ among the remaining $40\%$, and the other $30\%$.
+Arms: green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's hyperparameters; vermillion
+squares, the same at its own search's pick; sky blue triangles, fine-tuned with the head's mean row fitted on the
+frozen parent; grey crosses, fine-tuned with the parent's head. Markers: the ratio of the seeds' geometric means (42
+to 47 for the first two arms at $T=34000$, else 42 to 44); bars: two standard errors of the log ratio from both arms'
+seeds.}
 \label{fig:ftedge_s21_regions}
-% allow: 3162 8500 34000 42 44 47 because the training size, the horizons and the seeds
-% figure: analysis/ft_edge/data/s21_regions_spec.json (s21_traj_fig.py @05d4c9041) drawn by tools/plot.py
+% allow: 3 10 40 30 3162 8500 34000 42 44 47 because 3 to 10 is the drawn range of the parent-standardized arms' ratios (2.84 to 9.59, regions in s21_traj_fig.json), 40% and 30% the region sizes (trajectory.regions), the training size, the horizons and the seeds
+% figure: analysis/ft_edge/data/s21_regions_spec.json (s21_traj_fig.py @dcfee7d3a) drawn by tools/plot.py
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
