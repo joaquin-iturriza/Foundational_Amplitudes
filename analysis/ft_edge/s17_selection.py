@@ -1,0 +1,76 @@
+"""ft_edge step 17 Part C (step17_design.txt): why the val_loss_no_reg selection (training.heterosc_select mu_mse: the
+validation MSE of the mean in standardized units, every 170 steps) picks checkpoints worse on the median than the final
+weights in C, while SR, HR, FZ select their final weights; on the selection's own loss.
+
+From each run's result JSON (sweeps/<sweep>/results/hp<idx>_t8500_*.json: val_mse_curve, val_steps, best_step), read
+on CC's login node by --fetch into data/step17_result_jsons.txt. Per run: the selected evaluation's step, its loss over
+the final evaluation's (sel/final), the evaluation-to-evaluation noise of the loss where the schedule has flattened: the
+median |ln(L_i / L_{i-1})| over the evaluations at steps >= TAIL (the cosine lr below 3% of its peak), and flat_from, the
+first evaluation from which every later loss is within FLAT of the final one. The design's outcome: the selection is
+noise among near-equal losses where 1 - sel/final is below that noise.
+    python3 analysis/ft_edge/s17_selection.py [--fetch]   -> data/s17_selection.json
+"""
+import json, os, subprocess, sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RAW = os.path.join(HERE, "data", "step17_result_jsons.txt")
+TAIL = 7650   # cosine lr factor 0.5 (1 + cos(pi (7650 - 850) / 7650)) = 0.03 of the peak: the loss's trend has flattened
+FLAT = 1.1
+CMD = ("for f in sweeps/ftedge_s16_ft_ee_ttbar_nlo/results/hp111[0-3]?_t8500_*.json "
+       "sweeps/ftedge_s17_*_ee_ttbar_nlo/results/hp11[3][0-5]?_t8500_*.json; do echo \"FILE $f\"; cat $f; echo; done")
+
+
+def runs():
+    """{idx: (set, arm, seed, run_dir)} for step 16's C, LP, HR, SR and every step-17 run"""
+    out = {}
+    for st, f in (("s16r", "step16r_runs.json"), ("s17r", "step17r_runs.json")):
+        for r in json.load(open(os.path.join(HERE, "data", f))):
+            if st == "s17r" or (r["sweep"] == "ftedge_s16_ft_ee_ttbar_nlo" and r["arm"] in ("C", "LP", "HR", "SR")):
+                out[r["idx"]] = (st, r["arm"], r["seed"], r["run_dir"])
+    return out
+
+
+def parse():
+    blocks = open(RAW).read().split("\nFILE ")[1:]   # the first chunk is site run's echo of the command
+    out = {}
+    for b in blocks:
+        f, j = b.split("\n", 1)
+        idx = int(os.path.basename(f)[2:].split("_")[0])
+        out[idx] = json.loads(j.strip())
+    return out
+
+
+def read(j):
+    v, st = np.asarray(j["val_mse_curve"], float), np.asarray(j["val_steps"])
+    assert np.isfinite(v).all() and len(v) == len(st)
+    i = int(np.argmin(v))
+    assert st[i] == j["best_step"], (st[i], j["best_step"])   # the selection is the curve's minimum
+    t = st >= TAIL
+    d = np.abs(np.diff(np.log(v[t])))
+    return {"best_step": int(st[i]), "final_step": int(st[-1]), "sel": float(v[i]), "final": float(v[-1]),
+            "sel_over_final": float(v[i] / v[-1]), "undercut": float(1 - v[i] / v[-1]),
+            "tail_noise": float(np.median(d)), "tail_evals": int(t.sum()),
+            "flat_from": int(next(a for n, a in enumerate(st) if (v[n:] <= FLAT * v[-1]).all())),
+            "tail_within_noise": int((np.abs(np.log(v[t] / v[i])) <= np.median(d)).sum())}
+
+
+def main():
+    if "--fetch" in sys.argv:
+        r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", CMD], capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stderr[-500:]
+        open(RAW, "w").write(r.stdout)
+    J, R = parse(), runs()
+    assert set(J) == set(R), (sorted(set(R) - set(J)), sorted(set(J) - set(R)))
+    rows = {f"{R[i][0]} {R[i][1]} s{R[i][2]}": {"run_dir": R[i][3], **read(J[i])} for i in sorted(J)}
+    res = {"tail_from": TAIL, "flat": FLAT, "runs": rows,
+           "noise_rule": {k: r["undercut"] < r["tail_noise"] for k, r in rows.items() if r["best_step"] != r["final_step"]}}
+    json.dump(res, open(os.path.join(HERE, "data", "s17_selection.json"), "w"), indent=1)
+    for k, r in rows.items():
+        print(f"{k:16s} best {r['best_step']:5d} sel/final {r['sel_over_final']:.3f} tail noise {r['tail_noise']:.3f} "
+              f"within noise of sel {r['tail_within_noise']}/{r['tail_evals']} flat from {r['flat_from']}")
+
+
+if __name__ == "__main__":
+    main()
