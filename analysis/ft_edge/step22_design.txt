@@ -242,3 +242,26 @@ Part C becomes continuations if the resume path holds: from each step-21 run's m
   lever: a DyHPO search over the schedule keys (cosanneal_eta_min, the decay length; D241), its own design and cost;
   the gap is set before the anneal: the standardization slows the whole run: the D746 question as asked.
 Not reviewed.
+
+=== Revision 5 (2026-12-22), after design review FIX on revision 4 (at b244d2439) ===
+Part C's local gate (Hydra --cfg job plus a CPU test, before any submission) checks, and falls back to revision 3's 12
+  reruns if any fails: (a) the same 3162 training events (a hash of the resumed run's indices equals the original's,
+  D907); (b) no fine-tune start applied again on resume (fine_tune.pretrained_path, linear_probe, the parent's
+  optimizer load): the weights after setup bit-identical to the checkpoint's (the step-16 class, 3753205c0);
+  (c) save_model_at_steps and the end count absolute steps (stops at 34000 total); (d) the same end: the HETEROSC sigma
+  stage and the val_loss_no_reg selection; theta_sel of a continuation is the better of the original run's
+  selection up to 23320 (its trajectory/val history) and the continuation's from 23320, stated per run; (e) each
+  continuation in a new run dir runs/ftedge_s22_cont_<arm>_ee_ttbar_nlo/trial_<new idx>, the step-23320 checkpoint
+  copied in under warm_start_idx's expected name; nothing written into the step-21 run dirs.
+The one-step probe runs as a GPU job on CC (CC CPU jobs give 2 GB per CPU: OOM), reading checkpoints only, never
+  writing back: 33 runs x 4 reads (+ Part C's pairs) x 10 steps, ~0.5 GPU-h est., at most 1.5 at --time 01:30:00.
+  Its check on measured data: the probe also at Part C's adjacent pairs (24388, 28660, 33000); its per-step Delta f_rms
+  must agree within the seed band with the continuation's measured (k -> k+1) change at the same k; else no outcome is
+  read from it ("check failed").
+Reviews before submission (the reviewer's list): repo-reviewer on the probe and its test with the check; the Part B
+  config with one built trial's config_diff against trial 11720; the submit_step2.py arms with dry runs; the Part C
+  continuation code with the gate test. The design-reviewer again only if the measured wall bound puts Part B above
+  30 GPU-h at the wall, or the gate fails and Part C falls back to the reruns.
+job_outputs.sh's #SBATCH --gres/--cpus-per-task/--job-name/--output lines are kept (argued once): job_traj.sh, the launch
+  path of every ft_edge GPU job, carries the same; CLAUDE.md's site directives (account, partition, qos, mem) come at
+  submit time and none of those is in the script.
