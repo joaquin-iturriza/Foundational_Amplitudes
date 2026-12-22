@@ -14938,6 +14938,91 @@ mean over the seeds (amber and blue: over seeds and draws); bars: lowest and hig
 % figure: analysis/ft_edge/data/s19_fig_spec.json drawn by tools/plot.py @9d5fe8b60
 \end{figure}
 
+\paragraph{The curvature at the fitted start on one-loop $e^+e^-\to t\bar t$ (2026-12-22).}\label{par:ftedge_curv}
+The fitted mean row of the head is $1.27$ to $1.34$ in norm, against $0.351$ for the parent's head on the same body. If
+that norm set the body's curvature, the Gauss-Newton part of the Hessian would be $13$ to $15$ times sharper at the fitted
+start. To test this we compute, at the step-1 checkpoint of the two fine-tunes of Sec.~\ref{par:ftedge_mse} trained on
+the squared error, the five largest eigenvalues of the full-batch Hessian $H$ of the training squared error of the
+standardized mean $L_{\rm MSE}$ and of its Gauss-Newton part $G$, by Lanczos iteration on finite-difference products.
+For the fitted-head fine-tune, along the gradient and along the first update the Hessian's quadratic form agrees with the loss's second difference to
+a relative $4.33\times10^{-4}$ or better, and every top-three eigenvalue is converged. The fitted head does not sharpen
+the curvature (Fig.~\ref{fig:ftedge_s20_curv}): $\lambda_1(G)$ is $119$ to $131$ against $88.3$ to $89.0$, $1.35$ to
+$1.47$ times per seed pair, at most the band $2.38$ (par.~\ref{par:ladder_relmeasure}). It moves where the stiffest
+directions sit. Weighted by their eigenvalues, the top five eigenvectors of $G$ put $0.338$ to $0.375$ of their weight
+on the head's mean row, against $0.493$ to $0.498$, and $0.117$ to $0.125$ on each of the last two blocks, against
+$0.0187$ to $0.0302$; the total-variation distance between the two fine-tunes' group shares, $0.239$ to $0.262$, exceeds
+the $0.0368$ between seeds of one fine-tune. At the fitted start $H$ equals $G$ to the precision of the read, while the
+parent's head adds a residual term ($\lambda_2$ to $\lambda_5$ of $H$ $13.3$ to $22.2$, against $0.952$ to $8.69$ for
+$G$). The gradient lies in the stiff span: its share in the top five eigenvectors of $G$ is $0.878$ to $0.980$, and its
+curvature $g^{\rm T}Hg/|g|^2$ is $63.0$ to $106$, against $78.4$ to $78.9$. The first update puts only $0.0264$ to
+$0.0367$ of its squared norm there; its curvature, $1.50$ to $3.04$, is the one fitted along it in
+Sec.~\ref{par:ftedge_firststep}. This means that the start is lost through the small part of the first update that
+enters a curvature the parent's body already has, at a start whose error is close to its minimum; neither the fitted
+head's curvature nor a sharper valley is needed. Both fine-tunes still end $9.89$ and $13.6$ times above the
+from-scratch network at the target's own standardization (Sec.~\ref{par:ftedge_mse}), so no read so far ties the
+start's loss to the end gap.
+% src: python3 analysis/ft_edge/s20_read.py --claims @5dd42a010
+% claim: summary.LPmu.check_gap=4.33e-4
+% claim: summary.LPmu.w_mu.0=1.27
+% claim: summary.LPmu.w_mu.1=1.34
+% claim: summary.Cmu.w_mu.0=0.351
+% claim: summary.LPmu.lam_G.0.0=119
+% claim: summary.LPmu.lam_G.0.1=131
+% claim: summary.Cmu.lam_G.0.0=88.3
+% claim: summary.Cmu.lam_G.0.1=89.0
+% claim: ratio_G.1=1.35
+% claim: ratio_G.0=1.47
+% claim: T=2.38
+% claim: summary.LPmu.groups.head_mu.0=0.338
+% claim: summary.LPmu.groups.head_mu.1=0.375
+% claim: summary.Cmu.groups.head_mu.0=0.493
+% claim: summary.Cmu.groups.head_mu.1=0.498
+% claim: summary.LPmu.groups.block7.0=0.117
+% claim: summary.LPmu.groups.block6.1=0.125
+% claim: summary.Cmu.groups.block6.0=0.0187
+% claim: summary.Cmu.groups.block7.1=0.0302
+% claim: tv_pair.1=0.239
+% claim: tv_pair.2=0.262
+% claim: tv_within=0.0368
+% claim: summary.Cmu.lam_H.4.0=13.3
+% claim: summary.Cmu.lam_H.1.1=22.2
+% claim: summary.Cmu.lam_G.4.0=0.952
+% claim: summary.Cmu.lam_G.1.1=8.69
+% claim: summary.LPmu.share_g.0=0.878
+% claim: summary.LPmu.share_g.1=0.980
+% claim: summary.LPmu.rq_g.0=63.0
+% claim: summary.LPmu.rq_g.1=106
+% claim: summary.Cmu.rq_g.0=78.4
+% claim: summary.Cmu.rq_g.1=78.9
+% claim: summary.LPmu.share_d1.0=0.0264
+% claim: summary.LPmu.share_d1.1=0.0367
+% claim: summary.LPmu.rq_d1.0=1.50
+% claim: summary.LPmu.rq_d1.1=3.04
+% allow: 13 15 1 2 5 because 13 to 15 = (1.27/0.351)^2 to (1.34/0.351)^2, the step and the eigenvalue count
+% src: python3 analysis/ft_edge/s18_read.py --claims @bd1e01406
+% claim: pairs_test.LPmu/Smu.all.ratio=9.89
+% claim: pairs_test.Cmu/Smu.all.ratio=13.6
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s20_curv.pdf}
+\caption{Does the fitted head sharpen the curvature at the fine-tune's start? No: it moves the stiff directions toward
+the last blocks without raising the top eigenvalue beyond the seed band. One-loop $e^+e^-\to t\bar t$, the target $V/B$
+standardized with the parent's $\mu=0.220$ and $\sigma=5.474$, $D_{\rm train}=3162$; two fine-tunes of the pretrained
+parent with the mean trained on its squared error: sky blue, triangles, the head's mean row fitted on the frozen
+parent; grey, crosses, the parent's head. Every read at the step-1 checkpoint $\theta_1$ (the warmup's learning rate is
+0 at step 0) on the full-batch training squared error of the standardized mean $L_{\rm MSE}$. Left: the five largest
+eigenvalues $\lambda_j$ of the Gauss-Newton matrix $G$ (filled, solid) and of the Hessian $H$ (open, dashed), from
+Lanczos iteration. Second: for each parameter group (e, the embedding; b0 to b7, the transformer blocks; $w_\mu$, the
+head's mean row) its share $s_{\rm group}=\sum_{j\le5}\lambda_j|v_{j,\rm group}|^2/\sum_{j\le5}\lambda_j$ of the top
+five unit eigenvectors $v_j$ of $G$. Third: the share $|P_5v|^2/|v|^2$ of the full-batch gradient $g$ and of the run's
+first update $d_1$ in the span of those eigenvectors. Right: the curvature $v^{\rm T}Hv/|v|^2$ along $g$ and $d_1$,
+beside $\lambda_1(H)$ (open). Markers: geometric mean over three seeds, slightly offset so they do not overlap; bars:
+lowest and highest seed.}
+\label{fig:ftedge_s20_curv}
+% allow: 0.220 5.474 3162 0 1 2 5 0 7 because they are the standardization, the training size, the steps and the indices
+% figure: analysis/ft_edge/data/s20_fig_spec.json drawn by tools/plot.py @5dd42a010
+\end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
 
