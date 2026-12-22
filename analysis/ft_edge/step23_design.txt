@@ -1,0 +1,69 @@
+ft_edge step 23 (2026-12-23): the learning rates the 34000-step search did not try, at the parent's standardization.
+One-loop e+e- -> t t~, target V/B, D_train = 3162, 34000 steps, one GPU per job.
+
+Joaquin's words (2026-11-28T19:09, D631): "if this is not it, and we really are not keeping the edge, then investigate the
+training trajectory, what the weights do across the training, really really look into anything and everything you can
+think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
+call it a day." D746 fixes the parent's standardization for every fine-tune. D241: HP work is a DyHPO search, never a hand
+grid. D613, D614, D636: the median |ln r| is the measure shown; selection and the HPO objective stay on
+val_loss_no_reg.
+
+Question. The parent's standardization costs a network from scratch 3.57x (test median at the lowest-val-loss checkpoint; band 1.45, 3 against 6
+seeds) and 4.00x (val median at the last step; band 1.35) at 34000 steps, at hyperparameters searched at 8500. Is that
+the smallest cost a search at 34000 finds? Step 22 Part B's search does not say: none of its 10 completed trials has lr
+between 2.04e-4 and 1.82e-2 (batch 742 and 735), and the three settings known to have lower medians than its pick lie
+there (SP: batch 290, lr 2.83e-3; SPatS: 385, 1.83e-3; SPc: 290, 1.11e-3). They came from 8500-step searches.
+Names: S = scratch at the target's own standardization (batch 385, lr 1.83e-3, seeds 42-47, done). The others are
+scratch at the parent's. SP* = Part B's pick (batch 710, lr 2.90e-2, seeds 42-47, done).
+
+What is known of the ranking. At seed 42 SP has 3.34x SP*'s lower val median and 1.10x its higher val MSE of ln(V/B),
+which the ranking loss follows (Spearman 1.0 over the 10 trials). Per-seed val MSE at one setting spreads over 0.9 to 1.3
+decades, the val median over 0.2 to 0.55: one seed ranks settings far better on the median than on the MSE.
+
+Runs.
+ 1. Search: DyHPO, 8 trials, seed 42, waves 3, 3, 2, 3 random start-ups, over batch int_log [128, 3162] and lr float_log
+    [2.0350e-4, 1.8195e-2] (the hole, ends = the two trials that bound it). Config
+    sweep/sweep_config_ftedge_s23_spsrchmid34k_ee_ttbar_nlo.yaml = Part B's config with only sweep_name, the lr window,
+    n_trials 8, waves, dyhpo.seed. A new search, not an extension: the extension tool widens a window and does not keep the
+    trials inside the hole. The known settings are not folded in: folding skips the random start-ups and would
+    pull the trials to them.
+ 2. Reruns, seeds 43-48 (seed 42 chose them, so it is left out: a pick by one seed's loss is partly a lucky seed), with
+    kept steps as step 21:
+    H = the new trial of lowest val_loss_no_reg (the standing rule);
+    M = the new trial of lowest val median at its lowest-val-loss checkpoint, only if it is not H. M is never "the pick"
+    and its HPs are adopted nowhere: it measures what ranking on val_loss_no_reg costs on the median.
+ 3. SP at seeds 45-47, so that the best setting so far has 6 seeds as S has.
+ 4. Only under labels 1 or 2 below for H: the fitted-head fine-tune (LP) at H's batch and lr, seeds 43-45, for the
+    fine-tune's edge at that setting. Under the others LP at batch 385 (inside the hole) stands.
+
+Reads, as Part B: test median at the lowest-val-loss checkpoint, and val median at k = T. X/Y = ratio of geometric means over seeds,
+b = exp(2 standard errors of ln(X/Y)) from the per-seed values, no floor. MSE(ln) on both reads is shown beside, without
+a label. Also shown: training curves, group distances from the start, delta plots, true against predicted, per region.
+SP/S is recomputed at 6 against 6 seeds and replaces 3.57 and 4.00; both are given.
+
+Outcomes, for H (and the same list for M, told as M's), each read apart, checked in this order:
+ 0. unresolved: b(H/SP) >= 1.89 (= sqrt 3.57, Part B's cut).
+ 1. closes: H/S <= b(H/S). The cost was the hyperparameters and the compute. D746's question to Joaquin gains an option (longer,
+    searched fine-tunes). Next: the same search for S, best against best.
+ 2. reduces: H/SP < 1/b(H/SP). Part of it was the hyperparameters; the new smallest cost is H/S. Next: the S search.
+ 3. worse: H/SP > b(H/SP). The search over the hole does not find SP's setting's median; SP stays the best found. Next: none
+    from the search; M's label says whether the ranking is why.
+ 4. otherwise, no better: SP's cost stands as the smallest found with the hole searched. D746's question stays as asked.
+ If the two reads give different labels both are told; if one is unresolved the other decides.
+Beside the label: U, the lowest val_loss_no_reg over both searches' trials at seed 42. If U is still batch 710 at
+lr 2.90e-2, the standing rule selects a setting whose test median is 4.77x SP's, and that is told to Joaquin as a fact, with the MSE;
+the rule is his and is not changed here.
+What the design cannot say: S's hyperparameters were searched at 8500 only, so H/S compares a searched network with one that
+is not. A search for S could only lower S and raise the ratio: H/S is a lower bound on best against best, and is told so.
+
+Cost. ~0.85 GPU-h a job (step 21: slowest 34000-step job ~50 min). 8 + 6 + 3 = 17 jobs = 14.5 GPU-h; with M 23 = 19.6; with
+LP 26 = 22.1. Search ~3 waves of ~50 min plus queue. Disk: 8 x 0.25 + 18 x 0.5 = 11 GB on CC. CC only (parent and pools there;
+no Jean Zay).
+
+Cases. A diverged trial: DyHPO records it, listed apart with its step. A trial killed at the wall: cause from its log first.
+H at either lr end: the neighbour outside is Part B's trial, so the window is not extended. H within 5% of batch 128's log
+edge: the window extended once by half a decade, 3 trials, costed; 3162 is the full set. H = M: one rerun set. A new trial
+within 5% of SP's batch and lr: rerun all the same. Driver restart: drive.py resumes from driver_state.json.
+
+Prior work searched: docs/results.tex par:ftedge_horizon, par:ftedge_hps34k, par:ftedge_tail; step22_design.txt Part B; the
+decisions above. Not a few lr tests (D631): a search over both HPs whose pick is read on six fresh seeds.
