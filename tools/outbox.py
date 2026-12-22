@@ -841,7 +841,18 @@ def study_commits(study, base):
         if subject_study(subj, {study}) == study or study in [x.strip() for x in tr.split(",")]:
             named.append(h)
     extra = [c for c in extra_commits(study) if not base or _git("merge-base", "--is-ancestor", c, base) is None]
-    return list(dict.fromkeys(by_path.split() + named + extra))
+    return [c for c in dict.fromkeys(by_path.split() + named + extra) if _reviewed_code(c)]
+
+
+def _reviewed_code(c):
+    """whether commit c touches a path repo-reviewer reviews (fa-review.txt: *.py, *.sh, config, models, sweep, tools, tests,
+    scripts, .claude/hooks, .claude/settings.json); a STUDIES.md, docs/results.tex or analysis data/figs commit does not
+    count. Counts on a git error (fail toward showing it)."""
+    files = _git("show", "--name-only", "--format=", c)
+    if files is None:
+        return True
+    return any(f.endswith((".py", ".sh")) or f.split("/")[0] in ("config", "models", "sweep", "tools", "tests", "scripts")
+               or f.startswith(".claude/hooks/") or f == ".claude/settings.json" for f in files.split("\n") if f)
 
 
 def extra_commits(study):

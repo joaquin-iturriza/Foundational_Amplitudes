@@ -1232,3 +1232,12 @@ def test_prereg_marks_rebased_copy_is_placed_by_author_date():
     m1, m2 = w.ob.design_marks(sec, "x", ["FA-ccin2p3-0000aaaa"])
     assert "between_rebased" in m1 and "old_rebased" not in m1 and "after_submission" not in m1
     assert "after_submission" in m2 and "between_rebased" not in m2
+
+
+def test_code_reviewed_counts_only_reviewed_paths():
+    w = World()
+    w.ob.GIT = ROOT
+    assert w.ob.study_commits("ft_edge", "9f48e2783") is not None
+    assert not {"fac2f526c", "2b38c56c6"} & {c[:9] for c in w.ob.study_commits("ft_edge", "9f48e2783")}   # STUDIES.md only
+    assert w.ob._reviewed_code("fac2f526c") is False and w.ob._reviewed_code("2b38c56c6") is False
+    assert w.ob._reviewed_code("80dc94696") is True                                     # adds s21_read.py
