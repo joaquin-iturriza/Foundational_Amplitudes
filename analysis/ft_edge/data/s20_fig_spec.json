@@ -655,7 +655,7 @@
    "xticklabels": [
     "$g$",
     "$d_1$",
-    "top $\\lambda_1(H)$"
+    "$v_1$ of $H$"
    ]
   }
  ]

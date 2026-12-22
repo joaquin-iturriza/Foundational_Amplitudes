@@ -66,7 +66,7 @@ def main():
                        {"label": "", "ylabel": r"$|P_5 v|^2/|v|^2$, top-5 span of $G$", "yscale": "log",
                         "xlabel": r"vector $v$", **cat(["$g$", "$d_1$"], 3)},
                        {"label": "", "ylabel": r"$v^{\rm T}Hv/|v|^2$", "yscale": "log", "xlabel": r"vector $v$",
-                        **cat(["$g$", "$d_1$", r"top $\lambda_1(H)$"], 3)}]}
+                        **cat(["$g$", "$d_1$", r"$v_1$ of $H$"], 3)}]}
     p = os.path.join(HERE, "data", "s20_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
