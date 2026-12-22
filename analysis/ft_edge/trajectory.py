@@ -23,10 +23,10 @@ and once: val median |r| along theta(a) = (1 - a) theta_0 + a theta_best, N_ALPH
 <run_dir>/models); the first and the last are copied gzipped into <run_dir>/models, the rest stay transient inputs.
 --source: the trial whose config.yaml the run repeats; every key that differs is listed in the json (config_diff).
 --best-only: the measures of step 0 and of the best checkpoint of a finished run (the CKA range check of the design).
---outputs-only (ft_edge step 22 Part A; runs on a CPU node): only the network's mean output mu on the first N_VAL val
+--outputs-only (ft_edge step 22 Part A; job_outputs.sh, a GPU job since a CC CPU job ran out of memory): only the network's mean output mu on the first N_VAL val
 events at step 0 and every kept checkpoint (<run_dir>/models), in target units (x prepd_std): its spread, the change
 from the previous checkpoint, the head's mean row norm, and the val median beside the run's stored GPU trajectory.json
-value (the CPU-vs-GPU proxy check); mu of every read saved to <out>.npz.
+value (the cpu_gpu_rel* fields: a check against the stored read, GPU against GPU when run on a GPU; rec['device'] says which); mu of every read saved to <out>.npz.
     python analysis/ft_edge/trajectory.py <run_dir> --outputs-only --out <json>
 """
 import argparse, glob, json, os, re, shutil, sys
