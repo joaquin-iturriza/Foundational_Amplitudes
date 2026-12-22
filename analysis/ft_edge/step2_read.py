@@ -34,7 +34,7 @@ PAIRS = (("NatS", "S", "the fine-tune path"), ("FatS", "NatS", "the parent's wei
          ("SP+all", "SP", "the four input parts together"), ("NatS", "SP+all", "the head map and the init through the loaded parent"))
 import cells  # noqa: E402
 # FTEDGE_STEP=6: step 6's read (steps 8 and 9 included), =10: step 10's (same design rules, their own files)
-SET = {"6": "s6", "10": "s10", "11": "s11", "13r": "s13r", "14r": "s14r", "15r": "s15r", "16r": "s16r", "17r": "s17r", "18r": "s18r"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks;
+SET = {"6": "s6", "10": "s10", "11": "s11", "13r": "s13r", "14r": "s14r", "15r": "s15r", "16r": "s16r", "17r": "s17r", "18r": "s18r", "21": "s21"}.get(R.STEP, "s2")   # 11: step 6's arms at the step-7 picks;
 #   13r: step 13's SP reruns at trial 1099 beside step 11's S; 14r: step 14's width picks beside 13r's S and SP
 # step 14 (design 2026-12-15): each own-mean width against S, and the mean shift M = SP / the parent's width at own mean
 PAIRS = PAIRS + tuple((w, "S", f"the target's width {w}") for w in ("sd0p3611", "sd0p8938", "sd2p212", "sd5p474")) + (
@@ -58,6 +58,11 @@ PAIRS = PAIRS + (("LPmu", "LP", "the fitted-head fine-tune's mean on the MSE aga
                  ("Cmu", "Smu", "the parent's-head fine-tune against scratch, both on the MSE"),
                  ("Smu", "S", "scratch at the target's standardization, the MSE against the NLL"),
                  ("SPmu", "SP", "scratch at the parent's standardization, the MSE against the NLL"))
+# step 21 (step21_design.txt): at 34000 steps; the cross-horizon ratios are s21_read.py's
+PAIRS = PAIRS + (("SPatS", "S", "the parent's standardization alone at S's HPs"),
+                 ("C", "SP", "the parent's-head fine-tune against scratch at the parent's standardization"),
+                 ("C", "S", "the parent's-head fine-tune against scratch")) + tuple(
+    (a, "SPatS", "against scratch at the parent's standardization and the same HPs") for a in ("LP", "C"))
 RUNS = cells.latest(f"step{R.STEP}_runs.json", dedup=SET != "s2")
 # every submission: a resubmission replaces a run refused at start, but one that blew up stays listed apart beside its
 # repeat, never replaced by it (step 9's SP+osh seed 44, FA-jeanzay-529b15ea at step 4340, 2026-12-15)
