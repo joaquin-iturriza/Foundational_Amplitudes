@@ -1,0 +1,54 @@
+agent_redesign [58]: an end condition for every review loop (design draft 1, 2026-12-22)
+
+Purpose. Every check before a finding reaches Joaquin (cold read, repo-reviewer, notes-editor, words-check) exists
+so that what he sees is right and readable. Each must end: a finding whose substance is settled reaches him within
+the batch it is ready in, and review cost is proportional to what changed. His words: "Build a system that allows
+you to work on what I ask, send the necessary jobs ... receive the results, analyze them, show them to me ... in a
+way that is token efficient" (2026-12-17); "I don't care about the intermediate results ... just show me the final
+version of each figure that is relevant" (2026-12-21).
+
+The instance. ft_edge step 21: runs read by 11:38 on 2026-12-22; then cold reads 1-6, repo-reviewer FIX -> apply ->
+re-review -> FIX (three rounds), notes-editor rounds, words-check twice, across four fresh workers of ~250k tokens
+each; not sent by the evening. Each round found real items, but most were layout and wording, and each fix
+triggered a full re-review of the figures and text, which found new items in untouched parts.
+
+Why the loops do not end (the cause, read from the rules):
+- study-worker.md:68-71 cold read: "redraw until it can" (answer the four questions), but a cold reader also
+  lists layout items; workers treat any item as a fail and run another cold read on all figures.
+- CLAUDE.md C9: `code reviewed <commit>` must cover every commit of the study since the last review, and every fix
+  is a commit, so each fix needs a re-review of itself, and a re-reviewer reads the whole range again.
+- No rule separates "blocking" (a number wrong, a claim its data do not support, a rule of Joaquin's broken) from
+  "improvement" (layout, wording); both cost a round.
+- Nothing says when a review is "of the fix" only.
+
+Mechanism.
+1. Every reviewer's verdict sorts its items into BLOCKING (a wrong number or method, a claim beyond its data, an
+   unsourced value, a broken rule of his, a figure whose four cold-read answers come out wrong) and APPLY-ONCE
+   (layout, wording, ordering, captions that are correct but unclear). Each reviewer definition gets that sentence.
+2. A re-review happens only for BLOCKING items, and reads only the fix's diff against the items it was asked
+   to fix (its range: the fix commits; its question: are these items fixed, did the fix break anything it touches).
+   A new item found in untouched text in a re-review is a note for the next result, not a FIX of this one, unless
+   it is BLOCKING.
+3. Cold read: passes when the fresh reader answers the four questions correctly. Its layout items are applied once,
+   then the figure goes; a second cold read only if an answer was wrong. At most two cold reads per figure version
+   sent; a third failing one goes to Joaquin with the figure and the reader's wrong answer (he judges readability).
+4. `code reviewed <commit>`: a re-review of a fix commit covering only the fix range records `code reviewed <sha>
+   (fix of <sha>)`; C9's mark accepts it as covering when the range between the last full review and it holds only
+   commits named in the fix review. (C9 change in tools/outbox.py, a small one.)
+5. Order: the finding's checks run once each, in the order code review -> notes-editor -> cold read -> words-check,
+   all after the substance is settled; a worker does not start a cold read while code review FIXes are open.
+
+Cases.
+- Normal: one round each, all PASS or APPLY-ONCE: sent the same batch.
+- A BLOCKING item: fixed, re-reviewed on the diff, sent.
+- A re-review finds a new BLOCKING item in untouched text: a real error; fixed and re-reviewed on that diff (rare).
+- A reviewer marks a layout item BLOCKING to force a round: the worker argues it once (CLAUDE.md "argued once").
+- Joaquin iterating now: cold read skipped (existing rule), other reviews unchanged.
+- Words-check finds his words not met: BLOCKING by definition if a thing he asked to see is missing; the report says
+  so and goes, or the work is done first if it is cheap (existing rule "a MISSING one is done before").
+- A worker hands back mid-loop: the next worker reads the open items from the section, not re-runs the reviews.
+- Two figures of one study reviewed at once: one cold read per figure version, per rule 3.
+
+Pieces touched: study-worker.md (cold read), repo-reviewer.md, notes-editor.md, words-check.md, design-reviewer.md
+(verdict sorting, one sentence each), tools/outbox.py C9 (fix-review cover), fa-review.txt (the review record).
+Through claudemd-keeper; diff to Joaquin.
