@@ -15089,11 +15089,9 @@ band, and against the target's own standardization it moves from $3.09$ to $2.02
 fine-tune with the parent's head moves from $6.01$ to $4.06$. At $\theta_{\rm sel}$ it is within the band at both,
 $0.413$ and $1.21$, and against the target's own standardization it moves from $2.90$ to $6.0$, because its
 early-selected seed reads $1.59\times10^{-4}$ against $4.51\times10^{-6}$ and $6.34\times10^{-6}$ for the other two.
-Finally, on the final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization,
+On the final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization,
 while the fine-tune with the parent's head has none ($0.718$ and $0.746$, within the band); what is lost against the
-target's own standardization is the standardization. On the selected
-checkpoints neither horizon resolves that edge ($0.413$ and $1.21$), and at $34000$ one seed in three of each fine-tune
-is selected early.
+target's own standardization is the standardization.
 % src: python3 analysis/ft_edge/s21_read.py --claims @dcfee7d3a
 % claim: early_sel.11730=37.2
 % claim: early_sel.11741=22.2
@@ -15242,7 +15240,7 @@ $\Delta(k,0)$; the median over groups of $\Delta_g(k,k')$ per step, $k'$ the pre
 Muon's momentum buffers over all its weights. $\theta(0)$ is each run's model at step $0$: a random network from
 scratch, the parent for the fine-tunes, before the head's fit (so the fitted-head arm's head sits near distance $1$
 and its first change is the fit). Lines: geometric mean over seeds (42 to 47 for the first two arms at $T=34000$, else 42 to 44); bands:
-lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1$, where every median falls most.}
+lowest and highest seed. The checkpoint grid has none between $k/T=0.686$ and $1$.}
 \label{fig:ftedge_s21_weights}
 % allow: 0 1 0.1 0.686 3162 8500 34000 42 44 47 because theta(0) and distance 1 are definitions, the warmup fraction, the last checkpoints' k/T, the training size, the horizons and the seeds
 % figure: analysis/ft_edge/data/s21_weights_spec.json (s21_traj_fig.py @dcfee7d3a) drawn by tools/plot.py
