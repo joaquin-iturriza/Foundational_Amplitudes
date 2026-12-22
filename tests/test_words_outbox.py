@@ -1166,16 +1166,27 @@ def test_prereg_marks_replay_ft_edge_step21():
     live = _fixture_lines()
     assert sum(LIVE21 in l for l in live) == 1
     sha_lines = [l.replace(LIVE21, SHA21) for l in live]
+    assert not {"8d9c03616", "e796d643e", "aa16e17e6", "f02313458", "207e5408a", "482e63b77", "87a6727f2"} & {
+        sh for _, sh, _ in w.ob._design_records("\n".join(sha_lines)) if sh}      # no reviewer's sha is a review's
+    # a step-22-style line with a sha authored after step 21's submission (07:02:44Z) is not chosen
+    sec, runs = _s21(w, sha_lines + ["design reviewed 2026-12-22: PASS at 56e81b6b0 (analysis/ft_edge/step22_design.txt)"])
+    m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
+    assert "review at 81bbccafc" in m1 and "56e81b6b0" not in m1
     sec, runs = _s21(w, sha_lines)
     m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
     assert "design reviewed: OK" in m1 and "8652c55ad" in m1 and "review at 81bbccafc" in m1   # step 21's review, not 22's
-    assert "date only" not in m1 or "81bbccafc" in m1
+    assert "date only" not in m1
+    assert "81bbccafc" not in m1.split("design changed after its review:")[1].replace("(review at 81bbccafc)", "").replace("re-review FIX at 81bbccafc", "")
+    assert "c3121d2c5" not in m1.split("design changed after its review:")[1]
     assert "41578addd" in m2 and "80dc94696" in m2 and "s21_read.py" in m2
     # an old-form line without a sha reads date only, never MISSING; mark 2 still lists the reader's commit
     sec, runs = _s21(w, [re.sub(r"PASS \(?at ", "PASS (", l) for l in live])
     m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)
     assert "MISSING for" not in m1 and "date only (no sha)" in m1
     assert "80dc94696" in m2
+    # a sha git cannot resolve is said so
+    sec, runs = _s21(w, ["design reviewed 2026-12-22: PASS at deadbee1 (analysis/ft_edge/step21_design.txt)"])
+    assert "sha deadbee1 not found" in w.ob.design_marks(sec, "ft_edge", runs)[0]
     # an acknowledgement drops a sha from mark 2, and a range by author date drops its span
     sec, runs = _s21(w, sha_lines + ["outcome rule after the read: 41578addd (design file note)"])
     m1, m2 = w.ob.design_marks(sec, "ft_edge", runs)

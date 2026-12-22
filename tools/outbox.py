@@ -932,8 +932,9 @@ def _design_records(sec):
         txt = m.group(3)
         if "PASS" not in txt:
             continue
-        sh = re.search(r"PASS \(?at ([0-9a-f]{7,40})\b", txt)
-        f = re.search(r"([\w./-]*design[\w.-]*\.txt)", txt)
+        sh = re.match(r"\s*:?\s*PASS \(?at ([0-9a-f]{7,40})\b", txt)        # the record's own verdict, not a later reviewer's
+        clause = re.split(r";|\.\s", txt[txt.index("PASS"):])[0]
+        f = re.search(r"([\w./-]*design[\w.-]*\.txt)", clause)
         recs.append((m.group(1), sh and sh.group(1), f and f.group(1)))
     return recs
 
@@ -956,7 +957,8 @@ def design_marks(sec, study, runs):
         recs = []
         for d, sh, f in _design_records(sec):
             ts = _first_commit_of(sh) if sh else None
-            recs.append((d, sh if ts else None, ts, [f] if f else designs))
+            f = next((x for x in ([f] if f and "/" in f else [f, folder + "/" + f] if f else []) if (_git("ls-files", x) or "").strip()), None)
+            recs.append((d, sh if ts else None, ts, [f] if f else designs, sh if sh and not ts else None))
         bad, dateonly, bases, changed = [], [], [], {}
         for r in sub:
             # the latest review (by its date; at equal dates one with a sha) at or before this run's submission
@@ -975,7 +977,8 @@ def design_marks(sec, study, runs):
         m1 = "design reviewed: " + ("OK for its %d run(s)" % len(runs) if not bad else
                                     "MISSING for %s (no design reviewed on or before submission)" % ", ".join(bad))
         if dateonly:
-            m1 += " (date only (no sha) for %d run(s))" % len(dateonly)
+            nf = {b[4] for b in bases if b[4]}
+            m1 += " (date only (no sha%s) for %d run(s))" % ("; " + ", ".join("sha %s not found" % x for x in sorted(nf)) if nf else "", len(dateonly))
         if changed:
             m1 += "; design changed after its review: " + "; ".join("%s (review at %s)" % (_fmt(c), b[:9]) for c, b in changed.values())
         m1 += note
