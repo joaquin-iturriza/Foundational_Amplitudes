@@ -216,6 +216,12 @@ def main():
                          for A, B_ in [("LPH0", "LP"), ("LPH01", "LP"), ("LP", "C"), ("LPH0", "C"), ("LPH01", "C"), ("SP", "S")]
                          + [(a, b) for a in ("LP", "LPH0", "LPH01", "C") for b in ("SP", "S")]}
     res["apart_points"] = APART
+    # the first steps (step 18's prior): the training MSE of ln(V/B) (the loss the run minimizes, up to sigma^2) and
+    # the scheduled lr, gmean over seeds, at the first read steps
+    res["first_steps"] = {a: {str(k): {"train_mse": r3(g([s["train"]["mse"] for _, x in rs for s in x.get("steps", [])
+                                                          if s["step"] == k])),
+                                       "lr": r3(next(s["lr"][0] for _, x in rs for s in x.get("steps", []) if s["step"] == k))}
+                              for k in (1, 2, 5, 10, 20, 43, 92)} for a, rs in by.items()}
     # step 16's reproducibility check (step17_design.txt): its C and S refit on the last representation at 885, 1882
     s16 = json.load(open(os.path.join(HERE, "data", "s16_read.json")))["arms"]
     res["s16_refit"] = {a: {k: s16[a][f"refit_{k}"] for k in (885, 1882)} for a in ("C", "S")}
