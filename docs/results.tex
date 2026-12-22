@@ -15385,6 +15385,58 @@ lowest and highest seed.}
 % figure: analysis/ft_edge/data/s21_regions_spec.json (s21_traj_fig.py @97a24ef5a) drawn by tools/plot.py
 \end{figure}
 
+\paragraph{Whether other hyperparameters close the standardization's cost at $34000$ steps on one-loop $e^+e^-\to t\bar t$ (2026-12-22).}\label{par:ftedge_hps34k}
+At $34000$ steps a network trained from scratch at the parent's standardization ends $3.57$ times above the one at
+the target's own (Sec.~\ref{par:ftedge_horizon}), at hyperparameters searched at $8500$ steps. We ask whether
+hyperparameters searched at the long horizon close the gap. A DyHPO search over batch size and learning rate, eleven
+trials of one seed each, selects batch $710$ at learning rate $2.9\times10^{-2}$, on the validation loss. We rerun this
+choice on six seeds, together with a control, the earlier choice (batch $290$) at $0.393$ times its learning rate, and
+we fine-tune with the fitted head at the selected hyperparameters (Fig.~\ref{fig:ftedge_s22b_settings}).
+None of the four settings from scratch at the parent's standardization reaches the network at the target's own, and the
+search did not find a better one. Its choice ends $17.0$ times above on the test median (band $1.59$, two standard errors
+of the log ratio from the seeds) and $18.6$ times on the final validation median (band $1.49$). This is $4.77$ times
+worse than the earlier choice (band $1.52$) and $2.68$ times worse than the control (band $1.58$), which itself ends
+$6.34$ times above (band $1.51$). The smallest cost we have at $34000$ steps therefore remains $3.57$ on the test median
+and $4.00$ on the validation median. With eleven single-seed trials the search does not exclude that better
+hyperparameters exist. At the selected hyperparameters the fitted-head fine-tune ends $1.38$ times above scratch at the
+same standardization, within the band of $1.49$, so its edge is gone there. Both networks are far from their best
+at this setting: the same fine-tune at batch $385$ and learning rate $1.8\times10^{-3}$ has a final validation
+median $11.8$ times lower (band $1.46$).
+% src: python3 analysis/ft_edge/s22b_read.py --claims @28c8d8a74
+% claim: ratios.SP/S.test.ratio=3.57
+% claim: ratios.SP/S.val.ratio=4.00
+% claim: ratios.SP*/S.test.ratio=17.0
+% claim: ratios.SP*/S.test.band=1.59
+% claim: ratios.SP*/S.val.ratio=18.6
+% claim: ratios.SP*/S.val.band=1.49
+% claim: ratios.SP*/SP.test.ratio=4.77
+% claim: ratios.SP*/SP.test.band=1.52
+% claim: ratios.SP*/SPc.test.ratio=2.68
+% claim: ratios.SP*/SPc.test.band=1.58
+% claim: ratios.SPc/S.test.ratio=6.34
+% claim: ratios.SPc/S.test.band=1.51
+% claim: ratios.LP*/SP*.test.ratio=1.38
+% claim: ratios.LP*/SP*.test.band=1.49
+% claim: ratios.LP*/LP.val.ratio=11.8
+% claim: ratios.LP*/LP.val.band=1.46
+% allow: 34000 8500 710 290 385 2.9 1.8 0.393 10 because the horizons and each arm's batch size and learning rate (data/step21_runs.json, data/step22_runs.json; 0.393 the control's lr factor, step22_design.txt revision 4)
+
+\begin{figure}[H]\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_settings.pdf}
+\caption{At the parent's target standardization no hyperparameters tried bring a network trained from scratch to the
+error it reaches at the target's own, and the ones selected by a search at $34000$ steps are the worst of the four. One-loop
+$e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps. Each row is one batch size and learning rate (lr),
+grouped by the network's start and by the mean $\mu$ and width $\sigma$ that standardize the target; both fine-tunes use the
+parent's. Head fitted on frozen parent'': the output layer is first fitted to the target with the parent's other
+weights fixed, then every weight is trained. Searched'': the choice of the search, made for training from
+scratch and also given to the fine-tune at the same batch and lr. Filled: median over the test events at the checkpoint of
+lowest validation loss. Open: median over the validation events at the last step. Points are geometric means over seeds,
+bars the lowest and highest seed. The two long bars of the fine-tunes come from one seed each whose lowest validation loss falls early in training.}
+\label{fig:ftedge_s22b_settings}
+% allow: 34000 3162 because the horizon and the training size
+% figure: analysis/ft_edge/data/s22b_fig_spec.json (s22b_fig.py @28c8d8a74) drawn by tools/plot.py
+\end{figure}
+
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
 
 The question (D831, D837, D840): at the small training sets, does the heteroscedastic loss cost the one-loop
