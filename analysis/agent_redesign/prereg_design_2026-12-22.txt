@@ -1,54 +1,89 @@
-agent_redesign [57]: outcome rules fixed before the read (design draft 1, 2026-12-22)
+agent_redesign [57]: outcome rules fixed before the read (design draft 3, 2026-12-22; draft 1 FIX (eight
+changes) and draft 2 FIX (three changes) by the design-reviewer, all applied)
 
-Purpose. A study's outcome rule (the map from a read's numbers to a verdict: labels, thresholds, the order they are
-checked in) is fixed before the data it labels exist, so a verdict cannot be fitted to its own result. When a rule
-is changed after the read (legitimately: a rule that turns out ill-posed), the result reaches Joaquin under the
-pre-stated rule's label first, with the changed rule named as a post-hoc reading beside it.
+Purpose. The rule that turns a read's numbers into a verdict (labels, thresholds, the order they are checked in) is
+the reviewed rule, fixed before the data it labels exist. A rule changed after its review, or set after the data,
+is visible to whoever relays the finding, and the finding gives the pre-stated rule's labels first.
 
-The instance. ft_edge step 21 (analysis/ft_edge/step21_design.txt): the label order pace/floor/unresolved and a
-1/1.5 "lean" threshold were written after the read (a dated note in the design file says so) and decided the label
-"HP confound"; the text in docs/results.tex presented it as "the rule fixed before the read". Words-check and the
-repo-reviewer caught it; the design reviewer of step 22 then showed the label was an artefact of the threshold.
-Nothing upstream stopped it: no check compares when a rule was written with when its data existed.
+The instance (ft_edge step 21, corrected from draft 1).
+- The 1/1.5 "lean" threshold entered analysis/ft_edge/step21_design.txt at 8652c55ad (2026-12-22 08:02:04 +01:00),
+  a re-review FIX applied as text and not re-reviewed; the first run, FA-ccin2p3-f09b9ff9, was submitted 40 s later.
+  It was pre-data but unreviewed, and it is what produced the "HP confound" artefact (step 22's reviewer).
+- The label order pace/floor/unresolved was post-read: coded first in analysis/ft_edge/s21_read.py:95-96 at
+  80dc94696 (10:28 +01:00; the runs began finishing 09:16 +01:00), disclosed in the design file at 41578addd (12:35)
+  only on the repo-reviewer's ask.
+- Pieces that caught it: repo-reviewer (threshold tracing, repo-reviewer.md:53), words-check. Pieces that let it
+  through: the `design reviewed` mark compares dates only (`iso(d)[:10] <= iso(sub[r])[:10]`), so a same-day
+  FIX after the review passes; nothing compares when a rule was written with when the data existed.
+- step22_design.txt:41-42 repeats draft 1's error; corrected there by the ft_edge worker (told to it).
 
-What exists and is kept.
-- Design files analysis/<study>/*design*.txt, committed, with an "Outcomes" block; the design-reviewer passes them
-  before submission (C7). Kept as the place a rule lives.
-- outbox.review_checks (design C9) prints, under every report, code reviewed / words-check / design reviewed, each
-  OK or MISSING, read from facts (git, the run registry's submitted time). Kept; this adds a fourth mark.
-- words-check reads the finished work against his words; kept, it caught this but late.
+The cause class: a rule that decides a label but was not the reviewed, pre-data rule. Its members:
+  (a) a design edited after its review, before submission;  (b) a design rule set or changed after data exist;
+  (c) a rule living in a reader's constants;  (d) an uncommitted edit to a design or reader at read time;
+  (e) an ambiguous pre-stated rule that admits two labels, resolved after the read.
 
-Mechanism.
-1. C9 fourth mark "outcome rule": for the runs a report names (RUN_ID), take the earliest submitted time T from the
-   run registry. List commits after T that touch any design file of the study's folder (git log --since T --
-   analysis/<folder>/*design*.txt). For each, read its diff and keep only those whose changed lines fall inside an
-   outcome block (from a line starting "Outcome" to the next line starting a new top-level heading or a blank line
-   followed by a non-indented line). Prints "outcome rule: OK (unchanged since the runs were submitted)" or
-   "outcome rule: CHANGED after submission at <commits>: the finding leads with the pre-stated rule's label".
-   It is a note, not a block (CLAUDE.md: a hook blocks only on a fact it reads for certain; whether a changed line
-   is a rule is a judgment).
-2. study-worker.md, one line: "An outcome rule (labels, thresholds, their order) is stated in the design before its
-   runs go out; a rule set or changed after the read is reported as such, after the label the pre-stated rule
-   gives." Goes through claudemd-keeper and to Joaquin as a diff.
-3. words-check and repo-reviewer need nothing new: the mark puts the fact in front of the main session and the
-   worker at the report.
+Mechanism (facts listed, no parsing of outcome blocks; a note, never a block).
+1. (a) `design reviewed` mark, in tools/outbox.review_checks. New record lines are written
+   `design reviewed <date>: PASS at <sha> (<design file>)`; the parser also reads the existing `PASS (at <sha>`
+   and `PASS at <sha>` forms. A section holds one review per step (ft_edge: steps 16-22), so for each named run the
+   mark takes the latest PASS whose sha's author date is at or before that run's `submitted`, and lists only the
+   commits to that line's design file (all of the folder's `*design*.txt` when the line names none) between that
+   sha and the run's submission (author date, `git log --format=%H %aI %s`, filtered in Python, never `--since`):
+   "design changed after its review at <sha>: <sha date subject>...". A line with no sha (44 lines today, none
+   rewritten) falls back to today's date-only comparison, labelled "date only (no sha)", never MISSING.
+2. (b)+(d) new fourth mark "after the data": boundary B = the earliest `finished` of the named runs (registry
+   column `finished`; present for every completed FA run). Lists each commit with author date after B to the
+   design file of mark 1 and to the readers that design file names (paths ending .py found in its text), falling
+   back to the folder's `*read*.py` when it names none, and says which it used (sha, date, subject, hunk
+   headers), plus `git status --porcelain` for those paths. Shared readers the design does not name (readout.py,
+   step2_read.py for step 21) are left out, so step 21's first listing is s21_read.py's commits and the design's. Then: "say per commit whether it sets or changes an outcome rule". Nothing listed: "after the data: no
+   design or reader change". It does not judge which lines are rules.
+3. Acknowledgement silences. A section line `outcome rule after the read: <sha> (<where disclosed>)`, or
+   `not an outcome rule: <sha>` or `not an outcome rule: <sha>..<sha>` (a range, by author date), drops those
+   shas from later marks; so the mark lists each change once, not under
+   every later report on the same runs. A new read of old runs (step 22 Part A on step 21's checkpoints) lists the
+   new design's commits once; the worker acknowledges them (`not an outcome rule` or the disclosure); accepted cost.
+4. (c) repo-reviewer.md:53's threshold item gains: "...and a label's thresholds and order in a reader match a
+   design commit dated before the runs' first `finished`; else a FIX naming both commits." It already traces every
+   threshold; this names the date.
+5. (e) and the reporting, one line in .claude/agents/study-worker.md: "A study's outcome rule (labels, thresholds,
+   their order) is in its design before review; a rule changed after the review, or set after the data, is told
+   as such, after every label the pre-stated rule admits." The design-reviewer's PASS is recorded `PASS at <sha>`
+   (design-reviewer.md, one phrase). Both go through claudemd-keeper and to Joaquin as a diff.
+6. The relay. The main session, seeing an unacknowledged listing, sends the report back once to its worker to
+   acknowledge each sha; an acknowledged sha is never sent back again (no loop on a judgment).
 
 Cases.
-- Normal: rule written, reviewed, runs submitted, read, no later change: OK.
-- Rule edited after submission but before any run finished (a fix the reviewer asked for late): flagged CHANGED;
-  false positive accepted (the worker says "changed before data", one sentence). Using completion time instead of
-  submit time would need the registry's end time; submitted is the earlier, safer boundary.
-- Rule changed after the read, disclosed: flagged; the worker leads with the pre-stated label (the rule line).
-- Rule changed after the read, undisclosed: flagged; the main session sends it back before relaying.
-- Rule added after the read where the design had none: the outcome block is new in a post-T commit: flagged.
-- Outcomes written outside a design file (in STUDIES.md or a reader script's constants): not caught. Covered only by
-  the study-worker line; listed as a gap.
-- Report names no run (a write-up of old runs): no T; mark says "no run named" as design reviewed does.
-- Several studies sharing a folder (ft_edge and meeting_plan): both see the same design files; acceptable.
-- Runs not in the registry: mark says so, as design reviewed does.
-- Two reads of the same runs (step 21 at 3 seeds, then 6): the second read's rule changes are after T too; flagged,
-  correct.
-- Crash/restart: stateless, read from git and the registry each time.
+- Normal: reviewed PASS at sha, no design edit before submission, none after B: both marks OK.
+- (a) FIX applied after the review, not re-reviewed (the 1/1.5 case): listed by 1.
+- (a) edited and re-reviewed: the later `PASS at <sha>` is the base; OK.
+- (b) design rule changed after the data, disclosed or not: listed by 2 until acknowledged.
+- (b) a rule edited after submission but before any run finished: not listed (B is `finished`); covered by 1 only
+  if it is after the review; correct either way.
+- (c) rule only in a reader: listed by 2 when the reader is committed after B (`*read*.py`); also repo-reviewer 4.
+  A reader not named *read*.py (s21_traj_fig.py, h8_summary.py): caught only by 4. Gap accepted.
+- (d) uncommitted design or reader at report time: `git status` lines in 2.
+- (e) ambiguous rule: the study-worker line; the reviewer's PASS is the place to catch it before. Not mechanical.
+- History rewrite by the main session: author date survives a rebase; filtering on %aI keeps it in place.
+- New read of old runs: listed once, acknowledged (3).
+- Report names no FA run id (trial numbers, data/stepNN_runs.json only): both marks say "no run named". Gap: the
+  C9 marks depend on run ids in the report; the study-worker report already must name runs it waits on. Listed,
+  not fixed here.
+- Folder shared by two studies (ft_edge, meeting_plan): both see the same files; acknowledgement lines are per
+  section; acceptable.
+- Runs not in the registry: said, as today.
+- Registry or git unreadable: the mark says "unreadable" (fail open, as today).
+- Crash or restart: stateless apart from the section's acknowledgement lines.
 
-Cost. ~40 lines in tools/outbox.py plus a test replaying ft_edge step 21 (design commit after the runs' submitted
-time); one line in study-worker.md.
+Test (in the outbox test file, .venv-cpu): replay the real instance with registry rows of the 15 step-21 runs
+(FA-ccin2p3-f09b9ff9 ... 860e6b4c, submitted/finished from the registry) against this repo's git, on the real
+ft_edge section text (all its `design reviewed` lines, steps 16-22), with step 21's line given its sha
+(`PASS at 81bbccafc (analysis/ft_edge/step21_design.txt)`):
+ - mark 1 picks step 21's review, not step 22's, and lists 8652c55ad;
+ - an old-form line without sha reads "date only (no sha)", not MISSING;
+ - mark 2 lists 41578addd (design) and 80dc94696 (s21_read.py);
+ - with `outcome rule after the read: 41578addd (...)` in the section, 41578addd is no longer listed;
+ - a rebased copy of a commit (new committer date, old author date) is placed by its author date.
+
+Cost: ~60 lines in tools/outbox.py, the test, three one-line rule edits (study-worker, design-reviewer,
+repo-reviewer) through claudemd-keeper, the diff to Joaquin.
