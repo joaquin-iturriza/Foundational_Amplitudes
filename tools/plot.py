@@ -53,7 +53,7 @@ share it, dodged in y), arms best (smallest x) at the top, each named by its
   grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller; "headings" [[row, label]] (records with
   "row") a bold heading on its own row above that row, naming the group below it.
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?} (an arm's "dx" dodges its
-  error-bar points in x by that factor; a panel's "err_light" draws its bars thin and faint); keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
+  error-bar points in x by that factor; a panel's "err_light" draws its bars thin and faint); keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, hlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -427,6 +427,8 @@ def panels(ps, spec, recs):
                   [d for d in recs if d.get("panel") == i])
             for v in pn.get("vlines", []):   # marked x values with no points (e.g. a choice offered but never tried)
                 ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
+            for v in pn.get("hlines", []):   # marked y values (e.g. 1 in a ratio panel)
+                ax.axhline(v, color=ps.C.grey, ls=":", lw=1, zorder=0)
             if pn.get("yticks"):   # this panel's labelled y ticks (a log axis under a decade labels one tick otherwise)
                 ax.set_yticks(pn["yticks"])
                 ax.yaxis.set_minor_formatter(__import__("matplotlib.ticker").ticker.NullFormatter())

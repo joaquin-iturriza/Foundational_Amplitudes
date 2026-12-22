@@ -636,3 +636,25 @@ def test_ranked_headings_own_rows(tmp_path):
     assert lab == {0: "group one", 1: "A", 2: "B", 3: "group two", 4: "C"}, lab
     ys = sorted({round(float(y), 3) for l in ax.get_lines() for y in l.get_ydata()})
     assert {1.0, 2.0, 4.0} <= set(ys) and 0.0 not in ys and 3.0 not in ys
+
+
+def test_panels_hlines(tmp_path):
+    """ft_edge s21 (2026-12-22): a ratio panel's reference line at 1, a panel's "hlines" as its "vlines" (sharey false)."""
+    import tools.plot as tp
+    import plot_style as ps
+    seen = {}
+    orig = ps.save
+
+    def grab(fig, base, *a, **k):
+        seen[os.path.basename(base)] = fig
+        return orig(fig, base, *a, **k)
+    ps.save = grab
+    recs = [{"panel": p, "arm": "a", "x": x, "y": 0.5 * x} for p in (0, 1) for x in (1.0, 4.0)]
+    try:
+        tp.draw({"kind": "panels", "arms": {"a": {"label": "arm a"}}, "records": recs, "sharey": False,
+                 "panels": [{"label": "p", "hlines": [1]}, {"label": "q"}], "xlabel": "$x$", "ylabel": "$y$"},
+                str(tmp_path / "h"))
+    finally:
+        ps.save = orig
+    flat = lambda ax: [l for l in ax.get_lines() if len(set(l.get_ydata())) == 1 and l.get_ydata()[0] == 1]
+    assert len(flat(seen["h"].axes[0])) == 1 and not flat(seen["h"].axes[1])
