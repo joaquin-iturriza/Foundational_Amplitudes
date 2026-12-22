@@ -250,7 +250,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 - folder: analysis/kit_benchmark/
 - runs: kit_*
-- in flight: aa3e50099a9a239b5; CC CPU jobs FA-ccin2p3-b53f9918 (per-step losses of the factor runs), FA-ccin2p3-0e276068 (mu-MSE curves of the 18 factor seed runs), FA-ccin2p3-7b76ad75 (y_cut), FA-ccin2p3-0e7bdd97 (threshold scan), FA-ccin2p3-0edd549e (Monte Carlo test)
+- in flight: (worker aa3e50099a9a239b5 ended at its context limit 2026-12-23, its wait stopped: a fresh worker starts `site wait --fresh` on these) CC CPU jobs FA-ccin2p3-b53f9918 (per-step losses of the factor runs), FA-ccin2p3-0e276068 (mu-MSE curves of the 18 factor seed runs), FA-ccin2p3-7b76ad75 (y_cut), FA-ccin2p3-0e7bdd97 (threshold scan), FA-ccin2p3-0edd549e (Monte Carlo test)
 - status: running
 - his words:
   - "That's fine then." (2026-12-21, answering whether the 22 seed repeats of step [34] keep running or are cancelled: they keep running)
