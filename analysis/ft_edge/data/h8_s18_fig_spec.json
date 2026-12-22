@@ -146,6 +146,13 @@
    "color": "sky",
    "band": true
   },
+  "thr": {
+   "label": null,
+   "color": "sky",
+   "marker": "None",
+   "line": ":",
+   "lw": 1
+  },
   "S_l": {
    "label": null,
    "color": "blue",
@@ -3663,6 +3670,18 @@
     0.033500848529259386,
     0.05136612505694682
    ]
+  },
+  {
+   "panel": 0,
+   "arm": "thr",
+   "x": 1,
+   "y": 0.00197
+  },
+  {
+   "panel": 0,
+   "arm": "thr",
+   "x": 92,
+   "y": 0.00197
   },
   {
    "panel": 3,

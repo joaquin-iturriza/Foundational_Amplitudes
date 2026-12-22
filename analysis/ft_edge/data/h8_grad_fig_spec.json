@@ -1023,9 +1023,9 @@
    ],
    "xticklabels": [
     "emb.",
-    "Muon",
+    "\nMuon",
     "AdamW",
-    "$\\mu$",
+    "\n$\\mu$",
     "$\\sigma$"
    ]
   }
