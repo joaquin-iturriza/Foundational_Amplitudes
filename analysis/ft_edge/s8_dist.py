@@ -38,6 +38,9 @@ SETS["s16r"] = {a: (lab, c) for a, (lab, c, _) in s16_read.ARMS.items()}
 PANELS = {"s16r": [("S", "SP", "FatS", "C"), ("C", "LP", "HR", "SR", "FZ")]}
 import s17_read  # noqa: E402   step 17's arms in its figures' names and colours
 SETS["s17r"] = {a: (lab, c) for a, (lab, c, _) in s17_read.ARMS.items()}
+import s18_read  # noqa: E402   step 18: step 17's names and colours, the mean on its squared error dashed
+SETS["s18r"] = {a: (lab, c, ls) for a, (lab, c, _, ls) in s18_read.ARMS.items()}
+PANELS["s18r"] = [("S", "Smu", "SP", "SPmu"), ("C", "Cmu", "LP", "LPmu")]   # from scratch; fine-tuned
 # a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
 INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
@@ -97,7 +100,26 @@ def spec(s):
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
              **({"ratio_ticks": [0.5, 1, 2]} if s == "s16r" else {"ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}),   # s16r: the asinh ratio axis, linear over the bulk (cold read 2026-12-21: 0-4 flattened it)
              "truth_band": r"ratio $1\pm1/\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
+    if s in KEYED:   # eight full names do not fit the legend's box: colour keys the arm, line the loss
+        for a in arms:
+            arms[a]["label"] = None
+        delta["arms"] = {**KEYED[s](), **arms}
+        # the true-against-predicted check of the squared-error arms alone, by their step-17 names (their NLL
+        # counterparts are fig. s17r_truepred's); eight curves in one ratio panel do not read
+        mu = {a: a[:-2] for a in arms_of if a.endswith("mu") and a in by}
+        truep["records"] = [d for d in truep["records"] if d["arm"] in mu]
+        truep["arms"] = {a: dict(truep["arms"][a], label=s17_read.ARMS[b][0]) for a, b in mu.items()}
     return delta, truep
+
+
+def _keys18():
+    return {**{f"key_{a}": {"label": lab, "color": c, "marker": "None", "key": True}
+               for a, (lab, c, _) in s17_read.ARMS.items() if a in ("S", "SP", "C", "LP")},
+            "key_nll": {"label": "Gaussian NLL", "color": "black", "marker": "None", "key": True},
+            "key_mse": {"label": "mean on its squared error", "color": "black", "marker": "None", "line": "--", "key": True}}
+
+
+KEYED = {"s18r": _keys18}
 
 
 MEAS = (("all", r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$", "all test events"),
@@ -119,12 +141,12 @@ def measures(s):
     return out
 
 
-BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")]}   # step 17: the text reads every fine-tune against both from-scratch arms
+BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")], "s18r": [("Smu", "#0072B2")]}   # step 17: the text reads every fine-tune against both from-scratch arms
 
 
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
-    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
+    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
     arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
             for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
     rec = []
@@ -143,8 +165,20 @@ def measures_spec(s):
         for p, (m, *_) in enumerate(MEAS):
             g = next(d["y"] for d in rec if d["panel"] == p and d["arm"] == ref)
             rec += [{"panel": p, "arm": "band_" + ref, "x": x, "lo": g / b, "hi": g * b} for x in (-0.5, n_arms - 0.5)]
+    if s in KEYED:   # as the delta plot: colour and marker key the arm, a filled or open marker the loss
+        for a in arms:
+            arms[a]["label"] = None if not a.startswith("band_") else rf"$\times\!/\!\div\,{R.band(3162):.3g}$ around the open blue circle"
+            if a.endswith("mu"):
+                arms[a]["open"] = True
+        k = KEYED[s]()
+        for a in ("S", "SP", "C", "LP"):
+            k[f"key_{a}"] |= {"marker": s17_read.ARMS[a][2], "ms": 4, "line": ""}
+        k["key_nll"] |= {"marker": "o", "ms": 4, "line": "", "color": "grey"}
+        k["key_mse"] |= {"marker": "o", "ms": 4, "line": "", "color": "grey", "open": True}
+        arms = {**k, **arms}
     return {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_measures", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 7, "legend_spare": True, "xscale": "linear",
+            "sharey": False, "ncols": 4 if s in KEYED else 7, "legend_spare": True, "xscale": "linear",   # keyed: its taller legend pushes one row's ticks off the canvas
+           
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",
             "panels": [{"label": lab, "xticks": [], "yscale": "log",
                         "ylabel": yl or r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"}

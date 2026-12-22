@@ -76,37 +76,90 @@ def s18():
         if a in ("LP", "C", "S", "SP", "LPmu", "Cmu", "Smu", "SPmu"):
             by.setdefault(a, []).append(r)
     assert all(len(v) == 3 for v in by.values()) and len(by) == 8, {a: len(v) for a, v in by.items()}
-    names = {"S": r"scratch, own $\mu$, $\sigma$", "SP": r"scratch, parent's $\mu$, $\sigma$",
-             "C": "fine-tune, parent's head", "LP": "fine-tune, fitted head"}
-    arms = {}
-    for a in ("S", "SP", "C", "LP"):
-        lab, c, m = ARMS[a]
-        for k, ls, tag in ((a, "-", "NLL"), (a + "mu", "--", "MSE")):
-            arms[k] = {"label": f"{names[a]}; {tag}", "color": c, "marker": m, "ms": 2.5, "line": ls,
-                       **({"open": True} if ls == "--" else {})}
-            arms[k + "_b"] = {"label": None, "color": c, "band": True}
+    from s18_read import ARMS as A18   # step 17's arm names, colours and markers; the squared-error arms dashed, open
+    # the legend keys colour (the arm, step 17's name) and line (the loss) apart: eight full names do not fit its box
+    arms = {f"key_{a}": {"label": ARMS[a][0], "color": ARMS[a][1], "marker": ARMS[a][2], "ms": 2.5, "key": True}
+            for a in ("S", "SP", "C", "LP")}
+    arms["key_nll"] = {"label": "Gaussian NLL", "color": "black", "marker": "None", "key": True}
+    arms["key_mse"] = {"label": "mean on its squared error", "color": "black", "marker": "None", "line": "--", "key": True}
+    for k, (lab, c, m, ls) in A18.items():
+        arms[k] = {"label": None, "color": c, "marker": m, "ms": 2.5, "line": ls, **({"open": True} if ls == "--" else {})}
+        arms[k + "_b"] = {"label": None, "color": c, "band": True}
     Q = {"med_abs_ln": r"$\mathrm{med}_{\rm train}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
          "mse_ln": r"$\langle\ln^2((V/B)_{\rm pred}/(V/B)_{\rm true})\rangle_{\rm train}$",
          "ln_sigma": r"$\langle\ln\sigma\rangle$"}
+    gm = lambda v: float(np.exp(np.mean(np.log(v))))   # seed geometric mean, as s18_read's claims; ln sigma: the mean
     rec = []
     for p, q in enumerate(Q):
-        for a in arms:
-            if a.endswith("_b"):
-                continue
+        for a in A18:
             for k in sorted({s["step"] for s in by[a][0]["steps"]} - {0}):
                 v = [next(s for s in r["steps"] if s["step"] == k)[q] for r in by[a]]
-                rec += [{"panel": p, "arm": a, "x": k, "y": float(np.median(v))},
+                rec += [{"panel": p, "arm": a, "x": k, "y": float(np.mean(v)) if q == "ln_sigma" else gm(v)},
                         {"panel": p, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
+    from s18_read import by_arm   # the whole run: validation median at the 24 read checkpoints (data/step18r_traj.json)
+    for a, rs in by_arm().items():
+        for k in sorted({s["step"] for s in rs[0]["steps"]} - {0}):
+            v = [next(s for s in r["steps"] if s["step"] == k)["val"]["med_r"] for r in rs]
+            rec += [{"panel": 3, "arm": a, "x": k, "y": gm(v)}, {"panel": 3, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s18_start", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
             "panels": [{"label": "", "ylabel": Q["med_abs_ln"], "yscale": "log"},
                        {"label": "", "ylabel": Q["mse_ln"], "yscale": "log"},
-                       {"label": "", "ylabel": Q["ln_sigma"], "yscale": "linear"}]}
+                       {"label": "", "ylabel": Q["ln_sigma"], "yscale": "linear"},
+                       {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
+                        "yscale": "log", "vlines": [850]}]}
     p = os.path.join(HERE, "data", "h8_s18_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
+GROUPS = (("embedding_frames", "embed."), ("muon", "Muon"), ("adamw", "AdamW"), ("head_mu", r"$\mu$ row"),
+          ("head_sigma", r"$\sigma$ row"))
+
+
+def grad():
+    """The gradient reads of H8 drawn (words-check 2026-12-22, item 9): per step-17 arm, the cosine between the mean
+    and sigma terms' full-batch gradients at steps 1, 5, 10; each term's first-order change g . d over the update
+    from that step; and the first update's first-order change of the NLL by parameter group (data/h8_read.json).
+    Median over the three seeds, bars the lowest and highest seed (h8_summary's statistic).
+    python3 analysis/ft_edge/h8_fig.py grad   -> data/h8_grad_fig_spec.json, figs/ft_edge_h8_grad.{png,pdf}"""
+    runs = json.load(open(os.path.join(HERE, "data", "h8_read.json")))["runs"]
+    by = {}
+    for r in runs:
+        assert "error" not in r and "ftedge_s17_" in r["run_dir"], r["run_dir"]
+        by.setdefault(ARM[r["run_dir"][-2]], []).append(r)
+    assert all(len(v) == 3 for v in by.values()) and set(by) == set(ARMS)
+    arms = {a: {"label": lab, "color": c, "marker": m, "ms": 3, "line": ""} for a, (lab, c, m) in ARMS.items()}
+    off = {a: 1.08 ** (i - (len(ARMS) - 1) / 2) for i, a in enumerate(ARMS)}   # dodge on the log axis
+    rec = []
+
+    def pt(p, a, x, v):
+        m = float(np.median(v))
+        rec.append({"panel": p, "arm": a, "x": x * off[a], "y": m, "yerr": [m - min(v), max(v) - m]})
+    for a in ARMS:
+        for kb in ("1", "5", "10"):
+            pt(0, a, int(kb), [r["grad"][kb]["all"]["cos_mu_sigma"] for r in by[a]])
+            pt(1, a, int(kb), [r["update"][kb]["all"]["gmu_dot_d"] for r in by[a]])
+            pt(2, a, int(kb), [r["update"][kb]["all"]["gsigma_dot_d"] for r in by[a]])
+        for j, (gk, _) in enumerate(GROUPS):
+            pt(3, a, 4 ** j, [r["update"]["1"][gk]["gnll_dot_d"] for r in by[a]])
+    kt = {"xticks": [1, 5, 10], "xticklabels": ["1", "5", "10"]}
+    lt = 1e-5   # symlog's linear range: below the smallest first-order change the text reads (7.2e-5)
+    yt = {"yticks": [-1e3, -10.0, -0.1, -1e-3, -1e-5, 0.0, 1e-5, 1e-3, 0.1]}
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_h8_grad", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
+            "panels": [{"label": "", "ylabel": r"$\cos(g_\mu, g_\sigma)$ at step $k$", "yscale": "linear", **kt},
+                       {"label": "", "ylabel": r"$g_\mu\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
+                       {"label": "", "ylabel": r"$g_\sigma\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
+                       {"label": "", "ylabel": r"$g_{\rm NLL}\cdot d_1$ in the group", "yscale": "symlog", "ylinthresh": lt, **yt,
+                        "xlabel": "parameter group", "xticks": [4 ** j for j in range(len(GROUPS))],
+                        "xticklabels": [n for _, n in GROUPS]}]}
+    p = os.path.join(HERE, "data", "h8_grad_fig_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+
+
 if __name__ == "__main__":
-    s18() if sys.argv[1:2] == ["s18"] else main()
+    {"s18": s18, "grad": grad}.get(sys.argv[1] if sys.argv[1:] else "", main)()
