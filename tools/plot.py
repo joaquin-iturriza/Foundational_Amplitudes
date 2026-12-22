@@ -721,7 +721,7 @@ KINDS["stack"] = stack
 
 def rows(ps, spec, recs):
     """Named rows (one per process) in panels stacked one per class, x shared: records {panel, row (the row's
-    label), arm, x}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row), xticks
+    label), arm, x, xerr? ([below, above])}; rows in their records' order, first on top; spec panels [{label}], row_in (inches per row), xticks
     (+ xticklabels),
     legend_panel, a panel's vlines (x values drawn dotted; vline_label names them in the legend); each row's arms joined by a
     thin grey line, so which way it moved reads at a glance."""
@@ -739,7 +739,11 @@ def rows(ps, spec, recs):
             kw = dict(_style(ps, a), linestyle="None", zorder=a.get("zorder", 2), label=a.get("label") if i == spec.get("legend_panel", 0) else None)
             if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
                 kw["mfc"] = "white"
-            ax.plot([d["x"] for d in r], [pos[d["row"]] + a.get("dy", 0) + d.get("dy", 0) for d in r], **kw)   # dy: a y dodge in rows (arms sharing a row)
+            y = [pos[d["row"]] + a.get("dy", 0) + d.get("dy", 0) for d in r]   # dy: a y dodge in rows (arms sharing a row)
+            if any("xerr" in d for d in r):   # [below, above] per point, as in "panels"
+                ax.errorbar([d["x"] for d in r], y, xerr=np.array([d.get("xerr", [0, 0]) for d in r], float).T, capsize=2, **kw)
+            else:
+                ax.plot([d["x"] for d in r], y, **kw)
         for k, v in enumerate(pn.get("vlines", [])):   # a reference level (e.g. the control row's median), named once by vline_label
             ax.axvline(v, color=ps.C.grey, ls=":", lw=1, zorder=0,
                        label=spec.get("vline_label") if k == 0 and i == spec.get("legend_panel", 0) else None)

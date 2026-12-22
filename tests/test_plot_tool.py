@@ -680,3 +680,14 @@ def test_panels_xspan(tmp_path):
         ps.save = orig
     spans = lambda ax: [p for p in ax.patches if getattr(p, "_ps_background", False)]
     assert len(spans(seen["s"].axes[0])) == 1 and not spans(seen["s"].axes[1])
+
+
+def test_rows_xerr(tmp_path):
+    """kind rows draws a record's [below, above] error bar (kit_benchmark seed medians, 2026-12-23)."""
+    from tools import plot as tp
+    from unittest import mock
+    recs = [{"panel": 0, "row": "p", "arm": "a", "x": 1.0, "xerr": [0.5, 2.0]}, {"panel": 0, "row": "p", "arm": "b", "x": 4.0}]
+    with mock.patch("matplotlib.axes.Axes.errorbar", autospec=True, side_effect=__import__("matplotlib").axes.Axes.errorbar) as eb:
+        tp.draw({"kind": "rows", "records": recs, "panels": [{"label": "class a"}], "arms": {"a": {"label": "first target"}, "b": {"label": "second target", "marker": "s"}},
+                 "xlabel": "$m$", "xscale": "log", "legend": "upper left"}, str(tmp_path / "rows"))
+    assert [c.kwargs["xerr"].tolist() for c in eb.call_args_list] == [[[0.5], [2.0]]]

@@ -1,45 +1,35 @@
 """sec:kit-final's scalar numbers drawn (kit_benchmark step 35; the words-check of 2026-12-20 found them without a plot):
 
-    python3 analysis/kit_benchmark/final_scalars.py core   # median |ln| on the bulk core and the whole bulk, per network
+    python3 analysis/kit_benchmark/final_scalars.py core   # median |ln| on the bulk core and the whole bulk, per network: seed median, lowest to highest seed
     python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| of the final setup against the MC error
 
-Values come from tools/kit_zoom.py versus (its summary line, the same call the text's % src lines make) and
-tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
+Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
 import json, os, subprocess, sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from seed_bars import RF, load, rows  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = "analysis/kit_benchmark/data/"
-RF = D + "rerun_final/"
 OUT = "analysis/kit_benchmark/figs/rerun_final/scalars/"
 ROWS = {"ee_uug_me2": r"$e^+e^-\to u\bar ug$", "ee_uugg_me2": r"$e^+e^-\to u\bar ugg$",
         "ee_tt_virt_finite": r"$e^+e^-\to t\bar t$, one loop"}
-ARMS = {"R": {"label": r"slim $R$", "color": "vermillion", "marker": "s"},
-        "VBU": {"label": r"slim $V/B-U$", "color": "sky", "marker": "P"},
+ARMS = {"R": {"label": r"slim $R$", "color": "vermillion", "marker": "s", "dy": -0.12},
+        "VBU": {"label": r"slim $V/B-U$", "color": "sky", "marker": "P", "dy": -0.12},
         "VB": {"label": r"slim $V/B$", "color": "blue", "marker": "o"},
-        "factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D", "dy": 0.15},   # dodged: it sat on slim R at u u~ g +hard core (cold read)
+        "factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D", "dy": 0.22},   # dodged: it sat on slim R at u u~ g +hard core (cold read)
         "mlp": {"label": "MLP, log invariants", "color": "grey", "marker": "v"}}
-# (process, [(collection#key, arm)]) per protocol; arm names are ARMS keys
-A = [("ee_uug_me2", [(RF + "kit_zoom_final_A.json#final", "R"), (D + "kit_zoom.json#factor", "factor"), (D + "kit_zoom.json#MLP log", "mlp")]),
-     ("ee_uugg_me2", [(RF + "kit_zoom_final_A.json#final", "R"), (D + "kit_zoom.json#factor", "factor"), (D + "kit_zoom.json#MLP log", "mlp")]),
-     ("ee_tt_virt_finite", [(RF + "kit_zoom_final_ttvirt_loopr.json#vb_minus_U", "VBU"), (RF + "kit_zoom_final_ttvirt_vb.json#final_vb_lr", "VB"),
-                            (D + "kit_zoom.json#factor", "factor"), (D + "kit_zoom.json#MLP thr", "mlp")])]
-B = [("ee_uug_me2", [(RF + "kit_zoom_final_B.json#B", "R"), (RF + "kit_zoom_maitre_B.json#B", "factor")]),
-     ("ee_uugg_me2", [(RF + "kit_zoom_final_B.json#B", "R"), (RF + "kit_zoom_maitre_B.json#B", "factor")]),
-     ("ee_tt_virt_finite", [(RF + "kit_zoom_final_ttvirt_loopr_B.json#B_vbsu", "VBU"), (RF + "kit_zoom_final_ttvirt_vb_B.json#B_vb", "VB"),
-                            (RF + "kit_zoom_maitre_B_tt.json#B", "factor")])]
-
-
-def versus(proc, arms):
-    """{arm: {"core": v, "bulk": v}} of one process from kit_zoom versus' summary line"""
-    cmd = [sys.executable, "tools/kit_zoom.py", "versus", "--tag", "scalars", "--ref", "1", "--figs", ""]
-    for src, a in arms:
-        f, k = src.split("#", 1)
-        cmd += ["--arm", f"{f}#{json.dumps({proc: k})}={a}"]
-    out = subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
-    S = json.loads(out)[proc]
-    assert set(S) == {a for _, a in arms}, (proc, set(S))
-    return {a: {r: S[a][r]["val"] for r in ("core", "bulk")} for a in S}
+S34, Z = RF + "kit_zoom_seeds34.json", "kit_zoom.json"
+# (process, [(collection, its arm key, arm)]) per protocol; arm names are ARMS keys. Three seeds per arm, V/B one.
+A = [("ee_uug_me2", [(S34, "slimR_A", "R"), (S34, "factor_A", "factor"), (Z, "MLP log", "mlp")]),
+     ("ee_uugg_me2", [(S34, "slimR_A", "R"), (S34, "factor_A", "factor"), (Z, "MLP log", "mlp")]),
+     ("ee_tt_virt_finite", [(S34, "VBU_A", "VBU"), (RF + "kit_zoom_final_ttvirt_vb.json", "final_vb_lr", "VB"), (S34, "factor_A", "factor"),
+                            (Z, "MLP thr", "mlp")])]
+B = [("ee_uug_me2", [(S34, "slimR_B", "R"), (S34, "factor_B", "factor")]),
+     ("ee_uugg_me2", [(S34, "slimR_B", "R"), (S34, "factor_B", "factor")]),
+     ("ee_tt_virt_finite", [(S34, "VBU_B", "VBU"), (RF + "kit_zoom_final_ttvirt_vb_B.json", "B_vb", "VB"), (S34, "factor_B", "factor")])]
 
 
 def draw(spec, name):
@@ -56,15 +46,17 @@ def core():
     recs, summ = [], {}
     for i, (_, prot, reg) in enumerate(panels):
         for proc, arms in prot:
-            V = versus(proc, arms)
-            for a, v in V.items():
-                recs.append({"panel": i, "row": ROWS[proc], "arm": a, "x": v[reg]})
-                summ[f"p{i}.{proc}.{a}"] = v[reg]
+            for f, k, a in arms:
+                v = np.array(rows(load(f)[proc], k)[reg], float)
+                assert len(v) == (1 if a == "VB" else 3) and np.isfinite(v).all(), (proc, a, v)
+                m = float(np.median(v))
+                recs.append({"panel": i, "row": ROWS[proc], "arm": a, "x": m, "xerr": [m - float(v.min()), float(v.max()) - m]})
+                summ[f"p{i}.{proc}.{a}"] = m
     used = {d["arm"] for d in recs}
     draw({"kind": "rows", "records": recs, "arms": {k: v for k, v in ARMS.items() if k in used},
           "panels": [{"label": p[0]} for p in panels], "xscale": "log",
           "xlabel": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
-          "row_in": 0.2, "legend": "upper left", "panel_loc": "upper right"}, "core_bulk")
+          "row_in": 0.26, "legend": "upper left", "panel_loc": "upper right"}, "core_bulk_seeds")
     print(json.dumps(summ))
 
 
