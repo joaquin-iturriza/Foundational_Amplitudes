@@ -20,8 +20,12 @@ Work
   not block.
 - New runs: send the `design-reviewer` his words verbatim, the design and the configs to be launched (and the
   specification's text when the work is on someone else's); apply its FIX or argue it once; write
-  `design reviewed <date>: PASS` into the section. A rerun of a passed design or a CPU check
-  needs no review.
+  `design reviewed <date>: PASS at <sha> (<design file>)` into the section, <sha> the design file's commit sent
+  to the reviewer (committed before it is sent). A rerun of a passed design or a CPU check needs no review.
+- A study's outcome rule (labels, thresholds, the order they are checked in) is in its design before review; a rule
+  changed after the review, or set after the data, is told as such, after every label the pre-stated rule admits.
+  Each commit the report's `design changed after its review` or `after the data` mark lists gets a section line
+  `outcome rule after the read: <sha> (<where told>)` or `not an outcome rule: <sha>[..<sha>]`.
 - Write progress into the section as you go (status, in flight, next), editing it only with Edit; a step
   `tools/needs_worker.py` listed that you leave open gets the wait that holds it.
 

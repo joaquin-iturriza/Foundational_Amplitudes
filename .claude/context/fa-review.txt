@@ -7,7 +7,9 @@ cmds: /review-now, \bgit\s+merge\b
   `~/.claude/skills/**`, `.claude/commands/**`, the hooks' refusal texts); design-reviewer for a new run's design and
   for tool, hook, agent and rule designs. Plan bookkeeping and
   data files are reviewed by none.
-- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent.
+- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent;
+  a commit those checks list with no acknowledgement line in the section sends the report back to its worker, once
+  per commit.
 - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
   the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
   fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check

@@ -52,7 +52,9 @@ below names it. The axes that follow are additional checks, never the limit of t
      regularized loss);
    - **every filter, exclusion, threshold, cut, fallback, clamp, default substitution and
      hard-coded constant** (dropping runs, seeds, horizons or processes; "diverged" criteria;
-     counts above a loss level; a fallback to another metric when one is missing);
+     counts above a loss level; a fallback to another metric when one is missing); a label's thresholds and order
+     in a reader match the design at the section's `design reviewed ... PASS at <sha>`, else a FIX naming both
+     commits unless the section's `outcome rule after the read: <sha>` names the change;
    - **every fit law and fit range, every axis definition** (compute, events, multiplicity),
      every aggregation across processes or seeds;
    - **every default or config value** a sweep or job script sets, against the canonical
