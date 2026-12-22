@@ -341,3 +341,22 @@ SP at 34000's fidelity failure (revision 7's "check failed: the next attempt des
   set the read's resolution; both give 0.051212: f2, the build's difference found before any label is read. No label
   of SP is read until one of these holds. Cost 2 jobs x ~0.1 GPU-h at --time 00:30:00; no review (a read of kept
   checkpoints, no training run; revision 5's reviews list the probe's code reviews, repo-reviewer covers this).
+
+=== Revision 9 (2026-12-22), after the fidelity probes' data (FA-ccin2p3-ad28e9a1 alone, FA-ccin2p3-e75fb2a3 seq);
+a rule set after the data: told as such beside every label revision 7 admits ===
+Read (seed 43, trial 11721, k = 15996): alone 0.050851, seq 0.051211 (the original probe 0.051212), stored 0.050994;
+  the repeated forward of the same weights moves the output by floor_rms 0.0103 (alone) and 0.0100 (seq) in target
+  units, against r0_rms 0.073; every other read of these jobs has floor_rms 1.8e-7 to 4.5e-6, and seed 42 gives
+  0.00962658 in both jobs to every digit. Revision 8's cases: not f1 (alone, with no earlier steps, differs from the
+  stored value too), not f2 (the same build reproduces at seed 42 and at seed 43's 5164, 7528); f3 holds in substance:
+  at this checkpoint the forward itself does not reproduce (its floor ~1e5 x the other reads'), so the three values
+  scatter by ~0.4% around one another. Revision 8 asked "both give the stored value" for f3; neither does to 1e-3,
+  because the read's own spread is larger than the tolerance at this read.
+Rule (new, after the data): revision 7's resolution test applied to every probe read, not only the check's pairs: a
+  read whose floor_rms exceeds (b - 1) x its per-step size (b the read's band) is "below resolution", excluded from
+  rho1 and listed with its floor; fidelity at a read is |med_r0/stored - 1| <= max(1e-3, 2 x floor_rms / r0_rms).
+  Labels are read under revision 7 and under this rule, both reported. The original probe (FA-ccin2p3-b8c0beb5) ran
+  before the floor existed (a23539ac5), so the whole probe is rerun at the current code into runs/ftedge_s22_probe_r2
+  (step22_probe_args.txt unchanged, 33 runs, ~0.3 GPU-h at --time 01:00:00): a rerun of the passed probe with its
+  floor, no new design. The cause of the non-reproducing forward (a nondeterministic GPU reduction amplified at an
+  excursion: val median 0.051 between 0.019 at 7528 and 0.0037 at 23320) is a description, not tested.
