@@ -194,7 +194,128 @@ def run_one(rd):
     return rec
 
 
+K_MINI = 8                      # source: step 19 design revision 2 (K = 8 mini-batch replays)
+R_RAND = 4                      # source: step 19 design revision 2 (R = 4 random directions)
+ALPHAS19 = [0.25, 0.5, 1.0, 2.0]   # source: step 19 design revision 2
+
+
+def step1(rd):
+    """step 19 (analysis/ft_edge/step19_design.txt, revision 2): exact optimizer replays at the step-1 checkpoint.
+    Each direction d is read as the training MSE (and NLL) along theta_1 + a d, its norm per optimizer kind and
+    cos(d, d_1); replays clip and step as base_experiment._step does, from the checkpoint's optimizer/scheduler state."""
+    import shutil
+    work = os.path.join(os.path.dirname(rd), "zz_h8_" + os.path.basename(rd))
+    shutil.rmtree(work, ignore_errors=True)
+    exp, cfg, D = build(rd, work)
+    torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
+    ft = cfg.get("fine_tune", None) or {}
+    assert not (ft.get("muon_warmup_steps") or ft.get("adamw_warmup_steps")), "replay does not set the warmup multipliers"
+    model = exp.model
+    M = masks(model)
+    kinds = {k: M[k] for k in ("muon", "adamw")}
+    def one(k):   # .pt or .pt.gz (job_traj.sh --keep-steps gzips)
+        g = glob.glob(os.path.join(rd, "models", f"model_run*_step{k}.pt*"))
+        assert len(g) == 1, f"{rd}: step-{k} checkpoints {g}"
+        return g[0]
+    ck1, ck2 = load(one(1)), load(one(2))
+    dev = next(model.parameters()).device
+    base = {k: v.to(dev) for k, v in ck1.get("model_live", ck1["model"]).items()}
+    nxt = ck2.get("model_live", ck2["model"])
+    params = dict(model.named_parameters())
+    d1 = {n: nxt[n].to(dev).double() - base[n].double() for n in params}
+    exp._init_optimizer()
+    exp._init_scheduler()
+    clip = cfg.training.clip_grad_norm
+
+    def restore(opt_state=True):
+        model.load_state_dict(base)
+        if opt_state:
+            exp.optimizer.load_state_dict(ck1["optimizer"])
+            if ck1.get("scheduler") is not None:
+                exp.scheduler.load_state_dict(ck1["scheduler"])
+
+    def apply(g):
+        for n, p in params.items():
+            p.grad = g[n].to(p.dtype).to(dev).clone() if n in g else None
+        exp._clip_grad_norm(clip)
+        exp._optimizer_step()
+
+    def delta():
+        return {n: p.detach().double() - base[n].double() for n, p in params.items()}
+
+    def replay(g):
+        restore()
+        apply(g)
+        return delta()
+
+    def replay_both(g):   # fresh optimizer: step 0 at the schedule's lr (0) with g, the scheduler stepped, then g again
+        restore(False)
+        exp._init_optimizer()
+        exp._init_scheduler()
+        apply(g)
+        moved = max(float((p.detach().double() - base[n].double()).abs().max()) for n, p in params.items())
+        exp.scheduler.step()
+        apply(g)
+        d = delta()
+        exp._init_optimizer(); exp._init_scheduler()
+        return d, moved
+
+    def scaled(d):   # d rescaled per optimizer kind to d_1's norm there
+        out = {}
+        for k, m in kinds.items():
+            f = (dot(d1, d1, m) / max(dot(d, d, m), 1e-300)) ** 0.5
+            out.update({n: d[n] * f for n in m})
+        return out
+
+    def read(d, alphas=ALPHAS):
+        row = {f"norm_{k}": dot(d, d, m) ** 0.5 for k, m in kinds.items()}
+        row["cos_d1"] = dot(d, d1, M["all"]) / max((dot(d, d, M["all"]) * dot(d1, d1, M["all"])) ** 0.5, 1e-300)
+        row.update({f"cos_d1_{k}": dot(d, d1, m) / max((dot(d, d, m) * dot(d1, d1, m)) ** 0.5, 1e-300) for k, m in kinds.items()})
+        line = []
+        for a in alphas:
+            model.load_state_dict({n: (base[n].double() + a * d[n]).to(base[n].dtype) if n in d else base[n] for n in base})
+            sa, _ = evaluate(exp, False)
+            line.append({"alpha": a, "mse": sa["mse"], "nll": sa["nll"]})
+        row["line"] = line
+        return row
+
+    restore()
+    s1, G = evaluate(exp, True)
+    gfull = {n: G["train"][n] for n in params}
+    rec = {"run_dir": os.path.relpath(rd, ROOT), "D": D, "heterosc_mu_only": bool(cfg.training.get("heterosc_mu_only", False)),
+           "mse_1": s1["mse"], "nll_1": s1["nll"], "lr_1": [g["lr"] for g in exp.optimizer.param_groups], "dirs": {}}
+    rec["dirs"]["d1"] = read(d1, ALPHAS19)
+    d = replay(gfull)
+    rec["dirs"]["full"] = read(d, ALPHAS19); rec["dirs"]["full_scaled"] = read(scaled(d), ALPHAS19)
+    d, moved = replay_both(gfull)
+    rec["moved_at_lr0"] = moved
+    rec["dirs"]["full_both"] = read(d, ALPHAS19); rec["dirs"]["full_both_scaled"] = read(scaled(d), ALPHAS19)
+    rec["dirs"]["neg_g_scaled"] = read(scaled({n: -gfull[n] for n in params}), ALPHAS19)
+    torch.manual_seed(19)
+    it = iter(exp.train_loader)
+    for i in range(K_MINI):
+        restore()
+        loss, _, _ = exp._batch_loss(next(it))
+        gr = torch.autograd.grad(loss, list(params.values()), allow_unused=True)
+        g = {n: x.double() for n, x in zip(params, gr) if x is not None}
+        d = replay(g)
+        rec["dirs"][f"mini{i}"] = read(d, [1.0]); rec["dirs"][f"mini{i}_scaled"] = read(scaled(d), [1.0])
+    gen = torch.Generator(device="cpu").manual_seed(19)
+    for i in range(R_RAND):
+        rnd = {n: torch.randn(p.shape, generator=gen, dtype=torch.float64).to(dev) for n, p in params.items()}
+        rec["dirs"][f"rand{i}_scaled"] = read(scaled(rnd), [0.5, 1.0, 2.0])
+    shutil.rmtree(work, ignore_errors=True)
+    return rec
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--step1"]:   # step 19's replay read (analysis/ft_edge/step19_design.txt, revision 2)
+        for arg in sys.argv[2:]:
+            try:
+                print("H19 " + json.dumps(step1(os.path.join(ROOT, arg))), flush=True)
+            except Exception as ex:
+                print("H19 " + json.dumps({"run_dir": arg, "error": f"{type(ex).__name__}: {ex}"}), flush=True)
+        sys.exit()
     for arg in sys.argv[1:]:
         rd = os.path.join(ROOT, arg)
         try:
