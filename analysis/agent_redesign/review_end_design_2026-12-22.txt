@@ -1,4 +1,4 @@
-agent_redesign [58]: an end condition for every review loop (design draft 3, 2026-12-22; draft 2 FIX (two items) applied; draft 1 FIX by the
+agent_redesign [58]: an end condition for every review loop (design draft 4, 2026-12-22; passed: draft 3's one wording FIX applied; draft 2 FIX (two items) applied; draft 1 FIX by the
 design-reviewer applied whole: no new vocabulary, words-check and design-reviewer untouched, C9's cause corrected)
 
 Purpose. The checks before a finding reaches Joaquin (cold read, repo-reviewer, notes-editor, words-check) make what
@@ -25,9 +25,10 @@ The instance (ft_edge step 21, 2026-12-22, from git and the section).
 - C9's `code reviewed` mark could not hold: tools/outbox.study_commits counts every commit whose subject starts
   "ft_edge:", section bookkeeping and notes-editor prose included (`study_commits('ft_edge','9f48e2783')` returns
   fac2f526c and 2b38c56c6, both "ft_edge: section: ..."), though fa-review.txt:7 says plan bookkeeping is reviewed
-  by none. Recording `code reviewed <sha>` in the section is itself a commit that makes the mark MISSING again (the
-  outbox take of the ft_edge report 2026-12-22T13:01:29Z, entry 2fcd959061: "code reviewed: MISSING, 90 commit(s)
-  of the study since b722381ee").
+  by none. Recording `code reviewed <sha>` in the section is itself a commit that makes the mark MISSING again; at
+  the ft_edge report's time (outbox entry 2fcd959061, 2026-12-22T13:01:29Z) the mark was MISSING with 90 commits
+  of the study since b722381ee (recomputed: `study_commits('ft_edge','b722381ee')` restricted to commits up to
+  that time).
 
 Causes: (1) the reviews started before the substance was settled, and nothing defines settled; (2) re-checks after a
 fix re-read the whole range (fresh reviewers; repo-reviewer.md:28 "Reading the range whole is the point"); (3) the
