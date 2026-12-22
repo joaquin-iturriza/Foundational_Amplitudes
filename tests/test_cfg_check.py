@@ -281,3 +281,22 @@ def test_item_mode_resolves_from_the_fetched_stats(pair35):
     files.pop(f"{rel_l22}/data_stats.json")   # the parent's stats not readable: the diagram key stops
     lines, bad = C.item_check([dict(run="runs/S", site="s", control="runs/F", declared=D35)], fetch)
     assert bad == 1 and any(C.SKIP in l for l in lines if l.startswith("DIFF"))
+
+
+def test_item_mode_skips_a_sigma_stage(runs):
+    sig = dict(C.flat(runs["F"]), **{"training.heterosc_sigma_only": True, "training.iterations": 250})
+    files = {"runs/F/sigma_stage/config.yaml": sig, "runs/F/config.yaml": C.flat(runs["F"])}
+    lines, bad = C.item_check([dict(run="runs/F/sigma_stage", site="s", control="runs/F", declared=[])],
+                              lambda site, paths: {p: files.get(p) for p in paths})
+    assert bad == 0 and lines[0].startswith("skip")
+
+
+def test_controls_on_other_pools_compare_raw_and_a_stale_stats_file_is_not_read_at_start(tmp_path):
+    a = {"data.dataset": ["ee_uu"], "data.target_over_born": False, "data.target_physics_factor": False}
+    assert C.compare(a, dict(a, **{"data.dataset": ["ee_dd"]}))["stop"] == []
+    d = stats(str(tmp_path / "run"), diagram_skip_loop_lines=False)   # an earlier attempt's file in a fresh run's dir
+    fresh = nest({"data.diagram_skip_loop_lines": None, "warm_start_idx": None})
+    ctl = write(str(tmp_path / "ctl"), nest({"data.diagram_skip_loop_lines": True}))
+    assert C.check_run(fresh, None, d, env=env(ctl))["stop"] == []   # the run uses True, as the control
+    json.dump([1], open(os.path.join(d, "data_stats.json"), "w"))     # valid JSON, not an object
+    assert C.stats_skip(d) is None

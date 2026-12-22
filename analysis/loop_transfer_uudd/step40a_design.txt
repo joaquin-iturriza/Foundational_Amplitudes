@@ -67,3 +67,33 @@ Cases:
 Tests (tests/test_cfg_check.py, .venv-cpu): step 35's S and F d4 configs as saved (the calibration's values):
 idx+200 pair passes with the 8 keys as notes; first-attempt pair stops on data.drop_properties only; a tree pool on R on
 one side stops; diagram None of a from-scratch run vs False stops; F vs L22 passes.
+
+---- rev 2 (2026-12-22), after design-reviewer a76a76ce798507609 FIX (its argument against the brief's (a) confirmed:
+the self.cfg write crashes F on its frozen-stats check, the file-only write crashes F's children, neither reaches the
+sites' configs). The saved config keeps the run's own spelling of these keys; base_experiment.py:276-289's "makes the
+persisted config true" holds for data.dataset and is not extended to them. Built (f0e0a3bf8, repo-reviewer FIX applied
+after it) as:
+1. tools/cfg_check.pool_targets: {pool: (V/B, R applied)} from data.dataset, target_over_born, tree_r, on_r, factor
+   (the run's _vb_pool/_tree_on_r rule). Same pools, targets differ: a derived stop "target per pool (V/B, R)
+   (derived)" and the raw keys compared. Other pools (a control on another process; data.dataset is BOOK) or no
+   data.dataset: raw comparison, as before. Same targets: tree_r and on_r are notes (they only choose the pools on R),
+   whether the R set is empty or not. Same targets and no pool on R: every data.target_physics_* key is a note,
+   target_physics_factor only when neither side reads it otherwise (factor_read: an own-stats fine-tune with
+   map_head, model.input_asym_factor, input_asym_regular_target=emission). Note text "inert on this run's pools
+   (data.dataset): ..."; a read of the run on a pool outside data.dataset (tools/zero_shot_parent.py) is not covered.
+2. diagram_skip_loop_lines null: the side's own data_stats.json value when written (at the start check only for a warm
+   start: a fresh run in a dir with an earlier attempt's file does not read it); else a fine-tune's parent's
+   data_stats.json value (missing key False); unknown: left null (stops); else True. Each side resolved on its own
+   (run, control, previous segment); item_check fetches only that key of each data_stats.json (grep). Any depth.
+   An unreadable or non-object stats file resolves to None, never an exception (check_run's errors drop the check).
+3. experiment._is_loop_pool's body moved to tools/pool_names.is_loop_pool (numpy-only), experiment calls it: one
+   definition; the --item CLI runs without torch.
+4. item mode skips a sigma stage (training.heterosc_sigma_only), as check_run does (found by the HETEROSC calibration).
+Known side effect, not a cfg_check case: the memmap feature build with factor true computes logF for V/B pools and
+asserts per-event alpha_s (data_mmap.py:868-873) where the in-memory path exempts them: a crash, not a silent difference.
+Tests (tests/test_cfg_check.py; fixtures tests/fixtures/ltumk_edge_{scr,ft}_d4_trial_02{00,10}_config.yaml as saved on
+CC): raw pair differs on the 8 keys; S vs F passes both directions (7 notes, diagram key -> L22's False); the first
+attempt stops on data.drop_properties only; a pool moved onto R stops (derived + raw); a tree pool counts on R;
+own-stats fine-tunes differing in the factor stop; null resolution (new run True, fine-tune of a fine-tune from its
+parent's stats, unknown parent left null); --item with and without the parent's stats; a sigma stage skipped in item
+mode; controls on other pools compared raw; a stale stats file not read at a fresh run's start; a non-object stats file.

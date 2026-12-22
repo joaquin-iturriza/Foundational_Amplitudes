@@ -95,9 +95,9 @@ INERT = "inert on this run's pools (data.dataset): "   # a read of the run on an
 def inert_keys(run, ref):
     """-> (keys whose difference changes nothing the two runs compute, a derived stop or None). tree_r/on_r only choose
     the pools on R; with no pool on R on either side the data.target_physics_* keys act on nothing (the factor itself
-    unless factor_read). Either side without data.dataset: nothing inert (raw comparison)."""
+    unless factor_read). Either side without data.dataset, or other pools: nothing inert (raw comparison)."""
     ta, tb = pool_targets(run), pool_targets(ref)
-    if ta is None or tb is None:
+    if ta is None or tb is None or set(ta) != set(tb):   # other pools (data.dataset is BOOK): the raw comparison
         return {}, None
     if ta != tb:
         return {}, ["target per pool (V/B, R) (derived)", ta, tb]
@@ -161,7 +161,7 @@ def stats_skip(d):
     try:
         with open(p) as f:
             return bool(json.load(f).get("diagram_skip_loop_lines", False))
-    except (TypeError, OSError, ValueError):
+    except Exception:   # any unreadable file resolves to None, never an error that drops the whole check
         return None
 
 
@@ -181,7 +181,9 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=N
     is the list of undeclared differences (empty when the run may go on). Never raises on an unreadable reference."""
     env = os.environ if env is None else env
     run = flat(cfg)
-    run = resolve_skip(run, stats_skip(run_dir), stats_skip(parent_dir(run)))
+    # the run's own data_stats.json is what it reads only on a warm start (experiment.py:2168) or once it has run (end)
+    own = stats_skip(run_dir) if when != "start" or run.get("warm_start_idx") is not None else None
+    run = resolve_skip(run, own, stats_skip(parent_dir(run)))
     declared = [x for x in env.get("CFG_DECLARED", "").split(",") if x]
     rec = dict(when=when, declared=declared, parent=None, controls={}, segment=None, errors=[], stop=[], notes=[])
     if prev_error:
@@ -302,6 +304,9 @@ def item_check(pairs, fetcher=fetch):
         run = res(p["site"], f"{p['run']}/config.yaml")
         if run is None:
             lines.append(f"UNCHECKED {p['run']} ({p['site']}): config.yaml not found"); bad += 1
+            continue
+        if str(run.get("training.heterosc_sigma_only")) == "True":   # as check_run: the main run is the one checked
+            lines.append(f"skip {p['run']}: sigma stage, checked by the main run")
             continue
         ds = p.get("declared", [])
         refs = [("parent", re.sub(r"^\S*?/(runs|recipes)/", r"\1/", parent_config_path(run)), p["site"], parent_scope)] if parent_config_path(run) else []
