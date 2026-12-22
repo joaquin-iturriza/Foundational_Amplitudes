@@ -157,8 +157,8 @@ def grad():
             pt(0, a, int(kb), [r["grad"][kb]["all"]["cos_mu_sigma"] for r in by[a]])
             pt(1, a, int(kb), [r["update"][kb]["all"]["gmu_dot_d"] for r in by[a]])
             pt(2, a, int(kb), [r["update"][kb]["all"]["gsigma_dot_d"] for r in by[a]])
-        for j, (gk, _) in enumerate(GROUPS):   # categories 6x apart, arms dodged ~1.35x apart with pt's own (cold read: overlapping marks)
-            pt(3, a, 6 ** j * (off[a] ** (np.log(1.25) / np.log(1.08))), [r["update"]["1"][gk]["gnll_dot_d"] for r in by[a]])
+        for j, (gk, _) in enumerate(GROUPS):   # categories 10x apart, arms 1.25x apart (pt's 1.08 included; cold read: overlapping marks)
+            pt(3, a, 10 ** j * off[a] ** (np.log(1.25) / np.log(1.08) - 1), [r["update"]["1"][gk]["gnll_dot_d"] for r in by[a]])
     kt = {"xticks": [1, 5, 10], "xticklabels": ["1", "5", "10"]}
     lt = 1e-5   # symlog's linear range: below the smallest first-order change the text reads (7.2e-5)
     yt = {"yticks": [-1e3, -10.0, -0.1, -1e-3, -1e-5, 0.0, 1e-5, 1e-3, 0.1]}
@@ -172,7 +172,7 @@ def grad():
                        {"label": "", "ylabel": r"$g_\mu\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_\sigma\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_{\rm NLL}\cdot d_1$ in the group", "yscale": "symlog", "ylinthresh": lt, **yt,
-                        "xlabel": "parameter group", "xticks": [6 ** j for j in range(len(GROUPS))],
+                        "xlabel": "parameter group", "xticks": [10 ** j for j in range(len(GROUPS))],
                         "xticklabels": [n for _, n in GROUPS]}]}
     p = os.path.join(HERE, "data", "h8_grad_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
