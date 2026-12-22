@@ -50,3 +50,32 @@ def test_ckpt_path_falls_back_only_when_the_stage_lost_its_models_link(tmp_path)
     assert ckpt_path(want) == str(run / "models" / "m.pt")      # link dropped by site copy
     (stage / "models").mkdir()                                  # unpromoted: the stage has its own models dir
     assert ckpt_path(want) is None                              # never the pre-fit model (D276)
+
+
+def _ck(path, **sd):
+    import torch
+    torch.save({"model": {k: torch.tensor(v, dtype=torch.float32) for k, v in sd.items()}}, path)
+
+
+def test_stage_check_passes_when_only_sigma_rows_move(tmp_path):
+    """run.check_stage_kept_mean: the sigma stage may move only the readout's last k rows"""
+    from run import check_stage_kept_mean
+    (tmp_path / "s").mkdir()
+    _ck(tmp_path / "pre.pt", **{"b.w": [1.0, 2.0], "out.weight": [[1.0, 1.0], [2.0, 2.0]], "out.bias": [0.0, 0.0]})
+    _ck(tmp_path / "s" / "model_run0_best.pt",
+        **{"b.w": [1.0, 2.0], "out.weight": [[1.0, 1.0], [9.0, 9.0]], "out.bias": [0.0, 5.0]})
+    check_stage_kept_mean(str(tmp_path / "pre.pt"), str(tmp_path / "s"), {"out.weight": 1, "out.bias": 1}, [])
+
+
+def test_stage_check_refuses_a_moved_mu_row_or_trunk(tmp_path):
+    """the ft_edge step-16 LP case (the stage re-fitted the mu row) and a trunk change both refuse promotion"""
+    import pytest
+    from run import check_stage_kept_mean
+    pre = {"b.w": [1.0, 2.0], "out.weight": [[1.0, 1.0], [2.0, 2.0]], "out.bias": [0.0, 0.0]}
+    _ck(tmp_path / "pre.pt", **pre)
+    for change in ({"out.weight": [[1.5, 1.0], [2.0, 2.0]]}, {"b.w": [1.0, 2.5]}):
+        d = tmp_path / f"s{len(list(tmp_path.iterdir()))}"
+        d.mkdir()
+        _ck(d / "model_run0_best.pt", **{**pre, **change})
+        with pytest.raises(RuntimeError, match="not promoted"):
+            check_stage_kept_mean(str(tmp_path / "pre.pt"), str(d), {"out.weight": 1, "out.bias": 1}, [])

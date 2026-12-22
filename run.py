@@ -8,7 +8,7 @@ import hydra
 import torch
 from omegaconf import OmegaConf, open_dict
 from experiment import AmplitudeExperiment
-from base_experiment import clear_start_only
+from base_experiment import clear_start_only, _readout
 from preprocessing import unresolved_amp_trafos
 
 
@@ -113,7 +113,38 @@ def main(cfg):
         nxt = AmplitudeExperiment(stage)
         nxt._reuse_data_from = exp
         nxt()
+        lin = _readout(nxt.model)
+        free = {n: int(stage.model.net.out_channels) for n, p in nxt.model.named_parameters()
+                if p is lin.weight or p is lin.bias}
+        check_stage_kept_mean(stage.fine_tune.pretrained_path, os.path.join(stage.run_dir, "models"), free,
+                              [n for n, _ in nxt.model.named_parameters()])
         promote_final_model(exp.cfg.run_dir, stage.run_dir)
+
+
+def check_stage_kept_mean(pre_path, stage_models, free, param_names):
+    """The sigma stage trains only the last k rows of the readout (free: {readout tensor name: k}); every other tensor
+    of each model it saved must equal the run's model it loaded (pre_path, as the stage read it). Raises before
+    promote_final_model otherwise, so models/ keeps the training's model. Catches any start-time change the stage
+    inherits, not only the one seen: ft_edge step 16's LP runs, whose stage re-ran fine_tune.linear_probe and replaced
+    the trained mu row (FA-ccin2p3-6ed409e2), were promoted unnoticed."""
+    import glob
+    from base_experiment import _torch_load, _ckpt_scored_state
+    pre, _ = _ckpt_scored_state(_torch_load(pre_path, map_location="cpu", weights_only=False), param_names)
+    bad = []
+    for f in sorted(glob.glob(os.path.join(stage_models, "model_run*.pt*"))):
+        post = _torch_load(f, map_location="cpu", weights_only=False)["model"]
+        for name in sorted(set(pre) | set(post)):
+            a, b = pre.get(name), post.get(name)
+            if a is None or b is None:
+                bad.append(f"{os.path.basename(f)}:{name} only in one")
+            elif torch.is_tensor(a) and name in free and a.dim() > 0 and a.shape[0] > free[name]:
+                if not torch.equal(a[:-free[name]], b[:-free[name]]):
+                    bad.append(f"{os.path.basename(f)}:{name} rows [:-{free[name]}]")
+            elif torch.is_tensor(a) and name not in free and not torch.equal(a, b):
+                bad.append(f"{os.path.basename(f)}:{name}")
+    if bad:
+        raise RuntimeError(f"sigma stage changed more than the sigma rows (not promoted; models/ keeps the "
+                           f"training's model): {bad[:10]}")
 
 
 def promote_final_model(run_dir, stage_dir):
