@@ -32,6 +32,9 @@ value (the cpu_gpu_rel* fields: a check against the stored read, GPU against GPU
 scheduler restored, --probe-n optimizer steps of the run's own _step on its training batches; per step the val mean
 output's rms change in target units, and over all n the change against the residual at the start and its cosine.
     python analysis/ft_edge/trajectory.py <run_dir> --probe --steps K1 K2 ... --out <json> [--ckpt-dir D]
+--val-check (step 22 revision 10 F1, job_valcheck.sh, a GPU job): the best checkpoint's val mu-MSE on the run's full val
+loader by its own _validate, against its result json's val_mse_curve at best_step, within F1b's float32 tolerance.
+    python analysis/ft_edge/trajectory.py <run_dir> --val-check --out <json>
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -274,15 +277,100 @@ def probe_stats(zs, y, std, lr):
             "cos_df_neg_r0": float(-(dz @ r0) / nz) if nz else None}
 
 
+def probe_init(exp, cfg):
+    """the training pieces probe_from's restore and _step need on a build(), as train() sets them"""
+    exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
+    exp._step_log, exp.train_loss, exp.train_lr, exp.train_grad_norm, exp.train_loss_no_reg, exp.train_mse = [], [], [], [], [], []
+    exp._consec_skips, exp._diverged, exp._diverge_patience = 0, False, cfg.training.get("diverge_patience", 50)
+    ft = cfg.get("fine_tune", None)   # as train() sets them: _step applies min(1, step / N) at step k + i itself
+    exp._muon_warmup = int(ft.get("muon_warmup_steps", 0) or 0) if ft is not None else 0
+    exp._adamw_warmup = int(ft.get("adamw_warmup_steps", 0) or 0) if ft is not None else 0
+    exp.training_start_time = __import__("time").time()
+
+
+def restore(exp, c):
+    """probe_from's restore of a checkpoint dict: the live weights the run continued from (D63), optimizer, scheduler"""
+    exp.model.load_state_dict(c.get("model_live", c["model"]))
+    exp.optimizer.load_state_dict(c["optimizer"])
+    exp.scheduler.load_state_dict(c["scheduler"])
+
+
+def f1_tol(z, y, mse):
+    """revision 10 F1b: the float32 resolution of a val mu-MSE, from each event's standardized mean output z_i and
+    residual r_i = z_i - y_i: delta_i = 4 x 2^-24 x 2^floor(log2|z_i|) = 2 x spacing(float32 |z_i|), which is also
+    defined at z_i = 0 (the smallest subnormal step, where log2 is not); tol = mean(2|r_i| delta_i + delta_i^2) + 1e-6 x
+    mse (the float32 summation)"""
+    d = 2 * np.spacing(np.abs(np.asarray(z)).astype(np.float32)).astype(np.float64)
+    r = np.abs(np.asarray(z, dtype=np.float64) - np.asarray(y, dtype=np.float64))
+    return float(np.mean(2 * r * d + d ** 2) + 1e-6 * mse)
+
+
+def result_of(rd, cfg):
+    """the run's result json: <run_dir>/result.json (a continuation, or a run whose inherited sweep result existed),
+    for a continuation's read/ dir the continuation's, else training.result_path (a sweep trial's results file)"""
+    for f in (os.path.join(rd, "result.json"),
+              os.path.join(os.path.dirname(rd), "result.json") if os.path.basename(rd) == "read" else None,
+              cfg.training.get("result_path", None)):
+        if f and os.path.exists(f):
+            return f
+    raise AssertionError(f"{rd}: no result json (result.json or training.result_path {cfg.training.get('result_path')})")
+
+
+def val_check(rd, out, inject=None):
+    """--val-check (step 22 revision 10 F1): the best checkpoint's val mu-MSE on the run's full val loader, by the run's
+    own _validate on a build(), against the result json's val_mse_curve at best_step (the measure it selected on), with
+    F1b's tolerance; val_loss_no_reg (val_curve) beside it by its absolute difference, described only. inject(exp), the
+    positive control's known class (F5), is applied after the load."""
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_val_" + os.path.basename(os.path.dirname(rd)) + "_" + os.path.basename(rd))
+    shutil.rmtree(work, ignore_errors=True)
+    exp, cfg, D = build(rd, work)
+    res = result_of(rd, cfg)
+    R = json.load(open(res))
+    bs = int(R["best_step"])
+    assert "val_mse_curve" in R and bs in R["val_steps"], f"{res}: no val_mse_curve, or best_step {bs} not in val_steps"
+    i = R["val_steps"].index(bs)
+    best = sorted(glob.glob(os.path.join(rd, "models", "model_run*_best.pt*")))
+    assert len(best) == 1, f"{rd}/models: best checkpoints {best}"
+    c = load(best[0])
+    # a HETEROSC run's best is the sigma stage's (promoted, run.py promote_final_model): its step is the stage's, and
+    # its mean output the step's (the stage trains only the sigma row, mu detached); else its step is best_step's
+    promoted = os.path.isdir(os.path.join(rd if os.path.basename(rd) != "read" else os.path.dirname(rd), "sigma_stage"))
+    assert promoted or c.get("step") == bs - 1, f"{best[0]}: step {c.get('step')}, best_step {bs}"
+    # before the load: _init_ewc re-fits a linear-probe fine-tune's head on a cold build (the class F5 injects)
+    exp._init_loss(); exp._init_regularization(); exp._init_ewc()
+    exp.model.load_state_dict(c["model"])
+    if inject is not None:
+        inject(exp)
+    exp.ema, exp.train_sampler = None, None
+    exp.val_loss, exp.val_loss_no_reg, exp.val_mse, exp.val_steps = [], [], [], []
+    exp.proc_val_losses, exp.proc_val_losses_no_reg = {}, {}
+    exp.cfg.training.validate_every_n_steps = 1   # _validate records this call
+    exp.cfg.training.track_train_eval = False      # no training-split pass: only the validation is read
+    exp.model.eval()
+    with torch.no_grad():
+        exp._validate(0)
+    z, y, _, _ = forward(exp, exp.val_loader, 10 ** 9, False)
+    mse, rec = float(exp.val_mse[-1]), float(R["val_mse_curve"][i])
+    tol = f1_tol(z, y, rec)
+    row = {"run_dir": rd, "result_json": res, "best_file": best[0], "best_step": bs, "ckpt_step": c.get("step"),
+           "promoted": promoted, "n_val": int(len(y)), "device": str(exp.device),
+           "val_mse_recorded": rec, "val_mse_rebuild": mse, "val_mse_forward": float(np.mean((z - y) ** 2)),
+           "abs_diff": abs(mse - rec), "tol": tol, "agree": abs(mse - rec) <= tol,
+           "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[-1]),
+           "nll_abs_diff": abs(float(exp.val_loss_no_reg[-1]) - float(R["val_curve"][i])), "injected": inject is not None}
+    shutil.rmtree(work, ignore_errors=True)
+    json.dump(row, open(out, "w"), indent=1)
+    print("VALCHECK " + json.dumps(row), flush=True)
+    return row
+
+
 def probe_from(exp, ck_path, n, read):
     """n optimizer steps of the run's own training from one kept checkpoint (model, optimizer, scheduler restored;
     the run's _step: its loss, clipping, mu-row scale, scheduler step), on the run's training batches; read() gives
     (z, y) on the val events. The checkpoint is only read. Returns probe_stats plus the step and the lr after n steps."""
     c = load(ck_path)
     k = int(re.search(r"_step(\d+)\.pt", ck_path).group(1))
-    exp.model.load_state_dict(c.get("model_live", c["model"]))   # the live weights the run continued from (D63)
-    exp.optimizer.load_state_dict(c["optimizer"])
-    exp.scheduler.load_state_dict(c["scheduler"])
+    restore(exp, c)
     lr = [float(g["lr"]) for g in exp.optimizer.param_groups]
     exp.model.eval()
     z, y = read()
@@ -324,13 +412,7 @@ def probe(a, rd, out):
     work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_probe_" + os.path.basename(os.path.dirname(rd)) + "_" + os.path.basename(rd))
     shutil.rmtree(work, ignore_errors=True)
     exp, cfg, D = build(rd, work)
-    exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
-    exp._step_log, exp.train_loss, exp.train_lr, exp.train_grad_norm, exp.train_loss_no_reg, exp.train_mse = [], [], [], [], [], []
-    exp._consec_skips, exp._diverged, exp._diverge_patience = 0, False, cfg.training.get("diverge_patience", 50)
-    ft = cfg.get("fine_tune", None)   # as train() sets them: _step applies min(1, step / N) at step k + i itself
-    exp._muon_warmup = int(ft.get("muon_warmup_steps", 0) or 0) if ft is not None else 0
-    exp._adamw_warmup = int(ft.get("adamw_warmup_steps", 0) or 0) if ft is not None else 0
-    exp.training_start_time = __import__("time").time()
+    probe_init(exp, cfg)
     ckdir = a.ckpt_dir or os.path.join(rd, "models")
     rec = {"run_dir": rd, "n_val": N_VAL, "n_steps": a.probe_n, "batchsize": int(cfg.training.batchsize), "reads": []}
     read = lambda: forward(exp, exp.val_loader, N_VAL, False)[:2]
@@ -361,6 +443,7 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--outputs-only", action="store_true")
     ap.add_argument("--probe", action="store_true")
+    ap.add_argument("--val-check", action="store_true")
     ap.add_argument("--steps", type=int, nargs="+", default=[])
     ap.add_argument("--probe-n", type=int, default=10)   # source: the design (revision 4: n = 10 optimizer steps)
     a = ap.parse_args()
@@ -368,6 +451,9 @@ def main():
     if a.probe:
         assert a.out and a.steps, "--probe writes outside the run and needs --steps"
         return probe(a, rd, os.path.abspath(a.out))
+    if a.val_check:
+        assert a.out, "--val-check writes outside the run: give --out"
+        return val_check(rd, os.path.abspath(a.out))
     if a.outputs_only:
         assert a.out, "--outputs-only writes outside the run: give --out"
         return outputs_only(a, rd, os.path.abspath(a.out))
