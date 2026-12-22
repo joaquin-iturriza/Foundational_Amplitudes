@@ -115,3 +115,22 @@ def test_base_experiment_resume_restores_lr(tmp_path):
         "cosanneal_warmup_frac": 0.1, "scheduler_scale": 1, "cosanneal_eta_min": 1e-8}})
     BaseExperiment._init_scheduler(e)
     assert CR.gate_state(e, ck) == []
+
+
+def test_resumed_finetune_keeps_offshell_scale(tmp_path):
+    """the 2026-12-22 gate failure (LP 12120: val median 0.170 against the original's 0.00247 at 23320): the resumed
+    fine-tune (fine_tune.pretrained_path null, warm start) refitted the off-shellness columns on its own pools instead
+    of reading the scale it trained with, columns 0, 1 the parent's (trial 11730's data_stats.json, below)"""
+    import numpy as np
+    from experiment import AmplitudeExperiment
+    rec = [[1.2694594902396998, -0.646925083827699, 0.0], [9.773382883560421, 5.131674177870821, 1.0]]
+    own = (np.array([0.9, -0.2, 0.0]), np.array([3.0, 2.0, 1.0]))   # a refit on the probe's pools: another scale
+    e = type("E", (), {})()
+    e.cfg, e.warm_start = CR.resumed_cfg(_new(tmp_path), "/tmp/steps"), True
+    assert e.cfg.data.offshell_per_event and e.cfg.fine_tune.offshell_stats == "parent"
+    e._frozen_offshell = rec
+    mu, sd = AmplitudeExperiment._resolve_offshell_stats(e, lambda: own, 3)
+    assert mu.tolist() == rec[0] and sd.tolist() == rec[1] and e._offshell_stats == rec
+    e._frozen_offshell = None   # a run whose record predates the key: the refit, as before
+    mu, _ = AmplitudeExperiment._resolve_offshell_stats(e, lambda: own, 3)
+    assert mu.tolist() == own[0].tolist()

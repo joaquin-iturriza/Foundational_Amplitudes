@@ -2264,6 +2264,9 @@ class AmplitudeExperiment(BaseExperiment):
                 _dg.SKIP_LOOP_LINES = bool(stats.get("diagram_skip_loop_lines", False))
                 LOGGER.info(f"diagram_skip_loop_lines {_dg.SKIP_LOOP_LINES}: the parent's (frozen stats)")
             self._frozen_loop_thr_stats = stats.get("loop_threshold_stats")
+            # a resumed run reads its inputs on the off-shellness scale it trained with (its own record), never a
+            # refit: a fine-tune's columns were on its parent's scale (ft_edge step 22, the continuations' gate)
+            self._frozen_offshell = stats.get("offshell_stats") if stats_src == stats_path else None
             if ft_path is not None and not self.warm_start:
                 # the off-shellness input's column stats, kept so the backbone reads a propagator's
                 # off-shellness on the scale it was pretrained on (fine_tune.offshell_stats)
@@ -3221,13 +3224,17 @@ class AmplitudeExperiment(BaseExperiment):
         return amp_trafos, prepd_means, prepd_stds
 
     def _resolve_offshell_stats(self, stats_fn, n_cols):
-        """(mu, sd) of the off-shellness columns (data.offshell_per_event): pinned (data.offshell_stats), else
-        stats_fn() = (mean(0), std(0)) of the signed-log columns over every role, with a fine-tune's parent scale on
+        """(mu, sd) of the off-shellness columns (data.offshell_per_event): pinned (data.offshell_stats), else a
+        resumed run's own recorded ones (its data_stats.json), else stats_fn() = (mean(0), std(0)) of the signed-log columns over every role, with a fine-tune's parent scale on
         the columns that vary in both. Sets self._offshell_stats."""
         pinned = self.cfg.data.get("offshell_stats", None)
         if pinned is not None:
             mu, sd = np.asarray(pinned[0], np.float64), np.asarray(pinned[1], np.float64)
             assert mu.shape == (n_cols,) == sd.shape, f"data.offshell_stats {pinned} for {n_cols} columns"
+        elif self.warm_start and getattr(self, "_frozen_offshell", None) is not None:
+            mu, sd = (np.asarray(x, np.float64) for x in self._frozen_offshell)
+            assert mu.shape == (n_cols,) == sd.shape, f"the run's recorded offshell_stats {self._frozen_offshell} for {n_cols} columns"
+            LOGGER.info("off-shellness columns on the scale the resumed run trained with (its data_stats.json)")
         else:
             mu, s0 = stats_fn()
             sd = s0.copy()
