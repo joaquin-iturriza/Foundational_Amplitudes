@@ -69,3 +69,34 @@ Cases: a run killed at the wall or crashed: log read (labllm triage), cause fixe
 divergence listed apart with its step, never dropped; a run selecting early read at theta_sel and its final weights
 (best_vs_final); CC down: wait (the inputs are on CC and Jean Zay, Jean Zay only by his word); Joaquin away: the read
 goes on, the result waits in the batch; his D746 answer arriving mid-run changes no running arm.
+
+=== Revision 2 (2026-12-22), after design review FIX on draft 1 (at a4dba4e75) ===
+Draft 1's 12 seed runs are withdrawn (not submitted): the reviewer showed the two pairs' shrinks do not differ and the
+"HP confound" was the post-read 1/1.5 threshold falling between 0.654 and 0.708. Zero-cost read done (s21_read.py
+@dcfee7d3a, R2.pairs / SPatS_s11S / reach_S_x34k; par:ftedge_horizon @ba0150342): q2(SPatS)/q2(SP) 1.08 (band 2.23)
+test at theta_sel, 1.16 (2.14) val at k=T; SPatS/S with step 11's S (SPatS's launch path) q2 0.650 (2.07), 0.731
+(1.90); at the measured pace the cost reaches 1 at 28.1-625 x 34000 steps (4.95-9.12 x at q2's two-sigma end).
+Per region (s21_traj_fig.py @dcfee7d3a): only SP's half of smallest V/B shrinks beyond its band (q2 0.544, band 1.48).
+
+So the question is no longer "pace or floor" (unaffordable to close by compute at these HPs either way) but why the
+parent's standardization slows a network from scratch (D631 "anything and everything"), and whether HPs searched at
+34000 change the cost (D57).
+
+Part A (zero GPU, a CPU job on CC: the kept step checkpoints of step 21's S and SPatS at 34000, trials 11700-11705,
+11710-11715, and step 17's S 11340-42 / step 11's... (8500-step SPatS kept no steps: 34000 only)):
+  A1  the output scale in target units: the head's mean output's spread in standardized units against the target's
+      standardized spread (0.146/5.47 = 0.027 for SPatS, 1 for S) along k/T, and the mean row's norm;
+  A2  the update size in target units: |Delta f| per step on the validation inputs over the target's spread, per arm;
+  A3  the val/refit gap along k/T per arm (in hand, fig:ftedge_s21_traj) set beside A1-A2.
+  Outcomes: (A-i) SPatS's output spread or update in target units is far below S's through the run (the step size
+      the optimizer takes is fixed in standardized units, so in target units SPatS moves 37x slower): the cost is the
+      effective learning rate on the target, and Part B tests it; (A-ii) alike in target units: the cost is not the
+      effective step; next: the representation (CKA, refit per block) of SPatS against S at matched k/T.
+Part B (GPU, a DyHPO search at 34000, D57/D241): S and SP each over the template's space
+  (sweep/sweep_config_jeanzay_template.yaml: 8 trials, single fidelity, here 34000 steps), the two picks rerun at seeds
+  42-44; 2 x 8 x 0.85 + 6 x 0.85 = ~19 GPU-h est. (step 21's 34000-step jobs ~50 min), ~34 at --time 01:30:00 (over
+  30 at the wall: hand back the command and estimate before submission if the wall bound counts). Outcomes: SP*/S* at
+  34000 within max(s, 2.38) of 1: the cost is HPs plus compute and D746 gains an option (longer, re-searched
+  fine-tunes); SP*/S* >= 3: no affordable compute removes it and the D746 question stays as asked.
+  Code not built: sweep configs (= s21_scr / s21_sp with the template's space at 34000), the drive.py launch line.
+Not reviewed.
