@@ -13911,7 +13911,7 @@ learning rate $0.055$ highest ($5.53\times10^{-4}$), its two seeds peaking near 
 (Fig.~\ref{fig:ftedge_s15r_delta}). Along the width of the standardization, again the whole distribution moves
 (Fig.~\ref{fig:ftedge_s14r_delta}); the one second peak, near $10^{-3.2}$ at width 0.894, is the seed whose selected
 checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ no network misses a part of it, tails included: in every bin with true events the
-seed-mean predicted count lies within $1.0$ standard deviation of the true count's Poisson error, both for the
+seed-mean predicted count lies at most $1.0$ standard deviation of the true count's Poisson error from it, both for the
 fine-tunes (Fig.~\ref{fig:ftedge_s15r_truepred}) and along the widths (Fig.~\ref{fig:ftedge_s14r_truepred}), the
 largest deviation in a tail bin of $4$ true events.
 % src: python3 analysis/ft_edge/s8_dist.py s15r --claims @f2eddb201
@@ -13926,6 +13926,7 @@ largest deviation in a tail bin of $4$ true events.
 % allow: 5000 385 0.0018 0.055 0.894 10 because they are the test-set size, the arms' batch size, learning rates and width, and the base of the peaks' positions
 % src: python3 analysis/ft_edge/s8_dist.py s14r --claims @f2eddb201
 % claim: sd0p3611.pull=1.0
+% claim: sd0p3611.pull_ntrue=4
 % claim: sd0p8938.mode_seeds.s43.mode=-3.2
 
 \begin{figure}[t]
@@ -14686,7 +14687,7 @@ To take the $\sigma$ term's push off the body, we train the mean on its squared 
 gradient until it is fitted after the training, for the fine-tunes with the fitted and with the parent's head and for
 both from-scratch networks, at the settings of Sec.~\ref{par:ftedge_fittedhead}, three seeds each. The fitted start is
 lost sooner, not later (Fig.~\ref{fig:ftedge_s18_start}). Its training median of $8.25\times10^{-4}$ at step 1
-passes that value times the seed band, $1.97\times10^{-3}$, at the first update ($2.24\times10^{-3}$ at step 2),
+passes that value times the larger of its seed spread and $2.38$ (par.~\ref{par:ladder_relmeasure}), $1.97\times10^{-3}$, at the first update ($2.24\times10^{-3}$ at step 2),
 against step 7 on the likelihood. $\sigma$ plays no part in it: the mean of $\ln\sigma$ stays at $-5.24$ to $-5.25$
 through step 43. The first update descends the squared error to first order (cosine $0.119$ between the update and
 the negative gradient, $0.109$ to $0.169$ over the seeds) and still raises it: along the update the training squared
@@ -14802,7 +14803,7 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_delta.pdf}
-\caption{Does the squared error change the shape of the error distribution or only its position? Mostly its position:
+\caption{Does the squared error change the shape of the error distribution or only its position? From scratch only its position; for the fine-tunes also its shape:
 from scratch each network's distribution of $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the 5000 test
 events at the selected checkpoint keeps its shape on either loss, while the fine-tunes' lie at larger errors than the
 from-scratch network's at the target's own standardization (blue) on either loss; on the squared error the fitted-head
