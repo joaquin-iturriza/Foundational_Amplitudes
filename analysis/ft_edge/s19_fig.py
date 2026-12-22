@@ -63,7 +63,7 @@ def main():
                 continue
             m = gm(v)
             rec.append({"panel": p, "arm": arm, "x": x * dx, "y": m, "yerr": [m - min(v), max(v) - m]})
-    cat = {"xticks": [1, 10, 100], "xticklabels": [SHORT[n] for n in SHORT], "xlabel": "squared-error network"}
+    cat = {"xticks": [1, 10, 100], "xticklabels": [SHORT[n] for n in SHORT], "xlabel": ""}   # categories named by their ticks
     al = {"xticks": [0.25, 0.5, 1, 2], "xticklabels": ["0.25", "0.5", "1", "2"]}
     yl = r"$L_{\rm MSE}(\theta_1+\alpha d)/L_{\rm MSE}(\theta_1)$"
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s19_dirs", "arms": arms, "records": rec,
