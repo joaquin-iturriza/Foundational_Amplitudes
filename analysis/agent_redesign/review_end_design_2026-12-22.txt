@@ -1,54 +1,79 @@
-agent_redesign [58]: an end condition for every review loop (design draft 1, 2026-12-22)
+agent_redesign [58]: an end condition for every review loop (design draft 2, 2026-12-22; draft 1 FIX by the
+design-reviewer applied whole: no new vocabulary, words-check and design-reviewer untouched, C9's cause corrected)
 
-Purpose. Every check before a finding reaches Joaquin (cold read, repo-reviewer, notes-editor, words-check) exists
-so that what he sees is right and readable. Each must end: a finding whose substance is settled reaches him within
-the batch it is ready in, and review cost is proportional to what changed. His words: "Build a system that allows
-you to work on what I ask, send the necessary jobs ... receive the results, analyze them, show them to me ... in a
-way that is token efficient" (2026-12-17); "I don't care about the intermediate results ... just show me the final
-version of each figure that is relevant" (2026-12-21).
+Purpose. The checks before a finding reaches Joaquin (cold read, repo-reviewer, notes-editor, words-check) make what
+he sees right and readable; each must end, so a settled finding reaches him in the batch it is ready in, at a
+review cost proportional to what changed. His words:
+- "Build a system that allows you to work on what I ask, send the necessary jobs ... receive the results, analyze
+  them, show them to me ... in a way that is token efficient" (2026-12-17);
+- "the only thing I don't like about it is that it makes the figure reaching me take a very long time ... the
+  point is that when I let you work for a while, I come back to readable plots" (plan/joaquin_log.txt:104);
+- "actually review things" (plan/joaquin_log.txt:73);
+- "I don't care about the intermediate results ... just show me the final version of each figure that is
+  relevant" (2026-12-21).
+So the cold read stays (readable plots), the reviews stay whole on the first read; what goes is re-reading what did
+not change, and rounds started by bookkeeping.
 
-The instance. ft_edge step 21: runs read by 11:38 on 2026-12-22; then cold reads 1-6, repo-reviewer FIX -> apply ->
-re-review -> FIX (three rounds), notes-editor rounds, words-check twice, across four fresh workers of ~250k tokens
-each; not sent by the evening. Each round found real items, but most were layout and wording, and each fix
-triggered a full re-review of the figures and text, which found new items in untouched parts.
+The instance (ft_edge step 21, 2026-12-22, from git and the section).
+- 3-seed read at 10:43 (c9925ef6b); seeds 45-47 collected 12:14 (2f8634ac1), read 12:30 (b22929987).
+- The substance kept changing inside the loop: the 12:37 words-check PARTLY (val/train and regions not drawn, R5
+  drawn nowhere) added s21_traj_fig.py (05d4c9041), the split into outputs, weights and regions figures (dcfee7d3a),
+  new q2 claims (ba0150342); repo-reviewer FIX at 427766e7d was methodology (the label order set after the read);
+  cold-read-5's caption commit 9f48e2783 changed claims.
+- The same worker designed and built step 22 (revisions 1-5, a4dba4e75 .. f0cdb9c89, c4d339181, e695f919b) inside
+  the same context, and fresh workers started fresh reviewers on full ranges.
+- C9's `code reviewed` mark could not hold: tools/outbox.study_commits counts every commit whose subject starts
+  "ft_edge:", section bookkeeping and notes-editor prose included (`study_commits('ft_edge','9f48e2783')` returns
+  fac2f526c and 2b38c56c6, both "ft_edge: section: ..."), though fa-review.txt:7 says plan bookkeeping is reviewed
+  by none. Recording `code reviewed <sha>` in the section is itself a commit that makes the mark MISSING again; the
+  ft_edge report showed "MISSING, 90 commit(s)".
 
-Why the loops do not end (the cause, read from the rules):
-- study-worker.md:68-71 cold read: "redraw until it can" (answer the four questions), but a cold reader also
-  lists layout items; workers treat any item as a fail and run another cold read on all figures.
-- CLAUDE.md C9: `code reviewed <commit>` must cover every commit of the study since the last review, and every fix
-  is a commit, so each fix needs a re-review of itself, and a re-reviewer reads the whole range again.
-- No rule separates "blocking" (a number wrong, a claim its data do not support, a rule of Joaquin's broken) from
-  "improvement" (layout, wording); both cost a round.
-- Nothing says when a review is "of the fix" only.
+Causes: (1) the reviews started before the substance was settled, and nothing defines settled; (2) re-checks after a
+fix re-read the whole range (fresh reviewers; repo-reviewer.md:28 "Reading the range whole is the point"); (3) the
+code-reviewed mark counts commits no reviewer reads; (4) the cold read has no end ("redraw until it can"); (5) the
+next step was built inside the send loop of the current one.
+Earlier pieces for this purpose: fa-review.txt:12-13 already says a re-check "continues the same reviewer, naming
+the fix commits", meant as fix-only re-reads; it failed because a fresh worker does not know the open reviewer.
 
 Mechanism.
-1. Every reviewer's verdict sorts its items into BLOCKING (a wrong number or method, a claim beyond its data, an
-   unsourced value, a broken rule of his, a figure whose four cold-read answers come out wrong) and APPLY-ONCE
-   (layout, wording, ordering, captions that are correct but unclear). Each reviewer definition gets that sentence.
-2. A re-review happens only for BLOCKING items, and reads only the fix's diff against the items it was asked
-   to fix (its range: the fix commits; its question: are these items fixed, did the fix break anything it touches).
-   A new item found in untouched text in a re-review is a note for the next result, not a FIX of this one, unless
-   it is BLOCKING.
-3. Cold read: passes when the fresh reader answers the four questions correctly. Its layout items are applied once,
-   then the figure goes; a second cold read only if an answer was wrong. At most two cold reads per figure version
-   sent; a third failing one goes to Joaquin with the figure and the reader's wrong answer (he judges readability).
-4. `code reviewed <commit>`: a re-review of a fix commit covering only the fix range records `code reviewed <sha>
-   (fix of <sha>)`; C9's mark accepts it as covering when the range between the last full review and it holds only
-   commits named in the fix review. (C9 change in tools/outbox.py, a small one.)
-5. Order: the finding's checks run once each, in the order code review -> notes-editor -> cold read -> words-check,
-   all after the substance is settled; a worker does not start a cold read while code review FIXes are open.
+1. Order (study-worker.md). words-check first, on the draft figures and text, as the substance gate; its drawable
+   gaps are drawn. Then repo-reviewer, then notes-editor, then cold read. The final dated words-check (C9) goes to
+   him unedited; its new PARTLY items go into the report as next steps, not another round; a CONTRADICTED item is
+   fixed first.
+2. Re-checks (study-worker.md, repo-reviewer.md, fa-review.txt). Nits and non-blocking items (repo-reviewer.md
+   157-172's nits, notes-editor's PASS-with-notes) are applied and shown to the same reviewer as one diff; FIX items
+   are re-checked by the same reviewer on the fix diff only. A continued re-check reads only the fix diff (its first
+   read covered the range); a new item outside the fix is a note, unless under repo-reviewer's axis 0 or 1. An
+   applied nit may not change a number, a claim's scope or the plotted data; if it does, it is a FIX and its diff
+   is re-read. The re-check ends `PASS at <sha>`, recorded as `code reviewed <sha>`.
+3. Hand-off (fa-review.txt, study-worker.md). The section records each open reviewer's agent id and its range
+   (`- open review: <kind> <agent id> <range>`); a fresh worker continues that reviewer with SendMessage, never
+   starts a fresh one on the full range.
+4. Cold read end (study-worker.md:68-71). Passes when the fresh reader answers the four questions correctly; its
+   layout items are applied once. After a second wrong answer, the layout changes (panels split, fewer arms per
+   panel), not another round of tweaks; a figure that still fails goes with a first line saying it fell short and
+   quoting the reader's wrong answer (CLAUDE.md "A result that falls short opens as falling short").
+5. The next step waits for the send (study-worker.md). A finding whose checks are running is sent before the worker
+   builds the next step, or the next step goes to a separate part worker (CLAUDE.md "per independent part").
+6. C9 code-reviewed mark (tools/outbox.py study_commits as used by review_checks): count only commits touching the
+   paths repo-reviewer reviews (fa-review.txt:4-5 list); section, STUDIES.md-only and docs/results.tex-only commits
+   do not count. Test: replay `code reviewed 9f48e2783` on ft_edge -> OK. About 5 lines plus the test.
 
 Cases.
-- Normal: one round each, all PASS or APPLY-ONCE: sent the same batch.
-- A BLOCKING item: fixed, re-reviewed on the diff, sent.
-- A re-review finds a new BLOCKING item in untouched text: a real error; fixed and re-reviewed on that diff (rare).
-- A reviewer marks a layout item BLOCKING to force a round: the worker argues it once (CLAUDE.md "argued once").
-- Joaquin iterating now: cold read skipped (existing rule), other reviews unchanged.
-- Words-check finds his words not met: BLOCKING by definition if a thing he asked to see is missing; the report says
-  so and goes, or the work is done first if it is cheap (existing rule "a MISSING one is done before").
-- A worker hands back mid-loop: the next worker reads the open items from the section, not re-runs the reviews.
-- Two figures of one study reviewed at once: one cold read per figure version, per rule 3.
+- Normal: words-check gate, one round each, nits applied and shown, sent the same batch.
+- A FIX: fixed, same reviewer on the fix diff, PASS at sha, sent.
+- A reviewer under-classifies a real error as a nit: the nit diff is shown to it (2), which catches it.
+- An applied nit changes a claim: it is a FIX (2).
+- A re-check finds a new axis-0/1 error outside the fix: a FIX, re-read on its diff.
+- Worker hands back mid-loop: the open reviewer continues (3).
+- The final words-check finds new PARTLY items: next steps in the report (1); CONTRADICTED fixed first.
+- Cold read fails twice: layout change, then sent as falling short (4).
+- Joaquin iterating now: cold read skipped (existing rule); others unchanged.
+- Bookkeeping commits after `code reviewed`: not counted (6).
+- A reviewer's agent died (session restart): a fresh reviewer gets the last PASS sha and the fix diff only, said in
+  its brief.
+- Two studies' commits in one review range: unchanged (each study's own subject prefix).
 
-Pieces touched: study-worker.md (cold read), repo-reviewer.md, notes-editor.md, words-check.md, design-reviewer.md
-(verdict sorting, one sentence each), tools/outbox.py C9 (fix-review cover), fa-review.txt (the review record).
-Through claudemd-keeper; diff to Joaquin.
+Pieces touched: study-worker.md (order, re-checks, hand-off, cold-read end, next step), repo-reviewer.md (fix-diff
+re-read), .claude/context/fa-review.txt (open reviewer ids), tools/outbox.py study_commits filter with its test.
+Not touched: words-check.md, design-reviewer.md, notes-editor.md. Through claudemd-keeper; diff to Joaquin.

@@ -1,0 +1,33 @@
+diff --git a/.claude/agents/repo-reviewer.md b/.claude/agents/repo-reviewer.md
+index 07fcddd97..b6eb16a72 100644
+--- a/.claude/agents/repo-reviewer.md
++++ b/.claude/agents/repo-reviewer.md
+@@ -52,7 +52,8 @@ below names it. The axes that follow are additional checks, never the limit of t
+      regularized loss);
+    - **every filter, exclusion, threshold, cut, fallback, clamp, default substitution and
+      hard-coded constant** (dropping runs, seeds, horizons or processes; "diverged" criteria;
+-     counts above a loss level; a fallback to another metric when one is missing);
++     counts above a loss level; a fallback to another metric when one is missing); a label's thresholds and order
++     in a reader match a design commit dated before the runs' first `finished`, else a FIX naming both commits;
+    - **every fit law and fit range, every axis definition** (compute, events, multiplicity),
+      every aggregation across processes or seeds;
+    - **every default or config value** a sweep or job script sets, against the canonical
+diff --git a/.claude/agents/study-worker.md b/.claude/agents/study-worker.md
+index 6a0cdf109..2fb0aac39 100644
+--- a/.claude/agents/study-worker.md
++++ b/.claude/agents/study-worker.md
+@@ -20,8 +20,12 @@ Work
+   not block.
+ - New runs: send the `design-reviewer` his words verbatim, the design and the configs to be launched (and the
+   specification's text when the work is on someone else's); apply its FIX or argue it once; write
+-  `design reviewed <date>: PASS` into the section. A rerun of a passed design or a CPU check
+-  needs no review.
++  `design reviewed <date>: PASS at <sha> (<design file>)` into the section, <sha> the design file's commit the
++  reviewer passed. A rerun of a passed design or a CPU check needs no review.
++- A study's outcome rule (labels, thresholds, the order they are checked in) is in its design before review; a rule
++  changed after the review, or set after the data, is told as such, after every label the pre-stated rule admits.
++  Each commit the report's `after the data` mark lists gets a section line `outcome rule after the read: <sha>
++  (<where told>)` or `not an outcome rule: <sha>[..<sha>]`.
+ - Write progress into the section as you go (status, in flight, next), editing it only with Edit; a step
+   `tools/needs_worker.py` listed that you leave open gets the wait that holds it.
+ 
