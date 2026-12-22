@@ -517,3 +517,15 @@ Cases: CC down: wait (the checkpoints are on CC only). A job killed at its wall:
 Cost: F1' job 51 runs x (build + 13 validations of 5000 events, ~5 s each on a V100 from the r2 job's 18 s for 3):
   ~1 h, --time 03:00:00. F3' job 18 runs x ~13 steps x 10 forwards: ~1 h, --time 03:00:00. ~2 GPU-h est. on CC.
   Disk: json only (the F3' npz not rewritten).
+Revision 11, corrected after the design review's FIX (design-reviewer, at 513b82811), before any r3 data:
+  FIX A (his "anything and everything"): the frame noise is drawn in every training forward too, so it may be part of
+    what separates the arms, not only instrument noise. The hashed pass counts, per validation, the frame vectors each
+    regularizer changes (tools/rebuild_run.py FRAME_REG, written into the row as frame_reg_per_val). A next step in the
+    section: the per-arm noise (rel_sd, the counts) beside Part C's X/S gaps, a described read, not an outcome.
+  FIX B (the confirmation's test): per run, on the runs whose 10 free repeats spread by more than 1 x tol_F1b (in r2:
+    11700, 11701, 12100, 12101, 12103, 11720, 11342), the 3 hashed repeats must spread by <= 1 x tol_F1b; if the cause
+    is wrong they stay near their free spread (1.2-12.8 x tol in r2). A run whose free spread is <= tol does not test it.
+  FIX C (cost): measured rates (FA-ccin2p3-022330fb: ~10 s a build, ~2.3 s a validation; FA-ccin2p3-c6916c84: ~0.7 s an
+    outputs-only forward, 16 reads per continuation): F1' 51 x (10 + 13 x 2.3) s ~ 35 min, F3' 18 x (10 + 16 x 10 x 0.7)
+    s ~ 37 min; ~0.6 GPU-h a job, ~1.2 GPU-h in all, each at --time 01:15:00. Disk: json and the F3' npz (outputs_only
+    always writes out + ".npz") in the new out dirs, a few MB.

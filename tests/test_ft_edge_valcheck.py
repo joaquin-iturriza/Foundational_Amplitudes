@@ -134,6 +134,7 @@ def test_r11_val_check_and_positive_control(runs, tmp_path):
     row = TJ.val_check(runs["S"], str(tmp_path / "S.json"), repeat=10, hash_frames=True)
     assert row["agree_r11"] and len(row["val_mse_repeats"]) == 10 and len(row["val_mse_hashed"]) == 3, row
     assert row["hashed_spread_over_tol"] <= 1, row
+    assert set(row["frame_reg_per_val"]) == {"lightlike", "coplanar", "collinear"}, row
 
 
 if __name__ == "__main__":

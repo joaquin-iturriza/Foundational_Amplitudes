@@ -257,6 +257,9 @@ def _hash_like(x, salt=0):
     return (torch.sign(u) + u).to(x.dtype)
 
 
+FRAME_REG = {"lightlike": 0, "coplanar": 0, "collinear": 0}   # vectors each patched regularizer changed (a count read)
+
+
 def deterministic_frame_noise():
     """lloca's frame regularizers (a lightlike boost vector, coplanar or collinear rotation references) break the
     degeneracy with eps-sized torch.randn_like noise. In a 2->2 event the learned rotation references can be collinear
@@ -272,12 +275,14 @@ def deterministic_frame_noise():
         mask = lorentz_squarednorm(vecs).abs() < eps
         r = _hash_like(vecs, torch.arange(vecs.shape[-2], device=vecs.device)[:, None] if vecs.dim() > 2 else 0).abs()
         r = torch.cat([(2 * (r[..., 1:] ** 2).sum(-1, keepdim=True)).sqrt(), r[..., 1:]], -1)   # timelike, as lloca's
+        FRAME_REG["lightlike"] += int(mask.sum())
         return vecs + mask.unsqueeze(-1) * eps * r, mask.any(dim=-1).sum() if vecs.dim() > 2 else mask.sum()
 
     def coplanar(vecs, eps=None):
         eps = torch.finfo(vecs.dtype).eps if eps is None else eps
         mask = lorentz_squarednorm(lorentz_cross(*vecs.unbind(dim=-2))).abs() < eps
         r = _hash_like(vecs, torch.arange(vecs.shape[-2], device=vecs.device)[:, None])
+        FRAME_REG["coplanar"] += int(mask.sum())
         return vecs + mask[..., None, None] * eps * r, mask.sum()
 
     def collinear(vecs, eps=None):
@@ -285,6 +290,7 @@ def deterministic_frame_noise():
         v0, v1 = vecs.unbind(dim=-2)
         mask = (torch.cross(v0, v1, dim=-1) ** 2).sum(dim=-1) < eps
         out = [torch.where(mask[..., None], v + eps * _hash_like(v, k + 1), v) for k, v in enumerate((v0, v1))]
+        FRAME_REG["collinear"] += int(mask.sum())
         return torch.stack(out, dim=-2), mask.sum()
     o4.regularize_lightlike = pd.regularize_lightlike = lightlike
     o4.regularize_coplanar, o3.regularize_collinear = coplanar, collinear

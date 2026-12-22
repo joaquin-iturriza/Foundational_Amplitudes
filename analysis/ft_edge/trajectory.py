@@ -381,15 +381,17 @@ def val_check(rd, out, inject=None, repeat=1, hash_frames=False):
     mse, rec = float(exp.val_mse[0]), float(R["val_mse_curve"][i])
     tol = f1_tol(z, y, rec)
     reps = [float(v) for v in exp.val_mse]
-    hashed = None
+    hashed, frame_reg = None, None
     if hash_frames:   # revision 11's confirmation: lloca's frame noise from a fixed hash, not the global RNG
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        from rebuild_run import deterministic_frame_noise
-        deterministic_frame_noise()
+        import rebuild_run
+        rebuild_run.deterministic_frame_noise()
         with torch.no_grad():
             for _ in range(3):
                 exp._validate(0)
         hashed = [float(v) for v in exp.val_mse[len(reps):]]
+        # revision 11 FIX A: how many frame vectors the regularizers change per validation (described, not an outcome)
+        frame_reg = {k: v / 3 for k, v in rebuild_run.FRAME_REG.items()}
     row = {"run_dir": rd, "result_json": res, "best_file": best[0], "best_step": bs, "ckpt_step": c.get("step"),
            "promoted": promoted, "n_val": int(len(y)), "device": str(exp.device),
            "val_mse_recorded": rec, "val_mse_rebuild": mse, "val_mse_forward": float(np.mean((z - y) ** 2)),
@@ -397,7 +399,7 @@ def val_check(rd, out, inject=None, repeat=1, hash_frames=False):
            "agree_r11": pred_ok(rec, reps, tol)[0] if len(reps) == 10 else None,
            "miss_sd_r11": pred_ok(rec, reps, tol)[1] if len(reps) == 10 else None,
            "rel_sd": float(np.std(reps, ddof=1) / np.mean(reps)) if len(reps) > 1 else None,
-           "val_mse_hashed": hashed, "hashed_spread_over_tol": (max(hashed) - min(hashed)) / tol if hashed else None,
+           "val_mse_hashed": hashed, "frame_reg_per_val": frame_reg, "hashed_spread_over_tol": (max(hashed) - min(hashed)) / tol if hashed else None,
            "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[0]),
            "nll_abs_diff": abs(float(exp.val_loss_no_reg[0]) - float(R["val_curve"][i])), "injected": inject is not None}
     shutil.rmtree(work, ignore_errors=True)
