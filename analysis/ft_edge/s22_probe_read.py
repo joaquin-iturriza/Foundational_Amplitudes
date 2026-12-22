@@ -14,7 +14,7 @@ in SPatS, SP, LP, C and per read k (34000: 5164, 7528, 15996, 23320; 8500: 1291,
          relative to the project: {"probe": {rd: probe json}, "outputs": {rd: outputs-only json}, "traj": {rd: {k: med_r}}}.
 Described beside: coherence (net over n / mean step), df_rms_over_r0, cos_df_neg_r0, the probe's skipped steps and the
 run's own skips within 500 steps of k.
-    python3 analysis/ft_edge/s22_probe_read.py [--fetch] [--fetch-check]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
+    python3 analysis/ft_edge/s22_probe_read.py [--fetch] [--fetch-check] [--r9 (revision 9: runs/ftedge_s22_probe_r2, the resolution rule; *_r9 outputs)]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
 """
 import json, os, subprocess, sys
 
@@ -60,9 +60,23 @@ def step_size(x):
     return float(np.mean(x["df_rms_each"]))
 
 
+R9 = "--r9" in sys.argv   # revision 9: the rerun with floors (runs/ftedge_s22_probe_r2), its resolution rule; -> *_r9 outputs
+SUF = "_r9" if R9 else ""
+
+
 def fidelity(x, ref):
-    """the probe read's med_r0 against the run's stored val med_r at its step (revision 7); None without a reference"""
-    return None if ref is None else abs(x["med_r0"] / ref - 1) <= TOL
+    """the probe read's med_r0 against the run's stored val med_r at its step (revision 7; revision 9: the tolerance
+    max(1e-3, 2 floor_rms / r0_rms), the read's own reproducibility); None without a reference"""
+    tol = max(TOL, 2 * x["floor_rms"] / x["r0_rms"]) if R9 and x.get("floor_rms") is not None and x.get("r0_rms") else TOL
+    return None if ref is None else abs(x["med_r0"] / ref - 1) <= tol
+
+
+def resolved(g_x, g_s):
+    """revision 9: drop reads whose floor_rms exceeds (b - 1) x their per-step size, b the read's band over all seeds;
+    returns the kept reads and the dropped ones"""
+    b = band([step_size(x) for x in g_x], [step_size(x) for x in g_s])
+    keep = lambda x: x.get("floor_rms") is None or x["floor_rms"] <= (b - 1) * step_size(x)
+    return [x for x in g_x if keep(x)], [x for x in g_s if keep(x)], [x for x in g_x + g_s if not keep(x)]
 
 
 def check(c, conts):
@@ -130,14 +144,14 @@ def refused(st):
 
 
 def fetch():
-    r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", "cd runs/ftedge_s22_probe && for f in *.json; do echo; echo \"FTPROBE $f\"; cat $f; done"],
+    r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", f"cd runs/ftedge_s22_probe{'_r2' if R9 else ''} && for f in *.json; do echo; echo \"FTPROBE $f\"; cat $f; done"],
                        capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-500:]
     d = {}
     for b in r.stdout.split("\nFTPROBE ")[1:]:
         n, body = b.split("\n", 1)
         d[n] = json.loads(body.strip())
-    json.dump(d, open(os.path.join(HERE, "data", "step22_probe.json"), "w"), indent=1)
+    json.dump(d, open(os.path.join(HERE, "data", f"step22_probe{'_r2' if R9 else ''}.json"), "w"), indent=1)
     print(f"{len(d)} probe reads")
 
 
@@ -190,7 +204,7 @@ def main():
         fetch()
     if "--fetch-check" in sys.argv:
         fetch_check()
-    d = json.load(open(os.path.join(HERE, "data", "step22_probe.json")))
+    d = json.load(open(os.path.join(HERE, "data", f"step22_probe{'_r2' if R9 else ''}.json")))
     cf = os.path.join(HERE, "data", "step22c_check.json")
     cst, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts())
     state = refused(cst)
@@ -216,6 +230,13 @@ def main():
                         if fidelity(x, ref) is not True:
                             out["fidelity_failed"].append({"arm": grp_arm, "T": T, "k": k, "run_dir": x["run_dir"], "med_r0": x["med_r0"], "stored": ref})
                             fid_bad.add(grp_arm)
+                if R9:
+                    gx, gs, drop = resolved(*got)
+                    out.setdefault("below_resolution", []).extend({"arm": a, "T": T, "k": k, "run_dir": x["run_dir"], "floor_rms": x["floor_rms"],
+                                                                    "step": step_size(x)} for x in drop)
+                    if len(gx) < 2 or len(gs) < 2:   # too few resolved seeds: no read (listed above)
+                        rho.append(float("nan")); b.append(float("nan")); f.append(float("nan")); desc.append(None); continue
+                    got = [gx, gs]
                 xs, ss = ([step_size(x) for x in g] for g in got)
                 if min(xs + ss) <= 0:   # a zero per-step change: listed apart, no log (revision 7)
                     rho.append(float("nan")); b.append(float("nan")); f.append(float("nan")); desc.append(None); continue
@@ -238,14 +259,14 @@ def main():
         for v in out.values():
             if isinstance(v, dict) and "outcome" in v and v["outcome"] != "incomplete":
                 v["outcome"] = "check failed"
-    json.dump(out, open(os.path.join(HERE, "data", "s22_probe_read.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(HERE, "data", f"s22_probe_read{SUF}.json"), "w"), indent=1)
     ylab = r"$\rho_1=\mathrm{rms}\,\Delta f_X/\mathrm{rms}\,\Delta f_S$ per step"
-    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s22_probe", "arms": arms, "records": rec,
+    spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s22_probe{SUF}", "arms": arms, "records": rec,
             "sharey": True, "ncols": 3, "legend_spare": True, "xscale": "log", "yscale": "log",
             "panels": [{"label": f"$T={T}$", "ylabel": ylab, "xlabel": r"$k/T$, $k$ the probe's starting step",
                         "hlines": [1, R]} for T in READS],
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
-    p = os.path.join(HERE, "data", "s22_probe_spec.json")
+    p = os.path.join(HERE, "data", f"s22_probe_spec{SUF}.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
     print(json.dumps({k: v for k, v in out.items() if "|" in k}, indent=0))
