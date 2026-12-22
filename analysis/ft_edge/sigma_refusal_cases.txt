@@ -1,0 +1,81 @@
+ft_edge: the case list of run.check_stage_kept_mean (3f75fda54, fe931f7db, f8bbf56a3), written 2026-12-22 for the
+words-check of 2026-12-22 (item 7: "no written case list ... a refusal after the run finished, a crash mid-stage, two
+stages at once") and FA/CLAUDE.md "How to fix and how to design".
+
+Purpose of the piece. A HETEROSC run ends with the sigma-only stage (run.sigma_stage_cfg, D70): the run's own config,
+warm-started from models/model_run<i>_best.pt, trunk and mu frozen, fitting only the readout's sigma rows; then
+promote_final_model moves the stage's models into <run>/models (D276: the run's model is the one after the sigma fit).
+The stage inherits the run's config, so any start-time action left on (fine_tune.linear_probe, a shrink, a moment
+fill, LoRA, weight decay, ...) acts again inside it. Step 16's LP runs re-ran the linear probe there and the promoted
+model's mu row was a new ridge read-out, not the trained one (FA-ccin2p3-6ed409e2); nothing noticed. The check
+compares every tensor of each model the stage saved against the model it loaded; anything but the readout's last k
+(= out_channels) rows differing refuses promotion. clear_start_only (3753205c0) fixed the instance; the check is the
+class: whatever the next inherited start-time key is, it cannot reach models/ unseen.
+
+Cases, what handles each, the pieces it touches:
+
+1. Normal use, the stage moves only the sigma rows. All tensors equal (bit-exact; LoRA folds at rtol 1e-4 atol 1e-6;
+   nan buffers equal to nan): promote_final_model runs as before. Touches nothing else. Test: test_promote_final_model
+   (unchanged mu row promotes).
+
+2. The stage moved something else (a mu row, a trunk tensor, a buffer, a tensor only in one of the two). Handled:
+   sigma_stage/ is renamed sigma_stage_refused (a later refusal of a rerun in the same dir: _refused1, _refused2, ...),
+   RuntimeError raised before promote_final_model, so models/ keeps the training's model and its result JSON (written
+   by exp() before the stage) stands. Tests: moved mu row, trunk change, repeated refusal, LoRA fold, nan buffer.
+
+3. A refusal after the run finished (what the run's status and results say then). The main training is done and
+   its training.result_path JSON is on disk (base_experiment.train writes it at the end of exp(); the stage's own
+   result_path is None). run.py exits non-zero, so:
+   - a sweep trial: sweep/run_trial.py prints "Trial FAILED: run.py exited with code 1", imputes the failure
+     penalty and calls sampler.report_failure (it never reads the on-disk result JSON); sweep/drive.py collect marks
+     the trial failed; the DyHPO sampler treats the HP point as diverged although its training succeeded. Taken back
+     only by `drive.py --retry-failed REGEX` (a crash of our code, fixed since), which reruns the whole trial.
+   - a plain site job (submit_step2.py, job_traj.sh): site runs shows FAILED; collect_run.py stops on it (exit 1);
+     the triage reads "sigma stage changed more than the sigma rows" in the log.
+   - what is on disk: models/ the training's best (no sigma fit: its sigma rows are the training's), the training's
+     result JSON, sigma_stage_refused/ with the refused models and the stage's preds_*.npz and plots under that name
+     only, so a reader of sigma_stage/ finds nothing (tools/sigma_stage.py would then run a fresh stage, which
+     refuses again with the same config).
+   Open in this case: (a) the sweep penalises an HP point for our code's fault until someone reruns with
+   --retry-failed; (b) the refusal is loud only as a failed run: nothing writes a marker into the result JSON, so a
+   reader of the JSON alone (tools/lowd_ft.py-style readers of result files) takes the training's numbers without
+   knowing the run has no sigma fit.
+
+4. A crash mid-stage (OOM, wall kill, node loss) before the check. Handled by order: the check and promotion run only
+   after the stage returns, so models/ keeps the training's model and nothing is promoted. On disk: a partial
+   sigma_stage/ (config, maybe some models, no preds or a stale preds file from the stage's evaluation if the crash
+   came after it). Open: (a) tools/sigma_stage.py skips a run whose sigma_stage/models exists, so a crashed stage
+   blocks the tool's rerun of it; (b) the job's status is FAILED/TIMEOUT though training finished, as in case 3,
+   with the same sweep consequence; (c) a kill inside promote_final_model (after it removed models/model_run*.pt and
+   before every stage file is moved) leaves models/ without a best model while sigma_stage/models still holds the
+   unmoved files: recoverable by hand, nothing redoes it.
+
+5. A crash inside the check or between the rename and the raise. The rename is one os.rename (atomic on one file
+   system); a kill before it leaves case 4's state, a kill after it leaves case 3's state without the raise's
+   message in the log (the _refused dir is the record).
+
+6. Two stages at once on one run dir (a duplicate submission of the same run, or tools/sigma_stage.py started while
+   the run's own stage runs). Not handled by the check: both stages write sigma_stage/ and its models; one stage's
+   check can read models the other wrote, both may rename the same dir (the second os.rename fails with
+   FileNotFoundError, a crash of case 4) or both promote. The training itself has the same race on models/ before
+   the stage ever runs, so the guard belongs before the training (one process per run dir), not in the check. Open.
+
+7. A stage started by tools/sigma_stage.py (runs trained before the stage was default) or scripts/job_het_delta_stage.sh.
+   Not handled: that tool runs AmplitudeExperiment(stage)() without check_stage_kept_mean and without
+   promote_final_model, so its stage's models stay in sigma_stage/models unchecked (readers that resolve a
+   sigma_stage's models: experiment.py's parent-span lookup, fg_preproc searches based on <parent>/sigma_stage).
+
+8. Joaquin present or away. Nothing interactive: the refusal is a failed run with its message in the log, triaged by
+   the next collect (CLAUDE.md, Clusters and jobs).
+
+Proposed changes for the open items (to the design-reviewer before any is built):
+ - 3(a): run_trial.py reports a run whose training result JSON exists but whose process failed in the sigma stage as
+   a code failure, not an HP failure: no penalty, status "failed: sigma stage refused", so --retry-failed picks it
+   up and DyHPO's model is not taught a false divergence.
+ - 3(b): check_stage_kept_mean writes {"sigma_stage": "refused", "dir": "sigma_stage_refused<n>", "diffs": [...]}
+   into the training's result JSON before raising, so a reader of the JSON alone sees it.
+ - 4(a), 7: tools/sigma_stage.py calls check_stage_kept_mean and promote_final_model as run.py does, and treats a
+   sigma_stage/ without preds_test.npz as unfinished (moved aside, rerun) instead of done.
+ - 4(c): promote_final_model moves the stage's files in first and removes only the old files not overwritten, so a
+   kill at any point leaves a loadable best model in models/.
+ - 6: not built here; recorded as a known gap of the run dir (one process per run dir is the site registry's job).

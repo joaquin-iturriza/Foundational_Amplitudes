@@ -1,0 +1,42 @@
+ft_edge step 19 design, draft 1 (2026-12-22), not yet reviewed. From step 18's outcome (c) (par:ftedge_mse,
+data/s18_read.json @bd1e01406): with the mean on its squared error the fitted head's start passes its band at the first
+update (k_r 2, against 7 on the NLL), sigma unchanged.
+
+His words (D631, 2026-11-28T19:09): "if this is not it, and we really are not keeping the edge, then investigate the
+training trajectory, what the weights do across the training, really really look into anything and everything you can
+think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
+call it a day."
+
+What the data already say (zero-cost, data/h8_read_s18.json, LPmu, medians over 3 seeds, step 1 -> 2, all 3162
+training events; inline read 2026-12-22, to go into s18_read.py before it is cited):
+- along the update the training MSE (standardized) over its start is 1.17 / 1.68 / 3.77 at alpha 0.5 / 1 / 2: nearly
+  quadratic, 1 + a alpha + b alpha^2 with a ~ -0.02, b ~ 0.70; the first-order descent (g_mse . d = -9.0e-9, 4% of
+  the start's MSE) is ~40x smaller than the curvature rise at the full step;
+- per group (d restricted to it): the AdamW parameters 1.29 at alpha 1 (the embedding alone 1.07), the Muon matrices
+  1.08, every single block <= 1.003, the head's mean row 1.009: no block carries it; the AdamW and Muon parts together
+  (1.68) exceed their product (1.39), so their cross-curvature matters;
+- cos(d, -g_mse) 0.119: the update is mostly orthogonal to the full-batch gradient.
+The normalized optimizers move every coordinate by ~lr at step 1 (AdamW's m/sqrt(v) = sign(g); Muon's orthogonalized
+step has a fixed spectrum) whatever the gradient's size there, so a step that descends to first order can still climb
+the curved directions of a valley the ridge fit left the head in.
+
+Question: at the fitted start, is the first update's rise of the squared error its direction (the optimizers'
+normalization, H6'), its mini-batch noise (H7, batch 385 of 3162), or its size alone (H6: any step of that norm
+climbs)?
+
+Part A, a GPU read, no training (h8_read.py extended; LPmu 11510-12, LP 11300-02, Cmu 11520-22, Smu 11530-32 at
+step 1): the training MSE along three directions, each scaled per group to the first update's own norm |d_1,g|, at
+alpha 0.5, 1, 2: (i) d_1 itself (have it); (ii) -g_full (the full-batch gradient of the optimizer's loss); (iii) the
+full-batch normalized step n(g_full): sign(g) on the AdamW parameters, newton_schulz(g) (optim/muon.py) on the Muon
+matrices: H7's first update without its noise. ~0.3 GPU-h, one job on CC.
+Outcomes, LPmu at alpha 1 against its start x max(s, 1.05) (s the 3-seed spread of the ratio):
+  (a) (ii) descends, (iii) rises like (i): the normalization (H6'): the batch is not the cause; next: a design that
+      changes the first steps' direction on the body (its own design; the optimizer is part of the recipe).
+  (b) (iii) descends while (i) rises: the mini-batch noise (H7): next Part B.
+  (c) (ii) rises too: no step of that norm descends, the valley is narrower than the step (H6): next: the first
+      steps' size (the lr of the first warmup steps), named as a mechanism test with its predicted alpha from (c)'s fit.
+Part B (only on (b)): LPmu and Smu at batch 3162 (full batch), seeds 42-44, 6 runs, steps and wall from a first
+measured job; k_r, theta_sel test median against Smu at batch 3162.
+
+Not a few lr tests (D631): Part A changes no hyperparameter; Part B or (c)'s arm only on the outcome that names it.
+Cost: Part A ~0.3 GPU-h; Part B, if run, 6 runs, its time per step to be measured (batch 8x step 17's).
