@@ -8,7 +8,7 @@ GR = lambda h: [{"embedding_frames": 0.2, "block0": 0.8 - h, "head_mu": h, "muon
 
 
 def rec(trial, lamG, head=0.1, rq=1.0, sd=1.0):
-    op = {"lambda": [lamG, lamG / 2], "groups": GR(head), "res_est": [1e-3] * 3}
+    op = {"lambda": [lamG, lamG / 2], "groups": GR(head), "res_est": [0.0] * 3, "resid": [1e-3] * 3}
     return {"run_dir": f"runs/x/trial_{trial}", "G": op, "H": dict(op),
             "rq": {k: {"rq_H": rq, "second_diff": sd} for k in ("g", "d1")}}
 
@@ -32,5 +32,5 @@ def test_failed_check_is_no_outcome():
 
 def test_unconverged_is_no_outcome():
     runs = [rec(f"1151{i}", 13.0) for i in range(3)] + [rec(f"1152{i}", 1.0) for i in range(3)]
-    runs[4]["G"] = dict(runs[4]["G"], res_est=[0.05, 1e-3, 1e-3])
+    runs[4]["G"] = dict(runs[4]["G"], resid=[0.05, 1e-3, 1e-3])
     assert "unconverged" in S.read(runs)

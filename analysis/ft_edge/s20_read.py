@@ -3,7 +3,7 @@ h8_read.py --hess's H20 lines: per LPmu/Cmu seed pair (seed i with seed i) the o
 top eigenvalue, and the stiff directions' group shares apart.
 
   check    per LPmu run: v^T H v against the loss's central second difference along g and d_1, relative gap <= CHECK_TOL,
-           else "check failed" (no outcome); converged: Lanczos residual estimates of lambda_1..3 < RES_TOL (reported)
+           else "check failed" (no outcome); converged: the true relative residuals |Gv - lambda v|/|lambda| of lambda_1..3 < RES_TOL (reported)
   ratio    lambda_1(G) LPmu_i / Cmu_i; threshold T = max(2.38, s_LPmu x s_Cmu), s the arm's max/min of lambda_1(G) over
            its seeds (2.38 borrowed from par:ladder_relmeasure; the predicted ~13x against a null ~1x separate at any T
            between ~2.4 and ~6)
@@ -53,7 +53,8 @@ def read(runs):
            if "error" in r or (a == "LPmu" and not check(r))}
     if bad:
         return {"check failed": bad}
-    unconv = {f"{a}{i}": r["G"]["res_est"][0] for a, rs in by.items() for i, r in rs.items() if r["G"]["res_est"][0] >= RES_TOL}
+    # the true residual |Gv - lambda v| / |lambda|: the Ritz estimate cannot see a finite-difference operator's noise (repo-review FIX 261c903f4)
+    unconv = {f"{a}{i}": r["G"]["resid"][0] for a, rs in by.items() for i, r in rs.items() if r["G"]["resid"][0] >= RES_TOL}
     if unconv:   # an unconverged lambda_1(G) decides nothing (design re-review 2026-12-22)
         return {"unconverged": unconv}
     lp, cm = by["LPmu"], by["Cmu"]
@@ -65,8 +66,8 @@ def read(runs):
     sh = {a: {i: shares(r["G"]) for i, r in rs.items()} for a, rs in by.items()}
     within = max(tv(s[i], s[j]) for s in sh.values() for i, j in itertools.combinations(sorted(s), 2))
     pair_tv = {i: tv(sh["LPmu"][i], sh["Cmu"][i]) for i in seeds}
-    conv = {f"{a}{i}": {o: all(x < RES_TOL for x in r[o]["res_est"][:3]) for o in ("H", "G")} for a, rs in by.items() for i, r in rs.items()}
-    return {"outcome": oc, "T": r3(T), "ratio_G": {i: r3(v) for i, v in ratio.items()},
+    conv = {f"{a}{i}": {o: all(x < RES_TOL for x in r[o]["resid"][:3]) for o in ("H", "G")} for a, rs in by.items() for i, r in rs.items()}
+    return {"outcome": oc, "T": r3(T), "spread_G": {"LPmu": r3(sp(lp)), "Cmu": r3(sp(cm))}, "ratio_G": {i: r3(v) for i, v in ratio.items()},
             "ratio_H": {i: r3(lp[i]["H"]["lambda"][0] / cm[i]["H"]["lambda"][0]) for i in seeds},
             "tv_pair": {i: r3(v) for i, v in pair_tv.items()}, "tv_within": r3(within),
             "tv": "moved" if all(v > within for v in pair_tv.values()) else "not moved", "converged": conv}
@@ -96,6 +97,8 @@ def summary(runs):
                                       for r, _ in rs for k in ("g", "d1"))),
                   "check_gap_g": r3(max(abs(r["rq"]["g"]["rq_H"] - r["rq"]["g"]["second_diff"]) / abs(r["rq"]["g"]["second_diff"]) for r, _ in rs)),
                   "eps_gap": r3(max(abs(r["rq"][k]["rq_H"] - r["rq"][k]["rq_H_eps2"]) / abs(r["rq"][k]["rq_H"]) for r, _ in rs for k in ("g", "d1"))),
+                  "resid_13": r3(max(x for r, _ in rs for o in ("H", "G") for x in r[o]["resid"][:3])),
+                  "resid_45": r3(max(x for r, _ in rs for o in ("H", "G") for x in r[o]["resid"][3:5])),
                   "sgd_lr": rng([0.5 / r["H"]["lambda"][0] for r, _ in rs]), "n": len(rs)})
         out[a] = o
     return out
