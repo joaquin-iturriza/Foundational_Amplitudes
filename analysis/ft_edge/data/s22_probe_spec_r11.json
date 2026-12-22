@@ -417,7 +417,7 @@
    "hi": 5.415222957055229
   }
  ],
- "sharey": true,
+ "sharey": false,
  "ncols": 3,
  "legend_spare": true,
  "xscale": "log",
@@ -425,20 +425,64 @@
  "panels": [
   {
    "label": "$T=34000$",
-   "ylabel": "$\\rho_1=\\mathrm{rms}\\,\\Delta f_X/\\mathrm{rms}\\,\\Delta f_S$ per step",
+   "ylabel": "$\\mathrm{rms}\\,\\Delta f\\,/\\,\\mathrm{rms}\\,\\Delta f_{\\rm first\\ arm}$, one step",
    "xlabel": "$k/T$, $k$ the probe's starting step",
    "hlines": [
     1,
     37.518848526387934
+   ],
+   "ylim": [
+    0.45,
+    60
+   ],
+   "yticks": [
+    1,
+    3,
+    10,
+    30
+   ],
+   "xticks": [
+    0.15188235294117647,
+    0.22141176470588236,
+    0.47047058823529414,
+    0.6858823529411765
+   ],
+   "xticklabels": [
+    "0.15",
+    "0.22",
+    "0.47",
+    "0.69"
    ]
   },
   {
    "label": "$T=8500$",
-   "ylabel": "$\\rho_1=\\mathrm{rms}\\,\\Delta f_X/\\mathrm{rms}\\,\\Delta f_S$ per step",
+   "ylabel": "$\\mathrm{rms}\\,\\Delta f\\,/\\,\\mathrm{rms}\\,\\Delta f_{\\rm first\\ arm}$, one step",
    "xlabel": "$k/T$, $k$ the probe's starting step",
    "hlines": [
     1,
     37.518848526387934
+   ],
+   "ylim": [
+    0.45,
+    60
+   ],
+   "yticks": [
+    1,
+    3,
+    10,
+    30
+   ],
+   "xticks": [
+    0.15188235294117647,
+    0.22141176470588236,
+    0.47047058823529414,
+    0.6858823529411765
+   ],
+   "xticklabels": [
+    "0.15",
+    "0.22",
+    "0.47",
+    "0.69"
    ]
   }
  ],

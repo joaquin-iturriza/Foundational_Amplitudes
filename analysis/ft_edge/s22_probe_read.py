@@ -293,11 +293,13 @@ def main():
             if isinstance(v, dict) and "outcome" in v and v["outcome"] != "incomplete":
                 v["outcome"] = "check failed"
     json.dump(out, open(os.path.join(HERE, "data", f"s22_probe_read{SUF}.json"), "w"), indent=1)
-    ylab = r"$\rho_1=\mathrm{rms}\,\Delta f_X/\mathrm{rms}\,\Delta f_S$ per step"
+    ylab = r"$\mathrm{rms}\,\Delta f\,/\,\mathrm{rms}\,\Delta f_{\rm first\ arm}$, one step"
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s22_probe{SUF}", "arms": arms, "records": rec,
-            "sharey": True, "ncols": 3, "legend_spare": True, "xscale": "log", "yscale": "log",
+            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "yscale": "log",
             "panels": [{"label": f"$T={T}$", "ylabel": ylab, "xlabel": r"$k/T$, $k$ the probe's starting step",
-                        "hlines": [1, R]} for T in READS],
+                        "hlines": [1, R], "ylim": [0.45, 60], "yticks": [1, 3, 10, 30],
+                        "xticks": sorted({x["x"] for x in rec if x["panel"] == i}),
+                        "xticklabels": [f"{x:.2f}" for x in sorted({x["x"] for x in rec if x["panel"] == i})]} for i, T in enumerate(READS)],
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
     p = os.path.join(HERE, "data", f"s22_probe_spec{SUF}.json")
     json.dump(spec, open(p, "w"), indent=1)
