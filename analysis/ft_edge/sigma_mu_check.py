@@ -3,7 +3,9 @@
 For each run dir whose val_loss_no_reg-best step is its last step checkpoint, models/model_run*_best.pt (the sigma
 stage's model, promote_final_model) is diffed tensor by tensor against models/model_run*_step<last>.pt (the training's
 weights at that step): the max |difference| per tensor, the readout's rows split into mu (all but the last) and sigma.
-    python analysis/ft_edge/sigma_mu_check.py <run_dir> ...      (on the site, a CPU job)   -> SIGMU <json> per run
+    python analysis/ft_edge/sigma_mu_check.py <run_dir>:<best_step> ...   (on the site, a CPU job)   -> SIGMU <json> per run
+<best_step> is the run's val_loss_no_reg-best step (its result JSON); a run whose best step is not its last step
+checkpoint is refused (the two files are then different training steps, not the sigma stage's doing).
 """
 import glob, json, os, re, sys
 
@@ -34,13 +36,18 @@ def diff(a, b):
     return out
 
 
-for rd in sys.argv[1:]:
+for arg in sys.argv[1:]:
+    rd, best_step = arg.rsplit(":", 1)
     rd = os.path.join(ROOT, rd)
     best = glob.glob(os.path.join(rd, "models", "model_run*_best.pt*"))
     steps = sorted(glob.glob(os.path.join(rd, "models", "model_run*_step*.pt*")),
                    key=lambda p: int(re.search(r"_step(\d+)\.pt", p).group(1)))
     if not best or not steps:
         print("SIGMU " + json.dumps({"run_dir": rd, "missing": {"best": bool(best), "steps": bool(steps)}}), flush=True)
+        continue
+    last = int(re.search(r"_step(\d+)\.pt", steps[-1]).group(1))
+    if last != int(best_step):
+        print("SIGMU " + json.dumps({"run_dir": rd, "missing": f"best step {best_step} is not the last step checkpoint {last}"}), flush=True)
         continue
     b, s = _torch_load(best[0], map_location="cpu"), _torch_load(steps[-1], map_location="cpu")
     rec = {"run_dir": os.path.relpath(rd, ROOT), "best": os.path.basename(best[0]), "step": os.path.basename(steps[-1]),
