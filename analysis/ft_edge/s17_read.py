@@ -169,7 +169,7 @@ def figs(s, B):
          "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log", "xlim": [0.8, 1.2e4],
          "xlabel": "training step $k$", "process": proc, "process_loc": "lower left",
          "panels": [{"label": "", "ylabel": YL[q], "yscale": "log", "vlines": [850],
-                     "xtop": {"ticks": [885, 1882, 5830, 8500], "ticklabels": [""] * 4}} for q in YL]}
+                     "xtop": {"ticks": [885, 1882, 5830, 8500], "ticklabels": ["885\n", "1882", "5830\n", "8500"]}} for q in YL]}   # staggered: 5830 and 8500 (885, 1882) collide on a log axis
     arms_b = {a: {"label": lab, "color": c, "marker": m, "ms": 4, "line": "-"} for a, (lab, c, m) in ARMS.items()}
     rec2 = []
     off = {a: 0.08 * (i - (len(ARMS) - 1) / 2) for i, a in enumerate(ARMS)}   # dodge the arms along the block axis

@@ -119,6 +119,9 @@ def measures(s):
     return out
 
 
+BAND_REF = {"s17r": "SP"}   # step 17: the text reads every fine-tune against scratch at the parent's standardization
+
+
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
     mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
@@ -131,6 +134,13 @@ def measures_spec(s):
             assert len(ys) == len(by[a][m]), f"{s} {a} {m}: a seed without a positive value"
             g = float(np.exp(np.mean(np.log(ys))))
             rec.append({"panel": p, "arm": a, "x": i, "y": g, "yerr": [max(g - min(ys), 0.0), max(max(ys) - g, 0.0)]})
+    ref = BAND_REF.get(s)
+    if ref in arms:   # the arm the text compares the others against, times and over the band max(s, 2.38) at its least
+        b = R.band(3162)
+        arms["band"] = {"label": None, "color": "#999999", "band": True}
+        for p, (m, *_) in enumerate(MEAS):
+            g = next(d["y"] for d in rec if d["panel"] == p and d["arm"] == ref)
+            rec += [{"panel": p, "arm": "band", "x": x, "lo": g / b, "hi": g * b} for x in (-0.5, len(arms) - 1.5)]
     return {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_measures", "arms": arms, "records": rec,
             "sharey": False, "ncols": 7, "legend_spare": True, "xscale": "linear",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",

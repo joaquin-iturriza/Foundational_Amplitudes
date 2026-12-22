@@ -70,7 +70,9 @@ def fig(J, R):
     for a, (lab, c, m) in S17.ARMS.items():
         arms[a] = {"label": lab, "color": c, "marker": m, "ms": 4}
         arms[a + "_b"] = {"label": None, "color": c, "band": True}
-        arms[a + "_sel"] = {"label": None, "color": c, "marker": "D", "ms": 5, "line": "None"}
+        # dodged in x by the arm's order (+-0.3% of the step, ~25 steps): most arms select step 8500 itself
+        arms[a + "_sel"] = {"label": None, "color": c, "marker": "D", "ms": 5, "line": "None",
+                            "dx": 1 + 0.003 * (list(S17.ARMS).index(a) - (len(S17.ARMS) - 1) / 2)}
     by, selk = {}, {}
     for i, j in J.items():
         if R[i][0] == "s17r":

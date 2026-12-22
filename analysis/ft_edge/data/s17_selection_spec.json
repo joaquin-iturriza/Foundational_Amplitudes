@@ -19,7 +19,8 @@
    "color": "blue",
    "marker": "D",
    "ms": 5,
-   "line": "None"
+   "line": "None",
+   "dx": 0.9925
   },
   "SP": {
    "label": "from scratch, parent's $\\mu$, $\\sigma$",
@@ -38,7 +39,8 @@
    "color": "vermillion",
    "marker": "D",
    "ms": 5,
-   "line": "None"
+   "line": "None",
+   "dx": 0.9955
   },
   "C": {
    "label": "fine-tuned, parent's head",
@@ -57,7 +59,8 @@
    "color": "grey",
    "marker": "D",
    "ms": 5,
-   "line": "None"
+   "line": "None",
+   "dx": 0.9985
   },
   "LP": {
    "label": "fine-tuned, head fitted on frozen parent",
@@ -76,7 +79,8 @@
    "color": "sky",
    "marker": "D",
    "ms": 5,
-   "line": "None"
+   "line": "None",
+   "dx": 1.0015
   },
   "LPH01": {
    "label": "fine-tuned, fitted head at $0.1\\times$ the lr",
@@ -95,7 +99,8 @@
    "color": "purple",
    "marker": "D",
    "ms": 5,
-   "line": "None"
+   "line": "None",
+   "dx": 1.0045
   },
   "LPH0": {
    "label": "fine-tuned, fitted head frozen",
@@ -114,7 +119,8 @@
    "color": "orange",
    "marker": "D",
    "ms": 5,
-   "line": "None"
+   "line": "None",
+   "dx": 1.0075
   }
  },
  "records": [
