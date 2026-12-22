@@ -42,6 +42,8 @@ Runs.
  Gate on 2 and 4: a new setting is rerun only if its seed-42 val median at its lowest-val-loss checkpoint is at most 2.5x SP's
     seed-42 value there (8.73e-6), i.e. <= 2.2e-5. 2.5 = exp(2 x 0.32 x sqrt 2), 0.32 the pooled seed sd of ln(val median) over
     SPatS, SP, SPc, SP*. SP* (2.91e-5, 3.34x) would have been stopped, rightly. A gated setting is told as "worse at seed 42, not rerun".
+    The gate applies only if the trial's best_step is >= 0.95 T (32300); otherwise the setting is not gated, and this is said (a selected
+    checkpoint early in training can sit far above the final weights: 37.2x, 22.2x, 1.90x in step 21).
     M is never dropped for cost: drawing one seed per known setting, the lowest val MSE picks SP 39% and SP* 37% of the time, the lowest
     val median SP 81% and SP* 0% (the reviewer's draw): H is near a coin toss on the median, M the informative arm.
 
@@ -57,17 +59,16 @@ Outcomes, for H and for M, each read apart, checked in this order:
  2. reduces: X/SP < 1/b(X/SP).
  3. worse: X/SP > b(X/SP).
  4. otherwise, no better.
- If the two reads give different labels both are told; if one is unresolved the other decides.
+ Both reads' labels are told. The next step follows the test-median label, or the final-val label if the test one is unresolved.
 Resolution: 6 against 6 seeds give b ~1.45, so label 2 needs X/SP below ~0.69 (a cost below ~2.5, a median below ~6.8e-6); label 4 covers
 costs of ~2.5 to ~5.2.
 What follows, for H and M together:
- H at 1 or 2: the smallest cost is H/S; the hyperparameters were part (or all) of it. Next: the same search for S, best against best.
-   D746's question to Joaquin gains an option (longer, searched fine-tunes).
- H at G, 3 or 4 and M at 1 or 2: the smallest cost is M/S and the ranking on val_loss_no_reg hid it. Next: the S search, its
-   lowest-median trial rerun too; the fact told to Joaquin, the rule not changed.
- Both at G, 3 or 4: none of 8 seed-42 trials in this range, ranked by val_loss_no_reg or by the median, gave a better setting.
-   SP stays the best found, D746's question as asked, no further lr or batch search on this cell.
- H or M at 0 on both reads: stop, told as unresolved.
+ Any of H, M at 1 or 2: the smallest cost is the lower of the X/S among those at 1 or 2; the hyperparameters were part (or all) of it. Next: the
+   same search for S, best against best. D746's question to Joaquin gains an option (longer, searched fine-tunes). If only M is there, the ranking
+   on val_loss_no_reg hid it: the S search's lowest-median trial is rerun too, and the fact is told to Joaquin, the rule not changed.
+ Neither at 1 or 2 and at least one at 0: unresolved, stop.
+ All at G, 3 or 4: none of 8 seed-42 trials in this range, ranked by val_loss_no_reg or by the median, gave a better setting. SP stays the
+   best found, D746's question as asked, no further lr or batch search on this cell.
 What each means for the fine-tune (his "not keeping the edge"), final val median: LP at H over H (does it beat scratch there) and over S
  (does it reach the target's own standardization). If H is gated, the standing values: LP/SPatS 0.370, LP/S ~2.02.
 Expected: 4, or 3 if H is a lucky seed. The four settings rerun at the parent's standardization lie at 9.8e-6 to 4.7e-5 on the test
@@ -75,9 +76,10 @@ Expected: 4, or 3 if H is a lucky seed. The four settings rerun at the parent's 
 
 The read over all settings (no GPU): the seed-42 val median and val MSE of ln(V/B) against lr for every 34000-step setting at the
  parent's standardization (Part B's 10 trials, the 8 new, SP, SPatS, SPc), the batch marked. It tests what Parts A and C of step 22 only agree with, that the
- step size in units of the target sets the error. Over the settings with lr in [1.1e-3, 1.82e-2] (below it training may be unfinished):
- supports: Spearman(lr, val median) >= 0.6; against: <= 0.2; between: undecided; fewer than 5 new trials there: not read. Three known points
- (1.17e-5, 9.79e-6, 8.73e-6 at rising lr) and the end trial (1.53e-4) were seen before this rule, so it is read on the new trials alone too.
+ step size in units of the target sets the error. Over the new trials with lr in [1.1e-3, 1.82e-2] (below it training may be unfinished):
+ supports: Spearman(lr, val median) > 0 with one-sided permutation p < 0.05 (5 trials need rho >= 0.9); otherwise not supported by this
+ read; rho, p and n given either way. The value over all points is given beside it, labelled as partly seen before the rule. The
+ batch varies too: an association, not a test of the step size alone.
 
 Beside the label: U, the lowest val_loss_no_reg over both searches' trials at seed 42. S and SP hold seed 42 and H, M do not: said beside each ratio. If U is still batch 710 at
 lr 2.90e-2, the standing rule selects a setting whose test median is 4.77x SP's, and that is told to Joaquin as a fact, with the MSE;
