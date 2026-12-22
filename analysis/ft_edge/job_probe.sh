@@ -3,6 +3,7 @@
 # one json per run in runs/ftedge_s22_probe/; a run with its json there is skipped, so a killed job resubmitted continues.
 # An argument steps=<k1,k2,...> sets the checkpoints probed in the runs that follow it.
 #   bash analysis/ft_edge/job_probe.sh steps=5164,7528,15996,23320 <run_dir>... steps=1291,1882,3999,5830 <run_dir>...
+# or, as site submit passes no arguments: --env PROBE_ARGS=<a committed file of those arguments>
 #SBATCH --job-name=ft_edge_probe
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
@@ -11,6 +12,8 @@
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)}}"
 source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
+[ $# -eq 0 ] && [ -n "$PROBE_ARGS" ] && set -- $(cat "$PROBE_ARGS")
+[ $# -gt 0 ] || { echo "PROBE_FAIL no arguments (give them or PROBE_ARGS)"; exit 2; }
 OUT=runs/ftedge_s22_probe; mkdir -p "$OUT"
 RC=0; STEPS=""
 for d in "$@"; do
