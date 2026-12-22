@@ -120,6 +120,10 @@ Cost: Part A one GPU job on CC, 12 runs (LPmu 11510-12, Cmu 11520-22, Smu 11530-
    rescaled mini-batch replays' alpha-1 ratios and d_1's; the own-norm reads are reported beside them.
 3. Outcome (d), mixed: the next attempt is Part A on three more LPmu seeds (45-47) trained to step 2 at the same
    schedule (3 runs of a few steps plus one replay job, < 0.2 GPU-h), then the outcome over six seeds.
+   The same schedule: training.iterations=2, training.increment_steps=8500 (warmup 850 and T_max 8500 are taken from
+   it), training.save_model_at_steps=[1,2]; the resolved RUN_SUMMARY (warmup 850, T_max 8500) checked with Hydra
+   --cfg job before submission. A failed exact check in any run of any arm is "check failed", no outcome and no run
+   (s19_read.outcome; re-review FIX 2026-12-22).
 4. The committed reader: analysis/ft_edge/s19_read.py (exact check, B, outcome per seed, from the H19 lines).
 5. Part A's --time 00:40:00: step 18's h8 job (FA-ccin2p3-89775cf8, about 165 full passes per run on 12 runs) ended
    within 26 min of submission (its data committed 05:05 against 04:39); step1 makes about 110 passes and 12 gradients

@@ -19,3 +19,12 @@ def test_outcomes():
     assert S.one(_rec(1.5, 1.5, 1.2))["outcome"] == "c"        # nothing of that size descends
     assert S.one(_rec(0.97, 1.5, 0.95))["outcome"] == "b"      # one noise-free step not below: not (a)
     assert S.one({"error": "exact replay off"})["error"]
+
+
+def test_failed_check_is_no_outcome():
+    ok = S.one(_rec(1.5, 1.5, 0.95))
+    assert S.outcome({"LPmu": {"t0": ok, "t1": ok}}) == "b"
+    assert S.outcome({"LPmu": {"t0": ok, "t1": S.one(_rec(1.5, 1.5, 1.2))}}) == "d"
+    bad = S.one({"error": "exact replay off", "exact": {"rel_err_muon": 0.3}})
+    assert "check failed" in S.outcome({"LPmu": {"t0": ok}, "Cmu": {"t1": bad}})
+    assert "check failed" in S.outcome({"LPmu": {"t0": ok, "t1": bad}})

@@ -40,6 +40,15 @@ def one(rec):
             "moved_at_lr0": rec.get("moved_at_lr0")}
 
 
+def outcome(out):
+    """the LPmu outcome; "check failed" (no outcome) when any run of any arm failed the exact check or errored"""
+    bad = {t: v.get("exact") for a in out.values() for t, v in a.items() if "error" in v}
+    if bad:
+        return {"check failed": bad}
+    oc = {v["outcome"] for v in out.get("LPmu", {}).values()}
+    return oc.pop() if len(oc) == 1 else "d"
+
+
 def main():
     p = os.path.join(HERE, "data", "h19_read.json")
     if "--log" in sys.argv:
@@ -52,8 +61,7 @@ def main():
     for rec in runs:
         t = os.path.basename(rec["run_dir"].rstrip("/"))   # trial_1151<seed digit>
         out.setdefault(ARM[t[6:10]], {})[t] = one(rec)
-    oc = {v.get("outcome") for v in out.get("LPmu", {}).values()}
-    res = {"per_run": out, "outcome_LPmu": oc.pop() if len(oc) == 1 and None not in oc else "d"}
+    res = {"per_run": out, "outcome_LPmu": outcome(out)}
     json.dump(res, open(os.path.join(HERE, "data", "s19_read.json"), "w"), indent=1)
     print(json.dumps(res if "--claims" in sys.argv else {"outcome_LPmu": res["outcome_LPmu"],
                      "exact": {t: v.get("exact") for a in out.values() for t, v in a.items()}}))
