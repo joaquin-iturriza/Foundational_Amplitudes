@@ -15387,22 +15387,31 @@ lowest and highest seed.}
 
 \paragraph{Whether other hyperparameters close the standardization's cost at $34000$ steps on one-loop $e^+e^-\to t\bar t$ (2026-12-22).}\label{par:ftedge_hps34k}
 At $34000$ steps a network trained from scratch at the parent's standardization ends $3.57$ times above the one at
-the target's own (Sec.~\ref{par:ftedge_horizon}), at hyperparameters searched at $8500$ steps. We ask whether
-hyperparameters searched at the long horizon close the gap. A DyHPO search over batch size and learning rate, eleven
-trials of one seed each, selects batch $710$ at learning rate $2.9\times10^{-2}$, on the validation loss. We rerun this
-choice on six seeds, together with a control, the earlier choice (batch $290$) at $0.393$ times its learning rate, and
-we fine-tune with the fitted head at the selected hyperparameters (Fig.~\ref{fig:ftedge_s22b_settings}).
-None of the four settings from scratch at the parent's standardization reaches the network at the target's own, and the
+the target's own on the test median (Sec.~\ref{par:ftedge_horizon}), at hyperparameters searched at $8500$ steps. We ask
+whether hyperparameters searched at the long horizon close the gap. A DyHPO search over batch size and learning rate runs
+eleven trials of one seed each. One of them (batch $514$, learning rate $2.9\times10^{-2}$) diverged. After eight trials the
+best one sat at the upper edge of the learning-rate window, which we extended to $9.2\times10^{-2}$ with three more
+trials. None of these improved on it. The search selects batch $710$ at learning rate $2.9\times10^{-2}$, on the
+validation loss. We rerun this choice on six seeds, together with a control, the earlier choice (batch $290$) with its
+learning rate rescaled by $0.393$ for the longer training. We compare them with the earlier choice itself and with the
+hyperparameters of the network at the target's own standardization (batch $385$), and we fine-tune with the fitted head at the
+selected hyperparameters (Figs.~\ref{fig:ftedge_s22b_settings} and~\ref{fig:ftedge_s22b_settings_mse}).
+On the median none of the four settings from scratch at the parent's standardization reaches the network at the target's own, and the
 search did not find a better one. Its choice ends $17.0$ times above on the test median (band $1.59$, two standard errors
-of the log ratio from the seeds) and $18.6$ times on the final validation median (band $1.49$). This is $4.77$ times
-worse than the earlier choice (band $1.52$) and $2.68$ times worse than the control (band $1.58$), which itself ends
+of the log ratio from the seeds) and $18.6$ times on the final validation median (band $1.49$). On the test median it is $4.77$ times
+above the earlier choice (band $1.52$) and $2.68$ times above the control (band $1.58$), which itself ends
 $6.34$ times above (band $1.51$). The smallest cost we have at $34000$ steps therefore remains $3.57$ on the test median
-and $4.00$ on the validation median. With eleven single-seed trials the search does not exclude that better
-hyperparameters exist. At the selected hyperparameters the fitted-head fine-tune ends $1.38$ times above scratch at the
-same standardization, within the band of $1.49$, so its edge is gone there. Both networks are far from their best
-at this setting: the same fine-tune at batch $385$ and learning rate $1.8\times10^{-3}$ has a final validation
-median $11.8$ times lower (band $1.46$).
-% src: python3 analysis/ft_edge/s22b_read.py --claims @28c8d8a74
+and $4.00$ on the validation median. The search does not exclude that better hyperparameters exist. The mean squared
+logarithm does not resolve any of these differences: the selected choice over the target's own standardization is $2.19$ on
+the test set with a band of $10.8$, and over the earlier choice $1.40$ with a band of $9.25$. The search ranks its trials
+on a squared error at one seed, so it is blind to the median by which the choice is worse.
+The fine-tune's edge over scratch depends on the hyperparameters. At batch $385$ the fitted-head fine-tune ends at $0.370$ times
+the final validation median of the network from scratch at the same standardization and hyperparameters (band $1.40$). At the selected hyperparameters, which were
+searched for the network from scratch, the ratio is $1.28$ (band $1.57$) and the edge is gone. The two measures
+disagree on which setting suits this fine-tune: from batch $385$ to the selected choice its final validation median rises $11.8$ times
+(band $1.46$) while its mean squared logarithm falls to $0.139$ (band $1.60$). At the selected checkpoint neither
+change is resolved on the test set ($3.90$, band $9.74$, and $0.783$, band $3.15$).
+% src: python3 analysis/ft_edge/s22b_read.py --claims @a9320fa8c
 % claim: ratios.SP/S.test.ratio=3.57
 % claim: ratios.SP/S.val.ratio=4.00
 % claim: ratios.SP*/S.test.ratio=17.0
@@ -15415,26 +15424,53 @@ median $11.8$ times lower (band $1.46$).
 % claim: ratios.SP*/SPc.test.band=1.58
 % claim: ratios.SPc/S.test.ratio=6.34
 % claim: ratios.SPc/S.test.band=1.51
-% claim: ratios.LP*/SP*.test.ratio=1.38
-% claim: ratios.LP*/SP*.test.band=1.49
+% claim: ratios.SP*/S.test_mse.ratio=2.19
+% claim: ratios.SP*/S.test_mse.band=10.8
+% claim: ratios.SP*/SP.test_mse.ratio=1.40
+% claim: ratios.SP*/SP.test_mse.band=9.25
+% claim: ratios.LP/SPatS.val.ratio=0.370
+% claim: ratios.LP/SPatS.val.band=1.40
+% claim: ratios.LP*/SP*.val.ratio=1.28
+% claim: ratios.LP*/SP*.val.band=1.57
 % claim: ratios.LP*/LP.val.ratio=11.8
 % claim: ratios.LP*/LP.val.band=1.46
-% allow: 34000 8500 710 290 385 2.9 1.8 0.393 10 because the horizons and each arm's batch size and learning rate (data/step21_runs.json, data/step22_runs.json; 0.393 the control's lr factor, step22_design.txt revision 4)
+% claim: ratios.LP*/LP.val_mse.ratio=0.139
+% claim: ratios.LP*/LP.val_mse.band=1.60
+% claim: ratios.LP*/LP.test.ratio=3.90
+% claim: ratios.LP*/LP.test.band=9.74
+% claim: ratios.LP*/LP.test_mse.ratio=0.783
+% claim: ratios.LP*/LP.test_mse.band=3.15
+% allow: 34000 8500 710 514 290 385 2.9 9.2 0.393 10 because the horizons, each arm's batch size and learning rate and the search's window and diverged trial (data/step21_runs.json, data/step22_runs.json, sweeps_local/ftedge_s22_spsrch34k_ee_ttbar_nlo/driver_state.json; 0.393 the control's lr factor, step22_design.txt revision 4)
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_settings.pdf}
-\caption{At the parent's target standardization no hyperparameters tried bring a network trained from scratch to the
-error it reaches at the target's own, and the ones selected by a search at $34000$ steps are the worst of the four. One-loop
+\caption{At the parent's target standardization none of the four settings read brings a network trained from scratch to the
+median error it reaches at the target's own, and the one selected by a search at $34000$ steps has the largest median of the
+four. The fine-tune with the fitted head ends below scratch at the same standardization and setting (batch $385$, open markers), but not
+at the searched one. One-loop
 $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps. Each row is one batch size and learning rate (lr),
-grouped by the network's start and by the mean $\mu$ and width $\sigma$ that standardize the target; both fine-tunes use the
-parent's. Head fitted on frozen parent'': the output layer is first fitted to the target with the parent's other
-weights fixed, then every weight is trained. Searched'': the choice of the search, made for training from
+grouped by the network's start and by the mean $\mu$ and width $\sigma$ that standardize the target. ``Fitted head'': the
+output layer is first fitted to the target with the parent's other
+weights fixed, then every weight is trained; ``its head'': the parent's output layer is kept as it is at the start. ``Searched'': the choice of the search, made for training from
 scratch and also given to the fine-tune at the same batch and lr. Filled: median over the test events at the checkpoint of
 lowest validation loss. Open: median over the validation events at the last step. Points are geometric means over seeds,
-bars the lowest and highest seed. The two long bars of the fine-tunes come from one seed each whose lowest validation loss falls early in training.}
+bars the lowest and highest seed: three seeds for batch $290$ at lr $2.8\times10^{-3}$ and for every fine-tune, six for the others. The two long
+bars of the fine-tunes come from one seed each whose lowest validation loss falls early in training.}
 \label{fig:ftedge_s22b_settings}
+% allow: 34000 3162 385 290 2.8 10 because the horizon, the training size and the settings' batch and learning rate
+% figure: analysis/ft_edge/data/s22b_settings_spec.json (s22b_fig.py @a9320fa8c) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_settings_mse.pdf}
+\caption{The mean squared error of $\ln V/B$ does not separate the settings of training from scratch: the seeds of one setting spread over up to
+three and a half decades. Among the fine-tunes with the fitted head (see text) the searched setting has the lower error at the last
+step, the reverse of the median. Same networks, rows and markers as Fig.~\ref{fig:ftedge_s22b_settings}: one-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$,
+$34000$ steps; filled, the test events at the checkpoint of lowest validation loss; open, the validation events at the last
+step; geometric means over seeds, bars the lowest and highest seed.}
+\label{fig:ftedge_s22b_settings_mse}
 % allow: 34000 3162 because the horizon and the training size
-% figure: analysis/ft_edge/data/s22b_fig_spec.json (s22b_fig.py @28c8d8a74) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s22b_settings_mse_spec.json (s22b_fig.py @a9320fa8c) drawn by tools/plot.py
 \end{figure}
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
