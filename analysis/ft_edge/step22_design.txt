@@ -265,3 +265,11 @@ Reviews before submission (the reviewer's list): repo-reviewer on the probe and 
 job_outputs.sh's #SBATCH --gres/--cpus-per-task/--job-name/--output lines are kept (argued once): job_traj.sh, the launch
   path of every ft_edge GPU job, carries the same; CLAUDE.md's site directives (account, partition, qos, mem) come at
   submit time and none of those is in the script.
+
+=== Figure note (2026-12-22, after repo review of s22_read.py at 13f3bc59b; not an outcome rule) ===
+A0's per-block reads (ridge refit, CKA, weight distance per block) are drawn against the block's depth at k/T = 0.104
+(the first post-warmup read, where the probe's reads start) and at k = T, not one panel per block against k/T (48
+panels); every KT value is in data/s22_read.json (blocks_all). LP's step 0 in the trajectory and output reads is the
+parent with the parent's head (trajectory.build applies no ridge refit): its first output interval is left out and its
+interpolation line starts there. Early selection: best_over_final only so far; k_sel/T with val, val/train, val/refit at
+k_sel needs a --best-only read on CC (next).
