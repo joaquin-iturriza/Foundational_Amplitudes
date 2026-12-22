@@ -9433,6 +9433,10 @@
  "panels": [
   {
    "label": "$T=8500$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -9442,6 +9446,10 @@
   },
   {
    "label": "$T=8500$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|\\,/\\,\\mathrm{med}_{\\rm train}|\\ln r|$",
    "yscale": "linear",
    "xlabel": "$k/T$, $k$ the step",
@@ -9454,6 +9462,10 @@
   },
   {
    "label": "$T=8500$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|\\,/\\,\\mathrm{med}_{\\rm val}|\\ln r_{\\rm refit}|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -9466,6 +9478,10 @@
   },
   {
    "label": "$T=34000$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -9475,6 +9491,10 @@
   },
   {
    "label": "$T=34000$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|\\,/\\,\\mathrm{med}_{\\rm train}|\\ln r|$",
    "yscale": "linear",
    "xlabel": "$k/T$, $k$ the step",
@@ -9487,6 +9507,10 @@
   },
   {
    "label": "$T=34000$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|\\,/\\,\\mathrm{med}_{\\rm val}|\\ln r_{\\rm refit}|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",

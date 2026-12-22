@@ -12306,6 +12306,11 @@
  "panels": [
   {
    "label": "$T=8500$",
+   "loc": "lower right",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{g\\in{\\rm blocks}}\\,\\Delta_g(k,0)$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12315,6 +12320,10 @@
   },
   {
    "label": "$T=8500$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\Delta_{\\rm head}(k,0)$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12325,6 +12334,10 @@
   {
    "label": "$T=8500$",
    "loc": "upper left",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_g\\,\\Delta_g(k,k')/(k-k')$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12334,6 +12347,10 @@
   },
   {
    "label": "$T=8500$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$|m|$, Muon's momentum",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12343,6 +12360,11 @@
   },
   {
    "label": "$T=34000$",
+   "loc": "lower right",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_{g\\in{\\rm blocks}}\\,\\Delta_g(k,0)$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12352,6 +12374,10 @@
   },
   {
    "label": "$T=34000$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\Delta_{\\rm head}(k,0)$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12362,6 +12388,10 @@
   {
    "label": "$T=34000$",
    "loc": "upper left",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$\\mathrm{med}_g\\,\\Delta_g(k,k')/(k-k')$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12371,6 +12401,10 @@
   },
   {
    "label": "$T=34000$",
+   "xspan": {
+    "lo": 0.686,
+    "hi": 1.0
+   },
    "ylabel": "$|m|$, Muon's momentum",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",

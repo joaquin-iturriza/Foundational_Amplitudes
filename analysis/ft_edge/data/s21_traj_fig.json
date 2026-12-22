@@ -2148,7 +2148,11 @@
     "dist_head_T": 0.742,
     "momentum_before_T": 0.782,
     "momentum_T": 5.4,
-    "step_peak_kT": 0.221
+    "step_peak_kT": 0.221,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 0.141,
+    "dist_head_at_warm_peak": 0.0,
+    "dist_blocks_at_warm_peak": 0.0
    },
    "34000": {
     "val_train_max_before_T": 1.03,
@@ -2159,7 +2163,11 @@
     "dist_head_T": 1.04,
     "momentum_before_T": 0.302,
     "momentum_T": 2.28,
-    "step_peak_kT": 0.104
+    "step_peak_kT": 0.104,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 0.162,
+    "dist_head_at_warm_peak": 3.04e-05,
+    "dist_blocks_at_warm_peak": 2.94e-06
    }
   },
   "SPatS": {
@@ -2172,7 +2180,11 @@
     "dist_head_T": 1.02,
     "momentum_before_T": 1.17,
     "momentum_T": 7.09,
-    "step_peak_kT": 0.221
+    "step_peak_kT": 0.221,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 3.22,
+    "dist_head_at_warm_peak": 0.0,
+    "dist_blocks_at_warm_peak": 0.0
    },
    "34000": {
     "val_train_max_before_T": 1.01,
@@ -2183,7 +2195,11 @@
     "dist_head_T": 3.77,
     "momentum_before_T": 0.675,
     "momentum_T": 4.8,
-    "step_peak_kT": 0.104
+    "step_peak_kT": 0.104,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 3.47,
+    "dist_head_at_warm_peak": 3.13e-05,
+    "dist_blocks_at_warm_peak": 2.99e-06
    }
   },
   "SP": {
@@ -2196,7 +2212,11 @@
     "dist_head_T": 1.61,
     "momentum_before_T": 0.804,
     "momentum_T": 8.29,
-    "step_peak_kT": 0.152
+    "step_peak_kT": 0.152,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 3.23,
+    "dist_head_at_warm_peak": 0.0,
+    "dist_blocks_at_warm_peak": 0.0
    },
    "34000": {
     "val_train_max_before_T": 1.02,
@@ -2207,7 +2227,11 @@
     "dist_head_T": 3.91,
     "momentum_before_T": 0.279,
     "momentum_T": 2.82,
-    "step_peak_kT": 0.104
+    "step_peak_kT": 0.104,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 3.15,
+    "dist_head_at_warm_peak": 4.62e-05,
+    "dist_blocks_at_warm_peak": 4.42e-06
    }
   },
   "LP": {
@@ -2220,7 +2244,11 @@
     "dist_head_T": 1.92,
     "momentum_before_T": 0.432,
     "momentum_T": 6.91,
-    "step_peak_kT": 0.152
+    "step_peak_kT": 0.152,
+    "warm_val_peak_kT": 0.0489,
+    "warm_val_peak": 0.123,
+    "dist_head_at_warm_peak": 0.808,
+    "dist_blocks_at_warm_peak": 0.0138
    },
    "34000": {
     "val_train_max_before_T": 1.03,
@@ -2231,7 +2259,11 @@
     "dist_head_T": 5.7,
     "momentum_before_T": 0.337,
     "momentum_T": 4.88,
-    "step_peak_kT": 0.104
+    "step_peak_kT": 0.104,
+    "warm_val_peak_kT": 0.0336,
+    "warm_val_peak": 0.0826,
+    "dist_head_at_warm_peak": 0.804,
+    "dist_blocks_at_warm_peak": 0.0143
    }
   },
   "C": {
@@ -2244,7 +2276,11 @@
     "dist_head_T": 0.502,
     "momentum_before_T": 0.185,
     "momentum_T": 3.85,
-    "step_peak_kT": 0.104
+    "step_peak_kT": 0.104,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 1.32,
+    "dist_head_at_warm_peak": 0.0,
+    "dist_blocks_at_warm_peak": 0.0
    },
    "34000": {
     "val_train_max_before_T": 1.02,
@@ -2255,7 +2291,11 @@
     "dist_head_T": 1.4,
     "momentum_before_T": 0.171,
     "momentum_T": 2.56,
-    "step_peak_kT": 0.152
+    "step_peak_kT": 0.152,
+    "warm_val_peak_kT": 0.000118,
+    "warm_val_peak": 1.32,
+    "dist_head_at_warm_peak": 3.18e-05,
+    "dist_blocks_at_warm_peak": 2.46e-06
    }
   }
  }
