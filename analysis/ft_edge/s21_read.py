@@ -10,7 +10,7 @@ their 8500-step runs (step 17's S, SP, LP, C; step 11's SP config = SPatS), one-
   R5  per-group distance from theta_0 (dist_rel), update size (step_rel), optimizer norm, and the output-to-feature gap
       val/refit at matched k/T; k_close = the first checkpoint from which val/refit stays <= 1; its ratio 34k/8.5k
       (4: the schedule sets when, 1: a number of steps; both at the last checkpoint: not resolved by the grid)
-    python3 analysis/ft_edge/s21_read.py   -> data/s21_read.json
+    python3 analysis/ft_edge/s21_read.py [--claims]   -> data/s21_read.json
 """
 import json, os, sys
 
@@ -150,6 +150,9 @@ def main():
                 # head, par:ftedge_fittedhead, is no divergence)
                 if not np.all(np.isfinite(v)) or v[-1] > 10 * min(v):
                     out["blown"][f"{a} {h}k s{sd}"] = r3(max(v))
+    # the runs whose theta_sel is not their last step (best_vs_final.py 21: val median at theta_sel over the final's)
+    bvf = json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["21"]
+    out["early_sel"] = {r["run"].rsplit("_", 1)[-1]: r3(r["best_over_final"]) for r in bvf if r["best_over_final"] > 1.05}
     json.dump(out, open(os.path.join(HERE, "data", "s21_read.json"), "w"), indent=1)
     print(json.dumps({k: out[k] for k in ("R1", "R2", "blown")}, indent=0)[:6000])
     print(json.dumps(out["R3"])[:3000])
@@ -163,3 +166,5 @@ def _onorm(p):
 
 if __name__ == "__main__":
     main()
+    if "--claims" in sys.argv:   # the last {...} line, read by tools/verify_claims.py
+        print(json.dumps(json.load(open(os.path.join(HERE, "data", "s21_read.json")))))

@@ -2416,5 +2416,10 @@
    "reading": "last interval at both horizons (unresolved by the grid)"
   }
  },
- "blown": {}
+ "blown": {},
+ "early_sel": {
+  "11701": 1.9,
+  "11730": 37.2,
+  "11741": 22.2
+ }
 }
