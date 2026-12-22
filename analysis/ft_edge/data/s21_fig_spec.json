@@ -40,17 +40,14 @@
   "key_34": {
    "label": "$T=34000$ steps",
    "color": "black",
-   "marker": "o",
-   "ms": 3,
+   "marker": "None",
    "key": true
   },
   "key_8": {
    "label": "$T=8500$ steps",
    "color": "black",
-   "marker": "o",
-   "ms": 3,
+   "marker": "None",
    "line": "--",
-   "open": true,
    "key": true
   },
   "S34": {
@@ -3819,14 +3816,16 @@
     2,
     3,
     5,
-    10
+    10,
+    30
    ],
    "yticklabels": [
     "1",
     "2",
     "3",
     "5",
-    "10"
+    "10",
+    "30"
    ]
   },
   {
@@ -3870,14 +3869,16 @@
     2,
     3,
     5,
-    10
+    10,
+    30
    ],
    "yticklabels": [
     "1",
     "2",
     "3",
     "5",
-    "10"
+    "10",
+    "30"
    ]
   }
  ]

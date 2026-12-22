@@ -34,8 +34,8 @@ def pt(panel, arm, x, v):
 
 def main():
     arms = {f"key_{a}": {"label": LAB[a][0], "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "key": True} for a in S.ARMS}
-    arms["key_34"] = {"label": r"$T=34000$ steps", "color": "black", "marker": "o", "ms": 3, "key": True}
-    arms["key_8"] = {"label": r"$T=8500$ steps", "color": "black", "marker": "o", "ms": 3, "line": "--", "open": True, "key": True}
+    arms["key_34"] = {"label": r"$T=34000$ steps", "color": "black", "marker": "None", "key": True}   # line only: a marker hid the dashes (cold read)
+    arms["key_8"] = {"label": r"$T=8500$ steps", "color": "black", "marker": "None", "line": "--", "key": True}
     rec = []
     dx = {a: 1 + 0.02 * (i - 2) for i, a in enumerate(S.ARMS)}
     for a in S.ARMS:
@@ -64,7 +64,7 @@ def main():
                     rec.append({"panel": p, "arm": f"{a}r", "x": T * dx[a], "y": r, "yerr": [r - r / b, r * b - r]})
     cat = {"xticks": [pos(i) for i in range(5)], "xticklabels": [""] * 5, "xlabel": "arm (legend)"}
     hz = {"xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$", "hlines": [1],
-          "yticks": [1, 2, 3, 5, 10], "yticklabels": ["1", "2", "3", "5", "10"]}
+          "yticks": [1, 2, 3, 5, 10, 30], "yticklabels": ["1", "2", "3", "5", "10", "30"]}
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s21_horizon", "arms": arms, "records": rec,
             "sharey": False, "ncols": 6, "legend_spare": True, "xscale": "log", "xlabel": " ",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
