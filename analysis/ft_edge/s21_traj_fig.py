@@ -5,7 +5,8 @@ lowest and highest seed. One row per horizon (T = 8500, T = 34000), the arms of 
            block distance (median over blocks 0-7 of |theta_g(k) - theta_g(0)|/|theta_g(0)|), the head's distance,
            update size (median over groups of |theta_g(k) - theta_g(k')|/|theta_g(k')|, k' the previous checkpoint),
            Muon's momentum norm
-  regions  the val median in the four regions (10% largest V/B, 50% smallest V/B, 10% smallest y_min, the rest)
+  regions  per region (10% largest V/B, 50% smallest V/B, 10% smallest y_min, the rest) X/S of the val median at
+           k = T, and below it the first arm's own val median at k = T
     python3 analysis/ft_edge/s21_traj_fig.py [--claims]   -> figs/ft_edge_s21_{traj,regions}.{png,pdf}, data/s21_traj_fig.json
 """
 import json, os, subprocess, sys
@@ -26,11 +27,11 @@ BLOCKS = [f"block{i}" for i in range(8)]
 OUT = (("val", r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s, k, kp: s["val"]["med_r"]),
        ("val_train", r"$\mathrm{med}_{\rm val}|\ln r|\,/\,\mathrm{med}_{\rm train}|\ln r|$", lambda s, k, kp: s["val"]["med_r"] / s["train"]["med_r"]),
        ("gap", r"$\mathrm{med}_{\rm val}|\ln r|\,/\,\mathrm{med}_{\rm val}|\ln r_{\rm refit}|$", lambda s, k, kp: s["val"]["med_r"] / s["refit_val"]["med_r"]))
-STEP = None
+# the change between checkpoints per step in between: log-spaced checkpoints made the raw change follow the spacing
+STEP = lambda s, k, kp: float(np.median([v for v in s["step_rel"].values() if v])) / (k - kp)
 WTS = (("dist_blocks", r"$\mathrm{med}_{g\in{\rm blocks}}\,\Delta_g(k,0)$", lambda s, k, kp: float(np.median([s["dist_rel"][b] for b in BLOCKS]))),
        ("dist_head", r"$\Delta_{\rm head}(k,0)$", lambda s, k, kp: s["dist_rel"]["head"]),
-       # the change between checkpoints per step in between: log-spaced checkpoints made the raw change follow the spacing
-       ("step", r"$\mathrm{med}_g\,\Delta_g(k,k')/(k-k')$", STEP := lambda s, k, kp: float(np.median([v for v in s["step_rel"].values() if v])) / (k - kp)),
+       ("step", r"$\mathrm{med}_g\,\Delta_g(k,k')/(k-k')$", STEP),
        ("momentum", r"$|m|$, Muon's momentum", lambda s, k, kp: S._onorm(s)))
 QTY = OUT + WTS
 REG = (("top10_M2", "10% largest $V/B$"), ("bottom50_M2", "50% smallest $V/B$"), ("singular10_ymin", r"10% smallest $y_{\min}$"), ("rest", "the rest"))
@@ -51,7 +52,8 @@ def draw(name, qty, ncols):
     for row, (T, get) in enumerate(HOR):
         for j, (key, ylab, f) in enumerate(qty):
             p = row * len(qty) + j
-            panels.append({"label": f"$T={T}$", "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log",
+            panels.append({"label": f"$T={T}$", **({"loc": "upper left"} if key == "step" else {}),   # off the peak (cold read 5)
+                           "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log",
                            "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1],   # the warmup's end (cosanneal_warmup_frac 0.1)
                            **({"hlines": [1]} if key in ("val_train", "gap") else {})})   # ratio panels: 1 marked (cold read 4)
             for a in S.ARMS:
@@ -74,7 +76,7 @@ def regions_fig():
     (s21_fig's ratio panels); returns {region: {arm: {T: {ratio, band}}}}"""
     arms, rec, res = {}, [], {}
     dx = {a: 1 + 0.02 * (i - 2) for i, a in enumerate(S.ARMS)}
-    for a in S.ARMS[1:]:
+    for a in S.ARMS:   # the first arm drawn only in the bottom row, its own median (cold read 5)
         arms[a] = {"label": LAB[a][0], "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "-"}
     fin = {(a, T): get(a) for a in S.ARMS for T, get in HOR}
     for p, (reg, lab) in enumerate(REG):
@@ -85,6 +87,9 @@ def regions_fig():
                 b = float(np.exp(2 * np.sqrt(S.se2(v[a]) + S.se2(v["S"]))))
                 rec.append({"panel": p, "arm": a, "x": T * dx[a], "y": r, "yerr": [r - r / b, r * b - r]})
                 res.setdefault(reg, {}).setdefault(a, {})[str(T)] = {"ratio": r3(r), "band": r3(b)}
+            m = gm(v["S"])   # the bottom row: the first arm's own val median, bars the lowest and highest seed
+            rec.append({"panel": len(REG) + p, "arm": "S", "x": T, "y": m, "yerr": [m - min(v["S"]), max(v["S"]) - m]})
+            res[reg].setdefault("S", {})[str(T)] = {"med": r3(m), "lo": r3(min(v["S"])), "hi": r3(max(v["S"]))}
         for a in ("SPatS", "SP"):   # the cost's change between horizons: q2 against its band (s21_read's R2 rule)
             vv = {(y, T): [s[max(s)]["val"]["regions"][reg] for s in fin[(y, T)].values()] for y in (a, "S") for T, _ in HOR}
             q2 = (gm(vv[(a, 34000)]) / gm(vv[("S", 34000)])) / (gm(vv[(a, 8500)]) / gm(vv[("S", 8500)]))   # unrounded (repo review)
@@ -93,8 +98,10 @@ def regions_fig():
     panels = [{"label": lab, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ at $k=T$ / first arm's",
                "yscale": "log", "xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$",
                "ylim": [0.5, 30], "hlines": [1], "yticks": [1, 2, 5, 10, 20], "yticklabels": ["1", "2", "5", "10", "20"]} for p, (_, lab) in enumerate(REG)]
+    panels += [{"label": lab, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ at $k=T$", "yscale": "log",
+                "xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$"} for _, lab in REG]
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s21_regions", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "panels": panels, "panel_loc": "upper right",
+            "sharey": False, "ncols": 4, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log", "panels": panels, "panel_loc": "upper right",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
     p = os.path.join(HERE, "data", "s21_regions_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
@@ -105,7 +112,7 @@ def regions_fig():
 def summary(out):
     """the numbers the text cites: per arm and horizon, val/train's largest value before and at k = T, val/refit's
     smallest before k = T and its value at k = T, the block and head distance at k = T, the momentum norm at the
-    checkpoint before k = T and at k = T; per region X/S at k = T"""
+    checkpoint before k = T and at k = T, the k/T of the largest update per step; per region X/S at k = T"""
     sm = {}
     for a in S.ARMS:
         for T in ("8500", "34000"):
@@ -116,7 +123,8 @@ def summary(out):
                                        "gap_T": gp[last], "dist_blocks_T": out["traj"]["dist_blocks"][a][T][last],
                                        "dist_head_T": out["traj"]["dist_head"][a][T][last],
                                        "momentum_before_T": out["traj"]["momentum"][a][T][max((k for k in vt if k != last), key=float)],
-                                       "momentum_T": out["traj"]["momentum"][a][T][last]}
+                                       "momentum_T": out["traj"]["momentum"][a][T][last],
+                                       "step_peak_kT": float(max(out["traj"]["step"][a][T], key=lambda k: out["traj"]["step"][a][T][k]))}
     return sm
 
 

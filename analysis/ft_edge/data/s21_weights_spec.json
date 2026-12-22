@@ -12324,6 +12324,7 @@
   },
   {
    "label": "$T=8500$",
+   "loc": "upper left",
    "ylabel": "$\\mathrm{med}_g\\,\\Delta_g(k,k')/(k-k')$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -12360,6 +12361,7 @@
   },
   {
    "label": "$T=34000$",
+   "loc": "upper left",
    "ylabel": "$\\mathrm{med}_g\\,\\Delta_g(k,k')/(k-k')$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
