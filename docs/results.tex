@@ -13911,20 +13911,21 @@ learning rate $0.055$ highest ($5.53\times10^{-4}$), its two seeds peaking near 
 (Fig.~\ref{fig:ftedge_s15r_delta}). Along the width of the standardization, again the whole distribution moves
 (Fig.~\ref{fig:ftedge_s14r_delta}); the one second peak, near $10^{-3.2}$ at width 0.894, is the seed whose selected
 checkpoint is poor on the bulk (Fig.~\ref{fig:ftedge_s14_s43}). On the distribution of $\ln(V/B)$ no network misses a part of it, tails included: in every bin with true events the
-seed-mean predicted count lies within $1.5$ standard deviations of the true count's Poisson error, the largest
-deviation for the fine-tune at learning rate $0.055$ (Fig.~\ref{fig:ftedge_s15r_truepred}), and within $0.833$ standard deviations along
-the widths (Fig.~\ref{fig:ftedge_s14r_truepred}).
-% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @b0db0abd8
+seed-mean predicted count lies within $1.0$ standard deviation of the true count's Poisson error, both for the
+fine-tunes (Fig.~\ref{fig:ftedge_s15r_truepred}) and along the widths (Fig.~\ref{fig:ftedge_s14r_truepred}), the
+largest deviation in a tail bin of $4$ true events.
+% src: python3 analysis/ft_edge/s8_dist.py s15r --claims @f2eddb201
 % claim: S.gmed=8.95e-6
 % claim: SP.gmed=5.53e-5
 % claim: FatS.gmed=1.09e-4
 % claim: F.gmed=5.53e-4
-% claim: F.pull=1.5
+% claim: F.pull=1.0
+% claim: F.pull_ntrue=4
 % claim: F.mode_seeds.s43.mode=-2.8
 % claim: F.mode_seeds.s44.mode=-3.6
 % allow: 5000 385 0.0018 0.055 0.894 10 because they are the test-set size, the arms' batch size, learning rates and width, and the base of the peaks' positions
-% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @b0db0abd8
-% claim: sd2p212.pull=0.833
+% src: python3 analysis/ft_edge/s8_dist.py s14r --claims @f2eddb201
+% claim: sd0p3611.pull=1.0
 % claim: sd0p8938.mode_seeds.s43.mode=-3.2
 
 \begin{figure}[t]
@@ -14097,8 +14098,9 @@ validation loss is the final one in every seed ($3.13\times10^{-5}$ in validatio
 zeroed), while the rerun selects $1.5\times10^{-4}$
 against $4.62\times10^{-5}$ at its final weights; at the final weights the fitted head is the lowest of the
 fine-tunes, $2.21\times10^{-5}$ (Fig.~\ref{fig:ftedge_s16_arms}). Again the whole error distribution moves with the median (Fig.~\ref{fig:ftedge_s16r_delta}), and
-every network reproduces the distribution of $\ln(V/B)$, within $2.89$ standard deviations of the true count's Poisson
-error in every bin for the frozen blocks (Fig.~\ref{fig:ftedge_s16r_truepred}). Neither the parent's head nor the
+every network reproduces the distribution of $\ln(V/B)$ up to its tail: the largest deviation, $4.24$ standard
+deviations of the true count's Poisson error, is the frozen blocks' in a tail bin of $2$ true events
+(Fig.~\ref{fig:ftedge_s16r_truepred}). Neither the parent's head nor the
 blocks' change taken alone explains the lost lead, so its cause is still open; the next attempt acts on the head's
 learning rate after the fit and locates the refit stall among the blocks.
 % src: python3 analysis/ft_edge/s16_read.py --claims @039863372
@@ -14145,8 +14147,9 @@ learning rate after the fit and locates the refit stall among the blocks.
 % claim: selection.C.sel=1.5e-4
 % claim: selection.C.final=4.62e-5
 % claim: selection.LP.final=2.21e-5
-% src: python3 analysis/ft_edge/s8_dist.py s16r --claims @039863372
-% claim: FZ.pull=2.89
+% src: python3 analysis/ft_edge/s8_dist.py s16r --claims @f2eddb201
+% claim: FZ.pull=4.24
+% claim: FZ.pull_ntrue=2
 % allow: 385 0.0018 0 7 885 1882 5830 8500 416 4 10 2.38 because the band readout.band(3162) is no result, and they are the arm's batch size and learning rate, the frozen blocks, the read steps, the block named and the region's share of events
 
 \begin{figure}[t]
@@ -14286,7 +14289,7 @@ of a factor $6.71$, and $5.32\times10^{-5}$ and $9.75\times10^{-6}$ from scratch
 standardization (Fig.~\ref{fig:ftedge_s17r_measures}). On the mean squared error of $\ln(V/B)$ the order changes: the
 fitted head with a free learning rate is the worst, $3.47\times10^{-7}$ against $7.69\times10^{-8}$ for the unchanged
 fine-tune, $4.51$ times, beyond that pair's spread of $3.80$. The whole error distribution moves with the median and
-every network reproduces the distribution of $\ln(V/B)$, within $0.339$ standard deviations of the true count's Poisson
+every network reproduces the distribution of $\ln(V/B)$, within $0.447$ standard deviations of the true count's Poisson
 error in every bin (Figs.~\ref{fig:ftedge_s17r_delta}, \ref{fig:ftedge_s17r_truepred}). At the final weights the
 slower head lies at $0.387$ times the unchanged fine-tune's validation median, beyond the band, and within the band of
 the from-scratch network at the target's own standardization ($2.33$ times its median); this outcome was not stated in
@@ -14390,8 +14393,8 @@ no $\sigma$ term acts on the body.
 % claim: update.LPH0.1.head_sigma.gnll_dot_d=-7.21e-5
 % claim: update.LPH0.1.adamw.gnll_dot_d=-3.91e-3
 % claim: update.LPH0.1.muon.gnll_dot_d=-1.36e-3
-% src: python3 analysis/ft_edge/s8_dist.py s17r --claims @bb82506db
-% claim: LPH01.pull=0.339
+% src: python3 analysis/ft_edge/s8_dist.py s17r --claims @f2eddb201
+% claim: S.pull=0.447
 % src: python3 analysis/ft_edge/s16_weights.py 17r --claims @1203fa46d
 % claim: dist.LP.block0.92=1.63e-3
 % claim: dist.LPH01.block4.92=2.10e-3
@@ -14813,8 +14816,9 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_truepred.pdf}
 \caption{Does every network trained on the squared error reproduce the distribution of the target? Yes: the seed-mean
-predicted counts of $\ln(V/B)$ over the 5000 test events at the selected checkpoint follow the true ones within $0.833$
-times the true count's Poisson error in every bin; single seeds stray further in the tail bins of a few events. The
+predicted counts of $\ln(V/B)$ over the 5000 test events at the selected checkpoint follow the true ones in the bulk;
+the largest deviation, $3.33$ times the true count's Poisson error, lies in a tail bin of $1$ true event (the fine-tune
+with the fitted head), where single seeds stray further. The
 errors, $10^{-5}$ to $10^{-4}$, lie far below the bin width, so this checks the networks, it does not separate them. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
 three seeds each. Upper panel: the counts of the true (black) and predicted
@@ -14827,8 +14831,9 @@ with the parent's head at batch size 385 and learning rate 0.0018; sky blue: the
 regression on the frozen parent.}
 \label{fig:ftedge_s18r_truepred}
 % allow: 0.220 5.474 3162 8500 850 5000 1 385 0.0018 10^{-5} 10^{-4} because they are the standardization, the training size, the schedule, the test size, the ratio's unit, the arms' settings and the decades of fig. s18r_measures's test medians
-% src: python3 analysis/ft_edge/s8_dist.py s18r --claims @1d34eb9dd
-% claim: Cmu.pull=0.833
+% src: python3 analysis/ft_edge/s8_dist.py s18r --claims @f2eddb201
+% claim: LPmu.pull=3.33
+% claim: LPmu.pull_ntrue=1
 % figure: analysis/ft_edge/data/s18r_truepred_spec.json drawn by tools/plot.py @1d34eb9dd
 \end{figure}
 
