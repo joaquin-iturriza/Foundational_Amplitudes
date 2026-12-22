@@ -93,6 +93,8 @@ def evaluate(exp, want_grad):
     if want_grad:
         G = {k: {nm: v / n for nm, v in g.items()} for k, g in G.items()}
         # the penalty _batch_loss_lloca adds (lambda * L2): its own term, and in "train", the gradient the optimizer saw
+        if not hasattr(exp, "regularization_lambda"):
+            exp._init_regularization()   # the training's own penalty setup (trajectory.build does not train)
         reg = exp._reg_term(model)
         gr = torch.autograd.grad(reg, list(params.values()), allow_unused=True) if torch.is_tensor(reg) and reg.requires_grad else [None] * len(params)
         G["reg"] = {nm: (g.double() if g is not None else torch.zeros_like(p, dtype=torch.float64)) for (nm, p), g in zip(params.items(), gr)}
@@ -108,7 +110,10 @@ def dot(a, b, m):
 
 
 def run_one(rd):
-    exp, cfg, D = build(rd, os.path.join(os.path.dirname(rd), "zz_h8_" + os.path.basename(rd)))
+    import shutil
+    work = os.path.join(os.path.dirname(rd), "zz_h8_" + os.path.basename(rd))
+    shutil.rmtree(work, ignore_errors=True)   # this tool's own scratch left by a killed job (the rebuild refuses an existing dir)
+    exp, cfg, D = build(rd, work)
     # TF32 rounds matmuls to ~1e-3, above the probe's standardized residuals ~5e-4 (fine_tune.linear_probe_head)
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     model = exp.model
