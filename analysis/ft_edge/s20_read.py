@@ -49,6 +49,9 @@ def read(runs):
            if "error" in r or (a == "LPmu" and not check(r))}
     if bad:
         return {"check failed": bad}
+    unconv = {f"{a}{i}": r["G"]["res_est"][0] for a, rs in by.items() for i, r in rs.items() if r["G"]["res_est"][0] >= RES_TOL}
+    if unconv:   # an unconverged lambda_1(G) decides nothing (design re-review 2026-12-22)
+        return {"unconverged": unconv}
     lp, cm = by["LPmu"], by["Cmu"]
     seeds = sorted(set(lp) & set(cm))
     sp = lambda rs: max(r["G"]["lambda"][0] for r in rs.values()) / min(r["G"]["lambda"][0] for r in rs.values())

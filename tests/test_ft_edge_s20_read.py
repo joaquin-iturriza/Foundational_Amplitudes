@@ -28,3 +28,9 @@ def test_parent_curvature_and_moved_direction():
 def test_failed_check_is_no_outcome():
     runs = [rec("11510", 13.0, rq=1.5)] + [rec(f"1151{i}", 13.0) for i in (1, 2)] + [rec(f"1152{i}", 1.0) for i in range(3)]
     assert "check failed" in S.read(runs)
+
+
+def test_unconverged_is_no_outcome():
+    runs = [rec(f"1151{i}", 13.0) for i in range(3)] + [rec(f"1152{i}", 1.0) for i in range(3)]
+    runs[4]["G"] = dict(runs[4]["G"], res_est=[0.05, 1e-3, 1e-3])
+    assert "unconverged" in S.read(runs)
