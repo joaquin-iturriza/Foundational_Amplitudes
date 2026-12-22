@@ -1,0 +1,209 @@
+{
+ "kind": "ranked",
+ "order": "given",
+ "out": "analysis/ft_edge/figs/ft_edge_s22b_settings",
+ "records": [
+  {
+   "arm": "test",
+   "row": "S",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 2.757740812104158e-06,
+   "xerr": [
+    9.239687090493598e-07,
+    2.389629945081696e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "S",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 2.489997405091583e-06,
+   "xerr": [
+    6.658347192376119e-07,
+    8.525819466883973e-07
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SP",
+   "label": "batch 290, lr $2.8\\times10^{-3}$",
+   "x": 9.83672772398352e-06,
+   "xerr": [
+    1.0783883333592051e-06,
+    2.490846316699001e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SP",
+   "label": "batch 290, lr $2.8\\times10^{-3}$",
+   "x": 9.957702016015457e-06,
+   "xerr": [
+    1.1487242952117534e-06,
+    2.766376914034338e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPatS",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.3704510396138105e-05,
+   "xerr": [
+    4.039317476354811e-06,
+    6.171786905241859e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPatS",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.3557698930016294e-05,
+   "xerr": [
+    3.7699459069010673e-06,
+    6.99658241852568e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPc",
+   "label": "batch 290, lr $1.1\\times10^{-3}$",
+   "x": 1.748966213262842e-05,
+   "xerr": [
+    6.2499328857470964e-06,
+    8.571937650505294e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPc",
+   "label": "batch 290, lr $1.1\\times10^{-3}$",
+   "x": 1.7444585892787005e-05,
+   "xerr": [
+    5.699282265048734e-06,
+    8.003571967312584e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$, searched",
+   "x": 4.689619635194856e-05,
+   "xerr": [
+    1.4889553483439046e-05,
+    6.184950945004505e-05
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$, searched",
+   "x": 4.6339124256601995e-05,
+   "xerr": [
+    1.534457301673711e-05,
+    6.230493429997702e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.6547848003357448e-05,
+   "xerr": [
+    1.2039304050960144e-05,
+    0.00014198872004784663
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 5.018749761495082e-06,
+   "xerr": [
+    7.773901181451504e-07,
+    1.506418920581736e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$",
+   "x": 6.454173025984835e-05,
+   "xerr": [
+    6.344415758108312e-06,
+    1.3040277829090541e-05
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$",
+   "x": 5.939885893311018e-05,
+   "xerr": [
+    1.2417644422157096e-05,
+    1.531432247666938e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "C",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 2.8347159056983474e-05,
+   "xerr": [
+    2.046648932952765e-05,
+    0.00025955188994196843
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "C",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.0110502084467809e-05,
+   "xerr": [
+    2.2802996659756277e-06,
+    2.9398352796858265e-06
+   ]
+  }
+ ],
+ "headings": [
+  [
+   "S",
+   "from scratch, target's own $\\mu$, $\\sigma$"
+  ],
+  [
+   "SP",
+   "from scratch, parent's $\\mu$, $\\sigma$"
+  ],
+  [
+   "LP",
+   "fine-tuned, head fitted on frozen parent"
+  ],
+  [
+   "C",
+   "fine-tuned, parent's head"
+  ]
+ ],
+ "legend": "upper right",
+ "xscale": "log",
+ "xlim": [
+  1e-06,
+  0.003
+ ],
+ "legend_pt": "min",
+ "h_mult": 2.0,
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "lower right",
+ "xlabel": "med $|\\ln[(V/B)_{\\rm pred}/(V/B)_{\\rm true}]|$",
+ "arms": {
+  "test": {
+   "label": "test, lowest-loss checkpoint",
+   "color": "black",
+   "marker": "o"
+  },
+  "val": {
+   "label": "validation, last step",
+   "color": "black",
+   "marker": "o",
+   "open": true
+  }
+ }
+}

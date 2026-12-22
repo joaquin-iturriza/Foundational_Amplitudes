@@ -6,36 +6,49 @@
   "LP": 3,
   "C": 3,
   "LP*": 3,
+  "SPc": 6,
   "SP*": 6
  },
  "gm": {
   "S": {
    "test": 2.76e-06,
-   "val": 2.49e-06
+   "val": 2.49e-06,
+   "val_mse": 1.48e-08
   },
   "SPatS": {
    "test": 1.37e-05,
-   "val": 1.36e-05
+   "val": 1.36e-05,
+   "val_mse": 4.49e-08
   },
   "SP": {
    "test": 9.84e-06,
-   "val": 9.96e-06
+   "val": 9.96e-06,
+   "val_mse": 2.3e-08
   },
   "LP": {
    "test": 1.65e-05,
-   "val": 5.02e-06
+   "val": 5.02e-06,
+   "val_mse": 2.36e-07
   },
   "C": {
    "test": 2.83e-05,
-   "val": 1.01e-05
+   "val": 1.01e-05,
+   "val_mse": 3.03e-07
   },
   "LP*": {
    "test": 6.45e-05,
-   "val": 5.94e-05
+   "val": 5.94e-05,
+   "val_mse": 3.28e-08
+  },
+  "SPc": {
+   "test": 1.75e-05,
+   "val": 1.74e-05,
+   "val_mse": 4.04e-08
   },
   "SP*": {
    "test": 4.69e-05,
-   "val": 4.63e-05
+   "val": 4.63e-05,
+   "val_mse": 2.97e-08
   }
  },
  "ratios": {
@@ -97,6 +110,46 @@
    "val": {
     "ratio": 4.65,
     "band": 1.55
+   }
+  },
+  "SPc/S": {
+   "test": {
+    "ratio": 6.34,
+    "band": 1.51
+   },
+   "val": {
+    "ratio": 7.01,
+    "band": 1.38
+   }
+  },
+  "SP*/SPc": {
+   "test": {
+    "ratio": 2.68,
+    "band": 1.58
+   },
+   "val": {
+    "ratio": 2.66,
+    "band": 1.58
+   }
+  },
+  "SPc/SP": {
+   "test": {
+    "ratio": 1.78,
+    "band": 1.45
+   },
+   "val": {
+    "ratio": 1.75,
+    "band": 1.45
+   }
+  },
+  "LP*/SPc": {
+   "test": {
+    "ratio": 3.69,
+    "band": 1.41
+   },
+   "val": {
+    "ratio": 3.41,
+    "band": 1.47
    }
   }
  },

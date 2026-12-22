@@ -1,0 +1,44 @@
+"""ft_edge step 22 Part B figure: every arm trained for 34000 steps on one-loop e+e- -> t t~ (s22b_read.seeds): the
+test median |ln r| at the selected checkpoint and the val median at the last step, one row per training setting,
+grouped by start and target standardization; geometric mean over seeds, bars the lowest and highest seed.
+    python3 analysis/ft_edge/s22b_fig.py   -> data/s22b_fig_spec.json, figs/ft_edge_s22b_settings.{png,pdf}
+"""
+import json, os, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import s22b_read as B  # noqa: E402
+
+# batch and lr of each arm: data/step21_runs.json, data/step22_runs.json (a fine-tune's lr = lr_scale x 0.007817)
+hp = lambda b, m, e: rf"batch {b}, lr ${m}\times10^{{{e}}}$"
+GROUPS = [(r"from scratch, target's own $\mu$, $\sigma$", [("S", hp(385, 1.8, -3))]),
+          (r"from scratch, parent's $\mu$, $\sigma$", [("SP", hp(290, 2.8, -3)), ("SPatS", hp(385, 1.8, -3)),
+                                                      ("SPc", hp(290, 1.1, -3)), ("SP*", hp(710, 2.9, -2) + ", searched")]),
+          ("fine-tuned, head fitted on frozen parent", [("LP", hp(385, 1.8, -3)), ("LP*", hp(710, 2.9, -2))]),
+          ("fine-tuned, parent's head", [("C", hp(385, 1.8, -3))])]
+
+
+def main():
+    d = B.seeds()
+    assert sorted(a for _, r in GROUPS for a, _ in r) == sorted(d)
+    rec, head = [], []
+    for g, rows in GROUPS:
+        head.append([rows[0][0], g])
+        for a, lab in rows:
+            for m in ("test", "val"):
+                x = B.gm(d[a][m])
+                rec.append({"arm": m, "row": a, "label": lab, "x": x, "xerr": [x - min(d[a][m]), max(d[a][m]) - x]})
+    spec = {"kind": "ranked", "order": "given", "out": "analysis/ft_edge/figs/ft_edge_s22b_settings", "records": rec,
+            "headings": head, "legend": "upper right", "xscale": "log", "xlim": [1e-6, 3e-3], "legend_pt": "min", "h_mult": 2.0,
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
+            "xlabel": r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$",
+            "arms": {"test": {"label": "test, lowest-loss checkpoint", "color": "black", "marker": "o"},
+                     "val": {"label": "validation, last step", "color": "black", "marker": "o", "open": True}}}
+    p = os.path.join(HERE, "data", "s22b_fig_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+
+
+if __name__ == "__main__":
+    main()
