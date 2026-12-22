@@ -148,3 +148,15 @@ CC and Jean Zay, Jean Zay only by his word; Joaquin away: the read goes on and t
 to the D746 question arriving mid-run changes no running arm (the reads stand under either answer). The reference for
 'the edge' stays S (the target's own standardization, as every earlier step); SP and SPatS are read beside it to split
 the gap, not in its place.
+=== Revision 2 text fixes (re-review FIX at 81bbccafc; the launch path passed) ===
+Outcome (b) replaced, one label per case (R1's single-arm noise from the same estimate: a ratio of two 3-seed means,
+sigma(ln) ~ 0.32, 2-sigma ~ 1.9x; the reader computes the actual bands):
+  (b)  floor: q2 within [1/2.4, 2.4] and S falls beyond its own R1 band: the standardization's cost does not shrink with
+       compute; next as written above (the D746 question stays as asked).
+  (b') converged: neither S nor SP (nor SPatS) moves beyond its R1 band: the cost is a floor at this D, next as (b).
+  unresolved at 3 seeds: q2 within the band but its point estimate below 1/1.5 (leans to pace): next, seeds 45-47 for S
+       and SPatS only (6 runs, ~10 GPU-h, its own submission).
+SPatS's 1x point: the evidence for step 11's launch path is step 16's control C (FatS at the 2026-12-21 launch path)
+within step 11's FatS at every read (val ratios 1.10, 0.766, 0.812, 1.21 at 885, 1882, 5830, 8500; par:ftedge_headbody).
+Case: if SPatS(34k)/SPatS(8.5k) is the only R1 ratio out of line with S and SP, the 1x point is suspect: SPatS rerun at
+8500 for seeds 42-44 (3 runs, ~1.2 GPU-h) before q2 is read (step 15's same-config rerun was 11x off).
