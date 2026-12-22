@@ -15401,7 +15401,8 @@ search did not find a better one. Its choice ends $17.0$ times above on the test
 of the log ratio from the seeds) and $18.6$ times on the final validation median (band $1.49$). On the test median it is $4.77$ times
 above the earlier choice (band $1.52$) and $2.68$ times above the control (band $1.58$), which itself ends
 $6.34$ times above (band $1.51$). The smallest cost we have at $34000$ steps therefore remains $3.57$ on the test median
-and $4.00$ on the validation median. The search does not exclude that better hyperparameters exist. The mean squared
+and $4.00$ on the validation median. The search does not exclude that better hyperparameters exist: none of its completed trials has a learning rate in the
+range that holds the other three settings (Sec.~\ref{par:ftedge_tail}). The mean squared
 error of $\ln(V/B)$ does not resolve any of these differences: the selected choice over the target's own standardization is $2.19$ on
 the test set with a band of $10.8$, and over the earlier choice $1.40$ with a band of $9.25$. Why the search
 ends at a setting with a larger median is read in Sec.~\ref{par:ftedge_tail}.
@@ -15662,8 +15663,8 @@ The parent's standardization is $37.5$ times wider than the target's own spread.
 therefore moves the prediction $37.5$ times further in units of the target, unless the network learns to compensate. We test
 how much it compensates. From four checkpoints after the warmup we continue each run for ten optimizer steps with its own optimizer state, and
 measure the root-mean-square change of the output on the validation events per step (Fig.~\ref{fig:ftedge_s22_probe}). For every network at the
-parent's standardization this change is between $2.88$ and $11.0$ times that of the network at the target's own: more than full
-compensation, which would give $1$, and less than none. The ten steps mostly cancel: the net change is
+parent's standardization this change is between $2.88$ and $11.0$ times that of the network at the target's own. Full
+compensation would give $1$ and none $37.5$, so the networks compensate for part of the width. The ten steps mostly cancel: the net change is
 between $0.00834$ and $0.0388$ of the sum of the single ones.
 The outcome rule fixed before the data names three cases, no compensation, full compensation and partial. All networks at both horizons
 fall into the third. The rule also asks that each rebuilt network reproduce the stored validation error. By the first three
@@ -15678,14 +15679,19 @@ allows for that noise and was written after the data. The ratios themselves chan
 % allow: 37.5 1 because 37.5 = 5.474/0.1459 (s22_probe_read.R) and full compensation
 
 We then ask when the gap to the network at the target's own standardization is set. We repeat the last part of the runs with a checkpoint every
-$1068$ steps (Fig.~\ref{fig:ftedge_s22c_ratio}). Up to the last $1000$ steps the gap does not close: after the warmup the
+$1068$ steps (Fig.~\ref{fig:ftedge_s22c_ratio}). Up to the last $1000$ steps the gap stays: after the warmup the
 network from scratch stays between $9.24$ and $20.4$ times above, the fitted-head fine-tune between $4.52$ and $9.92$. At the last step
-the ratios are $5.89$ (band $1.30$) and $2.18$ (band $1.35$), and $4.38$ (band $1.49$) for the fine-tune with the parent's head. All three close as the learning rate falls, and
+the ratios are $5.89$ (band $1.30$) and $2.18$ (band $1.35$), and $4.38$ (band $1.49$) for the fine-tune with the parent's head. All three narrow as the learning rate falls and none closes, and
 the fine-tune gains on the network from scratch at the same standardization, from $0.650$ (band $1.15$) at $k/T=0.686$ to $0.371$ (band $1.34$).
-A larger step in units of the target and a gap that closes when the steps shrink fit together: the error during training is then set by the step
+Most of its head start is lost earlier, during the warmup: over the network from scratch its median is $2.65\times10^{-4}$ at step $4$,
+$0.111$ at step $120$ and $0.341$ at step $1144$, a third of the way through the warmup.
+A larger step in units of the target and a gap that narrows when the steps shrink fit together: the error during training is then set by the step
 and not by what the network can represent. This is consistent with the two reads and not a test of it.
 These gaps are not noise of the evaluation. Ten evaluations of the same checkpoint give a validation squared error that varies by at
 most $6.04\times10^{-4}$ of its value (standard deviation) in any of these networks. What the same noise does during training we have not read.
+At $34000$ steps the pretraining therefore leaves the fine-tune ahead of a network from scratch at the same standardization, and behind
+one at the target's own. The distributions and regions of these networks are those of
+Figs.~\ref{fig:ftedge_s22b_delta}--\ref{fig:ftedge_s22b_measures}.
 % src: python3 analysis/ft_edge/s22c_read.py --test --claims @abe16336b
 % claim: range_after_warmup.SPatS/S.min=9.24
 % claim: range_after_warmup.SPatS/S.max=20.4
@@ -15698,12 +15704,15 @@ most $6.04\times10^{-4}$ of its value (standard deviation) in any of these netwo
 % claim: ratios.C/S.per_k.34000.ratio=4.38
 % claim: ratios.C/S.per_k.34000.band=1.49
 % claim: ratios.LP/SPatS.per_k.23320.ratio=0.650
+% claim: ratios.LP/SPatS.per_k.4.ratio=2.65e-4
+% claim: ratios.LP/SPatS.per_k.120.ratio=0.111
+% claim: ratios.LP/SPatS.per_k.1144.ratio=0.341
 % claim: ratios.LP/SPatS.per_k.23320.band=1.15
 % claim: ratios.LP/SPatS.per_k.34000.ratio=0.371
 % claim: ratios.LP/SPatS.per_k.34000.band=1.34
 % src: python3 analysis/ft_edge/s22_r11_read.py @a03395a19
 % claim: s21_scr.rel_sd_max=6.04e-4
-% allow: 34000 1068 1000 0.686 because the horizon, the checkpoint spacing (rounded) and the checkpoint's position
+% allow: 34000 1068 1000 0.686 4 120 1144 because the horizon, the checkpoint spacing (rounded) and the checkpoints' positions
 
 The other reads of the same runs do not single out one network. After the warmup the output changes between two checkpoints by about as much as the
 error that is left (Fig.~\ref{fig:ftedge_s22_outputs}). On the straight line from the starting to the selected weights the error stays high until the very end
@@ -15739,7 +15748,7 @@ $\sigma$; their head is first fitted with the other weights fixed, or kept. Poin
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s22c_ratio.pdf}}
-\caption{The gap between the networks at the parent's standardization and the one at the target's own closes only as the learning rate falls to zero.
+\caption{The gap between the networks at the parent's standardization and the one at the target's own narrows only as the learning rate falls to zero, and stays open.
 One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, from the end of the warmup on. Left: median $|\ln r|$ on the validation events, geometric
 mean over seeds, bands the lowest and highest seed. Right: the same over that of the first arm, the network from scratch with the target standardized by
 its own mean $\mu$ and width $\sigma$, bands two standard errors of the log ratio; dashed: the fine-tune with the fitted head over the network from scratch at the
@@ -15753,7 +15762,7 @@ one step after another one.}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s22c_traj.pdf}}
-\caption{While the gap closes at the end of training the weights hardly move. The runs of Fig.~\ref{fig:ftedge_s22c_ratio}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. In reading order: median
+\caption{While the gap narrows at the end of training the weights hardly move. The runs of Fig.~\ref{fig:ftedge_s22c_ratio}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. In reading order: median
 $|\ln r|$ on the validation events, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; the same over that on the training events; the same over that of a linear fit on the last
 representation; the median over blocks of $\Delta_g(k,0)$, the distance $|\theta_g(k)-\theta_g(0)|/|\theta_g(0)|$ of the weights from the start; the head's distance; the median over
 weight groups of the change per step since the previous checkpoint $k'$; the norm of the optimizer's momentum. First arm: from scratch with the target's own mean $\mu$ and width $\sigma$, whose
