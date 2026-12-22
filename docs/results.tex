@@ -14868,9 +14868,8 @@ $2.61\times10^{-4}$, against $3.19$ to $3.22$. Along the steepest-descent direct
 on the four step fractions, the curvature is alike for the two fine-tunes, $56.7$ to $107$ against $63.9$ to $64.2$ in
 the standardized squared error per squared parameter norm, so the first update is $152$ to $274$ times longer than the
 best step along it, where the parent's-head fine-tune takes $0.0214$ to $0.0217$ of its best step. Along $d_1$ itself
-the curvature is higher than for the parent's-head fine-tune, $1.50$ to $3.04$ against $0.255$ to $0.281$: the first
-update puts more of its length into stiff directions. This means that the optimizers' first step, whose size the
-learning rate sets rather than the gradient, overshoots a start that lies close to a minimum. That direction is the
+the curvature is higher than for the parent's-head fine-tune, $1.50$ to $3.04$ against $0.255$ to $0.281$. This means that the optimizers' first step, whose size the
+learning rate sets rather than the gradient, overshoots a start that lies close to a minimum. The steepest-descent direction stepped here is the
 negative gradient rescaled to $d_1$'s norm separately on the Muon matrices and the AdamW parameters, not the gradient
 itself; the curvature along the gradient and the Hessian's stiff directions are not read here. On the likelihood the same start rises less ($1.04$ to $1.06$-fold along $d_1$).
 % src: python3 analysis/ft_edge/s19_read.py --claims @9d5fe8b60
@@ -14917,7 +14916,7 @@ itself; the curvature along the gradient and the Hessian's stiff directions are 
 \caption{Why does the first update lose the fitted start? Not by its mini-batch noise; the start lies close to a minimum:
 for the fine-tune with the head fitted on the frozen parent and its mean trained on the squared error, the replays of the
 first update on the full batch rise like the run's own update and the fresh mini-batches, the steepest descent at the
-same norm rises up to $33.9$-fold at $\alpha=1$ (highest seed), and random directions stay flat; the curvature along the rescaled steepest descent (lower middle) is
+same norm rises up to $33.9$-fold at $\alpha=1$ (highest seed), and random directions stay flat; the curvature along the rescaled steepest descent (lower row, second panel) is
 that of the parent's-head fine-tune, while the gradient (lower left) is about $10^4$ times smaller and the optimizers' step, normalized by Muon and AdamW, does not shrink with it. One-loop
 $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every fine-tune,
 $D_{\rm train}=3162$ training events, batch size 385, three seeds each; every read at the step-1 checkpoint (the
@@ -14928,7 +14927,7 @@ Gaussian negative log-likelihood). The directions $d$, in the legend's order: ve
 replayed on the full-batch gradient at both steps 0 and 1; green, replayed on the full-batch gradient at step 1; amber,
 replayed on eight fresh mini-batches; black, the run's own first update $d_1$; blue, four random Gaussian directions; all but $d_1$ rescaled per optimizer (Muon matrices, AdamW parameters) to the norm of $d_1$ there. Lower
 row, for the networks trained on the squared error: left, the norm of the full-batch gradient $|g|$ of
-$L_{\rm MSE}$ at $\theta_1$ (the exact norm); middle, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
+$L_{\rm MSE}$ at $\theta_1$ (the exact norm); second, the curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$ along the unit vector of
 $-g$ rescaled per optimizer to $d_1$'s norm (vermillion) and of $d_1$ (black), from a quadratic fit to the four values of $\alpha$, in the standardized squared
 error per squared parameter norm (from scratch the fit does not resolve the curvature: along $d_1$ it changes sign over the seeds, along the rescaled $-g$ when a cubic term is added; so no point). Markers, slightly offset in $\alpha$ so they do not overlap: geometric
 mean over the seeds (amber and blue: over seeds and draws); bars: lowest and highest.}
