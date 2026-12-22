@@ -302,12 +302,17 @@ def probe_from(exp, ck_path, n, read):
 
 def run_skips(rd, k, w=500):
     """the run's own non-finite skips (train_steps.npz, skipped steps included) within w steps of k; None without it"""
-    f = next((p for p in (os.path.join(rd, "train_steps.npz"), os.path.join(os.path.dirname(rd), "train_steps.npz"))
-              if os.path.exists(p)), None)   # a continuation's read/ dir: the run's log one level up
-    if f is None:
+    from omegaconf import OmegaConf
+    off, f = 0, os.path.join(rd, "train_steps.npz")
+    up = os.path.join(os.path.dirname(rd), "train_steps.npz")
+    if not os.path.exists(f) and os.path.exists(up):
+        # a continuation's read/ dir: its log one level up counts from the continuation's start (its loop runs from 0)
+        f, t_ = up, OmegaConf.load(os.path.join(os.path.dirname(rd), "config.yaml")).training
+        off = int(t_.increment_steps) - int(t_.iterations)
+    if not os.path.exists(f):
         return None
     t = np.load(f)
-    m = np.abs(t["step"] - k) <= w
+    m = np.abs(t["step"] + off - k) <= w
     return int((~np.isfinite(t["grad_norm"][m])).sum())
 
 

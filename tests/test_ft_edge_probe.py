@@ -79,3 +79,17 @@ def test_counts_skipped_steps(tmp_path):
     e = FakeExp(5.47); e.skip_at = 33
     row = TJ.probe_from(e, p, 10, e.read)
     assert row["skipped"] == 1 and 33 not in e.steps_taken
+
+
+def test_run_skips_continuation_offset(tmp_path):
+    """a continuation's train_steps.npz counts from its start (23320 = increment_steps - iterations): run_skips on its
+    read/ dir shifts the steps to absolute k (repo review ed74daaa9)"""
+    import numpy as np, yaml
+    import trajectory as TJ
+    c = tmp_path / "trial_12100"; (c / "read").mkdir(parents=True)
+    yaml.safe_dump({"training": {"increment_steps": 34000, "iterations": 10680}}, open(c / "config.yaml", "w"))
+    g = np.ones(10680); g[24388 - 23320] = np.nan; g[24388 - 23320 + 600] = np.inf
+    np.savez(c / "train_steps.npz", step=np.arange(10680), grad_norm=g)
+    assert TJ.run_skips(str(c / "read"), 24388) == 1 and TJ.run_skips(str(c / "read"), 30000) == 0
+    np.savez(tmp_path / "train_steps.npz", step=np.arange(30000), grad_norm=np.where(np.arange(30000) == 24388, np.nan, 1.0))
+    assert TJ.run_skips(str(tmp_path), 24388) == 1   # a run's own log: absolute steps, no shift
