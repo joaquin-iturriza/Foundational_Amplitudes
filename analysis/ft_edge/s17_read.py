@@ -219,7 +219,7 @@ def main():
                          + [(a, b) for a in ("LP", "LPH0", "LPH01", "C") for b in ("SP", "S")]}
     res["apart_points"] = APART
     res["rise_416_over_1"] = {a: r3(res["arms"][a]["val_416"]["g"] / res["arms"][a]["val_1"]["g"]) for a in ("LP", "LPH0", "LPH01")}
-    # the first steps (step 18's prior): the training MSE of ln(V/B) (the loss the run minimizes, up to sigma^2) and
+    # the first steps (step 18's prior): the training MSE of ln(V/B) (the mean's error; the run minimizes the Gaussian NLL, h8_read.py) and
     # the scheduled lr, gmean over seeds, at the first read steps
     res["first_steps"] = {a: {str(k): {"train_mse": r3(g([s["train"]["mse"] for _, x in rs for s in x.get("steps", [])
                                                           if s["step"] == k])),
