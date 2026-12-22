@@ -4,7 +4,8 @@ previous checkpoint ||theta_k,g - theta_k',g|| / ||theta_k',g|| (trajectory.py d
 optimizer's momentum buffer, for the from-scratch networks (own and parent's standardization), the fine-tune rerun and
 three of its changed versions; each the geometric mean over seeds with the lowest-highest seed as a band (D254), from
 data/step16r_traj.json.
-    python3 analysis/ft_edge/s16_weights.py   -> figs/ft_edge_s16_weights.png/.pdf, data/s16_weights_spec.json
+    python3 analysis/ft_edge/s16_weights.py [17r]   -> figs/ft_edge_s1{6,7}_weights.png/.pdf, data/s1{6,7}_weights_spec.json
+17r: the same for step 17's runs (data/step17r_traj.json, s17_read's arms and colours).
 """
 import json, os, subprocess, sys
 
@@ -16,6 +17,10 @@ sys.path.insert(0, HERE)
 import s16_read as S  # noqa: E402   arms in step 16's names and colours
 
 ARMS = ("S", "SP", "C", "LP", "SR", "FZ")
+if sys.argv[1:2] == ["17r"]:
+    import s17_read as S  # noqa: E402,F811
+    ARMS = tuple(S.ARMS)
+TAG = "s17" if sys.argv[1:2] == ["17r"] else "s16"
 GROUPS = (("embedding_frames", "input embedding"), ("block0", "block 0"), ("block4", "block 4"), ("block7", "block 7"),
           ("head", "head"))
 
@@ -49,11 +54,11 @@ def main():
     panels = ([{"label": lab, "ylabel": D, "yscale": "log", "vlines": [850]} for _, lab in GROUPS]
               + [{"label": "all groups", "ylabel": r"$\|m_k\|$", "yscale": "log", "vlines": [850]}]
               + [{"label": lab, "ylabel": U, "yscale": "log", "vlines": [850]} for _, lab in GROUPS])
-    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s16_weights", "arms": arms, "records": rec,
+    spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{TAG}_weights", "arms": arms, "records": rec,
             "sharey": False, "ncols": 6, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right", "panel_loc": "upper left",
             "panels": panels}
-    p = os.path.join(HERE, "data", "s16_weights_spec.json")
+    p = os.path.join(HERE, "data", f"{TAG}_weights_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 

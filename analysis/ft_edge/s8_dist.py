@@ -36,6 +36,8 @@ SETS["s16r"] = {a: (lab, c) for a, (lab, c, _) in s16_read.ARMS.items()}
 # s16r's delta plot in two panels (cold read 2026-12-21: six curves overlap in one): the from-scratch networks with the
 # earlier fine-tune and its rerun; the rerun with the four changed fine-tunes
 PANELS = {"s16r": [("S", "SP", "FatS", "C"), ("C", "LP", "HR", "SR", "FZ")]}
+import s17_read  # noqa: E402   step 17's arms in its figures' names and colours
+SETS["s17r"] = {a: (lab, c) for a, (lab, c, _) in s17_read.ARMS.items()}
 # a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
 INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
@@ -119,7 +121,7 @@ def measures(s):
 
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
-    mk = {a: v[2] for a, v in s16_read.ARMS.items()} if s == "s16r" else {}   # step 16's markers as in its trajectory figure
+    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
     arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
             for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
     rec = []

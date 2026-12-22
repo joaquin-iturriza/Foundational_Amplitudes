@@ -210,6 +210,24 @@ def collect_traj():
     print(f"{sum('missing' not in v for v in d.values())} of {len(d)} trajectories")
 
 
+def collect_traj_cat():
+    """collect_traj without a CPU job (CC's CPU queue held step 17's for over a day): each run's trajectory.json read by
+    `cat` on the login node (a read, no script), the same {run_dir: trajectory, or missing} -> data/step<STEP>_traj.json"""
+    import subprocess
+    runs = [r["run_dir"] for r in json.load(open(os.path.join(DATA, f"step{STEP}_runs.json")))]
+    cmd = "for d in " + " ".join(runs) + "; do echo \"FTTRAJ $d\"; cat $d/trajectory.json 2>/dev/null || echo MISSING; echo; done"
+    r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", cmd], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-500:]
+    d = {}
+    for b in r.stdout.split("\nFTTRAJ ")[1:]:
+        rd, body = b.split("\n", 1)
+        body = body.strip()
+        d[rd] = {"missing": "no trajectory.json"} if body.startswith("MISSING") else json.loads(body)
+    assert set(d) == set(runs), sorted(set(runs) - set(d))
+    json.dump(d, open(TRAJ, "w"))
+    print(f"{sum('missing' not in v for v in d.values())} of {len(d)} trajectories")
+
+
 def nullp_read(cells, dsave):
     """The null-parent 2x2 in median |ln| (ft_edge step 2's design-review point 1): per target and D, null (the fine-tune
     path, a fresh init), pre (the parent's weights) and scr (dsave's scratch cell, same HPs) on all test events and per
@@ -481,6 +499,9 @@ def fig_zng4g(cells, ps):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["collect"]:   # collect <set> [<site> [<output file>]]
         collect(*sys.argv[2:5])
+        sys.exit()
+    if sys.argv[1:3] == ["traj", "--cat"]:
+        collect_traj_cat()
         sys.exit()
     if sys.argv[1:2] == ["traj"]:
         collect_traj()
