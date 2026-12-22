@@ -14689,8 +14689,8 @@ through step 43. The first update descends the squared error to first order (cos
 the negative gradient, $0.109$ to $0.169$ over the seeds) and still raises it: along the update the training squared
 error grows $1.14$-fold at half the step, $1.61$-fold at the full step and $3.50$-fold at twice the step, against
 $1.05$-fold at the full step on the likelihood, while every other network lowers it along its own first update. Since the error already rises at half the step in every seed, the fitted start lies in a
-valley of the squared error narrower than the first update. On this loss too the fine-tune does not keep the
-parent's edge. On the test median at the selected checkpoint the fine-tune with the fitted head reaches
+valley of the squared error narrower than the first update. At the likelihood's settings, not searched for this loss, the fine-tune does not keep the
+parent's edge on it either. On the test median at the selected checkpoint the fine-tune with the fitted head reaches
 $1.11\times10^{-4}$ and that with the parent's head $1.53\times10^{-4}$, against $1.12\times10^{-5}$ from scratch at
 the target's own standardization: $9.89$ and $13.6$ times, beyond the bands of $4.73$ and $2.38$
 (Fig.~\ref{fig:ftedge_s18r_measures}). On the mean squared error of $\ln(V/B)$ the two fine-tunes lie $8.11$ and
@@ -14759,7 +14759,7 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 \begin{figure}[t]
 \centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s18r_measures.pdf}
-\caption{Does a fine-tune whose mean is trained on its squared error keep the parent's edge? No: on the test median
+\caption{Does a fine-tune whose mean is trained on its squared error keep the parent's edge? Not at the likelihood's settings: on the test median
 both fine-tunes lie $9.89$ and $13.6$ times above the from-scratch network at the target's own standardization on the
 same loss, beyond the band, while from scratch the two losses lie within the band of each other; the fine-tune with the
 fitted head lies $3.94$ times above its likelihood counterpart, within the seed spread of $4.73$. On the mean of
