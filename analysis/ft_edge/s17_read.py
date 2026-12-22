@@ -134,6 +134,8 @@ def part_b(by):
         [s["refit_blocks"][b] for _, x in rs for s in x.get("steps", []) if s["step"] == k])
         for b in BLOCKS} for k in (1, 885, 1882, 8500)} for a, rs in by.items()}
     # each arm's range of q over the blocks (gmean over seeds), the text's summary of the q panel
+    out["q_inv_range"] = {a: [r3(1 / min(v["g"] for v in q.values())), r3(1 / max(v["g"] for v in q.values()))]
+                          for a, q in out["q"].items()}   # the improvement factors 1/q, largest first
     out["q_range"] = {a: [r3(min(v["g"] for v in q.values())), r3(max(v["g"] for v in q.values()))] for a, q in out["q"].items()}
     return out
 
@@ -216,6 +218,7 @@ def main():
                          for A, B_ in [("LPH0", "LP"), ("LPH01", "LP"), ("LP", "C"), ("LPH0", "C"), ("LPH01", "C"), ("SP", "S")]
                          + [(a, b) for a in ("LP", "LPH0", "LPH01", "C") for b in ("SP", "S")]}
     res["apart_points"] = APART
+    res["rise_416_over_1"] = {a: r3(res["arms"][a]["val_416"]["g"] / res["arms"][a]["val_1"]["g"]) for a in ("LP", "LPH0", "LPH01")}
     # the first steps (step 18's prior): the training MSE of ln(V/B) (the loss the run minimizes, up to sigma^2) and
     # the scheduled lr, gmean over seeds, at the first read steps
     res["first_steps"] = {a: {str(k): {"train_mse": r3(g([s["train"]["mse"] for _, x in rs for s in x.get("steps", [])
