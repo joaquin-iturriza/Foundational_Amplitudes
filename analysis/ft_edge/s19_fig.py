@@ -69,7 +69,7 @@ def main():
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s19_dirs", "arms": arms, "records": rec,
             "sharey": False, "ncols": 4, "legend_spare": True, "xscale": "log", "xlabel": r"$\alpha$ in $\theta_1+\alpha d$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
-            "panels": [{"label": A18[n][0].replace("; ", ";\n"), "ylabel": yl, "yscale": "log", **al, **PAN[n]} for n in NETS]
+            "panels": [{"label": A18[n][0].replace("; ", ";\n").replace("fine-tuned, head", "fine-tuned,\nhead"), "ylabel": yl, "yscale": "log", **al, **PAN[n]} for n in NETS]
                       + [{"label": "", "ylabel": r"$|g|$ of $L_{\rm MSE}$ at $\theta_1$", "yscale": "log", **cat},
                          {"label": "", "ylabel": r"curvature $\hat u^{\rm T}H\hat u$ of $L_{\rm MSE}$", "yscale": "log", **cat}]}
     p = os.path.join(HERE, "data", "s19_fig_spec.json")
