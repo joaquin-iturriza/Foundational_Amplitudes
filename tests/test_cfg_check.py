@@ -139,6 +139,7 @@ def test_a_control_difference_stops_a_first_segment_whatever_cfg_check_stop_says
     pytest.importorskip("torch")
     import base_experiment as B
     monkeypatch.setenv("CFG_CONTROL", runs["Fdir"]); monkeypatch.setenv("CFG_DECLARED", ",".join(FT))
+    monkeypatch.setenv("CFG_ITEM", "loop_transfer_uudd")
     for blk in ({}, {"cfg_check": {"stop": False}}, {"cfg_check": {"stop": True}}):   # absent, as saved (job_rerun_trial), on
         with pytest.raises(RuntimeError, match="data.drop_properties"):
             B.BaseExperiment._cfg_check(_exp(dict(runs["S"], **blk), runs["Sdir"]))
@@ -146,6 +147,23 @@ def test_a_control_difference_stops_a_first_segment_whatever_cfg_check_stop_says
     B.BaseExperiment._cfg_check(_exp(runs["S"], runs["Sdir"]), None, "end")   # the end never stops
     monkeypatch.setenv("CFG_CONTROL", str(runs["tmp"] / "no_such_control"))   # found False: no stop
     B.BaseExperiment._cfg_check(_exp(runs["S"], runs["Sdir"]))
+
+
+@pytest.mark.parametrize("item", ["kit_twoloop_data", None])   # uncalibrated, unknown
+def test_a_control_difference_of_an_uncalibrated_or_unknown_item_is_recorded_not_stopped(runs, monkeypatch, item):
+    pytest.importorskip("torch")
+    import base_experiment as B
+    monkeypatch.setenv("CFG_CONTROL", runs["Fdir"]); monkeypatch.setenv("CFG_DECLARED", ",".join(FT))
+    monkeypatch.delenv("CFG_ITEM", raising=False)
+    if item:
+        monkeypatch.setenv("CFG_ITEM", item)
+    B.BaseExperiment._cfg_check(_exp(runs["S"], runs["Sdir"]))
+    assert json.load(open(f"{runs['Sdir']}/cfg_check.json"))["stop"]
+
+
+def test_add_env_names_the_item_from_the_submit_command():
+    assert cfg_pairs.add_env(["site", "submit", "--item", "i1", "--", "job"], "c", [])[-5:] == ["--env", "CFG_CONTROL=c", "--env", "CFG_ITEM=i1", "--", "job"][-5:]
+    assert "CFG_ITEM=i1" not in " ".join(cfg_pairs.add_env(["site", "submit", "--item", "i1", "--", "job"], None, []))
 
 
 def test_parent_and_segment_differences_are_recorded_not_stopped(runs, monkeypatch):

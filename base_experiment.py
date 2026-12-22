@@ -405,7 +405,7 @@ class BaseExperiment:
         if not self.is_main_process():   # one writer of cfg_check.json
             return
         try:
-            from tools.cfg_check import check_run
+            from tools.cfg_check import check_run, CALIBRATED_ITEMS
             rec = check_run(yaml.safe_load(OmegaConf.to_yaml(self.cfg)), prev, self.cfg.run_dir if self.cfg.save else None, when,
                             prev_error=prev_error)
         except Exception as e:
@@ -413,10 +413,10 @@ class BaseExperiment:
             return
         if when == "start" and rec["stop"]:
             LOGGER.warning(f"CFG_CHECK STOP {rec['stop']}")
-            # a named control (CFG_CONTROL, calibrated: loop_transfer_uudd step 40) always stops a first segment, whatever
+            # a named control (CFG_CONTROL of a CALIBRATED_ITEMS item, env CFG_ITEM; any other item only records) always stops a first segment, whatever
             # a saved config's cfg_check.stop says (job_rerun_trial.sh relaunches from one); a resumed segment only records
             # (its trained steps are kept); parent and previous-segment stops only under cfg_check.stop (not calibrated)
-            ctl = [x for x in rec["stop"] if x[0] in rec["controls"]] if not getattr(self, "warm_start", False) else []
+            ctl = [x for x in rec["stop"] if x[0] in rec["controls"]] if not getattr(self, "warm_start", False) and os.environ.get("CFG_ITEM") in CALIBRATED_ITEMS else []
             if self.cfg.get("cfg_check", {}).get("stop", False):
                 ctl = rec["stop"]
             if ctl:

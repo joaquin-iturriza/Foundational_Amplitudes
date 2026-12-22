@@ -36,6 +36,11 @@ PARENT = ("data.drop_properties", "data.species_onehot", "data.use_PIDs", "use_P
           "data.resonance_per_event", "data.offshell_per_event", "data.target_propagator")
 
 
+# Items whose CFG_CONTROL comparison was calibrated on their run pairs; only their runs stop on a control difference
+# (base_experiment._cfg_check, item from env CFG_ITEM set by sweep/cfg_pairs.add_env). A study joins this set after its
+# pairs pass `tools/cfg_check.py --item <study>`.
+CALIBRATED_ITEMS = {"loop_transfer_uudd"}
+
 def same(k, a, b):
     """equal as written; training.lr to 1e-6 relative (the control's config rounds it, 1e-9 apart on the first run)"""
     if k == "training.lr" and a is not None and b is not None:
