@@ -447,6 +447,7 @@ def panels(ps, spec, recs):
             ax.xaxis.set_major_formatter(mt.FuncFormatter(_lab))
             if pn.get("xticklabels"):   # named categories (e.g. a ladder of settings) in place of numbers
                 ax.set_xticklabels(pn["xticklabels"])
+                ax.xaxis.set_minor_locator(mt.NullLocator())   # no log minor ticks between categories (cold read 2026-12-22)
         if pn.get("xtop"):   # a second x scale on top at the same positions (e.g. epochs of each batch size at fixed steps)
             import matplotlib.ticker as mt
             t = ax.secondary_xaxis("top")

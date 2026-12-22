@@ -80,8 +80,10 @@ def s18():
     # the legend keys colour (the arm, step 17's name) and line (the loss) apart: eight full names do not fit its box
     arms = {f"key_{a}": {"label": ARMS[a][0], "color": ARMS[a][1], "marker": ARMS[a][2], "ms": 2.5, "key": True}
             for a in ("S", "SP", "C", "LP")}
-    arms["key_nll"] = {"label": "Gaussian NLL", "color": "black", "marker": "None", "key": True}
-    arms["key_mse"] = {"label": "mean on its squared error", "color": "black", "marker": "None", "line": "--", "key": True}
+    # the loss keyed by line and marker fill together, as the arms draw it (cold read 2026-12-22: open markers unkeyed)
+    arms["key_nll"] = {"label": "Gaussian NLL", "color": "black", "marker": "o", "ms": 2.5, "key": True}
+    arms["key_mse"] = {"label": "mean on its squared error", "color": "black", "marker": "o", "ms": 2.5, "line": "--",
+                       "open": True, "key": True}
     for k, (lab, c, m, ls) in A18.items():
         arms[k] = {"label": None, "color": c, "marker": m, "ms": 2.5, "line": ls, **({"open": True} if ls == "--" else {})}
         arms[k + "_b"] = {"label": None, "color": c, "band": True}
@@ -155,8 +157,8 @@ def grad():
             pt(0, a, int(kb), [r["grad"][kb]["all"]["cos_mu_sigma"] for r in by[a]])
             pt(1, a, int(kb), [r["update"][kb]["all"]["gmu_dot_d"] for r in by[a]])
             pt(2, a, int(kb), [r["update"][kb]["all"]["gsigma_dot_d"] for r in by[a]])
-        for j, (gk, _) in enumerate(GROUPS):
-            pt(3, a, 4 ** j, [r["update"]["1"][gk]["gnll_dot_d"] for r in by[a]])
+        for j, (gk, _) in enumerate(GROUPS):   # categories 6x apart, arms dodged ~1.35x apart with pt's own (cold read: overlapping marks)
+            pt(3, a, 6 ** j * (off[a] ** (np.log(1.25) / np.log(1.08))), [r["update"]["1"][gk]["gnll_dot_d"] for r in by[a]])
     kt = {"xticks": [1, 5, 10], "xticklabels": ["1", "5", "10"]}
     lt = 1e-5   # symlog's linear range: below the smallest first-order change the text reads (7.2e-5)
     yt = {"yticks": [-1e3, -10.0, -0.1, -1e-3, -1e-5, 0.0, 1e-5, 1e-3, 0.1]}
@@ -170,7 +172,7 @@ def grad():
                        {"label": "", "ylabel": r"$g_\mu\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_\sigma\cdot d_k$", "yscale": "symlog", "ylinthresh": lt, **kt, **yt},
                        {"label": "", "ylabel": r"$g_{\rm NLL}\cdot d_1$ in the group", "yscale": "symlog", "ylinthresh": lt, **yt,
-                        "xlabel": "parameter group", "xticks": [4 ** j for j in range(len(GROUPS))],
+                        "xlabel": "parameter group", "xticks": [6 ** j for j in range(len(GROUPS))],
                         "xticklabels": [n for _, n in GROUPS]}]}
     p = os.path.join(HERE, "data", "h8_grad_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
