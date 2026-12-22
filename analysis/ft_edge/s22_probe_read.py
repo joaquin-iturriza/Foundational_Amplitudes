@@ -206,6 +206,10 @@ def main():
                                "outcome": outcome(rho, b, "failed" if fid_bad & {a, "S"} else state[a])}
             arms[a] = {"label": LAB[a][0], "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "-"}
             arms[a + "b"] = {"label": None, "color": LAB[a][1], "band": True}
+    if any(x["arm"] == "S" for x in out["fidelity_failed"]):   # S is every label's reference (revision 7: S refuses all)
+        for v in out.values():
+            if isinstance(v, dict) and "outcome" in v and v["outcome"] != "incomplete":
+                v["outcome"] = "check failed"
     json.dump(out, open(os.path.join(HERE, "data", "s22_probe_read.json"), "w"), indent=1)
     ylab = r"$\rho_1=\mathrm{rms}\,\Delta f_X/\mathrm{rms}\,\Delta f_S$ per step"
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s22_probe", "arms": arms, "records": rec,
