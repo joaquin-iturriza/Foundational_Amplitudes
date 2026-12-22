@@ -83,7 +83,7 @@ def pair(A, B):
 
 
 def part_a(s):
-    out = {"arms": {a: {f"{q}_{k}": [r3(v[0]), r3(v[2] / v[1])] for q in ("val", "refit", "gap", "swap_h1", "swap_b1")
+    out = {"arms": {a: {f"{q}_{k}": {"g": r3(v[0]), "s": r3(v[2] / v[1])} for q in ("val", "refit", "gap", "swap_h1", "swap_b1")
                         for k, v in s[a].get(q, {}).items() if k in READS} for a in s}}
     v1 = s["LPH0"]["val"][1]
     thr = v1[0] * max(v1[2] / v1[1], BAND)
@@ -212,9 +212,19 @@ def main():
                          for A, B_ in [("LPH0", "LP"), ("LPH01", "LP"), ("LP", "C"), ("LPH0", "C"), ("LPH01", "C"), ("SP", "S")]
                          + [(a, b) for a in ("LP", "LPH0", "LPH01", "C") for b in ("SP", "S")]}
     res["apart_points"] = APART
+    # Part C (s17_selection.py, data/s17_selection.json): the runs selecting before the last evaluation
+    sl = json.load(open(os.path.join(HERE, "data", "s17_selection.json")))
+    early = {k: v for k, v in sl["runs"].items() if v["best_step"] != v["final_step"]}
+    uc = sorted(v["undercut"] for k, v in early.items() if "LPH0 " not in k)
+    res["selection_loss"] = {"n_early": len(early), "n_below_noise": sum(sl["noise_rule"].values()),
+                             "undercut_pct_min": r3(100 * uc[0]), "undercut_pct_max": r3(100 * uc[-1]),
+                             "undercut_pct_head_frozen": [r3(100 * v["undercut"]) for k, v in early.items() if "LPH0 " in k]}
     if "--claims" not in sys.argv:
         figs(s, B)
     json.dump(res, open(os.path.join(HERE, "data", "s17_read.json"), "w"), indent=1)
+    if "--claims" in sys.argv:
+        print(json.dumps(res))
+        return
     print(json.dumps({k: res[k] for k in ("threshold", "apart")}))
     print(B["verdict"], json.dumps(B["C_against"]))
 
