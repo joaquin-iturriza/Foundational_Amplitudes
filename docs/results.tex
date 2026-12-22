@@ -14704,7 +14704,7 @@ likelihood's value at the target's standardization and $1.73$ at the parent's, b
 squared error of $\ln(V/B)$, training on the squared error is worse than on the likelihood for the fine-tune with the parent's head
 ($13.2$ times) and from scratch at the parent's standardization ($11.5$ times), beyond the bands. The error
 distributions move with the median, and every network trained on the squared error reproduces the distribution of
-$\ln(V/B)$ (Figs.~\ref{fig:ftedge_s18r_delta}, \ref{fig:ftedge_s18r_truepred}). Why the fitted start is lost therefore
+$\ln(V/B)$ (Figs.~\ref{fig:ftedge_s18r_delta}, \ref{fig:ftedge_s18r_truepred}). Why the fitted start is lost
 remains open. The next attempt replays the first update at the fitted start with the full-batch gradient, with fresh
 mini-batches and along the steepest descent at the update's size, to tell the mini-batch noise, the optimizer's
 normalized step and the step's size apart.
