@@ -83,7 +83,8 @@ parent's standardization slows a network from scratch (D631 "anything and everyt
 34000 change the cost (D57).
 
 Part A (zero GPU, a CPU job on CC: the kept step checkpoints of step 21's S and SPatS at 34000, trials 11700-11705,
-11710-11715, and step 17's S 11340-42 / step 11's... (8500-step SPatS kept no steps: 34000 only)):
+11710-11715, beside step 17's S at 8500, 11340-11342, which kept its steps; step 11's 8500-step SPatS kept none,
+so SPatS is read at 34000 only):
   A1  the output scale in target units: the head's mean output's spread in standardized units against the target's
       standardized spread (0.146/5.47 = 0.027 for SPatS, 1 for S) along k/T, and the mean row's norm;
   A2  the update size in target units: |Delta f| per step on the validation inputs over the target's spread, per arm;
