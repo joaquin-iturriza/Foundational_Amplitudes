@@ -286,6 +286,7 @@ def probe_from(exp, ck_path, n, read):
     lr = [float(g["lr"]) for g in exp.optimizer.param_groups]
     exp.model.eval()
     z, y = read()
+    floor = float(np.sqrt(np.mean(((read()[0] - z) * float(np.asarray(exp.prepd_std[0]).ravel()[0])) ** 2)))   # no step: the read's own noise (revision 7)
     zs = [z]
     it = iter(exp._cycle(exp.train_loader))
     n0 = len(exp.train_loss)   # grows only on a step that updated (_step returns early on a skip)
@@ -296,7 +297,17 @@ def probe_from(exp, ck_path, n, read):
         zs.append(read()[0])
     return {"step": k, **probe_stats(zs, y, float(np.asarray(exp.prepd_std[0]).ravel()[0]), lr),
             "lr_after": [float(g["lr"]) for g in exp.optimizer.param_groups],
-            "skipped": n - (len(exp.train_loss) - n0)}   # steps that took no update (non-finite or max_grad_norm)
+            "skipped": n - (len(exp.train_loss) - n0), "floor_rms": floor}   # steps that took no update (non-finite or max_grad_norm)
+
+
+def run_skips(rd, k, w=500):
+    """the run's own non-finite skips (train_steps.npz, skipped steps included) within w steps of k; None without it"""
+    f = os.path.join(rd, "train_steps.npz")
+    if not os.path.exists(f):
+        return None
+    t = np.load(f)
+    m = np.abs(t["step"] - k) <= w
+    return int((~np.isfinite(t["grad_norm"][m])).sum())
 
 
 def probe(a, rd, out):
@@ -319,6 +330,7 @@ def probe(a, rd, out):
         if not p:
             rec["reads"].append({"step": k, "missing": True}); print(f"PROBE step {k} missing", flush=True); continue
         row = probe_from(exp, p[0], a.probe_n, read)
+        row["run_skips_500"] = run_skips(rd, k)
         rec["reads"].append(row)
         print("PROBE " + json.dumps({"run": os.path.basename(rd), **{x: row[x] for x in row if x != "df_rms_each"}}), flush=True)
     shutil.rmtree(work, ignore_errors=True)

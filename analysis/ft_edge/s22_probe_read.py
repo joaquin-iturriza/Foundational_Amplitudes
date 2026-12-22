@@ -1,17 +1,19 @@
-"""ft_edge step 22 Part A's outcome (step22_design.txt revisions 4 and 6, the one-step probe): from runs/ftedge_s22_probe/
-(job_probe.sh; fetched to data/step22_probe.json), per arm X in SPatS, SP, LP, C and per read k (34000: 5164, 7528,
-15996, 23320; 8500: 1291, 1882, 3999, 5830),
-  rho1 = gm_seeds df_rms_per_step(X) / gm_seeds df_rms_per_step(S)   (the rms change of the val mean output per optimizer
-         step in target units, net over the n = 10 probe steps over n), b its band: exp(2 sqrt(se2(ln X) + se2(ln S))),
-         the two standard errors of ln rho1 from the per-seed values (revision 4: measured, no borrowed floor);
-  label (revision 6's order): incomplete (a seed of the runs file without a row, or < 2 seeds), check pending / check
-         failed (revision 5's check, below), unresolved (a read with b >= sqrt(R) admits A-i and A-ii), A-i rho1 >= R/b
-         at all 4 reads, A-ii rho1 <= b at all 4, A-iii otherwise; f = ln rho1 / ln R per read; R = 5.474/0.1459 = 37.5.
-  check (revision 6): the probe from Part C's continuations at 24388, 28660, 33000 against their measured k -> k+1 change
-         (data/step22c_check.json: {"probe": {<cont run_dir>: probe json}, "measured": {<cont run_dir>: {k: d_out_rms}}});
-         S, SPatS, LP, C each within [1/b_c, b_c] at all three pairs, else every label "check failed".
-Skipped probe steps are kept and counted (revision 6). Described beside: df_rms_over_r0 (gm) and cos_df_neg_r0 (mean),
-with their min-max over seeds.
+"""ft_edge step 22 Part A's outcome (step22_design.txt revision 7, which replaces revision 6's labels and check; the
+one-step probe of revision 4): from runs/ftedge_s22_probe/ (job_probe.sh; fetched to data/step22_probe.json), per arm X
+in SPatS, SP, LP, C and per read k (34000: 5164, 7528, 15996, 23320; 8500: 1291, 1882, 3999, 5830),
+  rho1 = gm_seeds s(X) / gm_seeds s(S), s the mean over the n probe steps of df_rms_each (the rms change of the val mean
+         output per optimizer step, target units); b = exp(2 sqrt(se2(ln X) + se2(ln S))) from the per-seed values;
+  label, in this order: incomplete (a seed without its row, < 2 seeds, a zero change); check pending / failed (the
+         check below and each read's fidelity: med_r0 within 1e-3 of the run's stored val med_r at k); unresolved (A-i
+         and A-ii both at all 4 reads); A-i rho1 >= R/b at all 4; A-ii rho1 <= b at all 4; A-iii otherwise;
+         f = ln rho1 / ln R; R = 5.474/0.1459 = 37.5; reads with b >= sqrt(R) flagged.
+  check: the probe (n = 1, with its no-step floor) from Part C's continuations at 24388, 28660, 33000 against their
+         measured k -> k+1 change, q = probe / measured per seed, gm(q_X)/gm(q_S) within [1/b_c, b_c] for SPatS, LP, C;
+         pairs below resolution excluded (>= 1 resolved per arm); outputs-only cpu_gpu_rel_max <= 1e-3; a failure
+         refuses by code path (S: all; SPatS: SPatS, SP; LP or C: LP, C). Data: data/step22c_check.json, run dirs
+         relative to the project: {"probe": {rd: probe json}, "outputs": {rd: outputs-only json}, "traj": {rd: {k: med_r}}}.
+Described beside: coherence (net over n / mean step), df_rms_over_r0, cos_df_neg_r0, the probe's skipped steps and the
+run's own skips within 500 steps of k.
     python3 analysis/ft_edge/s22_probe_read.py [--fetch]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
 """
 import json, os, subprocess, sys
@@ -37,41 +39,91 @@ def band(x, s):
 
 
 def outcome(rho, b, check="ok"):
-    """revision 6's label from rho1 and its band b at the 4 reads, after the check ("ok", "pending", "failed")"""
+    """revision 7's label from rho1 and its band b at the 4 reads, after the check ("ok", "pending", "failed")"""
     if len(rho) != 4 or any(not np.isfinite(v) for v in list(rho) + list(b)):
         return "incomplete"
     if check != "ok":
         return f"check {check}"
-    if any(bb >= np.sqrt(R) for bb in b):
-        return "unresolved"
-    if all(r >= R / bb for r, bb in zip(rho, b)):
-        return "A-i"
-    if all(r <= bb for r, bb in zip(rho, b)):
-        return "A-ii"
-    return "A-iii"
+    ai = all(r >= R / bb for r, bb in zip(rho, b))
+    aii = all(r <= bb for r, bb in zip(rho, b))
+    return "unresolved" if ai and aii else "A-i" if ai else "A-ii" if aii else "A-iii"
 
 
 PAIRS = (24388, 28660, 33000)   # source: revision 5 (Part C's adjacent pairs)
-CHECK_ARMS = ("S", "SPatS", "LP", "C")
+CHECK_ARMS = ("SPatS", "LP", "C")   # each against S (revision 7)
+SCOPE = {"S": ARMS, "SPatS": ("SPatS", "SP"), "LP": ("LP", "C"), "C": ("LP", "C")}   # what a failure refuses (revision 7)
+TOL = 1e-3   # source: revision 3's proxy tolerance
+
+
+def step_size(x):
+    """the probe's per-step size: mean over its n steps of df_rms_each (revision 7)"""
+    return float(np.mean(x["df_rms_each"]))
+
+
+def fidelity(x, ref):
+    """the probe read's med_r0 against the run's stored val med_r at its step (revision 7); None without a reference"""
+    return None if ref is None else abs(x["med_r0"] / ref - 1) <= TOL
 
 
 def check(c, conts):
-    """revision 6's check: "pending" without data, "ok" when every arm agrees at every pair, else "failed"; conts the
-    latest continuation per (arm, seed) from step22c_runs.json; returns (state, rows)"""
+    """revision 7's check, from data/step22c_check.json {"probe": {rd: probe json}, "outputs": {rd: outputs-only json},
+    "traj": {rd: {k: val med_r}}}; conts the latest continuation per (arm, seed). Returns ({arm: "ok" | "failed" |
+    "pending"}, rows): S's state and each X's against S."""
+    arms = ("S",) + CHECK_ARMS
     if c is None:
-        return "pending", []
-    rows, ok = [], True
-    for arm in CHECK_ARMS:
+        return {a: "pending" for a in arms}, []
+    st, rows, q = {}, [], {}
+    for arm in arms:
         rds = [r["run_dir"] for (a, _), r in sorted(conts.items()) if a == arm]
+        q[arm], bad = {}, False
+        for rd in rds:
+            o = c["outputs"].get(rd)
+            if o is None or rd not in c["probe"]:
+                st[arm] = "pending"; break
+            bad |= o.get("cpu_gpu_rel_max") is None or o["cpu_gpu_rel_max"] > TOL
+            meas = {r["step"]: r.get("d_out_rms") for r in o["steps"]}
+            for x in c["probe"][rd]["reads"]:
+                k = x.get("step")
+                if k not in PAIRS or x.get("missing"):
+                    continue
+                bad |= fidelity(x, c.get("traj", {}).get(rd, {}).get(str(k))) is not True
+                p, m = step_size(x), meas.get(k + 1)
+                if not p or not m:
+                    rows.append({"arm": arm, "run_dir": rd, "k": k, "zero_change": True}); continue
+                q[arm].setdefault(k, []).append((p / m, x.get("floor_rms", 0.0), m))
+        else:
+            st[arm] = "failed" if bad or len(rds) < 2 else "ok"
+    for arm in CHECK_ARMS:
+        if st.get(arm) == "pending" or st.get("S") == "pending":
+            st[arm] = "pending"; continue
+        resolved = 0
         for k in PAIRS:
-            pr = [x["df_rms_each"][0] for rd in rds for x in c["probe"].get(rd, {}).get("reads", []) if x.get("step") == k and not x.get("missing")]
-            me = [c["measured"][rd][str(k)] for rd in rds if str(k) in c["measured"].get(rd, {})]
-            if len(pr) != len(rds) or len(me) != len(rds) or len(rds) < 2:
-                return "pending", rows
-            q, bc = gm(pr) / gm(me), band(pr, me)
-            rows.append({"arm": arm, "k": k, "probe_over_measured": r3(q), "band": r3(bc), "agree": 1 / bc <= q <= bc})
-            ok &= rows[-1]["agree"]
-    return ("ok" if ok else "failed"), rows
+            qx, qs = q[arm].get(k, []), q["S"].get(k, [])
+            if len(qx) < 2 or len(qs) < 2:
+                continue
+            bc = band([v[0] for v in qx], [v[0] for v in qs])
+            low = any(fl > (bc - 1) * m for _, fl, m in qx + qs)
+            ratio = gm([v[0] for v in qx]) / gm([v[0] for v in qs])
+            ok = 1 / bc <= ratio <= bc
+            rows.append({"arm": arm, "k": k, "q_over_qS": r3(ratio), "band": r3(bc), "q_S": r3(gm([v[0] for v in qs])),
+                         "below_resolution": low, "agree": None if low else ok})
+            if not low:
+                resolved += 1
+                if not ok:
+                    st[arm] = "failed"
+        if resolved == 0:
+            st[arm] = "failed"
+    return st, rows
+
+
+def refused(st):
+    """{arm: "ok" | "pending" | "failed"} for the four labelled arms, by revision 7's scope"""
+    out = {a: "ok" for a in ARMS}
+    for src, s in st.items():
+        for a in SCOPE[src]:
+            if s == "failed" or (s == "pending" and out[a] == "ok"):
+                out[a] = s
+    return out
 
 
 def fetch():
@@ -94,7 +146,7 @@ def runs_of(st, arm):
 def per_seed(d, st, arm):
     """{seed: {step: row}} from the probe jsons, by step<st>_runs.json; a run without a probe json gets {} (incomplete)"""
     by = {v["run_dir"].split("Foundational_Amplitudes/")[-1]: v for v in d.values()}
-    return {r["seed"]: {x["step"]: x for x in by.get(r["run_dir"], {}).get("reads", []) if not x.get("missing")}
+    return {r["seed"]: {x["step"]: dict(x, run_dir=r["run_dir"]) for x in by.get(r["run_dir"], {}).get("reads", []) if not x.get("missing")}
             for r in runs_of(st, arm)}
 
 
@@ -112,9 +164,11 @@ def main():
         fetch()
     d = json.load(open(os.path.join(HERE, "data", "step22_probe.json")))
     cf = os.path.join(HERE, "data", "step22c_check.json")
-    state, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts())
+    cst, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts())
+    state = refused(cst)
+    traj = {T: json.load(open(os.path.join(HERE, "data", f"step{SRC[T]}_traj.json"))) for T in READS}
     from s21_fig import LAB
-    out, rec = {"R": r3(R), "check": state, "check_rows": crows}, []
+    out, rec = {"R": r3(R), "check": cst, "check_rows": crows, "fidelity_failed": []}, []
     arms = {}
     for row, (T, ks) in enumerate(READS.items()):
         S = per_seed(d, SRC[T], "S")
@@ -122,22 +176,34 @@ def main():
             if a == "SPatS" and T == 8500:
                 continue   # step 11's SPatS at 8500 kept no checkpoints
             X = per_seed(d, SRC[T], a)
-            rho, b, f, n, skipped, desc = [], [], [], [], [], []
+            rho, b, f, n, skipped, desc, fid_bad = [], [], [], [], [], [], set()
             for k in ks:
                 got = [[v[k] for v in grp.values() if k in v] for grp in (X, S)]
                 n.append([len(g) for g in got]); skipped.append([sum(x["skipped"] for x in g) for g in got])
                 if any(len(g) < len(grp) or len(g) < 2 for g, grp in zip(got, (X, S))):
                     rho.append(float("nan")); b.append(float("nan")); f.append(float("nan")); desc.append(None); continue
-                xs, ss = ([x["df_rms_per_step"] for x in g] for g in got)
+                for g, grp_arm in zip(got, (a, "S")):
+                    for x in g:
+                        ref = {r["step"]: r["val"]["med_r"] for r in traj[T].get(x["run_dir"], {}).get("steps", []) if "val" in r}.get(k)
+                        if fidelity(x, ref) is not True:
+                            out["fidelity_failed"].append({"arm": grp_arm, "T": T, "k": k, "run_dir": x["run_dir"], "med_r0": x["med_r0"], "stored": ref})
+                            fid_bad.add(grp_arm)
+                xs, ss = ([step_size(x) for x in g] for g in got)
+                if min(xs + ss) <= 0:   # a zero per-step change: listed apart, no log (revision 7)
+                    rho.append(float("nan")); b.append(float("nan")); f.append(float("nan")); desc.append(None); continue
                 rr, bb = gm(xs) / gm(ss), band(xs, ss)
                 rho.append(rr); b.append(bb); f.append(np.log(rr) / np.log(R))
+                coh = [x["df_rms_per_step"] / step_size(x) for x in got[0]]
                 o = [x["df_rms_over_r0"] for x in got[0] if x["df_rms_over_r0"]]; c = [x["cos_df_neg_r0"] for x in got[0] if x["cos_df_neg_r0"] is not None]
                 o, c = o or [float("nan")], c or [float("nan")]   # a zero residual or change: none to describe
                 desc.append({"df_over_r0_gm": r3(gm(o)), "df_over_r0_min_max": [r3(min(o)), r3(max(o))],
-                             "cos_mean": r3(float(np.mean(c))), "cos_min_max": [r3(min(c)), r3(max(c))]})
+                             "cos_mean": r3(float(np.mean(c))), "cos_min_max": [r3(min(c)), r3(max(c))],
+                             "coherence_gm": r3(gm(coh)), "run_skips_500": [x.get("run_skips_500") for x in got[0]]})
                 rec += [{"panel": row, "arm": a, "x": k / T, "y": rr}, {"panel": row, "arm": a + "b", "x": k / T, "lo": rr / bb, "hi": rr * bb}]
             out[f"{a}|{T}"] = {"rho1": [r3(x) for x in rho], "band": [r3(x) for x in b], "f": [r3(x) for x in f],
-                               "n_seeds_X_S": n, "skipped_X_S": skipped, "described_X": desc, "outcome": outcome(rho, b, state)}
+                               "n_seeds_X_S": n, "skipped_X_S": skipped, "described_X": desc,
+                               "wide_reads": [bool(x >= np.sqrt(R)) for x in b],
+                               "outcome": outcome(rho, b, "failed" if fid_bad & {a, "S"} else state[a])}
             arms[a] = {"label": LAB[a][0], "color": LAB[a][1], "marker": LAB[a][2], "ms": 3, "line": "-"}
             arms[a + "b"] = {"label": None, "color": LAB[a][1], "band": True}
     json.dump(out, open(os.path.join(HERE, "data", "s22_probe_read.json"), "w"), indent=1)
