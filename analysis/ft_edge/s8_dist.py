@@ -194,16 +194,19 @@ def claims(s):
     """per arm, a property of that arm alone (the bins fixed by the true test events, not by the set's other arms):
     gmed      the geometric mean over seeds of the test median |r|
     dev_pct   the largest |N_pred / N_true - 1| (percent) of the seed-mean counts of ln(V/B) over every bin with true events
-    pull      the largest |N_pred - N_true| / sqrt(N_true) over those bins: the deviation in units of the true count's
+    pull      the largest |N_pred - N_true| / sqrt(N_true) over those bins (the figure's own bins; pull_ntrue that bin's
+              true count): the deviation in units of the true count's
               Poisson error, so a tail bin of 3 events and a bulk bin of 200 are judged on one scale (no event threshold)
     mode_seeds  each seed's modal bin of log10|r| (its peak, on the set's delta-plot bins) and its peak density"""
     by = per_arm(s)
     seeds = {}
     for key in sorted(R.load(s)[1]):   # the same order per_arm reads them in
         seeds.setdefault(key.split("|")[3].rsplit("_t", 1)[0], []).append(int(key.rsplit("|s", 1)[1]))
-    delta, _ = spec(s)
+    delta, tp = spec(s)
     lnt = next(iter(by.values()))[0]["lnt"].astype(float)
-    et = np.linspace(lnt.min(), lnt.max() + 1e-9, NB + 1)
+    # the true-against-predicted figure's own bins (they span the predictions too; cold read 2026-12-22 found the
+    # claim read on bins over the true range alone, which the figure does not draw)
+    et = np.asarray(tp["records"][0]["edges"], float)
     tr = np.histogram(lnt, et)[0].astype(float)
     k = tr > 0
     x = sorted({d["x"] for d in delta["records"] if d["panel"] == 0 and "y" in d})
@@ -217,7 +220,8 @@ def claims(s):
             modes[f"s{sd}"] = {"mode": float("%.2g" % x[int(h.argmax())]), "peak": float("%.3g" % h.max())}
         out[a] = {"gmed": float("%.3g" % np.exp(np.mean([np.log(np.median(np.abs(v["r"]))) for v in vs]))), "n": len(vs),
                   "dev_pct": float("%.3g" % (100 * np.abs(q[k] / tr[k] - 1).max())),
-                  "pull": float("%.3g" % (np.abs(q[k] - tr[k]) / np.sqrt(tr[k])).max()), "mode_seeds": modes}
+                  "pull": float("%.3g" % (np.abs(q[k] - tr[k]) / np.sqrt(tr[k])).max()),
+                  "pull_ntrue": int(tr[k][(np.abs(q[k] - tr[k]) / np.sqrt(tr[k])).argmax()]), "mode_seeds": modes}
     return out
 
 
