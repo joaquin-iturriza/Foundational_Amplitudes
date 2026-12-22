@@ -127,6 +127,13 @@ if [ $RC -eq 0 ] && [ -z "$KIT_NO_SCORE" ] && [ -z "${KIT_EXTRA_DS:-}" ]; then
     python tools/kit_predict.py "$OUT"
     RC=$?
 fi
+# KIT_SCORE_STEP=<step>: also score the model at that step (training.save_model_at_steps=[<step>] among the arguments),
+# as <run dir>_step<step>, a copy of the run dir whose best checkpoint is that snapshot
+if [ $RC -eq 0 ] && [ -n "${KIT_SCORE_STEP:-}" ]; then
+    S="${OUT}_step$KIT_SCORE_STEP"; mkdir -p "$S/models" && cp "$OUT"/*.yaml "$OUT"/*.json "$OUT"/*.npz "$S/" && \
+        cp "$OUT/models/model_run0_step$KIT_SCORE_STEP.pt" "$S/models/model_run0_best.pt" && python tools/kit_predict.py "$S"
+    RC=$?
+fi
 echo "KIT_DONE rc=$RC $OUT"
 # the supervisor's clean-end marker (~/.config/ccorch/projects.toml end_markers), only on success
 [ "$RC" -eq 0 ] && echo "RUN_DONE $OUT"
