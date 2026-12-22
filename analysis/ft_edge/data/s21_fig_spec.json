@@ -777,7 +777,7 @@
   },
   {
    "label": "",
-   "ylabel": "its ratio to the first arm's",
+   "ylabel": "$\\mathrm{med}_{\\rm test}|\\ln r|\\,/\\,\\mathrm{med}_{\\rm test}|\\ln r|_{\\rm first\\ arm}$",
    "yscale": "log",
    "xticks": [
     8500,
@@ -830,7 +830,7 @@
   },
   {
    "label": "",
-   "ylabel": "its ratio to the first arm's",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|\\,/\\,\\mathrm{med}_{\\rm val}|\\ln r|_{\\rm first\\ arm}$",
    "yscale": "log",
    "xticks": [
     8500,
