@@ -472,3 +472,48 @@ F1 read (FA-ccin2p3-b921ee43 @a20926482, 2026-12-22; V100, TF32 off, as the runs
   the same job again with each validation repeated 3 times on one build (--repeat 3, runs/ftedge_s22_valcheck_r2): a
   repeat that moves by the same order says the forward is not deterministic (as revision 9's seed 43 at 15996), one
   that repeats exactly says the build differs from the run's, then the state diff. A diagnostic, not an outcome rule.
+
+=== Revision 11 (2026-12-22), the check's next attempt after revision 10's F1 and F3 failed for S; a rule set after
+the data (the F1 repeat rerun FA-ccin2p3-022330fb @2ae613abc, runs/ftedge_s22_valcheck_r2; F3 from its maxz.json):
+told as such beside every label it admits; the labels of revisions 7, 9 and 10 reported beside it. ===
+The data: F1, 51 run dirs, --repeat 3 on one build. 46 agree. 5 S runs fail: trials 11700, 11701 (|diff|/tol 1.98,
+  5.78) and continuations 12100, 12101, 12103 (1.05, 2.55, 1.49). The 3 repeats on the one build spread by 0.71, 12.8,
+  1.56, 4.12, 3.08 x tol on those runs, i.e. as much as the miss in 4 of 5. In 3 of the 46 that agree the spread is
+  also > 1 x tol (11720 1.22, 11342 1.67), so it is not S's alone; S fails most because its val mu-MSE is the smallest
+  (its relative noise ~1e-3). The forward is not deterministic. F3 (324 reads of the 18 continuations): 5 fail, all
+  S's outputs-only read against the stored trajectory med_r (12100 at 23320, 28660, 28661; 12101 at 24388; 12103 at
+  25456), at 1.05-2.19 x its float32 tolerance; the probe's med_r0 reads all pass (max 0.84).
+Cause, read from the code (lab LLM lookup L20261222203623_880214, checked): lloca's degenerate-frame regularizers
+  (regularize_lightlike, regularize_coplanar, regularize_collinear in lloca.utils) add eps x torch.randn_like noise drawn
+  from the global torch RNG inside every forward. e+e- -> t t~ is 2 -> 2, where the learned frame references can be
+  degenerate (the case tools/rebuild_run.py deterministic_frame_noise was written for: kit tt Born, every event), so
+  the orientation of some events' frames, and so their prediction, is that draw. _validate does not fix the RNG. The
+  training's own validation drew it too: the recorded val mu-MSE is one draw, which no rebuild reproduces exactly.
+  F1b's and F3's tolerances count float32 rounding of the output only; they do not cover this.
+Confirmation (a diagnostic, not an outcome rule), in the same job: after the n validations below,
+  rebuild_run.deterministic_frame_noise() (the same regularizers with a fixed hash in place of randn_like) and 3 more
+  validations on the build. If the 3 agree to within F1b's tol, the frame noise is the cause; if they spread as before,
+  another nondeterministic source (a GPU kernel's summation order) is read next, before any label.
+Rule (replaces F1b's and F3's agree tests; F1a's measure, F1c, F2, F4, F5 and revisions 7 and 9 stand):
+  F1': n = 10 validations of the best checkpoint on one build, the RNG left free as the training's validation. The
+    record agrees when |rec - mean| <= t x sd x sqrt(1 + 1/n) + tol_F1b, with sd the 10 values' standard deviation
+    (ddof 1) and t = 4.78, the two-sided 0.999 Student t at 9 degrees of freedom: a prediction interval for one more
+    draw of the same build's validation. 51 tests at 0.999 give ~5% chance of one false failure overall.
+  F3': the outputs-only read of each of the 18 continuations repeated n = 10 times at every kept step (each repeat a
+    forward of the 5000 val events, the RNG free); the stored trajectory med_r agrees when |stored - mean| <= t x sd x
+    sqrt(1 + 1/n) + F3's float32 tolerance (4 x 2^-24 x 2^floor(log2 max|z|) x sigma). The probe's med_r0 reads keep F3
+    as it stands (all pass).
+  F5 under F1': the injected class (linear probe re-run on the loaded weights) must still fail F1' (the CPU test).
+  Classes it must still see: 880a95909 moved the val median x68; 3753205c0 replaced the head row; both are many sd of
+    any arm's noise (S's relative sd ~1e-3 is the largest). A class smaller than t x sd for an arm is not seen; the
+    per-arm sd is reported beside the labels.
+Labels: by revision 10's scope and order with F1' and F3' in F1b's and F3's place. F1' failing for a run: the build
+  differs beyond the noise, "check failed" by revision 7's scope, the state diff next. F3' failing: "check failed",
+  that read's rebuild read first. The hashed repeats not agreeing: no label is read; the other source is found first.
+Reported: labels under revisions 7, 9, 10 and 11; per run the repeats' sd (relative), the miss in sd units, the hashed
+  spread; F3' per read.
+Cases: CC down: wait (the checkpoints are on CC only). A job killed at its wall: one json per run, skipped on a
+  resubmit. A run dir's best missing: listed apart, the arm "incomplete". Joaquin away: the read goes on.
+Cost: F1' job 51 runs x (build + 13 validations of 5000 events, ~5 s each on a V100 from the r2 job's 18 s for 3):
+  ~1 h, --time 03:00:00. F3' job 18 runs x ~13 steps x 10 forwards: ~1 h, --time 03:00:00. ~2 GPU-h est. on CC.
+  Disk: json only (the F3' npz not rewritten).
