@@ -14,7 +14,7 @@ source "$_CCORCH_ROOT/sites/activate.sh"
 cd "$PROJECT_DIR"
 [ $# -eq 0 ] && [ -n "$VALCHECK_ARGS" ] && set -- $(cat "$VALCHECK_ARGS")
 [ $# -gt 0 ] || { echo "VALCHECK_FAIL no run dirs (give them or VALCHECK_ARGS)"; exit 2; }
-OUT=runs/ftedge_s22_valcheck; mkdir -p "$OUT"
+OUT="${VALCHECK_OUT:-runs/ftedge_s22_valcheck}"; mkdir -p "$OUT"   # VALCHECK_OUT: a rerun's own dir (the skip is by name)
 RC=0
 for d in "$@"; do
     n="$(basename "$(dirname "$d")")_$(basename "$d")"
@@ -22,17 +22,17 @@ for d in "$@"; do
     o="$OUT/$n.json"
     [ -e "$o" ] && { echo "VALCHECK_SKIP $o"; continue; }
     t0=$(date +%s)
-    python analysis/ft_edge/trajectory.py "$d" --val-check --out "$o"; x=$?
+    python analysis/ft_edge/trajectory.py "$d" --val-check --repeat "${VALCHECK_REPEAT:-1}" --out "$o"; x=$?
     [ "$x" -eq 137 ] && { echo "VALCHECK_OOM $d: the job stops"; exit 137; }
     [ "$x" -eq 0 ] || { echo "VALCHECK_FAIL $d rc $x"; RC=1; }
     echo "VALCHECK_TIME $d $(( $(date +%s) - t0 )) s"
 done
-python - <<'PY' || RC=1
+VALCHECK_OUT="$OUT" python - <<'PY' || RC=1
 import glob, json, numpy as np
 fs = sorted(glob.glob("runs/ftedge_s22_check/*_outs.json.npz"))
 assert fs, "no outputs-only npz in runs/ftedge_s22_check"
 m = {f: {k: float(np.abs(v).max()) for k, v in np.load(f).items() if k.startswith("z_")} for f in fs}
-json.dump(m, open("runs/ftedge_s22_valcheck/maxz.json", "w"), indent=1)
+import os; json.dump(m, open(os.path.join(os.environ.get("VALCHECK_OUT", "runs/ftedge_s22_valcheck"), "maxz.json"), "w"), indent=1)
 print(f"MAXZ_DONE {len(m)} files")
 PY
 exit $RC

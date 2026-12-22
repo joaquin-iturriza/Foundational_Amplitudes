@@ -465,3 +465,10 @@ F1 as built (9eb9abd70, after the repo review's FIX there; how the check is run,
   the pre-stage best before promoting. A run counts as promoted exactly when <run>/sigma_stage/models is the link
   promote_final_model makes; for any other run the best's step is asserted equal to best_step - 1. A continuation's
   read/ dir takes only the continuation's own result.json (its config.yaml is the original's), else it refuses.
+F1 read (FA-ccin2p3-b921ee43 @a20926482, 2026-12-22; V100, TF32 off, as the runs trained): 31 of the 33 probed runs
+  agree (|diff|/tol 0.0004-0.59); S seeds 42 and 43 (trials 11700, 11701) do not: |diff|/tol 1.56 and 7.41, relative
+  9.5e-4 and 1.0e-3. The 18 continuations' read/ dirs were not read (their best is in <new>/models, fixed @next commit).
+  By the rule above: F1 fails for S, so every arm is "check failed" under revision 10; the next attempt is the cause:
+  the same job again with each validation repeated 3 times on one build (--repeat 3, runs/ftedge_s22_valcheck_r2): a
+  repeat that moves by the same order says the forward is not deterministic (as revision 9's seed 43 at 15996), one
+  that repeats exactly says the build differs from the run's, then the state diff. A diagnostic, not an outcome rule.

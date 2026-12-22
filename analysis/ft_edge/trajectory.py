@@ -318,7 +318,7 @@ def result_of(rd, cfg):
     raise AssertionError(f"{rd}: no result json (result.json or training.result_path {cfg.training.get('result_path')})")
 
 
-def val_check(rd, out, inject=None):
+def val_check(rd, out, inject=None, repeat=1):
     """--val-check (step 22 revision 10 F1): the best checkpoint's val mu-MSE on the run's full val loader, by the run's
     own _validate on a build(), against the result json's val_mse_curve at best_step (the measure it selected on), with
     F1b's tolerance; val_loss_no_reg (val_curve) beside it by its absolute difference, described only. inject(exp), the
@@ -331,14 +331,17 @@ def val_check(rd, out, inject=None):
     bs = int(R["best_step"])
     assert "val_mse_curve" in R and bs in R["val_steps"], f"{res}: no val_mse_curve, or best_step {bs} not in val_steps"
     i = R["val_steps"].index(bs)
-    best = sorted(glob.glob(os.path.join(rd, "models", "model_run*_best.pt*")))
+    # a continuation's read/ dir holds only its step checkpoints: its best is the continuation's own, in <new>/models
+    # (FA-ccin2p3-b921ee43: keep_and_read's model_run1_best glob found none, the continuation saves model_run0_best)
+    own = os.path.dirname(rd) if os.path.basename(rd) == "read" else rd
+    best = sorted(glob.glob(os.path.join(own, "models", "model_run*_best.pt*")))
     assert len(best) == 1, f"{rd}/models: best checkpoints {best}"
     c = load(best[0])
     # a HETEROSC run's best is the sigma stage's (promoted, run.py promote_final_model): its step is the stage's, and
     # its mean output the step's (the stage trains only the sigma row, mu detached); else its step is best_step's
     # (check_stage_kept_mean asserts every non-sigma tensor bit-identical to the pre-stage best before the promotion);
     # promoted exactly when promote_final_model linked the stage's models/ back (a stage killed before it is not)
-    promoted = os.path.islink(os.path.join(rd if os.path.basename(rd) != "read" else os.path.dirname(rd), "sigma_stage", "models"))
+    promoted = os.path.islink(os.path.join(own, "sigma_stage", "models"))
     assert promoted or c.get("step") == bs - 1, f"{best[0]}: step {c.get('step')}, best_step {bs}"
     # before the load: _init_ewc re-fits a linear-probe fine-tune's head on a cold build (the class F5 injects)
     exp._init_loss(); exp._init_regularization(); exp._init_ewc()
@@ -352,16 +355,17 @@ def val_check(rd, out, inject=None):
     exp.cfg.training.track_train_eval = False      # no training-split pass: only the validation is read
     exp.model.eval()
     with torch.no_grad():
-        exp._validate(0)
+        for _ in range(repeat):   # repeat > 1: the same validation again on the same build (is the forward deterministic?)
+            exp._validate(0)
     z, y, _, _ = forward(exp, exp.val_loader, 10 ** 9, False)
-    mse, rec = float(exp.val_mse[-1]), float(R["val_mse_curve"][i])
+    mse, rec = float(exp.val_mse[0]), float(R["val_mse_curve"][i])
     tol = f1_tol(z, y, rec)
     row = {"run_dir": rd, "result_json": res, "best_file": best[0], "best_step": bs, "ckpt_step": c.get("step"),
            "promoted": promoted, "n_val": int(len(y)), "device": str(exp.device),
            "val_mse_recorded": rec, "val_mse_rebuild": mse, "val_mse_forward": float(np.mean((z - y) ** 2)),
-           "abs_diff": abs(mse - rec), "tol": tol, "agree": abs(mse - rec) <= tol,
-           "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[-1]),
-           "nll_abs_diff": abs(float(exp.val_loss_no_reg[-1]) - float(R["val_curve"][i])), "injected": inject is not None}
+           "val_mse_repeats": [float(v) for v in exp.val_mse], "abs_diff": abs(mse - rec), "tol": tol, "agree": abs(mse - rec) <= tol,
+           "val_nll_recorded": float(R["val_curve"][i]), "val_nll_rebuild": float(exp.val_loss_no_reg[0]),
+           "nll_abs_diff": abs(float(exp.val_loss_no_reg[0]) - float(R["val_curve"][i])), "injected": inject is not None}
     shutil.rmtree(work, ignore_errors=True)
     dump(row, out)
     print("VALCHECK " + json.dumps(row), flush=True)
@@ -454,6 +458,7 @@ def main():
     ap.add_argument("--outputs-only", action="store_true")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--val-check", action="store_true")
+    ap.add_argument("--repeat", type=int, default=1)   # --val-check: validations on the one build
     ap.add_argument("--steps", type=int, nargs="+", default=[])
     ap.add_argument("--probe-n", type=int, default=10)   # source: the design (revision 4: n = 10 optimizer steps)
     a = ap.parse_args()
@@ -463,7 +468,7 @@ def main():
         return probe(a, rd, os.path.abspath(a.out))
     if a.val_check:
         assert a.out, "--val-check writes outside the run: give --out"
-        return val_check(rd, os.path.abspath(a.out))
+        return val_check(rd, os.path.abspath(a.out), repeat=a.repeat)
     if a.outputs_only:
         assert a.out, "--outputs-only writes outside the run: give --out"
         return outputs_only(a, rd, os.path.abspath(a.out))

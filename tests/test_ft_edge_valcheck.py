@@ -87,5 +87,20 @@ def test_f1b_tolerance_at_zero():
     assert np.isfinite(t) and np.isclose(t, want, rtol=1e-6, atol=1e-30)
 
 
+def test_f1_continuation_read_dir(runs, tmp_path):
+    """a continuation's read/ dir (cont_run.keep_and_read: the config and the step checkpoints only) takes the
+    continuation's own best and result.json one level up (FA-ccin2p3-b921ee43: read/models held no best); repeats agree"""
+    import shutil
+    new = tmp_path / "trial_1"
+    shutil.copytree(runs["S"], new, symlinks=True)
+    (new / "read" / "models").mkdir(parents=True)
+    shutil.copyfile(new / "config.yaml", new / "read" / "config.yaml")
+    for f in glob.glob(str(new / "models" / "*_step*")):
+        shutil.copy(f, new / "read" / "models")
+    row = TJ.val_check(str(new / "read"), str(tmp_path / "r.json"), repeat=2)
+    assert row["agree"] and row["promoted"] and row["result_json"] == str(new / "result.json"), row
+    assert row["best_file"].startswith(str(new / "models")) and len(set(row["val_mse_repeats"])) == 1, row
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
