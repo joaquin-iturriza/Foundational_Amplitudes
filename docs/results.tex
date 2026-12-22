@@ -14268,9 +14268,11 @@ network, and that loss falls, from $-5.24$ at step 1 to $-5.73$ at step 20 (medi
 training events). The fitted head sets only the mean; the parent's $\sigma$ stays, far above the fitted residual
 ($r^2/\sigma^2=0.0034$ at step 1), so at the start the full-batch gradient is the $\sigma$ term's, $30.5$ times the
 mean term's, and the network lowers its loss by shrinking $\sigma$ through the body: the mean of $\ln\sigma$ goes
-from $-5.24$ to $-5.80$ by step 20. From step 5 on the two terms pull apart (cosine $-0.164$ between their
-gradients) and the update raises the mean term, by $1.77\times10^{-3}$ to first order from step 5 to 7. With the
-parent's head ($r^2/\sigma^2=4910$ at the start) the two terms descend together. A slower head cannot keep the start,
+from $-5.24$ to $-5.80$ by step 20. At steps 5 and 10 the two terms pull apart (cosine $-0.164$ and $-0.106$
+between their gradients) and the update raises the mean term, by $1.77\times10^{-3}$ to first order from step 5 to
+7. Once $\sigma$ has fallen below the grown residual the loss turns: by step 43, $r^2/\sigma^2=9.81$ and the
+loss is back up at $-1.63$. With the parent's head ($r^2/\sigma^2=4910$ at the start) the two terms descend
+together (cosine $0.225$ to $0.248$ at steps 1 to 10). A slower head cannot keep the start,
 because the push comes through the body.
 On the test set at the selected checkpoint the fitted head with a tenth of the learning rate reaches
 $2.42\times10^{-5}$, the fitted head with a free learning rate $2.83\times10^{-5}$ and the frozen fitted head
@@ -14294,7 +14296,8 @@ from-scratch network's at the target's standardization in every block ($0.702$ t
 the from-scratch network at the parent's standardization improves its features in every block ($q_\ell$ from $0.310$
 to $0.544$); the fine-tunes with the fitted head improve theirs in the last blocks, from block 4 on with the head
 frozen or slower (down to $q_6=0.431$ with the slower head) and from block 5 on with the free head, and lose in blocks
-0 to 2 (up to $1.97$ with the head frozen), and the from-scratch network at the
+0 to 3 with the head frozen or slower and in blocks 0 to 2 and 4 with the free head (up to $1.97$ with the head
+frozen), and the from-scratch network at the
 target's standardization loses slightly in every block ($1.04$ to $1.45$). No block separates the fine-tune from the
 from-scratch network at the target's own standardization at three seeds.
 The validation-loss selection picks an earlier checkpoint among near-equal losses
@@ -14364,9 +14367,14 @@ standardization, whose loss still falls at the end, selects its last evaluation.
 % claim: grad.LP.5.all.cos_mu_sigma=-0.164
 % claim: update.LP.5.all.gmu_dot_d=1.77e-3
 % claim: steps.C.1.r2_over_s2=4910
+% claim: grad.LP.10.all.cos_mu_sigma=-0.106
+% claim: steps.LP.43.r2_over_s2=9.81
+% claim: steps.LP.43.nll=-1.63
+% claim: grad.C.1.all.cos_mu_sigma=0.225
+% claim: grad.C.10.all.cos_mu_sigma=0.248
 % src: python3 analysis/ft_edge/s8_dist.py s17r --claims @bb82506db
 % claim: LPH01.pull=0.339
-% allow: 885 1882 416 8500 16 17 11 0 1 2 3 4 5 6 7 10 20 42 because they are read steps, step numbers of the study, run counts, block indices, the seed count and the seed
+% allow: 885 1882 416 8500 16 17 11 0 1 2 3 4 5 6 7 10 20 43 42 because they are read steps, step numbers of the study, run counts, block indices, the seed count and the seed
 
 \begin{figure}[t]
 \centering
@@ -14494,9 +14502,9 @@ Fig.~\ref{fig:ftedge_s17_traj}.}
 \caption{The validation loss, a mean squared error, and the validation median disagree on which late checkpoint is
 best: in every arm but the from-scratch network at the parent's standardization, whose loss falls steeply to the
 end and which selects its last step in every seed, some seed selects an earlier checkpoint that is worse on the
-median than the final weights. That happens where the loss has flattened (the parent's head: $5.96$ times worse at
-seed 42) and also where it still falls: the slower fitted head's seed 43 selects a checkpoint $2.82$ times worse and
-the frozen fitted head's seed 43 one $4.34$ times worse, at a loss $39.9\%$ below its final one. The test medians of
+median than the final weights. That happens where the loss has flattened or turned up at the end (the parent's head: $5.96$ times worse at
+seed 42; the frozen fitted head's seed 43: $4.34$ times worse, at a loss $39.9\%$ below its final one) and also where
+it still falls: the slower fitted head's seed 43 selects a checkpoint $2.82$ times worse. The test medians of
 Fig.~\ref{fig:ftedge_s17r_measures} are read at these checkpoints. One-loop $e^+e^-\to t\bar t$, the parent's $\mu=0.220$, $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$, three seeds each. The selection runs over every evaluation of the run (every 170
 steps). Left: the validation loss $L_{\rm val}$, the mean squared error of the standardized target that selects the
