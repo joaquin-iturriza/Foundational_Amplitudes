@@ -33,14 +33,17 @@
   "key_nll": {
    "label": "Gaussian NLL",
    "color": "black",
-   "marker": "None",
+   "marker": "o",
+   "ms": 2.5,
    "key": true
   },
   "key_mse": {
    "label": "mean on its squared error",
    "color": "black",
-   "marker": "None",
+   "marker": "o",
+   "ms": 2.5,
    "line": "--",
+   "open": true,
    "key": true
   },
   "S": {

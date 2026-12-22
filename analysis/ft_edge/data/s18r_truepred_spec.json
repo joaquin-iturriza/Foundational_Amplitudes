@@ -889,9 +889,10 @@
   4.5
  ],
  "ratio_ticks": [
-  0.0,
+  0,
   1,
-  4.5
+  2,
+  4
  ],
  "truth_band": "ratio $1\\pm1/\\sqrt{N_{\\rm true}}$",
  "ratio_h": 0.6
