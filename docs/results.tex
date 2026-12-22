@@ -14470,7 +14470,7 @@ $\sigma$ row trains).}
 \caption{Does a fine-tune with a head fitted on the parent keep the parent's edge on the test events? No. On the
 test median no fine-tune differs from the network trained from scratch at the parent's
 standardization by more than $\max(s, 2.38)$, and every one lies above the network at the target's own
-standardization, all but the slower fitted head by more than that band; on the mean squared error the head fitted with a free
+standardization, all but the slower fitted head ($2.48$ times, within) by more than that band; on the mean squared error the head fitted with a free
 learning rate is the worst. One-loop $e^+e^-\to t\bar t$, the parent's $\mu=0.220$, $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$, three seeds each, read at the checkpoint of lowest validation loss, which for some
 runs is worse than the final weights (Fig.~\ref{fig:ftedge_s17_selection}). From left to right: test median of
@@ -14489,6 +14489,8 @@ on the frozen parent; reddish purple: that fitted head trained at a tenth of the
 head with its mean row frozen (its $\sigma$ row trains).}
 \label{fig:ftedge_s17r_measures}
 % allow: 0.220 5.474 3162 10 50 2.38 385 0.0018 because they are the standardization, the training size, the regions' shares, the band readout.band(3162) and the arms' settings
+% src: python3 analysis/ft_edge/s17_read.py --claims @bb82506db
+% claim: test_pairs.LPH01/S.all.ratio=2.48
 % figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @f2e588fdf
 \end{figure}
 
@@ -14553,7 +14555,8 @@ the standardized target that selects the checkpoint, from step 7650 (learning ra
 value at step 8500; lines: geometric mean over the seeds; bands: lowest and highest seed. Right: the validation
 median of $|r|$, $r=\ln((V/B)_{\rm pred}/(V/B)_{\rm true})$, at the selected checkpoint (filled markers, placed at the
 selected step, the median over the seeds, the horizontal bar from the earliest to the latest) and at the final weights
-(open markers, at step 8500); markers: geometric mean over the seeds; vertical bars: lowest and highest seed; the arms
+(open markers, at step 8500; for the from-scratch network at the parent's standardization, which selects step 8500,
+the two coincide); markers: geometric mean over the seeds; vertical bars: lowest and highest seed; the arms
 offset in $k$ by up to 30 steps to keep them apart. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
@@ -14580,7 +14583,7 @@ rates far below the peak? The networks train the Gaussian negative log-likelihoo
 $\sigma$ lies far above the residual: the gradient is the $\sigma$ term's, $30.5$ times the mean term's at step 1, $L$ falls
 through step 20 by shrinking $\sigma$ through the body while the squared error of the mean grows, and once $\sigma$
 has fallen below the grown residual $L$ turns up, by step 43. With the parent's head the residual is far above
-$\sigma$ and both terms fall together. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's
+$\sigma$: $\sigma$ grows while the residual falls, and both lower $L$. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's
 $\mu=0.220$ and $\sigma=5.474$ in every fine-tune, read on all $D_{\rm train}=3162$ training events at the step
 checkpoints from 1 to 92 (step 1 is each run's start: the warmup's learning rate is 0 at step 0), three seeds each.
 From left to right: the change of the training loss $L=\langle r^2/(2\sigma^2)+\ln\sigma\rangle$ from step 1, $r$ the
@@ -14617,7 +14620,8 @@ blocks 0, 4 and 7 and the head at step $k$ from the start $\theta_0$ (for the fi
 before the fit, so their head is at $0.818$ by step 92; with the mean row frozen the head's $\sigma$ row still trains); the norm $\|m_k\|$ of the optimizer's momentum buffer over all groups. Lower row: the update size
 $\|\theta_{k,g}-\theta_{k',g}\|/\|\theta_{k',g}\|$ since the previous checkpoint $k'$, for the same groups (the checkpoints are spaced evenly in $\log k$, so this is the
 move over a growing number of steps). Lines:
-geometric mean over the seeds; bands: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
+geometric mean over the seeds; bands: lowest and highest seed; the three fine-tunes with the fitted head lie on one
+another in most panels; the rise of $\|m_k\|$ at the last checkpoint is not read here. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size 385
 and learning rate 0.0018, the settings of every fine-tune; sky blue: the same with the head fitted by ridge regression
 on the frozen parent; reddish purple: that fitted head trained at a tenth of the learning rate; orange: that fitted
