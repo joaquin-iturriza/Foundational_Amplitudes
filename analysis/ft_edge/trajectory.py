@@ -302,8 +302,9 @@ def probe_from(exp, ck_path, n, read):
 
 def run_skips(rd, k, w=500):
     """the run's own non-finite skips (train_steps.npz, skipped steps included) within w steps of k; None without it"""
-    f = os.path.join(rd, "train_steps.npz")
-    if not os.path.exists(f):
+    f = next((p for p in (os.path.join(rd, "train_steps.npz"), os.path.join(os.path.dirname(rd), "train_steps.npz"))
+              if os.path.exists(p)), None)   # a continuation's read/ dir: the run's log one level up
+    if f is None:
         return None
     t = np.load(f)
     m = np.abs(t["step"] - k) <= w

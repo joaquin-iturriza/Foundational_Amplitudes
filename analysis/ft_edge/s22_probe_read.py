@@ -14,7 +14,7 @@ in SPatS, SP, LP, C and per read k (34000: 5164, 7528, 15996, 23320; 8500: 1291,
          relative to the project: {"probe": {rd: probe json}, "outputs": {rd: outputs-only json}, "traj": {rd: {k: med_r}}}.
 Described beside: coherence (net over n / mean step), df_rms_over_r0, cos_df_neg_r0, the probe's skipped steps and the
 run's own skips within 500 steps of k.
-    python3 analysis/ft_edge/s22_probe_read.py [--fetch]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
+    python3 analysis/ft_edge/s22_probe_read.py [--fetch] [--fetch-check]   -> data/s22_probe_read.json, figs/ft_edge_s22_probe.{png,pdf}
 """
 import json, os, subprocess, sys
 
@@ -141,6 +141,29 @@ def fetch():
     print(f"{len(d)} probe reads")
 
 
+def fetch_check():
+    """data/step22c_check.json from CC: runs/ftedge_s22_check/ (job_check.sh) and each latest continuation's
+    trajectory.json (its stored val med_r per kept step); keys are run dirs relative to the project"""
+    conts = [r["run_dir"] for r in latest_conts().values()]
+    cmd = ("cd runs/ftedge_s22_check && for f in *.json; do echo; echo \"FTCHK $f\"; cat $f; done; cd ../..; for d in "
+           + " ".join(conts) + "; do echo; echo \"FTTRJ $d\"; cat $d/trajectory.json; done")
+    r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", cmd], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-500:]
+    c = {"probe": {}, "outputs": {}, "traj": {}}
+    for blk in r.stdout.split("\nFT")[1:]:
+        head, body = blk.split("\n", 1)
+        kind, name = head.split(" ", 1)
+        v = json.loads(body.strip())
+        if kind == "TRJ":
+            c["traj"][name] = {str(x["step"]): x["val"]["med_r"] for x in v["steps"] if "val" in x}
+        elif kind == "CHK":
+            rd = v["run_dir"].split("Foundational_Amplitudes/")[-1]
+            rd = rd[:-len("/read")] if rd.endswith("/read") else rd
+            c["probe" if name.endswith("_probe.json") else "outputs"][rd] = v
+    json.dump(c, open(os.path.join(HERE, "data", "step22c_check.json"), "w"), indent=1)
+    print(f"check: {len(c['probe'])} probe, {len(c['outputs'])} outputs, {len(c['traj'])} trajectories of {len(conts)}")
+
+
 def runs_of(st, arm):
     return [r for r in json.load(open(os.path.join(HERE, "data", f"step{st}_runs.json")))
             if r["arm"] == arm and r["target"] == "ee_ttbar_nlo"]
@@ -165,6 +188,8 @@ def latest_conts():
 def main():
     if "--fetch" in sys.argv:
         fetch()
+    if "--fetch-check" in sys.argv:
+        fetch_check()
     d = json.load(open(os.path.join(HERE, "data", "step22_probe.json")))
     cf = os.path.join(HERE, "data", "step22c_check.json")
     cst, crows = check(json.load(open(cf)) if os.path.exists(cf) else None, latest_conts())
