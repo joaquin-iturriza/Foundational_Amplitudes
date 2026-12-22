@@ -8,7 +8,10 @@ the final evaluation's (sel/final), the evaluation-to-evaluation noise of the lo
 median |ln(L_i / L_{i-1})| over the evaluations at steps >= TAIL (the cosine lr below 3% of its peak), and flat_from, the
 first evaluation from which every later loss is within FLAT of the final one. The design's outcome: the selection is
 noise among near-equal losses where 1 - sel/final is below that noise.
-    python3 analysis/ft_edge/s17_selection.py [--fetch]   -> data/s17_selection.json
+Figure ft_edge_s17_selection (step 17's arms): left, L_val(k) / L_val(8500) along the cosine tail; right, the val
+median at the selected checkpoint over that of the final weights (best_vs_final.json '17r'); seed geometric mean with
+min-max band or bars (D254).
+    python3 analysis/ft_edge/s17_selection.py [--fetch] [--claims]   -> data/s17_selection.json, figure
 """
 import json, os, subprocess, sys
 
@@ -56,6 +59,43 @@ def read(j):
             "tail_within_noise": int((np.abs(np.log(v[t] / v[i])) <= np.median(d)).sum())}
 
 
+def fig(J, R):
+    sys.path.insert(0, HERE)
+    import s17_read as S17
+    g = lambda x: float(np.exp(np.mean(np.log(x))))
+    arms, rec = {}, []
+    for a, (lab, c, m) in S17.ARMS.items():
+        arms[a] = {"label": lab, "color": c, "marker": m, "ms": 4}
+        arms[a + "_b"] = {"label": None, "color": c, "band": True}
+    by = {}
+    for i, j in J.items():
+        if R[i][0] == "s17r":
+            st, v = np.asarray(j["val_steps"]), np.asarray(j["val_mse_curve"], float)
+            by.setdefault(R[i][1], []).append(dict(zip(st.tolist(), (v / v[-1]).tolist())))
+    for a in S17.ARMS:
+        for k in sorted(by[a][0]):
+            if k >= 5000:
+                v = [d[k] for d in by[a]]
+                rec += [{"panel": 0, "arm": a, "x": k, "y": g(v)}, {"panel": 0, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
+    sel = S17.selection(json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["17r"])
+    for n, a in enumerate(S17.ARMS):
+        v = [x["sel_over_final"] for x in sel[a].values()]
+        m = g(v)
+        rec.append({"panel": 1, "arm": a, "x": n, "y": m, "yerr": [max(m - min(v), 0.0), max(max(v) - m, 0.0)]})
+    for a in S17.ARMS:   # the left panel's arms as lines, the right panel's as points
+        arms[a]["line"] = "-"
+    spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s17_selection", "arms": arms, "records": rec,
+            "sharey": False, "ncols": 2, "legend_spare": True, "xscale": "linear",
+            "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left",
+            "panels": [{"label": "", "xlabel": "training step $k$", "yscale": "log",
+                        "ylabel": r"$L_{\rm val}(k)\,/\,L_{\rm val}(8500)$"},
+                       {"label": "", "xticks": [], "yscale": "log",
+                        "ylabel": r"$\mathrm{med}_{\rm val}|r|(\theta_{\rm sel})\,/\,\mathrm{med}_{\rm val}|r|(\theta_{8500})$"}]}
+    p = os.path.join(HERE, "data", "s17_selection_spec.json")
+    json.dump(spec, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "plot.py"), p], check=True)
+
+
 def main():
     if "--fetch" in sys.argv:
         r = subprocess.run(["site", "run", "ccin2p3", "FA", "--", CMD], capture_output=True, text=True, timeout=300)
@@ -67,6 +107,8 @@ def main():
     res = {"tail_from": TAIL, "flat": FLAT, "runs": rows,
            "noise_rule": {k: r["undercut"] < r["tail_noise"] for k, r in rows.items() if r["best_step"] != r["final_step"]}}
     json.dump(res, open(os.path.join(HERE, "data", "s17_selection.json"), "w"), indent=1)
+    if "--claims" not in sys.argv:
+        fig(J, R)
     for k, r in rows.items():
         print(f"{k:16s} best {r['best_step']:5d} sel/final {r['sel_over_final']:.3f} tail noise {r['tail_noise']:.3f} "
               f"within noise of sel {r['tail_within_noise']}/{r['tail_evals']} flat from {r['flat_from']}")
