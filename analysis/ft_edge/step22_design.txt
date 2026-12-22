@@ -186,3 +186,59 @@ beyond the band) or before it. Cost 12 x ~0.95 GPU-h (+10 reads) = ~11.4 GPU-h e
 Not a few lr tests (D631): Part A reads every arm's trajectory at no GPU cost; Part B is a search over the arms' own
 space at the new horizon, Part C fills the trajectory gap; no hand-picked lr.
 Not reviewed.
+
+=== Revision 4 (2026-12-22), after design review FIX on revision 3 (at e695f919b) ===
+Changes to revision 3 (everything not named here stands):
+A0 adds, at no cost, `interp` (val median along theta(a) = (1-a) theta_0 + a theta_best) and `optimizer_norm` (Muon
+  momentum per checkpoint) at both horizons, and the early selection: each run's selected step k_sel/T with its val,
+  val/train and val/refit at k_sel against k=T, every arm (the three early ones: s21_read.json early_sel, trials 11701,
+  11730, 11741).
+A1-A2: the net change between checkpoints is not a step size (it is bounded by the residual left, so it tracks the cost
+  being explained: the reviewer's prediction from step21_traj.json, S/SPatS change ratios ~39, 31, 24, 14). It stays
+  as a description only, beside d_out/|r_prev| (the change against the residual left) and cos(d_out, -r_prev)
+  (progress against jitter), both from trajectory.py --outputs-only @c4d339181 (read job FA-ccin2p3-e451c623, a GPU
+  job: the CC CPU job was OOM-killed at 2 GB per CPU, FA-ccin2p3-9321fae0; job_outputs.sh stops on rc 137).
+  Part A's outcome is read from a one-step probe instead (to build, with a test): from each kept checkpoint after the
+  warmup (34000: 5164, 7528, 15996, 23320; 8500: 1291, 1882, 3999, 5830; the first intervals of revision 3 lay in the
+  warmup), load model, optimizer and scheduler, take n = 10 optimizer steps on training batches of the run's batch
+  size at the stored lr, and read on the 5000 val events: Delta f_rms per step in target units, Delta f_rms/|r|_rms,
+  cos(Delta f, -r). rho1 = per-step Delta f_rms(X) / S's; outcomes A-i (rho1 >= R/b at all 4 reads), A-ii (rho1 <= b at
+  all 4), A-iii otherwise (f = ln rho1/ln R), b the band measured from the seeds (two standard errors of ln rho1 from
+  the per-seed values; no borrowed floor).
+Bands everywhere in step 22: measured on this target from the per-seed values (two standard errors of the log ratio),
+  never floored by 2.38 (par:ladder_relmeasure's, another study's spread).
+Part B no longer waits on Part A (its outcome changed only the window's low end): it runs beside it with the window
+  fixed now: training.lr float_log [2.0e-5, 2.92e-2] (low end: S's lr at 34000 over R, 1.83e-3 x 0.393 / 37.5 =
+  1.9e-5, so A-i's prediction is inside; step 13's low-lr trials at 8500 read worse: lr 6.4e-4 1.96e-8, 7.2e-4 6.9e-9,
+  9.1e-4 4.2e-9 against 6.5e-10 at the pick 2.83e-3, sweeps_local/ftedge_s13_spsrch_ee_ttbar_nlo/driver_state.json),
+  training.batchsize int_log [128, 3162].
+  Config: sweep/sweep_config_ftedge_s22_spsrch34k_ee_ttbar_nlo.yaml = sweep_config_ftedge_s21_sp_ee_ttbar_nlo.yaml with
+  only: sweep_name ftedge_s22_spsrch34k_ee_ttbar_nlo, fidelity_schedule.t_steps [34000], n_trials 8, dyhpo.waves
+  [3, 3, 2], the lr window above, cluster.time (below), range_extension.enabled false, training.allow_tf32 'false'
+  added (the base_config build inherits TF32 otherwise, D829); checked by one built trial's config.yaml diffed against
+  step 21's SP trial 11720 (trajectory.config_diff): only those keys differ.
+  Wall time: the step time at batch 3162 extrapolated from step 13's batch-1305 trial log (FA-ccin2p3-9fe28996),
+  cluster.time = that x 34000 x 1.4; the cost bound recomputed from it before submission.
+  Noise (step 13: single-seed objectives at near-equal HPs spread ~100x): an 8-trial single-seed pick is largely a
+  lucky seed; the B outcome is read only from SP*'s 6-seed rerun (seeds 42-47, --keep-steps) against S's 6 seeds at
+  34000, beside a control: step 21's SP pick with its lr x 0.393 (batch 290, lr 1.11e-3) at seeds 42-47 at 34000, so
+  "the search found better HPs" is tested against the pick's own rescaled value. LP at SP*'s HPs: training.batchsize
+  = SP*'s, fine_tune.lr_scale = lr_SP* / 0.007817, layer_decay 1.0, linear_probe true, t_steps 34000, seeds 42-44,
+  --keep-steps; named "LP at SP*'s HPs" (not searched); built in submit_step2.py with a dry run.
+  Outcomes with b the measured band of SP*/S: (B-a) SP*/S <= b; (B-b) b < SP*/S < 3.57/b (val at k=T: 4.00/b);
+  (B-c) SP*/S >= 3.57/b. Disjoint when b < sqrt(3.57) = 1.89 (val: 2.0); on step 21's spreads b ~1.27-1.30 at 6 vs 6
+  seeds (val at k=T); the test median at theta_sel has a larger spread: if its b >= 1.89 that read is "unresolved",
+  stated, and the val read decides.
+  Cost: 8 search + 6 SP* + 6 control + 3 LP = 23 jobs x ~0.85 = ~19.6 GPU-h est. (the bound at the wall from the
+  measured step time, before submission; above 30 at the wall the control or LP goes in a second submission). Disk:
+  9 runs x 0.5 GB kept steps + 14 x 0.25 = ~8 GB of 77 GB free.
+Part C becomes continuations if the resume path holds: from each step-21 run's model_run0_step23320.pt (model,
+  optimizer, scheduler: base_experiment.py:2625-2631) to 34000 with checkpoints every 1068 steps and adjacent pairs
+  (k, k+1) at 24388, 28660, 33000; S, SPatS at seeds 42-47, LP, C at 42-44, 18 continuations x ~0.3 GPU-h = ~5.4 GPU-h
+  est. Gate (local, before any submission): Hydra --cfg job of the resumed run and a CPU test that the scheduler's
+  last_epoch and lr at the first resumed step equal the stored lr at 23320 (base_experiment.py:1022-1026's warm start
+  with the scheduler loaded); if it fails, revision 3's 12 reruns, said why. Continuations need no old-grid check.
+  Next per outcome: the gap opens in the anneal (SPatS/S at k/T 0.686 below its value at 1 beyond b): the anneal is the
+  lever: a DyHPO search over the schedule keys (cosanneal_eta_min, the decay length; D241), its own design and cost;
+  the gap is set before the anneal: the standardization slows the whole run: the D746 question as asked.
+Not reviewed.
