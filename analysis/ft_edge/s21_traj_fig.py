@@ -26,10 +26,11 @@ BLOCKS = [f"block{i}" for i in range(8)]
 OUT = (("val", r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s, k, kp: s["val"]["med_r"]),
        ("val_train", r"$\mathrm{med}_{\rm val}|\ln r|\,/\,\mathrm{med}_{\rm train}|\ln r|$", lambda s, k, kp: s["val"]["med_r"] / s["train"]["med_r"]),
        ("gap", r"$\mathrm{med}_{\rm val}|\ln r|\,/\,\mathrm{med}_{\rm val}|\ln r_{\rm refit}|$", lambda s, k, kp: s["val"]["med_r"] / s["refit_val"]["med_r"]))
+STEP = None
 WTS = (("dist_blocks", r"$\mathrm{med}_{g\in{\rm blocks}}\,\Delta_g(k,0)$", lambda s, k, kp: float(np.median([s["dist_rel"][b] for b in BLOCKS]))),
        ("dist_head", r"$\Delta_{\rm head}(k,0)$", lambda s, k, kp: s["dist_rel"]["head"]),
        # the change between checkpoints per step in between: log-spaced checkpoints made the raw change follow the spacing
-       ("step", r"$\mathrm{med}_g\,\Delta_g(k,k')/(k-k')$", lambda s, k, kp: float(np.median([v for v in s["step_rel"].values() if v])) / (k - kp)),
+       ("step", r"$\mathrm{med}_g\,\Delta_g(k,k')/(k-k')$", STEP := lambda s, k, kp: float(np.median([v for v in s["step_rel"].values() if v])) / (k - kp)),
        ("momentum", r"$|m|$, Muon's momentum", lambda s, k, kp: S._onorm(s)))
 QTY = OUT + WTS
 REG = (("top10_M2", "10% largest $V/B$"), ("bottom50_M2", "50% smallest $V/B$"), ("singular10_ymin", r"10% smallest $y_{\min}$"), ("rest", "the rest"))
@@ -38,7 +39,7 @@ REG = (("top10_M2", "10% largest $V/B$"), ("bottom50_M2", "50% smallest $V/B$"),
 def series(tr, f, T):
     """{k/T: [per-seed values]} over the steps every seed has (k > 0)"""
     ks = sorted(set.intersection(*(set(s) for s in tr.values())))
-    return {k / T: [f(s[k], k, kp) for s in tr.values()] for kp, k in zip(ks, ks[1:])}
+    return {k / T: [f(s[k], k, kp) for s in tr.values()] for kp, k in zip(ks, ks[1:]) if kp > 0 or f is not STEP}
 
 
 def draw(name, qty, ncols):
@@ -82,11 +83,10 @@ def regions_fig():
                 rec.append({"panel": p, "arm": a, "x": T * dx[a], "y": r, "yerr": [r - r / b, r * b - r]})
                 res.setdefault(reg, {}).setdefault(a, {})[str(T)] = {"ratio": r3(r), "band": r3(b)}
         for a in ("SPatS", "SP"):   # the cost's change between horizons: q2 against its band (s21_read's R2 rule)
-            x = [v_ for v_ in (res[reg][a]["34000"], res[reg][a]["8500"])]
-            q2 = x[0]["ratio"] / x[1]["ratio"]
-            vv = [[s[max(s)]["val"]["regions"][reg] for s in fin[(y, T)].values()] for y in (a, "S") for T, _ in HOR]
-            b = float(np.exp(2 * np.sqrt(sum(S.se2(z) for z in vv))))
-            res[reg][a]["q2"], res[reg][a]["q2_band"] = r3(q2), r3(b)
+            vv = {(y, T): [s[max(s)]["val"]["regions"][reg] for s in fin[(y, T)].values()] for y in (a, "S") for T, _ in HOR}
+            q2 = (gm(vv[(a, 34000)]) / gm(vv[("S", 34000)])) / (gm(vv[(a, 8500)]) / gm(vv[("S", 8500)]))   # unrounded (repo review)
+            b = float(np.exp(2 * np.sqrt(sum(S.se2(z) for z in vv.values()))))
+            res[reg][a].update(q2=r3(q2), q2_band=r3(b), q2_class="falls" if q2 < 1 / b else "rises" if q2 > b else "within")
     panels = [{"label": lab, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ at $k=T$ / first arm's",
                "yscale": "log", "xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$",
                "ylim": [0.8, 30], "yticks": [1, 2, 5, 10, 20], "yticklabels": ["1", "2", "5", "10", "20"]} for p, (_, lab) in enumerate(REG)]
