@@ -183,7 +183,7 @@ def search_trials(set_name, target, names, own_site=False):
     (its driver_state), else CC, where earlier steps copied every trial dir"""
     for name in names:
         w = re.search(r"_s14_(w\w+?)_", name)
-        init = w.group(1)[1:] if w else "ft" if "_ft_" in name else "sp" if "_spsrch_" in name else "scr"
+        init = w.group(1)[1:] if w else "ft" if "_ft_" in name else "sp" if "_spsrch" in name else "scr"
         for nm in (name, name + "_002"):
             f = os.path.join(A, "..", "sweeps_local", nm, "driver_state.json")
             if not os.path.exists(f):
@@ -294,8 +294,14 @@ def s22b():
                        run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
 
 
+def s22srch():
+    """step 22 Part B: every observed trial of the 34000-step search at the parent's standardization: is its pick (lowest
+    validation loss) the trial with the lowest median |ln|? (words-check 2026-12-22, item 4)"""
+    yield from search_trials("s22srch", "ee_ttbar_nlo", ["ftedge_s22_spsrch34k_ee_ttbar_nlo"])
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
