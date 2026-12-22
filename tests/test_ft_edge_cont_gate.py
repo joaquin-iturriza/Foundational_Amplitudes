@@ -134,3 +134,23 @@ def test_resumed_finetune_keeps_offshell_scale(tmp_path):
     e._frozen_offshell = None   # a run whose record predates the key: the refit, as before
     mu, _ = AmplitudeExperiment._resolve_offshell_stats(e, lambda: own, 3)
     assert mu.tolist() == own[0].tolist()
+
+
+def test_resumed_finetune_keeps_its_weights(tmp_path, monkeypatch):
+    """a warm start that keeps fine_tune.pretrained_path (a DyHPO rung resume, sweep/run_trial.py) continues its own
+    checkpoint: the parent's weights are not loaded over it and the linear probe is not refitted (repo review
+    880a95909); a cold start still loads and fits both"""
+    import base_experiment, fine_tune
+    from experiment import AmplitudeExperiment
+    calls = []
+    monkeypatch.setattr(base_experiment.BaseExperiment, "init_model", lambda self: None)
+    monkeypatch.setattr(AmplitudeExperiment, "_load_pretrained_weights", lambda self, p, **k: calls.append("load"))
+    monkeypatch.setattr(fine_tune, "linear_probe_head", lambda exp: calls.append("probe"))
+    cfg = OmegaConf.load(FIX)
+    assert cfg.fine_tune.pretrained_path and cfg.fine_tune.linear_probe and not cfg.fine_tune.freeze_blocks
+    for warm, want in ((True, []), (False, ["load", "probe"])):
+        e = object.__new__(AmplitudeExperiment)
+        e.cfg, e.warm_start = cfg, warm
+        calls.clear()
+        AmplitudeExperiment.init_model(e); AmplitudeExperiment._init_ewc(e)
+        assert calls == want, (warm, calls)

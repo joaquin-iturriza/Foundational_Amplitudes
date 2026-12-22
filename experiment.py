@@ -2047,10 +2047,13 @@ class AmplitudeExperiment(BaseExperiment):
         if ft is None or ft.get("pretrained_path", None) is None:
             return
 
-        self._load_pretrained_weights(
-            ft.pretrained_path,
-            reset_output_head=ft.get("reset_output_head", False),
-        )
+        # a resumed fine-tune (warm_start_idx set: a DyHPO rung, a time-limit resume) continues its own checkpoint, loaded
+        # in super(): the parent's weights (and shrink_perturb) are its start only, never loaded over the resume
+        if not self.warm_start:
+            self._load_pretrained_weights(
+                ft.pretrained_path,
+                reset_output_head=ft.get("reset_output_head", False),
+            )
 
         if ft.lora.get("enabled", False):
             from fine_tune import inject_lora
@@ -2071,7 +2074,7 @@ class AmplitudeExperiment(BaseExperiment):
     def _init_ewc(self):
         ft = self.cfg.get("fine_tune", None)
         # linear probe, then fine-tune (D120): the head fitted on the frozen trunk before the optimizer is built
-        if ft is not None and ft.get("pretrained_path", None) and ft.get("linear_probe", False):
+        if ft is not None and ft.get("pretrained_path", None) and ft.get("linear_probe", False) and not self.warm_start:
             from fine_tune import linear_probe_head
             linear_probe_head(self)
         if ft is None or not ft.ewc.get("enabled", False):
