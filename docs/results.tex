@@ -15192,7 +15192,7 @@ in the ratio panels the bars are two standard errors of the log ratio.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{../analysis/ft_edge/figs/ft_edge_s21_traj.pdf}
-\caption{What do the network and its weights do along the run, at both horizons? No arm overfits; the output stays
+\caption{What do the network and its weights do along the run, at both horizons? No arm overfits; in every arm but the fitted-head fine-tune the output stays
 above the ridge refit on its own last representation until the last checkpoint; the fitted head's start is lost in the
 warmup; the weights move about twice as far in four times the steps, the fine-tunes' blocks as far as scratch's.
 One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; top row $T=8500$ steps, bottom row $T=34000$, the
@@ -15227,7 +15227,7 @@ the same at its own search's pick; sky blue triangles, fine-tuned with the head'
 grey crosses, fine-tuned with the parent's head. Lines: geometric mean over seeds (42 to 47 for the first two arms at
 $T=34000$, else 42 to 44); bands: lowest and highest seed.}
 \label{fig:ftedge_s21_regions}
-% allow: 0 1 3162 8500 34000 42 44 47 because theta(0) and distance 1 are definitions, the training size, the horizons and the seeds
+% allow: 3162 8500 34000 42 44 47 because the training size, the horizons and the seeds
 % figure: analysis/ft_edge/data/s21_regions_spec.json (s21_traj_fig.py @05d4c9041) drawn by tools/plot.py
 \end{figure}
 
