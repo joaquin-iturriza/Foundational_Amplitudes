@@ -2097,7 +2097,9 @@
     "gap_min_before_T": 12.0,
     "gap_T": 0.341,
     "dist_blocks_T": 0.356,
-    "dist_head_T": 0.742
+    "dist_head_T": 0.742,
+    "momentum_before_T": 0.782,
+    "momentum_T": 5.4
    },
    "34000": {
     "val_train_max_before_T": 1.03,
@@ -2105,7 +2107,9 @@
     "gap_min_before_T": 8.28,
     "gap_T": 0.159,
     "dist_blocks_T": 0.772,
-    "dist_head_T": 1.04
+    "dist_head_T": 1.04,
+    "momentum_before_T": 0.302,
+    "momentum_T": 2.28
    }
   },
   "SPatS": {
@@ -2115,7 +2119,9 @@
     "gap_min_before_T": 35.4,
     "gap_T": 0.293,
     "dist_blocks_T": 0.389,
-    "dist_head_T": 1.02
+    "dist_head_T": 1.02,
+    "momentum_before_T": 1.17,
+    "momentum_T": 7.09
    },
    "34000": {
     "val_train_max_before_T": 1.01,
@@ -2123,7 +2129,9 @@
     "gap_min_before_T": 43.2,
     "gap_T": 0.223,
     "dist_blocks_T": 0.666,
-    "dist_head_T": 3.77
+    "dist_head_T": 3.77,
+    "momentum_before_T": 0.675,
+    "momentum_T": 4.8
    }
   },
   "SP": {
@@ -2133,7 +2141,9 @@
     "gap_min_before_T": 80.4,
     "gap_T": 0.679,
     "dist_blocks_T": 0.591,
-    "dist_head_T": 1.61
+    "dist_head_T": 1.61,
+    "momentum_before_T": 0.804,
+    "momentum_T": 8.29
    },
    "34000": {
     "val_train_max_before_T": 1.02,
@@ -2141,7 +2151,9 @@
     "gap_min_before_T": 33.1,
     "gap_T": 0.162,
     "dist_blocks_T": 0.918,
-    "dist_head_T": 3.91
+    "dist_head_T": 3.91,
+    "momentum_before_T": 0.279,
+    "momentum_T": 2.82
    }
   },
   "LP": {
@@ -2151,7 +2163,9 @@
     "gap_min_before_T": 0.991,
     "gap_T": 0.26,
     "dist_blocks_T": 0.339,
-    "dist_head_T": 1.92
+    "dist_head_T": 1.92,
+    "momentum_before_T": 0.432,
+    "momentum_T": 6.91
    },
    "34000": {
     "val_train_max_before_T": 1.03,
@@ -2159,7 +2173,9 @@
     "gap_min_before_T": 1.09,
     "gap_T": 0.0758,
     "dist_blocks_T": 0.665,
-    "dist_head_T": 5.7
+    "dist_head_T": 5.7,
+    "momentum_before_T": 0.337,
+    "momentum_T": 4.88
    }
   },
   "C": {
@@ -2169,7 +2185,9 @@
     "gap_min_before_T": 36.5,
     "gap_T": 0.763,
     "dist_blocks_T": 0.285,
-    "dist_head_T": 0.502
+    "dist_head_T": 0.502,
+    "momentum_before_T": 0.185,
+    "momentum_T": 3.85
    },
    "34000": {
     "val_train_max_before_T": 1.02,
@@ -2177,7 +2195,9 @@
     "gap_min_before_T": 16.3,
     "gap_T": 0.206,
     "dist_blocks_T": 0.621,
-    "dist_head_T": 1.4
+    "dist_head_T": 1.4,
+    "momentum_before_T": 0.171,
+    "momentum_T": 2.56
    }
   }
  }

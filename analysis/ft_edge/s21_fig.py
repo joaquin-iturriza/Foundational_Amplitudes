@@ -66,7 +66,7 @@ def main():
             "panels": [{"label": "", "ylabel": r"$\mathrm{med}_{\rm test}" + MED + r"$ at $\theta_{\rm sel}$", "yscale": "log", **cat},
                        {"label": "", "ylabel": r"its ratio to the first arm's", "yscale": "log", **hz},
                        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}" + MED + r"$ at $k=T$", "yscale": "log", **cat},
-                       {"label": "", "ylabel": r"its ratio to the first arm's", "yscale": "log", **hz}]}
+                       {"label": "", "ylabel": r"its ratio to the first arm's", "yscale": "log", **hz, "ylim": [0.8, None]}]}   # 1 in view (cold read 4)
     p = os.path.join(HERE, "data", "s21_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)

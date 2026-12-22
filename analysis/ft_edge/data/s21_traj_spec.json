@@ -9447,6 +9447,9 @@
    "xlabel": "$k/T$, $k$ the step",
    "vlines": [
     0.1
+   ],
+   "hlines": [
+    1
    ]
   },
   {
@@ -9456,6 +9459,9 @@
    "xlabel": "$k/T$, $k$ the step",
    "vlines": [
     0.1
+   ],
+   "hlines": [
+    1
    ]
   },
   {
@@ -9474,6 +9480,9 @@
    "xlabel": "$k/T$, $k$ the step",
    "vlines": [
     0.1
+   ],
+   "hlines": [
+    1
    ]
   },
   {
@@ -9483,6 +9492,9 @@
    "xlabel": "$k/T$, $k$ the step",
    "vlines": [
     0.1
+   ],
+   "hlines": [
+    1
    ]
   }
  ],

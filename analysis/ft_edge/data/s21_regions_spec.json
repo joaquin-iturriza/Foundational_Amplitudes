@@ -372,8 +372,11 @@
    ],
    "xlabel": "steps $T$",
    "ylim": [
-    0.8,
+    0.5,
     30
+   ],
+   "hlines": [
+    1
    ],
    "yticks": [
     1,
@@ -404,8 +407,11 @@
    ],
    "xlabel": "steps $T$",
    "ylim": [
-    0.8,
+    0.5,
     30
+   ],
+   "hlines": [
+    1
    ],
    "yticks": [
     1,
@@ -436,8 +442,11 @@
    ],
    "xlabel": "steps $T$",
    "ylim": [
-    0.8,
+    0.5,
     30
+   ],
+   "hlines": [
+    1
    ],
    "yticks": [
     1,
@@ -468,8 +477,11 @@
    ],
    "xlabel": "steps $T$",
    "ylim": [
-    0.8,
+    0.5,
     30
+   ],
+   "hlines": [
+    1
    ],
    "yticks": [
     1,

@@ -52,13 +52,16 @@ def draw(name, qty, ncols):
         for j, (key, ylab, f) in enumerate(qty):
             p = row * len(qty) + j
             panels.append({"label": f"$T={T}$", "ylabel": ylab, "yscale": "linear" if key == "val_train" else "log",
-                           "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]})   # the warmup's end (cosanneal_warmup_frac 0.1)
+                           "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1],   # the warmup's end (cosanneal_warmup_frac 0.1)
+                           **({"hlines": [1]} if key in ("val_train", "gap") else {})})   # ratio panels: 1 marked (cold read 4)
             for a in S.ARMS:
                 for x, v in series(get(a), f, T).items():
-                    rec += [{"panel": p, "arm": a, "x": x, "y": gm(v)}, {"panel": p, "arm": a + "b", "x": x, "lo": min(v), "hi": max(v)}]
                     claims.setdefault(key, {}).setdefault(a, {}).setdefault(str(T), {})[f"{x:.3g}"] = r3(gm(v))
+                    if key != "val_train" and min(v) <= 0:   # Delta = 0 at k = 1 of T = 8500 (the warmup's first lr is 0):
+                        continue                              # no place on a log axis, named in the caption (cold read 4)
+                    rec += [{"panel": p, "arm": a, "x": x, "y": gm(v)}, {"panel": p, "arm": a + "b", "x": x, "lo": min(v), "hi": max(v)}]
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s21_{name}", "arms": arms, "records": rec,
-            "sharey": False, "ncols": ncols, "legend_spare": name == "traj", "spare_h_mult": 0.7, "xscale": "log", "panels": panels,
+            "sharey": False, "ncols": ncols, "legend_spare": True, "spare_h_mult": 0.7, "xscale": "log", "panels": panels,
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
     p = os.path.join(HERE, "data", f"s21_{name}_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
@@ -89,7 +92,7 @@ def regions_fig():
             res[reg][a].update(q2=r3(q2), q2_band=r3(b), q2_class="falls" if q2 < 1 / b else "rises" if q2 > b else "within")
     panels = [{"label": lab, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ at $k=T$ / first arm's",
                "yscale": "log", "xticks": [8500, 34000], "xticklabels": ["8500", "34000"], "xlabel": r"steps $T$",
-               "ylim": [0.8, 30], "yticks": [1, 2, 5, 10, 20], "yticklabels": ["1", "2", "5", "10", "20"]} for p, (_, lab) in enumerate(REG)]
+               "ylim": [0.5, 30], "hlines": [1], "yticks": [1, 2, 5, 10, 20], "yticklabels": ["1", "2", "5", "10", "20"]} for p, (_, lab) in enumerate(REG)]
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s21_regions", "arms": arms, "records": rec,
             "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "panels": panels, "panel_loc": "upper right",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
@@ -101,7 +104,8 @@ def regions_fig():
 
 def summary(out):
     """the numbers the text cites: per arm and horizon, val/train's largest value before and at k = T, val/refit's
-    smallest before k = T and its value at k = T, the block and head distance at k = T; per region X/S at k = T"""
+    smallest before k = T and its value at k = T, the block and head distance at k = T, the momentum norm at the
+    checkpoint before k = T and at k = T; per region X/S at k = T"""
     sm = {}
     for a in S.ARMS:
         for T in ("8500", "34000"):
@@ -110,7 +114,9 @@ def summary(out):
             sm.setdefault(a, {})[T] = {"val_train_max_before_T": max(v for k, v in vt.items() if k != last),
                                        "val_train_T": vt[last], "gap_min_before_T": min(v for k, v in gp.items() if k != last),
                                        "gap_T": gp[last], "dist_blocks_T": out["traj"]["dist_blocks"][a][T][last],
-                                       "dist_head_T": out["traj"]["dist_head"][a][T][last]}
+                                       "dist_head_T": out["traj"]["dist_head"][a][T][last],
+                                       "momentum_before_T": out["traj"]["momentum"][a][T][max((k for k in vt if k != last), key=float)],
+                                       "momentum_T": out["traj"]["momentum"][a][T][last]}
     return sm
 
 
