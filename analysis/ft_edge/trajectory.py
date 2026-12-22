@@ -288,6 +288,7 @@ def probe_from(exp, ck_path, n, read):
     z, y = read()
     zs = [z]
     it = iter(exp._cycle(exp.train_loader))
+    n0 = len(exp.train_loss)   # grows only on a step that updated (_step returns early on a skip)
     for i in range(n):
         exp.model.train()
         exp._step(next(it), k + i)
@@ -295,7 +296,7 @@ def probe_from(exp, ck_path, n, read):
         zs.append(read()[0])
     return {"step": k, **probe_stats(zs, y, float(np.asarray(exp.prepd_std[0]).ravel()[0]), lr),
             "lr_after": [float(g["lr"]) for g in exp.optimizer.param_groups],
-            "skipped": int(exp._consec_skips)}
+            "skipped": n - (len(exp.train_loss) - n0)}   # steps that took no update (non-finite or max_grad_norm)
 
 
 def probe(a, rd, out):
@@ -306,7 +307,9 @@ def probe(a, rd, out):
     exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
     exp._step_log, exp.train_loss, exp.train_lr, exp.train_grad_norm, exp.train_loss_no_reg, exp.train_mse = [], [], [], [], [], []
     exp._consec_skips, exp._diverged, exp._diverge_patience = 0, False, cfg.training.get("diverge_patience", 50)
-    exp._muon_warmup = exp._adamw_warmup = 0   # probes start after every warmup (design: post-warmup checkpoints)
+    ft = cfg.get("fine_tune", None)   # as train() sets them: _step applies min(1, step / N) at step k + i itself
+    exp._muon_warmup = int(ft.get("muon_warmup_steps", 0) or 0) if ft is not None else 0
+    exp._adamw_warmup = int(ft.get("adamw_warmup_steps", 0) or 0) if ft is not None else 0
     exp.training_start_time = __import__("time").time()
     ckdir = a.ckpt_dir or os.path.join(rd, "models")
     rec = {"run_dir": rd, "n_val": N_VAL, "n_steps": a.probe_n, "batchsize": int(cfg.training.batchsize), "reads": []}

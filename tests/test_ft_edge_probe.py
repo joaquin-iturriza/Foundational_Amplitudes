@@ -21,17 +21,20 @@ class FakeExp:
         self.prepd_std = [np.array([std])]
         self.x, self.y = torch.randn(64, 3), torch.randn(64, 1) * 0.1
         self.train_loader = [(self.x[i:i + 16], self.y[i:i + 16]) for i in range(0, 64, 16)]
-        self._consec_skips, self.steps_taken = 0, []
+        self._consec_skips, self.steps_taken, self.train_loss = 0, [], []
 
     _cycle = staticmethod(lambda it: (b for _ in range(10 ** 6) for b in it))
 
     def _step(self, data, step):
         x, y = data
+        if step == getattr(self, "skip_at", -1):
+            return                           # a skipped update (_step's non-finite / max_grad_norm return)
         self.optimizer.zero_grad()
         ((self.model(x) - y) ** 2).mean().backward()
         self.optimizer.step()
         self.scheduler.step()
         self.steps_taken.append(step)
+        self.train_loss.append(0.0)
 
     def read(self):
         with torch.no_grad():
@@ -69,3 +72,10 @@ def test_target_units():
     assert np.isclose(a["df_rms_per_step"], 0.008 / 2) and np.isclose(a["cos_df_neg_r0"], 1.0)
     assert np.isclose(a["df_rms_over_r0"], 0.8) and np.isclose(b["df_rms_over_r0"], 0.8)
     assert np.allclose(a["df_rms_each"], [0.005, 0.003])
+
+
+def test_counts_skipped_steps(tmp_path):
+    p, _, _ = _checkpoint(str(tmp_path), 30)
+    e = FakeExp(5.47); e.skip_at = 33
+    row = TJ.probe_from(e, p, 10, e.read)
+    assert row["skipped"] == 1 and 33 not in e.steps_taken
