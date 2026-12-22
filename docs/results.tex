@@ -14283,8 +14283,9 @@ $2.51\times10^{-4}$ (Fig.~\ref{fig:ftedge_s17_blocks}). Per block $\ell$, the ra
 $q_\ell=\text{refit}_\ell(1882)/\text{refit}_\ell(885)$ of the unchanged fine-tune lies within the seed spread of the
 from-scratch network's at the target's standardization in every block ($0.702$ to $0.976$ times it). Over these steps
 the from-scratch network at the parent's standardization improves its features in every block ($q_\ell$ from $0.310$
-to $0.544$); the fine-tunes with the fitted head improve theirs in the last two blocks (down to $q_6=0.431$ with the
-slower head) from block 4 or 5 on and lose in the first three (up to $1.97$ with the head frozen), and the from-scratch network at the
+to $0.544$); the fine-tunes with the fitted head improve theirs in the last blocks, from block 4 on with the head
+frozen or slower (down to $q_6=0.431$ with the slower head) and from block 5 on with the free head, and lose in blocks
+0 to 2 (up to $1.97$ with the head frozen), and the from-scratch network at the
 target's standardization loses slightly in every block ($1.04$ to $1.45$). No block separates the fine-tune from the
 from-scratch network at the target's own standardization at three seeds.
 The validation-loss selection picks an earlier checkpoint among near-equal losses
@@ -14346,7 +14347,7 @@ standardization, whose loss still falls at the end, selects its last evaluation.
 % claim: s16_refit.S.1882=1.65e-4
 % src: python3 analysis/ft_edge/s8_dist.py s17r --claims @bb82506db
 % claim: LPH01.pull=0.339
-% allow: 885 1882 416 8500 16 17 11 1 2 3 4 5 6 10 42 because they are read steps, step numbers of the study, run counts, block indices, the seed count and the seed
+% allow: 885 1882 416 8500 16 17 11 0 1 2 3 4 5 6 10 42 because they are read steps, step numbers of the study, run counts, block indices, the seed count and the seed
 
 \begin{figure}[t]
 \centering
@@ -14424,7 +14425,7 @@ events with the largest $V/B$, the 50\% with the smallest $V/B$, the 10\% with t
 $\min_{ij}|s_{ij}|/\hat s$ (the smallest invariant mass squared of two final-state particles over the squared
 collision energy), and the events in none of these three. Markers: geometric mean over the seeds; bars: lowest and
 highest seed; $s$ the larger of two arms' seed spreads (highest over lowest seed), $2.38$ the seed-and-search spread
-of best-against-best fine-tunes at this training size; grey band: the from-scratch network at the parent's
+of best-against-best fine-tunes at this training size; vermillion band: the from-scratch network at the parent's
 standardization, times and over $2.38$; blue band: the same around the from-scratch network at the target's own
 standardization. Colours as in Fig.~\ref{fig:ftedge_s17_traj}: blue and
 vermillion from scratch at the target's own and at the parent's $\mu$, $\sigma$; grey fine-tuned with the parent's
@@ -14432,7 +14433,7 @@ head; sky blue with the head fitted on the frozen parent; reddish purple that he
 orange that head frozen.}
 \label{fig:ftedge_s17r_measures}
 % allow: 0.220 5.474 3162 10 50 2.38 because they are the standardization, the training size, the regions' shares and the band readout.band(3162)
-% figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @3053c0efa
+% figure: analysis/ft_edge/data/s17r_measures_spec.json drawn by tools/plot.py @a7f7a6d0b
 \end{figure}
 
 \begin{figure}[t]
