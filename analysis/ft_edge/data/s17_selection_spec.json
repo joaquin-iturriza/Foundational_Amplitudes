@@ -63,7 +63,7 @@
    "band": true
   },
   "LPH0": {
-   "label": "fine-tuned, fitted head frozen",
+   "label": "fine-tuned, fitted mean row frozen",
    "color": "orange",
    "marker": "^",
    "ms": 4,
@@ -78,7 +78,7 @@
    "label": null,
    "color": "blue",
    "marker": "o",
-   "ms": 4,
+   "ms": 6,
    "open": true,
    "line": ""
   },
@@ -86,7 +86,7 @@
    "label": null,
    "color": "vermillion",
    "marker": "s",
-   "ms": 4,
+   "ms": 6,
    "open": true,
    "line": ""
   },
@@ -94,7 +94,7 @@
    "label": null,
    "color": "grey",
    "marker": "P",
-   "ms": 4,
+   "ms": 6,
    "open": true,
    "line": ""
   },
@@ -102,7 +102,7 @@
    "label": null,
    "color": "sky",
    "marker": "v",
-   "ms": 4,
+   "ms": 6,
    "open": true,
    "line": ""
   },
@@ -110,7 +110,7 @@
    "label": null,
    "color": "purple",
    "marker": "<",
-   "ms": 4,
+   "ms": 6,
    "open": true,
    "line": ""
   },
@@ -118,7 +118,7 @@
    "label": null,
    "color": "orange",
    "marker": "^",
-   "ms": 4,
+   "ms": 6,
    "open": true,
    "line": ""
   }
@@ -752,7 +752,7 @@
   },
   {
    "label": "",
-   "xlabel": "checkpoint step $k$",
+   "xlabel": "training step $k$",
    "yscale": "log",
    "ylabel": "$\\mathrm{med}_{\\rm val}|r|$"
   }

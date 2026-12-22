@@ -51,9 +51,9 @@ def main():
             add(5, a, k, [s.get("optimizer_norm", {}).get("momentum_buffer") for s in st])
     D = r"$\|\theta_{k,g}-\theta_{0,g}\|/\|\theta_{0,g}\|$"
     U = r"$\|\theta_{k,g}-\theta_{k',g}\|/\|\theta_{k',g}\|$"
-    panels = ([{"label": lab, "ylabel": D, "yscale": "log", "vlines": [850]} for _, lab in GROUPS]
-              + [{"label": "all groups", "ylabel": r"$\|m_k\|$", "yscale": "log", "vlines": [850]}]
-              + [{"label": lab, "ylabel": U, "yscale": "log", "vlines": [850]} for _, lab in GROUPS])
+    panels = ([{"label": lab, "ylabel": D, "yscale": "log", "vlines": [850] + ([92] if TAG == "s17" else [])} for _, lab in GROUPS]
+              + [{"label": "all groups", "ylabel": r"$\|m_k\|$", "yscale": "log", "vlines": [850] + ([92] if TAG == "s17" else [])}]
+              + [{"label": lab, "ylabel": U, "yscale": "log", "vlines": [850] + ([92] if TAG == "s17" else [])} for _, lab in GROUPS])
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{TAG}_weights", "arms": arms, "records": rec,
             "sharey": False, "ncols": 6, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right", "panel_loc": "upper left",

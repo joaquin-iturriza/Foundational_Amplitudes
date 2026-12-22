@@ -53,7 +53,7 @@
    "band": true
   },
   "LPH0": {
-   "label": "fine-tuned, fitted head frozen",
+   "label": "fine-tuned, fitted mean row frozen",
    "color": "orange",
    "marker": null
   },
@@ -19813,7 +19813,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19821,7 +19822,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19829,7 +19831,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19837,7 +19840,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19845,7 +19849,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{0,g}\\|/\\|\\theta_{0,g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19853,7 +19858,8 @@
    "ylabel": "$\\|m_k\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19861,7 +19867,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{k',g}\\|/\\|\\theta_{k',g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19869,7 +19876,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{k',g}\\|/\\|\\theta_{k',g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19877,7 +19885,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{k',g}\\|/\\|\\theta_{k',g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19885,7 +19894,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{k',g}\\|/\\|\\theta_{k',g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   },
   {
@@ -19893,7 +19903,8 @@
    "ylabel": "$\\|\\theta_{k,g}-\\theta_{k',g}\\|/\\|\\theta_{k',g}\\|$",
    "yscale": "log",
    "vlines": [
-    850
+    850,
+    92
    ]
   }
  ]

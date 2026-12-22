@@ -13,6 +13,13 @@
    "color": "blue",
    "band": true
   },
+  "S_g": {
+   "label": null,
+   "color": "blue",
+   "marker": "o",
+   "ms": 3,
+   "line": ""
+  },
   "SP": {
    "label": "from scratch, parent's $\\mu$, $\\sigma$",
    "color": "vermillion",
@@ -23,6 +30,13 @@
    "label": null,
    "color": "vermillion",
    "band": true
+  },
+  "SP_g": {
+   "label": null,
+   "color": "vermillion",
+   "marker": "s",
+   "ms": 3,
+   "line": ""
   },
   "C": {
    "label": "fine-tuned, parent's head",
@@ -35,6 +49,13 @@
    "color": "grey",
    "band": true
   },
+  "C_g": {
+   "label": null,
+   "color": "grey",
+   "marker": "P",
+   "ms": 3,
+   "line": ""
+  },
   "LP": {
    "label": "fine-tuned, head fitted on frozen parent",
    "color": "sky",
@@ -45,6 +66,13 @@
    "label": null,
    "color": "sky",
    "band": true
+  },
+  "LP_g": {
+   "label": null,
+   "color": "sky",
+   "marker": "v",
+   "ms": 3,
+   "line": ""
   },
   "LPH01": {
    "label": "fine-tuned, fitted head at $0.1\\times$ the lr",
@@ -57,8 +85,15 @@
    "color": "purple",
    "band": true
   },
+  "LPH01_g": {
+   "label": null,
+   "color": "purple",
+   "marker": "<",
+   "ms": 3,
+   "line": ""
+  },
   "LPH0": {
-   "label": "fine-tuned, fitted head frozen",
+   "label": "fine-tuned, fitted mean row frozen",
    "color": "orange",
    "marker": "^",
    "ms": 2.5
@@ -67,6 +102,13 @@
    "label": null,
    "color": "orange",
    "band": true
+  },
+  "LPH0_g": {
+   "label": null,
+   "color": "orange",
+   "marker": "^",
+   "ms": 3,
+   "line": ""
   }
  },
  "records": [
@@ -3816,7 +3858,7 @@
   },
   {
    "panel": 4,
-   "arm": "S",
+   "arm": "S_g",
    "x": 0.864440959734126,
    "y": 1.0948195945474735,
    "yerr": [
@@ -3826,7 +3868,7 @@
   },
   {
    "panel": 4,
-   "arm": "S",
+   "arm": "S_g",
    "x": 4.32220479867063,
    "y": 1.0945746421442735,
    "yerr": [
@@ -3836,7 +3878,7 @@
   },
   {
    "panel": 4,
-   "arm": "S",
+   "arm": "S_g",
    "x": 8.64440959734126,
    "y": 1.3821375529657303,
    "yerr": [
@@ -3846,7 +3888,7 @@
   },
   {
    "panel": 4,
-   "arm": "SP",
+   "arm": "SP_g",
    "x": 0.9163074173181737,
    "y": 0.23384200807835315,
    "yerr": [
@@ -3856,7 +3898,7 @@
   },
   {
    "panel": 4,
-   "arm": "SP",
+   "arm": "SP_g",
    "x": 4.581537086590869,
    "y": 0.22540372366101272,
    "yerr": [
@@ -3866,7 +3908,7 @@
   },
   {
    "panel": 4,
-   "arm": "SP",
+   "arm": "SP_g",
    "x": 9.163074173181737,
    "y": 2.6782178948346544,
    "yerr": [
@@ -3876,7 +3918,7 @@
   },
   {
    "panel": 4,
-   "arm": "C",
+   "arm": "C_g",
    "x": 0.9712858623572641,
    "y": 2.3616667751760443,
    "yerr": [
@@ -3886,7 +3928,7 @@
   },
   {
    "panel": 4,
-   "arm": "C",
+   "arm": "C_g",
    "x": 4.856429311786321,
    "y": 2.3804420492230074,
    "yerr": [
@@ -3896,7 +3938,7 @@
   },
   {
    "panel": 4,
-   "arm": "C",
+   "arm": "C_g",
    "x": 9.712858623572641,
    "y": 2.435777009243587,
    "yerr": [
@@ -3906,7 +3948,7 @@
   },
   {
    "panel": 4,
-   "arm": "LP",
+   "arm": "LP_g",
    "x": 1.0295630140987,
    "y": 30.346698045257693,
    "yerr": [
@@ -3916,7 +3958,7 @@
   },
   {
    "panel": 4,
-   "arm": "LP",
+   "arm": "LP_g",
    "x": 5.1478150704935,
    "y": 0.7754926507782557,
    "yerr": [
@@ -3926,7 +3968,7 @@
   },
   {
    "panel": 4,
-   "arm": "LP",
+   "arm": "LP_g",
    "x": 10.295630140987,
    "y": 0.23235164909639588,
    "yerr": [
@@ -3936,7 +3978,7 @@
   },
   {
    "panel": 4,
-   "arm": "LPH01",
+   "arm": "LPH01_g",
    "x": 1.0913367949446222,
    "y": 29.94642502368517,
    "yerr": [
@@ -3946,7 +3988,7 @@
   },
   {
    "panel": 4,
-   "arm": "LPH01",
+   "arm": "LPH01_g",
    "x": 5.456683974723111,
    "y": 1.226762924024817,
    "yerr": [
@@ -3956,7 +3998,7 @@
   },
   {
    "panel": 4,
-   "arm": "LPH01",
+   "arm": "LPH01_g",
    "x": 10.913367949446222,
    "y": 0.26527942430746837,
    "yerr": [
@@ -3966,7 +4008,7 @@
   },
   {
    "panel": 4,
-   "arm": "LPH0",
+   "arm": "LPH0_g",
    "x": 1.1568170026412996,
    "y": 30.280177779988165,
    "yerr": [
@@ -3976,7 +4018,7 @@
   },
   {
    "panel": 4,
-   "arm": "LPH0",
+   "arm": "LPH0_g",
    "x": 5.784085013206498,
    "y": 0.9101973487158356,
    "yerr": [
@@ -3986,7 +4028,7 @@
   },
   {
    "panel": 4,
-   "arm": "LPH0",
+   "arm": "LPH0_g",
    "x": 11.568170026412997,
    "y": 0.2805911112611078,
    "yerr": [
@@ -4006,7 +4048,7 @@
  "panels": [
   {
    "label": "",
-   "ylabel": "$L(k)-L(1)$, $L=\\langle r^2/(2\\sigma^2)+\\ln\\sigma\\rangle$",
+   "ylabel": "$L(k)-L(1)$",
    "yscale": "symlog",
    "ylinthresh": 0.1
   },

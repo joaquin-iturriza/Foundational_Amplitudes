@@ -85,7 +85,7 @@ def fig(J, R):
                 rec += [{"panel": 0, "arm": a, "x": k, "y": g(v)}, {"panel": 0, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
     sel = S17.selection(json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["17r"])
     for a, (lab, c, m) in S17.ARMS.items():
-        arms[a + "_f"] = {"label": None, "color": c, "marker": m, "ms": 4, "open": True, "line": ""}
+        arms[a + "_f"] = {"label": None, "color": c, "marker": m, "ms": 6, "open": True, "line": ""}
     for a in S17.ARMS:
         # right: the validation median itself at the selected checkpoint (filled, at the selected step: median over
         # the seeds, bar earliest-latest) and at the final weights (open, at 8500); bars in y lowest-highest seed
@@ -103,7 +103,7 @@ def fig(J, R):
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left",
             "panels": [{"label": "", "xlabel": "training step $k$", "yscale": "log",
                         "ylabel": r"$L_{\rm val}(k)\,/\,L_{\rm val}(8500)$"},
-                       {"label": "", "xlabel": r"checkpoint step $k$", "yscale": "log",
+                       {"label": "", "xlabel": "training step $k$", "yscale": "log",
                         "ylabel": r"$\mathrm{med}_{\rm val}|r|$"}]}
     p = os.path.join(HERE, "data", "s17_selection_spec.json")
     json.dump(spec, open(p, "w"), indent=1)

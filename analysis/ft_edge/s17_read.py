@@ -29,7 +29,7 @@ ARMS = {"S": (r"from scratch, target's own $\mu$, $\sigma$", "blue", "o"),
         "C": ("fine-tuned, parent's head", "grey", "P"),
         "LP": ("fine-tuned, head fitted on frozen parent", "sky", "v"),
         "LPH01": (r"fine-tuned, fitted head at $0.1\times$ the lr", "purple", "<"),
-        "LPH0": ("fine-tuned, fitted head frozen", "orange", "^")}
+        "LPH0": ("fine-tuned, fitted mean row frozen", "orange", "^")}
 READS = (1, 92, 416, 885, 1882, 5830, 8500)
 BLOCKS = tuple(f"b{i}" for i in range(8))
 BAND = R.band(3162)

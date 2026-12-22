@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 from h8_summary import ARM  # noqa: E402
 from s17_read import ARMS  # noqa: E402
 
-Y = {"nll": r"$L(k)-L(1)$, $L=\langle r^2/(2\sigma^2)+\ln\sigma\rangle$",
+Y = {"nll": r"$L(k)-L(1)$",
      "ln_sigma": r"$\langle\ln\sigma\rangle$",
      "mse_ln": r"$\langle(\ln((V/B)_{\rm pred}/(V/B)_{\rm true}))^2\rangle$",
      "r2_over_s2": r"$\langle r^2/\sigma^2\rangle$"}
@@ -31,6 +31,7 @@ def main():
     for a, (lab, c, m) in ARMS.items():
         arms[a] = {"label": lab, "color": c, "marker": m, "ms": 2.5}
         arms[a + "_b"] = {"label": None, "color": c, "band": True}
+        arms[a + "_g"] = {"label": None, "color": c, "marker": m, "ms": 3, "line": ""}   # three reads: markers alone
     rec = []
     for p, q in enumerate(Y):
         for a in ARMS:
@@ -44,7 +45,7 @@ def main():
         for kb in ("1", "5", "10"):
             v = [r["grad"][kb]["all"]["norm_sigma"] / r["grad"][kb]["all"]["norm_mu"] for r in by[a]]
             m = float(np.median(v))
-            rec.append({"panel": 4, "arm": a, "x": int(kb) * off[a], "y": m, "yerr": [m - min(v), max(v) - m]})
+            rec.append({"panel": 4, "arm": a + "_g", "x": int(kb) * off[a], "y": m, "yerr": [m - min(v), max(v) - m]})
     panels = [{"label": "", "ylabel": Y["nll"], "yscale": "symlog", "ylinthresh": 0.1},
               {"label": "", "ylabel": Y["ln_sigma"], "yscale": "linear"},
               {"label": "", "ylabel": Y["mse_ln"], "yscale": "log"},

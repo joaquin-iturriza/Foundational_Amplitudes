@@ -53,7 +53,7 @@
    "band": true
   },
   "LPH0": {
-   "label": "fine-tuned, fitted head frozen",
+   "label": "fine-tuned, fitted mean row frozen",
    "color": "orange",
    "marker": null
   },
