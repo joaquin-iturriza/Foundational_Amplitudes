@@ -53,7 +53,7 @@ CKPT21 = [4 * c for c in CKPT]   # k/T as in the 1x runs (design review FIX 2026
 # (the template's lr-law factor from 8500 to 34000 steps) at seeds 42-47 at 34000 steps, through a copy of step 21's SP config
 S22 = ("SPc", "SPs", "LPs")   # the control; SP* (the 34000-step search's pick) at 42-47; LP at SP*'s HPs at 42-44 (revision 4)
 SP34 = "ftedge_s22_spsrch34k_ee_ttbar_nlo"   # step 22 Part B's search
-LR0_FT = 0.007817   # source: the fine-tune configs' fixed training.lr (revision 4: lr_scale = lr_SP* / 0.007817)
+LR0_FT = yaml.safe_load(open(f"{R}/sweep/sweep_config_ftedge_s21_ft_ee_ttbar_nlo.yaml"))["fixed_params"]["training.lr"]   # 0.007817 (revision 4: lr_scale = lr_SP* / it)
 LONG = ("s21", "s22")   # the 34000-step steps: T21, CKPT21, kept steps
 SPSRCH = "ftedge_s13_spsrch_ee_ttbar_nlo"   # SP: step 13's search pick (trial 1099), as step 13r
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
