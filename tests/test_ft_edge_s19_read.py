@@ -28,3 +28,15 @@ def test_failed_check_is_no_outcome():
     bad = S.one({"error": "exact replay off", "exact": {"rel_err_muon": 0.3}})
     assert "check failed" in S.outcome({"LPmu": {"t0": ok}, "Cmu": {"t1": bad}})
     assert "check failed" in S.outcome({"LPmu": {"t0": ok, "t1": bad}})
+
+
+def test_curv_recovers_a_quadratic():
+    # L(a) - L0 = a s n + a^2 c n^2 / 2 along a direction of norm n = 5 (3, 4 per kind): s -2, c 8
+    q = lambda s, c: {"norm_muon": 3.0, "norm_adamw": 4.0,
+                      "line": [{"alpha": a, "mse": 1.0 + a * s * 5 + a * a * c * 25 / 2} for a in (0.25, 0.5, 1.0, 2.0)]}
+    rec = {"mse_1": 1.0, "heterosc_mu_only": True,
+           "dirs": {"d1": q(-0.5, 2.0), "neg_g_scaled": q(-2.0, 8.0), "rand0_scaled": q(0.0, 0.01)}}
+    c = S.curv(rec)
+    assert abs(c["grad"] - 2.0) < 1e-9 and abs(c["curv_g"] - 8.0) < 1e-9 and abs(c["curv_d1"] - 2.0) < 1e-9
+    assert abs(c["step_over_opt"] - 5.0 / (2.0 / 8.0)) < 1e-9 and abs(c["curv_rand"][0] - 0.01) < 1e-9
+    assert "grad" not in S.curv(dict(rec, heterosc_mu_only=False))   # an NLL arm's g is not the MSE's

@@ -5,6 +5,10 @@ fitted-head seed from h8_read.py --step1's H19 lines.
            (relative error; the read stops above h8_read.EXACT_TOL), and cos(g1, g_full), |g1 - g_full| / |g_full|
   r(x)     L_MSE(theta_1 + d) / L_MSE(theta_1) at alpha 1 for direction x; the rescaled reads (per kind to |d_1|) decide
   B        [min, max] of r over d_1 and the K mini-batch replays (rescaled)
+  curv     per run and direction, the absolute training-MSE line L(theta_1 + a d) - L(theta_1) = a s |d| + a^2 c |d|^2 / 2
+           fitted on a = 0.25, 0.5, 1, 2 (least squares): s the slope along the unit direction, c the curvature there
+           (standardized MSE per squared parameter norm); grad = -s along -g_full (= |g_full|, the squared-error arms only: LP's g is the NLL's), step_over_opt = |d_1| over
+           the best step |g|/c along -g; per arm [min, max] over the seeds (random directions: over all draws)
   outcome  per LPmu seed, the first that holds: (a) H7 noise: r(full) and r(full_both) below min(B) and below 1;
            (b) H6' direction: r(-g) below 1; (c) H6 size: otherwise; the seeds agree, else (d) mixed
     python3 analysis/ft_edge/s19_read.py [--log <job log> ...]   -> data/h19_read.json (from the logs), data/s19_read.json
@@ -40,6 +44,35 @@ def one(rec):
             "moved_at_lr0": rec.get("moved_at_lr0")}
 
 
+def curv(rec):
+    """slope s and curvature c of the absolute MSE line along each direction's unit vector (see the docstring)"""
+    out = {}
+    for k, v in rec["dirs"].items():
+        if k == "d1" or k == "neg_g_scaled" or k.startswith("rand"):
+            n = float(np.hypot(v["norm_muon"], v["norm_adamw"]))
+            a = np.array([p["alpha"] for p in v["line"]])
+            (s1, s2), *_ = np.linalg.lstsq(np.c_[a, a ** 2], np.array([p["mse"] for p in v["line"]]) - rec["mse_1"], rcond=None)
+            out[k] = {"norm": n, "slope": s1 / n, "curv": 2 * s2 / n ** 2}
+    g = out["neg_g_scaled"]
+    res = {"curv_g": g["curv"], "curv_d1": out["d1"]["curv"],
+           "curv_rand": [out[k]["curv"] for k in sorted(out) if k.startswith("rand")]}
+    if rec["heterosc_mu_only"]:   # g is the MSE's own gradient only then (LP's is the NLL's: its MSE slope is no |g|)
+        res.update(grad=-g["slope"], step_over_opt=out["d1"]["norm"] / (-g["slope"] / g["curv"]))
+    return res
+
+
+def curv_summary(runs):
+    by = {}
+    for rec in runs:
+        if "error" not in rec:
+            by.setdefault(ARM[os.path.basename(rec["run_dir"].rstrip("/"))[6:10]], []).append(curv(rec))
+    rng = lambda v: [r3(min(v)), r3(max(v))]
+    return {a: {"n": len(cs), "curv_g": rng([c["curv_g"] for c in cs]), "curv_d1": rng([c["curv_d1"] for c in cs]),
+                "curv_rand": rng([x for c in cs for x in c["curv_rand"]]),
+                **({k: rng([c[k] for c in cs]) for k in ("grad", "step_over_opt")} if "grad" in cs[0] else {})}
+            for a, cs in by.items()}
+
+
 def outcome(out):
     """the LPmu outcome; "check failed" (no outcome) when any run of any arm failed the exact check or errored"""
     bad = {t: v.get("exact") for a in out.values() for t, v in a.items() if "error" in v}
@@ -61,7 +94,7 @@ def main():
     for rec in runs:
         t = os.path.basename(rec["run_dir"].rstrip("/"))   # trial_1151<seed digit>
         out.setdefault(ARM[t[6:10]], {})[t] = one(rec)
-    res = {"per_run": out, "outcome_LPmu": outcome(out)}
+    res = {"per_run": out, "outcome_LPmu": outcome(out), "curv": curv_summary(runs)}
     json.dump(res, open(os.path.join(HERE, "data", "s19_read.json"), "w"), indent=1)
     print(json.dumps(res if "--claims" in sys.argv else {"outcome_LPmu": res["outcome_LPmu"],
                      "exact": {t: v.get("exact") for a in out.values() for t, v in a.items()}}))
