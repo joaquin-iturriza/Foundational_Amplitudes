@@ -15076,7 +15076,7 @@ $4.97$ on the test median and from $8.37$ to $5.44$ at $k=T$, a ratio of ratios 
 bands of $2.31$ and $1.88$ (two standard errors of $\ln q_2$ from the seeds); at the arm's own pick $q_2=0.654$ (band
 $1.97$) and $0.562$ (band $1.63$), only the last beyond its band. The rule fixed before the read labels the first pair a
 floor on the test median and unresolved at $k=T$, the second unresolved and a pace: the two scratch arms disagree on
-both reads, which the rule calls a hyperparameter confound, and the cost stays above $3.5$ everywhere. On MSE$(\ln)$ the seeds spread too widely to
+both reads, which the rule calls a hyperparameter confound, and the cost stays above $3.5$ on both reads of the median. On MSE$(\ln)$ the seeds spread too widely to
 resolve any of this (the bands of $q_2$ are $24$ and $29$). The fitted-head fine-tune's edge over scratch at the same
 hyperparameters and standardization depends on the read. At $k=T$ it stays at $0.370$ at both horizons, beyond the
 band, and against the target's own standardization it moves from $3.09$ to $2.02$, within the band at $34000$; the
@@ -15086,7 +15086,7 @@ early-selected seed reads $1.59\times10^{-4}$ against $4.51\times10^{-6}$ and $6
 Finally, on the final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization,
 while the fine-tune with the parent's head has none ($0.718$ and $0.746$, within the band); what is lost against the
 target's own standardization is the standardization, which four times the steps do not close. On the selected
-checkpoints one seed in three of each fine-tune loses even that edge to the checkpoint selection.
+checkpoints one seed in three of each fine-tune is selected early, and the fitted-head fine-tune's edge goes with it.
 % src: python3 analysis/ft_edge/s21_read.py --claims @41578addd
 % claim: early_sel.11730=37.2
 % claim: early_sel.11741=22.2
@@ -15130,8 +15130,8 @@ checkpoints one seed in three of each fine-tune loses even that edge to the chec
 \caption{Does the end gap close with four times the steps? At the final step every arm improves; the cost of the
 parent's standardization over the target's own stays, its point estimates falling from $5.5$--$8.4$ to $3.6$--$5.4$
 within the seeds' noise but one; on the final weights
-the fitted-head fine-tune keeps its edge over scratch at the same standardization, while both fine-tunes stay above the
-first arm. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
+the fitted-head fine-tune keeps its edge over scratch at the same standardization, while both fine-tunes' point estimates stay above the
+first arm's. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median
 $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$; each arm trained for $T=34000$ steps (solid lines, filled markers) and
 $T=8500$ (dashed, open), the cosine schedule stretched with $T$. Arms: blue circles, from scratch with the target's own
 $\mu$, $\sigma$ (the first arm); green diamonds, from scratch with the parent's $\mu$, $\sigma$ at the first arm's
