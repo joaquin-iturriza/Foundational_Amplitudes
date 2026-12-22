@@ -106,7 +106,8 @@ def pair(A, B):
 
 
 PAIRS = [("LPmu", "Smu"), ("LPmu", "LP"), ("Cmu", "C"), ("Smu", "S"), ("SPmu", "SP"), ("Cmu", "LPmu"),
-         ("LPmu", "SPmu"), ("Cmu", "Smu"), ("Cmu", "SPmu"), ("LP", "S"), ("C", "S"), ("SPmu", "Smu")]
+         ("LPmu", "SPmu"), ("Cmu", "Smu"), ("Cmu", "SPmu"), ("LP", "S"), ("C", "S"), ("SPmu", "Smu"),
+         ("LP", "Smu"), ("C", "Smu")]   # the measures caption: no fine-tune separated from Smu
 
 
 def end(by):

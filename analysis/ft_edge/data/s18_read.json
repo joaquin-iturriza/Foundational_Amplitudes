@@ -818,6 +818,16 @@
    "ratio": 8.1,
    "s": 1.7,
    "class": "A worse"
+  },
+  "LP/Smu": {
+   "ratio": 1.98,
+   "s": 1.7,
+   "class": "within"
+  },
+  "C/Smu": {
+   "ratio": 3.84,
+   "s": 1.7,
+   "class": "A worse"
   }
  },
  "pairs_test": {
@@ -1202,6 +1212,70 @@
    "rest": {
     "ratio": 8.05,
     "s": 1.84,
+    "class": "A worse"
+   }
+  },
+  "LP/Smu": {
+   "all": {
+    "ratio": 2.51,
+    "s": 1.75,
+    "class": "A worse"
+   },
+   "mse": {
+    "ratio": 5.91,
+    "s": 96.9,
+    "class": "within"
+   },
+   "top10_M2": {
+    "ratio": 2.04,
+    "s": 1.5,
+    "class": "within"
+   },
+   "bottom50_M2": {
+    "ratio": 2.11,
+    "s": 1.79,
+    "class": "within"
+   },
+   "singular10_ymin": {
+    "ratio": 2.47,
+    "s": 1.63,
+    "class": "A worse"
+   },
+   "rest": {
+    "ratio": 2.53,
+    "s": 1.84,
+    "class": "A worse"
+   }
+  },
+  "C/Smu": {
+   "all": {
+    "ratio": 8.57,
+    "s": 6.71,
+    "class": "A worse"
+   },
+   "mse": {
+    "ratio": 1.31,
+    "s": 96.9,
+    "class": "within"
+   },
+   "top10_M2": {
+    "ratio": 4.96,
+    "s": 6.51,
+    "class": "within"
+   },
+   "bottom50_M2": {
+    "ratio": 7.62,
+    "s": 6.47,
+    "class": "A worse"
+   },
+   "singular10_ymin": {
+    "ratio": 4.97,
+    "s": 4.7,
+    "class": "A worse"
+   },
+   "rest": {
+    "ratio": 9.37,
+    "s": 7.16,
     "class": "A worse"
    }
   }
