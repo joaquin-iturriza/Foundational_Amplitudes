@@ -215,7 +215,7 @@ def output_stats(z, zp, y, std, dk):
 
 def outputs_only(a, rd, out):
     """--outputs-only: mu on the val events at step 0 and every kept checkpoint, no features, ridge, CKA or swap"""
-    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_outs_" + os.path.basename(rd))
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_outs_" + os.path.basename(os.path.dirname(rd)) + "_" + os.path.basename(rd))   # sweep + trial: unique (repo review a094d6787)
     shutil.rmtree(work, ignore_errors=True)   # this read's own scratch, left by a killed attempt (FA-ccin2p3-9321fae0's OOM)
     exp, cfg, D = build(rd, work)
     std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
@@ -273,7 +273,7 @@ def main():
         assert a.out, "--outputs-only writes outside the run: give --out"
         return outputs_only(a, rd, os.path.abspath(a.out))
     out = a.out or os.path.join(rd, "trajectory.json")
-    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_traj_" + os.path.basename(rd))
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "zz_traj_" + os.path.basename(os.path.dirname(rd)) + "_" + os.path.basename(rd))   # sweep + trial: unique (repo review a094d6787)
     shutil.rmtree(work, ignore_errors=True)   # this read's own scratch, left by a killed attempt (as --outputs-only's)
     from linear_readout import ridge_loo
     exp, cfg, D = build(rd, work)

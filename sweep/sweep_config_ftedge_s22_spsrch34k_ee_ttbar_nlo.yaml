@@ -2,7 +2,8 @@
 # sweep_name, t_steps 34000, n_trials 8, waves 3,3,2, the lr window [2.0e-5, 2.92e-2] (low end S's lr at 34000 over R = 37.5, high end
 # step 13's x 0.393), cluster.time, range_extension off, training.allow_tf32 'false' (D829). Wall: step time flat in batch over step 13's
 # 165-1305 trials (0.080-0.099 s/iter, FA-ccin2p3-9fe28996 batch 1305 0.0807): 0.099 x 34000 = 56 min; cluster.time is drive.py's
-# estimate (its wall limit 1.5 x + 0.1 h), set to 01:05:00 (wall 01:44) as 3162 lies beyond the measured batches
+# estimate (its wall limit 1.5 x + 0.1 h), set to 01:05:00 (wall 01:44); near-full batches on CC took at most ~0.1 s/iter at 8500 steps
+# (submission to finish: batch 2613 FA-ccin2p3-a60ec6c1 845 s, 2892 FA-ccin2p3-a97258a8 832 s, 3128 on b b~ ZZ FA-ccin2p3-917cff6a 857 s)
 # plan ft_edge step 21: sweep_config_ftedge_s17_sp_ee_ttbar_nlo.yaml with only sweep_name changed (step 17's arms at 4x the horizon, submit_step2.py --picks s21)
 # plan ft_edge step 17: sweep_config_ftedge_s13_spsrch_ee_ttbar_nlo.yaml with only sweep_name changed (the step-17 arms at one commit, submit_step2.py --picks s17)
 # plan ft_edge step 13: the same scratch search as step 7's (sweep_config_ftedge_s7_scr_ee_ttbar_nlo.yaml, its final window and its 11 trials) with the target standardized by the fine-tune parent's pooled (mu, sigma), best against best (the feature rule); = sweep_config_ftedge_s11_sp_ee_ttbar_nlo.yaml with sweep_name, n_trials 11 and a fourth wave of 3
