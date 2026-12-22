@@ -1,0 +1,69 @@
+loop_transfer_uudd step [40] (a), rev 1, 2026-12-22: the 8 keys on which step 35's from-scratch S and fine-tune F differ
+without a difference in what the runs do.
+
+Purpose of the piece (tools/cfg_check.py, step40_design.txt rev 3): a run is stopped/flagged when it sees other data or
+preprocessing than its parent (inherited keys) or its named control (all keys minus BOOK minus declared). A difference
+must be reported iff it changes what the run computes; step 35's S vs F (idx+200 repair: identical setup but the arm)
+shows 8 keys that differ and change nothing:
+  data.target_physics_factor/_orders/_antenna/_dim_only/_iden  S False, F True
+  data.target_over_born_tree_r                               S False, F True
+  data.target_over_born_on_r                                 S [],    F [ee_uu_nlo]
+  data.diagram_skip_loop_lines                               S False, F None
+
+What the code does with each (read 2026-12-22 at 1315f280e; lab LLM lookup timed out, read by hand):
+- the five target_physics_* keys (and the rest of experiment._R_KEYS: dim_ref, eikonal, hybrid, hybrid_blend, s0,
+  couplings, alpha_inv) act only through the R factor: experiment._physics_logF and its parts (_antenna_log,
+  _iden_log, orders' alpha_s), applied in experiment.py:2639-2651 (in memory) and data_mmap.py:1364 (memmap) to every
+  pool except a V/B pool (_vb_pool). F's only pool uubar_ddbarg_qcdborn_nlo is a loop pool not in on_r: no R applied,
+  'every pool trains on V/B'. Side effects that do not change the computation: all_amp_factor ones (F) vs None (S)
+  (x1.0 exact), the memmap cache key, the alpha_s sidecar read for non-V/B pools only.
+  They are also read in two places that make them NOT rewritable: (i) the frozen-stats check (experiment.py:2218-2235)
+  compares the run's keys with its parent's data_stats.json; (ii) data_stats.json records them from self.cfg
+  (experiment.py:4056-4066), and resolve_target_keys copies a fine-tune's keys from its parent's config.yaml.
+- target_over_born_tree_r, target_over_born_on_r: choose which pools are on R (_tree_on_r, _vb_pool). S: tree_r False,
+  so resolve_target_keys turned the factor off and every pool is V/B. F: tree_r True from L22, its one pool is V/B.
+  Same set of pools on R: none.
+- diagram_skip_loop_lines: None is resolved at run time in init_data (after the re-save and the start check):
+  experiment.py:811 None -> True for a new run; 2264-2267 a fine-tune or warm start with frozen stats takes the
+  parent's stats value (missing -> False). F resolves to L22's False = S's False.
+
+Why not the brief's (a) (write the effective values into self.cfg / the re-saved config):
+- self.cfg: F's factor False would fail F's own frozen-stats check against L22's stats (factor True): F crashes.
+- the saved file only: a child of F (the decomposition's chains F@S/S@F read a fine-tune's config.yaml as parent)
+  copies factor False/tree_r False from it while F's data_stats.json says True: the child crashes on the stats check,
+  or, with a tree pool, trains that pool on V/B instead of R. Training behaviour changes.
+- the configs already on the sites (step 35's pair, the 337 calibrated pairs) are not rewritten (no hand edits on a
+  cluster), so (b)'s recalibration would still show the 8 keys.
+The saved values are the run's own (what its stats and children read); what differs is only their spelling of the
+same target. So the resolution belongs in the comparison, which reads past and future configs alike.
+
+Change (tools/cfg_check.py only; no change to training, the saved config or the stats):
+1. r_pools(cfg): the pools on R from the saved config: data.dataset (written at the re-save, recipe-resolved; BOOK
+   keeps it out of the diff), data.target_over_born, target_over_born_tree_r, target_over_born_on_r,
+   target_physics_factor, with experiment._is_loop_pool: no factor -> none; target_over_born without tree_r -> none;
+   with tree_r -> the pools that are not loop pools or are in on_r; no target_over_born -> every pool.
+   When both sides' r_pools are computable and both empty, the 14 _R_KEYS differing go to notes ("inert: no pool on R
+   on either side"); otherwise compared as now, and the R-pool sets themselves compared (a stop when they differ).
+2. diagram_skip_loop_lines None: resolved before comparing, as init_data does: no fine_tune.pretrained_path -> True;
+   a fine-tune -> its parent's config value resolved the same way (missing key -> False, the stats' default); the
+   parent's config unreadable -> left None (the raw difference stops, as now).
+   The parent config is already loaded by check_run (start) and fetched by item_check.
+
+Cases:
+- step 35 S vs F, idx+200 repair: no stop (the 7 R keys noted inert, diagram None -> L22's False). First attempt: stops
+  on data.drop_properties only (the case the check exists for).
+- F vs L22 (parent scope): unchanged (none of the 8 is in parent scope).
+- a control with a tree pool on R and a run with none: r_pools differ -> stop, plus the raw keys.
+- both runs with pools on R and a different antenna/orders: stop (as now).
+- old config without data.dataset (pre-re-save runs): r_pools not computable -> raw comparison (as now).
+- a resumed segment against its previous segment: same pretrained_path both sides, so diagram None resolves alike;
+  R keys identical anyway.
+- a from-scratch run with None against a control with an explicit True: same (None -> True); against False: stop.
+- a fine-tune whose parent also has None: the parent's own rule (from scratch -> True; itself a fine-tune ->
+  left None, the raw difference stops: one level only, no grandparent fetch).
+- the end check, the sigma stage, sweeps without a control, a parent on another site, a missing parent config:
+  unchanged paths.
+- two runs at once, a crash: compare is a pure function of the two dicts (+ the parent configs read).
+Tests (tests/test_cfg_check.py, .venv-cpu): step 35's S and F d4 configs as saved (the calibration's values):
+idx+200 pair passes with the 8 keys as notes; first-attempt pair stops on data.drop_properties only; a tree pool on R on
+one side stops; diagram None of a from-scratch run vs False stops; F vs L22 passes.

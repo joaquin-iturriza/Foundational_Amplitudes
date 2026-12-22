@@ -176,3 +176,108 @@ def test_other_ranks_do_not_check(runs):
     os.environ.update(CFG_CONTROL=runs["Fdir"])
     B.BaseExperiment._cfg_check(x)   # would raise on the main rank
     assert not os.path.exists(f"{runs['Sdir']}/cfg_check.json")
+
+
+# ---- step 40 (a), analysis/loop_transfer_uudd/step40a_design.txt rev 2: step 35's S and F d4 as saved on CC ----
+S35 = C.flat(yaml.safe_load(open(f"{R}/tests/fixtures/ltumk_edge_scr_d4_trial_0200_config.yaml")))   # trial_0200 (idx+200)
+F35 = C.flat(yaml.safe_load(open(f"{R}/tests/fixtures/ltumk_edge_ft_d4_trial_0210_config.yaml")))    # trial_0210
+TARGET8 = ["data.diagram_skip_loop_lines", "data.target_over_born_on_r", "data.target_over_born_tree_r",
+           "data.target_physics_antenna", "data.target_physics_dim_only", "data.target_physics_factor",
+           "data.target_physics_iden", "data.target_physics_orders"]
+D35 = FT + ["training.lr"]   # the pair's declared set in sweeps_local/cfg_pairs_loop_transfer_uudd.json (its own lr)
+
+
+def nest(f):
+    out = {}
+    for k, v in f.items():
+        d = out
+        *ps, last = k.split(".")
+        for p in ps:
+            d = d.setdefault(p, {})
+        d[last] = v
+    return out
+
+
+def stats(d, **kw):
+    os.makedirs(d, exist_ok=True)
+    json.dump(kw, open(os.path.join(d, "data_stats.json"), "w"))
+    return d
+
+
+@pytest.fixture
+def pair35(tmp_path):
+    """L22 on disk with its data_stats.json (diagram_skip_loop_lines false), F35 a fine-tune of it, S35 from scratch"""
+    p = stats(write(str(tmp_path / "L22"), L22), diagram_skip_loop_lines=False)
+    F = dict(F35, **{"fine_tune.pretrained_path": f"{p}/models/model_run0_best.pt"})
+    return dict(tmp=tmp_path, L22=p, F=F, S=dict(S35), Fdir=write(str(tmp_path / "F"), nest(F)),
+                Sdir=write(str(tmp_path / "S"), nest(S35)))
+
+
+def test_raw_pair_differs_on_the_eight_target_keys():   # the calibration's finding, before the resolution
+    assert {k for k in TARGET8 if not C.same(k, S35.get(k), F35.get(k))} == set(TARGET8)
+
+
+def test_step35_s_against_f_passes_both_ways(pair35):
+    rec = C.check_run(nest(pair35["S"]), None, str(pair35["tmp"] / "Srun"), env=env(pair35["Fdir"], D35))
+    assert keys(rec) == []
+    notes = rec["controls"][pair35["Fdir"]]["notes"]
+    assert sum(C.INERT in n for n in notes) == 7   # the R keys; the diagram key resolved to L22's False
+    rec = C.check_run(nest(pair35["F"]), None, str(pair35["tmp"] / "Frun"), env=env(pair35["Sdir"], D35))
+    assert keys(rec) == []
+
+
+def test_step35_first_attempt_stops_on_drop_properties_only(pair35):
+    S = dict(pair35["S"], **{"data.drop_properties": SIX})
+    assert keys(C.check_run(nest(S), None, None, env=env(pair35["Fdir"], D35))) == ["data.drop_properties"]
+
+
+def test_a_pool_moved_onto_r_stops(pair35):
+    F = dict(pair35["F"], **{"data.target_over_born_on_r": ["uubar_ddbarg_qcdborn_nlo"]})   # F's pool on R
+    r = C.compare(pair35["S"], F, D35)
+    assert r["stop"][0][0] == "target per pool (V/B, R) (derived)"
+    assert {k for k, *_ in r["stop"][1:]} == set(TARGET8)   # the raw keys compared again (the diagram key unresolved here)
+
+
+def test_a_tree_pool_counts_on_r():
+    t = C.pool_targets({"data.dataset": ["ee_uu", "ee_uu_nlo", "uubar_ddbar_nlo"], "data.target_over_born": True,
+                        "data.target_over_born_tree_r": True, "data.target_physics_factor": True,
+                        "data.target_over_born_on_r": ["ee_uu_nlo"]})
+    assert t == {"ee_uu": (False, True), "ee_uu_nlo": (False, True), "uubar_ddbar_nlo": (True, False)}
+
+
+def test_own_stats_fine_tunes_differing_in_the_factor_stop(pair35):
+    """the head map (base_experiment._map_head_to_own_stats) reads target_physics_factor even with no pool on R"""
+    A = dict(pair35["F"], **{"fine_tune.target_stats": "own"})
+    B = dict(A, **{"data.target_physics_factor": False, "data.target_over_born_tree_r": False})
+    r = C.compare(A, B, [])
+    assert [k for k, *_ in r["stop"]] == ["data.target_physics_factor"]
+    A2, B2 = (dict(x, **{"fine_tune.target_stats": "parent_shared"}) for x in (A, B))
+    assert C.compare(A2, B2, [])["stop"] == []
+
+
+def test_skip_loop_lines_null_resolution(pair35):
+    t = pair35["tmp"]
+    new = dict(pair35["S"], **{"data.diagram_skip_loop_lines": None})   # from scratch, null: True
+    assert C.resolve_skip(new, None, None)[C.SKIP] is True
+    rec = C.check_run(nest(new), None, None, env=env(pair35["Fdir"], D35))
+    assert keys(rec) == [C.SKIP]   # True against F's False (L22's)
+    # a fine-tune of F (null) with F's data_stats.json: F's recorded value, at any depth
+    fdir = stats(str(t / "Frun2"), diagram_skip_loop_lines=True)
+    G = dict(pair35["F"], **{"fine_tune.pretrained_path": f"{fdir}/models/model_run0_best.pt"})
+    assert C.resolve_skip(G, None, C.stats_skip(fdir))[C.SKIP] is True
+    # parent's stats unknown: left null, the raw difference stops
+    assert C.resolve_skip(G, None, None)[C.SKIP] is None
+
+
+def test_item_mode_resolves_from_the_fetched_stats(pair35):
+    rel_l22 = "runs/L22"
+    F = dict(pair35["F"], **{"fine_tune.pretrained_path": f"/site/x/{rel_l22}/models/model_run0_best.pt"})
+    files = {"runs/S/config.yaml": pair35["S"], "runs/F/config.yaml": F, f"{rel_l22}/config.yaml": C.flat(L22),
+             f"{rel_l22}/data_stats.json": {"diagram_skip_loop_lines": False}}
+    fetch = lambda site, paths: {p: files.get(p) for p in paths}
+    lines, bad = C.item_check([dict(run="runs/S", site="s", control="runs/F", declared=D35),
+                               dict(run="runs/F", site="s", control="runs/S", declared=D35)], fetch)
+    assert bad == 0, lines
+    files.pop(f"{rel_l22}/data_stats.json")   # the parent's stats not readable: the diagram key stops
+    lines, bad = C.item_check([dict(run="runs/S", site="s", control="runs/F", declared=D35)], fetch)
+    assert bad == 1 and any(C.SKIP in l for l in lines if l.startswith("DIFF"))

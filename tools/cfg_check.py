@@ -19,6 +19,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # the CLI: tools.* from the checkout
+from tools.pool_names import is_loop_pool  # noqa: E402
+
 # the run's bookkeeping: where it writes, its names and indices, its checkpoint steps, the step count it is told twice
 BOOK = ("run_dir", "base_dir", "exp_name", "run_name", "warm_start_idx", "training.result_path", "training.is_dyhpo_run",
         "training.increment_steps", "training.save_model_at_steps", "training.save_model_at_steps_dir", "plot",
@@ -60,12 +63,66 @@ def declared_key(k, declared):
     return any(k == d or k.startswith(d + ".") or (d.endswith("_") and k.startswith(d)) for d in declared)
 
 
+def pool_targets(c):
+    """{pool: (trains on V/B, R factor applied)} as the run builds its target (experiment._vb_pool, _tree_on_r, the R
+    loop at experiment.py:2639 and data_mmap.py:1347/1364), from the saved data.dataset; None without it"""
+    ds = c.get("data.dataset")
+    if not isinstance(ds, list):
+        return None
+    tob, tree_r, fac = (bool(c.get(f"data.{k}", False)) for k in ("target_over_born", "target_over_born_tree_r",
+                                                                    "target_physics_factor"))
+    on_r = [str(x) for x in (c.get("data.target_over_born_on_r") or [])]
+    out = {}
+    for n in map(str, ds):
+        on_r_tree = tree_r and (not is_loop_pool(n) or n in on_r)
+        vb_pool = tob and tree_r and is_loop_pool(n) and n not in on_r
+        out[n] = (tob and not on_r_tree, fac and not vb_pool)
+    return out
+
+
+def factor_read(c):
+    """target_physics_factor read beyond the R factor: the head map of an own-stats fine-tune
+    (base_experiment._map_head_to_own_stats) and the asym input's data factor (experiment.py:1810-1826, 2873)"""
+    ft_own = (c.get("fine_tune.pretrained_path") and str(c.get("fine_tune.target_stats", "parent")) == "own"
+              and c.get("fine_tune.map_head", True) is not False)
+    return bool(ft_own or c.get("model.input_asym_factor", False)
+                or str(c.get("model.input_asym_regular_target", "none")) == "emission")
+
+
+INERT = "inert on this run's pools (data.dataset): "   # a read of the run on another pool is not covered
+
+
+def inert_keys(run, ref):
+    """-> (keys whose difference changes nothing the two runs compute, a derived stop or None). tree_r/on_r only choose
+    the pools on R; with no pool on R on either side the data.target_physics_* keys act on nothing (the factor itself
+    unless factor_read). Either side without data.dataset: nothing inert (raw comparison)."""
+    ta, tb = pool_targets(run), pool_targets(ref)
+    if ta is None or tb is None:
+        return {}, None
+    if ta != tb:
+        return {}, ["target per pool (V/B, R) (derived)", ta, tb]
+    keys = {"data.target_over_born_tree_r": "same target per pool", "data.target_over_born_on_r": "same target per pool"}
+    if not any(r for _, r in ta.values()):
+        for k in set(run) | set(ref):
+            if k.startswith("data.target_physics_") and (k != "data.target_physics_factor"
+                                                          or not (factor_read(run) or factor_read(ref))):
+                keys[k] = "no pool on R on either side"
+    return keys, None
+
+
 def compare(run, ref, declared=(), scope=None, skip=BOOK):
     """run, ref: flat configs. -> dict(stop=[[key, run value, ref value]] differing, in scope, not declared;
-    declared=[...] differing on a declared key; notes=[keys on one side only, and out-of-scope model.* differences])"""
+    declared=[...] differing on a declared key; notes=[keys on one side only, out-of-scope model.* differences, and
+    the target keys inert on the runs' pools (inert_keys)])"""
     out = dict(stop=[], declared=[], notes=[])
+    inert, dstop = inert_keys(run, ref) if scope is None else ({}, None)
+    if dstop:
+        out["stop"].append(dstop)
     for k in sorted(set(run) | set(ref)):
         if k.startswith(skip):
+            continue
+        if k in inert and k in run and k in ref and not same(k, run[k], ref[k]) and not declared_key(k, declared):
+            out["notes"].append(f"{k}: {run[k]!r} vs {ref[k]!r}, {INERT}{inert[k]}")
             continue
         if k not in run or k not in ref:
             out["notes"].append(f"{k}: only in {'run' if k in run else 'reference'}")
@@ -89,12 +146,42 @@ def parent_config_path(cfg):
     return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(os.path.expandvars(str(p))))), "config.yaml") if p else None
 
 
+SKIP = "data.diagram_skip_loop_lines"
+
+
+def parent_dir(c):
+    pc = parent_config_path(c)
+    return os.path.dirname(pc) if pc else None
+
+
+def stats_skip(d):
+    """diagram_skip_loop_lines as <d>/data_stats.json records it (the value the run used; a key missing: False, as
+    experiment.py:2266 reads it); None without a readable file"""
+    p = os.path.join(d, "data_stats.json") if d else None
+    try:
+        with open(p) as f:
+            return bool(json.load(f).get("diagram_skip_loop_lines", False))
+    except (TypeError, OSError, ValueError):
+        return None
+
+
+def resolve_skip(c, own, parent):
+    """data.diagram_skip_loop_lines null as init_data resolves it (experiment.py:811, 2264): the run's own
+    data_stats.json (`own`) when written; else a fine-tune's parent's (`parent`; unknown: left null, the raw difference
+    stops); else a new run's True. Any chain depth: each data_stats.json holds the value its run used."""
+    if SKIP not in c or c[SKIP] is not None:
+        return c
+    v = own if own is not None else (parent if c.get("fine_tune.pretrained_path") else True)
+    return {**c, SKIP: v}
+
+
 def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=None):
     """cfg: the run's config as a plain nested dict (as _save_config writes it); prev: the previous segment's
     config.yaml as a dict (a resumed run) or None. Writes <run_dir>/cfg_check.json and returns the record; record["stop"]
     is the list of undeclared differences (empty when the run may go on). Never raises on an unreadable reference."""
     env = os.environ if env is None else env
     run = flat(cfg)
+    run = resolve_skip(run, stats_skip(run_dir), stats_skip(parent_dir(run)))
     declared = [x for x in env.get("CFG_DECLARED", "").split(",") if x]
     rec = dict(when=when, declared=declared, parent=None, controls={}, segment=None, errors=[], stop=[], notes=[])
     if prev_error:
@@ -116,7 +203,9 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=N
                 except Exception as e:   # an unreadable file is a record, never a stop
                     rec["errors"].append(f"parent {pc}: {e!r}")
             if prev is not None:
-                r = compare(run, flat(prev), declared, None, BOOK + SEGMENT)
+                pv = flat(prev)
+                r = compare(run, resolve_skip(pv, stats_skip(run_dir), stats_skip(parent_dir(pv))), declared, None,
+                            BOOK + SEGMENT)
                 rec["segment"] = r
                 rec["stop"] += [["previous segment"] + x for x in r["stop"]]
         for c in [x for x in env.get("CFG_CONTROL", "").split(",") if x]:
@@ -128,7 +217,8 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=N
                 cd = []
                 if os.path.exists(os.path.join(c, "cfg_check.json")):
                     cd = json.load(open(os.path.join(c, "cfg_check.json"))).get("declared", [])
-                r = compare(run, _load(cp), list(declared) + list(cd))
+                ctl = _load(cp)
+                r = compare(run, resolve_skip(ctl, stats_skip(c), stats_skip(parent_dir(ctl))), list(declared) + list(cd))
                 rec["controls"][c] = dict(found=True, **r)
                 rec["stop"] += [[c] + x for x in r["stop"]]
             except Exception as e:
@@ -152,15 +242,20 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=N
 # ---- --item: the same comparisons over saved configs read from the sites ----
 
 def fetch(site, paths, chunk=40):
-    """{path: flat config or None} for config.yaml paths on one site: `site run` (a login-node read), `chunk` files a call"""
+    """{path: flat config or None} for config.yaml paths on one site: `site run` (a login-node read), `chunk` files a call.
+    A data_stats.json path gives only its diagram_skip_loop_lines ({} when the file lacks it), never the whole file."""
     out = {}
+    key = '"diagram_skip_loop_lines": *[a-z]*'
     for i in range(0, len(paths), chunk):
         ps = paths[i:i + chunk]
-        cmd = f"for f in {' '.join(ps)}; do echo @@@ $f; cat $f 2>/dev/null; done"
+        cmd = (f"for f in {' '.join(ps)}; do echo @@@ $f; case $f in *data_stats.json) "
+               f"grep -o '{key}' $f 2>/dev/null || {{ [ -f $f ] && echo '{{}}'; }};; *) cat $f 2>/dev/null;; esac; done")
         txt = subprocess.run(["site", "run", site, "FA", "--", cmd], capture_output=True, text=True, timeout=300).stdout
         for blk in txt.split("@@@ ")[1:]:
             p, _, body = blk.partition("\n")
             body = re.sub(r"\nCCORCH_GPU.*", "", body)
+            if p.strip().endswith("data_stats.json") and body.strip().startswith('"'):
+                body = "{" + body.strip() + "}"
             try:
                 d = yaml.safe_load(body) if body.strip() else None
                 out[p.strip()] = flat(d) if isinstance(d, dict) else None
@@ -178,17 +273,33 @@ def item_check(pairs, fetcher=fetch):
         for c in filter(None, [p.get("control")] if isinstance(p.get("control"), str) else p.get("control") or []):
             need.setdefault(p.get("control_site", p["site"]), set()).add(f"{c}/config.yaml")
     got = {s: fetcher(s, sorted(ps)) for s, ps in need.items()}
+    rel = lambda x: re.sub(r"^\S*?/(runs|recipes)/", r"\1/", x)   # absolute path on the site: relative to the checkout
     par = {}
     for p in pairs:
         r = (got[p["site"]].get(f"{p['run']}/config.yaml"))
         pc = parent_config_path(r) if r else None
-        if pc:   # absolute path on the site: relative to the checkout again
-            par.setdefault(p["site"], set()).add(re.sub(r"^\S*?/(runs|recipes)/", r"\1/", pc))
+        if pc:
+            par.setdefault(p["site"], set()).add(rel(pc))
+    for s, cs in got.items():   # each fetched run's and control's data_stats.json and its parent's (resolve_skip)
+        for cp, c in list(cs.items()):
+            if c is not None and cp.endswith("/config.yaml"):
+                par.setdefault(s, set()).add(cp[:-len("config.yaml")] + "data_stats.json")
+                if parent_dir(c):
+                    par[s].add(rel(parent_dir(c)) + "/data_stats.json")
     for s, ps in par.items():
         got[s].update(fetcher(s, sorted(ps)))
+
+    def sk(site, d):
+        st = got[site].get(f"{d}/data_stats.json")
+        return None if st is None else bool(st.get("diagram_skip_loop_lines", False))
+
+    def res(site, cp):
+        c = got[site].get(cp)
+        return None if c is None else resolve_skip(c, sk(site, cp[:-len("/config.yaml")]),
+                                                   sk(site, rel(parent_dir(c))) if parent_dir(c) else None)
     lines, bad = [], 0
     for p in pairs:
-        run = got[p["site"]].get(f"{p['run']}/config.yaml")
+        run = res(p["site"], f"{p['run']}/config.yaml")
         if run is None:
             lines.append(f"UNCHECKED {p['run']} ({p['site']}): config.yaml not found"); bad += 1
             continue
@@ -197,7 +308,7 @@ def item_check(pairs, fetcher=fetch):
         cs = p.get("control") or []
         refs += [("control", f"{c}/config.yaml", p.get("control_site", p["site"]), None) for c in ([cs] if isinstance(cs, str) else cs)]
         for kind, rp, site, scope in refs:
-            ref = got[site].get(rp)
+            ref = res(site, rp) if kind == "control" else got[site].get(rp)
             if ref is None:
                 lines.append(f"UNCHECKED {p['run']} against {kind} {rp} ({site}): not found"); bad += 1
                 continue
