@@ -175,18 +175,18 @@
   ],
   [
    "LP",
-   "fine-tuned, head fitted on frozen parent"
+   "fine-tuned, parent's $\\mu$, $\\sigma$, fitted head"
   ],
   [
    "C",
-   "fine-tuned, parent's head"
+   "fine-tuned, parent's $\\mu$, $\\sigma$, its head"
   ]
  ],
  "legend": "upper right",
  "xscale": "log",
  "xlim": [
   1e-06,
-  0.003
+  0.001
  ],
  "legend_pt": "min",
  "h_mult": 2.0,

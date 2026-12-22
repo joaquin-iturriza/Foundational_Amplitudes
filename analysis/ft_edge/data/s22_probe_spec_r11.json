@@ -425,8 +425,8 @@
  "panels": [
   {
    "label": "$T=34000$",
-   "ylabel": "$\\mathrm{rms}\\,\\Delta f\\,/\\,\\mathrm{rms}\\,\\Delta f_{\\rm first\\ arm}$, one step",
-   "xlabel": "$k/T$, $k$ the probe's starting step",
+   "ylabel": "$\\mathrm{rms}\\,\\Delta f\\,/\\,\\mathrm{rms}\\,\\Delta f_{\\rm scratch,\\ own\\ \\mu,\\sigma}$",
+   "xlabel": "$k/T$, $k$ the step before the update",
    "hlines": [
     1,
     37.518848526387934
@@ -456,8 +456,8 @@
   },
   {
    "label": "$T=8500$",
-   "ylabel": "$\\mathrm{rms}\\,\\Delta f\\,/\\,\\mathrm{rms}\\,\\Delta f_{\\rm first\\ arm}$, one step",
-   "xlabel": "$k/T$, $k$ the probe's starting step",
+   "ylabel": "$\\mathrm{rms}\\,\\Delta f\\,/\\,\\mathrm{rms}\\,\\Delta f_{\\rm scratch,\\ own\\ \\mu,\\sigma}$",
+   "xlabel": "$k/T$, $k$ the step before the update",
    "hlines": [
     1,
     37.518848526387934

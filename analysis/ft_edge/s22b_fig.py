@@ -15,8 +15,8 @@ hp = lambda b, m, e: rf"batch {b}, lr ${m}\times10^{{{e}}}$"
 GROUPS = [(r"from scratch, target's own $\mu$, $\sigma$", [("S", hp(385, 1.8, -3))]),
           (r"from scratch, parent's $\mu$, $\sigma$", [("SP", hp(290, 2.8, -3)), ("SPatS", hp(385, 1.8, -3)),
                                                       ("SPc", hp(290, 1.1, -3)), ("SP*", hp(710, 2.9, -2) + ", searched")]),
-          ("fine-tuned, head fitted on frozen parent", [("LP", hp(385, 1.8, -3)), ("LP*", hp(710, 2.9, -2))]),
-          ("fine-tuned, parent's head", [("C", hp(385, 1.8, -3))])]
+          (r"fine-tuned, parent's $\mu$, $\sigma$, fitted head", [("LP", hp(385, 1.8, -3)), ("LP*", hp(710, 2.9, -2))]),
+          (r"fine-tuned, parent's $\mu$, $\sigma$, its head", [("C", hp(385, 1.8, -3))])]
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
                 x = B.gm(d[a][m])
                 rec.append({"arm": m, "row": a, "label": lab, "x": x, "xerr": [x - min(d[a][m]), max(d[a][m]) - x]})
     spec = {"kind": "ranked", "order": "given", "out": "analysis/ft_edge/figs/ft_edge_s22b_settings", "records": rec,
-            "headings": head, "legend": "upper right", "xscale": "log", "xlim": [1e-6, 3e-3], "legend_pt": "min", "h_mult": 2.0,
+            "headings": head, "legend": "upper right", "xscale": "log", "xlim": [1e-6, 1e-3], "legend_pt": "min", "h_mult": 2.0,
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right",
             "xlabel": r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$",
             "arms": {"test": {"label": "test, lowest-loss checkpoint", "color": "black", "marker": "o"},
