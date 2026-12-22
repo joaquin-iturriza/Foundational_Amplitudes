@@ -138,8 +138,11 @@ def keep_and_read(orig, new, stepdir):
         k = START + int(re.search(r"_step(\d+)\.pt", f).group(1))
         with open(f, "rb") as fi, gzip.open(os.path.join(rd, "models", f"model_run1_step{k}.pt.gz"), "wb", compresslevel=9) as fo:
             shutil.copyfileobj(fi, fo)
-    for f in glob.glob(os.path.join(new, "models", "model_run1_best.pt*")):   # the reader's interp line ends at it
-        shutil.copyfile(f, os.path.join(rd, "models", os.path.basename(f)))
+    # the reader's best read and interp line end at it; the continuation saves model_run0_best (its run_idx), not run1
+    # (FA-ccin2p3-b921ee43: the run1 glob copied nothing for all 18 continuations)
+    best = glob.glob(os.path.join(new, "models", "model_run*_best.pt*"))
+    assert len(best) == 1, f"{new}/models: best checkpoints {best}"
+    shutil.copyfile(best[0], os.path.join(rd, "models", os.path.basename(best[0])))
     return subprocess.run([sys.executable, os.path.join(R, "analysis/ft_edge/trajectory.py"), rd,
                            "--out", os.path.join(new, "trajectory.json")]).returncode
 
