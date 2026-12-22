@@ -91,3 +91,30 @@ def test_upkeep_cpu_job_result_saved_by_the_supervisor(tmp_path):
     assert ("*", "RUN", 0) in ev and not any(k == "RUN_DONE" for _, k, _ in ev), ev     # exit 0: saved, quiet
     assert (None, "RUN", 1) in ev, ev                                                   # exit 3: an open event
     assert c.execute("SELECT state FROM runs WHERE id='FA-ccin2p3-0000000a'").fetchone()[0] == "COMPLETED"
+
+
+def test_stale_result_is_saved_before_it_is_discarded(tmp_path):
+    """A result unread for over 24 h (the supervisor was down) is discarded by the next call; it is saved first, under
+    the job's run id, so a resubmission never costs the finished job's output."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_run_done_waiter import load_site
+    m = load_site(str(tmp_path), work_events=True)
+    m.site_flags = lambda *x: []
+    m.merge_site = lambda *x: {}
+    cmd = "python3 x.py"
+    import hashlib
+    key = hashlib.sha1(("FA\0" + cmd).encode()).hexdigest()[:12]
+    c = m.ldb()
+    c.execute("INSERT INTO runs (id,project,site,sched_id,state,item,submitted,job,remote_path,note) VALUES "
+              "('FA-ccin2p3-0000000c','FA','ccin2p3','5','COMPLETED','*',1,?,'.ccorch/jobs','cmd')", ("ccj_" + key,))
+    c.commit()
+    sent = []
+    m.run_ssh = lambda sc, cmd_, timeout=None: (sent.append(cmd_), (0, "CCJ_STALEBODY 0 2026-12-20 10:00:00\nKITZOOM {1}\n\n"
+                                                "CCJ_STALEEND\nCCJ_STALE result of job 5 ended 2026-12-20, unread: discarded\n"
+                                                "CCJ_SUBMITTED 9\n"))[1]
+    a = types.SimpleNamespace(project="FA", site="ccin2p3", timeout=60, recurring=False, item=["*"])
+    assert m.run_as_job(a, {"scheduler": "slurm", "root": "/w"}, {}, "y", cmd) == m.JOB_NONE
+    assert "CCJ_STALEBODY" in sent[0]                                   # both discard branches dump before they move it
+    assert sent[0].count("CCJ_STALEBODY") == 2
+    txt = open(m.ccj_saved("FA-ccin2p3-0000000c")).read()
+    assert "KITZOOM {1}" in txt and "exit 0" in txt, txt
