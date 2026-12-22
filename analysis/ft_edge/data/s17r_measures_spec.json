@@ -45,12 +45,12 @@
    "line": ""
   },
   "band_SP": {
-   "label": null,
+   "label": "from scratch, parent's $\\mu$, $\\sigma$, $\\times\\!/\\!\\div\\,2.38$",
    "color": "#D55E00",
    "band": true
   },
   "band_S": {
-   "label": null,
+   "label": "from scratch, target's own $\\mu$, $\\sigma$, $\\times\\!/\\!\\div\\,2.38$",
    "color": "#0072B2",
    "band": true
   }

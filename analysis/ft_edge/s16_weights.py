@@ -4,7 +4,7 @@ previous checkpoint ||theta_k,g - theta_k',g|| / ||theta_k',g|| (trajectory.py d
 optimizer's momentum buffer, for the from-scratch networks (own and parent's standardization), the fine-tune rerun and
 three of its changed versions; each the geometric mean over seeds with the lowest-highest seed as a band (D254), from
 data/step16r_traj.json.
-    python3 analysis/ft_edge/s16_weights.py [17r]   -> figs/ft_edge_s1{6,7}_weights.png/.pdf, data/s1{6,7}_weights_spec.json
+    python3 analysis/ft_edge/s16_weights.py [17r] [--claims]   -> figs/ft_edge_s1{6,7}_weights.png/.pdf, data/s1{6,7}_weights_spec.json
 17r: the same for step 17's runs (data/step17r_traj.json, s17_read's arms and colours).
 """
 import json, os, subprocess, sys
@@ -58,6 +58,13 @@ def main():
             "sharey": False, "ncols": 6, "legend_spare": True, "xscale": "log", "xlabel": "training step $k$",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right", "panel_loc": "upper left",
             "panels": panels}
+    if "--claims" in sys.argv:   # dist.<arm>.<group>.<k>: the plotted geometric means at the read steps
+        out = {}
+        for r in rec:
+            if r["arm"] in ARMS and r["panel"] < 5 and r["x"] in (92, 885, 1882, 8500):
+                out.setdefault(r["arm"], {}).setdefault(GROUPS[r["panel"]][0], {})[str(r["x"])] = float("%.3g" % r["y"])
+        print(json.dumps({"dist": out}))
+        return
     p = os.path.join(HERE, "data", f"{TAG}_weights_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)

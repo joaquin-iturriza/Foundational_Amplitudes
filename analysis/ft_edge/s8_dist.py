@@ -139,7 +139,7 @@ def measures_spec(s):
         if ref not in arms:                  # max(s, 2.38) at its least
             continue
         b = R.band(3162)
-        arms["band_" + ref] = {"label": None, "color": col, "band": True}
+        arms["band_" + ref] = {"label": arms[ref]["label"] + rf", $\times\!/\!\div\,{b:.3g}$", "color": col, "band": True}
         for p, (m, *_) in enumerate(MEAS):
             g = next(d["y"] for d in rec if d["panel"] == p and d["arm"] == ref)
             rec += [{"panel": p, "arm": "band_" + ref, "x": x, "lo": g / b, "hi": g * b} for x in (-0.5, n_arms - 0.5)]

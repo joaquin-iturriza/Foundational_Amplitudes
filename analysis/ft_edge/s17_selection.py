@@ -77,31 +77,34 @@ def fig(J, R):
             st, v = np.asarray(j["val_steps"]), np.asarray(j["val_mse_curve"], float)
             by.setdefault(R[i][1], []).append(dict(zip(st.tolist(), (v / v[-1]).tolist())))
             selk.setdefault(R[i][1], []).append((int(j["best_step"]), float(v[st.tolist().index(int(j["best_step"]))] / v[-1])))
+    off = {a: 12.0 * (n - (len(S17.ARMS) - 1) / 2) for n, a in enumerate(S17.ARMS)}   # dodge the arms in k
     for a in S17.ARMS:
-        ks, ys = [k for k, _ in selk[a]], [y for _, y in selk[a]]   # the selected step: median over seeds, bar min-max
-        km = float(np.median(ks))
-        # its own panel, arms side by side: on the curves the selected steps' bars covered each other at L ~ 1
-        rec.append({"panel": 1, "arm": a, "x": list(S17.ARMS).index(a), "y": km, "yerr": [km - min(ks), max(ks) - km]})
         for k in sorted(by[a][0]):
             if k >= TAIL:   # the noise window, where the lr is below 3% of its peak
                 v = [d[k] for d in by[a]]
                 rec += [{"panel": 0, "arm": a, "x": k, "y": g(v)}, {"panel": 0, "arm": a + "_b", "x": k, "lo": min(v), "hi": max(v)}]
     sel = S17.selection(json.load(open(os.path.join(HERE, "data", "best_vs_final.json")))["17r"])
-    for n, a in enumerate(S17.ARMS):
-        v = [x["sel_over_final"] for x in sel[a].values()]
-        m = g(v)
-        rec.append({"panel": 2, "arm": a, "x": n, "y": m, "yerr": [max(m - min(v), 0.0), max(max(v) - m, 0.0)]})
+    for a, (lab, c, m) in S17.ARMS.items():
+        arms[a + "_f"] = {"label": None, "color": c, "marker": m, "ms": 4, "open": True, "line": ""}
+    for a in S17.ARMS:
+        # right: the validation median itself at the selected checkpoint (filled, at the selected step: median over
+        # the seeds, bar earliest-latest) and at the final weights (open, at 8500); bars in y lowest-highest seed
+        ks = [k for k, _ in selk[a]]
+        km = float(np.median(ks))
+        for key, x, xe, arm in (("sel", km + off[a], [km - min(ks), max(ks) - km], a), ("final", 8500 + off[a], None, a + "_f")):
+            v = [d[key] for d in sel[a].values()]
+            m = g(v)
+            r = {"panel": 1, "arm": arm, "x": x, "y": m, "yerr": [max(m - min(v), 0.0), max(max(v) - m, 0.0)]}
+            rec.append(r | ({"xerr": xe} if xe else {}))
     for a in S17.ARMS:   # the left panel's arms as lines, the right panel's as points
         arms[a]["line"] = "-"
     spec = {"kind": "panels", "out": "analysis/ft_edge/figs/ft_edge_s17_selection", "arms": arms, "records": rec,
-            "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "linear",
+            "sharey": False, "ncols": 2, "legend_spare": True, "xscale": "linear",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left",
             "panels": [{"label": "", "xlabel": "training step $k$", "yscale": "log",
                         "ylabel": r"$L_{\rm val}(k)\,/\,L_{\rm val}(8500)$"},
-                       {"label": "", "xticks": [], "yscale": "linear",
-                        "ylabel": r"selected step $k_{\rm sel}$"},
-                       {"label": "", "xticks": [], "yscale": "log",
-                        "ylabel": r"$\mathrm{med}_{\rm val}|r|(\theta_{\rm sel})\,/\,\mathrm{med}_{\rm val}|r|(\theta_{8500})$"}]}
+                       {"label": "", "xlabel": r"checkpoint step $k$", "yscale": "log",
+                        "ylabel": r"$\mathrm{med}_{\rm val}|r|$"}]}
     p = os.path.join(HERE, "data", "s17_selection_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "plot.py"), p], check=True)
