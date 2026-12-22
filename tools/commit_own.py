@@ -261,18 +261,18 @@ UNIT = re.compile(r"\\(paragraph|section|subsection|subsubsection)\b|\\begin\{(f
 
 
 def folders(root):
-    """{analysis folder: study} from the `- folder:` lines of STUDIES.md"""
+    """{analysis folder: {studies}} from the `- folder:` lines of STUDIES.md"""
     out, name = {}, None
     for l in lines(read_text(os.path.join(root, "STUDIES.md"))):
         m = re.match(r"## ([A-Za-z0-9_]+)", l)
         name = m.group(1) if m else name
         m = re.match(r"- folder:\s*`?(analysis/[^\s`,]+)", l)
         if m and name:
-            out[m.group(1).rstrip("/") + "/"] = name
+            out.setdefault(m.group(1).rstrip("/") + "/", set()).add(name)
     return out
 
 
-def tex_markers(head, cur, i1, i2, j1, j2, fmap):
+def tex_markers(head, cur, i1, i2, j1, j2, fmap, take=()):
     """the studies whose analysis folder the changed block's paragraph or figure names (its includegraphics and `% src:`
     lines; the HEAD side of a deletion too); empty = the block cannot be attributed"""
     a = min(j1, max(len(cur) - 1, 0))
@@ -282,7 +282,11 @@ def tex_markers(head, cur, i1, i2, j1, j2, fmap):
     while b < len(cur) and not UNIT.search(cur[b]):
         b += 1
     txt = "".join(cur[a:b] + head[i1:i2])
-    return {s for f, s in fmap.items() if f in txt}
+    out = set()
+    for f, ss in fmap.items():
+        if f in txt:
+            out |= (ss & set(take)) or ss      # a folder shared by studies is ambiguous: never excludes the committing one
+    return out
 
 
 def take_file(path, study, extra, names, root=None, content=None):
@@ -314,7 +318,7 @@ def take_file(path, study, extra, names, root=None, content=None):
         pos = i2
         okb = ok
         if tex:      # `?` lines (no record, a Bash write) go only where the paragraph or figure names this study's folder
-            mk = tex_markers(head, cur, i1, i2, j1, j2, fmap)
+            mk = tex_markers(head, cur, i1, i2, j1, j2, fmap, take)
             okb = take | ({"?"} if mk & take and not mk - take else set())
             own = own | {"names " + x for x in mk - take}
         if own <= okb:

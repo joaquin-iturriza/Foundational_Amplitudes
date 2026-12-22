@@ -287,3 +287,18 @@ def test_status_skips_ignored_file(repo):
     co.record("backups/s.txt", "a1", {0}, root=str(r), agent_meta=a)
     edit(r, "docs/results.tex", "para 2 line\n", "para 2 LOOP_R\n", "a1", a)
     assert [p for p, _, _ in co.status(str(r))] == ["docs/results.tex"]
+
+
+def test_results_tex_shared_folder_goes_to_committing_study(repo):
+    """replays the ft_edge misfire: meeting_plan shares `- folder: analysis/ft_edge/`, so ft_edge's `?` lines were
+    'names meeting_plan'"""
+    r, g, agent = repo
+    (r / "STUDIES.md").write_text(STUDIES + "\n## ft_edge: c\n\n- folder: analysis/ft_edge/\n"
+                                  "\n## meeting_plan: d\n\n- folder: analysis/ft_edge/\n")
+    p = r / "docs" / "results.tex"
+    p.write_text(TEX + FIG % ("ft_edge", "old", "ftedge_a"))
+    g("add", "."); g("commit", "-qm", "base2")
+    p.write_text(p.read_text().replace("old", "NEW FTEDGE"))
+    rc, out = co.commit("ft_edge", [], "ft_edge: x", ["docs/results.tex"], root=str(r))
+    assert rc == 0, out
+    assert "NEW FTEDGE" in g("show", "HEAD:docs/results.tex") and "meeting_plan" not in out
