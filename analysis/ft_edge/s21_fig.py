@@ -68,9 +68,9 @@ def main():
             "sharey": False, "ncols": 5, "legend_spare": True, "xscale": "log", "xlabel": " ",
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left",
             "panels": [{"label": "", "ylabel": r"$\mathrm{med}_{\rm test}" + MED + r"$ at $\theta_{\rm sel}$", "yscale": "log", **cat},
-                       {"label": "", "ylabel": r"its ratio to the first arm's", "yscale": "log", **hz},
+                       {"label": "", "ylabel": r"$\mathrm{med}_{\rm test}" + MED + r"\,/\,\mathrm{med}_{\rm test}" + MED + r"_{\rm first\ arm}$", "yscale": "log", **hz},
                        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}" + MED + r"$ at $k=T$", "yscale": "log", **cat},
-                       {"label": "", "ylabel": r"its ratio to the first arm's", "yscale": "log", **hz, "ylim": [0.8, None]}]}   # 1 in view (cold read 4)
+                       {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}" + MED + r"\,/\,\mathrm{med}_{\rm val}" + MED + r"_{\rm first\ arm}$", "yscale": "log", **hz, "ylim": [0.8, None]}]}   # 1 in view (cold read 4); y labels as formulas (send check 2026-12-22)
     p = os.path.join(HERE, "data", "s21_fig_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
