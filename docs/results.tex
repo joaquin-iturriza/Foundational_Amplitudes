@@ -14259,10 +14259,19 @@ goes from $8.46\times10^{-4}$ at step 1 to $4.86\times10^{-4}$ at step 416 while
 With the free head, the step-1 head on the body at step 416 gives $0.112$, close to the run's own error, while the head
 at step 416 on the step-1 body gives $0.0226$: the body re-mixes its features under the head, and the head follows the
 body rather than keeping its fit. The start is lost from the first steps, at learning rates far below the peak: the
-training mean squared error of $\ln(V/B)$, the loss the run minimizes up to the factor $\sigma^2$, rises from $8.13\times10^{-6}$ at step 1 to
+training mean squared error of $\ln(V/B)$ rises from $8.13\times10^{-6}$ at step 1 to
 $3.74\times10^{-5}$ at step 10, at a learning rate of $2.15\times10^{-5}$, while over the same steps the unchanged
 fine-tune's falls from $2.35$ to $2.15$ and that of the from-scratch network at the target's standardization from
-$0.0381$ to $0.0262$. A slower head cannot keep the start.
+$0.0381$ to $0.0262$. That error is not the loss these runs minimize. They train the Gaussian negative
+log-likelihood $r^2/(2\sigma^2)+\ln\sigma$ of the standardized residual $r$, with $\sigma$ an output of the same
+network, and that loss falls, from $-5.24$ at step 1 to $-5.73$ at step 20 (medians over the three seeds, on all
+training events). The fitted head sets only the mean; the parent's $\sigma$ stays, far above the fitted residual
+($r^2/\sigma^2=0.0034$ at step 1), so at the start the full-batch gradient is the $\sigma$ term's, $30.5$ times the
+mean term's, and the network lowers its loss by shrinking $\sigma$ through the body: the mean of $\ln\sigma$ goes
+from $-5.24$ to $-5.80$ by step 20. From step 5 on the two terms pull apart (cosine $-0.164$ between their
+gradients) and the update raises the mean term, by $1.77\times10^{-3}$ to first order from step 5 to 7. With the
+parent's head ($r^2/\sigma^2=4910$ at the start) the two terms descend together. A slower head cannot keep the start,
+because the push comes through the body.
 On the test set at the selected checkpoint the fitted head with a tenth of the learning rate reaches
 $2.42\times10^{-5}$, the fitted head with a free learning rate $2.83\times10^{-5}$ and the frozen fitted head
 $6.23\times10^{-5}$, against $9.63\times10^{-5}$ for the unchanged fine-tune, all three within that run's seed spread
@@ -14345,6 +14354,16 @@ standardization, whose loss still falls at the end, selects its last evaluation.
 % claim: s16_refit.C.1882=2.03e-4
 % claim: s16_refit.S.885=2.86e-4
 % claim: s16_refit.S.1882=1.65e-4
+% src: python3 analysis/ft_edge/h8_summary.py @9c52f7c99
+% claim: steps.LP.1.nll=-5.24
+% claim: steps.LP.20.nll=-5.73
+% claim: steps.LP.1.r2_over_s2=0.0034
+% claim: ratio_sigma_mu.LP.1.all=30.5
+% claim: steps.LP.1.ln_sigma=-5.24
+% claim: steps.LP.20.ln_sigma=-5.80
+% claim: grad.LP.5.all.cos_mu_sigma=-0.164
+% claim: update.LP.5.all.gmu_dot_d=1.77e-3
+% claim: steps.C.1.r2_over_s2=4910
 % src: python3 analysis/ft_edge/s8_dist.py s17r --claims @bb82506db
 % claim: LPH01.pull=0.339
 % allow: 885 1882 416 8500 16 17 11 0 1 2 3 4 5 6 7 10 20 42 because they are read steps, step numbers of the study, run counts, block indices, the seed count and the seed
