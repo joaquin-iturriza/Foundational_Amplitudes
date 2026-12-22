@@ -54,3 +54,11 @@ def test_check():
     assert st["S"] == "failed" and set(refused(st).values()) == {"failed"}
     c, conts = _check_data(); del c["outputs"]["runs/c_C/t43"]
     assert check(c, conts)[0]["C"] == "pending"
+
+
+def test_check_without_floor():
+    c, conts = _check_data()
+    for v in c["probe"].values():
+        for x in v["reads"]:
+            x.pop("floor_rms")
+    assert check(c, conts)[0]["LP"] == "pending"           # a probe without the floor (older code) settles nothing

@@ -90,9 +90,12 @@ def check(c, conts):
                 p, m = step_size(x), meas.get(k + 1)
                 if not p or not m:
                     rows.append({"arm": arm, "run_dir": rd, "k": k, "zero_change": True}); continue
-                q[arm].setdefault(k, []).append((p / m, x.get("floor_rms", 0.0), m))
+                if x.get("floor_rms") is None:   # a probe older than a23539ac5: no floor, no resolution test
+                    st[arm] = "pending"
+                q[arm].setdefault(k, []).append((p / m, x.get("floor_rms") or 0.0, m))
         else:
-            st[arm] = "failed" if bad or len(rds) < 2 else "ok"
+            if st.get(arm) != "pending":
+                st[arm] = "failed" if bad or len(rds) < 2 else "ok"
     for arm in CHECK_ARMS:
         if st.get(arm) == "pending" or st.get("S") == "pending":
             st[arm] = "pending"; continue
