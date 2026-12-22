@@ -2,8 +2,8 @@
 their 8500-step runs (step 17's S, SP, LP, C; step 11's SP config = SPatS), one-loop e+e- -> t t~ (V/B), seeds 42-44.
   R1  per arm X(34000)/X(8500) of the test median |ln| at theta_sel (data/step21_read.json, step17r_read.json,
       step11_read.json per_run "all"; the squared error "mse" beside it), geometric means over seeds; its band
-      exp(2 sigma), sigma^2 = var_ln(34k)/3 + var_ln(8.5k)/3 (per-seed ln, ddof 1), the design's estimate replaced
-  R2  q2 = [X(34k)/S(34k)] / [X(8.5k)/S(8.5k)] for X = SPatS, SP; band exp(2 sigma), sigma^2 the four arms' var_ln / 3
+      exp(2 sigma), sigma^2 = var_ln(34k)/n + var_ln(8.5k)/n (per-seed ln, ddof 1), the design's estimate replaced
+  R2  q2 = [X(34k)/S(34k)] / [X(8.5k)/S(8.5k)] for X = SPatS, SP; band exp(2 sigma), sigma^2 the four arms' var_ln / n
       summed; outcome per the design's labels (pace, floor, converged, unresolved at 3 seeds, HP confound)
   R3  each fine-tune over SPatS, SP and S at both horizons, readout.pair_class (max(s, 2.38))
   R4  val median and val/train at matched k/T (trajectory reads of both horizons)
@@ -29,6 +29,7 @@ BAND = R.band(3162)
 g = lambda v: float(np.exp(np.mean(np.log(v))))
 r3 = lambda x: float("%.3g" % x)
 vln = lambda v: float(np.var(np.log(v), ddof=1))
+se2 = lambda v: vln(v) / len(v)   # the squared standard error of a seed mean of ln
 
 
 def per_run(st, arm, key):
@@ -38,7 +39,7 @@ def per_run(st, arm, key):
         return {sd: rows[max(rows)]["val"]["med_r"] for sd, rows in traj(st, arm).items()}
     pr = json.load(open(os.path.join(HERE, "data", f"step{st}_read.json")))["ee_ttbar_nlo"]["arms"]["per_run"]
     out = {int(k.split("|s")[-1]): v[key] for k, v in pr.items() if k.split("|")[3].rsplit("_t", 1)[0] == arm}
-    assert len(out) == 3, (st, arm, out)
+    assert len(out) >= 3, (st, arm, out)   # S, SPatS at 34000: seeds 42-47 once the second batch is read
     return out
 
 
@@ -47,8 +48,8 @@ def traj(st, arm):
     t = json.load(open(os.path.join(HERE, "data", f"step{st}_traj.json")))
     out = {r["seed"]: {s["step"]: s for s in t[r["run_dir"]]["steps"]}
            for r in json.load(open(os.path.join(HERE, "data", f"step{st}_runs.json")))
-           if r["arm"] == arm and r.get("rid") and r["target"] == "ee_ttbar_nlo"}
-    assert len(out) == 3, (st, arm, len(out))
+           if r["arm"] == arm and r.get("rid") and r["target"] == "ee_ttbar_nlo" and r["run_dir"] in t}   # a run not yet read waits
+    assert len(out) >= 3, (st, arm, len(out))
     return out
 
 
@@ -76,7 +77,7 @@ def main():
             te[(a, key, 34)], te[(a, key, 8)] = list(v34.values()), list(v8.values())
         for key in KEYS:
             x34, x8 = te[(a, key, 34)], te[(a, key, 8)]
-            q, sig = g(x34) / g(x8), np.sqrt(vln(x34) / 3 + vln(x8) / 3)
+            q, sig = g(x34) / g(x8), np.sqrt(se2(x34) + se2(x8))
             b = float(np.exp(2 * sig))
             out["R1"].setdefault(a, {})[key] = {"34k": r3(g(x34)), "8.5k": r3(g(x8)), "ratio": r3(q), "band": r3(b),
                                                 "class": "falls" if q < 1 / b else "rises" if q > b else "within",
@@ -87,7 +88,7 @@ def main():
         for key in KEYS:
             xs = [te[(x, key, 34)], te[("S", key, 34)], te[(x, key, 8)], te[("S", key, 8)]]
             q2 = (g(xs[0]) / g(xs[1])) / (g(xs[2]) / g(xs[3]))
-            b = float(np.exp(2 * np.sqrt(sum(vln(v) for v in xs) / 3)))
+            b = float(np.exp(2 * np.sqrt(sum(se2(v) for v in xs))))
             if q2 < 1 / b:
                 lab = "pace"
             elif q2 <= b:
@@ -114,7 +115,7 @@ def main():
         # (c): a fine-tune over SPatS falls beyond noise with compute: its ratio of ratios against both horizons' spreads
         A34, B34, A8, B8 = te[(f, "all", 34)], te[("SPatS", "all", 34)], te[(f, "all", 8)], te[("SPatS", "all", 8)]
         q = (g(A34) / g(B34)) / (g(A8) / g(B8))
-        b = float(np.exp(2 * np.sqrt(sum(vln(v) for v in (A34, B34, A8, B8)) / 3)))
+        b = float(np.exp(2 * np.sqrt(sum(se2(v) for v in (A34, B34, A8, B8)))))
         out["R3"][f"{f}/SPatS"]["change"] = {"q": r3(q), "band": r3(b), "pulls_ahead": bool(q < 1 / b)}
     for a in ARMS:
         t34, t8 = traj("21", a), traj(*ONE_X[a])
