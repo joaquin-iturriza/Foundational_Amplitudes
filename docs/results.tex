@@ -14795,9 +14795,9 @@ NLL are those of Fig.~\ref{fig:ftedge_s17_traj}; every network uses its NLL sett
 \caption{Does the squared error change the shape of the error distribution or only its position? Mostly its position:
 from scratch each network's distribution of $\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over the 5000 test
 events at the selected checkpoint keeps its shape on either loss, while the fine-tunes' lie at larger errors than the
-from-scratch network's at the target's own standardization (left panel, blue) and, on the squared error, are broader. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
+from-scratch network's at the target's own standardization (blue) and, on the squared error, are broader. One-loop $e^+e^-\to t\bar t$, the target $V/B$ standardized with the parent's $\mu=0.220$ and $\sigma=5.474$ in every
 fine-tune, $D_{\rm train}=3162$ training events, 8500 steps with a cosine learning rate after an 850-step warmup,
-three seeds each. Left: the from-scratch networks; right: the fine-tunes.
+three seeds each. Left: the from-scratch networks; right: the fine-tunes, with the from-scratch network at the target's own standardization repeated as the reference, without its band.
 Lines: the mean density over the seeds; bands: lowest and highest seed. Blue: trained from scratch with the target standardized by its own mean $\mu$ and width $\sigma$; vermillion: from
 scratch with the parent's $\mu$ and $\sigma$; grey: fine-tuned from the parent with the parent's head at batch size
 385 and learning rate 0.0018; sky blue: the same with the head fitted by ridge regression on the frozen parent. NLL
