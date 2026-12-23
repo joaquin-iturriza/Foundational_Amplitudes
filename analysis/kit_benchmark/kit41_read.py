@@ -4,7 +4,7 @@
     python3 analysis/kit_benchmark/kit41_read.py [mse] [--without arm:seed ...]   # a blown-up run left out (tools/kit_curves.py jumps); the call is given with and without it
 
 seed_bars.py's rule and lines (CALL, BINS, REPRO), then the counts over bins; "inside the bar" is the design's "not separated by the
-seeds". ONE lines: ratio to LLoCa + Maitre's single u u~ g g fine-tune, no call. Last line: one JSON for % claim lines."""
+seeds". The benchmark's own scores (the design's last measure) are read from each run's kit_result.json by final_scalars.py, not here. ONE lines: ratio to LLoCa + Maitre's single u u~ g g fine-tune, no call. Last line: one JSON for % claim lines."""
 import json, sys
 import numpy as np
 from seed_bars import RF, UUGG, call, deep, load, rows, stat
@@ -12,21 +12,26 @@ from seed_bars import RF, UUGG, call, deep, load, rows, stat
 TTG = "fa_ee_ttg_me2"
 
 
+SEEDS = (42, 43, 44)
+
+
 def values(key, drop):
+    """({process: {arm: rows()}} without the dropped seeds, the same with every seed)"""
     C, S = load(RF + "kit_zoom_kit41.json"), load(RF + "kit_zoom_seeds34.json")
+    assert not any(C[p].get("missing") for p in (TTG, UUGG)), "runs not collected"   # collect skips them, which shifts the seeds
     V = {TTG: {a: rows(C[TTG], a, key) for a in ("final", "factor_1668", "factor_0353")},
          UUGG: {"slim_ft": rows(C[UUGG], "slim_ft", key), "slimR_A": rows(S[UUGG], "slimR_A", key)}}
-    for q in drop:
-        a, s = q.split(":")
-        i = [42, 43, 44].index(int(s))
-        p = next(p for p in V if a in V[p])
-        V[p][a] = {f: v[:i] + v[i + 1:] if f in ("core", "bulk") else (v[0], np.delete(v[1], i, 0)) for f, v in V[p][a].items()}
-    return V
+    assert all((len(v) if f in ("core", "bulk") else len(v[1])) == 3 for q in V.values() for R in q.values() for f, v in R.items()), "an arm without its three seeds"
+    out = {tuple(q.split(":")) for q in drop}   # (arm, seed)
+    assert all(any(a in q for q in V.values()) and int(s) in SEEDS for a, s in out), drop
+    K = {a: [i for i, s in enumerate(SEEDS) if (a, str(s)) not in out] for q in V.values() for a in q}
+    cut = lambda v, f, k: [v[i] for i in k] if f in ("core", "bulk") else (v[0], v[1][k])
+    return {p: {a: {f: cut(v, f, K[a]) for f, v in R.items()} for a, R in q.items()} for p, q in V.items()}, V
 
 
 def main(argv):
     key = "mse" if "mse" in argv else "lnmed"
-    V, out = values(key, argv[argv.index("--without") + 1:] if "--without" in argv else []), {}
+    (V, full), out = values(key, argv[argv.index("--without") + 1:] if "--without" in argv else []), {}
     for p, a, b in ((TTG, "final", "factor_1668"), (TTG, "final", "factor_0353"), (UUGG, "slim_ft", "slimR_A")):
         A, B, n = V[p][a], V[p][b], {}
         for f in A:
@@ -45,7 +50,7 @@ def main(argv):
     for p, a, f0, k in ((TTG, "factor_1668", "kit_zoom.json", "factor"), (UUGG, "slim_ft", RF + "kit_zoom_final_ft_qqg.json", "ft_heldout_final")):
         old = rows(load(f0)[p], k, key)
         for f, v in V[p][a].items():
-            r, bar = deep(v, f)[0] / deep(old[f], f)[0], stat(deep(v, f))["bar"]
+            r, bar = deep(full[p][a][f], f)[0] / deep(old[f], f)[0], stat(deep(v, f))["bar"]   # seed 42 even when left out of the calls; the kept seeds' bar
             out[f"repro.{a}.{f}"] = {"ratio": r, "bar": bar, "drift": not 1 / bar <= r <= bar}
             print(f"REPRO {p:14s} {a:12s} {f:15s} new/old seed 42 {r:.4g}  bar {bar:.4g}  {'ok' if 1 / bar <= r <= bar else 'DRIFT'}")
     m = rows(load(RF + "kit_zoom_refs_maitre.json")[UUGG], "ft_heldout_maitre", key)
