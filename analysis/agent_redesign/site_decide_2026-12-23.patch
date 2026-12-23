@@ -1,119 +1,73 @@
 --- a/site
 +++ b/site
-@@ -4178,6 +4178,85 @@
+@@ -4178,6 +4178,21 @@
      return json.dumps(w, separators=(",", ":"))
  
  
-+SETTING_KINDS = ("scope", "prefer", "forbid")   # how things are done, not which work goes: every study's unless named
-+
-+
-+def named_in(phrase, quote, project, hours=48):
-+    """Where `phrase` stands word for word: "his" (the message of the user's that holds `quote`), "our" (a message of
-+    ours in the `hours` before it, same session), else None."""
-+    q, ph, days = _norm(quote), _norm(phrase), 30
-+    slug = re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(os.path.expanduser(project_of(project)["local"])))
-+    ours, found = [], None
-+    if len(ph) < 3:
-+        return None
-+    for f in _glob.glob(os.path.join(TRANSCRIPTS, slug + "*", "*.jsonl")):
-+        if time.time() - os.path.getmtime(f) > days * 86400 or not _interactive(f):
-+            continue
-+        said, texts = [], []
-+        with open(f, errors="replace") as fh:
-+            for line in fh:
-+                try:
-+                    d = json.loads(line)
-+                except ValueError:
-+                    continue
-+                at = d.get("timestamp") or ""
-+                if d.get("type") == "assistant" and not d.get("isSidechain"):
-+                    c = (d.get("message") or {}).get("content")
-+                    texts += [at for x in (c if isinstance(c, list) else []) if isinstance(x, dict) and
-+                              x.get("type") == "text" and ph in _norm(x.get("text", ""))]
-+                    continue
-+                for m in _typed_texts(d):
-+                    if q in _norm(m):
-+                        said.append(at)
-+                        found = "his" if ph in _norm(m) else found
-+        ours += [1 for s in said for at in texts if at and s and
-+                 0 <= _iso_s(s) - _iso_s(at) <= hours * 3600]
-+    return found or ("our" if ours else None)
-+
-+
-+def _iso_s(at):
-+    return datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
-+
-+
-+def table_rows(quote, project):
-+    """[line] the project's settings table says about the quote (tools/decided.py --names); [] without that script, or
-+    when it fails: the decision is recorded all the same."""
-+    root = os.path.expanduser(project_of(project).get("local") or "")
-+    script = os.path.join(root, "tools", "decided.py")
-+    if not root or not os.path.exists(script):
-+        return []
-+    try:
-+        r = subprocess.run([sys.executable, script, "--names", quote], capture_output=True, text=True, timeout=20, cwd=root)
-+        return r.stdout.splitlines() if r.returncode == 0 else []
-+    except Exception:
-+        return []
-+
-+
-+def decision_scope(kind, quote, covers, named, items, project):
-+    """(covers, [line to print]) of a decision on how things are done. The user's words hold for every study unless they,
-+    or the question they answer, name one (2026-12-23: "I say something without mentioning a particular study, you then
-+    silently make the change only for one study"); a question of ours never narrows a setting of the project's table."""
-+    rows = table_rows(quote, project)
-+    if kind not in SETTING_KINDS:
-+        return covers, ["  " + r for r in rows]
-+    own = sorted({re.split(r"[:\s]", g)[0] for g in covers} & set(items))
-+    if not own:
-+        if not (covers and covers[0].startswith("every")):
-+            covers = ["every study" + (": " + covers[0] if covers else "")] + covers[1:]
-+        return covers, ["  Holds for every study. Say so in the reply."] + ["  " + r for r in rows]
-+    where = [(p, named_in(p, quote, project)) for p in named or []]
-+    good = [(p, w) for p, w in where if w == "his" or (w == "our" and not rows)]
-+    if len(good) < len(own):
-+        die("not recorded: a %s holds for every study unless the user's words name one, and these covers narrow it to %s. "
-+            "Either --covers \"every study: ...\", or --named \"<phrase>\" (one per item), the words that name it, from his "
-+            "message%s.%s (A done item is reopened with an approval, or with covers naming it and --named.)" % (
-+                kind, ", ".join(own), ": his words set a setting of the table, so a question of ours cannot narrow it"
-+                if rows else " or from ours that it answers",
-+                "".join(" \"%s\": %s." % (p, "only in our message" if w else "in neither") for p, w in where if (p, w) not in good)))
-+    return covers, ["  Holds for %s only, on %s. Say so in the reply." % (", ".join(own), "; ".join(
-+        "%s words \"%s\"" % (w, p) for p, w in good))] + ["  " + r for r in rows]
++def sets_note(kind, covers, sets):
++    """The first words of a decision's note, "sets <key>" or "sets none", where a ledger is on: whether the user's words set
++    how every run or study is made. The recorder says which, and one that does holds for every study: D946 ("the
++    preprocessing is V/B-U now") was recorded for the study our question was about, and four others went on without it."""
++    s = (sets or "").strip()
++    if not re.fullmatch(r"[\w.]+", s):
++        die("not recorded: --sets <config key> (or a short name) when the user's words set how runs are made, else --sets none")
++    if s == "none" and kind in ("scope", "prefer", "forbid") and not covers:
++        die("not recorded: --covers says for what it holds: \"every study: ...\", unless his own words name a study")
++    if s != "none" and kind in ("scope", "prefer", "forbid") and not (covers and covers[0].startswith("every study")):
++        die("not recorded: a %s that sets %s holds for every study, whatever study it was said in: --covers \"every study: "
++            "...\". When his own words name the one study it is for: --sets none, with that study in --covers" % (kind, s))
++    return "sets " + s
 +
 +
  def cmd_decide(a):
      if a.kind not in DECISION_KINDS:
          die("kind is one of %s" % ", ".join(DECISION_KINDS))
-@@ -4201,6 +4280,9 @@
+@@ -4201,6 +4216,10 @@
              die("a %s names the work items it covers (--covers id,glob...); none of %s matches an item of %s: %s"
                  % (a.kind, covers, a.project, ", ".join(sorted(items)) or "none"))
          covers = hit + parts
-+    say = []
-+    if ledger_on(a.project):
-+        covers, say = decision_scope(a.kind, a.quote, covers, getattr(a, "named", None), items, a.project)
++    note, sets = a.note, None
++    if ledger_on(a.project) and a.kind not in ("hold", "release"):
++        sets = sets_note(a.kind, covers, getattr(a, "sets", None))
++        note = sets + (": " + a.note if a.note else "")
      n = max([int(r[0][1:]) for r in c.execute("SELECT id FROM decisions") if r[0][1:].isdigit()] or [0]) + 1  # next free id, deletions leave gaps
      did = "D%d" % n
      forbids = list(getattr(a, "forbids", None) or [])
-@@ -4244,6 +4326,8 @@
+@@ -4213,7 +4232,7 @@
+         die("--forbids goes with a part-hold (--kind hold, --covers <item>:<part>)")
+     c.execute("INSERT INTO decisions (id,project,kind,quote,said_at,covers,note,recorded,in_force,forbids) "
+               "VALUES (?,?,?,?,?,?,?,?,1,?)",
+-              (did, a.project, a.kind, a.quote, hits[-1], ",".join(covers), a.note, int(time.time()),
++              (did, a.project, a.kind, a.quote, hits[-1], ",".join(covers), note, int(time.time()),
+                json.dumps(forbids) if forbids else None))
+     now = int(time.time())
+     if a.kind in ("hold", "release"):
+@@ -4244,6 +4263,10 @@
      print("  %s  %s/%s  said %s: \"%s\"" % (did, a.project, a.kind, hits[-1][:16], a.quote))
      if covers:
          print("  covers: %s" % ", ".join(covers))
-+    for line in say:
-+        print(line)
++    if sets == "sets none":
++        print("  Holds for %s; sets no run setting. Say so in the reply." % (", ".join(covers) or "what the quote names"))
++    elif sets:
++        print("  %s. Now: its default in the project's config, and its row in the table of decided settings, naming %s." % (sets, did))
      if a.kind in ("hold", "release"):
          if hit:
              print("  -> %s now %s. Tell the user this exact list." % (", ".join(hit), "held" if a.kind == "hold" else "active"))
-@@ -6257,7 +6341,10 @@
-     s.add_argument("project")
+@@ -4276,7 +4299,7 @@
+ def _part_text(kind, covers, inf=1):
+     """"  holds item:part (the item stays active)" for the part entries of a hold in force."""
+     ps = [k for k in (covers or "").split(",") if ":" in k]
+-    return "  %s %s (the item stays active)" % ("holds" if kind == "hold" else "releases", ", ".join(ps)) if ps and inf else ""
++    return "  %s %s (the item stays active)" % ("holds" if kind == "hold" else "releases", ", ".join(ps)) if ps and inf and kind in ("hold", "release") else ""
+ 
+ 
+ def part_holds(project):
+@@ -6258,6 +6281,8 @@
      s.add_argument("--kind", required=True, help="|".join(DECISION_KINDS))
      s.add_argument("--quote", required=True, help="the user's words, verbatim (checked against the transcripts)")
--    s.add_argument("--covers", help="hold/release: item ids or globs; otherwise what it is about")
-+    s.add_argument("--covers", help="hold/release: item ids or globs; otherwise what it is about. scope, prefer and "
-+                   "forbid hold for every study unless --named")
-+    s.add_argument("--named", action="append", metavar="PHRASE", help="scope/prefer/forbid narrowed to a work item: the "
-+                   "words that name it, verbatim from the user's message or ours that it answers (one per item)")
+     s.add_argument("--covers", help="hold/release: item ids or globs; otherwise what it is about")
++    s.add_argument("--sets", metavar="KEY", help="required with a ledger, but for hold and release: the config key (or a "
++                   "short name) of the run setting the user's words decide, for every study; none when they decide no such setting")
      s.add_argument("--supersedes", help="decision ids this one replaces")
      s.add_argument("--forbids", action="append", metavar="REGEX",
                     help="part-hold (<item>:<part>): a command or job script matching this regex is refused while it "

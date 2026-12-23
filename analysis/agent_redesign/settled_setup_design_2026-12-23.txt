@@ -1,188 +1,99 @@
-A decided setup stays in force for every study, and the three causes behind it (steps [62] and [63]): design, draft 5
-(2026-12-23). Draft 1 is 2bdf990d3, 2 65fb3d6c2 (FIX, 13 changes), 3 bcfc883fe, 4 b9307fca6 (FIX, 14 changes, applied here).
-Built in the shared checkout, uncommitted until this passes: parts 1, 2, 3, 6 and 8. Not built: 5 (site) and 7 (rules, for him).
+A decided setup stays in force for every study, and the three causes behind it (agent_redesign steps [62] and [63]):
+design, draft 6 (2026-12-23). Drafts 1 to 5: 2bdf990d3, 65fb3d6c2, bcfc883fe, b9307fca6, ff768714d. This one is mostly
+removals, from the design-reviewer's third FIX. Built in worktrees/settled62, not live.
 
-His words (plan/joaquin_log.txt, 2026-12-23T21:32; D964): "You keep showing me results that use things that are already
-outdated, why do I care about results trained on V/B without U? I really don't get why you keep doing this, or why you
-keep working and running things for studies that are not using the setup we agreed on". And: "that are already settled
-and that I didn't ask for is not useful in any way, it just adds noise".
+HIS WORDS (plan/joaquin_log.txt, 2026-12-23T21:32 and the last entry)
+"You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without
+U? I really don't get why you keep doing this, or why you keep working and running things for studies that are not using
+the setup we agreed on". "I say something without mentioning a particular study, you then silently make the change "only for
+one study" who knows which one or why". "It can't be that I ask very specifically and more than once to build U such that it
+removes general behaviours known for 1 and 2 loop, you telle it's done, then you find new ones? How, why, why would you not
+just fix your mistake then?" "whatever is confusing you has to be fixed in the system, not only fixing these particular problems."
 
-PART I. A setup already decided
+THE THREE CASES
+  (i)   V/B. "the preprocessing is V/B-U now, not V/B" (2026-12-14, D946) was recorded for loop_r, the study our question was
+        about. Four studies went on: 349 GPU-h, 32 sweep configs with data.target_over_born true and no U. Most of
+        ft_edge's launches (276 jobs since then) went through its own launcher, which kept only one key of the settings table.
+  (ii)  finetune_mechanism was reopened on 2026-12-18 (f37619089) on the momentum rescale, settled by D561, which was
+        recorded under selective_rescale and is not named in the section.
+  (iii) The two-loop U was incomplete. words-check said so in five lists, 12-18 to 12-20, and no step followed. The correction
+        found then was left off and put to him as a question.
+  Under all three: agents act on our restatement of his words (a decision's covers, a survey's list, "it changes what he
+  set, so ask"), and nothing puts it back against the words.
 
-What failed, since 2026-12-14
-  (a) 349 GPU-h (the pass of step [61]) of runs on V/B in four studies after D946 ("the preprocessing is V/B-U now, not
-      V/B"), recorded with covers loop_r only. 32 sweep configs committed since then set data.target_over_born true and no
-      U (scan of sweep/*.yaml added or modified since 2026-12-14). config/decided.yaml had no row for it, and its D706
-      rows even name V/B as the allowed exception (D748).
-  (b) finetune_mechanism reopened 2026-12-18 (f37619089: status done -> running, "reopened by words-check", steps [2] and
-      [3] on the momentum rescale), closed again 2026-12-23. D561 (2026-11-25), recorded under selective_rescale, settles
-      it; the section does not name D561.
-  Common cause: a decision is found by the study it is recorded under, not by the setting it fixes.
+DESIGN
+  1. config/decided.yaml, the table of decided settings, gets the missing rows:
+       data.target_loop_subtract   not null, when data.target_over_born is true   [D964]
+       data.use_PIDs               false                                          [D965]
+       the momentum rescale (words only)                                          [D561]
+     A config with target_over_born true must state U (one loop) or U2 (two loops): an absent key counts as null, since a sweep built
+     on an old run never sees a new default. 32 of the 32 are refused at submission. An old saved config is read
+     with `tools/decided.py --run <config.yaml>`.
+  2. analysis/ft_edge/submit_step2.py applies the whole table. The study launchers that submit sweep configs without
+     reading it: fg_preproc/ft_rerun.py, loop_transfer_uudd/submit_edge.py and submit_why.py, ft_edge/s31_submit.py,
+     data_saving/submit_*.py, critical_batch/pilot.py, sweep/submit_fixed_batch.py, sweep/submit_ho2_u2fixed.py.
+     What they start is stopped by the loop target's refusal at load, which the loop_r worker builds
+     (step30_only_target.patch): it holds for every launcher, after the queue wait. Until it lands these are open.
+  3. A study set from done or held to running whose section names a decided setting without its decision: a note at the
+     commit of the section (tools/commit_own.py), never a refusal.
+  4. `site decide --sets <config key>|none`, required where the ledger is on, for every kind but hold and release. With a
+     key, a scope, prefer or forbid is refused unless its covers begin with "every study"; an approval keeps its covers. With none
+     it needs covers, and prints "Holds for <covers>; sets no run setting. Say so in the reply."
+     It is stored in the decision's note. tools/studies_index.py lists at each session start the decisions in force that set a key and
+     whose number config/decided.yaml does not hold.
+     Also: `site decisions` printed "releases ..." beside approvals and scopes; it does so for releases only.
+  5. The outbox check of step [60] (review_checks), added after [60] is live. The record of a words-check reads
+       words-check <date> on <what> (<agent id>), open [31] (1 4) [32] (7)      or      ..., nothing open
+     the numbers in brackets being the items of that agent's list. Held back: an item labelled PARTLY, NOT DONE or
+     CONTRADICTED that is in no bracket, or an [n] that is no step of the section (at the commit that recorded it). Printed, not
+     held: an item whose step is closed or waits on Joaquin, with his sentence. A list that cannot be found is
+     said and the record accepted. A record with neither ending is accepted until study-worker.md asks for one. An
+     item left out on purpose is a step whose closing says why.
+     Of 88 lists, 87 have such an item, about 6 each; 22 of 896 items carry no label, and those never hold.
+  6. Rules (a diff, to him, not applied):
+     - study-worker.md: the record of point 5; every such item becomes a step in that turn, a question only where his words do
+       not already ask for it; that it changes a setting he decided is no reason to ask when it completes what he asked.
+     - design-reviewer.md: a design that leaves off, or takes to him, what his words already ask for is a FIX; his request is
+       read in his words, never in a decision's covers.
+     - words-check.md: a request for every, all or any known X is DONE only against a list made from the sources, with
+       each item's state; and `tools/decided.py --run` on the runs a figure plots.
+     - ledger.txt: --sets.
 
-What exists and is kept
-  config/decided.yaml, one row per setting with its decision, and for some the phrases that name it. Read today by
-    sweep/lr_law.require_audit (every new sweep config, at submission) and tests/test_decided_defaults.py. submit_guard's
-    reading was dropped (design C10: 5 fires, 1 clear catch, 1 misfire on inherited base values) and `plan ask`, the
-    reader of the phrases, was retired; both headers still name them and are corrected.
-  The loop target's refusal at load (analysis/loop_r/step30_only_target.patch, the loop_r worker's, not applied yet):
-    V/B - U becomes the default of a run with a loop pool (data.target_loop_subtract auto) and a NEW training on V/B or
-    V/(BK) whose U is not zero on the pool's rows is refused, whatever launched it. Evaluation, resume and U = 0 pass. This
-    design does not rebuild it. Asked of that worker: the same for a new training of a loop pool with a Born on R
-    (target_over_born false) whose U is not zero; until then that case is open.
+DROPPED from draft 5 (none is what stops one of the three cases)
+  rows for target_switch, target_loop_factor and the searched batch; the note on new steps and questions (33 of 35 notes);
+  the note in collect_run.py; `--named` and its search of the transcripts (10 s each, and "close the study", our words, let
+  D946 through again); the index of all decisions for every study; the note on a words-check at the commit.
 
-Design: the table gets the missing rows and is read where the failures passed.
-  1. Rows. They hold before the loop_r patch too (V/B - U is trained today with target_loop_subtract U or U2, and the default
-     config passes); only `auto` waits for it, so no message names `auto` until then:
-       data.target_loop_subtract  not null, when data.target_over_born is true   [D964]
-       data.target_loop_factor    false                                          [D946]
-       fine_tune.target_switch    not vb; not vbk                                [D964]
-       data.use_PIDs              false                                          [D965]
-       phrases only (as checkpoint_selection is today): the momentum rescale     [D561]; the batch searched, D904
-     The D706 rows' exception cites D946 in place of D748.
-     An unset key: `departures(..., complete=True)` counts a key the settings do not carry as null, under its row's `when`.
-     complete is true for a run's saved config, and for a sweep config with base_config, whose trials start from an old
-     run's config.yaml and never see the new default (30 of the 32 V/B configs since 2026-12-14). They are refused at
-     submission: "data.target_loop_subtract=None, which D964 forbids". run_trial.py is not changed: a forced value
-     there would change the target of queued trials. A sweep config with no base_config takes config/'s default: V/B - U once
-     the patch lands, V/B until then (2 of the 32).
-     decided.same: YAML null, 'null' and 'none' are equal.
-  2. Phrases: decided.named(text), the rows whose setting `text` names and whose decision number it lacks (replaces
-     decided.settled, whose only caller is retired). tools/commit_own.py, which section commits go through, prints a note,
-     never a refusal, with his words from `site decisions`:
-       - a step number the section did not have: only that step's text is searched;
-       - status done or held -> running: the whole section is searched;
-       - silent when the section already holds the decision's number.
-     Replayed over the commits of STUDIES.md since 2026-12-14 with the built version: 29 notes in 752 commits (17 new steps, 10 questions, 2 reopenings), f37619089 with D561 among them.
-  3. Results of an outdated setup, read from the runs, not from legends (ft_edge's legends say "fine-tuned", never the
-     target): `tools/decided.py --run <config.yaml>` lists a saved config's departures; tools/collect_run.py runs
-     it on the run's config.yaml and prints them beside the result
-     ("trained on V/B, D964: not for a result shown to Joaquin unless its U is zero"), its exit code unchanged. It covers
-     the runs collected with it, mostly the catalogue's; a study's own readers (ft_edge, loop_transfer_uudd, loop_r,
-     kit_twoloop_data) do not call it, and there the check rests on words-check.md's line (rules diff): --run on the config
-     of every run a figure plots.
-  Not proposed: a check of every row at a run's load. It would refuse queued trials, relaunched controls and searched
-  values unless an exemption went through every launcher; every hour lost was on the loop target, which has its own.
+CASES
+  a new V/B sweep, any base, U unset or 'null' ....... refused at submission
+  the same through a study's own launcher ............ refused at load, once that lands
+  a sweep started before the rows .................... goes on (require_audit returns for an existing sweep)
+  a departure he asks for ............................ decided_exempt {key: D<n>}
+  a tree-level run ................................... the row does not apply
+  a process whose U is 0 ............................. states U; it is V/B there
+  a setting with no row (D946 on 12-14) .............. refused for one study; then listed at each session start until its row is there
+  he names the one study himself ..................... --sets none, that study in --covers, and the line he reads
+  an approval that sets a default (D685) ............. --sets <key>, covers kept, listed until its row is there
+  a rule that is no config key ("three seeds are for the final results") ... --sets none, covers "every study: ..."
+  hold, release; projects with no ledger ............. as before
+  recorded wrongly as none ........................... only the line in the reply shows it
+  a done study reopened .............................. a note; an agent can go on past it
+  a section committed with plain `git commit` ........ no note
+  a words-check item mapped to an old, unrelated step  passes; the bracket shows which
+  two agents, a restart .............................. nothing here keeps state but the ledger, the table and the sections
 
-Cases
-  new sweep config from an old base, U unset .. refused at submission
-  new sweep config with no base, U unset ...... trains on V/B - U
-  U set to null or 'null', target_switch vb ... refused at submission
-  job script or rerun of an old V/B config .... refused at load, after the queue wait; no GPU-h
-  over_born inherited from the base, not stated  not seen at submission; refused at load
-  evaluation, reading, resume of an old run ... untouched
-  a sweep started before the rows ............. passes (require_audit returns for an existing sweep)
-  U = 0 on a process .......................... auto passes; it gives V/B there
-  a departure he asks for ..................... decided_exempt {key: D<n>}, as today
-  tree-level runs ............................. auto resolves to off; the row's `when` is false
-  R on a one-loop pool ........................ open until the load check covers it
-  a done study reopened ....................... note with the settling decision's words; not refused
-  a phrase used in another sense .............. one note too many
-  a section committed by plain `git commit` ... no note
-  site decisions unreadable ................... the note gives the number without his words; the commit goes on
-  a run collected without a config.yaml ....... one line says so
-  a figure from runs never collected again .... only words-check's reading, so an agent's care
+WOULD IT HAVE STOPPED THEM, with nobody remembering a rule?
+  (i)   Yes for the sweeps. For ft_edge's launches by point 2 and the refusal at load. For the scope: refused for loop_r unless
+        the recorder writes that "the preprocessing is V/B-U now" sets nothing.
+  (ii)  The note says it at the commit; it is read, not enforced.
+  (iii) The list, once point 5 and its rule are live: every item has a step before a finding passes. That the step does the work and not
+        a question is printed and in the reviewer's rule: read, not enforced.
 
-Tests: the 32 real configs: the 30 with a base refused, the 2 without named and resolving to auto; the same with auto (and
-vbsu) pass; the current defaults and template pass; f37619089 replayed (note names D561) and the present section (silent); a
-new step on V/B noted, an old one not; 'null'; a saved ft_edge V/B config listed, a V/B - U one clean; existing sweeps
-untouched. test_vb_target_passes_and_r_factor_off_refused is updated with the rows.
+Decisions recorded for one study whose words name none (nothing changed in the ledger; D968 already holds D946's words for
+every study): D904, D907, D919, D860, D656, D645, D634, D802, D710, D821 (D561 has its row). Still in force against D968: D725,
+D730 (one-loop targets with a top pair on R), D748, D757, D762 (fine-tunes on V/B).
 
-
-PART II. Why it keeps happening (step [63])
-
-His words (2026-12-23T21:49, last entry of plan/joaquin_log.txt): "I say something without mentioning a particular study,
-you then silently make the change "only for one study" who knows which one or why, and we keep wasting time and compute on
-things that are already settled." "It can't be that I ask very specifically and more than once to build U such that it
-removes general behaviours known for 1 and 2 loop, you telle it's done, then you find new ones? How, why, why would you
-not just fix your mistake then?" "whatever is confusing you has to be fixed in the system".
-
-The one cause under all three: agents act on our restatement of what he asked (a decision's covers, a survey's "tested
-sides", a design's "what U is for"), and nothing puts the restatement back against his words.
-
-(a) Scope. 451 decisions in force since 2026-11-15 by my count; 359 have covers starting with one study's name, 163 of them
-    of the kinds that state how things are done (scope, prefer, forbid). Most are rightly about one study (a figure, a
-    run). `site decide` takes any covers; the rule "covers name only what his words name" is checked by nothing. D946
-    answered our question "One-loop target: run both follow-ups on V/B minus the double logarithms, or close the study
-    with plain V/B?": the study came from our question, the setting from his words.
-(b) Completeness. The list existed: the message of 2026-12-05T00:27 gave him what was in the factor and what was not. At
-    01:27 he was told the forward term is in; the items left out never became steps. words-check then reported the gap on
-    12-18, 12-19 and 12-20 (five lists), and those items became no steps either.
-(c) Fix turned into a question. In order: the loop_r worker and its step-21 design wrote the question (ec5a485b0,
-    2026-12-18T19:17Z), reason: "it changes the content of the one-loop preprocessing he set (D946...), and the design
-    states it goes to him". The design-reviewer, on step 26 at 20:03, said it "may not be his to decide" since bringing a
-    quantity back to its own definition is a fix, but allowed "If it stays a question ... fold it". The main session told
-    him it "stays your call" (21:01). design_step27.txt followed (21:17), Part A "default unchanged". words-check caught it
-    on 2026-12-20T23:48 ("'off by default' ... narrows what he asked for unless he chose this") and the section turned
-    that back into the same question. It stayed off until 2026-12-23.
-    The cause: "it changes what he set (D946)" was taken as a reason to ask, although his earlier words asked for the change.
-
-Design
-  5. `site decide` (~/.local/bin/site), for projects with ledger = true:
-     - scope, prefer, forbid with no --covers, or covers that name no work item: recorded as "every study: <text>".
-     - the same kinds with covers starting with a work item need --named "<phrase>": found word for word in his message
-       (the one holding the quote), or in a message of ours of the 48 h before it. Else refused.
-     - when the project's `tools/decided.py --names "<quote>"` says that the quote names a setting of the table, only his own
-       message counts for --named: our question cannot narrow a setting. D946's and D904's quotes do.
-     - an approval is recorded as given (it is about named work: a run, an item), and when its quote names a setting the
-       same line is printed. D685, D711 and D966 name no row by their quotes: they rest on the line he reads.
-     - always printed, to be put in the reply: "Holds for every study" or "Holds for <item> only, on <his|our> words
-       "<phrase>"".
-     - the refusal says that a done item is reopened with an approval, or with covers naming the item and --named.
-     The table is read in a subprocess with a timeout, and a project without the script prints nothing. The file is
-     backed up and replaced in one move; it is not in git.
-  6. tools/studies_index.py lists, at each session start, two kinds of decisions recorded from 2026-12-23 on whose number is
-     in neither the table nor a rules file: those for every study ("carried nowhere"), and those narrowed to a study whose
-     quote names a setting of the table (a narrowed setting). It reads them from the ledger, so no mark is stored.
-     Not listed: every answer narrowed on our words ("3 seeds please"): several a day, rightly about one study.
-  7. Rules (unapplied diff, to him):
-     - study-worker.md: every item of a words-check list (PARTLY, NOT DONE, CONTRADICTED, "Not asked for") and every item a
-       survey found and left out becomes a numbered step in the same turn; a question only where his words do not already
-       ask for it. "It changes a setting he decided" is no reason to ask when the change completes what he asked for. The
-       record reads "words-check <date> open [n] [m]" or "words-check <date> nothing open".
-     - CLAUDE.md, at "A repair never changes the setup he asked for": the same, in one clause.
-     - design-reviewer.md: a design that leaves off, or takes to him, what his quoted words already ask for is a FIX; his
-       request is read in his words, never in a decision's covers.
-     - words-check.md: a request for every, all, any known or general X is DONE only against a list made from the sources
-       with each item's state and, for one left out, its step; and `tools/decided.py --run` on the runs plotted.
-     - words-check.md and study-worker.md: `site decisions` is searched by the setting's name before a done study is reopened.
-     - ledger.txt: the default scope and --named.
-  8. tools/commit_own.py's note also fires on a new question that names a setting of the table, and on a newly recorded
-     "words-check <date>" that does not say what it left open. The second is a fact in the section; step [60]'s hand-back
-     check can read the same words.
-
-Would it have stopped the cases with nobody remembering a rule?
-  D946 ........ now yes: its quote names the row, so our question cannot narrow it. In 2026-12-14's table there was no row: a
-                setting new to the table rests on the line he reads, and, once recorded for every study, on the index.
-  D904 ........ the same.
-  U's survey .. partly: the check already found the gap five times. What is new is that the commit recording the check
-                says so when its items have no steps. An agent can still write "nothing open".
-  U left off .. partly, the same way; and by the reviewer's and the worker's new lines, which are read, not enforced.
-
-Cases for 5 to 8
-  a decision on one figure ("Remove the zero shot line") ... --named with his words or ours
-  a short answer ("2. Yes", "3 seeds please") .............. the phrase comes from ours; it names no setting
-  an answer about one figure that names V/B (D859) ......... his own message names the figure
-  our message is not in the transcript ..................... his words only; else every study
-  an answer to a message older than 48 h ................... the same
-  two items named .......................................... one --named each
-  finml, likelihoods ....................................... no ledger, or no table: as today
-  a decision wrongly recorded for every study .............. he sees the line; --supersedes replaces it
-  a quote naming no setting ................................ nothing printed about the table
-  tools/decided.py fails or hangs .......................... decide goes on
-  a fix that changes what he asked for ..................... still a question
-  a words-check date recorded twice ........................ once is enough; a second check of the same day is not noticed
-
-Setup decisions in force whose words name no study and whose covers do (read by hand from the 163; nothing changed in the
-ledger):
-  D946 V/B - U (loop_r); D904 fixed batch, the second smallest, lr searched (kit_twoloop_data); D907 "from now on seeds
-  define the shuffle too" (kit_twoloop_data); D561 the rescale only where it helps (selective_rescale); D919 "We can't have
-  a preprocessing that doesn't work for loop induced, adapt it to everything" (fg_preproc); D860 "In general ... K_L, or the
-  V/B-c-\sum(...)" dropped (loop_r, kit_benchmark); D656 the Laplace loss discarded (preproc_settle); D645 "The three seeds
-  are for the final results, not for these tests" (preproc_settle); D634 unseen particles only with SUSY-like models
-  (meeting_plan); D802 a blow-up is judged on the training loss too (kit_benchmark); D710 matched compute is steps at equal
-  batch (catalog_case); D821 internal thresholds as inputs where they matter (loop_r).
-  Against D946 and D964, still in force: D725 and D730 (one-loop targets with a top pair on R), D748, D757, D762 (V/B
-  fine-tunes). Left in the ledger; for the main session, on his D946 words, already spoken:
-    site decide FA --kind scope --quote "4. the preprocessing is V/B-U now, not V/B" --covers "every study: the target of
-    every loop pool is V/B - U" --supersedes D946,D725,D730,D748,D757,D762
-  The quote search reads the last 30 days of transcripts, so it holds until 2027-01-13.
+TESTS: tests/test_decided_defaults.py (the 32 configs, null spellings, a saved config, f37619089), test_commit_own.py,
+test_studies_index.py, test_site_decide_part.py (D946, an approval, a hold, no ledger). To come with point 5: the list of
+2026-12-20T23:48 (agent a6dce5215d355a3a2) recorded as "open [28]" is held.
+COST: no run, no GPU.
