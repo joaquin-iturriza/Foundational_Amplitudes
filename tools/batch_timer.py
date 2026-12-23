@@ -97,7 +97,8 @@ NEEDS_CMD = os.environ.get("BATCH_NEEDS_CMD") or "python3 %s --new" % os.path.jo
     os.path.dirname(os.path.abspath(__file__)), "needs_worker.py")
 
 
-ONCE_S = float(os.environ.get("BATCH_ONCE_S", "30"))      # how often a held report with an at-once line is looked at again
+ONCE_S = float(os.environ.get("BATCH_ONCE_S", str(QUICK_S)))   # how often a held report with an at-once line is looked at again;
+#                           never under QUICK_S: a holder that ends sooner counts as a crash, and three switch the batch off
 
 
 def needs_new():
