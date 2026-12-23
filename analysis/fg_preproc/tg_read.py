@@ -218,7 +218,8 @@ def answer_mse(t, c):
 def zzz(a):
     """why F_g does poorly on u u~ -> ZZZ in Suprio's table (suprio_table.py; trained on Daniel's catalogue): the level med T of
     ZZZ against its trained neighbours' (same species counts) under both factors, the table's misses sqrt(MSE), the MSE
-    of answering with the farthest neighbour's level, and the same levels in catalog_v4, which our pair was trained on.
+    of answering with the farthest neighbour's level, the levels of
+    the table's other processes, and the same levels in catalog_v4, which our pair was trained on.
     One JSON line for tools/verify_claims.py."""
     from suprio_table import ROWS
     load = lambda f: json.load(open(os.path.join(DATA, f)))
@@ -240,8 +241,19 @@ def zzz(a):
     out["table"] = {k: {"mse": x, "rms": x ** 0.5} for k, x in zip(("slim_R", "slim_g", "lloca_R", "lloca_g"), r[2:])}
     out["slim_R_above3"] = sum(x[2] ** 0.5 > 3 for x in ROWS.values())
     out["slim_g_above3"] = sum(x[3] ** 0.5 > 3 for x in ROWS.values())
-    h = [d[m]["T_g"]["med"] for m in nbs("dc_bbx_hh")]
-    out["bbhh"] = {"outside_g": outside(d["dc_bbx_hh"]["T_g"]["med"], min(h), max(h)), "slim_g_rms": ROWS["bbx_hh"][3] ** 0.5}
+    # the same comparison on every process of the table: does F_g lose where it puts the level further out than F_R?
+    rows = {}
+    for n, x in ROWS.items():
+        m = nbs("dc_" + n)
+        o = {k: outside(d["dc_" + n][k]["med"], min(d[i][k]["med"] for i in m), max(d[i][k]["med"] for i in m)) for k in ("T_g", "T_R")}
+        rows[n] = {"outside_g": o["T_g"], "outside_R": o["T_R"], "slim_R": x[2], "slim_g": x[3], "lloca_R": x[4], "lloca_g": x[5]}
+    out["rows"] = rows
+    out["n_rows"] = len(rows)
+    for a in ("slim", "lloca"):
+        lose = [n for n, x in rows.items() if x[a + "_g"] > x[a + "_R"]]
+        out[a] = {"n_lose": len(lose), "lose": lose, "n_lose_further_out": sum(rows[n]["outside_g"] > rows[n]["outside_R"] for n in lose)}
+    out["n_lose_both"] = len(set(out["slim"]["lose"]) & set(out["lloca"]["lose"]))
+    out["n_further_out"] = sum(x["outside_g"] > x["outside_R"] for x in rows.values())
     L = load("fg_levels.json")["processes"]
     c = species(L["dc_uux_zzz"]["pdgs"])
     tr = {n: v["T_g"][2] for n, v in L.items() if "train" in v["sets"] and "T_g" in v   # tree level, as ZZZ

@@ -216,11 +216,11 @@ def error_groups(rows):
     r = [x for x in rows if x["lr"] is not None]
     out = [x for x in r if x["group"] == "held_out"]
     g = [("training processes", [x for x in r if x["group"].startswith("train_")]),
-         ("level inside trained range", [x for x in r if x["group"] == "held_in"]),
-         ("level outside, by up to 1", [x for x in out if x["d_g"] <= 1]),
-         ("level outside, by more than 1", [x for x in out if x["d_g"] > 1]),
-         ("no trained neighbour", [x for x in r if x["group"] == "held_none"]),
-         (r"loop-induced $gg\to ZH$", [x for x in r if x["group"] == "held_loop"])]
+         ("held out, level in trained range", [x for x in r if x["group"] == "held_in"]),
+         ("held out, up to 1 outside it", [x for x in out if x["d_g"] <= 1]),
+         ("held out, over 1 outside it", [x for x in out if x["d_g"] > 1]),
+         ("held out, no trained neighbour", [x for x in r if x["group"] == "held_none"]),
+         (r"held out, loop-induced $gg\to ZH$", [x for x in r if x["group"] == "held_loop"])]
     assert sum(len(xs) for _, xs in g) == len(r)
     return g
 
@@ -249,7 +249,7 @@ def figures(rows, tag, draw=True):
                 "arms": {a: {"label": f"$F_{a}$", "color": c, "marker": m, "line": ""} for a, c, m in (("R", "C1", "s"), ("g", "C0", "o"))},
                 "legend": "upper right",
                 "panels": [{**ax, "xlabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$",
-                            "xticks": [0.3, 1, 3], "xticklabels": ["0.3", "1", "3"]},
+                            "xticks": [0.5, 1, 2, 5], "xticklabels": ["0.5", "1", "2", "5"]},
                            {**ax, "xticks": [0.3, 1, 10], "xticklabels": ["0.3", "1", "10"], "xlabel": r"MSE$(\ln|\mathcal{M}|^2)$"}]}
         p = spec["out"] + ".spec.json"
         json.dump(spec, open(p, "w"), indent=1)

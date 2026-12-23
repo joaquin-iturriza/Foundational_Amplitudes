@@ -1,9 +1,9 @@
-Whether a network's error grows where the interference between Feynman diagrams varies more, within one process. It does on d u~ -> W+ W- W- and not on d d~ -> gamma gamma H Z for the network trained with F_g, so interference alone does not decide it.
+Whether a network's error grows where the interference between Feynman diagrams varies more, within one process. Not consistently: for the network trained with F_g the error falls on d d~ -> gamma gamma H Z, rises on d u~ -> W+ W- W- (where the other network stays flat), rises on u u~ -> W+ W- for both networks, and stays flat on d d~ -> Z Z Z. The groups are ordered in energy too, so a rise could also come from the energy.
 
 Two networks pretrained identically on our catalogue, once each, except for the factor F that |M|^2 is divided by before its logarithm is learned: F_g, a sum over Feynman diagrams of couplings and propagators (blue circles, solid), or F_R, coupling powers times the colour antenna (orange squares, dashed). No fine-tuning; none of the four processes was trained on.
 
 The events of each process are split into five equal groups in the partonic energy. Each point is one group: vertical, the median of |ln(|M|^2_pred/|M|^2_true)|; horizontal, how much the interference varies in the group, half the width that holds the central 68% of ln(|sum of amplitudes|^2 / sum of |amplitudes|^2). From left to right the energy rises, except on u u~ -> W+ W-, where the third and fourth groups are exchanged.
 
-The first three panels are the three of the 69 processes tested where the network trained with F_g is worse by more than the spread between seeds; d d~ -> Z Z Z is there for contrast.
+The first three panels are the ones, of the 69 held-out samples with quark beams and colourless final states, where the network trained with F_g is worse by more than two pretrainings differing only in their seed do (measured on other pretrainings); on d d~ -> Z Z Z, for contrast, it is better.
 
 Error bars: 68% range of the median when the group's events are resampled. The spread between pretraining seeds is not in them. Bars smaller than the marker are hidden by it.

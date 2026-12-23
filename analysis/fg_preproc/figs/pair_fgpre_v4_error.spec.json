@@ -302,23 +302,25 @@
    ],
    "yticklabels": [
     "training processes (1153)",
-    "level inside trained range (261)",
-    "level outside, by up to 1 (69)",
-    "level outside, by more than 1 (22)",
-    "no trained neighbour (31)",
-    "loop-induced $gg\\to ZH$ (2)"
+    "held out, level in trained range (261)",
+    "held out, up to 1 outside it (69)",
+    "held out, over 1 outside it (22)",
+    "held out, no trained neighbour (31)",
+    "held out, loop-induced $gg\\to ZH$ (2)"
    ],
    "xscale": "log",
    "xlabel": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$",
    "xticks": [
-    0.3,
+    0.5,
     1,
-    3
+    2,
+    5
    ],
    "xticklabels": [
-    "0.3",
+    "0.5",
     "1",
-    "3"
+    "2",
+    "5"
    ]
   },
   {
@@ -338,11 +340,11 @@
    ],
    "yticklabels": [
     "training processes (1153)",
-    "level inside trained range (261)",
-    "level outside, by up to 1 (69)",
-    "level outside, by more than 1 (22)",
-    "no trained neighbour (31)",
-    "loop-induced $gg\\to ZH$ (2)"
+    "held out, level in trained range (261)",
+    "held out, up to 1 outside it (69)",
+    "held out, over 1 outside it (22)",
+    "held out, no trained neighbour (31)",
+    "held out, loop-induced $gg\\to ZH$ (2)"
    ],
    "xscale": "log",
    "xticks": [
