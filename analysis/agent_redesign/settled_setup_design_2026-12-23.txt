@@ -1,9 +1,12 @@
-A decided setup stays in force for every study: design, draft 2 (2026-12-23). Not built. Draft 1 is 2bdf990d3.
+A decided setup stays in force for every study, and the three causes behind it (steps [62] and [63]): design, draft 3
+(2026-12-23). Not built. Draft 1 is 2bdf990d3, draft 2 is 65fb3d6c2. Part I is draft 2's; Part II is new.
 
 His words (plan/joaquin_log.txt, 2026-12-23T21:32; D964): "You keep showing me results that use things that are already
 outdated, why do I care about results trained on V/B without U? I really don't get why you keep doing this, or why you
 keep working and running things for studies that are not using the setup we agreed on". And: "that are already settled
 and that I didn't ask for is not useful in any way, it just adds noise".
+
+PART I. A setup already decided
 
 What failed, since 2026-12-14
   (a) 349 GPU-h (the pass of step [61]) of runs on V/B in four studies after D946 ("the preprocessing is V/B-U now, not
@@ -77,3 +80,94 @@ Tests: replay of f37619089's section text (note names D561) and of its present t
 the 32 with target_loop_subtract null refused and named D964, with auto passing; the current template and defaults pass;
 D946 against the V/B row listed by the index until cited; a figure with a legend "V/B" warned, "V/B - U" not; the number
 of notes over all section commits since 2026-12-14, by row, reported before it is turned on.
+
+Counted before building (a replay over the 745 commits of STUDIES.md since 2026-12-14, phrases of V/B, rescale, PDG ids):
+18 notes, among them f37619089 (D561) and the loop_r and loop_transfer_uudd steps that planned V/B reads. `rescale` is
+matched as a whole word (two of the 18 were "rescaled").
+
+
+PART II. Why it keeps happening (step [63])
+
+His words (2026-12-23T21:49, last entry of plan/joaquin_log.txt): "I say something without mentioning a particular study,
+you then silently make the change "only for one study" who knows which one or why, and we keep wasting time and compute on
+things that are already settled." "It can't be that I ask very specifically and more than once to build U such that it
+removes general behaviours known for 1 and 2 loop, you telle it's done, then you find new ones? How, why, why would you
+not just fix your mistake then?" "whatever is confusing you has to be fixed in the system".
+
+The one cause under all three: agents act on our restatement of what he asked (a decision's covers, a survey's "tested
+sides", a design's "what U is for"), and nothing puts the restatement back against his words.
+
+(a) Scope: found. 451 decisions in force since 2026-11-15; 359 have covers starting with one study's name, 163 of them
+    of the kinds that state how things are done (scope, prefer, forbid); in 1 of the 359 do his words contain that name.
+    Most are rightly about one study (a figure, a run). The ones whose words fix a setting for all are listed at the end.
+    `site decide` takes any covers and prints them; the rule "covers name only what his words name" is not checked.
+(b) Completeness: found. The 2026-12-05 survey listed gluon and quark exchange; 56228d9a9 coded the two processes under
+    test; he was told the term is in the factor. No step compared the survey with the code. The words-check of 2026-12-19
+    (the check did not exist on 2026-12-05) did find it: "CONTRADICTED ... The same question lists single logs, ...".
+(c) Fix turned into a question: found, in three places. The design-reviewer (2026-12-18T20:03, agent a34624d17b2127438)
+    offered "if it stays a question because it changes D946's trained target: fold it into the open question". The design
+    (design_step27.txt, Part B: "outside D805's covers ... goes to Joaquin first") measured his request against the
+    covers, which are our words, and kept "default unchanged". The main session then told him it "stays your call"
+    (2026-12-18T21:01). Behind it stands CLAUDE.md's "A repair never changes the setup he asked for (inputs, target,
+    ...)", which reads as forbidding the completed U. His request of 2026-12-05 was in the same design's header.
+
+Design
+  5. `site decide` (~/.local/bin/site, cmd_decide), kinds scope, prefer, forbid:
+     - no --covers, or covers that name no study: recorded as "every study: <text>".
+     - covers starting with a study's name need --named "<phrase>", a phrase found word for word in his message or in the
+       message of ours it answers (both read from the transcript, where the quote is already looked up). Without it the
+       decision is not recorded and the message says both ways on. Refusal on a fact: the phrase is there or not.
+     - it prints one line to be put in the reply: "Recorded for every study" or "Recorded for <study> only, because
+       of "<phrase>"".
+     - it prints what the project's tools/decided.py finds in the quote: "names data.target_loop_subtract, decided by
+       D748: update its row now; a row holds for every study whatever the covers say".
+     approve, hold and release are unchanged: they are about named work.
+  6. A decision for every study is carried or listed. tools/studies_index.py (part 3 above, widened) lists each decision
+     recorded from 2026-12-23 on whose covers start "every study" and whose number appears in none of config/decided.yaml,
+     the two CLAUDE.md, .claude/context, .claude/agents: "recorded for every study, carried nowhere". State-based, so it
+     stays until done; printed at each session start and compaction.
+  7. Rules (unapplied diff, to him):
+     - words-check.md: his words asking for every, all, any known or general X are DONE only when the work holds a list
+       made from the sources, not from the code, with each item's state (in, with the code line and its test; or out,
+       with why); no list is NOT DONE, an item without a state PARTLY. A question to him is checked as work is: its
+       proposal already asked for by his words is CONTRADICTED ("he asked for this: do it").
+     - design-reviewer.md: a design that leaves off, or takes to him, what his quoted words already ask for is a FIX; what
+       he asked is read in his words, never in a decision's covers.
+     - CLAUDE.md: after "A repair never changes the setup he asked for (...)": "a result showing that what he asked for is
+       not fully met is completed and made the default (old runs keep theirs), then reported, never asked".
+     - study-worker.md: a new question goes through words-check with his words on the subject before it is written.
+     - ledger.txt: the new --named and the default scope.
+  8. tools/commit_own.py's note (part 2) also fires on a question the section did not have: it names the rows its text
+     touches and says that words-check reads it, with his words, before it goes to him.
+
+Would it have stopped the cases with nobody remembering a rule?
+  D946 ........ yes: decide prints the V/B row, the index lists it until carried, and submission then refuses.
+  D904 ........ partly: recorded for every study unless a phrase is given; the message it answered was about the two-loop
+                searches, so a phrase existed. What is left is the line he is shown.
+  U's survey .. yes if words-check runs on the report, which CLAUDE.md requires before any finding; the check is the same,
+                its instruction is new.
+  U switched off yes if the design-reviewer follows its new line, since every design passes it; the note and words-check are
+                the second and third chance. All three are readings by an agent, not facts.
+
+Cases for 5 to 8
+  a decision on one figure ("Remove the zero shot line") ... --named "zero shot line" or the figure's words from our message
+  a short answer ("2. Yes", "all of them") ................. the phrase comes from the message of ours it answers
+  our message is not in the transcript (compacted, old) .... the phrase is looked for in his message only; else every study
+  two studies named ........................................ one --named each; every one is checked
+  another project (no STUDIES.md) .......................... study names are the project's work items, as decide reads today
+  a decision wrongly recorded for every study .............. he sees the line in the reply; --supersedes replaces it
+  a quote naming no setting ................................ nothing printed
+  tools/decided.py missing or failing ...................... decide goes on, one line says it was not read
+  a fix that does change what he asked for ................. still a question: the new line covers only what his words ask
+
+Setup decisions in force whose words name no study and whose covers do (read by hand from the 163; nothing changed in the
+ledger):
+  D946 V/B - U (loop_r); D904 fixed batch, the second smallest, lr searched (kit_twoloop_data); D907 "from now on seeds
+  define the shuffle too" (kit_twoloop_data); D561 the rescale only where it helps (selective_rescale); D919 "We can't have
+  a preprocessing that doesn't work for loop induced, adapt it to everything" (fg_preproc); D860 "In general ... K_L, or the
+  V/B-c-\sum(...)" dropped (loop_r, kit_benchmark); D656 the Laplace loss discarded (preproc_settle); D645 "The three seeds
+  are for the final results, not for these tests" (preproc_settle); D634 unseen particles only with SUSY-like models
+  (meeting_plan); D802 a blow-up is judged on the training loss too (kit_benchmark); D710 matched compute is steps at equal
+  batch (catalog_case); D821 internal thresholds as inputs where they matter (loop_r).
+  Against D946 and D964: D725 and D730 "r alone for now" (one-loop targets with a top pair on R), D748, D757 and D762
+  (V/B fine-tunes) are still in force.
