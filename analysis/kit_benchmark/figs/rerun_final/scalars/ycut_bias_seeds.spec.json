@@ -142,32 +142,32 @@
   },
   {
    "arm": "kf",
-   "x": 0.013500000000000002,
+   "x": 0.01,
    "y": -0.002
   },
   {
    "arm": "km",
-   "x": 0.013500000000000002,
+   "x": 0.01,
    "y": -0.001
   },
   {
    "arm": "kf",
-   "x": 0.00135,
+   "x": 0.001,
    "y": -0.26
   },
   {
    "arm": "km",
-   "x": 0.00135,
+   "x": 0.001,
    "y": 0.0005
   },
   {
    "arm": "kf",
-   "x": 0.00013500000000000003,
+   "x": 0.0001,
    "y": -0.6
   },
   {
    "arm": "km",
-   "x": 0.00013500000000000003,
+   "x": 0.0001,
    "y": 0.03
   }
  ],
@@ -175,7 +175,7 @@
   "k0": {
    "color": "vermillion",
    "marker": "s",
-   "label": "slim $R$",
+   "label": "final setup",
    "line": "",
    "key": true
   },
@@ -206,7 +206,6 @@
    "label": "+hard",
    "color": "black",
    "marker": null,
-   "line": "-",
    "key": true
   },
   "k_bulk": {
@@ -214,7 +213,6 @@
    "color": "black",
    "marker": null,
    "line": "--",
-   "open": false,
    "key": true
   },
   "R_hard": {
@@ -272,8 +270,8 @@
   0.02
  ],
  "ylim": [
-  -1.0,
-  0.15
+  -0.95,
+  0.12
  ],
  "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ycut_bias_seeds"
 }
