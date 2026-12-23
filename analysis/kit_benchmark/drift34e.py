@@ -39,7 +39,7 @@ def main():
         o = load(CUR[TT])[f"kit_A_{TT}_n100000_t1831_hpo_asym_cont"]["val"]
         (name, c), = load(sys.argv[2]).items()
         print(f"START  {name} over old seed 42, - 1, at steps 36, 72: " + ", ".join(f"{c['val'][i] / o[i] - 1:+.3g}" for i in (0, 1)))
-        S["start"] = {str(st): c["val"][i] / o[i] - 1 for i, st in ((0, 36), (1, 72))}
+        S["start"] = {"off_36_percent": 100 * (c["val"][0] / o[0] - 1), "ratio_72": c["val"][1] / o[1]}
 
     print(json.dumps({k.replace(" ", "_"): v for k, v in S.items()}))   # for % claim lines
 
