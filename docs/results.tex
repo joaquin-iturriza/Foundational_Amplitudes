@@ -16887,7 +16887,7 @@ On one-loop $e^+e^-\to t\bar t$ at $D_{\rm train}=3162$ the parent's standardiza
 $0.570$ for $b\bar b\to ZZ$ and $0.146$ for $e^+e^-\to t\bar t$. All networks of one process share the batch size and learning rate that a search at $3162$ events found for the network from scratch at the target's own standardization, a choice in favour of that network. The error is the validation median of $|\ln r|$ at the last step, $r$ the predicted over the true $V/B$ (Fig.~\ref{fig:ftedge_s31_regions}).
 % allow: 3162 8500 10^3 10^4 5.47 0.570 0.146 because the setting and the widths (step31_design.txt)
 
-One statement holds for both processes. The error of the fine-tune over that of the network from scratch at the target's own standardization is the product of two factors: what the parent's standardization costs a network from scratch, and what the pretraining gains at that standardization. The cost is $5.36$ to $8.37$ times for $e^+e^-\to t\bar t$ and $3.54$ times for $b\bar b\to ZZ$, and the gain a factor $0.331$ to $0.505$ and $0.157$. For $e^+e^-\to t\bar t$ the cost is the larger factor and the fine-tune ends above the network from scratch; for $b\bar b\to ZZ$ the gain is the larger and it ends below. This is read on the validation median at the last step.
+Which of the two is larger depends on the process. By construction, the error of the fine-tune over that of the network from scratch at the target's own standardization is the product of two factors: what the parent's standardization costs a network from scratch, and what the pretraining gains at that standardization. The cost is $5.36$ to $8.37$ times for $e^+e^-\to t\bar t$ and $3.54$ times for $b\bar b\to ZZ$, and the gain a factor $0.331$ to $0.505$ and $0.157$. For $e^+e^-\to t\bar t$ the cost outweighs the gain and the fine-tune ends above the network from scratch; for $b\bar b\to ZZ$ the gain outweighs the cost and it ends below. This is read on the validation median at the last step.
 % src: python3 analysis/ft_edge/s31_read.py @8f70b91c7
 % claim: C.d4.c.val_med.q=5.36
 % claim: C.d3p5.c.val_med.q=8.37
@@ -17012,7 +17012,7 @@ the width with a $k$ of its own for each process would describe it as well. In b
 % allow: 1 2 10^{-5} 10^3 10^4 37.5 15 6 2.4 0.1 because the constant of the second form, the sizes, the widths' ratios, the bins of the list and its rule for one parent width
 
 The trajectories show where the two processes part (Figs.~\ref{fig:ftedge_s31_btraj} and~\ref{fig:ftedge_s31_traj}). On both the fine-tune starts far below every network from scratch and loses most of that lead during the warmup. For $e^+e^-\to t\bar t$ it crosses the network from scratch at the target's own standardization early in the warmup and stays above it, at step $5830$ still $6.70$ (band $1.22$) and $5.43$ (band $1.40$) times at $10^3$ and $10^4$ events. For $b\bar b\to ZZ$ it falls level with that network at the end of the warmup ($1.08$ times at step $885$, band $1.59$) and stays so to step $5830$ ($0.886$, band $1.22$): its final
-lead of $0.557$ appears in the last part of the decay. No checkpoint was read between steps $5830$ and $8500$, where the median of every network falls by about two orders of magnitude, so when in this stretch the two part is not seen. At the last step the fit of a new output layer on its last block is worse than from scratch ($1.66$, band $1.28$), so the lead does not come from a better last block. The parent's blocks fit $b\bar b\to ZZ$ better before any training: a linear fit on the last block has $0.132$ times (band $1.23$) the error of the same fit on a random network. For $e^+e^-\to t\bar t$ it has $0.760$ (band $1.74$) and $0.738$ times (band $1.64$) at the two sizes, not resolved from no gain. This describes two processes and is not yet a cause.
+lead of $0.557$ appears in the last part of the decay. The trajectories have no read between steps $5830$ and $8500$, where the median falls by a factor of $51.5$ to $214$, so they do not show when in this stretch the fine-tune and the network from scratch part. At the last step the fit of a new output layer on its last block is worse than from scratch ($1.66$, band $1.28$), so the lead does not come from a better last block. The parent's blocks fit $b\bar b\to ZZ$ better before any training: a linear fit on the last block has $0.132$ times (band $1.23$) the error of the same fit on a random network. For $e^+e^-\to t\bar t$ it has $0.760$ (band $1.74$) and $0.738$ times (band $1.64$) at the two sizes, not resolved from no gain. This describes two processes and is not yet a cause.
 % src: python3 analysis/ft_edge/s31_read.py @403e7e904
 % claim: along.d3.val_med.LP/S.5830.q=6.70
 % claim: along.d3.val_med.LP/S.5830.b=1.22
@@ -17031,6 +17031,9 @@ lead of $0.557$ appears in the last part of the decay. No checkpoint was read be
 % claim: along.d3.last_block.LP/SP.0.b=1.74
 % claim: along.d4.last_block.LP/SP.0.q=0.738
 % claim: along.d4.last_block.LP/SP.0.b=1.64
+% src: python3 analysis/ft_edge/s31_read.py @aa61116b1
+% claim: late_fall.S=51.5
+% claim: late_fall.SP_d4=214
 % allow: 885 5830 8500 10^3 10^4 because the steps read and the sizes
 
 The weights separate the two processes as well (Fig.~\ref{fig:ftedge_s31_distance}). We compare the distance of each block from its start with that from scratch at the same standardization. At the end of the warmup the middle blocks of the fine-tune have moved about twice as far for $e^+e^-\to t\bar t$ ($2.09$ times for block $3$ at $10^3$ events, band $1.35$) and about as far for $b\bar b\to ZZ$ ($1.10$, band $1.10$). The order then reverses. At the last step blocks $1$ to $5$ have moved $1.20$ to $1.53$ times as far as from scratch for $b\bar b\to ZZ$, and $0.80$ to $0.86$ times for $e^+e^-\to t\bar t$ at both sizes,
@@ -17050,9 +17053,23 @@ each ratio outside its band. Where the fine-tune ends below the network from scr
 % claim: along.d3.block5.LP/S.8500.q=1.06
 % allow: 10^3 1 3 5 because the size and the blocks
 
-The representations separate them more clearly (Fig.~\ref{fig:ftedge_s31_similar}). We take the linear CKA between the output of each block and that of the same block at the start, averaged over the blocks; for the fine-tune the start is the parent. For $b\bar b\to ZZ$ the fine-tune keeps the parent's representation: the CKA is $0.989$ at the end of the warmup and $0.956$ at the last step, within $0.955$ to $0.957$ over the four seeds. For $e^+e^-\to t\bar t$ it is $0.928$ and $0.931$ at the end of the warmup and falls to $0.691$ and $0.674$ at $10^3$ and $10^4$ events. From scratch at the same standardization the networks end at $0.758$, $0.827$ and $0.810$ from their own random start, so on
-$e^+e^-\to t\bar t$ the fine-tune ends less similar to its start than they do, although its middle blocks have moved less far. The size of the updates follows the distances. The blocks' relative change between two reads, their median, is at the end of the warmup $1.52$ times (band $1.19$) that from scratch at the same standardization for $b\bar b\to ZZ$ and $1.93$ (band $1.43$) and $1.73$ times (band $1.58$) for $e^+e^-\to t\bar t$. Between the last two reads it is $1.06$ (band $1.08$), $0.592$ (band $1.23$) and $0.758$ times (band $1.14$). The fine-tune thus ends below the network from scratch where it keeps the parent's representation, and above it where it does not. As the learning rate is $2.6$ times higher for $e^+e^-\to t\bar t$, this does not say whether the process or the settings decide.
+The representations separate them more clearly (Fig.~\ref{fig:ftedge_s31_similar}). We take the linear CKA between the output of each block and that of the same block at the start, averaged over the blocks; for the fine-tune the start is the parent. For $b\bar b\to ZZ$ the fine-tune keeps the parent's representation: the CKA is $0.989$ at the end of the warmup and $0.956$ at the last step, within $0.955$ to $0.957$ over the four seeds. For $e^+e^-\to t\bar t$ it is $0.928$ and $0.931$ at the end of the warmup and falls to $0.691$ ($0.669$ to $0.714$) and $0.674$ ($0.666$ to $0.683$) at $10^3$ and $10^4$ events. From scratch at the same standardization the networks end at $0.758$ ($0.561$ to $0.939$) for $b\bar b\to ZZ$, and at $0.827$ ($0.735$ to $0.890$) and $0.810$ ($0.694$ to $0.918$) for $e^+e^-\to t\bar t$, from their own random start. On
+$e^+e^-\to t\bar t$ the fine-tune thus ends less similar to its start than they do, although its middle blocks have moved less far. The networks from scratch at the target's own standardization, the most accurate ones there, end at $0.613$ and $0.623$: a changed representation does not by itself mean a larger error. For $b\bar b\to ZZ$ they end at $0.805$.
+For $e^+e^-\to t\bar t$ the size of the updates follows the distances; for $b\bar b\to ZZ$ the fine-tune's updates are the larger ones at the end of the warmup and not resolved from those from scratch at the last step. The blocks' relative change between two reads, their median, is at the end of the warmup $1.52$ times (band $1.19$) that from scratch at the same standardization for $b\bar b\to ZZ$ and $1.93$ (band $1.43$) and $1.73$ times (band $1.58$) for $e^+e^-\to t\bar t$. Between the last two reads it is $1.06$ (band $1.08$), $0.592$ (band $1.23$) and $0.758$ times (band $1.14$). The fine-tune thus ends below the network from scratch at the target's own standardization where it keeps the parent's representation, and above it where it does not. As the learning rate is $2.6$ times higher for $e^+e^-\to t\bar t$, this does not say whether the process or the settings decide.
 % src: python3 analysis/ft_edge/s31_read.py @8f70b91c7
+% claim: cka.d3.LP.8500.lo=0.669
+% claim: cka.d3.LP.8500.hi=0.714
+% claim: cka.d4.LP.8500.lo=0.666
+% claim: cka.d4.LP.8500.hi=0.683
+% claim: cka.zz.SP.8500.lo=0.561
+% claim: cka.zz.SP.8500.hi=0.939
+% claim: cka.d3.SP.8500.lo=0.735
+% claim: cka.d3.SP.8500.hi=0.890
+% claim: cka.d4.SP.8500.lo=0.694
+% claim: cka.d4.SP.8500.hi=0.918
+% claim: cka.d3.S.8500.mean=0.613
+% claim: cka.d4.S.8500.mean=0.623
+% claim: cka.zz.S.8500.mean=0.805
 % claim: cka.zz.LP.885.mean=0.989
 % claim: cka.zz.LP.8500.mean=0.956
 % claim: cka.zz.LP.8500.lo=0.955
@@ -17205,11 +17222,11 @@ The fine-tuned network starts from the pretrained parent after a fit of the outp
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s31_similar.pdf}
-\caption{On one-loop $b\bar b\to ZZ$ (bottom), where the fine-tune ends below the networks from scratch, it keeps the representation of the pretrained parent through the training; on $e^+e^-\to t\bar t$ (top, middle), where it ends above the one at the target's own standardization, it loses it after the warmup. Left: linear CKA between the output of a transformer block at step $k$ and at the network's own start, averaged over the eight blocks; $1$ is an unchanged representation. The fine-tuned network starts from the parent, the others from random weights. Right: relative change of the blocks' weights per step between two consecutive reads at steps
-$k'<k$, median over the blocks. From scratch, with the target standardized by its own mean $\mu$ and width $\sigma$ or by the parent's, and fine-tuned from the parent at the parent's after a fit of the output layer alone. $T=8500$ steps. Dotted: the end of the warmup. Lines: mean (left) and geometric mean (right) over four seeds, bands the lowest and highest seed.}
+\caption{On $b\bar b\to ZZ$ (bottom), where the fine-tune ends below the networks from scratch, it keeps the representation of the pretrained parent through the training; on $e^+e^-\to t\bar t$ (top, middle), where it ends above the one at the target's own standardization, it departs from it after the warmup. All at one loop, target $V/B$, the training events given in the panels. Left: linear CKA between the output of a transformer block at step $k$ and at the network's own start, averaged over the eight blocks; $1$ is an unchanged representation. The fine-tuned network starts from the parent, the others from random weights. Right: relative change of the blocks' weights per step between two consecutive reads at steps
+$k'<k$, median over the blocks. From scratch, with the target standardized by its own mean $\mu$ and width $\sigma$ or by the parent's, and fine-tuned from the parent at the parent's after a fit of the output layer alone. $T=8500$ steps; the last two reads are $5830$ and $8500$. Dotted: the end of the warmup. Lines: mean (left) and geometric mean (right) over four seeds, bands the lowest and highest seed.}
 \label{fig:ftedge_s31_similar}
-% allow: 1 8500 because an unchanged representation and the horizon
-% figure: analysis/ft_edge/data/s31_similar_spec.json (s31_fig.py @8f70b91c7) drawn by tools/plot.py
+% allow: 1 5830 8500 because an unchanged representation, the last two reads and the horizon
+% figure: analysis/ft_edge/data/s31_similar_spec.json (s31_fig.py @12f7dac8f) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
