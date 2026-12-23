@@ -61,11 +61,13 @@ DESIGN
    launched it): that waits for the next take. ft_edge's check takes 2 s (was 25 to 30 s: it scanned git per reviewed commit).
 
 EVIDENCE (the built code on copies; scratchpad rep3.py, replay.py; sections and HEAD of each moment from git)
-- 12-21 to 12-23, 268 reports of studies at their real take times: 92 not held back. Of 12-22 and 12-23's reports that say
-  their finding is ready, held back wrongly: none; the two held (bab5f19de3, daf2b43216) have no words-check of their
-  own. 7 finished ones have the code line only: f0d273a960, 7510f016b0, db61efdf51, 1a5cf6bf48, ac463c1cb7, e31776bc10,
-  82f3a40439; draft 1 withheld all of them for 0.6 h or more. On 12-21, before the `- open review:` line was
-  a rule (12-22), about ten "not ready" reports pass or show the code line only.
+- 12-21 to 12-23, 264 reports of studies at their real take times: 112 not held back, 71 of them with the code line (their
+  text not printed), 41 with nothing missing. Finished findings, by a keyword scan of the first lines (not a reading of
+  all 264): on 12-22 and 12-23 two are held back, bab5f19de3 and daf2b43216, with no words-check of their own. Seven have
+  the code line only: f0d273a960, 7510f016b0, db61efdf51, 1a5cf6bf48, ac463c1cb7, e31776bc10, 82f3a40439.
+  The other way, same scan: seven whose first line says "not ready" or "not reviewed" are not held back. Four have the code
+  line only (5692c9d1ab, a5fc4581ba, 99a7506d0c on 12-21, c6dbccdc98 on 12-22); three have nothing missing: 88e8e37461 (12-21,
+  before the `- open review:` line was a rule), and 067af396d1 and ee41a38c4c, whose reviews had closed by their real take.
 - Tonight, 12 reports: none straight through, four takes (21:43 the redrawn figure with both its corrections, 22:01
   nothing, 22:18 the step-9 result with the ZZZ first look held back, 22:28 nothing) in place of 12 messages.
 
