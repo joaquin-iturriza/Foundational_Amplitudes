@@ -1,0 +1,35 @@
+kit_benchmark step [44]: does a target that knows the top mass cure the final setup's error along the top in e+e- -> t t~ g?
+(design v1, 2026-12-23, DRAFT: not reviewed; the code it needs is not written)
+
+HIS WORDS (verbatim, dated)
+- "We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there" (2026-12-04)
+- "also do ee to ttg, which should have one divergence suppressed, and let's see what asymptotic factors vs emission scales do there. Please plot all relevant limits, not necessarily only the ones we show to bakar, we really want to understand what's going on with this." (2026-11-27, D600)
+- "R is decided to be the thing that we use, there is no question about it." (2026-12-01, D706)
+
+QUESTION
+From scratch the final setup predicts 1.76 times the true |M|^2 when the gluon is along the top; LLoCa + Maitre is within a percent.
+Is the cause the target, R's massless antenna, or the fall of |M|^2 itself in a region with 0.28% of the training events?
+
+KNOWN WITHOUT TRAINING (analysis/kit_benchmark/deadcone_cause.py; fig:kit-final-ttg-cause)
+- ln|M|^2 falls by 1.57 from 1 - cos theta = 0.08 to 0; ln(|M|^2/F) falls by 1.98 with R's antenna, 1.84 with the emission scales.
+- Three existing networks miss 0.24 (LLoCa, no factor, one seed), 0.38 (LLoCa, emission scales, one seed), 0.28 (final setup) of their own target's fall.
+  So the antenna adds to the fall, but its removal alone should leave a large error. Architecture and target are confounded in these three.
+- The massive eikonal alone in the target is ruled out: it vanishes at theta = 0 and the target would rise by 10.9.
+- F_m = 2 S_m + s_tg/s_t~g + s_t~g/s_tg, S_m = s [s_tt~/(s_tg s_t~g) - m^2/s_tg^2 - m^2/s_t~g^2], leaves 0.11 over the whole limit. Positive
+  everywhere; its m = 0 form is the full q q~ g antenna.
+PRIOR WORK: sec:kit-ttg, sec:kit-final; preproc_settle's antenna (massive lines on the same massless chain, experiment._antenna_log).
+
+ARMS (final setup, 1831 steps, 1e5 bulk events, seeds 42 43 44; the only change is F)
+ R    s^2/(s_tg s_t~g)       have it (step [41])
+ M    F_m                    3 runs   new key data.target_antenna_massive (default false: every existing run and cache unchanged; the
+                                      memmap cache key must carry it), one heavy line and one gluon only, anything else refused
+ N    no antenna             3 runs   data.target_physics_antenna=false: separates the antenna's part from the fall of |M|^2, on one architecture
+Not run: hard points on t t~ g (would cure it with data, not answer the question).
+
+READ (before the runs): step [41]'s regions, measures and rule (r, bar), M and N against R and against both LLoCa + Maitre points.
+ M not worse than LLoCa + Maitre along the top, and nowhere worse than R => the target's fall is the cause; next, the massive antenna for
+   every heavy line (b, t, several gluons) and its test on joint pretraining, a change of R's definition that goes to Joaquin (D706).
+ M better than R but still worse than LLoCa + Maitre => part of it; then the coverage of the region.
+ M no better than R => the target is not the cause.
+ N against R: the antenna's own share of the error; expected, from the numbers above, about a third.
+COST: 6 x 0.27 = 1.6 GPU-h expected, 3 at the limits, CC.
