@@ -53,6 +53,34 @@ def jobs(part, hp):
            for d in (3, 4) for i, (a, c) in enumerate((("S", "scr"), ("SP", "sp"), ("LP", "ft")))]
 
 
+def submit(rows, part, step, out, ck, wall, idx_add=0, only="", dry=False):
+    """rows: [(sweep, arm, hp overrides, first trial index, seeds)], one job_traj.sh run a seed, recorded in out"""
+    done = json.load(open(out)) if os.path.exists(out) else []
+    taken = {r["run_dir"] for r in done if r["rid"]}
+    for sweep, arm, over, i0, seeds in rows:
+        for i, s in enumerate(seeds):
+            if not re.search(only, f"{arm} {s}"):
+                continue
+            idx = i0 + i + idx_add
+            rd = f"runs/{sweep}/trial_{idx}"
+            assert rd not in taken, f"{rd} is submitted: a rerun takes --idx-add 4"
+            cmd = ["site", "submit", "ccin2p3", "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.4",
+                   "--allow-dirty", "--disk-gb", "0.25", "--note", f"ft_edge step {step} {arm} seed {s}", f"--hdr=--time={wall}",
+                   "--hdr=--cpus-per-task=4", "--hdr=--mem=16G", "--", rd, "--", "--sweep-config", f"sweep/sweep_config_{sweep}.yaml",
+                   "--detached", "--trial-idx", str(idx), "--hp-idx", str(idx), "--t-steps", str(T)]
+            for k, v in {**over, "seed": s, "training.save_model_at_steps": "[" + ",".join(map(str, ck)) + "]"}.items():
+                cmd += ["--hp", f"{k}={v}"]
+            print(arm, s, rd, json.dumps(over))
+            if dry:
+                continue
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
+            done.append(dict(part=part, arm=arm, seed=s, sweep=sweep, hp=over, idx=idx, t_steps=T, run_dir=rd,
+                             rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-1500:]))
+            json.dump(done, open(out, "w"), indent=1)
+            print("  ", done[-1]["rid"] or done[-1]["err"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", required=True, choices=("B", "C"))
@@ -66,34 +94,11 @@ def main():
         a.only, a.idx_add = "^(S|LP) ", a.idx_add + 50
     seeds = (47, 48, 49, 50) if a.extra_seeds else SEEDS
     ck = sorted({round(T ** (i / 24)) for i in range(25)})   # source: steps 2 to 17, 25 log-spaced points
-    done = json.load(open(OUT)) if os.path.exists(OUT) else []
-    taken = {r["run_dir"] for r in done if r["rid"]}
     hp = TT
     if a.part == "B":
         hp, idx = pick()
         gate(idx)
-    for sweep, arm, over, i0 in jobs(a.part, hp):
-        for i, s in enumerate(seeds):
-            if not re.search(a.only, f"{arm} {s}"):
-                continue
-            idx = i0 + i + a.idx_add
-            rd = f"runs/{sweep}/trial_{idx}"
-            assert rd not in taken, f"{rd} is submitted: a rerun takes --idx-add 4"
-            cmd = ["site", "submit", "ccin2p3", "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.4",
-                   "--allow-dirty", "--disk-gb", "0.25", "--note", f"ft_edge step 31 {arm} seed {s}", "--hdr=--time=00:50:00",
-                   "--hdr=--cpus-per-task=4", "--hdr=--mem=16G", "--", rd, "--", "--sweep-config", f"sweep/sweep_config_{sweep}.yaml",
-                   "--detached", "--trial-idx", str(idx), "--hp-idx", str(idx), "--t-steps", str(T)]
-            for k, v in {**over, "seed": s, "training.save_model_at_steps": "[" + ",".join(map(str, ck)) + "]"}.items():
-                cmd += ["--hp", f"{k}={v}"]
-            print(arm, s, rd, json.dumps(over))
-            if a.dry:
-                continue
-            r = subprocess.run(cmd, capture_output=True, text=True)
-            m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
-            done.append(dict(part=a.part, arm=arm, seed=s, sweep=sweep, hp=over, idx=idx, t_steps=T, run_dir=rd,
-                             rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-1500:]))
-            json.dump(done, open(OUT, "w"), indent=1)
-            print("  ", done[-1]["rid"] or done[-1]["err"])
+    submit([(*r, seeds) for r in jobs(a.part, hp)], a.part, 31, OUT, ck, "00:50:00", a.idx_add, a.only, a.dry)
 
 
 if __name__ == "__main__":

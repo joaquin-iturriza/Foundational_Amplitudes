@@ -1,0 +1,68 @@
+ft_edge step 32 (2026-12-23, before any run): is the fine-tune's lead on one-loop b b~ -> Z Z real once the network from scratch has its best learning rate, and why the pretraining gains more there than on one-loop t t~.
+
+Joaquin's words (2026-11-28T19:09, D631): "if this is not it, and we really are not keeping the edge, then investigate the training trajectory, what the weights do across the
+training, really really look into anything and everything you can think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing
+and call it a day." D746, his words (2026-12-03): "1 yes, and what do you mean the finetune  target standardizes with it's own statistics, are you kidding me again?????"; the ledger's covers text:
+fine-tunes never standardize the target with its own statistics (every fine-tune here keeps its parent's). D613, D614, D636: the median |ln r| is the measure shown; the searches and the checkpoint stay on val_loss_no_reg.
+
+What step 31 left (par:ftedge_second). Last-step val median |ln r|, 8500 steps, ratio (band exp(2 se)). Arms: S from scratch at the target's own mu, sigma; SP from scratch at the parent's; LP fine-tuned at the parent's after a fit of the output layer.
+                                   SP/S (the cost)   LP/SP = h (the gain)   LP/S (the outcome)   batch, lr         last-block fit at step 0, LP/SP
+ b b~ -> Z Z, 3162 events          3.54 (1.43)       0.157 (1.22)           0.557 (1.38)         610, 7.1e-4       0.132 (1.23)
+ e+e- -> t t~, 3162                8.37 (1.78)       0.370 (1.85)           3.09 (1.26)          385, 1.83e-3      not compared here
+ e+e- -> t t~, 10^3, 10^4          8.23, 5.36        0.331, 0.505           2.73, 2.71           385, 1.83e-3      0.760 (1.74), 0.738 (1.64)
+ On Z Z blocks 1 to 5 of LP end 1.20 to 1.53 times as far from their start as SP's, on t t~ 0.80 to 0.86 times.
+ The outcome on Z Z rests on S's search: its pick (trial 1699) sits at 0.06 of the lr window [5.2e-4, 7.4e-2], and no lower rate was tried.
+
+Parts, in the order in which they would change what is told or done.
+
+A. S below the window. Told to Joaquin as open; a gain above 1/0.557 = 1.80 for S undoes the fine-tune's lead.
+   Search: sweep_config_ftedge_s32_scrlow_bbx_zz_nlo.yaml = step 31's search config with only the sweep's name and seed, lr [5.22e-5, 5.22e-4] (the decade below the old window), 6 trials, waves 3, 3. Batch window unchanged [128, 3162]; training seed 52, 8500 steps. A search
+   of its own window (as step 23's), since a search continued over the wide window need not propose a low rate. 6 x 0.35 = 2.1 GPU-h.
+   One seed's val_loss_no_reg cannot decide: over S's four seeds the MSE spans 3e-6 to 7e-5, more than the old search's eight trials (5e-5 to 3e-4). So each new trial's last-step val median is read too (job_outputs.sh on the kept step 8500, one job, 0.1 GPU-h).
+   Candidates: the new trial of lowest val_loss_no_reg, and the new trial of lowest last-step median when it is another one.
+   Gate, per candidate: last-step median at most 1.05e-4 = 2 x the old pick's 5.27e-5 at the same seed (S's four seeds span a factor 2.0; to undo the lead a setting must reach 4.0e-5 as a mean over seeds). No candidate passes: A ends with "no rate
+   below the window comes within a factor 2 of the pick at one seed; the lead stands as measured".
+   Each candidate that passes: S and LP at its batch and lr, seeds 43-46 (LP gets the same new setting as S, so neither is tuned alone): 8 runs, 3.2 GPU-h a candidate.
+   If a candidate's lr lies below 0.05 of the new window (log), the window is extended by half a decade, 3 trials, once (step 7's rule); after that it is told.
+
+B. The training settings. Z Z and t t~ differ in batch and lr, so the larger gain and the blocks' distances may belong to the settings. SP and LP on Z Z at t t~'s settings (batch 385, lr 1.8285e-3), seeds 43-46: 8 runs, 3.2 GPU-h.
+   The reverse exchange is not run: on t t~ h is 0.364 at batch 177 and lr 9.2e-4 and 0.371 at batch 385 and lr 1.83e-3 (34000 steps, par:ftedge_hps34k): over a factor 2 in lr h does not move there.
+
+C. The start. The parent's last block fits Z Z at 0.132 of a random network's error and t t~ at about 0.75, unresolved from 1. Does a worse start give a smaller gain? The parent dsave_parent_heldoutbbzz is dsave_parent_treesin_r4's recipe without three processes, tree-level b b~ -> Z Z, e+e- -> t t~ and ee_uu
+   (config diff read on CC 2026-12-23: also T 3458 for 3464 and lr 9.248e-3 for 9.24e-3; same seed and model). Its own normalization is kept (D746): sigma 5.480 against 5.474.
+   LPh: LP from that parent, all else LP's. On Z Z at the pick (batch 610, lr 7.08e-4), seeds 43-46, against LP of step 31; on t t~ at batch 385, lr 1.8285e-3, D_train = 3162, seeds 42-44, against LP of step 17 (same seeds). 7 runs, 2.8 GPU-h.
+   This asks at the same time what the target's own tree-level process in the pretraining is worth to a one-loop fine-tune.
+
+Not run: (c) of step [32], the start's error along cos(theta_t), is answered from step 26's stored pool reads (s31_angle.py along: R = 2.44 at step 4, 0.855 at the end of the warmup, 4.69 at the last step).
+ (d), the selection at small D: a count without runs. selection_flips.py's classes (its rule and band, unchanged), A/B at the selected checkpoint against the last step, over the D631 runs with trajectories since step 17, by D_train: at which sizes the choice of checkpoint changes a verdict. Told as a count; the selection stays on val_loss_no_reg (D613, D614, D636).
+
+What every run records: job_traj.sh's trajectory (25 log-spaced steps as before) plus steps 6500, 7000, 7500, 8000 and 8250, since the median falls about 100x between the last two reads (5830, 8500) and where the arms part there is not seen. Only the last step's checkpoint is kept.
+
+Read. E: last-step val median |ln r|; q(x, y), band b and the label rule are step 31's: q > b "above", q < 1/b "below", else q x b < 2.4 (and q / b > 1/2.4) "no difference as large as 2.4x", else "not resolved", with the range. Beside each, told when it disagrees beyond its band: the test median at the
+ lowest-val-loss checkpoint, MSE(ln r), the per-region medians.
+ A. u = q(S_cand, S) per candidate. S* and LP* are each arm's setting of lowest E among the pick and the candidates (geometric mean over four seeds). w* = q(LP*, S*).
+    w* below: "the fine-tune keeps its lead with both at their best setting". w* above: "the lead is undone". Not resolved, or no difference as large as 2.4x: "no lead established", with the range; then seeds 47-50 for S* and LP* once (3.2 GPU-h), told beside the four-seed value.
+    The minimum over settings favours both arms alike; w at each fixed setting is told beside.
+ B. h_B = q(LP, SP) at t t~'s settings; x = h_B / 0.157, band in quadrature with h's. Checked in this order: x > b "the settings carry part of the larger gain", with the part ln x / ln(0.370 / 0.157); x < 1/b "the gain is larger still at t t~'s settings: they do not explain it";
+    else x x b < 2.36 (= 0.370 / 0.157) "the settings alone do not make the difference"; else "not resolved".
+    The blocks: the geometric mean over blocks 1 to 5 of LP/SP's distance at step 8500: above its band "the pattern goes with the process", below 1 / band "with the settings", else "not resolved".
+ C. Per process: f = the last-block fit's error at step 0, LPh over LP (the check that the start was changed); c = q(LPh, LP).
+    f within its band: "the parent without the process starts as well: C does not test the start"; c is then told only as the worth of the tree-level process.
+    f above its band: c above "a worse start ends worse: consistent with the start's fit setting the gain"; c below "a worse start ends better"; else step 31's labels, told as "a worse start leaves no resolved trace at the end", with the range.
+    f below 1 / band: "it starts better", c told with it.
+
+What each outcome changes.
+ A: lead kept: par:ftedge_second's sentence stands without its caveat, and the exposure rule (a parent's width against the target's spread does not alone decide) stands. Undone or no lead established: the notes and Joaquin are told that on both processes the fine-tune does not beat a tuned network from
+    scratch at this size, and the D746 question gains a second process.
+ B: settings: the next step is the parent-side learning rate rule for fine-tunes (a DyHPO search for LP), not the process. Not the settings: C's and the process's properties are next.
+ C: worse start, worse end: what a parent must contain for a target is the lever, and the start's fit (a CPU-cheap read before launch) becomes the test of a parent. No trace: the start's fit is dropped as an explanation, and the late decay, where Z Z's lead appears, is next (the added steps show it).
+ No outcome withdraws the D746 question.
+
+Confounds. A: the settings are searched at seed 52 only. B: SP was never searched on Z Z; both arms move together. C: the three left-out processes are not only the targets' (ee_uu); one parent each, one pretraining seed: c mixes the parent's training noise with the missing processes, told so. On t t~ three seeds.
+ One horizon, 8500 steps; one size, 3162.
+Cases. A diverged run is listed with its step; below 3 seeds an arm has no label. A build failure is read, fixed and rerun under a new trial index. A search trial that fails is resubmitted by the driver once (--retry-failed), and below 4 observed trials the gate is not read.
+Cost on CC: A 2.2, then 3.2 a candidate (at most 6.4) and 3.2 for the extra seeds once; B 3.2; C 2.8. First submission (A's search, B, C) 8.1 GPU-h; all of it at most 17.8, plus 1.1 for the window's extension. Wall 0:55 a run. Disk 29 MB a run kept: at most 47 runs, 1.4 GB, 0.25 GB transient a job; 35 GB free on CC
+ (df, 2026-12-23 14:05); submissions stop after 16 GB more. No Jean Zay.
+Prior work searched: docs/results.tex par:ftedge_second, _why, _hps34k, _width, _events, _selection; the data-saving fine-tunes of 2026-11 from the held-out parents standardized the target with its own statistics or are at tree level, and are not compared; STUDIES.md ft_edge; plan/joaquin_log.txt; site decisions (D613, D614, D631, D636, D746).
+ The lr is varied in A to find the baseline's best, not as the explanation ("don't run a few tests varying the lr").
+Figures. (i) the last-step val median on Z Z of S, SP, LP at each setting, and LPh, on both processes, with the squared error and test median beside; (ii) the same arms along k/T with the added late steps; (iii) the blocks' distance LP/SP at the two settings; (iv) the start's fit against the final error, both processes and parents.
