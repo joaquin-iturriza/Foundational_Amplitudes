@@ -1,0 +1,229 @@
+{
+ "kind": "panels",
+ "sharey": false,
+ "legend_spare": true,
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "upper left",
+ "ncols": 3,
+ "arms": {
+  "S": {
+   "label": "from scratch, target's own $\\mu$, $\\sigma$,\nbatch 385, lr $1.8\\times10^{-3}$",
+   "color": "blue",
+   "marker": "o",
+   "ms": 4,
+   "line": ""
+  },
+  "SPatS": {
+   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nbatch 385, lr $1.8\\times10^{-3}$",
+   "color": "green",
+   "marker": "D",
+   "ms": 4,
+   "line": ""
+  },
+  "LP": {
+   "label": "fine-tuned, fitted head,\nbatch 385, lr $1.8\\times10^{-3}$",
+   "color": "sky",
+   "marker": "v",
+   "ms": 4,
+   "line": ""
+  },
+  "C": {
+   "label": "fine-tuned, its head,\nbatch 385, lr $1.8\\times10^{-3}$",
+   "color": "#4d4d4d",
+   "marker": "P",
+   "ms": 4,
+   "line": ""
+  }
+ },
+ "records": [
+  {
+   "panel": 0,
+   "arm": "S",
+   "x": 0,
+   "y": 4.383027382591524e-06,
+   "yerr": [
+    1.6639923587899718e-06,
+    2.085642952788487e-06
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "SPatS",
+   "x": 1,
+   "y": 1.6011061699141252e-05,
+   "yerr": [
+    3.939499503071389e-06,
+    8.458320270397265e-06
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "LP",
+   "x": 2,
+   "y": 5.640010087157852e-06,
+   "yerr": [
+    1.0723921801436425e-06,
+    1.0482879846640664e-06
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "C",
+   "x": 3,
+   "y": 1.63794565853574e-05,
+   "yerr": [
+    1.860956647081036e-06,
+    3.359178688467512e-06
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "S",
+   "x": 0,
+   "y": 2.583118586670144e-06,
+   "yerr": [
+    5.037613136374879e-07,
+    9.023430748419465e-07
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "SPatS",
+   "x": 1,
+   "y": 1.5284430208425007e-05,
+   "yerr": [
+    4.844160446822613e-06,
+    5.596109314779781e-06
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "LP",
+   "x": 2,
+   "y": 5.310327631573307e-06,
+   "yerr": [
+    7.427097245590975e-07,
+    1.8673577158415011e-06
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "C",
+   "x": 3,
+   "y": 1.0969882715773905e-05,
+   "yerr": [
+    2.487163875532473e-06,
+    3.0592304016569197e-06
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "S",
+   "x": 0,
+   "y": 4.475929631049064e-06,
+   "yerr": [
+    1.6579424931893183e-06,
+    2.2352076717237767e-06
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "SPatS",
+   "x": 1,
+   "y": 2.230808227625878e-05,
+   "yerr": [
+    7.13706536419543e-06,
+    8.52333882346081e-06
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "LP",
+   "x": 2,
+   "y": 9.030275739910432e-06,
+   "yerr": [
+    1.2000729639612859e-06,
+    1.0837355347984681e-06
+   ]
+  },
+  {
+   "panel": 2,
+   "arm": "C",
+   "x": 3,
+   "y": 1.3212795044461049e-05,
+   "yerr": [
+    3.4250422566456418e-06,
+    4.405159609808803e-06
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "S",
+   "x": 0,
+   "y": 2.2187420870822773e-06,
+   "yerr": [
+    5.40856580103495e-07,
+    7.254987178539938e-07
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "SPatS",
+   "x": 1,
+   "y": 1.2707965143161486e-05,
+   "yerr": [
+    3.89898781602656e-06,
+    7.193799828857524e-06
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "LP",
+   "x": 2,
+   "y": 4.767381948159506e-06,
+   "yerr": [
+    8.522805601849328e-07,
+    1.7577868802156658e-06
+   ]
+  },
+  {
+   "panel": 3,
+   "arm": "C",
+   "x": 3,
+   "y": 9.287692008581983e-06,
+   "yerr": [
+    2.2731356772402457e-06,
+    2.78387018748788e-06
+   ]
+  }
+ ],
+ "panels": [
+  {
+   "label": "10% largest $V/B$",
+   "xticks": [],
+   "yscale": "log",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"
+  },
+  {
+   "label": "50% smallest $V/B$",
+   "xticks": [],
+   "yscale": "log",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"
+  },
+  {
+   "label": "10% smallest $\\mathrm{min}_{ij}|s_{ij}|/\\hat s$",
+   "xticks": [],
+   "yscale": "log",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"
+  },
+  {
+   "label": "all other events",
+   "xticks": [],
+   "yscale": "log",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"
+  }
+ ],
+ "xscale": "linear",
+ "panel_loc": "lower right",
+ "out": "analysis/ft_edge/figs/ft_edge_s22b_lastreg"
+}

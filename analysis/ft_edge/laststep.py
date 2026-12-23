@@ -148,7 +148,15 @@ def main():
                                                         "band": r3(band([d[k] for d in per[x]], [d[k] for d in per[y]]))} for k in per[x][0]}
     base = {"kind": "panels", "sharey": False, "legend_spare": True, "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper right"}
     true = {"true": {"label": "true", "color": "black", "marker": "o", "ms": 6, "open": True, "line": ""}}
-    for name, sp in (("last", {"ncols": 2, "arms": arms, "records": rec, "panels": P}),
+    R, rrec = [], []   # the four regions the ratios above are read in, drawn as s8_dist's test-set figure
+    for i, (k, lab) in enumerate((("top10_M2", r"10% largest $V/B$"), ("bottom50_M2", r"50% smallest $V/B$"), ("singular10_ymin", RO.REG["singular10_ymin"]), ("rest", RO.REG["rest"]))):
+        R.append({"label": lab, "xticks": [], "yscale": "log", "ylabel": meds["med"][0]})
+        for x, a in enumerate(ARMS):
+            v = [d[k] for d in per[a]]
+            rrec.append({"panel": i, "arm": a, "x": x, "y": gm(v), "yerr": [gm(v) - min(v), max(v) - gm(v)]})
+    dots = {a: {**arms[a], "ms": 4, "line": ""} for a in ARMS}
+    for name, sp in (("lastreg", {"ncols": 3, "arms": dots, "records": rrec, "panels": R, "xscale": "linear", "panel_loc": "lower right", "process_loc": "upper left"}),
+                     ("last", {"ncols": 2, "arms": arms, "records": rec, "panels": P}),
                      ("lastkin", {"ncols": 2, "arms": {**true, **{k: v for k, v in arms.items() if not k.endswith("l")}}, "records": krec, "panels": K})):
         p = os.path.join(HERE, "data", f"s22b_{name}_spec.json")
         json.dump({**base, **sp, "out": f"analysis/ft_edge/figs/ft_edge_s22b_{name}"}, open(p, "w"), indent=1)
