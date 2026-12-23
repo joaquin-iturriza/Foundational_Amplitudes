@@ -4,15 +4,16 @@
   traj     one-loop t t~ at D_train = 1000 and 10^4 along k/T: the val median, and that of a new linear fit on the last block's output
   distance every block's distance from its start along k/T, the fine-tune's over that from scratch at the same standardization (LP/SP): one-loop t t~ at two sizes, one-loop b b~ -> Z Z
   similar  along k/T, the three arms: the similarity (CKA, mean over blocks) of the representations to those at the start, and the blocks' change per step between two reads
+  kin      the mean of V/B in bins of sqrt(s) and of cos(theta) of the third particle, the prediction's deviation from the truth; test events, lowest validation loss
   blocks   the distance of the embedding and of all eight blocks from the start, after the warmup and at the last step: both sizes, and one-loop b b~ -> Z Z
            (the output layer is left out: the rebuilt step 0 of a fine-tune has another output layer than the run's, step31_design.txt)
   second   one-loop b b~ -> Z Z, five arms: the last step's val median and MSE of ln r, and the test median at the lowest validation loss
   btraj    the same runs along k/T: the val median, that of a new linear fit on the last block's output, the distance of three groups from the start
   width    from scratch at a width sigma over from scratch at the target's own, against sigma / sigma_own and against 1e-5 sigma over scratch's error; all processes
   angle    part D: |ln r| against 1 - |cos theta_t|, the parent on tree-level e+e- -> t t~ and its fine-tune on V/B
-    python3 analysis/ft_edge/s31_fig.py [sizes|regions|traj|distance|similar|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
+    python3 analysis/ft_edge/s31_fig.py [sizes|regions|traj|distance|similar|kin|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
 """
-import json, os, subprocess, sys
+import json, math, os, subprocess, sys
 
 import numpy as np
 
@@ -121,6 +122,38 @@ def similar(tr):
     plot("similar", arms=arms(), records=rec, process="", spare_h_mult=0.5, panels=pan)
 
 
+def kin(tr, draw=True):
+    import readout as RO
+    from laststep import QC
+    from s22b_traj_fig import QE
+    rec, pan, runs = [], [], RO.load("s31")[1]
+    for tag, l in (("ee_ttbar_nlo|1000|{}_d3", CASE["d3"][0]), ("ee_ttbar_nlo|10000|{}_d4", CASE["d4"][0]), ("bbx_zz_nlo|3162|{}", CASE["zz"][0])):
+        ts = (200, 1000, 5000) if "bbx" in tag else (400, 600, 900)
+        for j in range(2):
+            for a in ARM:
+                vs, ref = [], None
+                for k, v in runs.items():
+                    if k.split("|", 1)[1].rsplit("_t", 1)[0] != tag.format(a):
+                        continue
+                    m, lnt = v["mom_ids"].astype(float), v["lnt"].astype(float)
+                    assert (m[:, 3] > 0).all() and (ref is None or np.array_equal(ref, lnt)), k   # the first particle runs along +z; the seeds share their test events
+                    ref = lnt
+                    x = v["sqrts"].astype(float) if j == 0 else m[:, 11] / np.linalg.norm(m[:, 9:12], axis=1)
+                    ed = np.quantile(x, QE) if j == 0 else QC
+                    b = np.clip(np.digitize(x, ed) - 1, 0, len(ed) - 2)
+                    vs.append([abs(np.exp(lnt[b == n] + v["r"][b == n].astype(float)).mean() / np.exp(lnt[b == n]).mean() - 1) for n in range(len(ed) - 1)])
+                    xs = [float(np.median(np.log10(x[b == n]) if j == 0 else x[b == n])) for n in range(len(ed) - 1)]   # drawn at log10(sqrt(s)): plot.py's panels share one x scale
+                assert len(vs) == 4, (tag, a, len(vs))
+                for n, xx in enumerate(xs):
+                    add(rec, len(pan), a, xx, [v[n] for v in vs])
+            pan.append({"label": l, "loc": "upper left", "yscale": "log", "xlabel": (r"$\sqrt{s}$ [GeV]", r"$\cos\theta$")[j],
+                        "ylabel": r"$|\langle V/B\rangle_{\rm pred}/\langle V/B\rangle_{\rm true}-1|$", **({"xticks": [math.log10(t) for t in ts], "xticklabels": [str(t) for t in ts]} if j == 0 else {})})
+    if not draw:
+        return {pan[p]["label"].split("$, $")[-1].split(" ")[0].strip("$") + ("_ZZ" if p > 3 else "") + ("_sqrts" if p % 2 == 0 else "_cos"): {a: {"min": float("%.3g" % min(y)), "max": float("%.3g" % max(y)), "gm": float("%.3g" % gm(y))}
+                for a in ARM if (y := [r["y"] for r in rec if r["panel"] == p and r["arm"] == a])} for p in range(len(pan))}
+    plot("kin", arms=arms(), records=rec, process="", spare_h_mult=0.5, xscale="linear", panels=pan)
+
+
 B = {"S": ARM["S"], "SP": ARM["SP"], "SPw": ("from scratch, own $\\mu$, $37.5\\,\\sigma$", "orange", "s"), "LP": ARM["LP"], "LPs": ("fine-tuned, output row at lr$/9.6$", "purple", "^")}
 BBZZ = r"$b\bar b\to ZZ$, one loop"
 
@@ -195,7 +228,7 @@ def width(tr, draw=True):
     for a, k in (("k1", 1), ("k2", 2)):
         rec += [{"panel": 1, "arm": a, "x": float(x), "y": float(max(1, k * x))} for x in xs]
     if not draw:
-        return print(json.dumps({"width": tab}))
+        return {"width": tab}
     y = {"yscale": "log", "label": "", "hlines": [1.0], "ylabel": r"$\mathrm{med}|\ln r|(\sigma)\,/\,\mathrm{med}|\ln r|(\sigma_{\rm own})$"}
     plot("width", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": ""} for a, (l, c, m) in WIDTH.items()}
          | {"k1": {"label": r"$\max(1,\,x)$ and $\max(1,\,2x)$", "color": "grey", "marker": "", "line": "--"}, "k2": {"label": None, "color": "grey", "marker": "", "line": "--"}},
@@ -228,8 +261,8 @@ def angle(tr):
 
 if __name__ == "__main__":
     tr, _ = R.load()
-    F = {f.__name__: f for f in (sizes, regions, traj, distance, similar, blocks, second, btraj, width, angle)}
+    F = {f.__name__: f for f in (sizes, regions, traj, distance, similar, kin, blocks, second, btraj, width, angle)}
     if sys.argv[1:] == ["--claims"]:
-        sys.exit(width(tr, draw=False))
+        sys.exit(print(json.dumps({**width(tr, draw=False), "kin": kin(tr, draw=False)})))
     for n in sys.argv[1:] or F:
         F[n](tr)

@@ -9,7 +9,7 @@ A third figure (D613: MSE and per-region errors beside them): per arm at the sel
 MSE(ln V/B) = mean r^2 and the median |r| in the four regions of readout.REG, from data/step<set>_read.json (readout.py
 collect), each the geometric mean over seeds with the lowest-highest seed as a bar (D254).
 
-    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23|s27|s31zz     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
+    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23|s27|s31zz|s31d3|s31d4     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
 """
 import json, os, subprocess, sys
 
@@ -60,8 +60,9 @@ SETS["s27"] = {a: _S27[a.split("_")[1]] if "_" in a else (_OWN27[a][0] + ", unch
 PANEL_NAMES = {"s27": [_OWN27[pn[0]][0] for pn in PANELS["s27"]]}
 import s31_fig as S31  # noqa: E402   step 31: one-loop b b~ -> Z Z, the set of its own process
 SETS["s31zz"] = {a: (lab, c) for a, (lab, c, _) in S31.B.items()}
-PROC = {"s31zz": ("bbx_zz_nlo", S31.BBZZ)}   # (target of the runs' tags, label); the others are one-loop t t~
-JOIN = {"s31zz": ("s31",), "s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
+SETS.update({f"s31{d}": {f"{a}_{d}": (lab, c) for a, (lab, c, _) in S31.ARM.items()} for d in ("d3", "d4")})   # step 31: one-loop t t~ at 1000 and 10^4 events
+PROC = {"s31zz": ("bbx_zz_nlo", S31.BBZZ), **{f"s31{d}": ("ee_ttbar_nlo", r"$e^{+}e^{-}\to t\bar t$, one loop") for d in ("d3", "d4")}}   # (target of the runs' tags, label); the others are one-loop t t~
+JOIN = {"s31zz": ("s31",), "s31d3": ("s31",), "s31d4": ("s31",), "s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
 NAME = {**S22B.NEW, "SPh": "H", "SPm": "M"}
 # the true-against-predicted figure's arms, where a set has more than one ratio panel shows: the fine-tune and the
 # network from scratch at the two settings compared, and the reference
@@ -306,7 +307,10 @@ if __name__ == "__main__":
         print(json.dumps(claims(s) | {"seeds": seeds, "measures": {a: {m: float("%.3g" % np.exp(np.mean(np.log(v))))
                                                             for m, v in d.items()} for a, d in measures(s).items()}}))
         sys.exit()
-    for sp, kind in zip((*spec(s), measures_spec(s)), ("delta", "truepred", "measures")):
+    # step 31's t t~ sizes: the measures are ft_edge_s31_sizes and _regions
+    for sp, kind in zip((*spec(s), None if s in ("s31d3", "s31d4") else measures_spec(s)), ("delta", "truepred", "measures")):
+        if sp is None:
+            continue
         p = os.path.join(HERE, "data", f"{s}_{kind}_spec.json")
         json.dump(sp, open(p, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)

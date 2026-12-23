@@ -10,8 +10,9 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def rows(step):
-    d = json.load(open(os.path.join(HERE, "data", f"step{step}_traj.json")))
+def rows(step, d=None):
+    """d: trajectories by run dir, where they are not in the step's own file"""
+    d = json.load(open(os.path.join(HERE, "data", f"step{step}_traj.json"))) if d is None else d
     out = []
     for k, r in d.items():
         if not r.get("steps"):   # a run whose trajectory read failed: listed apart, no ratio

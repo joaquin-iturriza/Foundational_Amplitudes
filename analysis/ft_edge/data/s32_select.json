@@ -290,6 +290,28 @@
    "target": "ee_ttbar_nlo",
    "D": 3162,
    "T": 8500,
+   "pair": "LP/C",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.2944201683798667,
+    "s": 6.962184873949581,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.5149713491255419,
+    "s": 1.4576271186440677,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
    "pair": "LPmu/Smu",
    "n": [
     3,
@@ -399,19 +421,195 @@
   {
    "target": "ee_ttbar_nlo",
    "D": 3162,
-   "T": 34000,
-   "pair": "LP/S",
+   "T": 8500,
+   "pair": "LPH0/LP",
    "n": [
     3,
-    6
+    3
    ],
    "best_val_med": {
-    "ratio": 6.047254619620317,
-    "s": 34.49999999999999,
+    "ratio": 2.2228777881825628,
+    "s": 3.2049180327868854,
     "class": "within"
    },
    "final_val_med": {
-    "ratio": 2.01556425369467,
+    "ratio": 1.6985521512619066,
+    "s": 1.6222222222222222,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH0/C",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.6544600526845756,
+    "s": 6.962184873949581,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.8747056928954355,
+    "s": 1.6222222222222222,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH0/SP",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 1.1995766477153995,
+    "s": 3.2049180327868854,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.7380327747120576,
+    "s": 1.8780487804878045,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH0/S",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 6.369487226661873,
+    "s": 3.2049180327868854,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 5.256110494614558,
+    "s": 1.6222222222222222,
+    "class": "A worse"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH01/LP",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.8548227179940051,
+    "s": 2.660377358490566,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.7523489306127961,
+    "s": 1.4576271186440677,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH01/C",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.25167704856673023,
+    "s": 6.962184873949581,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.3874381438108303,
+    "s": 1.226890756302521,
+    "class": "A better"
+   },
+   "flip": true,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH01/SP",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.4613053294669018,
+    "s": 2.660377358490566,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.3269008657751797,
+    "s": 1.8780487804878045,
+    "class": "A better"
+   },
+   "flip": true,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 8500,
+   "pair": "LPH01/S",
+   "n": [
+    3,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 2.4494294793304334,
+    "s": 2.660377358490566,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.3281175717025175,
+    "s": 1.0931306793081772,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP/S",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 7.849556675689436,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.1176457862019937,
     "s": 1.8323910349120924,
     "class": "within"
    },
@@ -424,17 +622,17 @@
    "T": 34000,
    "pair": "LP/SP",
    "n": [
-    3,
-    3
+    6,
+    6
    ],
    "best_val_med": {
-    "ratio": 1.6817870689325563,
-    "s": 34.49999999999999,
+    "ratio": 1.0998828869059432,
+    "s": 151.0,
     "class": "within"
    },
    "final_val_med": {
-    "ratio": 0.5040068234039523,
-    "s": 1.5384615384615385,
+    "ratio": 0.3544666901477443,
+    "s": 4.222222222222222,
     "class": "within"
    },
    "flip": false,
@@ -446,20 +644,20 @@
    "T": 34000,
    "pair": "SP/S",
    "n": [
-    3,
+    6,
     6
    ],
    "best_val_med": {
-    "ratio": 3.595731428389777,
-    "s": 2.8395180696204627,
-    "class": "A worse"
+    "ratio": 7.136720435546419,
+    "s": 23.222222222222225,
+    "class": "within"
    },
    "final_val_med": {
-    "ratio": 3.9990812824357977,
-    "s": 1.8323910349120924,
+    "ratio": 5.974174287912199,
+    "s": 4.222222222222222,
     "class": "A worse"
    },
-   "flip": false,
+   "flip": true,
    "opposite": false
   },
   {
@@ -491,15 +689,37 @@
    "pair": "C/SP",
    "n": [
     3,
-    3
+    6
    ],
    "best_val_med": {
-    "ratio": 2.852560122530861,
+    "ratio": 1.4372203838709408,
     "s": 36.95833333333333,
     "class": "within"
    },
    "final_val_med": {
-    "ratio": 1.0153449127325358,
+    "ratio": 0.6796666183544005,
+    "s": 4.222222222222222,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP/C",
+   "n": [
+    6,
+    3
+   ],
+   "best_val_med": {
+    "ratio": 0.7652847811297883,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.5215302334635386,
     "s": 1.6666666666666667,
     "class": "within"
    },
@@ -512,16 +732,16 @@
    "T": 34000,
    "pair": "LP/SPatS",
    "n": [
-    3,
+    6,
     6
    ],
    "best_val_med": {
-    "ratio": 1.2352195290117947,
-    "s": 34.49999999999999,
+    "ratio": 1.6033599227719078,
+    "s": 151.0,
     "class": "within"
    },
    "final_val_med": {
-    "ratio": 0.37017710655779035,
+    "ratio": 0.3889253286833205,
     "s": 2.0999999999999996,
     "class": "A better"
    },
@@ -567,6 +787,578 @@
    "final_val_med": {
     "ratio": 0.7457387965802584,
     "s": 2.0999999999999996,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LPh/LP",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 1.1984481833796095,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.1052685684438535,
+    "s": 1.5384615384615385,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SP*/S",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 16.693636588374645,
+    "s": 3.413612565445026,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 18.61010945708099,
+    "s": 3.5052631578947366,
+    "class": "A worse"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP*/SP*",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 1.3941662972165063,
+    "s": 3.413612565445026,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.2818295530185284,
+    "s": 3.5052631578947366,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP*/S",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 23.273705509492267,
+    "s": 2.8395180696204627,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 23.854988286996015,
+    "s": 1.8323910349120924,
+    "class": "A worse"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP*/LP",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 2.9649706946600407,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 11.264862349703927,
+    "s": 1.590277777777778,
+    "class": "A worse"
+   },
+   "flip": true,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SP*/SP",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 2.33911875057167,
+    "s": 23.222222222222225,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 3.1150931593568703,
+    "s": 4.222222222222222,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SP*/SPatS",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 3.409862362547727,
+    "s": 3.413612565445026,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 3.417919552263306,
+    "s": 3.5052631578947366,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SPc/S",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 6.313747049097092,
+    "s": 2.8395180696204627,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 7.005865089303331,
+    "s": 2.166666666666667,
+    "class": "A worse"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SP*/SPc",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 2.6440141580841354,
+    "s": 3.413612565445026,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.6563613800521524,
+    "s": 3.5052631578947366,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SPc/SP",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 0.8846846539833227,
+    "s": 23.222222222222225,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.1726917816037936,
+    "s": 4.222222222222222,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP*/SPc",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 3.6861954285641776,
+    "s": 2.166666666666667,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 3.4050025204479315,
+    "s": 2.166666666666667,
+    "class": "A worse"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "H/S",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 6.071771408860186,
+    "s": 2.8395180696204627,
+    "class": "A worse"
+   },
+   "final_val_med": {
+    "ratio": 6.43672974961057,
+    "s": 1.951219512195122,
+    "class": "A worse"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "H/SP",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 0.850778934623534,
+    "s": 23.222222222222225,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.0774258398577825,
+    "s": 4.222222222222222,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "H/SPatS",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 1.2402273579792567,
+    "s": 2.0999999999999996,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.182165237370915,
+    "s": 2.0999999999999996,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "M/S",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 30.83625126613943,
+    "s": 38.383720930232556,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 12.09629058726677,
+    "s": 8.777777777777779,
+    "class": "A worse"
+   },
+   "flip": true,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "M/SP",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 4.320787334270642,
+    "s": 38.383720930232556,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.024763591470994,
+    "s": 8.777777777777779,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "M/SPatS",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 6.298649909972139,
+    "s": 38.383720930232556,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.2215961815499465,
+    "s": 8.777777777777779,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LPh/H",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 1.5493480081591642,
+    "s": 16.789473684210527,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.363626782175878,
+    "s": 1.951219512195122,
+    "class": "A better"
+   },
+   "flip": true,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LPh/S",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 9.407286938315291,
+    "s": 16.789473684210527,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 2.3405673265866365,
+    "s": 1.8323910349120924,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP_fill/SPatS_fill",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 0.5202487777964873,
+    "s": 7.307692307692308,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.2610339221336887,
+    "s": 3.129032258064516,
+    "class": "A better"
+   },
+   "flip": true,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP_fill/LP",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 0.42201176541069035,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.8729215912904543,
+    "s": 1.5384615384615385,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SPatS_fill/SPatS",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 1.3006022896653688,
+    "s": 3.129032258064516,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.3006022896653688,
+    "s": 3.129032258064516,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP_head0/LP",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 0.3289222586317499,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.6458666636020951,
+    "s": 2.0,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP_head0/S",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 2.5818939110256993,
+    "s": 93.42857142857142,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.3677168186253175,
+    "s": 2.0,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LP_head0/SPatS_head0",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 0.11511489879097427,
+    "s": 173.13461538461542,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.2552627742898411,
+    "s": 4.2105263157894735,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "SPatS_head0/SPatS",
+   "n": [
+    6,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 4.581342404299746,
+    "s": 173.13461538461542,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 0.9840600734904783,
+    "s": 4.2105263157894735,
     "class": "within"
    },
    "flip": false,
@@ -651,8 +1443,8 @@
    "opposite": 0
   },
   "ee_ttbar_nlo_3162": {
-   "pairs": 18,
-   "flips": 2,
+   "pairs": 54,
+   "flips": 9,
    "opposite": 0
   },
   "ee_ttbar_nlo_10000": {
@@ -661,5 +1453,10 @@
    "opposite": 0
   }
  },
- "not_counted": []
+ "not_counted": [
+  "step 22c: continuations of step 21's runs from step 23320",
+  "step 24: continuations of step 21's runs from step 23320",
+  "step 27c: continuations of step 21's runs from step 3540",
+  "step 32: no trajectories yet"
+ ]
 }
