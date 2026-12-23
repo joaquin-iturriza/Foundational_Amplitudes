@@ -116,29 +116,31 @@
 "color": "blue",
 "marker": "s",
 "label": "from scratch, NLL",
-"line": "-"
+"line": "-",
+"dx": 0.91
 },
 "scrvbmsesrch": {
 "color": "blue",
 "marker": "s",
 "label": "from scratch, MSE",
 "line": "--",
-"open": true,
-"dx": 1.04
+"dx": 0.97,
+"open": true
 },
 "ftLvbpropsrch": {
 "color": "vermillion",
 "marker": "P",
 "label": "fine-tuned, NLL",
-"line": "-"
+"line": "-",
+"dx": 1.03
 },
 "ftLvbmsesrch": {
 "color": "vermillion",
 "marker": "P",
 "label": "fine-tuned, MSE",
 "line": "--",
-"open": true,
-"dx": 1.04
+"dx": 1.1,
+"open": true
 }
 },
 "process": "$u\\bar u\\to d\\bar d g$, one loop",

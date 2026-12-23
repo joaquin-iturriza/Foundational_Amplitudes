@@ -502,11 +502,11 @@ def matchedfig():
     s = json.load(open(os.path.join(SPECS, "uuddg_msesrch_curve.json")))
     s["out"] = os.path.join(FIG, "uuddg_msesrch_matched_curve")
     s["arms"], s["records"] = {}, []
-    for a, lab in (("scrvbpropsrch", "from scratch, NLL"), ("scrvbmsesrch", "from scratch, MSE"),
-                   ("ftLvbpropsrch", "fine-tuned, NLL"), ("ftLvbmsesrch", "fine-tuned, MSE")):
+    for a, lab, dx in (("scrvbpropsrch", "from scratch, NLL", 0.91), ("scrvbmsesrch", "from scratch, MSE", 0.97),
+                       ("ftLvbpropsrch", "fine-tuned, NLL", 1.03), ("ftLvbmsesrch", "fine-tuned, MSE", 1.10)):
         mse = "mse" in a
         s["arms"][a] = {"color": "blue" if a.startswith("scr") else "vermillion", "marker": "s" if a.startswith("scr") else "P",
-                        "label": lab, "line": "--" if mse else "-", **({"open": True, "dx": 1.04} if mse else {})}
+                        "label": lab, "line": "--" if mse else "-", "dx": dx, **({"open": True} if mse else {})}
         for k in KS[:3]:
             m = c[f"{a}/d{k}"]["med_abs_ln"]
             s["records"].append({"arm": a, "x": 10 ** (k / 2), "y": m["median"],
