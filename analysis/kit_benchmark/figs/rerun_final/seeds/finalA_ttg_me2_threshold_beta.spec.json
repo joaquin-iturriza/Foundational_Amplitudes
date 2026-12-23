@@ -945,11 +945,6 @@
   }
  ],
  "arms": {
-  "truth": {
-   "label": "truth",
-   "color": "black",
-   "marker": null
-  },
   "final": {
    "color": "vermillion",
    "marker": "s",
@@ -964,6 +959,13 @@
    "color": "purple",
    "marker": "^",
    "label": "LLoCa + Maitre, $\\eta=0.012$"
+  },
+  "truth": {
+   "label": "truth",
+   "color": "black",
+   "marker": null,
+   "lw": 1.5,
+   "zorder": 10
   }
  },
  "ylabel": "$\\mathrm{med}\\,\\log|\\mathcal{M}|^2$",

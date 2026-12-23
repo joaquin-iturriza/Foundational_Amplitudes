@@ -68,7 +68,7 @@ def main():
         arms[k + "_t"] = {"label": l, "color": c, "marker": None}
         if m:
             arms[k] = {"label": None, "color": c, "marker": m, "line": ""}
-    arms["k"] = {"label": "network", "color": "black", "marker": "o", "line": "", "key": True}
+    arms["k"] = {"label": "markers: networks", "color": "black", "marker": None, "line": "", "key": True}
     draw({"kind": "metric", "records": recs, "arms": arms, "xscale": "log", "xlabel": LIM["coll_tg"][1], "process": PROC, "process_loc": "lower right", "legend": "upper left", "legend_pt": "min",
           "h_mult": 1.6, "ylim": [-2.3, None], "fit_top": True, "fit_pad": 0.06, "ylabel": r"$\log(|\mathcal{M}|^2/F)-\log(|\mathcal{M}|^2/F)_{0.08}$"}, "scalars/ttg_deadcone_target")
     print(json.dumps(out, indent=1).replace("\n", " "))

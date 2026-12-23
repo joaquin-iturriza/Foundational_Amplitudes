@@ -81,7 +81,8 @@ def limits(kind):
             for i, x in enumerate(b["x"]):
                 v = [LN * r["pred"][i] for r in b["arms"][a]]
                 recs += [rec(v, arm=a, x=x), rec([u - LN * b["truth"][i] for u in v], arm=a, x=x, lower=True)]
-        draw({**base, "records": recs, "arms": {"truth": {"label": "truth", "color": "black", "marker": None}, **ARMS}, "ylabel": r"$\mathrm{med}\,\log|\mathcal{M}|^2$",
+        draw({**base, "records": recs, "arms": {**ARMS, "truth": {"label": "truth", "color": "black", "marker": None, "lw": 1.5, "zorder": 10}}   # last and on top: the markers hid it (cold read)
+              , "ylabel": r"$\mathrm{med}\,\log|\mathcal{M}|^2$",
               "process_loc": "lower left", "h_mult": 1.5, "lower": {"ylabel": "pred $-$ truth"}}, f"seeds/finalA_ttg_me2_{fam}")
 
 

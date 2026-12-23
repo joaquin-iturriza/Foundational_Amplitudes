@@ -1092,9 +1092,9 @@
    "marker": null
   },
   "k": {
-   "label": "network",
+   "label": "markers: networks",
    "color": "black",
-   "marker": "o",
+   "marker": null,
    "line": "",
    "key": true
   }
