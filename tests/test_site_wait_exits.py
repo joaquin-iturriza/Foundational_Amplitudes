@@ -67,6 +67,7 @@ class World:
         m._log_empty = lambda rid: False            # a test replaces it; nothing here reaches a site
         m.run_ssh = m.rank_sites = self.no_site
         # the scheduler agrees with the registry (a stuck verdict is confirmed against it); a test replaces it
+        m._never_started = lambda sc, sid: False
         m._sched_state = lambda sc, sid: self.c.execute("SELECT state FROM runs WHERE sched_id=?", (sid,)).fetchone()[0]
         self.c = m.ldb()
         self.beat()
@@ -831,3 +832,43 @@ def test_w18_cpu_job_pending_is_not_stuck_for_free_gpus_elsewhere(world, monkeyp
         w.at(8 * H, "FA-ccin2p3-bbbbbbb1", "COMPLETED")
         code, h = w.wait(["FA-ccin2p3-bbbbbbb1"], every=300)
         assert code == want, (job, code, h)
+
+
+def test_w19_unknown_or_silent_scheduler_confirms_nothing(world, capsys):
+    """review 2026-12-23 item 4: `sacct` with no record (UNKNOWN) must not turn a RUNNING row into a pending one and
+    drop the overtime verdict; the verdict stands, said to be unconfirmed, and the registry is as it was."""
+    w = world()
+    w.add("FA-ccin2p3-ccccccc1", state="RUNNING", wall_h=1, seen=T0)
+    w.m._sched_state = lambda sc, sid: "UNKNOWN"
+    code, h = w.wait(["FA-ccin2p3-ccccccc1"])
+    assert code == 5 and 1 <= h < 1.1, (code, h)
+    assert w.c.execute("SELECT state FROM runs").fetchone()[0] == "RUNNING"
+    assert "not confirmed" in capsys.readouterr().out
+    w = world()
+
+    def down(sc, sid):
+        raise RuntimeError("no answer")
+    w.add("FA-ccin2p3-ccccccc2", state="RUNNING", wall_h=1, seen=T0)
+    w.m._sched_state = down
+    code, h = w.wait(["FA-ccin2p3-ccccccc2"])
+    assert code == 5 and "not confirmed" in capsys.readouterr().out
+
+
+def test_w20_confirming_poll_keeps_a_cancelled_pending_job_cancelled(world):
+    """review item 5: a pending job cancelled outside `site` reads COMPLETED on Jean Zay (no start time): CANCELLED
+    as in the supervisor's pass; and a CANCELLED written by `site cancel` during the poll is not overwritten."""
+    w = world()
+    w.add("FA-ccin2p3-ddddddd1", state="PENDING", wall_h=1, queue_h=1)
+    w.m._sched_state = lambda sc, sid: "COMPLETED"
+    w.m._never_started = lambda sc, sid: True
+    code, h = w.wait(["FA-ccin2p3-ddddddd1"])
+    assert w.c.execute("SELECT state FROM runs").fetchone()[0] == "CANCELLED", (code, h)
+    w = world()
+    w.add("FA-ccin2p3-ddddddd2", state="RUNNING", wall_h=1, seen=T0)
+
+    def raced(sc, sid):
+        w.c.execute("UPDATE runs SET state='CANCELLED' WHERE sched_id=?", (sid,)); w.c.commit()
+        return "COMPLETED"
+    w.m._sched_state = raced
+    w.wait(["FA-ccin2p3-ddddddd2"])
+    assert w.c.execute("SELECT state FROM runs").fetchone()[0] == "CANCELLED"

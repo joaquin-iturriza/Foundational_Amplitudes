@@ -89,7 +89,7 @@ def test_upkeep_cpu_job_result_saved_by_the_supervisor(tmp_path):
     assert "KITZOOM" in open(m.ccj_saved("FA-ccin2p3-0000000a")).read()
     ev = c.execute("SELECT item, kind, acked IS NULL FROM events ORDER BY id").fetchall()
     assert ("*", "RUN", 0) in ev and not any(k == "RUN_DONE" for _, k, _ in ev), ev     # exit 0: saved, quiet
-    assert (None, "RUN", 1) in ev, ev                                                   # exit 3: an open event
+    assert (None, "MAINTAIN", 1) in ev, ev                                              # exit 3: an open event
     assert c.execute("SELECT state FROM runs WHERE id='FA-ccin2p3-0000000a'").fetchone()[0] == "COMPLETED"
 
 
@@ -109,7 +109,7 @@ def test_stale_result_is_saved_before_it_is_discarded(tmp_path):
               "('FA-ccin2p3-0000000c','FA','ccin2p3','5','COMPLETED','*',1,?,'.ccorch/jobs','cmd')", ("ccj_" + key,))
     c.commit()
     sent = []
-    m.run_ssh = lambda sc, cmd_, timeout=None: (sent.append(cmd_), (0, "CCJ_STALEBODY 0 2026-12-20 10:00:00\nKITZOOM {1}\n\n"
+    m.run_ssh = lambda sc, cmd_, timeout=None: (sent.append(cmd_), (0, "CCJ_STALEBODY id=5 rc=0 2026-12-20 10:00:00\nKITZOOM {1}\n\n"
                                                 "CCJ_STALEEND\nCCJ_STALE result of job 5 ended 2026-12-20, unread: discarded\n"
                                                 "CCJ_SUBMITTED 9\n"))[1]
     a = types.SimpleNamespace(project="FA", site="ccin2p3", timeout=60, recurring=False, item=["*"])
@@ -118,3 +118,96 @@ def test_stale_result_is_saved_before_it_is_discarded(tmp_path):
     assert sent[0].count("CCJ_STALEBODY") == 2
     txt = open(m.ccj_saved("FA-ccin2p3-0000000c")).read()
     assert "KITZOOM {1}" in txt and "exit 0" in txt, txt
+
+
+def _sup(tmp, work_events):
+    """the site module on a scratch registry for supervisor passes over CPU-job rows, FA's own work_events setting"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_run_done_waiter import load_site
+    m = load_site(str(tmp), work_events=work_events)
+    m.site_flags = lambda *x: []
+    m.merge_site = lambda *x: {}
+    m.cfg_projects = lambda: {"FA": {"local": str(tmp), "run_ends": {"enabled": True}, "maintain": [], "selftest": []}}
+    m.selftest = lambda p=None: []
+    m.site_of = lambda s: {"scheduler": "slurm", "ssh": "x", "root": "/w"}
+    m._sched_state = lambda sc, sid: "COMPLETED"
+    m._runends_on = lambda pr: True
+    return m
+
+
+def _row(c, rid, site, sid, key, state="COMPLETED", item="*", sub=1):
+    c.execute("INSERT INTO runs (id,project,site,sched_id,state,item,submitted,job,remote_path,note) VALUES "
+              "(?,?,?,?,?,?,?,?,?,?)", (rid, "FA", site, sid, state, item, sub, "ccj_" + key, ".ccorch/jobs", "cmd"))
+    c.commit()
+
+
+def test_failed_upkeep_job_is_told_under_fa_settings(tmp_path):
+    """review item 3: FA runs with work_events = false, which writes a RUN event already acked: a failed '*' CPU job
+    opened nothing there. It opens a MAINTAIN (shown by `outbox take`), with its RUN record acked so it is polled once."""
+    m = _sup(tmp_path, False)
+    c = m.ldb()
+    _row(c, "FA-ccin2p3-0000000d", "ccin2p3", "21", "kx", state="SUBMITTED")
+    m.run_ssh = lambda sc, cmd, timeout=None: (0, "CCJ_ID 21\nCCJ_RC 3\nboom\n--- slurm log ---\n")
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    ev = c.execute("SELECT item, kind, acked IS NULL FROM events ORDER BY id").fetchall()
+    assert (None, "MAINTAIN", 1) in ev and ("*", "RUN", 0) in ev, ev
+    assert "exit 3" in open(m.ccj_saved("FA-ccin2p3-0000000d")).readline()
+    n = len(ev)
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    assert c.execute("SELECT COUNT(*) FROM events").fetchone()[0] == n          # not polled or told again
+
+
+def test_stale_save_survives_the_next_supervisor_pass(tmp_path):
+    """review item 1: job A's result saved at the stale discard, job B (same key) submitted by that call; the
+    supervisor's next pass over A reads the site, where the files are B's now: A's file and failure stand."""
+    import hashlib
+    m = _sup(tmp_path, False)
+    cmd = "python3 x.py"
+    key = hashlib.sha1(("FA\0" + cmd).encode()).hexdigest()[:12]
+    c = m.ldb()
+    _row(c, "FA-ccin2p3-0000000a", "ccin2p3", "5", key, state="SUBMITTED")
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_STALEBODY id=5 rc=3 2026-12-20 10:00:00\nA OUTPUT\n\nCCJ_STALEEND\n"
+                                                "CCJ_STALE result of job 5 discarded\nCCJ_SUBMITTED 9\n")
+    a = types.SimpleNamespace(project="FA", site="ccin2p3", timeout=60, recurring=False, item=["*"])
+    m.run_as_job(a, {"scheduler": "slurm", "root": "/w"}, {}, "y", cmd)
+    pa = m.ccj_saved("FA-ccin2p3-0000000a")
+    assert "A OUTPUT" in open(pa).read()
+    # B (sched 9) is registered by that call; its files are on the site now, finished with exit 0
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_ID 9\nCCJ_RC 0\nB OUTPUT\n--- slurm log ---\n")
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    txt = open(pa).read()
+    assert "A OUTPUT" in txt and "B OUTPUT" not in txt and "exit 3" in txt.splitlines()[0], txt
+    ev = c.execute("SELECT item, kind, key FROM events WHERE kind='MAINTAIN'").fetchall()
+    assert any(k.startswith("FA-ccin2p3-0000000a") for _, _, k in ev), ev       # A's failure is told
+    # a run whose files were overwritten and that has no saved copy says so instead of keeping the later job's output
+    _row(c, "FA-ccin2p3-0000000e", "ccin2p3", "6", key, state="SUBMITTED", sub=2)
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_ID 9\nCCJ_RC 0\nB OUTPUT\n--- slurm log ---\n")
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    t2 = open(m.ccj_saved("FA-ccin2p3-0000000e")).read()
+    assert "B OUTPUT" not in t2 and "overwritten by job 9" in t2, t2
+
+
+def test_stale_save_goes_to_the_run_whose_files_they_are(tmp_path):
+    """review item 2: the key does not hold the site: the save is chosen by site and scheduler id, never falls to an
+    older row of another site, and is skipped when that run's result is already kept."""
+    import hashlib
+    m = _sup(tmp_path, False)
+    cmd = "python3 x.py"
+    key = hashlib.sha1(("FA\0" + cmd).encode()).hexdigest()[:12]
+    c = m.ldb()
+    _row(c, "FA-jeanzay-0000000c", "jeanzay", "3", key, state="CANCELLED", sub=1)       # older, another site, no file
+    _row(c, "FA-ccin2p3-0000000a", "ccin2p3", "5", key, sub=2)
+    os.makedirs(m.os.path.join(m.HOME, "ccj_results"), exist_ok=True)
+    open(m.ccj_saved("FA-ccin2p3-0000000a"), "w").write("# kept: exit 0\nSAVED BY THE SUPERVISOR\n")
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_STALEBODY id=5 rc=0 2026-12-20 10:00:00\nSAME OUTPUT\n\nCCJ_STALEEND\n"
+                                                "CCJ_STALE result of job 5 discarded\nCCJ_SUBMITTED 9\n")
+    a = types.SimpleNamespace(project="FA", site="ccin2p3", timeout=60, recurring=False, item=["*"])
+    m.run_as_job(a, {"scheduler": "slurm", "root": "/w"}, {}, "y", cmd)
+    assert not os.path.exists(m.ccj_saved("FA-jeanzay-0000000c"))
+    assert "SAVED BY THE SUPERVISOR" in open(m.ccj_saved("FA-ccin2p3-0000000a")).read()
+    # no registered row for the job: kept under a name of the key and site
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_STALEBODY id=77 rc=0 2026-12-20 10:00:00\nORPHAN\n\nCCJ_STALEEND\n"
+                                                "CCJ_STALE result of job 77 discarded\nCCJ_SUBMITTED 10\n")
+    m.run_as_job(a, {"scheduler": "slurm", "root": "/w"}, {}, "y", cmd)
+    names = os.listdir(m.os.path.join(m.HOME, "ccj_results"))
+    assert any(n.startswith("ccj_%s-ccin2p3-" % key) for n in names), names
