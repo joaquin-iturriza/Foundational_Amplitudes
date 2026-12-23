@@ -26,7 +26,7 @@ class World:
         self.env = {"OUTBOX_DIR": os.path.join(self.d, "outbox"), "OUTBOX_PAUSE": os.path.join(self.d, "pause"),
                     "OUTBOX_RUNS_DB": os.path.join(self.d, "runs.db"), "OUTBOX_STUDIES": os.path.join(self.d, "S.md"),
                     "OUTBOX_NOTICES": os.path.join(self.d, "notices.pending"), "WORDS_LOG": os.path.join(self.d, "log.txt"),
-                    "BATCH_POLL": "0.1", "CLAUDE_PROJECT_DIR": ROOT,
+                    "BATCH_POLL": "0.1", "BATCH_ONCE_S": "0.2", "CLAUDE_PROJECT_DIR": ROOT,
                     "OUTBOX_SUPERVISOR_LOCK": os.path.join(self.d, "supervisor.lock"),
                     "OUTBOX_SUPERVISOR_HEARTBEAT": os.path.join(self.d, "supervisor.hb"),
                     "OUTBOX_SUPERVISOR_OFF": os.path.join(self.d, "supervisor_off"),
@@ -1702,3 +1702,17 @@ def test_60_the_holder_check_does_not_grow_with_past_launches():
     t = time.time()
     ls = w.ob.background_launches(w.tr, "batch_timer.py")
     assert time.time() - t < 3 and [l["ended"] for l in ls] == [True] * 299 + [False]
+
+
+def test_60_an_urgent_report_goes_when_its_check_closes_not_at_the_window():
+    w = World()
+    now = int(time.time())
+    w.sha, rep = _checked(w, now)
+    p = w.holder()
+    _once(w, now - 60, "I need the figure quickly", "none")
+    assert w.prompt(w.report(A, "the figure, 0.31"))["decision"] == "block"
+    time.sleep(0.8)
+    assert p.poll() is None                                                     # not checked yet
+    _once(w, int(time.time()), "I need the figure quickly")                      # its words-check is in
+    assert "he asked for it at once" in p.communicate(timeout=10)[0]
+    assert "0.31" in w.ob.take([S], w.tr) and w.ob.at_once(S, "ft_edge") is None     # and the line is used up

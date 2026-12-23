@@ -312,6 +312,16 @@ def at_once(session, study):
     return next((l for l in lines if sha(l) not in used), None)
 
 
+def due_at_once(session, transcript):
+    """the held report whose study has an unused at-once line and whose checks have closed since it came, or None: the
+    holder wakes for it instead of waiting for the window."""
+    for e in load(session):
+        if e["state"] == "held" and not e["routine"] and at_once(session, e.get("study")) and not blocking(
+                review_checks(session, e, e["study"], transcript)[1]):
+            return e["id"]
+    return None
+
+
 # ------------------------------------------------------------------ the two empty notices (from notification_absorb)
 NOTE_AGENT = re.compile(r"<task-id>(a[0-9a-f]{16})</task-id>")
 WAITING = re.compile(r"<result>This agent has not reported yet: it is waiting on its own background work")
@@ -1149,7 +1159,7 @@ def take(sessions, transcript, emit=lambda text: None):
     """the batch: checked reports, then one line per study for the reports whose checks are missing. The entries are
     marked after `emit` has put the text out, so a crash hands them over again rather than never."""
     routine, helpers, own, groups, done, out, withheld, n = [], [], [], {}, [], [], [], 0
-    all_unchecked, released, named, t0 = set(), set(), set(), now()
+    all_unchecked, released, named, used, t0 = set(), set(), set(), {}, now()
     for s in sessions:
         for e in load(s):
             if e["state"] == "sent":
@@ -1170,11 +1180,14 @@ def take(sessions, transcript, emit=lambda text: None):
         old = [(s, e["id"]) for s, e in es if e["state"] == "withheld"]
         es = sorted((x for x in es if x[1]["state"] != "withheld"), key=lambda x: x[1]["time"])
         ready, open_, unchecked = [], [], []
+        line_ = at_once(es[-1][0], study) if es else None
         for s, e in es:
             line, missing = review_checks(s, e, study, transcript, unchecked)
             if e.get("at_once") and not blocking(missing):
                 missing = []      # it went through at once with its code line named: not judged a second time
             (open_ if missing else ready).append(e)
+            if line_ and not e["routine"] and not e.get("at_once") and not blocking(missing):
+                used[e["id"]] = sha(line_)       # his line has its result: it lets no later one through
             done.append((s, e["id"], "withheld" if missing else "sent"))
             if missing:
                 last = missing
@@ -1238,6 +1251,7 @@ def take(sessions, transcript, emit=lambda text: None):
                 if now_.get(e["id"]) == "withheld" and (e.get("again_at") or 0) > t0:
                     continue                          # it arrived again meanwhile: judged at the next take
                 if e["id"] in now_:
+                    e.update({"at_once": used[e["id"]]} if e["id"] in used else {})
                     e["state"] = now_[e["id"]]
                     e[e["state"] + "_at"] = now()
                     e.update({"unchecked": True} if e["id"] in all_unchecked else {})

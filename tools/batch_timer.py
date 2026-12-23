@@ -97,6 +97,9 @@ NEEDS_CMD = os.environ.get("BATCH_NEEDS_CMD") or "python3 %s --new" % os.path.jo
     os.path.dirname(os.path.abspath(__file__)), "needs_worker.py")
 
 
+ONCE_S = float(os.environ.get("BATCH_ONCE_S", "30"))      # how often a held report with an at-once line is looked at again
+
+
 def needs_new():
     """True when tools/needs_worker.py lists a key take has not shown (exit 3); a failure is no wake (take prints it)."""
     import subprocess
@@ -133,7 +136,7 @@ def main(argv=None):
         return 0
     with open(outbox.pid_path(s), "w") as f:
         f.write("%d %s\n" % (pid, ticks))
-    reason, was_paused, last_nw = "error", False, t0
+    reason, was_paused, last_nw, last_once = "error", False, t0, t0
     try:
         while True:
             t = time.time()
@@ -145,6 +148,11 @@ def main(argv=None):
                 last_nw = t
                 if needs_new():
                     reason = "studies need a worker"
+                    break
+            if not outbox.paused() and t - last_once >= ONCE_S:
+                last_once = t
+                if outbox.due_at_once(s, tr):
+                    reason = "he asked for it at once and its checks have closed"
                     break
             if outbox.paused():
                 was_paused = True
