@@ -1688,3 +1688,17 @@ def test_60_a_report_that_went_at_once_is_not_judged_again():
     _commit(w, "analysis/ft_edge/n.py", now - 30)
     w.ob.add(S, A, "the figure", "in context", t=now, study="ft_edge", at_once="h")
     assert "Checks missing" not in w.ob.take([S], w.tr) and set(_states(w).values()) == {"sent"}
+
+
+def test_60_the_holder_check_does_not_grow_with_past_launches():
+    """2026-12-23: 202 launches in a transcript of 173 MB took 21 s of the prompt hook's 30 s, past which nothing is held"""
+    w = World()
+    for i in range(300):
+        w.bash_bg("toolu_h%d" % i, "python3 tools/batch_timer.py", "b%d" % i)
+        if i < 299:
+            w.bash_end("toolu_h%d" % i, "b%d" % i)
+    with open(w.tr, "a") as f:
+        f.write((J({"type": "assistant", "x": "y" * 1000}) + "\n") * 60000)
+    t = time.time()
+    ls = w.ob.background_launches(w.tr, "batch_timer.py")
+    assert time.time() - t < 3 and [l["ended"] for l in ls] == [True] * 299 + [False]

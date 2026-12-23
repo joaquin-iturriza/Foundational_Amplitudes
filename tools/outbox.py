@@ -204,6 +204,14 @@ def background_launches(transcript, needle):
         data = open(transcript, "rb").read()
     except (OSError, TypeError):
         return []
+    # one pass each for the launch results and the end notices: a transcript of 173 MB with 200 launches took 21 s when each
+    # launch searched it again, and the prompt hook, which then lets a report through unheld, stops at 30 s
+    started, notices = {}, {}
+    for p2, l2 in _lines_with(data, b"Command running in background with ID: "):
+        for t2 in set(re.findall(rb'toolu_\w+', l2)) if b'"tool_result"' in l2 else ():
+            started.setdefault(t2, []).append((p2, l2))
+    for m in re.finditer(rb"<tool-use-id>([^<]+)</tool-use-id>", data):
+        notices.setdefault(m.group(1), []).append(m.start())
     out, seen = [], set()
     for pos, line in _lines_with(data, needle.encode() or b'"run_in_background"'):
         if pos in seen or b'"tool_use"' not in line:
@@ -224,16 +232,18 @@ def background_launches(transcript, needle):
             tu = b.get("id", "")
             rec = {"tool_use_id": tu, "task": None, "pos": pos, "ended": False, "output_file": None,
                    "launched_at": words_log._epoch(r.get("timestamp")), "ended_at": None}
-            for p2, l2 in _lines_with(data[pos:], tu.encode()):
+            for p2, l2 in started.get(tu.encode(), ()):
                 m = re.search(rb"Command running in background with ID: (\w+)", l2)
-                if m and b'"tool_result"' in l2:
+                if m and p2 >= pos:
                     rec["task"] = m.group(1).decode()
                     o = re.search(rb"Output is being written to: (\S+?)\.?(?=\s|\\n|\"|$)", l2)
                     rec["output_file"] = o.group(1).decode() if o else None   # running ones too; the notice's wins
                     break
             if not rec["task"]:
                 continue                      # refused or failed: never launched
-            for p3, l3 in _lines_with(data[pos:], ("<tool-use-id>%s</tool-use-id>" % tu).encode()):
+            for p3 in (x for x in notices.get(tu.encode(), ()) if x >= pos):
+                e3 = data.find(b"\n", p3)
+                l3 = data[data.rfind(b"\n", 0, p3) + 1:e3 if e3 >= 0 else len(data)]
                 rec["ended"] = True
                 m = re.search(rb"<tool-use-id>" + re.escape(tu.encode()) + rb"</tool-use-id>\s*<output-file>([^<]+)"
                               rb"</output-file>", l3.replace(b"\\n", b"\n"))
