@@ -84,9 +84,22 @@ def load(new=True):
         d = json.load(open(os.path.join(DATA, "step24_reads.json")))
         for (a, s), r in runs24().items():
             x = d.get(r["run_dir"], {})
-            if "TRJ" in x and any(q["step"] == T for q in x["TRJ"]["steps"]):
+            if "TRJ" in x:
                 out.setdefault(a, {})[s] = rows(x["TRJ"]["steps"], x.get("OUT"))
     return out
+
+
+def ended(tr):
+    """rule 0: ({arm: {seed: rows}} of the runs whose median is finite at every step read, the others with their first step that is not)"""
+    good, lost = {}, []
+    for a, v in tr.items():
+        for s, x in v.items():
+            bad = [k for k in sorted({*MID, T, *x}) if k > 0 and not np.isfinite(x.get(k, {}).get("val", {}).get("med_r") or np.nan)]
+            if bad:
+                lost.append({"arm": a, "seed": s, "first_step_not_finite_or_unread": bad[0]})
+            else:
+                good.setdefault(a, {})[s] = x
+    return good, lost
 
 
 def E(tr, a, read):
@@ -96,7 +109,12 @@ def E(tr, a, read):
 
 
 def D(tr, a, pairs=PAIRS):
-    return gm([tr[a][s][k + 1]["D"] for s in SEEDS for k in pairs])
+    """None when a seed's outputs-only read is missing"""
+    v = [tr[a][s][k + 1].get("D") for s in SEEDS for k in pairs]
+    return None if None in v else gm(v)
+
+
+div = lambda x, y: None if x is None or y is None else r3(x / y)
 
 
 def ratio(x, y):
@@ -113,7 +131,9 @@ def label(q, b, q0):
 
 
 def read(tr):
-    out = {"pairs": {}, "edge": {}, "f64": {}, "missing": sorted(a for c in COLS for a in c if set(tr.get(a, {})) != set(SEEDS))}
+    tr, lost = ended(tr)
+    out = {"pairs": {}, "edge": {}, "f64": {}, "lost": lost, "held_back": [] if "S_f64" in tr else ["S_f64"],
+           "missing": sorted(a for c in COLS for a in c if set(tr.get(a, {})) != set(SEEDS) and (a != "S_f64" or a in tr))}
     full = lambda *a: all(set(tr.get(x, {})) == set(SEEDS) for x in a)
     for rd in ("mid", "end"):
         for p, (x, y, z, match) in Q.items():
@@ -122,10 +142,12 @@ def read(tr):
                 continue
             q, b = ratio(E(tr, x, rd), E(tr, y, rd))
             q0 = ratio(E(tr, z, rd), E(tr, "S", rd))[0]
-            r = {"q": r3(q), "b": r3(b), "q0": r3(q0), "D_ratio": r3(D(tr, x) / D(tr, y)), "D_ratio_33000": r3(D(tr, x, (33000,)) / D(tr, y, (33000,)))}
-            r["q_over_D_ratio"] = r3(q / r["D_ratio"])
-            bad = [k for k in (("D_ratio",) if rd == "mid" else ("D_ratio", "D_ratio_33000")) if not 1 / 1.5 <= r[k] <= 1.5]
-            if match and bad:
+            r = {"q": r3(q), "b": r3(b), "q0": r3(q0), "D_ratio": div(D(tr, x), D(tr, y)), "D_ratio_33000": div(D(tr, x, (33000,)), D(tr, y, (33000,)))}
+            r["q_over_D_ratio"] = div(q, r["D_ratio"])
+            bad = [k for k in (("D_ratio",) if rd == "mid" else ("D_ratio", "D_ratio_33000")) if r[k] is not None and not 1 / 1.5 <= r[k] <= 1.5]
+            if match and None in (r["D_ratio"], r["D_ratio_33000"]):
+                r["label"] = "no label: step not read"
+            elif match and bad:
                 r["label"] = "step not matched"
             elif rd == "end" and p in MID_ONLY:
                 r["label"] = None
@@ -136,14 +158,35 @@ def read(tr):
             h, b = ratio(E(tr, "LP_down", rd), E(tr, "SPatS_down", rd))
             h0, b0 = ratio(E(tr, "LP", rd), E(tr, "SPatS", rd))
             out["edge"][rd] = {"h": r3(h), "b": r3(b), "control": r3(h0), "control_b": r3(b0),
-                               "label": "survives" if h < 1 / b else "reversed" if h > b else "no lead resolved"}
+                               "label": None}
+            # labelled at mid only (the design's "Fine-tune (mid)"), and only with both at S's step (pairs b and c matched)
+            if rd == "mid" and all("s" in out["pairs"][p]["mid"] for p in "bc"):
+                out["edge"][rd]["label"] = "survives" if h < 1 / b else "reversed" if h > b else "no lead resolved"
     for a in ("SPatS", "LP", "S"):
         if full(a + "_f64"):
             l = np.log(E(tr, a + "_f64", "end") / E(tr, a, "end"))   # paired by seed
             g, b = float(np.exp(l.mean())), float(np.exp(2 * l.std(ddof=1) / np.sqrt(len(l))))
             out["f64"][a] = {"g": r3(g), "b": r3(b), "label": "rounding costs" if g < 1 / b else "no cost resolved"}
+    out["conclusions"] = conclude(out["pairs"])
     out["E"] = {a: {rd: r3(gm(E(tr, a, rd))) for rd in ("mid", "end")} for a in tr if full(a)}
-    out["D"] = {a: {str(k): r3(D(tr, a, (k,))) for k in PAIRS} for a in tr if full(a)}
+    out["D"] = {a: {str(k): div(D(tr, a, (k,)), 1) for k in PAIRS} for a in tr if full(a)}
+    return out
+
+
+def conclude(P):
+    """the design's combined statements per read; "unresolved" when a label they rest on is"""
+    out = {}
+    for rd in ("mid", "end"):
+        L = {p: P[p][rd].get("label") for p in P}
+        res = lambda *ps: "" if all(P[p][rd].get("resolved") for p in ps) else " (unresolved)"
+        ab = (L["a"], L["b"])
+        t = {("closed", "closed"): "the step sets the error", ("open", "open"): "it does not",
+             ("closed", "open"): "a large step is enough to make S as bad, a small one does not repair SPatS"}.get(ab)
+        out[rd] = {"scratch": t + res("a", "b") if t else f"pair by pair: a {ab[0]}, b {ab[1]}" + res("a", "b"),
+                   "through the output layer": (L["d"], L["f"]) == ("closed", "closed"), "output_layer_labels": f"d {L['d']}, f {L['f']}" + res("d", "f")}
+        if rd == "mid":
+            out[rd]["fine_tune"] = ("at S's step the fine-tune is as good as S" if L["c"] == "closed" else f"c {L['c']}") + res("c")
+            out[rd]["fine_tune_output_layer"] = f"e {L['e']}" + res("e")
     return out
 
 
@@ -163,13 +206,25 @@ def beside(tr):
     """without a label: squared errors, the train median; the share of steps the clip binds"""
     d, C = json.load(open(os.path.join(DATA, "step24_reads.json"))), {k: r["run_dir"] for k, r in latest_conts().items() if k[0] in CTL and k[1] in SEEDS}
     C.update({k: r["run_dir"] for k, r in runs24().items()})
-    out = {}
+    out, tr = {}, ended(tr)[0]
     for a in tr:
         w = lambda k, sp, q: r3(gm([tr[a][s][k][sp][q] for s in tr[a]]))
         out[a] = {f"{sp}_{q}_{k}": w(k, sp, q) for k in (33000, T) for sp in ("val", "train") for q in ("mse", "med_r")}
         c = [d[C[a, s]]["CLIP"] for s in tr[a] if "CLIP" in d.get(C[a, s], {})]
         out[a]["clip_share"] = [r3(min(x["share"] for x in c)), r3(max(x["share"] for x in c))] if c else None
     return out
+
+
+def test_med():
+    """test median |ln r| at each run's selected checkpoint, seed geometric mean; no label"""
+    import readout as RO
+    out = {}
+    for st, want in (("s22c", {r["run_dir"]: k for k, r in latest_conts().items() if k[0] in CTL and k[1] in SEEDS}), ("s24", {r["run_dir"]: k for k, r in runs24().items()})):
+        meta, runs = RO.load(st)
+        for t, m in meta.items():
+            if m["run_dir"] in want and t in runs:
+                out.setdefault(want[m["run_dir"]][0], []).append(float(np.median(np.abs(runs[t]["r"].astype(float)))))
+    return {a: {"gm": r3(gm(v)), "lo": r3(min(v)), "hi": r3(max(v)), "n": len(v)} for a, v in out.items()}
 
 
 def plot(name, spec):
@@ -188,7 +243,7 @@ def arm(a, line):
 def fig_step(tr, name):
     """E against D at the three pairs, before and after the step: one curve if the step sets the error"""
     arms, rec = {}, []
-    for a in [x for x in (*CTL, *COLS[0], *COLS[1]) if set(tr.get(x, {})) == set(SEEDS)]:
+    for a in [x for x in (*CTL, *COLS[0], *COLS[1]) if set(tr.get(x, {})) == set(SEEDS) and D(tr, x)]:   # a run without its outputs-only read has no step size
         arms[a] = arm(a, "")
         for i in (0, 1):
             for k in PAIRS:
@@ -268,7 +323,10 @@ def main():
         return fig_step(tr, "controls")
     tr = load()
     out = dict(read(tr), rounding=rounding(), beside=beside(tr))
+    if "--test" in sys.argv:   # after `readout.py collect s24`
+        out["test_med"] = test_med()
     json.dump(out, open(os.path.join(DATA, "s24_read.json"), "w"), indent=1)
+    tr = ended(tr)[0]
     if "--claims" not in sys.argv:
         fig_traj(tr), fig_step(tr, "step"), fig_ratios(out), fig_groups(tr)
     print(json.dumps(out))
@@ -279,22 +337,33 @@ def self_test():
     rng = np.random.default_rng(0)
     d0 = {"S": 1., "SPatS": 7.65, "LP": 4.55, "S_up": 7.65, "SPatS_down": 1., "LP_down": 1., "S_head": 7.65, "SPatS_head": 1., "LP_head": 1.}
 
-    def world(err):
+    def world(err, spoil=lambda tr: None):
         tr = {}
         for a, d in d0.items():
             for s in SEEDS:
                 e = err(a, d) * np.exp(0.02 * rng.normal())
                 tr.setdefault(a, {})[s] = {k: {"val": {"med_r": e}, "D": d} for k in (*MID, T)}
+        spoil(tr)
         return read(tr)
     st = world(lambda a, d: d)
     assert all(st["pairs"][p]["mid"]["label"] == "closed" and st["pairs"][p]["mid"]["resolved"] for p in Q), st
-    assert st["pairs"]["c"]["end"]["label"] is None and st["edge"]["mid"]["label"] != "survives" or abs(np.log(st["edge"]["mid"]["h"])) < 0.05
+    assert st["pairs"]["c"]["end"]["label"] is None and st["edge"]["end"]["label"] is None
+    assert st["edge"]["mid"]["label"] and abs(np.log(st["edge"]["mid"]["h"])) < 0.05
+    assert st["conclusions"]["mid"]["scratch"] == "the step sets the error" and st["conclusions"]["mid"]["through the output layer"], st["conclusions"]
     no = world(lambda a, d: d0[base(a)])
     assert all(no["pairs"][p][r]["label"] == "open" for p in "abdf" for r in ("mid", "end")), no
-    assert no["edge"]["mid"]["label"] == "survives" and st["missing"] == ["LP_f64", "SPatS_f64", "S_f64"]
+    assert no["edge"]["mid"]["label"] == "survives" and st["missing"] == ["LP_f64", "SPatS_f64"] and st["held_back"] == ["S_f64"]
+    assert no["conclusions"]["mid"]["scratch"] == "it does not"
     d0["S_up"] = 3.
     assert world(lambda a, d: d)["pairs"]["a"]["mid"]["label"] == "step not matched"
     assert label(0.5, 1.05, 10)["label"] == "overshoots" and not label(1.7, 1.3, 10)["resolved"]
+    d0["S_up"] = 7.65
+    # a diverged run (trajectory.py's nonfinite row), a NaN median, a run without its outputs-only read
+    for row in ({"nonfinite": True}, {"val": {"med_r": float("nan")}, "D": 1.}):
+        x = world(lambda a, d: d, lambda tr: tr["S_up"][43].update({28661: row}))
+        assert x["pairs"]["a"]["mid"]["label"].startswith("no label") and x["lost"] == [{"arm": "S_up", "seed": 43, "first_step_not_finite_or_unread": 28661}], x["lost"]
+    x = world(lambda a, d: d, lambda tr: [r.update(D=None) for a in ("LP_down", "LP_head") for r in tr[a][42].values()])
+    assert x["pairs"]["c"]["mid"]["label"] == "no label: step not read" and x["pairs"]["e"]["mid"]["label"] == "closed" and x["edge"]["mid"]["label"] is None
     print("ok")
 
 
