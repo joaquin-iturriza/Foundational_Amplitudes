@@ -1,0 +1,128 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "row": "soft",
+   "arm": "final",
+   "x": 0.001403881635048787,
+   "xerr": [
+    0.0009540329510069334,
+    0.008872744238361374
+   ],
+   "panel": 0
+  },
+  {
+   "row": "gluon along $t$",
+   "arm": "final",
+   "x": 0.04721334182437785,
+   "xerr": [
+    0.0010744749741186874,
+    0.013935710834234581
+   ],
+   "panel": 0
+  },
+  {
+   "row": "threshold",
+   "arm": "final",
+   "x": 1.6872828413397583e-05,
+   "xerr": [
+    5.8933537875717e-06,
+    2.7419543272986808e-05
+   ],
+   "panel": 0
+  },
+  {
+   "row": "soft",
+   "arm": "factor_1668",
+   "x": 0.06470442290623701,
+   "xerr": [
+    0.007148440954277913,
+    0.014033149534873335
+   ],
+   "panel": 0
+  },
+  {
+   "row": "gluon along $t$",
+   "arm": "factor_1668",
+   "x": 0.00037602830088344363,
+   "xerr": [
+    0.00016530026942628007,
+    0.0007795783881588553
+   ],
+   "panel": 0
+  },
+  {
+   "row": "threshold",
+   "arm": "factor_1668",
+   "x": 9.123608126904311e-05,
+   "xerr": [
+    4.45084803783614e-05,
+    0.00023782928510276117
+   ],
+   "panel": 0
+  },
+  {
+   "row": "soft",
+   "arm": "factor_0353",
+   "x": 0.010072889825568199,
+   "xerr": [
+    0.006479725477308795,
+    0.0005272453877676053
+   ],
+   "panel": 0
+  },
+  {
+   "row": "gluon along $t$",
+   "arm": "factor_0353",
+   "x": 0.00044210081760659437,
+   "xerr": [
+    0.00037396679816383005,
+    0.0004104777107983709
+   ],
+   "panel": 0
+  },
+  {
+   "row": "threshold",
+   "arm": "factor_0353",
+   "x": 0.00024562136750882324,
+   "xerr": [
+    0.00016608305041710742,
+    0.0006059530523324533
+   ],
+   "panel": 0
+  }
+ ],
+ "arms": {
+  "final": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$",
+   "dy": -0.22
+  },
+  "factor_1668": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre, $\\eta=0.0023$",
+   "dy": 0
+  },
+  "factor_0353": {
+   "color": "purple",
+   "marker": "^",
+   "label": "LLoCa + Maitre, $\\eta=0.012$",
+   "dy": 0.22
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$|p_{\\rm pred}-p_{\\rm true}|$",
+ "row_in": 0.26,
+ "band": 3,
+ "join": false,
+ "legend": "upper left",
+ "legend_pt": "min",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ttg_bench_exponent_seeds"
+}

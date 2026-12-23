@@ -75,13 +75,14 @@ def mse():
     """the mean squared error beside the median: the bulk core and the deepest bin of each limit, seed median with the
     lowest to the highest seed; the t t~ factor network with hard points as in core()"""
     V = seed_values("mse")
+    V[UUGG]["slim_ft"] = rows(load(RF + "kit_zoom_kit41.json")[UUGG], "slim_ft", "mse")
     REG = {UUG: [("core", "core"), ("coll_y", r"$q\,g$ collinear"), ("soft_x", "soft")],
            UUGG: [("core", "core"), ("coll_gg_y", r"$g\,g$ collinear"), ("coll_qg_y", r"$q\,g$ collinear"), ("soft_x", "soft")],
            TT: [("core", "core"), ("threshold_beta", "threshold"), ("sudakov_sqrts", r"$44.7$ TeV")]}
     P = {UUG: r"$u\bar ug$", UUGG: r"$u\bar ugg$", TT: r"$t\bar t$"}
     panels = [("from scratch", {UUG: ("slimR_A", "factor_A"), UUGG: ("slimR_A", "factor_A"), TT: ("VBU_A", "factor_A")}),
               ("+hard", {UUG: ("slimR_B", "factor_B"), UUGG: ("slimR_B", "factor_B"), TT: ("VBU_B", "factor_B_43_44")}),
-              ("fine-tuned", {UUG: ("slimR_A", None, "slim_ft"), TT: ("VBU_A", None, "VBU_ft")})]
+              ("fine-tuned", {UUG: ("slimR_A", None, "slim_ft"), UUGG: ("slimR_A", None, "slim_ft"), TT: ("VBU_A", None, "VBU_ft")})]
     recs = []
     for i, (_, prot) in enumerate(panels):
         for p, ks in prot.items():
@@ -370,16 +371,16 @@ def bench():
 def ft():
     """median |ln| of the tree fine-tunes from a pretraining without q qbar g processes: the final setup's and the earlier
     LLoCa + Maitre one (the best trial of its search, one run), each beside its own network from scratch. t t~ is left
-    out (D859). Three seeds per arm but for the one-run arms: the LLoCa fine-tunes and the final setup's on u u~ g g."""
+    out (D859). Three seeds per arm but for the LLoCa fine-tunes, one run each."""
     V, Q = seed_values(), load(RF + "kit_zoom_refs_maitre.json")
-    one = {UUGG: rows(load(RF + "kit_zoom_final_ft_qqg.json")[UUGG], "ft_heldout_final")}
+    V[UUGG]["slim_ft"] = rows(load(RF + "kit_zoom_kit41.json")[UUGG], "slim_ft")
     REG = {UUG: [("core", "core"), ("coll_y", r"$q\,g$ collinear"), ("soft_x", "soft")],
            UUGG: [("core", "core"), ("coll_gg_y", r"$g\,g$ collinear"), ("coll_qg_y", r"$q\,g$ collinear"), ("soft_x", "soft")]}
     recs, out = [], {}
     for i, (new, old) in enumerate((("ft", "ft_heldout_maitre"), ("scratch", None))):
         for p, regs in REG.items():
             for reg, lab in regs:
-                for a, blk in (("final", (V[p]["slim_ft"] if p == UUG else one[p]) if i == 0 else V[p]["slimR_A"]),
+                for a, blk in (("final", V[p]["slim_ft"] if i == 0 else V[p]["slimR_A"]),
                                ("factor", rows(Q[p], old) if old else V[p]["factor_A"])):
                     s = stat(deep(blk[reg], reg)); m = s["med"]
                     out[f"{new}.{p}.{a}.{reg}"] = s

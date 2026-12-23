@@ -1,0 +1,145 @@
+"""kit_benchmark step 41's figures: e+e- -> t t~ g at the final setup against two LLoCa + Maitre factor points, and the
+u u~ g g fine-tune at three seeds. From data/rerun_final/kit_zoom_kit41.json, kit_result_kit41.json (all from scratch or
+fine-tuned on bulk events, three seeds an arm); points the seed median, bars the lowest to the highest seed.
+
+    python3 analysis/kit_benchmark/kit41_figs.py [name ...]   # all when no name: err me2 along scalars bench ft
+
+err      seeds/finalA_ttg_<limit>: median |ln(pred/true)| per bin
+me2      seeds/finalA_ttg_me2_<limit>: the median ln|M|^2 of the prediction beside the truth's, their difference below
+along    no figure: the prediction over the truth along the top and the share of bulk events there (JSON)
+scalars  scalars/ttg_{median,mse}_seeds: median |ln| and <ln^2>, core, whole bulk, deepest bin of each limit
+bench    scalars/ttg_bench_<score>_seeds: the benchmark's own scores, with the calls by seed_bars.py's rule (JSON last line)
+ft       seeds/finalft_qqg_ee_uugg_me2_<limit>: the u u~ g g fine-tune against from scratch"""
+import json, os, subprocess, sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+from kit41_read import TTG  # noqa: E402
+from seed_bars import RF, ROOT, UUGG, call, deep, load, rows, stat  # noqa: E402
+from seed_figs import FACTOR, FINAL, S34, STYLE, points  # noqa: E402
+
+F, Z41, LN = "analysis/kit_benchmark/figs/rerun_final/", RF + "kit_zoom_kit41.json", np.log(10)
+RUNS = {"final": "final_slim", "factor_1668": "hpo_asym_hp1668", "factor_0353": "hpo_asym_hp0353"}
+ARMS = {"final": {**FINAL, "label": "slim $R$"}, "factor_1668": {**FACTOR, "label": r"LLoCa + Maitre, $\eta=0.0023$"},
+        "factor_0353": {"color": "purple", "marker": "^", "label": r"LLoCa + Maitre, $\eta=0.012$"}}
+LIM = {"soft_x": ("x", r"$x=2E_g/\sqrt{s}$", "soft"), "coll_tg": ("ctg", r"$1-\cos\theta_{tg}$", r"gluon along $t$"), "threshold_beta": ("beta", r"$\beta$", "threshold")}
+PROC = r"$e^+e^-\to t\bar t g$"
+MED, MSE = (r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", r"$\langle\log^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$")
+
+
+def draw(spec, out):
+    p = os.path.join(ROOT, F, out + ".spec.json")
+    json.dump({**spec, "out": F + out}, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, "tools/plot.py", p], cwd=ROOT, check=True)
+
+
+def rec(v, **k):
+    m = float(np.median(v))
+    return {**k, "y": m, "yerr": [m - float(min(v)), float(max(v)) - m]}
+
+
+def span():
+    """the range of each limit's variable over 1e5 bulk events of the generator the training set comes from"""
+    from kit_ttg import bulk, variables
+    q = variables(bulk(100000, 172.5, np.random.default_rng(0)), 172.5)
+    return {f: {"lo": float(np.min(q[v])), "hi": float(np.max(q[v])), "label": "bulk events' range"} for f, (v, *_) in LIM.items()}
+
+
+def along():
+    """what the text quotes of the gluon close to a top: exp of the median ln|M|^2 of the prediction less the truth's, per bin of 1 - cos theta_tg,
+    and the share of 2e5 bulk events with 1 - cos theta below 0.01 to either top"""
+    from kit_ttg import _cos, bulk
+    b, out = load(Z41)[TTG]["fams"]["coll_tg"]["all"], {}
+    for a in ARMS:
+        v = np.exp(LN * (np.array([r["pred"] for r in b["arms"][a]]) - b["truth"]))   # [seeds x bins]
+        out[a] = {"deepest": float(np.median(v[:, 0])), "deepest_seeds": v[:, 0].tolist(), "x": b["x"], "ratio": np.median(v, axis=0).tolist()}
+    ev = bulk(200000, 172.5, np.random.default_rng(1))
+    out["share_1-cos_below_0.01"] = float(np.mean(np.minimum(1 - _cos(ev[:, 2], ev[:, 4]), 1 - _cos(ev[:, 3], ev[:, 4])) < 0.01))
+    print(json.dumps(out))
+
+
+def limits(kind):
+    S = span()
+    for fam, (_, xl, _) in LIM.items():
+        if kind == "me2" and fam == "threshold_beta":   # |M|^2 is flat there and every network within 0.01: nothing to see
+            continue
+        b = load(Z41)[TTG]["fams"][fam]["all"]
+        base = {"kind": "metric", "xscale": "log", "xlabel": xl, "process": PROC, "xspan": S[fam], "fit_top": True, "fit_pad": 0.06, "legend": "upper left", "legend_pt": "min"}
+        if kind == "err":
+            recs = [rec([r["lnmed"][i] for r in b["arms"][a]], arm=a, x=x) for a in ARMS for i, x in enumerate(b["x"])]
+            draw({**base, "records": recs, "arms": ARMS, "yscale": "log", "ylabel": MED, "process_loc": "lower left", "h_mult": 1.5}, f"seeds/finalA_ttg_{fam}")
+            continue
+        recs = [{"arm": "truth", "x": x, "y": LN * t} for x, t in zip(b["x"], b["truth"])]
+        for a in ARMS:
+            for i, x in enumerate(b["x"]):
+                v = [LN * r["pred"][i] for r in b["arms"][a]]
+                recs += [rec(v, arm=a, x=x), rec([u - LN * b["truth"][i] for u in v], arm=a, x=x, lower=True)]
+        draw({**base, "records": recs, "arms": {"truth": {"label": "truth", "color": "black", "marker": None}, **ARMS}, "ylabel": r"$\mathrm{med}\,\log|\mathcal{M}|^2$",
+              "process_loc": "lower left", "h_mult": 1.5, "lower": {"ylabel": "pred $-$ truth"}}, f"seeds/finalA_ttg_me2_{fam}")
+
+
+def scalars():
+    for key, xl, name in (("lnmed", MED, "median"), ("mse", MSE, "mse")):
+        recs = []
+        for a in ARMS:
+            V = rows(load(Z41)[TTG], a, key)
+            for reg, lab in (("core", "core"), ("bulk", "whole bulk"), *((f, q[2]) for f, q in LIM.items())):
+                d = rec(deep(V[reg], reg)); recs.append({"row": lab, "arm": a, "x": d["y"], "xerr": d["yerr"]})
+        one(recs, xl, name)
+
+
+def one(recs, xl, name):
+    dy = dict(zip(ARMS, (-0.22, 0, 0.22)))
+    draw({"kind": "rows", "records": [{**d, "panel": 0} for d in recs], "arms": {a: {**s, "dy": dy[a]} for a, s in ARMS.items()}, "panels": [{"label": ""}], "xscale": "log",
+          "xlabel": xl, "row_in": 0.26, "band": 3, "join": False, "legend": "upper left", "legend_pt": "min"}, f"scalars/ttg_{name}_seeds")
+
+
+def bench():
+    J = load(RF + "kit_result_kit41.json")["runs"]
+    R = {a: [J[f"kit_A_{TTG}_n100000_t1831_{t}_seeds_seed{s}"] for s in (42, 43, 44)] for a, t in RUNS.items()}
+    M, P = r"|\mathcal{M}|^2_{\rm pred}", r"|\mathcal{M}|^2_{\rm true}"
+    SC = {"bias": rf"$|\langle\log_{{10}}({M}/{P})\rangle|$", "p99_abs": rf"$Q_{{0.99}}\,|\log_{{10}}({M}/{P})|$",
+          "me2_weighted_rel_err": rf"$\sum|{M}-{P}|\,/\,\sum{P}$", "exponent": r"$|p_{\rm pred}-p_{\rm true}|$"}
+    lab = lambda st: "whole bulk" if st == "bulk" else next(q[2] for f, q in LIM.items() if st.startswith(f))
+    out = {}
+    for k, xl in SC.items():
+        recs = []; T = {a: {} for a in ARMS}
+        for a, rs in R.items():
+            if k == "exponent":
+                for n in rs[0]["slopes"]:
+                    T[a][n.split("/")[0]] = [abs(r["slopes"][n]["pred"] - r["slopes"][n]["truth"]) for r in rs]
+            else:
+                for n in rs[0]["strata"]:
+                    T[a][n.split("/")[1]] = [abs(r["strata"][n][k]) for r in rs]
+            for st in ("bulk", *LIM):
+                n = next((q for q in T[a] if q in (st, f"{st}_1e-07_1e-06", f"{st}_0.0001_0.001") and (st != "coll_tg" or "0.0001" not in q)
+                          and (st != "soft_x" or "0.0001" not in q)), None)
+                if n:
+                    d = rec(T[a][n]); recs.append({"row": lab(n), "arm": a, "x": d["y"], "xerr": d["yerr"]})
+        one(recs, xl, "bench_" + k)
+        for b in ("factor_1668", "factor_0353"):
+            c = {st: call(stat(T["final"][st]), stat(T[b][st])) for st in T["final"]}
+            for st, v in c.items():
+                out[f"{k}.{b}.{st}"] = {"final": float(np.median(T["final"][st])), "ref": float(np.median(T[b][st])), **v}
+                if v["call"] == "worse":
+                    print(f"WORSE {k} {b} {st}  {np.median(T['final'][st]):.3g} against {np.median(T[b][st]):.3g}  R {v['R']:.3g}  bar {v['bar']:.3g}")
+    for b in ("factor_1668", "factor_0353"):
+        q = [v["call"] for n, v in out.items() if f".{b}." in n]
+        out[f"calls.{b}"] = {"better": q.count("better"), "inside": q.count("inside the bar"), "worse": q.count("worse"), "n": len(q)}
+        print(b, out[f"calls.{b}"])
+    print(json.dumps(out))
+
+
+def ft():
+    for fam in ("coll_qg_y", "coll_gg_y", "soft_x"):
+        spec = json.load(open(os.path.join(ROOT, f"{F}seeds/finalA_all_{UUGG}_{fam}.spec.json")))
+        spec["arms"] = STYLE["finalft_qqg"]
+        spec["records"] = points("a0", [(Z41, "slim_ft")], UUGG, fam) + points("a2", [(S34, "slimR_A")], UUGG, fam)
+        draw(spec, f"seeds/finalft_qqg_{UUGG}_{fam}")
+
+
+ALL = {"err": lambda: limits("err"), "me2": lambda: limits("me2"), "along": along, "scalars": scalars, "bench": bench, "ft": ft}
+if __name__ == "__main__":
+    for n in sys.argv[1:] or ALL:
+        ALL[n]()

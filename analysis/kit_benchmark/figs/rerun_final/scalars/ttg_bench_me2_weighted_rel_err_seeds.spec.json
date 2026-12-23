@@ -1,0 +1,158 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "row": "whole bulk",
+   "arm": "final",
+   "x": 0.0031704909654949286,
+   "xerr": [
+    0.0004773455118952754,
+    7.052171092362903e-05
+   ],
+   "panel": 0
+  },
+  {
+   "row": "soft",
+   "arm": "final",
+   "x": 0.28341536425155034,
+   "xerr": [
+    0.008993230868084623,
+    0.0070262150861853945
+   ],
+   "panel": 0
+  },
+  {
+   "row": "gluon along $t$",
+   "arm": "final",
+   "x": 1.069254619928586,
+   "xerr": [
+    0.07071294934690431,
+    0.35777703202305666
+   ],
+   "panel": 0
+  },
+  {
+   "row": "threshold",
+   "arm": "final",
+   "x": 0.0012918294176846382,
+   "xerr": [
+    0.0002728889035352438,
+    0.00029883346548308445
+   ],
+   "panel": 0
+  },
+  {
+   "row": "whole bulk",
+   "arm": "factor_1668",
+   "x": 0.0019679784312159406,
+   "xerr": [
+    6.111137857270593e-05,
+    0.00017300071396601346
+   ],
+   "panel": 0
+  },
+  {
+   "row": "soft",
+   "arm": "factor_1668",
+   "x": 0.7380045695532597,
+   "xerr": [
+    0.15057229078135392,
+    0.013427664014747043
+   ],
+   "panel": 0
+  },
+  {
+   "row": "gluon along $t$",
+   "arm": "factor_1668",
+   "x": 0.02609600391055953,
+   "xerr": [
+    0.01111054874838444,
+    0.014462139279465505
+   ],
+   "panel": 0
+  },
+  {
+   "row": "threshold",
+   "arm": "factor_1668",
+   "x": 0.011758952947288443,
+   "xerr": [
+    0.005774950022647132,
+    0.00875970807717699
+   ],
+   "panel": 0
+  },
+  {
+   "row": "whole bulk",
+   "arm": "factor_0353",
+   "x": 0.0015467149693268508,
+   "xerr": [
+    0.00038741347693552913,
+    8.350705337917914e-05
+   ],
+   "panel": 0
+  },
+  {
+   "row": "soft",
+   "arm": "factor_0353",
+   "x": 0.3066917203791825,
+   "xerr": [
+    0.16382754882122025,
+    0.05719183751270812
+   ],
+   "panel": 0
+  },
+  {
+   "row": "gluon along $t$",
+   "arm": "factor_0353",
+   "x": 0.016873978103533874,
+   "xerr": [
+    0.007169228188506226,
+    0.016533744226686832
+   ],
+   "panel": 0
+  },
+  {
+   "row": "threshold",
+   "arm": "factor_0353",
+   "x": 0.007987564632569001,
+   "xerr": [
+    0.003071996082523727,
+    0.015110688161737678
+   ],
+   "panel": 0
+  }
+ ],
+ "arms": {
+  "final": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$",
+   "dy": -0.22
+  },
+  "factor_1668": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre, $\\eta=0.0023$",
+   "dy": 0
+  },
+  "factor_0353": {
+   "color": "purple",
+   "marker": "^",
+   "label": "LLoCa + Maitre, $\\eta=0.012$",
+   "dy": 0.22
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$\\sum||\\mathcal{M}|^2_{\\rm pred}-|\\mathcal{M}|^2_{\\rm true}|\\,/\\,\\sum|\\mathcal{M}|^2_{\\rm true}$",
+ "row_in": 0.26,
+ "band": 3,
+ "join": false,
+ "legend": "upper left",
+ "legend_pt": "min",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ttg_bench_me2_weighted_rel_err_seeds"
+}
