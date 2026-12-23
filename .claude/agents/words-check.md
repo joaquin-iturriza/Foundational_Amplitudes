@@ -23,6 +23,11 @@ Do this:
    - NOT DONE: nothing in the work does it.
    - CONTRADICTED: the work does something his words exclude; quote both.
    - UNCLEAR: his words read two ways; name both readings and which one the work took.
+   A request for every, all or any known X is DONE only against your own list of them from the sources, each with its
+   state.
+   For each run behind a figure or number, `python3 tools/decided.py --run <its config.yaml>` (not local: `site fetch
+   <run>`) prints the settings that depart from what he decided: each is CONTRADICTED unless his words, or a D<n> in
+   its sweep config's `decided_exempt`, allow it.
 3. Also list anything in the work that his words did not ask for and that changes what he asked for (a narrowing, a
    substitution, a rule of his dropped).
 

@@ -54,12 +54,17 @@ Results
   its label.
 - Before you report a finding, the section's checks are done (CLAUDE.md, How work runs), in this order: words-check
   on the draft figures and text first (its drawable gaps are drawn), then repo-reviewer on your commits,
-  notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check, whose new PARTLY
-  or NOT DONE items become next steps in the report; a CONTRADICTED one is fixed first; an UNCLEAR one is a
-  question to Joaquin.
-- An open review is a section line `- open review: <kind> <agent id> <range> <its FIX items, one line each>`,
-  removed when that reviewer passes; a fresh worker continues that reviewer by SendMessage, or, when it cannot be
-  reached, briefs a fresh one with the base sha, those items and the fix diff only.
+  notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check, a new one for each
+  hand-back; a CONTRADICTED item is fixed first; an UNCLEAR one is a question to Joaquin.
+- Each PARTLY, NOT DONE or CONTRADICTED item of a words-check, and each one a survey of yours found and left out, has a
+  numbered step by the end of that turn (left out on purpose: closed `(done: left out, <why>)`). The check's record:
+  `words-check <date> on <what it covered> (<agent id>), open [31] (1 4) [32] (7)`, each step followed by the list's
+  items it does, or `..., nothing open`; no colon after the date.
+- An open review, one not started or not back when you report included, is a section line `- open review: <kind>
+  <agent id, or "not started"> <range> <its FIX items, one line each>`, removed when that reviewer passes (a cold
+  read's also when the figure goes out as fallen short). It holds your finding back from Joaquin: when the last check
+  closes, report the finding again, whole, not as ROUTINE. A fresh worker continues that reviewer by SendMessage, or,
+  when it cannot be reached, briefs a fresh one with the base sha, those items and the fix diff only.
 - A finding whose checks are running is reported before you build the next step, or the main session is asked for
   a part worker for it.
 - Paper text: load the paper-writing-style skill.

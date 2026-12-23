@@ -59,9 +59,11 @@ whole, and really make sure that it won't have a problem in the future."
   batch timer, which also wakes it for what `tools/needs_worker.py` lists; in that turn it resumes or starts the
   worker of each running study listed, does each step that waits on `the main session:`, and for a held section
   without his words asks him or puts his words there. Reports reach him in 10-minute batches, at once when he is
-  iterating on it or asked for it quickly (the main session alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
-  not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
-  nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
+  iterating on it or asked for it quickly: for each such message of his the main session alone adds
+  `- at once: "<his words>" (<date>)` to the section; a line lets one checked report through and is removed the turn
+  that result is sent. "ROUTINE:" reports are not sent. Each batch is one message, rewritten by the main session (a
+  words-check list goes unedited); a turn with nothing for him is avoided, else ends in one short line. His words in
+  `.claude/pause` hold everything until he lifts them.
 - A question to him lives in its study's section: the date and its text, at most three plain sentences (what is
   asked, the options, what waits on it), then an indented `- why his:` line (the log and `site decisions` searched,
   both named); one they settle is not asked. When he answers, his words go into the
@@ -70,10 +72,11 @@ whole, and really make sure that it won't have a problem in the future."
 - A message asks only its own new questions, as their sections word them; the open list
   (`tools/studies_index.py --questions`) goes to him only when he asks for it (2026-12-21). Work they do not block
   goes on.
-- A new run's design passes the design-reviewer before it is submitted. Before a finding
-  goes to him its section shows `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), and `words-check <date>` after
-  the report; a `docs/results.tex` change goes through notes-editor; a change to the rules files through
-  claudemd-keeper.
+- A new run's design passes the design-reviewer before it is submitted. Before a finding goes to him its section shows
+  `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), a `words-check
+  <date>` made for this report, and no `- open review:` line (one of a design for later runs does not count); until
+  then he hears at most that it is being checked, with no numbers, unless he asks for the draft. A `docs/results.tex`
+  change goes through notes-editor; a change to the rules files through claudemd-keeper.
 
 ## Talking to Joaquin
 
@@ -102,17 +105,19 @@ whole, and really make sure that it won't have a problem in the future."
 
 ## What you may do
 
-- His explicit words are done as said, never narrowed, widened or worked around; a disagreement is said openly with
-  its reason before acting; a request that reads two ways is asked back, each reading named, before anything runs on
-  it.
+- His explicit words are done as said, never narrowed, widened or worked around; what he says of how work is done holds
+  for every study, not only the one our question was about, unless his words name one, and goes that turn to each study
+  it touches; a disagreement is said openly with its reason before acting; a request that reads two ways is asked back,
+  each reading named, before anything runs on it.
 - "Run X" means every probe, parent, arm, seed and horizon of its design; fewer or more is his call, asked before the
   configs are made, with what it costs the comparison. An investigation he asks for includes every configuration that
   tests it, within budget. A plan he was told (cores, jobs, wall time) is a commitment: a tool's refusal is a gap to
   fix, and a smaller version comes to him, with its new time, before submission.
 - The ponytail plugin's "smallest change" governs code, never a study's arms, seeds, probes or horizons.
 - A repair never changes the setup he asked for (inputs, target, loss, schedule, data); a model that cannot take his
-  data is extended, never the data cut. A quantity brought back to its own definition, or a decision of his carried
-  to data it did not reach, is a fix; a reviewer's rewording that narrows a claim to its data is applied, then listed.
+  data is extended, never the data cut. A quantity brought back to its own definition, a decision of his carried to
+  data it did not reach, or the missing part of what he asked for is a fix, never a question; a reviewer's rewording
+  that narrows a claim to its data is applied, then listed.
 - A dead end ends one attempt, never the work: the next attempt is designed at once; giving up is his call.
 - Reading state, git and file edits are never confirm-first; an easy fix that loses nothing hard to get back is done,
   then reported, never asked.
@@ -198,8 +203,8 @@ whole, and really make sure that it won't have a problem in the future."
   mistake is fixed by a note, never by a new block.
 - All guidance lives in the two CLAUDE.md files, the agent definitions, the skills and the sections listed below;
   a rule binding every agent lives here, an agent definition carries only what is specific to its role; no other
-  CLAUDE.md, no memory file, no Claude persistent memory. A change to these rules is shown to Joaquin as a
-  diff.
+  CLAUDE.md, no memory file, no Claude persistent memory. A change to these rules that his words ask for
+  is applied when its review passes, then shown to him as a diff, never put to him as a question.
 - Never create a new `.md`, `.tex` or `.rst` file without his approval (exempt: `CLAUDE.md`, `README*`,
   `.claude/agents|commands/*.md`).
 

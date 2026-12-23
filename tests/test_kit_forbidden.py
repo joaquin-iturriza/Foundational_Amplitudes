@@ -127,6 +127,29 @@ def test_worktree_and_main_isolation():
     assert _hook("cd %s && git commit -m x" % wt, main) == 2
     # and the main checkout's own staged value is refused there
     assert _hook("git commit -m x", main) == 2
+    assert _hook("x=1; cd %s && git -C . commit -m x" % wt, main) == 2          # a later cd reaches the worktree's value
+
+
+def test_later_cd_checks_the_worktree_not_main():
+    """The misfire: `x=1; cd <worktree> && git commit` was read against the main checkout's staged file."""
+    g = lambda *a, cwd: subprocess.run(["git", "-C", cwd] + list(a), check=True, capture_output=True)
+    main, wt = os.path.join(D, "main2"), os.path.join(D, "wt2")
+    os.makedirs(main)
+    g("init", "-q", cwd=main)
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "i", cwd=main)
+    g("worktree", "add", "-q", wt, "-b", "wtb2", cwd=main)
+    open(os.path.join(main, "dirty"), "w").write("x = %s\n" % SECRET)
+    g("add", "dirty", cwd=main)
+    open(os.path.join(wt, "ok"), "w").write("fine 1\n")
+    g("add", "ok", cwd=wt)
+    assert _hook("x=1; cd %s && git commit -m x" % wt, main) == 0
+    assert _hook("cd %s; git commit -m x" % os.path.basename(wt), os.path.dirname(wt)) == 0
+    assert _hook("x=1; git -C %s commit -m x" % wt, main) == 0
+    assert _hook("x=1; cd - && git commit -m x", main) == 2                 # an unresolvable cd: checked as today (main)
+    open(os.path.join(wt, "bad"), "w").write("y = %s\n" % SECRET)
+    g("add", "bad", cwd=wt)
+    assert _hook("x=1; cd %s && git commit -m x" % wt, main) == 2
+    assert _hook("x=1; git -C %s commit -m x" % wt, main) == 2
 
 
 # Two-loop scope rule. Every made-up number is assembled at run time, so this file itself holds no decimal on a line
