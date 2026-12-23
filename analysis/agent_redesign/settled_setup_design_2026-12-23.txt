@@ -1,5 +1,6 @@
-A decided setup stays in force for every study, and the three causes behind it (steps [62] and [63]): design, draft 3
-(2026-12-23). Not built. Draft 1 is 2bdf990d3, draft 2 is 65fb3d6c2. Part I is draft 2's; Part II is new.
+A decided setup stays in force for every study, and the three causes behind it (steps [62] and [63]): design, draft 4
+(2026-12-23). Not built. Draft 1 is 2bdf990d3, draft 2 65fb3d6c2 (reviewed: FIX, 13 changes, applied
+here), draft 3 bcfc883fe.
 
 His words (plan/joaquin_log.txt, 2026-12-23T21:32; D964): "You keep showing me results that use things that are already
 outdated, why do I care about results trained on V/B without U? I really don't get why you keep doing this, or why you
@@ -19,71 +20,69 @@ What failed, since 2026-12-14
   Common cause: a decision is found by the study it is recorded under, not by the setting it fixes.
 
 What exists and is kept
-  config/decided.yaml: one row per setting, with its decision and, for some, the phrases that name it. Its readers today:
-    sweep/lr_law.require_audit (every new sweep config, at submission) and tests/test_decided_defaults.py.
-    submit_guard's reading of it was dropped (design C10: 5 fires, 1 clear catch, 1 misfire) and `plan ask`, the reader of
-    the phrases, was retired with plan.py; the header still names both.
-  The loop target's refusal at load, being built by the loop_r worker (its step [30], experiment.py, uncommitted at this
-    writing): V/B - U becomes the default of any run with a loop pool (data.target_loop_subtract auto), and a NEW training
-    on V/B or V/(BK) whose U is not zero on the pool's own rows is refused, whatever launched it and whichever study. An
-    evaluation, a resumed run and a pool with U = 0 pass. This design does not rebuild or touch it.
+  config/decided.yaml, one row per setting with its decision, and for some the phrases that name it. Read today by
+    sweep/lr_law.require_audit (every new sweep config, at submission) and tests/test_decided_defaults.py. submit_guard's
+    reading was dropped (design C10: 5 fires, 1 clear catch, 1 misfire on inherited base values) and `plan ask`, the
+    reader of the phrases, was retired; both headers still name them and are corrected.
+  The loop target's refusal at load (analysis/loop_r/step30_only_target.patch, the loop_r worker's, not applied yet):
+    V/B - U becomes the default of a run with a loop pool (data.target_loop_subtract auto) and a NEW training on V/B or
+    V/(BK) whose U is not zero on the pool's rows is refused, whatever launched it. Evaluation, resume and U = 0 pass. This
+    design does not rebuild it. Asked of that worker: the same for a new training of a loop pool with a Born on R
+    (target_over_born false) whose U is not zero; until then that case is open.
 
-Design: the same table gets the missing rows, and is read at the three places where the failure passed.
-  1. Rows. data.target_loop_subtract not null [D964] and data.target_loop_factor false [D946], phrases: V/B not followed
-     by - U, V/(BK); the comment names experiment.refuse_vb_without_u as the check that reads the data. The momentum
-     rescale [D561] and the particle inputs, quantum numbers [D965], as rows of phrases only (as checkpoint_selection
-     is today). The D706 rows' exception is relabelled from D748 to D946: the factor R is off because the target is V/B - U.
-     Effect at submission: a new sweep config that sets the U off is refused by the existing require_audit, before
-     it queues; one that leaves it unset trains on V/B - U, the default.
-  2. Phrases read again, by one function decided.named(text): the rows whose setting `text` names and whose decision it does
-     not. It replaces decided.settled, whose only caller is retired. Two callers, both NOTES, never a refusal:
-     - tools/commit_own.py, which every section commit goes through: when the commit turns a section from done or held to
-       running, or adds a step number the section did not have, the note lists each named row whose decision the section
-       does not contain, with Joaquin's words from `site decisions`. Silent once the section names the decision. For (b)
-       it would have printed D561's quote at f37619089.
-     - plot_style.style_warnings, which every figure's save prints and records beside the figure: a legend entry that names
-       V/B without U (or another row) warns with the decision. This is the gap "an analysis or figure on an outdated setup".
-  3. A decision recorded and not carried to the table: tools/studies_index.py (printed at every session start and compaction)
-     lists the decisions in force newer than a row's decision whose quote or covers name that row's setting and which
-     decided.yaml does not cite. For (a) it would have listed D946 against a V/B row from 2026-12-14 on.
-  4. The rules: fa-canonical-setup.txt's target row is in the loop_r worker's diff. One line here for study-worker.md and
-     words-check.md (search `site decisions` by the setting's name before a done study is reopened), as an unapplied diff
-     through claudemd-keeper, to Joaquin.
-  Not proposed: a check of every row at a run's load (draft 1's part 2). Every hour lost was on the loop target, which now
-  has its own load check; a general one would refuse queued trials of running sweeps, relaunched controls and searched values
-  unless an exemption were threaded through every launcher. submit_guard's version was dropped for that kind of reason.
+Design: the table gets the missing rows and is read where the failures passed.
+  1. Rows, in one commit after the loop_r patch lands:
+       data.target_loop_subtract  not null, when data.target_over_born is true   [D964]
+       data.target_loop_factor    false                                          [D946]
+       fine_tune.target_switch    not vb; not vbk                                [D964]
+       data.use_PIDs              false                                          [D965]
+       phrases only (as checkpoint_selection is today): the momentum rescale     [D561]; the batch searched, D904
+     The D706 rows' exception cites D946 in place of D748.
+     An unset key: `departures(..., complete=True)` counts a key the settings do not carry as null, under its row's `when`.
+     complete is true for a run's saved config, and for a sweep config with base_config, whose trials start from an old
+     run's config.yaml and never see the new default (30 of the 32 V/B configs since 2026-12-14). They are refused at
+     submission with "state data.target_loop_subtract: auto in fixed_params". run_trial.py is not changed: a forced value
+     there would change the target of queued trials. A sweep config with no base_config takes the default, V/B - U.
+     decided.same: YAML null, 'null' and 'none' are equal.
+  2. Phrases: decided.named(text), the rows whose setting `text` names and whose decision number it lacks (replaces
+     decided.settled, whose only caller is retired). tools/commit_own.py, which section commits go through, prints a note,
+     never a refusal, with his words from `site decisions`:
+       - a step number the section did not have: only that step's text is searched;
+       - status done or held -> running: the whole section is searched;
+       - silent when the section already holds the decision's number.
+     Replayed over the 745 commits of STUDIES.md since 2026-12-14 with the phrases of V/B, rescale and PDG ids: 18 notes,
+     f37619089 with D561 among them.
+  3. Results of an outdated setup, read from the runs, not from legends (ft_edge's legends say "fine-tuned", never the
+     target): `tools/decided.py --run <config.yaml>` lists a saved config's departures; tools/collect_run.py, the step
+     every finished run is collected by, runs it on the run's config.yaml and prints them beside the result
+     ("trained on V/B, D964: not for a result shown to Joaquin unless its U is zero"), its exit code unchanged. words-check.md
+     (rules diff) runs it on the config of every run a figure plots.
+  Not proposed: a check of every row at a run's load. It would refuse queued trials, relaunched controls and searched
+  values unless an exemption went through every launcher; every hour lost was on the loop target, which has its own.
 
 Cases
-  new sweep config with U off ................. refused at submission (row 1), and at load
-  new sweep config on V/B, U unset ............ trains on V/B - U, the new default
-  job script or rerun of an old V/B config .... refused at load by the loop_r check, after the queue wait; no GPU-h lost
-  fine-tune from a V/B parent ................. the loop_r check (a fine-tune states fine_tune.target_switch=vbsu)
-  evaluation, reading, resume of an old run ... untouched: require_audit reads new sweep configs only, the load check
-                                                training only
-  a sweep started before the row .............. passes (require_audit returns for an existing sweep)
-  U = 0 on a process .......................... auto passes everywhere; an explicit null is refused at submission, and auto
-                                                gives the same target
-  a departure he asks for ..................... decided_exempt {key: D<n>} at submission, as today
-  tree-level runs ............................. target_loop_subtract auto resolves to off
-  R on a one-loop pool (over_born false) ...... NOT refused by anything here
-  a done study reopened ....................... note with the settling decision's words; the reopening is not refused
-  a question reopened inside a running study .. the note comes with its new step number
-  a section that already names the decision ... silent
-  a phrase used in another sense .............. a note too many, once per new step, ended by nothing else than its commit
+  new sweep config from an old base, U unset .. refused at submission
+  new sweep config with no base, U unset ...... trains on V/B - U
+  U set to null or 'null', target_switch vb ... refused at submission
+  job script or rerun of an old V/B config .... refused at load, after the queue wait; no GPU-h
+  over_born inherited from the base, not stated  not seen at submission; refused at load
+  evaluation, reading, resume of an old run ... untouched
+  a sweep started before the rows ............. passes (require_audit returns for an existing sweep)
+  U = 0 on a process .......................... auto passes; it gives V/B there
+  a departure he asks for ..................... decided_exempt {key: D<n>}, as today
+  tree-level runs ............................. auto resolves to off; the row's `when` is false
+  R on a one-loop pool ........................ open until the load check covers it
+  a done study reopened ....................... note with the settling decision's words; not refused
+  a phrase used in another sense .............. one note too many
   a section committed by plain `git commit` ... no note
-  runs.db unreadable .......................... the note gives the decision's number without the quote; the commit goes on
-  a decision on a setting with no row ......... not caught; it depends on whoever records it adding the row
-  a figure that never goes through plot_style . no warning
-  a decision superseded ....................... studies_index lists the newer one until the row cites it
+  site decisions unreadable ................... the note gives the number without his words; the commit goes on
+  a run collected without a config.yaml ....... one line says so
+  a figure from runs never collected again .... only words-check's reading, so an agent's care
 
-Tests: replay of f37619089's section text (note names D561) and of its present text with D561 (silent); a sweep config of
-the 32 with target_loop_subtract null refused and named D964, with auto passing; the current template and defaults pass;
-D946 against the V/B row listed by the index until cited; a figure with a legend "V/B" warned, "V/B - U" not; the number
-of notes over all section commits since 2026-12-14, by row, reported before it is turned on.
-
-Counted before building (a replay over the 745 commits of STUDIES.md since 2026-12-14, phrases of V/B, rescale, PDG ids):
-18 notes, among them f37619089 (D561) and the loop_r and loop_transfer_uudd steps that planned V/B reads. `rescale` is
-matched as a whole word (two of the 18 were "rescaled").
+Tests: the 32 real configs: the 30 with a base refused, the 2 without named and resolving to auto; the same with auto (and
+vbsu) pass; the current defaults and template pass; f37619089 replayed (note names D561) and the present section (silent); a
+new step on V/B noted, an old one not; 'null'; a saved ft_edge V/B config listed, a V/B - U one clean; existing sweeps
+untouched. test_vb_target_passes_and_r_factor_off_refused is updated with the rows.
 
 
 PART II. Why it keeps happening (step [63])
@@ -121,8 +120,10 @@ Design
        of "<phrase>"".
      - it prints what the project's tools/decided.py finds in the quote: "names data.target_loop_subtract, decided by
        D748: update its row now; a row holds for every study whatever the covers say".
+     A refusal and not a note, because the narrowing was written silently 359 times under a rule that forbids it. An agent
+     can still quote a phrase that does not narrow; the line he reads shows it.
      approve, hold and release are unchanged: they are about named work.
-  6. A decision for every study is carried or listed. tools/studies_index.py (part 3 above, widened) lists each decision
+  6. A decision for every study is carried or listed. tools/studies_index.py lists each decision
      recorded from 2026-12-23 on whose covers start "every study" and whose number appears in none of config/decided.yaml,
      the two CLAUDE.md, .claude/context, .claude/agents: "recorded for every study, carried nowhere". State-based, so it
      stays until done; printed at each session start and compaction.
@@ -141,7 +142,8 @@ Design
      touches and says that words-check reads it, with his words, before it goes to him.
 
 Would it have stopped the cases with nobody remembering a rule?
-  D946 ........ yes: decide prints the V/B row, the index lists it until carried, and submission then refuses.
+  D946 ........ yes, if the row or a line for it exists or is written: decide records it for every study, and the index lists
+                it at every session start until the table or a rules file carries its number; submission then refuses.
   D904 ........ partly: recorded for every study unless a phrase is given; the message it answered was about the two-loop
                 searches, so a phrase existed. What is left is the line he is shown.
   U's survey .. yes if words-check runs on the report, which CLAUDE.md requires before any finding; the check is the same,
