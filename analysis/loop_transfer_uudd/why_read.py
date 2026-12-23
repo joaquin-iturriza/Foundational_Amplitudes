@@ -133,7 +133,7 @@ def figs():
             recs.append({"panel": 0, "arm": "par", "x": float(POOL[n][0, 4]), "y": float(np.median(POOL[n][:, 3]))})
     recs += [{"panel": 0, "arm": "true", "x": x, "y": y[0]} for x, y in binned(U, [VB], 10)]
     for a in TAG:
-        for x, y in binned(U, [r[a, 4, s] for s in SEEDS], 10):
+        for x, y in binned(U, [r[a, 5, s] for s in SEEDS], 10):
             m = float(np.median(y))
             recs.append({"panel": 0, "arm": a, "x": x, "y": m, "yerr": [m - min(y), max(y) - m]})
         for k in KS:
@@ -142,7 +142,7 @@ def figs():
     recs += [{"panel": 1, "arm": "true", "x": 10 ** x, "y": SLOPE(VB)} for x in (1.9, 4.1)]
     LAB = r"$u\bar u\to d\bar dg$, one loop"
     specs = [{"kind": "panels", "out": os.path.join(FIG, "why_logs"), "records": recs, "arms": arms, "sharey": False,
-              "panels": [{"label": r"$D_{\rm train}=10^2$", "xlabel": r"$U$", "ylabel": r"$V/B$"},
+              "panels": [{"label": r"$D_{\rm train}=10^{2.5}$", "xlabel": r"$U$", "ylabel": r"$V/B$"},
                          {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "ylabel": r"$a$ in the fit $(V/B)_{\rm pred}=a\,U+b$"}],
               "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
     T9 = {"ftvb": ("$V/B$", "vermillion", "s"), "ftvbsu": ("$V/B-U$", "green", "o")}
