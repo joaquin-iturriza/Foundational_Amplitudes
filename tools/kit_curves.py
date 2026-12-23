@@ -294,7 +294,7 @@ def raw_fig(data, runs, base):
     """one panel per run (two columns): the training loss as logged at every step, the validation loss and the
     training-event loss at the validation's weights at each validation, against step, raw, on a symlog y axis when a value passes 30"""
     import plot_style as ps
-    d = json.load(open(data))
+    d = {k: v for f in data.split(",") for k, v in json.load(open(f)).items()}   # several collections, comma-separated
     fig, axes = ps.figure(min(2, len(runs)), (len(runs) + 1) // 2, squeeze=False)
     for ax, run in zip(axes.flat, runs):
         run, _, lab = run.partition("=")
@@ -638,13 +638,15 @@ def blowup(val, train, jump=None):
 def jumps(data, runs):
     """Per run: the largest validation jump over its running minimum and where, the best evaluation, the first and
     last value, and the blow-up verdict of `blowup` (validation read with the training curve)."""
-    d = json.load(open(data))
+    d, out = json.load(open(data)), {}
     for run in runs:
         v = np.asarray(d[run]["val"], float)
         b = blowup(v, d[run].get("train"))
+        out[run] = {"val_jump": b["val_jump"], "val_over": int(np.sum(v / np.fmin.accumulate(v) > JUMP)), "best_step": d[run]["steps"][int(np.nanargmin(v))] if d[run].get("steps") else None}
         print(f"{run}: largest val jump {b['val_jump']:.2f}x over its running min at eval {b['val_jump_at']}/{len(v)}, "
               f"best {np.nanmin(v):.3g} at eval {int(np.nanargmin(v))}/{len(v)}, val and train both > {JUMP:g}x at "
               f"evals {b['joint']}, recovered {b['recovered']}: {b['verdict'].upper()}; first and last val {v[0]:.3g} {v[-1]:.3g}")
+    print(json.dumps(out))
 
 
 def raw_jumps(data, runs):
