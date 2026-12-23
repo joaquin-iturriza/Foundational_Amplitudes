@@ -3,10 +3,13 @@
 read. U: the closed-form logarithms of loop_factor that the target V/B - U takes out of V/B. Runs, 5000 test events each:
   B2     pt_transfer's own runs on V/B at the fixed batch (data/transfer_read_edge.npz): from scratch (Sb2), fine-tuned from
          the five one-loop 2 -> 2 processes (Fb2CC) and from those plus tree u u~ -> d d~ g (PT)
-  step 9 loop_r step 9's fine-tunes from the five processes at the searched batch, parent and fine-tune on V/B (ftvb) or
-         both on V/B - U (ftvbsu) (data/transfer_read_loopr.npz). Its from-scratch runs (vb, vbsu) trained without six
-         input properties the fine-tunes had (data.drop_properties' default of e5f25c1fb): read only in the ratios
-         `gain`, stated with that confound, never drawn
+  step 35 the same target at the batches the searches picked, D_train 10^2 and 10^3 (same file): from scratch at its search's
+         pick (S) and at the fine-tune's (SatF), fine-tuned from the five processes at its pick (F: B2's own parent). They read
+         the pool's first D_train rows at every seed, B2's draw them by seed
+  step 9 loop_r step 9's fine-tunes from the five processes at the searched batch, the parent retrained with TF32 off, parent
+         and fine-tune on V/B (ftvb) or both on V/B - U (ftvbsu) (data/transfer_read_loopr.npz). Its from-scratch runs (vb,
+         vbsu) trained without six input properties the fine-tunes had (data.drop_properties' default of e5f25c1fb): read
+         against each other (why_vbu), and against the fine-tunes only in `gain`, stated with that confound
 Truth, U and the parents' pools: data/stu_corner.npz.
     python analysis/loop_transfer_uudd/why_read.py claims  # every number of par:uuddg-why
     python analysis/loop_transfer_uudd/why_read.py figs    # figs_uuddg/why_logs, why_vbu through tools/plot.py
@@ -26,6 +29,7 @@ GP = os.path.join(DATA, "why_gp.json")
 P, SEEDS, KS = "uubar_ddbarg_qcdborn_nlo", (42, 43, 44), (4, 5, 6, 7, 8)
 PARENTS = ("ee_uu_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "uubar_ttbar_qcdborn_nlo", "gg_ttbar_nlo")
 B2 = ("Sb2", "Fb2CC", "PT")
+S35 = ("S", "SatF", "F")   # at KS[0], KS[2] only
 ST9 = ("ftvb", "ftvb43", "ftvbsu", "vb", "vbsu")   # ftvb43: ftvb from the V/B parent retrained at seed 43
 SRCH = ("ftvb", "ftvbsu", "vb", "vbsu")   # the gain on V/B and on V/B - U, searched batch
 C = np.load(os.path.join(DATA, "stu_corner.npz"))
@@ -69,8 +73,8 @@ def runs():
                 if mom0 is None:
                     mom0, born0 = m, g("born")[o]
     key = lambda m: np.lexsort(np.round(m.reshape(len(m), -1)[:, -6:], 3).T)
-    for a in B2:
-        for k in KS:
+    for a in (*B2, *S35):
+        for k in (KS if a in B2 else (4, 6)):
             for s in SEEDS:
                 f = f"d{k}_{a}_s{s}/"
                 m = e[f + "mom"].reshape(mom0.shape).astype(float)
@@ -86,26 +90,41 @@ R2 = lambda y, x: float(np.corrcoef(y, x)[0, 1] ** 2)
 SLOPE = lambda y: float(np.polyfit(U, y, 1)[0])
 
 
+def binmed(x, d, n=20):
+    """the median of d in the n equal-count bins of x, per event"""
+    o = np.empty(len(d))
+    for i in np.array_split(np.argsort(x, kind="stable"), n):
+        o[i] = np.median(d[i])
+    return o
+
+
+# functions of U fitted to one run's error d on V/B and taken out of it: what is left does not follow U. A straight line leaves
+# most of what a network that goes flat at large logarithms misses (repo-reviewer), so the drawn one is `bins`; the null takes
+# out the same number of parameters in s_hat
+SHAPES = {"line": lambda d: np.polyval(np.polyfit(U, d, 1), U), "cubic": lambda d: np.polyval(np.polyfit(U, d, 3), U),
+          "bins": lambda d: binmed(U, d), "null": lambda d: binmed(POOL[P][:, 0], d)}
+
+
 def measures(vp):
-    """one run: med|ln(|V_pred|/|V_true|)|, MSE(ln|V|), the slope of predicted V/B on U, the share of the variance of
-    (predicted - true) V/B on a line in U, and med|ln| in the quarter of events of largest and of smallest U"""
+    """one run: med|ln(|V_pred|/|V_true|)|, the same with a function of U (SHAPES) taken out of the error on V/B, MSE(ln|V|),
+    the slope of predicted V/B on U, the share of the variance of (predicted - true) V/B on a line in U, and med|ln| in the
+    quarter of events of largest and of smallest U"""
     l = np.log(np.abs(vp / VB))
     q = np.quantile(U, (0.25, 0.75))
-    d = vp - VB   # medfix: the error with its own line in U taken out, i.e. what is wrong besides the logarithms
-    fix = np.log(np.abs((vp - np.polyval(np.polyfit(U, d, 1), U)) / VB))
-    return {"med": float(np.median(np.abs(l))), "medfix": float(np.median(np.abs(fix))), "mse": float(np.mean(l ** 2)), "slope": SLOPE(vp), "onU": R2(vp - VB, U),
+    fix = {f"med_{n}": float(np.median(np.abs(np.log(np.abs((vp - f(vp - VB)) / VB))))) for n, f in SHAPES.items()}
+    return {"med": float(np.median(np.abs(l))), **fix, "mse": float(np.mean(l ** 2)), "slope": SLOPE(vp), "onU": R2(vp - VB, U),
             "medhighU": float(np.median(np.abs(l[U > q[1]]))), "medlowU": float(np.median(np.abs(l[U < q[0]])))}
 
 
 def cells(r):
     """{(arm, k): {measure: (median, lowest, highest) over the seeds}}"""
     return {(a, k): {m: tuple(float(f([r[a, k, s][m] for s in SEEDS])) for f in (np.median, min, max)) for m in r[a, k, 42]}
-            for a in (*B2, *ST9) for k in KS}
+            for a, k in dict.fromkeys(q[:2] for q in r)}
 
 
-def gains(r, num, den, f="med"):
+def gains(r, num, den, f="med", ks=KS):
     """ln(num / den) of a measure, per (D_train, seed)"""
-    return np.array([[np.log(r[num, k, s][f] / r[den, k, s][f]) for s in SEEDS] for k in KS])
+    return np.array([[np.log(r[num, k, s][f] / r[den, k, s][f]) for s in SEEDS] for k in ks])
 
 
 def claims():
@@ -124,11 +143,14 @@ def claims():
             o[f"d{k}.vb_over_vbu.{f}"] = c["ftvb", k][f][0] / c["ftvbsu", k][f][0]
             o[f"d{k}.vb_over_vbu_scratch.{f}"] = c["vb", k][f][0] / c["vbsu", k][f][0]
     # fine-tuned over from scratch, mean ln ratio over seeds; pooled over (D_train, seed) with the standard error
-    G = {"B2_five": gains(r, "Fb2CC", "Sb2"), "B2_tree": gains(r, "PT", "Sb2"), "B2_tree_medfix": gains(r, "PT", "Sb2", "medfix"),
-         "B2_five_medfix": gains(r, "Fb2CC", "Sb2", "medfix"), "srch_VB": gains(r, "ftvb", "vb"), "srch_VBU": gains(r, "ftvbsu", "vbsu")}
+    G = {**{f"B2_{n}{f and '_' + f}": gains(r, a, "Sb2", "med" + (f and "_" + f)) for n, a in (("five", "Fb2CC"), ("tree", "PT"))
+            for f in ("", *SHAPES)}, "srch_VB": gains(r, "ftvb", "vb"), "srch_VBU": gains(r, "ftvbsu", "vbsu")}
     for n, g in G.items():
         o.update({f"gain.{n}": g.mean(), f"gain.{n}_se": g.std(ddof=1) / g.size ** .5})
         o.update({f"d{k}.gain.{n}": x for k, x in zip(KS, g.mean(1))})
+    for n, a, b in (("five_over_scratch", "F", "S"), ("five", "F", "Fb2CC"), ("scratch", "SatF", "Sb2")):   # the searched batch: over
+        g = gains(r, a, b, ks=(4, 6))   # from scratch, and each network over itself at the fixed batch
+        o.update({f"d{k}.small.{n}": x for k, x in zip((4, 6), g.mean(1))})
     sem = lambda a, k: np.std([np.log(r[a, k, s]["med"]) for s in SEEDS], ddof=1) / 3 ** .5
     for i, k in enumerate(KS):   # what taking U out does to the gain; the four arms' seed errors in quadrature
         o[f"d{k}.gain_change"] = G["srch_VBU"][i].mean() - G["srch_VB"][i].mean()
@@ -170,15 +192,16 @@ def figs():
             m = float(np.median(y))
             recs.append({"panel": 0, "arm": a, "x": x, "y": m, "yerr": [m - min(y), max(y) - m]})
         for k in KS:
-            for i, f in ((1, "slope"), (2, "medfix")):
+            for i, f in ((1, "med"), (2, "med_bins")):
                 m, lo, hi = c[a, k][f]
                 recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.045, "Fb2CC": -.015, "PT": .015, "ftvb": .045}[a]), "y": m, "yerr": [m - lo, hi - m]})
-    recs += [{"panel": 1, "arm": "true", "x": 10 ** x, "y": SLOPE(VB)} for x in (1.9, 4.1)]
     LAB = r"$u\bar u\to d\bar dg$, one loop"
+    YL = [0.006, 2.5]   # one y range for the two error panels, so they compare by eye
     specs = [{"kind": "panels", "out": os.path.join(FIG, "why_logs"), "records": recs, "arms": arms, "sharey": False,
               "panels": [{"label": r"$D_{\rm train}=10^{2.5}$", "xlabel": r"$U$", "ylabel": r"$V/B$"},
-                         {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "ylabel": r"$a$ in the fit $(V/B)_{\rm pred}=a\,U+b$"},
-                         {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
+                         {"label": "as trained", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log", "ylim": YL,
+                          "ylabel": r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ (test)"},
+                         {"label": "error that follows $U$ taken out", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log", "ylim": YL,
                           "ylabel": r"$\mathrm{med}\,|\ln(|V'_{\rm pred}|/|V_{\rm true}|)|$ (test)"}],
               "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
     T9 = {"vb": ("from scratch on $V/B$", "blue", "o"), "vbsu": ("from scratch on $V/B-U$", "sky", "o"),
