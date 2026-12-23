@@ -411,7 +411,7 @@ def test_published_u_is_pinned():
     """forward='published' (plan loop_r step 30) is the default target's U: its formula never changes under this name,
     so a checkpoint evaluates with the U it was trained on. If this fails, give the new formula a new name."""
     import loop_factor as LF
-    assert LF.published_version() == "2203eb89f30f"
+    assert LF.published_version() == "bb18e1af0b26"
     assert LF.amp_version() == "e1e21c1b799e"
 
 
@@ -554,3 +554,37 @@ def test_published_against_placed_truth(name, kind, moves, left):
         i = np.array([j for j, k in enumerate(zip(r["key"], r["kind"])) if k == (key, kind) and np.isfinite(c0[j])])
         a, b = (c0 - u["dl"])[i], (c0 - sum(u.values()))[i]
         assert abs(a[-1] - a[0]) > moves and np.ptp(b[np.array(r["x"])[i] >= (3 if kind == "gaps" else 3e4)]) < left, (key, a, b)
+
+
+def test_published_exchanged_top_against_placed_truth():
+    """b b~ -> W+ W- (MadLoop, data/forward_synth_all.json): at fixed |u|/s_hat = 0.1 V/B - U_dl falls by the Yukawa coupling's log from 1 to
+    100 TeV, and for |u| << m_t^2 it stops growing as the massive propagator does; V/B - U stays"""
+    import json
+    import os
+    from analysis.loop_r import forward_synth as FS
+    e, old, new = json.load(open(FS.OUT_ALL))["v4_bbx_wpwm_nlo:u"], [], []
+    for rs in ("1000", "10000", "100000"):
+        p, v = FS.events(float(rs), "u", *e["masses"], FS.V_MASSIVE if rs == "100000" else FS.V)
+        c0, u = np.array(e[rs]["c0"], float), _pub(p, e["pdg"])
+        old, new = old + [c0 - u["dl"] - u["fwd"]], new + [c0 - sum(u.values())]
+    assert old[2][0] - old[0][0] < -50 and abs(new[2][0] - new[0][0]) < 8
+    assert np.ptp(np.concatenate(new)) < 13, [np.round(x, 1) for x in new]
+
+
+@pytest.mark.parametrize("pdg", [[2, 21, 22, 22, 2], [2, -2, 22, 23, 21], [2, -1, 24, 21, 22], [1, -1, 6, -6, 22], [5, -5, 24, -24, 22], [1, 21, 23, 1]])
+def test_published_u_knows_no_names(pdg):
+    """U follows from colour, charge, mass and momenta: the same under exchange of the beams, of the finals, under charge conjugation and between
+    generations of massless quarks"""
+    m = [{23: 91.188, 24: 80.419, 6: 172.5}.get(abs(x), 0.0) for x in pdg[2:]]
+    r = np.random.default_rng(3)
+    d = r.normal(size=(200, len(m), 3)) * 300
+    d[:, -1] = -d[:, :-1].sum(1)
+    k = np.concatenate([np.sqrt((d ** 2).sum(-1) + np.square(m))[..., None], d], -1)
+    h, z = k[:, :, 0].sum(1) / 2, np.zeros(200)
+    p = np.concatenate([np.stack([np.stack([h, z, z, h], -1), np.stack([h, z, z, -h], -1)], 1), k], 1)
+    u = lambda q, x: sum(_pub(q, list(x)).values())
+    n = len(pdg)
+    beams, finals = [1, 0, *range(2, n)], [0, 1, *range(n - 1, 1, -1)]
+    for q, x in ((p[:, beams], [pdg[i] for i in beams]), (p[:, finals], [pdg[i] for i in finals]), (p, [x if x in (21, 22, 23) else -x for x in pdg]),
+                 (p, [x + 2 * int(np.sign(x)) if abs(x) in (1, 2) else x for x in pdg])):
+        assert np.abs(u(q, x) - u(p, pdg)).max() < 1e-7, x

@@ -26,6 +26,10 @@ PAIRS = [("v4_gg_bbxg_nlo", 2, 3), ("v4_gg_bbxg_nlo", 2, 4), ("v4_bg_bgg_nlo", 3
          ("v4_bg_abg_nlo", 2, 3), ("v4_bg_abg_nlo", 3, 4), ("v4_epem_ccxg_nlo", 3, 4), ("v4_dg_dgz_nlo", 2, 3), ("v4_bg_bccx_nlo", 3, 4)]
 GAPS = ["v4_bg_bgg_nlo", "v4_gg_bbxg_nlo", "v4_bbx_aag_nlo", "v4_bg_abg_nlo"]
 TOPS = ["v4_ddx_ttx_nlo", "v4_gg_ttx_nlo", "udbar_tbbar_nlo", "ee_ttbarg_nlo"]
+# names whose series run with sqrt(s_hat) as TOPS's: the top's Yukawa coupling (a top exchanged between two W, t t~ H)
+YUK = ["v4_bbx_gwpwm_nlo", "v4_bbx_wpwmz_nlo", "v4_bbx_hwpwm_nlo", "v4_bg_bwpwm_nlo", "ee_ttbarH_nlo", "uubar_ttbarH_nlo"]
+SOFTQ = [("v4_epem_ccxg_nlo", 2), ("v4_bg_abz_nlo", 3), ("v4_bg_bgg_nlo", 2)]      # a soft quark at fixed angles
+VCOLL = [("v4_dg_dgz_nlo", 2, 4), ("v4_epem_ddxz_nlo", 2, 4)]                      # a quark and a Z at s_qZ = 2 M_Z^2
 LAMS = 10.0 ** -np.arange(2.0, 8.01, 0.75)
 
 
@@ -66,11 +70,53 @@ def gap_point(Y, kt, order):
     return np.stack([boost(q, np.array([0, 0, bz])) if abs(bz) > 1e-15 else q for q in p])
 
 
-def plan():
+def two_more(rs, k, dirs, m):
+    """beams, the given final momentum k and two finals of masses m along +-dirs in their own rest frame"""
+    P = np.r_[rs, 0, 0, 0] - k
+    M = np.sqrt(P[0] ** 2 - P[1:] @ P[1:])
+    e = (M ** 2 + m[0] ** 2 - m[1] ** 2) / (2 * M)
+    q = np.sqrt(max(e ** 2 - m[0] ** 2, 0.0)) * np.asarray(dirs) / np.linalg.norm(dirs)
+    v = P[1:] / P[0]
+    return np.array([[rs / 2, 0, 0, rs / 2], [rs / 2, 0, 0, -rs / 2]]), boost(np.r_[e, q], v), boost(np.r_[M - e, -q], v)
+
+
+def plan2():
+    """the points asked for by the second pass over the known results (2026-12-24): YUK, SOFTQ, VCOLL"""
+    import mg5_pipeline_final as mg
+    out, mass = [k for k in plan(YUK)], {23: 91.188, 24: 80.419, 25: 125.0}
+    for name, a in SOFTQ:
+        pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+        b, c = [k for k in (2, 3, 4) if k != a]
+        for tag, d in (("wide", (0.5, 0.6, 0.3)), ("near", (0.9, 0.2, 0.7))):
+            for x in 10.0 ** -np.arange(1.0, 4.51, 0.5):
+                p = np.zeros((5, 4))
+                k = x * 500.0 * np.array([0.3, -0.8, np.sqrt(1 - 0.73)])
+                p[a] = np.r_[np.linalg.norm(k), k]
+                p[:2], p[b], p[c] = two_more(1000.0, p[a], d, [mass.get(abs(pdg[j]), 0.0) for j in (b, c)])
+                out.append(("softq", name, tag, float(x), p))
+    for name, a, b in VCOLL:
+        r = [k for k in (2, 3, 4) if k not in (a, b)][0]
+        for ct in (-0.5, 0.0, 0.5):
+            for rs in (1e3, 3e3, 1e4, 3e4, 1e5):
+                m, M = np.sqrt(2) * mass[23], mass[23]
+                E, n = (rs ** 2 + m ** 2) / (2 * rs), np.array([0.8, 0.0, 0.6])
+                k = np.sqrt(E ** 2 - m ** 2)
+                e = (m ** 2 - M ** 2) / (2 * m)
+                d = np.array([0.6, 0.0, -0.8]) * np.sqrt(1 - ct * ct) + ct * n
+                p = np.zeros((5, 4))
+                p[:2] = [[rs / 2, 0, 0, rs / 2], [rs / 2, 0, 0, -rs / 2]]
+                p[a], p[b], p[r] = boost(np.r_[e, e * d], k / E * n), boost(np.r_[m - e, -e * d], k / E * n), np.r_[k, -k * n]
+                out.append(("vcoll", name, f"ct{ct}", rs, p))
+    for kind, name, key, x, p in out:
+        assert np.allclose(p[0] + p[1], p[2:].sum(0), atol=1e-7 * p[0, 0]), (kind, name, key, x)
+    return out
+
+
+def plan(tops=None):
     """[(kind, name, series key, x, momenta)]"""
     import mg5_pipeline_final as mg
     out, mass = [], {23: 91.188, 6: MT, 24: 80.419, 25: 125.0}
-    for name, a, b in PAIRS:
+    for name, a, b in PAIRS if tops is None else ():
         pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
         r = [k for k in (2, 3, 4) if k not in (a, b)][0]
         for z in (0.15, 0.5, 0.8):
@@ -82,12 +128,12 @@ def plan():
                     out.append(("pair", name, f"{a}{b}:z{z}:c{c}", float(lam), p))
     import itertools
     kts = {"even": np.array([[50.0, 0], [-20, 40], [-30, -40]]), "t1<t2": np.array([[5.0, 0], [40, 30], [-45, -30]])}
-    for name in GAPS:
+    for name in GAPS if tops is None else ():
         for order in itertools.permutations((2, 3, 4)):
             for tag, kt in kts.items():
                 for Y in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
                     out.append(("gaps", name, "".join(map(str, order)) + ":" + tag, Y, gap_point(Y, kt, order)))
-    for name in TOPS:
+    for name in tops or TOPS:
         pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
         # the hand-made entries' model gives the external b its mass (their pools hold p^2 = 4.7^2), the catalogue's does not
         m = np.array([4.7 if abs(x) == 5 and not name.startswith("v4_") else mass.get(abs(x), 0.0) for x in pdg[2:]])
@@ -138,16 +184,16 @@ def rotated():
 
 
 def label(only=None):
-    """only: one process of plan(), or 'rot' for rotated(); all of plan() without it"""
+    """only: one process of plan(), 'rot' for rotated(), 'plan2' for plan2(); all of plan() without it"""
     import datagen
     import mg5_pipeline_final as mg
     import colour_born as CB
     by = {}
-    for k in rotated() if only == "rot" else plan():
+    for k in rotated() if only == "rot" else plan2() if only == "plan2" else plan():
         by.setdefault(k[1], []).append(k)
     for key, ks in by.items():
         name = key.split("|")[0]
-        if only not in (None, "rot", name):
+        if only not in (None, "rot", "plan2", name):
             continue
         try:
             if not datagen.virt_backend_ready(name)[0]:
@@ -164,7 +210,7 @@ def label(only=None):
                 rec["cc_legs"] = [int(x) for x in legs]
         except Exception as ex:   # one process that cannot be labelled is listed, the others go on
             rec = {"error": f"{type(ex).__name__}: {str(ex)[:300]}"}
-        print("PUBPT " + json.dumps({key: rec}), flush=True)
+        print("PUBPT " + json.dumps({key + ("|2" if only == "plan2" else ""): rec}), flush=True)
     print("PUBPT_DONE", flush=True)
 
 
@@ -193,7 +239,7 @@ def read():
             continue
         parts = {}
         loop_factor(p.reshape(len(p), -1), np.tile(r["pdg"], (len(p), 1)), soft_x0=0.7, forward="published", parts=parts,
-                    cc=np.array(r["cc"]) if "cc" in r else None, cc_legs=r.get("cc_legs"))
+                    cc=np.array(r["cc"]) if "cc" in r else None, cc_legs=r.get("cc_legs"), mb=0.0 if "no_b_mass" in r["model"] or name.startswith("v4_") else 4.7)
         parts = {k: np.broadcast_to(np.asarray(v, float), (len(p),)) for k, v in parts.items()}
         U, dl = sum(parts.values()), parts.get("dl", np.zeros(len(p)))
         for kk in sorted(set(zip(r["kind"], r["key"]))):

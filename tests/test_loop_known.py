@@ -21,7 +21,8 @@ def test_every_result_said_to_be_in_is_in_and_every_term_is_listed():
     cc = lambda M: dict(cc=np.broadcast_to(M, (200, 4, 4)), cc_legs=[0, 1, 2, 3])
     line = np.kron(np.eye(2), [[LF.CF, -LF.CF], [-LF.CF, LF.CF]])
     probes = [_pub(p5, [-11, 11, 2, -2, 21]), _pub(p5, [2, -1, 2, -1, 22], **cc(ONE_G)), _pub(p5, [2, -2, 1, -1, 25], **cc(line)),
-              _pub(_two_to_two(500.0, np.array([0.9])).reshape(1, 4, 4), [2, -2, 1, -1]), _pub(_tt(0.9), [2, -2, 6, -6])]
+              _pub(_two_to_two(500.0, np.array([0.9])).reshape(1, 4, 4), [2, -2, 1, -1]), _pub(_tt(0.9), [2, -2, 6, -6]),
+              _pub(_two_to_two(5000.0, np.array([0.3]), 80.4, 80.4).reshape(1, 4, 4), [5, -5, 24, -24])]
     held = {k for u in probes for k, v in u.items() if np.abs(v).max() > 1e-6}
     said = {k for loops, _, _, st in KNOWN if loops == 1 and not st.startswith("not in") for k in st.split(", ")}
     assert said == held, (said - held, held - said)
