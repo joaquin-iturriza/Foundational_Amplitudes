@@ -1,6 +1,6 @@
 A decided setup stays in force for every study, and the three causes behind it (agent_redesign steps [62] and [63]):
 design, draft 6 (2026-12-23). Drafts 1 to 5: 2bdf990d3, 65fb3d6c2, bcfc883fe, b9307fca6, ff768714d. This one is mostly
-removals, from the design-reviewer's third FIX. Built in worktrees/settled62, not live.
+removals, from the design-reviewer's third FIX. PASS at 82939ddb2, its two wording fixes applied after. Built in worktrees/settled62, not live.
 
 HIS WORDS (plan/joaquin_log.txt, 2026-12-23T21:32 and the last entry)
 "You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without
@@ -12,11 +12,12 @@ just fix your mistake then?" "whatever is confusing you has to be fixed in the s
 
 THE THREE CASES
   (i)   V/B. "the preprocessing is V/B-U now, not V/B" (2026-12-14, D946) was recorded for loop_r, the study our question was
-        about. Four studies went on: 349 GPU-h, 32 sweep configs with data.target_over_born true and no U. Most of
-        ft_edge's launches (276 jobs since then) went through its own launcher, which kept only one key of the settings table.
+        about. Four studies went on: 349 GPU-h, 32 sweep configs with data.target_over_born true and no U. About
+        half of ft_edge's jobs since then (276 of 563, not split by target) went through its own launcher, which kept only one
+        key of the settings table.
   (ii)  finetune_mechanism was reopened on 2026-12-18 (f37619089) on the momentum rescale, settled by D561, which was
         recorded under selective_rescale and is not named in the section.
-  (iii) The two-loop U was incomplete. words-check said so in five lists, 12-18 to 12-20, and no step followed. The correction
+  (iii) The one-loop U was incomplete. words-check said so in five lists, 12-18 to 12-20, and no step followed. The correction
         found then was left off and put to him as a question.
   Under all three: agents act on our restatement of his words (a decision's covers, a survey's list, "it changes what he
   set, so ask"), and nothing puts it back against the words.
