@@ -98,7 +98,7 @@ def finite(x):
 def parse_log(text):
     """the lines that matter, and what they say"""
     p = {"axes_checked": [], "skipped": [], "done": None, "tracebacks": [], "nonfinite_steps": 0, "diverged": None,
-         "zs": {}, "parent": None, "smoke": False, "eval_fail": [], "eval_tb": []}
+         "zs": {}, "parent": None, "smoke": False, "eval_fail": [], "eval_tb": [], "parent_seed": []}
     lines = text.splitlines()
     for i, l in enumerate(lines):
         m = re.match(r"^(\S+) ZERO_SHOT (\{.*)$", l)
@@ -150,6 +150,10 @@ def parse_log(text):
             m = re.search(r"run_dir=(\S+)", l) or re.search(r'"run": "([^"]+)"', l)
             if m:
                 p["parent"] = m.group(1)
+        if "CFG_CHECK PARENT_SEED " in l:   # tools/cfg_check.py's note; once per text (a resumed segment prints it again)
+            t = l.split("CFG_CHECK PARENT_SEED ", 1)[1].strip()
+            if t not in p["parent_seed"]:
+                p["parent_seed"].append(t)
         if "zz_v3_smoke" in l or "zz_v4_smoke" in l:
             p["smoke"] = True
     return p
@@ -355,8 +359,9 @@ def collect(run, a):
             off.append("non-finite validation loss in result.json")
     fetched = " | home " + ", ".join("%s %d%s" % (x, k, " (dropped %d foreign)" % f if f else "")
                                       for x, (k, f) in kept.items()) if kept else ""
-    summary = "%s %s (%s, arm %s, %s): %s%s%s%s" % (run, state, site, arm, cat, "; ".join(lines) or "no zero-shot reads",
-                                                    best, fetched, (" | physics: " + "; ".join(notes)) if notes else "")
+    summary = "%s %s (%s, arm %s, %s): %s%s%s%s%s" % (run, state, site, arm, cat, "; ".join(lines) or "no zero-shot reads",
+                                                    best, fetched, (" | physics: " + "; ".join(notes)) if notes else "",
+                                                       (" | parent seed: " + "; ".join(p["parent_seed"])) if p["parent_seed"] else "")
     return off, summary, dest if kept else None
 
 

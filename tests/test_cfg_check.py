@@ -350,3 +350,71 @@ def test_a_grow_width_fine_tune_passes_against_its_parent(runs):
     runs["F"]["model"]["net"]["num_heads"] = 2 * int(runs["F"]["model"]["net"]["num_heads"])
     rec = C.check_run(runs["F"], None, runs["tmp"] / "Fg", env=env())
     assert rec["stop"] == [] and any("model.net.num_heads" in n for n in rec["parent"]["notes"])
+
+
+# ---- the shared-start note (loop_transfer_uudd step 42 (b), design rev 2) ----
+
+def _chain(**over):
+    """from scratch S42, S43; parent P (seed 42), its fine-tune F, F's fine-tune G, F with fresh weights N (seed 43)"""
+    m = {"model.width": 128, "training.dtype": "float32"}
+    ft = lambda p, s, **kw: dict(m, seed=s, **{"fine_tune.pretrained_path": f"/site/FA/{p}/models/model_run0_best.pt"}, **kw)
+    f = {"runs/S42": dict(m, seed=42), "runs/S43": dict(m, seed=43), "runs/P": dict(m, seed=42), "runs/F": ft("runs/P", 44),
+         "runs/G": ft("runs/F", 43), "runs/N": ft("runs/P", 42, **{"fine_tune.shrink_perturb": [0.0, 1.0]})}
+    f.update(over)
+    return {f"{k}/config.yaml": v for k, v in f.items() if v is not None}
+
+
+def _notes(files, run, control):
+    lines, bad = C.item_check([dict(run=run, site="a", control=control, control_site="b", declared=["fine_tune", "seed"])],
+                              lambda site, paths: {p: files.get(p) for p in paths})
+    return [l for l in lines if l.startswith("note") and " is at seed " in l], bad
+
+
+def test_shared_start_is_noted_both_ways_and_through_a_chain():
+    f = _chain()
+    for a, b in (("runs/F", "runs/S42"), ("runs/S42", "runs/F"), ("runs/S42", "runs/G"), ("runs/G", "runs/S42")):
+        n, _ = _notes(f, a, b)
+        assert len(n) == 1 and n[0].startswith("note runs/S42 is at seed 42") and "runs/P" in n[0] and C.SAME_DRAW in n[0], (a, b, n)
+
+
+def test_shared_start_not_noted_without_a_tie():
+    f = _chain()
+    for a, b in (("runs/F", "runs/S43"), ("runs/S42", "runs/P"), ("runs/F", "runs/G"), ("runs/N", "runs/F"), ("runs/N", "runs/S42")):
+        assert _notes(f, a, b)[0] == [], (a, b)
+    tied = dict(f["runs/N/config.yaml"], seed=41)   # fresh weights at seed + 1 = 42, the parent's
+    assert len(_notes(_chain(**{"runs/N": tied}), "runs/N", "runs/F")[0]) == 1
+
+
+def test_shared_start_names_a_model_difference_and_a_missing_ancestor_is_no_problem():
+    f = _chain(**{"runs/S42": {"model.width": 64, "training.dtype": "float32", "seed": 42}})
+    n, _ = _notes(f, "runs/S42", "runs/F")
+    assert "differs in model.width" in n[0] and C.SAME_DRAW not in n[0]
+    assert _notes(_chain(), "runs/S42", "runs/F")[1] == 0
+    n, bad = _notes(_chain(**{"runs/P": None}), "runs/S42", "runs/F")
+    assert n == [] and bad == 0
+    loop = _chain(**{"runs/P": dict(_chain()["runs/F/config.yaml"])})
+    assert _notes(loop, "runs/S42", "runs/F") == ([], 0)
+
+
+def test_parent_seed_line_at_start_only_and_its_error_keeps_the_control_stop(runs, monkeypatch, capsys):
+    d = str(runs["tmp"] / "ps")
+    rec = C.check_run(runs["F"], None, d, env=env())
+    out = capsys.readouterr().out
+    assert rec["parent_seed"][0] == L22["seed"] and f"CFG_CHECK PARENT_SEED {L22['seed']} " in out
+    own = copy.deepcopy(runs["F"])   # fresh weights: the run is its own origin, no parent seed to name
+    own["fine_tune"]["shrink_perturb"] = [0.0, 1.0]
+    assert "parent_seed" not in C.check_run(own, None, d, env=env())
+    C.check_run(runs["F"], None, d, "end", env=env())
+    assert "PARENT_SEED" not in capsys.readouterr().out
+    ctl = write(str(runs["tmp"] / "ctl"), runs["S"])
+    want = C.check_run(runs["F"], None, d, env=env(ctl))["stop"]
+    monkeypatch.setattr(C, "origin", lambda *a: 1 / 0)
+    rec = C.check_run(runs["F"], None, d, env=env(ctl))
+    assert want and rec["stop"] == want and any("parent seed" in e for e in rec["errors"])
+
+
+def test_collect_run_reads_the_parent_seed_line_once():
+    from tools.collect_run import parse_log
+    l = "CFG_CHECK PARENT_SEED 42 runs/P: a from-scratch run at seed 42"
+    p = parse_log(f"[2026-12-23 10:00:00] INFO {l}\n{l}\nTraining\n")
+    assert p["parent_seed"] == ["42 runs/P: a from-scratch run at seed 42"] and p["tracebacks"] == []

@@ -180,6 +180,37 @@ def resolve_skip(c, own, parent):
     return {**c, SKIP: v}
 
 
+SAME_DRAW = "draws the same first weights if the model code and input width are unchanged"
+
+
+def origin(path, cfg, load):
+    """(run dir, seed, flat config) of the run whose random draw the weights of the run at `path` descend from: itself
+    without a parent, or with fresh weights through the fine-tune path (shrink_perturb [0, x]: seed + 1,
+    base_experiment._shrink_perturb); else its parent's. load(config path) -> flat config or None. None: a null seed, an
+    unreadable config, or more than 10 parents (a loop)."""
+    for _ in range(10):
+        if cfg is None or cfg.get("seed") is None:
+            return None
+        sp, pc = cfg.get("fine_tune.shrink_perturb"), parent_config_path(cfg)
+        fresh = bool(sp) and float(sp[0]) == 0
+        if fresh or not pc:
+            return path, int(cfg["seed"]) + fresh, cfg
+        path, cfg = os.path.dirname(pc), load(pc)
+    return None
+
+
+def shared_start(run, oa, ref, ob):
+    """the note on a compared pair (origins oa, ob) when the one that draws its own first weights draws those the other
+    descends from; else None (two own draws at one seed are paired by design, two fine-tunes have no fresh side)"""
+    if not oa or not ob or oa[1] != ob[1] or (oa[0] == run) == (ob[0] == ref):
+        return None
+    (fresh, x), (tuned, o) = ((run, oa), (ref, ob)) if oa[0] == run else ((ref, ob), (run, oa))
+    a, b = x[2], o[2]
+    diff = sorted(k for k in set(a) | set(b) if (k.startswith("model.") or k == "training.dtype") and not same(k, a.get(k), b.get(k)))
+    tail = f"its model config differs in {', '.join(diff)}: check the start" if diff else SAME_DRAW
+    return f"{fresh} is at seed {x[1]}, that of {o[0]}, which {tuned} descends from: {tail}"
+
+
 def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=None):
     """cfg: the run's config as a plain nested dict (as _save_config writes it); prev: the previous segment's
     config.yaml as a dict (a resumed run) or None. Writes <run_dir>/cfg_check.json and returns the record; record["stop"]
@@ -230,6 +261,14 @@ def check_run(cfg, prev=None, run_dir=None, when="start", env=None, prev_error=N
                 rec["stop"] += [[c] + x for x in r["stop"]]
             except Exception as e:
                 rec["errors"].append(f"control {c}: {e!r}")
+    if when == "start" and rec["parent"]:   # a note only: an error here leaves the record's `stop` as it is
+        try:
+            o = origin(run_dir, run, lambda p: _load(p) if os.path.exists(p) else None)
+            if o and o[0] != run_dir:
+                rec["parent_seed"] = [o[1], o[0]]
+                print(f"CFG_CHECK PARENT_SEED {o[1]} {o[0]}: a from-scratch run at seed {o[1]} with {o[0]}'s model config {SAME_DRAW}", flush=True)
+        except Exception as e:
+            rec["errors"].append(f"parent seed: {e!r}")
     if when == "end":   # record only: the start's record stays, the end's difference is added
         old = json.load(open(path)) if path and os.path.exists(path) else {}
         diff = [k for c in rec["controls"].values() for k in [x[0] for x in c.get("stop", [])]]
@@ -296,6 +335,17 @@ def item_check(pairs, fetcher=fetch):
     for s, ps in par.items():
         got[s].update(fetcher(s, sorted(ps)))
 
+    for _ in range(10):   # the ancestors of runs and controls up to the first from-scratch run, each on its run's site
+        more = {s: {rel(parent_config_path(c)) for c in cs.values() if c and parent_config_path(c)} - set(cs) for s, cs in got.items()}
+        if not any(more.values()):
+            break
+        for s, ps in more.items():
+            if ps:
+                got[s].update({**dict.fromkeys(ps), **fetcher(s, sorted(ps))})
+
+    def org(site, path):
+        return origin(path, got[site].get(f"{path}/config.yaml"), lambda cp: got[site].get(rel(cp)))
+
     def sk(site, d):
         st = got[site].get(f"{d}/data_stats.json")
         return None if st is None else bool(st.get("diagram_skip_loop_lines", False))
@@ -327,6 +377,14 @@ def item_check(pairs, fetcher=fetch):
                 lines.append(f"DIFF {p['run']} vs {kind} {rp}: {k}: {a!r} vs {b!r}"); bad += 1
             for k in r["notes"]:
                 lines.append(f"note {p['run']} vs {kind}: {k}")
+            if kind == "control":
+                d = os.path.dirname(rp)
+                try:
+                    n = shared_start(p["run"], org(p["site"], p["run"]), d, org(site, d))
+                except (TypeError, ValueError) as e:   # a malformed seed or shrink_perturb
+                    n = f"shared start not read: {e!r}"
+                if n:
+                    lines.append(f"note {n}")
             lines.append(f"{'ok  ' if not r['stop'] else 'FAIL'} {p['run']} vs {kind} {rp} ({len(r['declared'])} declared keys differ)")
     return lines, bad
 

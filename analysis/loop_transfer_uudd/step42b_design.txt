@@ -1,4 +1,4 @@
-loop_transfer_uudd step [42] (b), 2026-12-23, rev 2 (the design-reviewer's seven items at 7d5083a29 applied): a note, for every study, that a from-scratch run starts from its parent's own first weights
+loop_transfer_uudd step [42] (b), 2026-12-23, rev 2.1 (the design-reviewer's seven items at 7d5083a29 and three text items at d2f67aa76 applied): a note, for every study, that a from-scratch run starts from its parent's own first weights
 
 Purpose. A fine-tune is compared with training from scratch, seed by seed over the same seeds 42-44, and nearly every parent here was trained at seed
 42. base_experiment sets torch's seed just before it builds the model, so a from-scratch run at the parent's seed with the parent's model config draws the
@@ -8,7 +8,8 @@ control cell that is tied to the parent, which nothing in the runs' records says
 about it (leave the seed out, train the control at other seeds) is the study's own choice. A note, never a stop.
 
 What it was checked on. analysis/loop_transfer_uudd/seed_overlap.py, set after the data: over 176 comparisons, leaving the shared seed out changes 25
-verdicts and leaving out either other seed 34 and 20, but at 10^4 seven of the eight pretrained arms are below from scratch only without it. Whether to leave the
+verdicts and leaving out either other seed 34 and 20, but at 10^4 one of the
+eight pretrained arms is below from scratch with all seeds and seven without the shared one, so six are resolved only without it. Whether to leave the
 seed out is therefore a judgment on each comparison: a note, never a stop.
 
 What exists. tools/cfg_check.py runs at the start of every run (base_experiment._cfg_check, main rank), reads the parent's config.yaml of every
@@ -25,8 +26,8 @@ Design.
     run>'s, ... its model config differs in <keys>: check the start".
 (3) item_check only (nothing in check_run's controls): for each pair where exactly one side is its own origin, the sentence as a `note` line. It
     fetches the configs of the controls' parents and of every further ancestor, each on the site of the run it belongs to; one that is missing gives no note and does not count in `bad`.
-(4) check_run at when="start" only, for a run with a parent, in its own try after the existing comparisons (an exception goes to rec["errors"], `stop` is
-    untouched): records rec["parent_seed"] and prints, flushed, `CFG_CHECK PARENT_SEED N <origin run>: a from-scratch run at seed N with this model config
+(4) check_run at when="start" only, for a run with a parent that is not its own origin (case 6 prints and records nothing), in its own try after the existing comparisons (an exception goes to rec["errors"], `stop` is
+    untouched): records rec["parent_seed"] and prints, flushed, `CFG_CHECK PARENT_SEED N <origin run>: a from-scratch run at seed N with <origin run>'s model config
     draws the same first weights if the model code and input width are unchanged`.
 (5) collect_run.py: parse_log collects that text (found anywhere in a line, distinct texts once) in its own key, and the run's summary ends with
     ` | parent seed: ...`. `off`, `notes` and the exit status are untouched.
