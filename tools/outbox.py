@@ -1067,6 +1067,67 @@ def blocking(missing):
     return [m for m in missing if not m.startswith("code reviewed: MISSING, ")]
 
 
+# "words-check <date> on <what> (<agent id>), open [31] (1 4) [32] (7)" or "..., nothing open": the step that does each item
+RECORD = re.compile(r"words-check \d{4}-\d{2}-\d{2}(?!:)GAP\((a[0-9a-f]{16})\)GAP, (?:nothing open|open((?:,? \[\w+\](?: \([\d ,]+\))?)+))"
+                    .replace("GAP", r"(?:(?!words-check \d)[^\n;])*?"))      # never into the next record of the line
+
+
+def open_items(transcript, agent):
+    """{number: Joaquin's sentence} of the items a words-check's list labels PARTLY, NOT DONE or CONTRADICTED
+    (.claude/agents/words-check.md fixes the form; an item with no label never counts); None when the list is not found. A continued check's last list counts."""
+    text = ""
+    try:
+        with open(subagent_transcript(transcript, agent) or "", errors="replace") as fh:
+            for line in fh:
+                d = json.loads(line)
+                for b in (d.get("message") or {}).get("content") or [] if d.get("type") == "assistant" else []:
+                    said = b.get("text") if b.get("type") == "text" else (b.get("input") or {}).get("message") \
+                        if b.get("name") == "SubagentHandback" else None
+                    text = said if re.search(r"^\d+\. ", said or "", re.M) else text
+    except (OSError, ValueError, AttributeError, TypeError):
+        return None
+    out = {}
+    for item in re.split(r"^(?=\d+\. )", text.split("\nNot asked for:")[0], flags=re.M):
+        if re.search(r"^\W*(PARTLY|NOT DONE|CONTRADICTED)\b", item, re.M) and re.match(r"\d+\. ", item):
+            n, said = item.split("\n")[0].split(". ", 1)
+            out[n] = said.strip()
+    return out if text else None
+
+
+def unplaced(study, sec, old, transcript):
+    """([line that holds], [line to read]) on the words-checks recorded in `sec` and not in `old`: it holds when an open item of the list has no step, or its step is none of
+    the study; a line to read when the step was left out or asks Joaquin (agent_redesign [63]: five lists said that U was
+    incomplete and no step followed). A record in the older form, without its ending, says nothing."""
+    held, out = [], []
+    for m in RECORD.finditer(sec):
+        if m.group(0) in old:
+            continue
+        agent, items = m.group(1), open_items(transcript, m.group(1))
+        if items is None:
+            out.append("words-check %s: its list was not found, the record is taken as it is" % agent)
+            continue
+        steps, had = {}, None
+        for n, nums in re.findall(r"\[(\w+)\](?: \(([\d ,]+)\))?", m.group(2) or ""):
+            line = lambda text: re.search(r"^\s*- \[%s\] .*" % n, text or "", re.M)
+            if not line(sec) and had is None:       # a step goes once its report is sent: read when the check was recorded
+                c = _git("log", "-1", "--format=%H", "-S", m.group(0), "--", "STUDIES.md")
+                had = section(study, (_git("show", "%s:STUDIES.md" % c.strip()) if c and c.strip() else None) or "") or ""
+            at = line(sec) or line(had)
+            for k in re.findall(r"\d+", nums) if at else ():
+                steps[k] = (n, at.group(0))
+        lost = [k for k in items if k not in steps]
+        if lost:
+            held.append("words-check %s: MISSING a step of the section for its open item(s) %s (its record ends \", open "
+                        "[<step>] (<items>) [<step>] (<items>)\")" % (agent, ", ".join(lost)))
+        for k in items:
+            n, line = steps.get(k, ("", ""))
+            why = "was left out" if "(done: left out" in line else "is a question to him" if "(waits on Joaquin" in line \
+                else "is closed" if re.search(r"\(done\b", line) else None
+            if why:
+                out.append("item %s %s, step [%s]: %s" % (k, why, n, items[k][:90]))
+    return held, out
+
+
 def review_checks(session, e, study, transcript=None, open_ids=()):
     """design C9 and agent_redesign step 60: (the line of the marks a study's section must carry before the report's
     finding goes to Joaquin, the missing ones). Judged on the section now and on the study's commits up to the report: the
@@ -1107,6 +1168,8 @@ def review_checks(session, e, study, transcript=None, open_ids=()):
     out.append("words-check: OK" if new else "words-check: MISSING (%s)" % (
         "git could not be read" if then is None else "none recorded since %s, the study's previous hand-back or a day before "
         "this report" % iso(since)))
+    held, read = unplaced(study, sec, section(study, then) or "" if then else "", transcript)
+    out += held
     runs = list(dict.fromkeys(RUN_ID.findall(body_text(e["body"]))))
     if runs:
         out.extend(design_marks(sec, study, runs))
@@ -1114,6 +1177,7 @@ def review_checks(session, e, study, transcript=None, open_ids=()):
         out.append("design reviewed: no run named in the report")
         out.append("after the data: no run named in the report")
     missing += [x for x in out if "MISSING" in x and x not in missing]
+    out += read                   # with his own words in them: never searched for MISSING
     return "checks for %s: %s" % (study, " | ".join(out)), missing
 
 

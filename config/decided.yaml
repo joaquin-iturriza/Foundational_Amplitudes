@@ -3,7 +3,7 @@
 # sweep/lr_law.py require_audit (every new sweep config, before submission), tools/commit_own.py (a study reopened: a
 # note), tools/studies_index.py (a decision recorded as setting a key that no row cites) and words-check (--run).
 # A row holds for every study, whatever study its decision was recorded under. A sweep config that departs names the key
-# and why in decided_exempt {key: D<n> or a reason}. unless: a later decision sets another target for runs carrying that
+# and his decision asking for it in decided_exempt {key: D<n>}. unless: a later decision sets another target for runs carrying that
 # setting (V/B - U on the loop pools, D968), and the row does not apply. when: the row applies only to settings carrying
 # it, and there an absent key counts as null. The Z+ng reruns run under these values (D747). words: regexes, how a text
 # names the setting. A key a sweep config does not state and its base_config carries is not seen here: a run's load checks it.

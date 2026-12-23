@@ -81,7 +81,8 @@ def test_quarter_length_search_refused():
 def test_exempt_with_decision_passes():
     cfg = {"fixed_params": {"model": "lloca"}, "decided_exempt": {"model": "D747"}}
     assert decided.sweep_departures(cfg) == []
-    assert decided.sweep_departures({"fixed_params": {"model": "lloca"}, "decided_exempt": {"model": "yes"}})
+    assert decided.sweep_departures({"fixed_params": {"model": "lloca"}, "decided_exempt": {"model": "to compare with the old one"}})
+    assert decided.sweep_departures({"fixed_params": {"model": "lloca"}, "decided_exempt": {"model": "D721"}})      # the rule itself
 
 
 def test_current_catalog_config_passes():

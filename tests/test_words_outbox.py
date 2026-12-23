@@ -1449,6 +1449,66 @@ def test_60_a_report_in_mid_turn_is_judged_at_the_next_tool_call():
     assert post()[:2] == (0, "")                                            # said once
 
 
+def test_63_an_open_item_of_a_words_check_has_a_step():
+    """loop_r 2026-12-20: the list said that U was incomplete, and no step followed. The real list, cut to its first lines."""
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    wc = "a6dce5215d355a3a2"
+    text = open(os.path.join(ROOT, "tests", "fixtures", "words_check_2026-12-20.txt")).read()
+    f = w.ob.subagent_transcript(w.tr, wc)
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    says = lambda t: json.dumps({"type": "assistant", "message": {"content": [t]}}) + "\n"
+    open(f, "w").write(says({"type": "tool_use", "name": "SubagentHandback", "input": {"message": text}})
+                       + says({"type": "text", "text": "Sent."}))
+    assert list(w.ob.open_items(w.tr, wc)) == ["1", "4", "7", "9", "10", "11", "13"]
+    steps = "- next:\n  - [28] older work (done abc1234)\n  - [31] two loops, thresholds (ready)\n  - [32] on or off (waits on Joaquin: add it?)\n"
+
+    def missing(end, agent=wc, extra=steps):
+        _sec(w, "code reviewed %s; words-check 2026-12-20 on [27] (%s)%s" % (c, agent, end), extra)
+        w.n = getattr(w, "n", 0) + 1
+        rep("finding %d" % w.n, now + 10 * w.n)
+        line, miss = w.ob.review_checks(S, w.entries()[-1], "ft_edge", w.tr)
+        return line, [x for x in miss if "words-check" in x]
+    assert "1, 4, 7, 9, 10, 11, 13" in missing(", open [28]")[1][0] == missing(", nothing open")[1][0]
+    line, miss = missing(", open [31] (1 7 9 10 11 13) [32] (4)")
+    assert miss == [] and 'item 4 is a question to him, step [32]: "Why wouldn' in line
+    assert "item(s) 4" in missing(", open [31] (1 7 9 10 11 13) [77] (4)")[1][0]            # no such step
+    line, miss = missing(", open [31] (1 7 9 10 11 13) [28] (4)")
+    assert miss == [] and "item 4 is closed, step [28]" in line
+    assert missing("")[1] == []                                                              # the older form
+    line, miss = missing(", nothing open", "a" + "0" * 16)
+    assert miss == [] and "its list was not found" in line
+    whole = ", open [31] (1 4 7 9 10 11 13)"
+    missing(whole)
+    _commit(w, "STUDIES.md", now - 60)
+    _sec(w, "words-check 2026-12-20 on [27] (%s)%s" % (wc, whole))              # [31] was sent and removed since
+    sec = w.ob.section("ft_edge")
+    nothing = sec.replace(whole, ", nothing open")                              # judged at an earlier hand-back
+    assert w.ob.unplaced("ft_edge", sec, "", w.tr) == ([], []) == w.ob.unplaced("ft_edge", nothing, nothing, w.tr)
+    # a step of another study is none of this one's
+    p = os.path.join(w.ob.GIT, "STUDIES.md")
+    open(p, "a").write("\n## other: o\n- next:\n  - [9] x (ready)\n")
+    nine = sec.replace("[31] (", "[9] (")
+    open(p, "a").write(nine.split("- checks: ")[1])
+    _commit(w, "STUDIES.md", now)
+    assert "MISSING" in w.ob.unplaced("ft_edge", nine, "", w.tr)[0][0]
+    # two records on one line: the older form does not take the next one's ending; a comma between the steps
+    two = "words-check 2026-12-23 on x (%s) list sent, words-check 2026-12-23 on y (%s), nothing open" % (wc, "a" + "0" * 16)
+    held, read = w.ob.unplaced("ft_edge", two, "", w.tr)
+    assert held == [] and len(read) == 1 and "a" + "0" * 16 in read[0]
+    assert w.ob.RECORD.search("words-check 2026-12-23 on x (%s), open [31] (1, 4), [32] (7)" % wc).group(2) == " [31] (1, 4), [32] (7)"
+    # his own capitals never hold; an odd record is a list not found
+    open(f, "w").write(says({"type": "text", "text": '1. "WHY IS THE FIGURE MISSING"\n   PARTLY: x\n'}))
+    line, miss = missing(", open [28] (1)")
+    assert miss == [] and "FIGURE MISSING" in line
+    for odd in ("[1]", '{"type": "assistant", "message": "x"}', '{"type": "assistant", "message": {"content": ["x"]}}',
+                '{"type": "assistant", "message": {"content": [{"name": "SubagentHandback", "input": {"message": 3}}]}}'):
+        open(f, "w").write(odd + "\n")
+        assert w.ob.open_items(w.tr, wc) is None
+    w.close()
+
+
 def test_60_a_routine_report_that_closes_the_checks_brings_the_withheld_finding_back():
     """2026-12-23 ff691d843e: "ROUTINE: ... the review I listed as open has passed"; the finding stayed withheld for good"""
     w = World()

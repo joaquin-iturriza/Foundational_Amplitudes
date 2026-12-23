@@ -30,14 +30,14 @@ def same(a, b):
 
 def departures(flat, exempt=None, rows=None, searched=()):
     """Findings for settings `flat` ({dotted key: value}) and the searched key names, against the table; a key named in
-    `exempt` ({key: D<n> or a reason of 10+ characters, read by the design reviewer}) is allowed. A row with when: {key: value} holds only for
+    `exempt` ({key: D<n>}, the words of his that ask for the departure) is allowed. A row with when: {key: value} holds only for
     settings carrying it, and there an absent key is null: a config states it (a sweep built on an old run never sees the
     current default)."""
     exempt = exempt or {}
     out = []
     for r in rows if rows is not None else table():
         k = r["key"]
-        if k in exempt and (DID.match(str(exempt[k])) or len(str(exempt[k])) >= 10):
+        if DID.match(str(exempt.get(k))) and str(exempt[k]) != r["decision"]:
             continue
         # unless: [{key, value, decision}]: a later decision of Joaquin's sets another target for runs carrying that
         # setting (V/B - U: data.target_over_born, D968), so the row does not apply to them
