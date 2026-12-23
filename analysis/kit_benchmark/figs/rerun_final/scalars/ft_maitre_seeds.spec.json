@@ -1,0 +1,316 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$u\\bar ug$ core",
+   "arm": "final",
+   "x": 0.001661224422630829,
+   "xerr": [
+    6.972225322149231e-06,
+    9.430852145333362e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ug$ core",
+   "arm": "factor",
+   "x": 0.0032513423004868086,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ug$ $q\\,g$ collinear",
+   "arm": "final",
+   "x": 0.0023289067369621596,
+   "xerr": [
+    0.00013871058797309188,
+    0.0007218088003789484
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ug$ $q\\,g$ collinear",
+   "arm": "factor",
+   "x": 1.77402320081084,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ug$ soft",
+   "arm": "final",
+   "x": 0.005870797200235105,
+   "xerr": [
+    0.002167077717660507,
+    0.0025644945609800494
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ug$ soft",
+   "arm": "factor",
+   "x": 0.4598787065814404,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ core",
+   "arm": "final",
+   "x": 0.0040468263602333335,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ core",
+   "arm": "factor",
+   "x": 0.010067436727999987,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ $g\\,g$ collinear",
+   "arm": "final",
+   "x": 0.0327690920513652,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ $g\\,g$ collinear",
+   "arm": "factor",
+   "x": 0.06710387894711993,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ $q\\,g$ collinear",
+   "arm": "final",
+   "x": 0.030641095491427038,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ $q\\,g$ collinear",
+   "arm": "factor",
+   "x": 0.22778831328869192,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ soft",
+   "arm": "final",
+   "x": 0.04526295286809108,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$u\\bar ugg$ soft",
+   "arm": "factor",
+   "x": 0.3438868371756869,
+   "xerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ug$ core",
+   "arm": "final",
+   "x": 0.000744604885003333,
+   "xerr": [
+    4.552149891785416e-05,
+    0.00010595540755848633
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ug$ core",
+   "arm": "factor",
+   "x": 0.0012880100730310775,
+   "xerr": [
+    7.932788938952722e-05,
+    0.0017409850949516627
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ug$ $q\\,g$ collinear",
+   "arm": "final",
+   "x": 0.0010666294300268049,
+   "xerr": [
+    0.00014509554612985415,
+    0.0002739753277715348
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ug$ $q\\,g$ collinear",
+   "arm": "factor",
+   "x": 0.0766614856626544,
+   "xerr": [
+    0.06784159861581525,
+    0.21916873133811576
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ug$ soft",
+   "arm": "final",
+   "x": 0.006029996213763992,
+   "xerr": [
+    0.0018210743613998647,
+    0.005868673618690269
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ug$ soft",
+   "arm": "factor",
+   "x": 0.22222732580741494,
+   "xerr": [
+    0.2196874238564118,
+    0.19519752574393456
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ core",
+   "arm": "final",
+   "x": 0.0013268794512823424,
+   "xerr": [
+    9.987288199553995e-05,
+    0.0001760777991351313
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ core",
+   "arm": "factor",
+   "x": 0.005817754377421133,
+   "xerr": [
+    0.00033561300580035435,
+    0.00047342929692638456
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ $g\\,g$ collinear",
+   "arm": "final",
+   "x": 0.03210239634325782,
+   "xerr": [
+    0.0013173964442509192,
+    0.0005509752496707307
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ $g\\,g$ collinear",
+   "arm": "factor",
+   "x": 0.07562456616878505,
+   "xerr": [
+    0.0097098944632963,
+    0.10635465207393832
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ $q\\,g$ collinear",
+   "arm": "final",
+   "x": 0.02096524192964421,
+   "xerr": [
+    3.340983321846805e-05,
+    0.0010819590085236822
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ $q\\,g$ collinear",
+   "arm": "factor",
+   "x": 0.30421238729980893,
+   "xerr": [
+    0.051612287702065884,
+    0.10681438641866331
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ soft",
+   "arm": "final",
+   "x": 0.08409991151946353,
+   "xerr": [
+    0.006140988586462809,
+    0.05776267344664038
+   ]
+  },
+  {
+   "panel": 1,
+   "row": "$u\\bar ugg$ soft",
+   "arm": "factor",
+   "x": 0.22845537880848757,
+   "xerr": [
+    0.05130718496951925,
+    0.0023465173794035565
+   ]
+  }
+ ],
+ "arms": {
+  "final": {
+   "label": "final setup",
+   "color": "vermillion",
+   "marker": "s",
+   "dy": -0.12
+  },
+  "factor": {
+   "label": "LLoCa + Maitre factor",
+   "color": "orange",
+   "marker": "D",
+   "dy": 0.22
+  }
+ },
+ "panels": [
+  {
+   "label": "fine-tuned"
+  },
+  {
+   "label": "from scratch"
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$\\mathrm{med}\\,|\\log(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})|$",
+ "row_in": 0.2,
+ "join": false,
+ "ticks_every": true,
+ "legend": "upper left",
+ "legend_panel": 0,
+ "panel_loc": "upper right",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ft_maitre_seeds"
+}
