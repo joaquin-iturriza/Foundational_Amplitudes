@@ -1654,8 +1654,10 @@ def crowding(fig) -> list:
             xy = np.asarray(xy, float).reshape(-1, 2)
             xy = xy[np.isfinite(xy).all(1)]
             if len(xy):
-                pts.append(ax.transData.transform(xy)); ids += [k] * len(xy)
-        if not pts:
+                t = ax.transData.transform(xy)
+                ok = np.isfinite(t).all(1)      # a log axis maps x<=0 to nan/-inf after the finite check above
+                pts.append(t[ok]); ids += [k] * int(ok.sum())
+        if not ids:
             continue
         P, ids = np.vstack(pts), np.asarray(ids)
         r = mpl.rcParams["lines.markersize"] * fig.dpi / 72
@@ -1716,8 +1718,10 @@ def save(fig, base: str, repo: str | None = None) -> str:
     for w in warns:
         print(f"  !! {os.path.basename(base)}: {w}")
     rec = layout_record(fig, os.path.basename(base))
-    rec["crowded"] = crowding(fig)
-    for c in rec["crowded"]:
+    crowded = crowding(fig)
+    if crowded:     # absent when clean (readers use .get)
+        rec["crowded"] = crowded
+    for c in crowded:
         print(f"  NOTE {os.path.basename(base)}: {c}")
     keep_sent(base)
     fig.savefig(base + ".png")

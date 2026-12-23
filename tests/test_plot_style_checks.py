@@ -103,3 +103,17 @@ def test_tex_number_heatmap_counts_cells():
     for i, t in enumerate(["soft", "collinear", "2 jets", "bulk"]):
         ax2.text(i % 2, i // 2, t)
     assert ps.layout_record(fig2, "h2")["number_cells"] == 0
+
+
+def test_crowding_ignores_points_nonfinite_in_display_space():
+    """Zero/negative values on a log axis are finite data but nan in display space: crowding must skip them, not crash."""
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import plot_style as ps
+    fig, ax = plt.subplots()
+    ax.set_yscale("log")
+    ax.plot([0, 1, 2], [0.0, 1.0, -1.0], label="a")
+    ax.scatter([0, 1], [0.0, 2.0], label="b")
+    assert isinstance(ps.crowding(fig), list)
+    fig2, ax2 = plt.subplots(); ax2.set_yscale("log"); ax2.plot([0, 1], [0.0, -1.0])
+    assert ps.crowding(fig2) == []
