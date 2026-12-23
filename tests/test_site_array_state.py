@@ -43,6 +43,10 @@ def slurm(m, monkeypatch, lines):
     (["COMPLETED", "REQUEUED", "RUNNING"], "RUNNING"),
     (["COMPLETED", "COMPLETING"], "COMPLETING"),
     (["UNKNOWN"], "UNKNOWN"),
+    (["COMPLETED", "DEADLINE"], "DEADLINE"),                            # slurm end states that were missing from TERMINAL
+    (["COMPLETED", "PREEMPTED"], "PREEMPTED"),
+    (["COMPLETED", "REVOKED"], "REVOKED"),
+    (["DEADLINE", "RUNNING"], "RUNNING"),
 ])
 def test_slurm(m, monkeypatch, lines, want):
     assert slurm(m, monkeypatch, lines) == want
@@ -78,3 +82,19 @@ def condor(m, monkeypatch, queue, history=()):
 ])
 def test_condor(m, monkeypatch, queue, history, want):
     assert condor(m, monkeypatch, queue, history) == want
+
+
+@pytest.mark.parametrize("st", ["DEADLINE", "PREEMPTED", "REVOKED"])
+def test_end_states_are_terminal_and_failures(m, st):
+    assert st in m.TERMINAL and m._wait_failed(st)
+
+
+@pytest.mark.parametrize("starts,want", [
+    (["Unknown", "Unknown"], True),                       # an array cancelled while all pending (Jean Zay reads it COMPLETED)
+    (["2026-12-19T10:00:00", "Unknown"], False),          # first task started, the rest cancelled pending
+    (["Unknown", "2026-12-19T10:00:00"], False),          # first task never started, a later one did
+    ([], False),                                          # no answer: the recorded read stands
+])
+def test_never_started_reads_every_task(m, monkeypatch, starts, want):
+    monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (0, "".join(l + "\n" for l in starts)))
+    assert m._never_started(CC, "791729") is want
