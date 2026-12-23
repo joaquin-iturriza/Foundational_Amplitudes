@@ -20398,7 +20398,7 @@ doing good there''. The final setup is L-GATr slim with the \code{config/} defau
 processes $e^+e^-\to u\bar ug$, $u\bar ugg$ and $t\bar tg$ and on $V/B-U$ for the one-loop $e^+e^-\to t\bar t$. We compare it with the
 LLoCa network with the asymptotic factor (the factor network) of the sections above. From scratch the final setup falls short in one limit,
 the gluon close to the direction of a top in $t\bar tg$, where it predicts $1.76$ times the true $|\mathcal M|^2$ and the factor network, at two learning rates, $0.999$ and
-$1.006$ times (Fig.~\ref{fig:kit-final-ttg-me2}). The cause is the fall towards the top that $R$ leaves in the target: with a massive antenna in the place of the one in $R$, the only change, the prediction is $1.03$ times the truth. In the median error it is better or not separated from the factor network in every other
+$1.006$ times (Fig.~\ref{fig:kit-final-ttg-me2}). The cause is the fall towards the top that $R$ leaves in the target: with a massive antenna in the place of the one in $R$, the only change, the prediction is $1.03$ times the truth. The final setup itself stays on $R$ and keeps this error, which also makes its mean squared error over the whole bulk of $t\bar tg$ about $12$ and $18$ times the factor network's at the two learning rates. In the median error it is better or not separated from the factor network in every other
 limit of the four processes. With the benchmark's hard
 points added, in the median error, it is better in the soft limit of $u\bar ug$, in the quark-gluon collinear limit of $u\bar ugg$ and at
 the $t\bar t$ threshold, not separated in the collinear limit of $u\bar ug$ and at the highest $t\bar t$ energy, and worse
@@ -20411,7 +20411,7 @@ $t\bar t$, the final setup has a larger mean squared error than from scratch at 
 % claim: final.deepest=1.76
 % claim: factor_1668.deepest=0.999
 % claim: factor_0353.deepest=1.006
-% allow: 99 2 1.2 because they are the percentile the benchmark scores, the square of |M| and the bias -0.0018 over its error 0.0016, both claimed with the MadEvent paragraph
+% allow: 99 2 12 18 1.2 because they are the percentile the benchmark scores, the square of |M|, 1.19e-4 over 1.03e-5 and over 6.67e-6 (claimed in the t t~ g passage) and the bias -0.0018 over its error 0.0016, both claimed with the MadEvent paragraph
 Both networks train on $10^5$ bulk events for 1831 steps, the final setup in float64 at the learning-rate law's
 $\eta$, the factor network at its searched $\eta$. We train each of them with three seeds, and quote the median over the
 seeds. Each network is scored at its best validation checkpoint, the final setup's by the validation likelihood loss, the factor
@@ -20817,6 +20817,8 @@ three seeds (Fig.~\ref{fig:kit-final-ttg-cause}). Before the runs we asked for a
 benchmark, $34$ are better and $14$ not separated. The mean squared error over the whole bulk falls from $1.19\times10^{-4}$ to $1.36\times10^{-5}$, now not separated from either factor network (Fig.~\ref{fig:kit-final-ttg-scalars}).
 Along the top the factor networks keep an advantage: the deepest bin is not separated from theirs ($r=1.98$ and $2.93$, bars $3.04$ and $4.82$), but $3$ and $9$ of the $30$ bins are worse in the median, $3$ and $6$ in the mean squared error, and $3$ and $5$ of the $48$ scores, all of this limit.
 The test does not tell whether the fall is hard to learn in itself or only because so few training events lie along the top.
+It is a diagnostic: the final setup stays on $R$ and its error along the top stays with it. It covers one heavy pair and one gluon. Other processes with heavy quarks have the same antenna in $R$ and may have the same error, which we have not measured.
+We draw the direction of the top only; $CP$ gives $|\mathcal M|^2$ the same limit along the $\bar t$.
 % src: python3 analysis/kit_benchmark/kit44_read.py @e22242e53
 % claim: lnmed.final.coll_tg.med=0.508
 % claim: lnmed.mantenna.coll_tg.med=0.0357
@@ -20845,14 +20847,14 @@ The test does not tell whether the fall is hard to learn in itself or only becau
 The soft limit improves as well, from $0.066$ to $0.00535$ in the deepest bin, and in all $25$ bins, which we had not foreseen. The reason is the same dead cone. For a soft gluon
 $|\mathcal M|^2/F_m$ does not depend on the gluon's direction, while $|\mathcal M|^2/F_R$, with $F_R=s^2/(s_{tg}s_{\bar tg})$ the antenna of $R$, still varies with it as $F_m/2F_R$. The networks on $R$ do not follow this variation: across the
 deepest soft bin the error in $\ln|\mathcal M|^2$ falls as $\ln(F_m/2F_R)$ rises, with slope $-1.00$ for each of the three seeds, which is what a prediction that ignores the gluon's direction gives (Fig.~\ref{fig:kit-final-ttg-soft}).
-On $F_m$ the slope is below $4\times10^{-4}$ in size. We chose this variable after the data were seen. The first one, $\ln(|\mathcal M|^2/F_R)$, varies mostly with the angle of the tops to the beam, and with it the test was undecided.
+In the twentieth of the events with the gluon closest to a top their prediction is $2.9$ times the truth. On $F_m$ the slope is below $4\times10^{-4}$ in size. We chose this variable after the data were seen. The first one, $\ln(|\mathcal M|^2/F_R)$, varies mostly with the angle of the tops to the beam, and with it the test was undecided.
 % src: python3 analysis/kit_benchmark/soft44.py @9a47a202a
 % claim: final.deep.err=0.066
 % claim: mantenna.deep.err=0.00535
 % claim: final.slope_D_seeds.0=-1.00
 % claim: final.slope_D_seeds.1=-1.00
 % claim: final.slope_D_seeds.2=-1.00
-% allow: 1 2 25 4\times10^{-4} because they are the slope of a blind prediction, the factors and exponents of the formulas, the bins of the limit (all better in kit44_read.py) and a bound on the three slopes on F_m
+% allow: 1 2 25 2.9 4\times10^{-4} because they are the slope of a blind prediction, exp of the first point of fig:kit-final-ttg-soft (1.077, final.curve_D of soft44.json, the median seed), the factors and exponents of the formulas, the bins of the limit (all better in kit44_read.py) and a bound on the three slopes on F_m
 
 \begin{figure}[H]
 \centering
