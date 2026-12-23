@@ -103,7 +103,7 @@ def draw(key):
         f"By chance about {round(n * fb.P_CHANCE)} of {n} points would lie wholly below grey and as many above.\n"
         f"Vertical axis: {MEAS[key]} on held-out two-loop events, lower is better{TAIL[key]}. Horizontal axis: D_train, the "
         "number of two-loop training events. Grey: trained on those events only, learning what the fine-tunes learn, named in "
-        "the panel. Orange: the same but learning V_2/B - U_2; not drawn for g g -> t t~, where grey already learns it, nor for "
+        "the panel. Pink: the same but learning V_2/B - U_2; not drawn for g g -> t t~, where grey already learns it, nor for "
         "g g -> H H, where U_2 is zero. No fine-tune learning V_2/B - U_2 has been run for the two processes with pink. Blue: first pretrained on 22 "
         "tree-level datasets. Green: first pretrained on those, 7 one-loop datasets (the panel's own process among them, except for g g -> H H) and the three two-loop processes other "
         "than the panel's own. Marker: median of three seeds, each with its own training draw; bar or band: lowest to highest "
