@@ -20941,6 +20941,39 @@ logarithms of the invariants, for $t\bar t$ also of $s-4m_t^2$.}
 % src: python3 analysis/kit_benchmark/final_scalars.py eff @546be49f5
 \end{figure}
 
+The same two tests hold with MadEvent itself. We give it the final setup's $|\hat{\mathcal M}|^2$ as its integrand, one of the three networks from scratch per process, and let it integrate and unweight $10^5$ events,
+as in Sec.~\ref{sec:kit-mc-madevent} for the earlier factor network. Its cross section is off the exact one by $\hat\sigma/\sigma-1=-0.0002\pm0.0014$ on $u\bar ug$ and
+$-0.0018\pm0.0016$ on $u\bar ugg$, and agrees with the exact events reweighted by the same network within $0.09$ and $1.22$ Monte Carlo errors, so the network is wired in correctly.
+At the $0.999$ quantile the second unweighting keeps $0.987$ and $0.967$ of the events, against $0.990$ and $0.742$ for the factor network. With $r_{\max}$ the largest $r$ of the sample it keeps $0.947$ on $u\bar ugg$,
+against $0.389$ (Fig.~\ref{fig:kit-final-madevent}). Each entry is one network, so we make no better or worse call.
+% src: python3 analysis/kit_benchmark/final_scalars.py madevent @40a096674
+% claim: ee_uug.final.bias=-0.0002
+% claim: ee_uug.final.err=0.0014
+% claim: ee_uugg.final.bias=-0.0018
+% claim: ee_uugg.final.err=0.0016
+% claim: ee_uug.final.sep=0.09
+% claim: ee_uugg.final.sep=1.22
+% claim: ee_uug.final.eps2_q999=0.987
+% claim: ee_uugg.final.eps2_q999=0.967
+% claim: ee_uug.factor.eps2_q999=0.990
+% claim: ee_uugg.factor.eps2_q999=0.742
+% claim: ee_uugg.final.eps2_max=0.947
+% claim: ee_uugg.factor.eps2_max=0.389
+% allow: 1 2 10^5 0.999 because they are the ratio's offset, the square of |M|, the event count and the quantile
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/madevent_bias.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/madevent_eff.pdf}
+\caption{MadEvent with a network's $|\hat{\mathcal M}|^2$ as its integrand, $e^+e^-\to u\bar ug$ and $u\bar ugg$ at $\sqrt s=1$~TeV, $10^5$ unweighted events each. Left: the cross section over the exact one, less one. Filled:
+MadEvent on the network over MadEvent on $|\mathcal M|^2$; open: the exact events reweighted by $|\hat{\mathcal M}|^2/|\mathcal M|^2$; error bars: the Monte Carlo error. Right: the efficiency of the second unweighting,
+$\epsilon_2=\langle r\rangle/r_{\max}$ with $r=|\mathcal M|^2/|\hat{\mathcal M}|^2$ on MadEvent's events, against $1-q$, where $r_{\max}$ is the $q$ quantile of $r$ and the point at $10^{-5}$ its maximum. final setup: L-GATr slim on the
+target $R$; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output, the run of Sec.~\ref{sec:kit-mc-madevent}. One network each, from scratch on $10^5$ bulk events.}
+% allow: 1 2 10^5 10^{-5} because they are the energy, the square of |M|, the event count and training size, and the maximum's abscissa
+\label{fig:kit-final-madevent}
+% src: python3 analysis/kit_benchmark/final_scalars.py madevent @40a096674
+\end{figure}
+
 The one-loop $e^+e^-\to t\bar t$ needs its own target. On the virtual over its Born, $V/B$, with one seed, the core error is $1.08\times10^{-4}$ against the factor
 network's $2.38\times10^{-4}$, but in the limits
 the error of $V/B$ is the larger one: at threshold, $\beta=1.3\times10^{-4}$, it is $7.48$ against $0.482$, and at $\sqrt s=44.7$~TeV $1.62$
