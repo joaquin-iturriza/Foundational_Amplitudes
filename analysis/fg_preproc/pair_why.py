@@ -153,15 +153,18 @@ def level_size(rows, grp, off, L, gl):
             m, e = med_err([abs(off[n][a]["bias"]) for n in ns])
             recs.append({"panel": 0, "arm": a, "x": m, "y": i + dy, "xerr": e, "yerr": 0})
     pairs = gluon_added(rows, L)
+    assert pairs["v4_uux_ghzzz"] == "v4_uux_hzzz"
+    pair, S, _ = F.load()
+    base = {x["name"]: F.read(pair, x) for x in S["rows"] if x["axis"] == "val" and x["name"] in pairs.values()}
     d = {"jump": "gluon_added", "n": len(pairs)}
     for i, a in enumerate("Rg"):
         true = {n: L[n][f"T_{a}"][2] - L[m][f"T_{a}"][2] for n, m in pairs.items()}
-        net = {n: true[n] + off[n][a]["bias"] for n in pairs}
+        net = {n: true[n] + off[n][a]["bias"] - base[m][a]["bias"] for n, m in pairs.items()}   # its own level on both
         for k, v, dx in (("true", true, -0.1), ("net", net, 0.1)):
             m, e = med_err(list(v.values()))
             recs.append({"panel": 1, "arm": f"{k}_{a}", "x": i + dx, "y": m, "yerr": e})
             d[f"{k}_{a}"] = round(m, 2)
-        d[f"n_low_{a}"] = sum(off[n][a]["bias"] < 0 for n in pairs)
+        d[f"n_low_{a}"] = sum(net[n] < true[n] for n in pairs)
         print(json.dumps({"jumps": a, **{n: [round(true[n], 2), round(net[n], 2)] for n in pairs}}))
         rest = [n for n in rows if grp[n] == 2 and gl[n] and n not in pairs]
         d[f"pairs_med_abs_{a}"] = round(float(np.median([abs(off[n][a]["bias"]) for n in pairs])), 2)
@@ -575,6 +578,8 @@ def selftest():
     assert np.allclose(ridge(X, 2 * X[:, 0] + 1), [2, 1], atol=0.05)
     assert abs(sig(np.random.default_rng(0).normal(0, 2, 200000)) - 2) < 0.03
     assert med_err([1.0, 3.0]) == (2.0, [1.0, 1.0])
+    m, e = med_err(np.random.default_rng(1).normal(0, 1, 2000))
+    assert abs(m) < 0.1 and all(0.015 < v < 0.05 for v in e)   # 1.253 / sqrt(2000) = 0.028
     print("selftest ok")
 
 

@@ -1,5 +1,5 @@
 # producer: /home/joaquin/work/FA/tools/plot.py 649db197930b110f3a00ee61f99055e423e3e17f
-# data: d3d331f9a54789007ba0b4b3347727ac6c165d4f
+# data: 98055544621d89c43ba100845b74d6010d148dc6
 ylabel: $L_\mathrm{with\,gluon}-L_\mathrm{without}$,\n$L=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$
 xlabel: $\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
 xlabel: $F$
