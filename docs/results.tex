@@ -19836,157 +19836,173 @@ gone, with the served $\log_{10}|\hat{\mathcal M}|^2$ equal to
 the repository's predictor on the bulk test events.
 % allow: 10^5 10 2 because they are the training pool's size, the log base and the square of |M|
 
-\subsection{The singular-limit benchmark at the final setup (2026-12-07)}\label{sec:kit-final}
+\subsection{The singular-limit benchmark at the final setup (2026-12-07, three seeds 2026-12-23)}\label{sec:kit-final}
 The question (D786): does the final setup, L-GATr slim on the target $R$ with the \code{config/} defaults, keep the
 benchmark results of the LLoCa network with the asymptotic factor, on every process and stratum the benchmark scores?
-Each final-setup network trains in float64 on $10^5$ bulk events for 1831 steps at the learning-rate law's $\eta$, one
-seed (D315); the factor networks are the earlier ones at their searched $\eta$.
-The measure is the median of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ ($|V|$ for the one-loop
-$t\bar t$) in the bulk core, the whole bulk and each bin of the distance to the limit, read as the ratio of the
-final setup over the reference. Two networks are level when the ratio stays inside the seed spread of repeated runs
-(the bar): the largest max/min of the median error over the repeated seeds of one LLoCa setup on $u\bar ug$ from the
-fine-tuning study (two or three seeds per arm; a search's chosen seed and runs that blew up left out), a factor $1.23$
-in the core, $1.18$ in the whole bulk and $3.35$ in the deepest bin of a limit, carried over to the other processes.
-That setup does not learn the deepest collinear bin, so the bar there is a rough scale rather than the seed noise of the
-networks compared here, each of which is one seed.
-% src: python3 tools/kit_zoom.py spread @f600c3233
-% claim: bar.core=1.23
-% claim: bar.bulk=1.18
-% claim: bar.hard=3.35
-% allow: 2 10^5 1831 64 because the square of |M|^2 and they are the training size, the steps and the precision
+Every network trains on $10^5$ bulk events for 1831 steps, the final setup in float64 at the learning-rate law's
+$\eta$, the factor network at its searched $\eta$. We train each of them with three seeds, and quote the median over the
+seeds. The measure is the median of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ ($|V|$ for the one-loop
+$t\bar t$) in the bulk core, the whole bulk and each bin of the distance to the limit. We compare two networks by the
+ratio $r$ of their seed medians and by the bar, the larger of the two networks' max/min over their seeds: better for
+$r$ below one over the bar, worse for $r$ above the bar, and otherwise not separated by the seeds. A wide bar means
+that three seeds cannot tell the two networks apart, not that they are level.
+% allow: 10^5 1831 64 2 because they are the training size, the steps, the precision and the square of |M|^2
 
-On the tree processes the final setup is better or level in every bin, the worst a factor $1.38$ in one $u\bar ug$
-soft bin (Fig.~\ref{fig:kit-final-A}). For $e^+e^-\to u\bar ug$ the core error falls to $0.39$ of the factor
-network's (Fig.~\ref{fig:kit-final-core}), the deepest collinear bin from $0.0483$ to $1.26\times10^{-3}$ and the deepest soft bin from $0.126$ to
-$0.0120$; for $u\bar ugg$ the core falls to $0.22$, the deepest quark-gluon collinear bin from $0.504$ to $0.0232$ and
-the soft bin from $0.541$ to $0.0752$. On $u\bar ug$ the final setup's error at $y=10^{-7}$ stays within a factor
-two of its core ($1.26\times10^{-3}$ against $8.3\times10^{-4}$), where the factor network's grows by more than an
-order of magnitude ($0.0483$ against $2.11\times10^{-3}$); on $u\bar ugg$ both rise toward the limit, the final
-setup's to $0.046$ of the factor network's. On the one-loop $e^+e^-\to t\bar t$ the target $R$ is not drawn (the
-figure decision D859 keeps only $V/B$ and $V/B-U$ there); $V/B$, which keeps the same Coulomb and high-energy terms of
-the virtual as $R$, stands in for it. On $V/B$ the bulk improves, the core error $1.08\times10^{-4}$ against the factor network's $5.53\times10^{-4}$
-(Fig.~\ref{fig:kit-final-core}), but the limits do not: at threshold, $\beta=1.3\times10^{-4}$, the error is $7.48$
-against $0.351$, and at $\sqrt s=44.7$~TeV $1.62$ against $0.373$ (Fig.~\ref{fig:kit-final-loop}, left): $V/B$ keeps
-the Coulomb $1/\beta$ and the high-energy double logarithm of the virtual, which the factor network carries in its
-output. The design's branch: yes for $u\bar ug$ and $u\bar ugg$, no for the one-loop $t\bar t$, which goes to the
-one-loop target below.
-% src: python3 tools/kit_zoom.py versus --tag finalA --ref 1 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_A.json#final=slimR" --arm "analysis/kit_benchmark/data/kit_zoom.json#factor=factor" @f600c3233
-% claim: ee_uug_me2.slimR.core.R=0.39
-% claim: ee_uug_me2.slimR.core.val=8.3e-4
-% claim: ee_uug_me2.slimR.core.ref=2.11e-3
-% claim: ee_uugg_me2.slimR.coll_qg_y.R=0.046
-% claim: ee_uug_me2.slimR.soft_x.R_range.1=1.38
-% claim: ee_uug_me2.slimR.coll_y.ref=0.0483
-% claim: ee_uug_me2.slimR.coll_y.val=1.26e-3
-% claim: ee_uug_me2.slimR.soft_x.ref=0.126
-% claim: ee_uug_me2.slimR.soft_x.val=0.0120
-% claim: ee_uugg_me2.slimR.core.R=0.22
-% claim: ee_uugg_me2.slimR.coll_qg_y.ref=0.504
-% claim: ee_uugg_me2.slimR.coll_qg_y.val=0.0232
-% claim: ee_uugg_me2.slimR.soft_x.ref=0.541
-% claim: ee_uugg_me2.slimR.soft_x.val=0.0752
-% claim: ee_tt_virt_finite.slimR.threshold_beta.x=1.3e-4
-% src: python3 tools/kit_zoom.py versus --tag finaltt_loopr --ref 2 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr.json#vb_minus_U=slimVBU" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb.json#final_vb_lr=slimVB" --arm "analysis/kit_benchmark/data/kit_zoom.json#factor=factor" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_lr.json#final_lr=slimRlr" @f600c3233
-% claim: ee_tt_virt_finite.slimVB.core.val=1.08e-4
-% claim: ee_tt_virt_finite.slimVB.core.ref=5.53e-4
-% claim: ee_tt_virt_finite.slimVB.threshold_beta.val=7.48
-% claim: ee_tt_virt_finite.slimVB.threshold_beta.ref=0.351
-% claim: ee_tt_virt_finite.slimVB.sudakov_sqrts.val=1.62
-% claim: ee_tt_virt_finite.slimVB.sudakov_sqrts.ref=0.373
-% allow: 1 44.7 10^{-7} because they are a ratio's unit, the bin's sqrt(s) in TeV, read in the claim's x as 44651 GeV, and the deepest bin's y
+On the tree processes from scratch the final setup is never worse than the factor network, in any bin
+(Fig.~\ref{fig:kit-final-A}). For $e^+e^-\to u\bar ugg$ it is better in the core ($r=0.228$, bar $1.22$;
+Fig.~\ref{fig:kit-final-core}), in every quark-gluon collinear bin and in every soft bin, with deepest-bin errors of
+$0.0210$ against $0.304$ and $0.0841$ against $0.228$. In the deepest gluon-pair bin the seeds do not separate the two
+($r=0.424$, bar $2.76$). For $e^+e^-\to u\bar ug$ the final setup is better in the deepest collinear bin, $1.07\times10^{-3}$
+against $0.0767$. The core ($r=0.578$, bar $2.51$) and the deepest soft bin ($6.03\times10^{-3}$ against $0.222$) are
+not separated: the factor network's error in that soft bin runs from $2.54\times10^{-3}$ to $0.417$ over its three
+seeds, a bar of $164$, while the final setup's bar there is $2.83$.
+% src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
+% claim: ee_uugg_me2.vs.slimR_A/factor_A.core.R=0.228
+% claim: ee_uugg_me2.vs.slimR_A/factor_A.core.bar=1.22
+% claim: ee_uugg_me2.slimR_A.coll_qg_y.med=0.0210
+% claim: ee_uugg_me2.factor_A.coll_qg_y.med=0.304
+% claim: ee_uugg_me2.slimR_A.soft_x.med=0.0841
+% claim: ee_uugg_me2.factor_A.soft_x.med=0.228
+% claim: ee_uugg_me2.vs.slimR_A/factor_A.coll_gg_y.R=0.424
+% claim: ee_uugg_me2.vs.slimR_A/factor_A.coll_gg_y.bar=2.76
+% claim: ee_uug_me2.slimR_A.coll_y.med=1.07e-3
+% claim: ee_uug_me2.factor_A.coll_y.med=0.0767
+% claim: ee_uug_me2.vs.slimR_A/factor_A.core.R=0.578
+% claim: ee_uug_me2.vs.slimR_A/factor_A.core.bar=2.51
+% claim: ee_uug_me2.slimR_A.soft_x.med=6.03e-3
+% claim: ee_uug_me2.factor_A.soft_x.med=0.222
+% claim: ee_uug_me2.factor_A.soft_x.seeds.0=2.54e-3
+% claim: ee_uug_me2.factor_A.soft_x.seeds.1=0.417
+% claim: ee_uug_me2.factor_A.soft_x.bar=164
+% claim: ee_uug_me2.slimR_A.soft_x.bar=2.83
+
+On the one-loop $e^+e^-\to t\bar t$ the target $R$ is not drawn (the figure decision D859 keeps only $V/B$ and
+$V/B-U$ there); $V/B$, which keeps the same Coulomb and high-energy terms of the virtual as $R$, stands in for it, with
+one seed. On $V/B$ the core improves, $1.08\times10^{-4}$ against the factor network's $2.38\times10^{-4}$, but the limits
+do not: at threshold, $\beta=1.3\times10^{-4}$, the error is $7.48$ against $0.482$, and at $\sqrt s=44.7$~TeV $1.62$
+against $0.498$ (Fig.~\ref{fig:kit-final-loop}). The design's branch: yes for $u\bar ug$ and $u\bar ugg$, no for the
+one-loop $t\bar t$, which goes to the one-loop target below.
+% src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
+% claim: ee_tt_virt_finite.VB_A.core.med=1.08e-4
+% claim: ee_tt_virt_finite.factor_A.core.med=2.38e-4
+% claim: ee_tt_virt_finite.VB_A.threshold_beta.med=7.48
+% claim: ee_tt_virt_finite.factor_A.threshold_beta.med=0.482
+% claim: ee_tt_virt_finite.VB_A.sudakov_sqrts.med=1.62
+% claim: ee_tt_virt_finite.factor_A.sudakov_sqrts.med=0.498
+% claim: ee_tt_virt_finite.bins.VB_A/factor_A.threshold_beta.x=1.3e-4
+% allow: 44.7 because it is the bin's sqrt(s) in TeV
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_all_ee_uug_me2_coll_y.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_all_ee_uugg_me2_coll_qg_y.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_all_ee_uug_me2_soft_x.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_all_ee_uugg_me2_soft_x.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_all_ee_uugg_me2_coll_gg_y.pdf}
 \caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin against the distance to a
-limit, protocol A: every network from scratch on $10^5$ bulk events, one seed (the MLP: the median of three). First
-two panels, collinear: $e^+e^-\to u\bar ug$ against $y=s_{qg}/s$ and $e^+e^-\to u\bar ugg$ against $y=s_{qg}/s$ of the
-quark-gluon pair; next two, soft: $u\bar ug$ and $u\bar ugg$ against $x=2E_g/\sqrt s$; last, $u\bar ugg$ against
-$y=s_{gg}/s$ of the gluon pair. L-GATr slim, target $R$: the final setup, 1831 steps; LLoCa + Maitre factor: LLoCa
-with the limits' asymptotic factor in its output, 1831 steps; MLP, log invariants: the benchmark's reference network on
-the logarithms of the invariants, 14400 steps; bulk events' range: the span of the variable over the bulk events the
-networks train on.}
-% allow: 1 2 4m 2E 10^5 3000 0.01 10^{-4} -1 1831 14400 because they are exponents and factors of the formulas (|M|^2, 1-4m_t^2/s, 2E_g/sqrt s), the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
+limit, every network from scratch on $10^5$ bulk events (protocol A). Points: the median of three seeds; error bars: the
+lowest to the highest seed. First two panels, collinear: $e^+e^-\to u\bar ug$ against $y=s_{qg}/s$ and
+$e^+e^-\to u\bar ugg$ against $y=s_{qg}/s$ of the quark-gluon pair; next two, soft: $u\bar ug$ and $u\bar ugg$ against
+$x=2E_g/\sqrt s$; last, $u\bar ugg$ against $y=s_{gg}/s$ of the gluon pair. slim $R$: L-GATr slim on the target $R$, the
+final setup, 1831 steps; LLoCa + Maitre factor: LLoCa with the limits' asymptotic factor in its output, 1831 steps;
+MLP, log invariants: the benchmark's reference network on the logarithms of the invariants, 14400 steps; bulk events'
+range: the span of the variable over the bulk events the networks train on, so that every bin outside it is an
+extrapolation.}
+% allow: 1 2 2E 10^5 1831 14400 because they are exponents and factors of the formulas, the training size and the networks' step counts
 \label{fig:kit-final-A}
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_coll_y.spec.json @72db7d054
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_qg_y.spec.json @72db7d054
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uug_me2_soft_x.spec.json @d4a948734
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_soft_x.spec.json @d4a948734
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/all/finalA_all_ee_uugg_me2_coll_gg_y.spec.json @d4a948734
+% src: python3 analysis/kit_benchmark/seed_figs.py @808e1eec1
 \end{figure}
 
-With the hard training points added (protocol B, 3000 further steps from each protocol-A network, against the same
-continuation on bulk events) the tree processes end level with or better than the factor network in the limits: on
-$u\bar ug$ the deepest soft bin is $8.45\times10^{-5}$ against $2.00\times10^{-4}$, on $u\bar ugg$ the quark-gluon
-collinear bin $0.23$ of the factor network's (Fig.~\ref{fig:kit-final-B}); the whole $u\bar ug$ bulk ends a factor
-$1.31$ above it, more than the bar (Fig.~\ref{fig:kit-final-core}). The gain from the hard points is smaller than for the factor network because the
-final setup's bulk-only continuation starts lower: $9.32\times10^{-3}$ against $0.122$ in the deepest $u\bar ug$ soft
-bin.
-% src: python3 tools/kit_zoom.py versus --tag finalB --ref 2 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_B.json#B=R_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_B.json#B_bulk=R_bulk" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_B.json#{\"ee_uug_me2\": \"analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B.json#B\", \"ee_uugg_me2\": \"analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B.json#B\", \"ee_tt_virt_finite\": \"analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B_tt.json#B\"}=factor_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_B.json#{\"ee_uug_me2\": \"analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B.json#B_bulk\", \"ee_uugg_me2\": \"analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B.json#B_bulk\", \"ee_tt_virt_finite\": \"analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B_tt.json#B_bulk\"}=factor_bulk" @f600c3233
-% claim: ee_uug_me2.R_hard.soft_x.val=8.45e-5
-% claim: ee_uug_me2.R_hard.soft_x.ref=2.00e-4
-% claim: ee_uug_me2.R_hard.bulk.R=1.31
-% claim: ee_uugg_me2.R_hard.coll_qg_y.R=0.23
-% claim: ee_uug_me2.R_bulk.soft_x.val=9.32e-3
-% claim: ee_uug_me2.factor_bulk.soft_x.val=0.122
-% allow: 3000 because it is the continuation's steps
+With the hard training points added (protocol B, 3000 further steps from each network above), every singular bin of
+the figures lies inside the training range, and the two networks come closer in the limits. For $u\bar ugg$ the final setup stays better in the core
+($r=0.218$, bar $1.31$), the whole bulk and the quark-gluon collinear limit ($r=0.256$, bar $1.29$ in the deepest bin;
+Fig.~\ref{fig:kit-final-B}). It is worse in the soft limit, $0.0416$ against $0.0318$ in the deepest bin ($r=1.31$, bar
+$1.13$), and in $23$ of the $25$ soft bins. In the gluon-pair limit it is better in the deepest bin ($r=0.894$, bar $1.06$)
+but worse in $8$ of $25$ bins, by up to $1.95$ at $y=1.26\times10^{-3}$. For $u\bar ug$ it is better in the deepest
+soft bin, $1.08\times10^{-4}$ against $2.17\times10^{-4}$, and not separated in the core ($r=0.959$, bar $2.70$), the
+whole bulk ($r=1.05$, bar $2.29$) and the deepest collinear bin ($r=1.23$, bar $1.41$).
+% src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.core.R=0.218
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.core.bar=1.31
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.coll_qg_y.R=0.256
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.coll_qg_y.bar=1.29
+% claim: ee_uugg_me2.slimR_B.soft_x.med=0.0416
+% claim: ee_uugg_me2.factor_B.soft_x.med=0.0318
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.soft_x.R=1.31
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.soft_x.bar=1.13
+% claim: ee_uugg_me2.bins.slimR_B/factor_B.soft_x.n.worse=23
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.coll_gg_y.R=0.894
+% claim: ee_uugg_me2.vs.slimR_B/factor_B.coll_gg_y.bar=1.06
+% claim: ee_uugg_me2.bins.slimR_B/factor_B.coll_gg_y.n.worse=8
+% claim: ee_uugg_me2.bins.slimR_B/factor_B.coll_gg_y.R=1.95
+% claim: ee_uugg_me2.bins.slimR_B/factor_B.coll_gg_y.x=1.26e-3
+% claim: ee_uug_me2.slimR_B.soft_x.med=1.08e-4
+% claim: ee_uug_me2.factor_B.soft_x.med=2.17e-4
+% claim: ee_uug_me2.vs.slimR_B/factor_B.core.R=0.959
+% claim: ee_uug_me2.vs.slimR_B/factor_B.core.bar=2.70
+% claim: ee_uug_me2.vs.slimR_B/factor_B.bulk.R=1.05
+% claim: ee_uug_me2.vs.slimR_B/factor_B.bulk.bar=2.29
+% claim: ee_uug_me2.vs.slimR_B/factor_B.coll_y.R=1.23
+% claim: ee_uug_me2.vs.slimR_B/factor_B.coll_y.bar=1.41
+% allow: 25 3000 because they are the number of bins of a limit and the continuation's steps
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_uug_me2_soft_x.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_uugg_me2_coll_qg_y.pdf}
-\caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin, protocol B: each network from
-scratch on $10^5$ bulk events, then 3000 steps more. Left: $e^+e^-\to u\bar ug$ against the soft variable
-$x=2E_g/\sqrt s$; right: $e^+e^-\to u\bar ugg$ against $y=s_{qg}/s$. slim $R$: L-GATr slim on the target $R$; LLoCa +
-Maitre factor: LLoCa with the asymptotic factor in its output; MLP, log invariants: the benchmark's reference network
-(protocol A, three seeds, 14400 steps against the others' 1831 before the continuation); +hard: continued with the
-benchmark's hard training strata added; bulk: continued on bulk events only; bulk events' range: the span of the
-variable over the training bulk.}
-% allow: 1 2 4m 2E 10^5 3000 0.01 10^{-4} -1 1831 14400 because they are exponents and factors of the formulas (|M|^2, 1-4m_t^2/s, 2E_g/sqrt s), the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalB_ee_uug_me2_soft_x.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalB_ee_uugg_me2_coll_qg_y.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalB_ee_uugg_me2_soft_x.pdf}
+\caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per bin after 3000 further steps from each
+network trained from scratch on $10^5$ bulk events (protocol B). First: $e^+e^-\to u\bar ug$ against the soft variable
+$x=2E_g/\sqrt s$; second: $e^+e^-\to u\bar ugg$ against $y=s_{qg}/s$; third: $u\bar ugg$ against $x=2E_g/\sqrt s$. slim $R$:
+L-GATr slim on the target $R$; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output; MLP, log
+invariants: the benchmark's reference network from scratch, 14400 steps, not continued. +hard (solid, filled): continued
+with the benchmark's hard training strata added, which reach down to $10^{-7}$ in $x$ and $y$, so these curves do not
+extrapolate in the bins shown; the median of three seeds, error bars from the lowest to the highest. bulk only (dashed,
+open): continued on bulk events only, one seed, and for the LLoCa + Maitre factor an earlier run whose code differs from
+the +hard runs'; for the MLP the median and range of three seeds. bulk events' range: the span of the variable over the
+training bulk.}
+% allow: 1 2 2E 10^5 3000 10^{-7} 14400 because they are exponents and factors of the formulas, the training size, the continuation's steps, the lower edge of the benchmark's hard strata and the MLP's steps
 \label{fig:kit-final-B}
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_uug_me2_soft_x.spec.json @72db7d054
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/protB/finalB_ee_uugg_me2_coll_qg_y.spec.json @72db7d054
+% src: python3 analysis/kit_benchmark/seed_figs.py @808e1eec1
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/core_bulk.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/core_bulk_seeds.pdf}
 \caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ ($|V|$ for the one-loop $t\bar t$) over
 the bulk core (the bulk test events whose every singular variable lies above the point where the truth's median
-$\log|\mathcal M|^2$ stops following the limit's power law) and over the whole bulk test set, one row per process, the
-networks of a row joined by a thin line. scratch: every network from scratch on $10^5$ bulk events (protocol A);
-+hard: 3000 steps more with the benchmark's hard training strata added (protocol B). slim $R$: L-GATr slim on the
-target $R$, the final setup of the tree processes; slim $V/B-U$: L-GATr slim on the virtual over its exact Born less
-the closed-form one-loop logarithms $U$; slim $V/B$: on the virtual over its exact Born; LLoCa + Maitre factor: LLoCa
-with the asymptotic factor in its output; these four 1831 steps from scratch, one seed. MLP, log invariants: the
-benchmark's reference network on the logarithms of the invariants, the median of three seeds of 14400 steps, run in
-protocol A only.}
-% allow: 1 2 10^5 3000 1831 14400 because they are the ratio's unit, the square of |M|^2, the training size, the continuation's steps and the two step counts
+$\log|\mathcal M|^2$ stops following the limit's power law) and over the whole bulk test set, one row per process.
+Points: the median over three seeds; error bars: the lowest to the highest seed. scratch: from scratch on $10^5$ bulk
+events (protocol A); +hard: 3000 steps more with the benchmark's hard training strata added (protocol B). slim $R$:
+L-GATr slim on the target $R$, the final setup of the tree processes; slim $V/B-U$: L-GATr slim on the virtual over its
+exact Born less the closed-form one-loop logarithms $U$; slim $V/B$: on the virtual over its exact Born, one seed;
+LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output, on the +hard $t\bar t$ rows its two seeds that
+did not blow up; LLoCa, blown-up seed: its third seed there. MLP: the benchmark's reference network on the logarithms of
+the invariants, for $t\bar t$ also of $s-4m_t^2$, 14400 steps against the others' 1831, from scratch only.}
+% allow: 1 2 4m 10^5 3000 1831 14400 because they are factors and exponents of the formulas, the training size, the continuation's steps and the two step counts
 \label{fig:kit-final-core}
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/scalars/core_bulk.spec.json @a294b0c6f
+% src: python3 analysis/kit_benchmark/final_scalars.py core @808e1eec1
 \end{figure}
 
-In a Monte Carlo integration the final setup's bias lies far below the Monte Carlo error. Over $2\times10^5$ events of
-the exact distribution the surrogate's cross section over the exact one, $\hat\sigma/\sigma-1$, is $-2.6\times10^{-4}$ ($u\bar ug$), $2.5\times10^{-4}$
-($u\bar ugg$) and $-3.6\times10^{-6}$ ($t\bar t$ at one loop), against Monte Carlo errors of $0.0121$, $0.0112$
-and $0.0019$ (Fig.~\ref{fig:kit-final-mcbias}; the $t\bar t$ surrogate is L-GATr slim on $R$). With the jet
-resolution $y_{\rm cut}$ lowered toward the overlapping limits of $u\bar ugg$, the factor network trained on bulk
-events falls to $\hat\sigma/\sigma-1=-0.528$ at $y_{\rm cut}=10^{-4}$, close to the benchmark authors' $-60\%$,
-while the final setup trained the same way stays at $+0.018$, inside the spread of three seeds of the benchmark's
-reference MLP ($-0.070$ to $+0.040$) (Fig.~\ref{fig:kit-final-mc}). Per limit class the factor network's deficit sits
-in the overlaps (soft and collinear, double and triple collinear, double soft: $\hat\sigma/\sigma=0.18$ to $0.32$),
-which the final setup brings to $1.02$ to $1.12$.
-% src: python3 tools/kit_mc_test.py --summary analysis/kit_benchmark/data/kit_mc_test_final_A.json @f600c3233
-% claim: ee_uug.bias=-2.6e-4
-% claim: ee_uugg.bias=2.5e-4
-% claim: ee_tt.bias=-3.6e-6
-% claim: ee_uug.mc_err=0.0121
-% claim: ee_uugg.mc_err=0.0112
-% claim: ee_tt.mc_err=0.0019
+In a Monte Carlo integration the bias of both networks from scratch lies below the Monte Carlo error on all three
+processes. Over $2\times10^5$ events of the exact distribution the final setup's $|\hat\sigma/\sigma-1|$, the surrogate's
+cross section over the exact one, is $1.3\times10^{-4}$ ($u\bar ug$), $6.6\times10^{-5}$ ($u\bar ugg$) and
+$2.4\times10^{-6}$ (one-loop $t\bar t$ on $V/B-U$) at the seed median, against Monte Carlo errors of $0.0121$, $0.0112$ and
+$0.0019$ (Fig.~\ref{fig:kit-final-mcbias}). The factor network's is $4.1\times10^{-4}$, $7.8\times10^{-3}$ and
+$1.5\times10^{-4}$.
+% src: python3 analysis/kit_benchmark/final_scalars.py mc @f2ff83aa2
+% claim: ee_uug_me2.R=1.3e-4
+% claim: ee_uugg_me2.R=6.6e-5
+% claim: ee_tt_virt_finite.VBU=2.4e-6
+% claim: ee_uug_me2.mcerr=0.0121
+% claim: ee_uugg_me2.mcerr=0.0112
+% claim: ee_tt_virt_finite.mcerr=0.0019
+% claim: ee_uug_me2.factor=4.1e-4
+% claim: ee_uugg_me2.factor=7.8e-3
+% claim: ee_tt_virt_finite.factor=1.5e-4
+% allow: 1 2\times10^5 because they are the ratio's offset and the sample size
+
+
 % src: python3 tools/kit_mc_madgraph.py summary --by-run analysis/kit_benchmark/data/mc_ycut/kit_mc_ycut1e-4.json @f600c3233
 % claim: kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont@0.0001.exact.bias=-0.528
 % claim: kit_A_ee_uugg_me2_n100000_t1831_final_slim@0.0001.exact.bias=0.018
@@ -20000,15 +20016,16 @@ which the final setup brings to $1.02$ to $1.12$.
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/mc_bias.pdf}
-\caption{Monte Carlo test of the networks trained from scratch: over $2\times10^5$ events drawn from the exact
-distribution, $|\hat\sigma/\sigma-1|$, the surrogate's cross section over the exact one (slim $R$: L-GATr slim on the
-target $R$, from scratch on $10^5$ bulk events, 1831 steps), and for LLoCa + Maitre factor (LLoCa with the asymptotic factor in its output, trained the same
-way), against the Monte Carlo error of $\sigma$ from the same events, one row per process. The $t\bar t$ row is
-L-GATr slim on $R$, the one-loop target tested first, not $V/B-U$.}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/mc_bias_seeds.pdf}
+\caption{Monte Carlo test of the networks trained from scratch on $10^5$ bulk events for 1831 steps: over $2\times10^5$
+events drawn from the exact distribution, $|\hat\sigma/\sigma-1|$, the surrogate's cross section over the exact one,
+against the relative Monte Carlo error $\delta_{\rm MC}\sigma/\sigma$ of the same events (open circles), one row per process. Points: the median
+over three seeds; error bars: the lowest to the highest seed. slim $R$: L-GATr slim on the target $R$; slim $V/B-U$:
+L-GATr slim on the virtual over its exact Born less the closed-form one-loop logarithms $U$; LLoCa + Maitre factor:
+LLoCa with the asymptotic factor in its output.}
 % allow: 1 2\times10^5 10^5 1831 because they are the ratio's offset, the sample size, the training size and the steps
 \label{fig:kit-final-mcbias}
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/scalars/mc_bias.spec.json @a294b0c6f
+% src: python3 analysis/kit_benchmark/final_scalars.py mc @f2ff83aa2
 \end{figure}
 
 \begin{figure}[H]
@@ -20028,123 +20045,164 @@ scratch; (KIT): the benchmark authors' own number for that network.}
 % src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/mc_ycut/ycut_classes.spec.json @f600c3233
 \end{figure}
 
-The $t\bar t$ threshold scan follows from the one-loop error at threshold. The final setup's NLO cross section
-departs by more than $10\%$ below $\beta=0.174$, against $0.062$ for the factor network, and at $\beta=10^{-2}$
-$\sigma^{\rm surr}_{\rm NLO}/\sigma_{\rm NLO}-1=-0.91$ against $-0.25$ (Fig.~\ref{fig:kit-final-thr}).
-% src: python3 tools/kit_threshold_scan.py summary analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_final.json @f600c3233
-% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim.beta_10pct=0.174
-% claim: kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont.beta_10pct=0.062
-% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim.r_1e-2=-0.91
-% claim: kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont.r_1e-2=-0.25
+To remove the one-loop limits from the target we take the closed-form one-loop logarithms $U$ (Coulomb, high-energy
+double logarithm, soft-collinear terms) and train on $V/B-U$, adding $U$ back at evaluation. From scratch, $V/B-U$ is
+better than the factor network in the core ($r=0.263$, bar $1.52$), at threshold, $1.80\times10^{-5}$ against $0.482$,
+and at $44.7$~TeV, $0.0316$ against $0.498$ (Fig.~\ref{fig:kit-final-loop}, first two panels). With the hard points added,
+one of the factor network's three seeds blows up near step 2050 of 3000 and does not recover
+(Fig.~\ref{fig:kit-final-blowup}). Against the other two $V/B-U$ is better in the core ($r=0.47$, bar $1.16$) and at
+threshold, $5.86\times10^{-7}$ against $4.07\times10^{-4}$, and not separated from it at $44.7$~TeV ($r=1.79$, bar
+$12.2$; Fig.~\ref{fig:kit-final-loop}, last two panels). With the blown-up seed counted the core is not separated
+either ($r=0.45$, bar $12.6$). The hard points leave $V/B$ at $5.50$ at threshold and $1.49$ at $44.7$~TeV. The
+design's branch: $V/B-U$ is the one-loop target of the final setup.
+% src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
+% claim: ee_tt_virt_finite.vs.VBU_A/factor_A.core.R=0.263
+% claim: ee_tt_virt_finite.vs.VBU_A/factor_A.core.bar=1.52
+% claim: ee_tt_virt_finite.VBU_A.threshold_beta.med=1.80e-5
+% claim: ee_tt_virt_finite.factor_A.threshold_beta.med=0.482
+% claim: ee_tt_virt_finite.VBU_A.sudakov_sqrts.med=0.0316
+% claim: ee_tt_virt_finite.factor_A.sudakov_sqrts.med=0.498
+% claim: ee_tt_virt_finite.vs.VBU_B/factor_B_43_44.core.R=0.47
+% claim: ee_tt_virt_finite.vs.VBU_B/factor_B_43_44.core.bar=1.16
+% claim: ee_tt_virt_finite.VBU_B.threshold_beta.med=5.86e-7
+% claim: ee_tt_virt_finite.factor_B_43_44.threshold_beta.med=4.07e-4
+% claim: ee_tt_virt_finite.vs.VBU_B/factor_B_43_44.sudakov_sqrts.R=1.79
+% claim: ee_tt_virt_finite.vs.VBU_B/factor_B_43_44.sudakov_sqrts.bar=12.2
+% claim: ee_tt_virt_finite.vs.VBU_B/factor_B.core.R=0.45
+% claim: ee_tt_virt_finite.vs.VBU_B/factor_B.core.bar=12.6
+% src: python3 tools/kit_zoom.py versus --tag finaltt_looprB --ref 4 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr_B.json#B_vbsu=VBU_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr_B.json#B_bulk_vbsu=VBU_bulk" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb_B.json#B_vb=VB_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb_B.json#B_bulk_vb=VB_bulk" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B_tt.json#B=factor_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B_tt.json#B_bulk=factor_bulk" @f600c3233
+% claim: ee_tt_virt_finite.VB_hard.threshold_beta.val=5.50
+% claim: ee_tt_virt_finite.VB_hard.sudakov_sqrts.val=1.49
+% allow: 44.7 3000 2050 because they are the bin's sqrt(s) in TeV, the continuation's steps and the step of the jump, read off the figure
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finaltt_loopr_ee_tt_virt_finite_threshold_beta.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finaltt_loopr_ee_tt_virt_finite_sudakov_sqrts.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finaltt_looprB_ee_tt_virt_finite_threshold_beta.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finaltt_looprB_ee_tt_virt_finite_sudakov_sqrts.pdf}
+\caption{Median $|\ln(|V|_{\rm pred}/|V|_{\rm true})|$ per bin for the one-loop $e^+e^-\to t\bar t$. First two panels:
+from scratch on $10^5$ bulk events (protocol A), against $\beta=\sqrt{1-4m_t^2/s}$ and against $\sqrt s$; last two: after
+3000 further steps (protocol B), against the same. Points: the median of three seeds; error bars: the lowest to the
+highest seed. slim $V/B-U$: L-GATr slim on the virtual over its exact Born less the closed-form one-loop logarithms $U$;
+slim $V/B$: on the virtual over its exact Born, one seed; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its
+output; MLP, $+\log(s-4m_t^2)$: the benchmark's reference network on the logarithms of the invariants and of
+$s-4m_t^2$, from scratch, 14400 steps against the others' 1831, not continued. +hard (solid, filled): continued with the
+hard training strata added, which reach $\beta=10^{-4}$ and $\sqrt s=50$~TeV, so these curves do not extrapolate in the
+bins shown; for LLoCa + Maitre factor the two seeds that did not blow up. +hard, blown-up seed (dotted): its third seed. bulk only
+(dashed, open): continued on bulk events only, one seed, whose $V/B-U$ start has the highest $44.7$~TeV error of the three seeds
+from scratch, and for LLoCa + Maitre factor an earlier run whose code differs from the +hard runs'. bulk events' range: the
+span of the variable over the training bulk.}
+% allow: 1 2 4m 10^5 3000 1831 14400 10^{-4} 50 44.7 because they are exponents and factors of the formulas, the training size, the continuation's steps, the networks' step counts, the edges of the benchmark's hard strata and the last bin's sqrt(s) in TeV
+\label{fig:kit-final-loop}
+% src: python3 analysis/kit_benchmark/seed_figs.py @808e1eec1
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/tt_factor_hard_curves.pdf}
+\caption{Loss against the training step $t$ for the LLoCa network with the asymptotic factor on the one-loop
+$e^+e^-\to t\bar t$, continued for 3000 steps with the hard training strata added, three seeds. $\langle(\mu-T)^2\rangle$: the mean
+squared error of the network's output $\mu$ on its standardized target $T$, on the validation events (solid) and on the
+training batches (dashed). Seed 42 is the one that blows up.}
+% allow: 2 3000 42 because they are the exponent, the continuation's steps and the seed's name in the legend
+\label{fig:kit-final-blowup}
+% src: python3 analysis/kit_benchmark/final_scalars.py curves @a5e730f7c
+\end{figure}
+
+The $t\bar t$ threshold scan follows from the one-loop error at threshold. With $V/B-U$ from scratch the NLO cross section
+stays within $10\%$ of the exact one down to the scan's lowest $\beta=0.001$ for every seed, and at $\beta=10^{-2}$
+$\sigma^{\rm surr}_{\rm NLO}/\sigma_{\rm NLO}-1$ is $+0.0010$ to $+0.0022$. With the factor network it departs by more than $10\%$ below $\beta=0.076$ to $0.115$, and at
+$\beta=10^{-2}$ it is at $-0.30$ to $-0.42$ (Fig.~\ref{fig:kit-final-thr}).
+% src: python3 tools/kit_threshold_scan.py summary analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_seeds34.json @a5e730f7c
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed42.beta_10pct=0.001
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed43.beta_10pct=0.001
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed44.beta_10pct=0.001
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed44.r_1e-2=0.0010
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed43.r_1e-2=0.0022
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed42.beta_10pct=0.076
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed44.beta_10pct=0.115
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed42.r_1e-2=-0.30
+% claim: kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed43.r_1e-2=-0.42
 % allow: 1 10 10^{-2} because 1 is the ratio's offset and they are the departure threshold and the beta the claim's key names
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/thrscan/finalA_threshold_scan.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/thrscan/threshold_scan_seeds.pdf}
 \caption{$e^+e^-\to t\bar t$ near threshold. Top: $\sigma$ against $\beta=\sqrt{1-4m_t^2/s}$ at LO and NLO, with
 the NLO scale band; bottom: $\sigma^{\rm surr}_{\rm NLO}/\sigma_{\rm NLO}-1$, the NLO cross section with the one-loop
-virtual from the network over the exact one. L-GATr slim, target $R$: the final setup; LLoCa, asymptotic factor: the
-earlier network with the limits' asymptotic form in its output; analytic / MadGraph NLO: the reference values.
-Both networks from scratch on $10^5$ bulk events.}
-% allow: 1 2 4m 2E 10^5 3000 0.01 10^{-4} -1 1831 14400 because they are exponents and factors of the formulas (|M|^2, 1-4m_t^2/s, 2E_g/sqrt s), the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
+virtual from the network over the exact one. Coloured lines: the median of three seeds at each $\beta$; coloured bands: the lowest
+to the highest seed. slim $V/B-U$: L-GATr slim on the virtual over its exact Born less the closed-form one-loop logarithms $U$; LLoCa +
+Maitre factor: LLoCa with the asymptotic factor in its output; both from scratch on $10^5$ bulk events. The dash-dotted
+line separates the analytic NLO reference (left) from the MadGraph one (right).}
+% allow: 1 2 4m 10^5 because they are exponents and factors of the formulas and the training size
 \label{fig:kit-final-thr}
-% src: python3 tools/kit_threshold_scan.py figure analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_final.json --out analysis/kit_benchmark/figs/rerun_final/thrscan/finalA_threshold_scan --runs kit_A_ee_tt_virt_finite_n100000_t1831_final_slim kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont --labels 'L-GATr slim, target $R$' 'LLoCa, asymptotic factor' @f600c3233
+% src: python3 tools/kit_threshold_scan.py figure analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_seeds34.json --out analysis/kit_benchmark/figs/rerun_final/thrscan/threshold_scan_seeds --runs kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed42,kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed43,kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed44 kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed42,kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed43,kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed44 --labels 'slim $V/B-U$' 'LLoCa + Maitre factor' --colors vermillion orange @a5e730f7c
 \end{figure}
 
-To remove the one-loop limits from the target we take the closed-form one-loop logarithms $U$ (Coulomb, high-energy
-double logarithm, soft-collinear terms) and train on $V/B-U$, adding $U$ back at evaluation. From scratch, $V/B-U$
-brings the threshold error from $7.48$ on $V/B$ to $1.80\times10^{-5}$ and the $44.7$~TeV error from $1.62$ to
-$0.0578$, both below the factor network's $0.351$ and $0.373$, with a core error $0.10$ of the factor network's
-(Fig.~\ref{fig:kit-final-loop}, left).
-With the hard points added, $V/B-U$ ends $5.86\times10^{-7}$ against the factor network's $2.29\times10^{-4}$ at
-threshold and a factor $3.56$ above it at $44.7$~TeV,
-just above the bar's $3.35$; the hard points do not lift $V/B$, which stays at $5.50$ and $1.49$
-(Fig.~\ref{fig:kit-final-loop}, right). The design's branch: $V/B-U$ is the one-loop target of the final setup; it
-keeps the benchmark in the bulk and at threshold, and at the highest energy from scratch; with the hard points its
-$44.7$~TeV error ends a factor $3.56$ above the factor network's, a gap one seed per network and the bar above do not
-resolve as worse or level.
-% src: python3 tools/kit_zoom.py spread @f600c3233
-% claim: bar.hard=3.35
-% src: python3 tools/kit_zoom.py versus --tag finaltt_loopr --ref 2 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr.json#vb_minus_U=slimVBU" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb.json#final_vb_lr=slimVB" --arm "analysis/kit_benchmark/data/kit_zoom.json#factor=factor" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_lr.json#final_lr=slimRlr" @f600c3233
-% claim: ee_tt_virt_finite.slimVBU.threshold_beta.val=1.80e-5
-% claim: ee_tt_virt_finite.slimVBU.sudakov_sqrts.val=0.0578
-% claim: ee_tt_virt_finite.slimVBU.core.R=0.10
-% claim: ee_tt_virt_finite.factor.threshold_beta.val=0.351
-% claim: ee_tt_virt_finite.factor.sudakov_sqrts.val=0.373
-% claim: ee_tt_virt_finite.slimVB.threshold_beta.val=7.48
-% claim: ee_tt_virt_finite.slimVB.sudakov_sqrts.val=1.62
-% src: python3 tools/kit_zoom.py versus --tag finaltt_looprB --ref 4 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr_B.json#B_vbsu=VBU_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr_B.json#B_bulk_vbsu=VBU_bulk" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb_B.json#B_vb=VB_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_vb_B.json#B_bulk_vb=VB_bulk" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B_tt.json#B=factor_hard" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_maitre_B_tt.json#B_bulk=factor_bulk" @f600c3233
-% claim: ee_tt_virt_finite.VBU_hard.threshold_beta.val=5.86e-7
-% claim: ee_tt_virt_finite.VBU_hard.threshold_beta.ref=2.29e-4
-% claim: ee_tt_virt_finite.VBU_hard.sudakov_sqrts.R=3.56
-% claim: ee_tt_virt_finite.VB_hard.threshold_beta.val=5.50
-% claim: ee_tt_virt_finite.VB_hard.sudakov_sqrts.val=1.49
-% allow: 44.7 because it is the bin's sqrt(s) in TeV
+Fine-tuning from a pretraining with the target's family held out does not improve on the final setup from scratch.
+From the network pretrained without $q\bar qg$ processes, the $u\bar ug$ fine-tune is worse in the core ($r=2.23$, bar
+$1.22$), in the whole bulk ($r=2.00$, bar $1.27$) and in every collinear bin, $2.33\times10^{-3}$ against $1.07\times10^{-3}$ in
+the deepest; in the soft bins the seeds do not separate the two ($r=0.97$, bar $2.83$ in the deepest;
+Fig.~\ref{fig:kit-final-ft}, first two panels). On the one-loop $t\bar t$, from the network pretrained without $t\bar t$, the
+fine-tune on $V/B-U$ is not separated from scratch in the core ($r=1.04$, bar $1.52$), at any $\beta$, and in the
+highest $\sqrt s$ bin, $0.0749$ against $0.0316$ ($r=2.37$, bar $2.42$). It is worse in $5$ of the $8$ $\sqrt s$ bins, by up to
+$10.3$ at $3.16$~TeV (Fig.~\ref{fig:kit-final-ft}, last two panels).
+% src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
+% claim: ee_uug_me2.vs.slim_ft/slimR_A.core.R=2.23
+% claim: ee_uug_me2.vs.slim_ft/slimR_A.core.bar=1.22
+% claim: ee_uug_me2.vs.slim_ft/slimR_A.bulk.R=2.00
+% claim: ee_uug_me2.vs.slim_ft/slimR_A.bulk.bar=1.27
+% claim: ee_uug_me2.slim_ft.coll_y.med=2.33e-3
+% claim: ee_uug_me2.slimR_A.coll_y.med=1.07e-3
+% claim: ee_uug_me2.vs.slim_ft/slimR_A.soft_x.R=0.97
+% claim: ee_uug_me2.vs.slim_ft/slimR_A.soft_x.bar=2.83
+% claim: ee_tt_virt_finite.vs.VBU_ft/VBU_A.core.R=1.04
+% claim: ee_tt_virt_finite.vs.VBU_ft/VBU_A.core.bar=1.52
+% claim: ee_tt_virt_finite.VBU_ft.sudakov_sqrts.med=0.0749
+% claim: ee_tt_virt_finite.VBU_A.sudakov_sqrts.med=0.0316
+% claim: ee_tt_virt_finite.vs.VBU_ft/VBU_A.sudakov_sqrts.R=2.37
+% claim: ee_tt_virt_finite.vs.VBU_ft/VBU_A.sudakov_sqrts.bar=2.42
+% claim: ee_tt_virt_finite.bins.VBU_ft/VBU_A.sudakov_sqrts.n.worse=5
+% claim: ee_tt_virt_finite.bins.VBU_ft/VBU_A.sudakov_sqrts.R=10.3
+% allow: 8 3.16 because they are the number of sqrt(s) bins and the bin's sqrt(s) in TeV, read in the claim's x as 3162 GeV
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/tt_loopr/finaltt_loopr_ee_tt_virt_finite_threshold_beta.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/tt_loopr/finaltt_loopr_ee_tt_virt_finite_sudakov_sqrts.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_threshold_beta.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_sudakov_sqrts.pdf}
-\caption{Median $|\ln(|V|_{\rm pred}/|V|_{\rm true})|$ per bin for the one-loop $e^+e^-\to t\bar t$. First two panels:
-protocol A, from scratch on $10^5$ bulk events, against $\beta=\sqrt{1-4m_t^2/s}$ and against $\sqrt s$; last two:
-protocol B, 3000 further steps, against the same. slim $V/B$: L-GATr slim on the virtual over its exact Born; slim
-$V/B-U$: on $V/B$ less the closed-form one-loop logarithms $U$; LLoCa + Maitre factor: LLoCa with the asymptotic factor
-in its output; MLP, log invariants: the benchmark's reference network (protocol A, three seeds of 14400 steps against
-the others' 1831); +hard: continued with the hard training strata added; bulk: continued on bulk events only; bulk events' range: the span of the variable over
-the training bulk.}
-% allow: 1 2 4m 2E 10^5 3000 0.01 10^{-4} -1 1831 14400 because they are exponents and factors of the formulas (|M|^2, 1-4m_t^2/s, 2E_g/sqrt s), the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
-\label{fig:kit-final-loop}
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/tt_loopr/finaltt_loopr_ee_tt_virt_finite_threshold_beta.spec.json @72db7d054
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/tt_loopr/finaltt_loopr_ee_tt_virt_finite_sudakov_sqrts.spec.json @72db7d054
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_threshold_beta.spec.json @72db7d054
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/tt_loopr_B/finaltt_looprB_ee_tt_virt_finite_sudakov_sqrts.spec.json @72db7d054
-\end{figure}
-
-Fine-tuning from a pretraining with the target's family held out keeps the tree gains. From the network pretrained
-without $q\bar qg$ processes, the $u\bar ug$ fine-tune is level with the final setup from scratch into the collinear and the
-soft limit, inside the bar's $3.35$ ($2.19\times10^{-3}$ against $1.26\times10^{-3}$ at $y=10^{-7}$, $8.44\times10^{-3}$
-against $0.0120$ in the deepest soft bin; Fig.~\ref{fig:kit-final-ft}, first two panels). On the one-loop
-$t\bar t$, from the network pretrained without $t\bar t$, the fine-tune on $V/B-U$ reaches $1.56\times10^{-5}$ at
-threshold and $0.0749$ at $44.7$~TeV, below the factor network's $0.351$ and $0.373$ from scratch
-(Fig.~\ref{fig:kit-final-loop}), and is level with $V/B-U$ from scratch at both limits ($0.0749$ against $0.0578$ at
-$44.7$~TeV; Fig.~\ref{fig:kit-final-ft}, last two panels).
-% src: python3 tools/kit_zoom.py spread @f600c3233
-% claim: bar.hard=3.35
-% src: python3 tools/kit_zoom.py versus --tag finalft_qqg --ref 1 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ft_qqg.json#ft_heldout_final=slim_ft" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json#ft_heldout_maitre=factor_ft" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_A.json#final=slim_scratch" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json#scratch_maitre=factor_scratch" @f600c3233
-% claim: ee_uug_me2.slim_ft.coll_y.val=2.19e-3
-% claim: ee_uug_me2.slim_ft.soft_x.val=8.44e-3
-% claim: ee_uug_me2.slim_scratch.soft_x.val=0.0120
-% claim: ee_uug_me2.slim_scratch.coll_y.val=1.26e-3
-% src: python3 tools/kit_zoom.py versus --tag finalft_tt_vbsu --ref 3 --figs "" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ft_tt_vbsu.json#ft_heldout_final_vbsu=VBU_ft" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ft_tt_lrsearch.json#ft_heldout_final_lrsearch=R_ft" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ft_tt.json#ft_heldout_final=R_ft_law" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_refs_maitre.json#scratch_softpair_maitre=lloca_scratch" --arm "analysis/kit_benchmark/data/rerun_final/kit_zoom_final_ttvirt_loopr.json#vb_minus_U=VBU_scratch" --arm "analysis/kit_benchmark/data/kit_zoom.json#factor=factor_scratch" @f600c3233
-% claim: ee_tt_virt_finite.VBU_ft.threshold_beta.val=1.56e-5
-% claim: ee_tt_virt_finite.VBU_ft.sudakov_sqrts.val=0.0749
-% claim: ee_tt_virt_finite.VBU_scratch.sudakov_sqrts.val=0.0578
-% claim: ee_tt_virt_finite.factor_scratch.threshold_beta.val=0.351
-% claim: ee_tt_virt_finite.factor_scratch.sudakov_sqrts.val=0.373
-% allow: 44.7 10^{-7} because they are the bin's sqrt(s) in TeV and the deepest bin's y
-
-\begin{figure}[H]
-\centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/ft_qqg/finalft_qqg_ee_uug_me2_coll_y.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/ft_qqg/finalft_qqg_ee_uug_me2_soft_x.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/ft_tt_vbsu/finalft_tt_vbsu_ee_tt_virt_finite_threshold_beta.pdf}
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/ft_tt_vbsu/finalft_tt_vbsu_ee_tt_virt_finite_sudakov_sqrts.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalft_qqg_ee_uug_me2_coll_y.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalft_qqg_ee_uug_me2_soft_x.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalft_tt_vbsu_ee_tt_virt_finite_threshold_beta.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalft_tt_vbsu_ee_tt_virt_finite_sudakov_sqrts.pdf}
 \caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ ($|V|$ for the one-loop $t\bar t$) per bin,
 fine-tunes on $10^5$ bulk events from a pretraining with the target's family held out, against the same network from
-scratch on the same events. First two panels: $e^+e^-\to u\bar ug$ against $y=s_{qg}/s$ and against
-$x=2E_g/\sqrt s$, pretrained without $q\bar qg$ processes; slim: L-GATr slim on the target $R$. Last two: one-loop
-$e^+e^-\to t\bar t$ against $\beta=\sqrt{1-4m_t^2/s}$ and against $\sqrt s$, pretrained without $t\bar t$; $V/B-U$: L-GATr slim on the virtual over its exact Born less the closed-form one-loop
-logarithms $U$. fine-tuned: at the learning-rate law's $\eta$; bulk events' range: the span of the variable over the
-training bulk.}
-% allow: 1 2 4m 2E 10^5 3000 0.01 10^{-4} -1 1831 14400 because they are exponents and factors of the formulas (|M|^2, 1-4m_t^2/s, 2E_g/sqrt s), the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
+scratch on the same events. Points: the median of three seeds; error bars: the lowest to the highest seed. First two
+panels: $e^+e^-\to u\bar ug$ against $y=s_{qg}/s$ and against $x=2E_g/\sqrt s$, pretrained without $q\bar qg$ processes;
+slim $R$: L-GATr slim on the target $R$. Last two: one-loop $e^+e^-\to t\bar t$ against $\beta=\sqrt{1-4m_t^2/s}$ and
+against $\sqrt s$, pretrained without $t\bar t$; slim $V/B-U$: L-GATr slim on the virtual over its exact Born less the
+closed-form one-loop logarithms $U$. fine-tuned: at the learning-rate law's $\eta$; bulk events' range: the span of the
+variable over the training bulk.}
+% allow: 1 2 4m 2E 10^5 because they are exponents and factors of the formulas and the training size
 \label{fig:kit-final-ft}
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/ft_qqg/finalft_qqg_ee_uug_me2_coll_y.spec.json @f600c3233
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/ft_tt_vbsu/finalft_tt_vbsu_ee_tt_virt_finite_threshold_beta.spec.json @f600c3233
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/ft_qqg/finalft_qqg_ee_uug_me2_soft_x.spec.json @f600c3233
-% src: python3 tools/plot.py analysis/kit_benchmark/figs/rerun_final/ft_tt_vbsu/finalft_tt_vbsu_ee_tt_virt_finite_sudakov_sqrts.spec.json @f600c3233
+% src: python3 analysis/kit_benchmark/seed_figs.py @808e1eec1
 \end{figure}
+
+One seed of each network repeats an earlier run of the same configuration. $V/B-U$ reproduces its earlier run exactly, and the
+final setup on $R$ stays within a factor $0.85$ to $1.27$ of it, outside its own seed spread only in three
+$u\bar ugg$ regions and there by at most ten percent. The factor network does not reproduce: its core error is
+$0.43$ of the earlier one on the one-loop $t\bar t$, and on $u\bar ugg$ its deepest gluon-pair error is $0.27$ of it. On
+$t\bar t$ the earlier excess is a constant offset, $+5.5\times10^{-4}$ in $\ln|V|$; the scatter about it,
+$4.2\times10^{-4}$, is the one of the new seeds, $4.2\times10^{-4}$ to $6.6\times10^{-4}$. The cause is not identified. Every comparison above
+uses the new seeds, except the one-seed curves the captions name.
+% src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
+% claim: ee_uug_me2.repro.slimR_A.coll_y.ratio=0.85
+% claim: ee_uug_me2.repro.slimR_B.soft_x.ratio=1.27
+% claim: ee_tt_virt_finite.repro.factor_A.core.ratio=0.43
+% claim: ee_uugg_me2.repro.factor_A.coll_gg_y.ratio=0.27
+% src: python3 analysis/kit_benchmark/drift34e.py @808e1eec1
+% claim: ee_tt_virt_finite_old_42.offset=5.5e-4
+% claim: ee_tt_virt_finite_old_42.rms=4.2e-4
+% claim: ee_tt_virt_finite_new_43.rms=4.2e-4
+% claim: ee_tt_virt_finite_new_44.rms=6.6e-4
 
 \section{catalog\_v2, first pretraining: the census and what it exposes}\label{sec:catv2-census}
 % ==========================================================================
