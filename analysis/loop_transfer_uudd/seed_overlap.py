@@ -201,6 +201,9 @@ def claims():
         o[ab], o[ab + "_band"] = f(v["without"]["ratio"]), f(v["without"]["band"])
     for grp in ("edge", "b2", "earlier"):
         out[grp] = {"n": len(J[grp]), "changed": moved(J[grp], lambda v: v["without"]), "control": [moved(J[grp], lambda v: v["control"][i]) for i in (0, 1)]}
+    m, b = J["earlier"]["d5 scrvbmsesrch/ftLvbmsesrch"]["all"], J["b2"]["d8 Fb2/Sb2 all"]["all"]   # two readings as stated, with all seeds
+    out["d5"].update(mse_all=f(m["ratio"]), mse_all_band=f(m["band"]))
+    out["d8"].update(fixed_all=f(b["ratio"]), fixed_all_band=f(b["band"]))
     t = {k: sum(out[g][k] for g in ("edge", "b2", "earlier")) for k in ("n", "changed")}
     c = [sum(out[g]["control"][i] for g in ("edge", "b2", "earlier")) for i in (0, 1)]
     out["total"] = {**t, "control_min": min(c), "control_max": max(c)}
