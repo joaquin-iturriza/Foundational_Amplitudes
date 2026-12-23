@@ -70,7 +70,7 @@ CASES
   the same through a study's own launcher ............ refused at load, once that lands
   a setting the config does not state and its base carries: PDG ids (129 configs on a PDG-id base), target_over_born ... not
                                                        seen at submission; refused at load once that lands (asked of the
-                                                       loop_r worker for data.use_PIDs too), open until then
+                                                       loop_r worker for data.use_PIDs too; no landing date, 2026-12-23), open until then
   a sweep started before the rows .................... goes on (require_audit returns for an existing sweep)
   a departure he asks for ............................ decided_exempt {key: D<n>}
   a tree-level run ................................... the row does not apply
