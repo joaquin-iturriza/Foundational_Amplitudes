@@ -454,7 +454,8 @@ def prompt(inp):
         n = len([e for e in load(session) if e["state"] == "held"])
         if n:
             notes.append("OUTBOX: %d agent report(s) are held for the batch: run `python3 tools/outbox.py take` before you "
-                         "answer Joaquin, and put what it hands over into this reply." % n)
+                         "answer Joaquin, and put what it hands over into this reply. An `- at once:` line for this message is "
+                         "written after that take, or an older report uses it up." % n)
     return _context("\n".join(notes)) if notes else None
 
 

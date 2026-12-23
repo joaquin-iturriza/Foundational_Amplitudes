@@ -66,8 +66,8 @@ DESIGN
    either way.
    A report held because a check was missing goes when that check closes: the holder looks once a minute at held reports
    whose study has an unused line, and take uses the line up (words-check, 2026-12-23). NOT COVERED: the line names the
-   study, so another checked result of that study can use it up first; a second result of the same comment waits for the
-   window (at most 10 minutes).
+   study, so another checked result of that study can use it up first; a second result of the same comment, and an
+   urgent finding whose last check is closed by a ROUTINE message, wait for the window (at most 10 minutes).
 5. The hook runs no check on his typed message: held reports stay held, and it says "N held: run take before you
    answer". It runs one check for a report that has an at-once line or goes straight through (no holder, broken
    holder), after the report is stored; that one's note says what is missing.
