@@ -53,7 +53,7 @@ share it, dodged in y), arms best (smallest x) at the top, each named by its
   grey rule above each, "xticks" (+ "xticklabels"), "h_mult" the plot box that many times taller; "headings" [[row, label]] (records with
   "row") a bold heading on its own row above that row, naming the group below it.
 kind "panels": one row of panels sharing y, records {panel, arm, x, y, yerr?, xerr?} (an arm's "dx" dodges its
-  error-bar points in x by that factor; a panel's "err_light" draws its bars thin and faint); keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, yscale, ylim, yticks, vlines, hlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
+  error-bar points in x by that factor; a panel's "err_light" draws its bars thin and faint); keys panels [{label, xticks (+ xticklabels), ylabel, xlabel, xscale, yscale, ylim, yticks, vlines, hlines, xtop {ticks, ticklabels, label} (sharey false)}], legend_spare (spare_h_mult: that box's height in plot boxes), panel_loc,
   xlabel, ylabel, xscale, yscale; the legend in the first panel; sharey false gives each panel its own y range (and
   y label), legend_each true a legend in every panel naming its own arms; an arm with "step": true is a histogram
   (records x the left bin edges and the last right edge, y repeated there).
@@ -418,7 +418,7 @@ def panels(ps, spec, recs):
             elif i == lp and a.get("key") and spare is None:   # a key alone: a container when the panel's arms are
                 # errorbar containers, as matplotlib lists bare lines before containers (the legend left arms order)
                 (ax.errorbar if any("yerr" in d for d in recs if d.get("panel") == i) else ax.plot)([], [], **_style(ps, a))
-        _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None, **{k: pn[k] for k in ("xlabel",) if k in pn}),
+        _axes(ax, dict(spec, ylabel=spec.get("ylabel") if i == 0 else None, **{k: pn[k] for k in ("xlabel", "xscale") if k in pn}),
               "x", recs)
         if not share:
             # a panel may set its own yscale, ylinthresh and ylim (e.g. a loss on symlog beside a MSE on log)

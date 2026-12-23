@@ -43,6 +43,16 @@ def rows():
     print(len(r), "rows for the own-process parent")
 
 
+def scratch_hp(k):
+    """step 9's V/B - U from-scratch lr, batch and steps at D_train index k, from the args file it was submitted with. Its
+    saved configs differ only in these (d4 against d5, read on CC 2026-12-23; the sweep configs at d6-d8), so the d5 one, on
+    CC, serves every D_train and Jean Zay's copies are not needed"""
+    w = open(os.path.join(SP.R, f"analysis/loop_r/chunks/lr_m9_vbsu_{P}_d{k}_s42.txt")).read().split()
+    hp = [x for x in w if x.startswith(("training.lr=", "training.batchsize="))]
+    assert len(hp) == 2 and w[2].isdigit() and set(VBSU) <= set(w), w
+    return [f"data.train_subsample={D[k]}", f"training.iterations={w[2]}", f"training.increment_steps={w[2]}", *hp]
+
+
 def jobs():
     """(name, args of job_rerun_trial.sh, wall, GPU-h, the pretraining it waits on)"""
     n = len(json.load(open(os.path.join(SP.R, ROWS))))
@@ -52,8 +62,8 @@ def jobs():
     for k in KS:
         ft = SP.cell(SP.sweep("ftLvbpropsrch", k))[0]
         for s in SEEDS:
-            yield (f"S d{k} s{s}", [f"runs/lr_m9_vbsu_{P}_d{k}_s42", "-", f"why{s}", f"seed={s}", "data.train_draw=seed",
-                                    "++data.drop_properties=[]"], wall({**SP.W_F, **SP.W_S}[k]), H_FT[k], None)
+            yield (f"S d{k} s{s}", [f"runs/lr_m9_vbsu_{P}_d5_s42", "-", f"why_d{k}s{s}", *scratch_hp(k), f"seed={s}",
+                                    "data.train_draw=seed", "data.drop_properties=[]"], wall({**SP.W_F, **SP.W_S}[k]), H_FT[k], None)
             for a in ("L22", *PRE):
                 par = L22 if a == "L22" else f"{L22}_rerun{PRE[a][0]}"
                 yield (f"{a} d{k} s{s}", [ft, f"{par}/models/model_run0_best.pt", f"why{a}s{s}", f"seed={s}", *VBSU],

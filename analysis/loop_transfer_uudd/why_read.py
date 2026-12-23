@@ -1,108 +1,217 @@
-"""loop_transfer_uudd step 44, the read of runs in hand (step44_design.txt (a)-(e)); exploratory, NOT yet reviewed, no file written.
-Test predictions: loop_r step 9's 75 runs (data/transfer_read_loopr.npz); truth and U of the six pools: data/stu_corner.npz, rows
-matched on V/B and s_hat. Run from anywhere:
-    python analysis/loop_transfer_uudd/why_read.py u        # error of each arm, its share on a line in U
-    python analysis/loop_transfer_uudd/why_read.py regions  # fine-tuned over from scratch per region, pooled over (D, seed)
-    python analysis/loop_transfer_uudd/why_read.py gp       # no network: a Gaussian process with and without a parent's one-loop function (~1 h)"""
-import numpy as np, json, sys, os
-os.chdir(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path[:0]=['.','analysis/loop_r','analysis/loop_transfer_uudd','analysis']
-import matched as M
-z=np.load('analysis/loop_transfer_uudd/data/transfer_read_loopr.npz',allow_pickle=True)
-c=np.load('analysis/loop_transfer_uudd/data/stu_corner.npz')['uubar_ddbarg_qcdborn_nlo'].astype(float)
-S=M.STEPS['9']; P='uubar_ddbarg_qcdborn_nlo'
-g=lambda a,k,s,f: z[S['tags'][a](P,k,s)+'/'+f]
-key=lambda s,v: (np.round(np.log(s),4), v)
-def shat(m): 
-    q=m[:,0]+m[:,1]; return q[:,0]**2-(q[:,1:]**2).sum(1)
-def load(a,k,s):
-    """V/B true, pred, U aligned to the corner's rows"""
-    v=g(a,k,s,'vt')/g(a,k,s,'born'); vp=g(a,k,s,'vp')/g(a,k,s,'born')
-    i=np.argsort(v); j=np.argsort(c[:,3]); inv=np.empty(5000,int); inv[j]=i
-    v,vp=v[inv],vp[inv]; sh=shat(g(a,k,s,'mom').reshape(5000,-1,4))[inv]
-    e=np.abs(v-c[:,3])/(np.abs(v)+1e-3)
-    assert e.max()<1e-2,(e.max(),a,k,s)
-    assert np.mean(np.abs(sh/c[:,0]-1)<1e-3)>.99,(np.median(np.abs(sh/c[:,0]-1)),)
-    return v,vp,inv
+"""loop_transfer_uudd step 44, the read of runs in hand on why no parent gives one-loop u u~ -> d d~ g a head start
+(Joaquin 2026-12-23 on pt_transfer: "Okay, but this is not an answer or an explanation."). No rule was stated before the
+read. U: the closed-form logarithms of loop_factor that the target V/B - U takes out of V/B. Runs, 5000 test events each:
+  B2     pt_transfer's own runs on V/B at the fixed batch (data/transfer_read_edge.npz): from scratch (Sb2), fine-tuned from
+         the five one-loop 2 -> 2 processes (Fb2CC) and from those plus tree u u~ -> d d~ g (PT)
+  step 9 loop_r step 9's fine-tunes from the five processes at the searched batch, parent and fine-tune on V/B (ftvb) or
+         both on V/B - U (ftvbsu) (data/transfer_read_loopr.npz). Its from-scratch runs are not read: they trained
+         without six input properties the fine-tunes had (data.drop_properties' default of e5f25c1fb)
+Truth, U and the parents' pools: data/stu_corner.npz.
+    python analysis/loop_transfer_uudd/why_read.py claims  # every number of par:uuddg-why, key=value
+    python analysis/loop_transfer_uudd/why_read.py figs    # figs_uuddg/why_logs, why_vbu through tools/plot.py
+    python analysis/loop_transfer_uudd/why_read.py gp      # no network: a Gaussian process with and without the exact
+        # one-loop function of a parent process as input -> data/why_gp.json (~1 h, CPU)"""
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis", "loop_r"), HERE]
+DATA, FIG = os.path.join(HERE, "data"), os.path.join(HERE, "figs_uuddg")
+GP = os.path.join(DATA, "why_gp.json")
+P, SEEDS, KS = "uubar_ddbarg_qcdborn_nlo", (42, 43, 44), (4, 5, 6, 7, 8)
+PARENTS = ("ee_uu_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "uubar_ttbar_qcdborn_nlo", "gg_ttbar_nlo")
+B2 = ("Sb2", "Fb2CC", "PT")
+ST9 = ("ftvb", "ftvbsu")
+C = np.load(os.path.join(DATA, "stu_corner.npz"))
+POOL = {n: C[n].astype(float) for n in (*PARENTS, P)}   # columns s_hat, t, u, V/B, U
+VB, U = POOL[P][:, 3], POOL[P][:, 4]
+_Z = {}
 
 
-if sys.argv[1] == 'u':
-    v,vp,inv=load('vb',4,42); U=c[:,4]; T=v-U
-    R2=lambda y,x: np.corrcoef(y,x)[0,1]**2
-    print('V/B on U: R2',R2(v,U),'line',np.polyfit(U,v,1))
-    print('D arm  med|ln|; med|d|; share of pred-truth variance on a line in U; slope of d on U; R2(pred,truth)')
-    for k in range(4,9):
-      for a in ('vb','ftvb','ftvb43','vbsu','ftvbsu'):
-        o=[]
-        for s in (42,43,44):
-            v,vp,_=load(a,k,s); d=vp-v
-            o.append([np.median(np.abs(np.log(np.abs(vp/v)))),np.median(np.abs(d)),R2(d,U),np.polyfit(U,d,1)[0],1-(d**2).mean()/v.var()])
-        print(k,a.ljust(7),np.round(np.median(o,0),4),'seeds',np.round(np.array(o)[:,0],4))
-elif sys.argv[1] == 'regions':
-    import itertools
-    U=c[:,4]
-    A={}
-    for a in ('vb','ftvb','ftvb43','vbsu','ftvbsu'):
-        for k in range(4,9):
-            for s in (42,43,44): 
-                v,vp,inv=load(a,k,s); A[a,k,s]=np.abs(np.log(np.abs(vp/v)))
-    m=g('vb',4,42,'mom').reshape(5000,-1,4)[load('vb',4,42)[2]]
-    dot=lambda a,b: a[:,0]*b[:,0]-(a[:,1:]*b[:,1:]).sum(1)
-    s=c[:,0]; y=np.min([np.abs(2*dot(m[:,4],m[:,j]))/s for j in range(4)],0); x=2*dot(m[:,4],m[:,0]+m[:,1])/s/2
-    reg={'all':y>-1,'hard':(y>=.05)&(x>=.05),'coll':(y<.05)&(x>=.05),'soft':x<.05,'|U| low half':np.abs(U)<np.median(np.abs(U)),'|U| top 10%':np.abs(U)>np.quantile(np.abs(U),.9)}
-    for r,mk in reg.items():
-        print(r,mk.sum())
-        for f,b in (('ftvb','vb'),('ftvb43','vb'),('ftvbsu','vbsu')):
-            o=[]
-            for k in range(4,9):
-                F=[np.median(A[f,k,s][mk]) for s in (42,43,44)]; B=[np.median(A[b,k,s][mk]) for s in (42,43,44)]
-                o.append('%.2f(%.2f)%s'%(np.median(F)/np.median(B),max(max(F)/min(F),max(B)/min(B)),'*' if max(F)<min(B) else ''))
-            print('   ',f,'/',b,o)
-    for f,b in (('ftvb','vb'),('ftvb43','vb'),('ftvbsu','vbsu')):
-        r=np.array([[np.log(np.median(A[f,k,s])/np.median(A[b,k,s])) for s in (42,43,44)] for k in range(4,9)])
-        print(f,'paired mean',r.mean().round(3),'SE',(r.std(ddof=1)/15**.5).round(3),'by D',r.mean(1).round(2),'without 42',r[:,1:].mean().round(3),(r[:,1:].std(ddof=1)/10**.5).round(3))
-    # interaction with parent seeds pooled
-    for k in range(4,9):
-        d=lambda a: np.mean([np.log(np.median(A[a,k,s])) for s in (42,43,44)]); sd=lambda a: np.std([np.log(np.median(A[a,k,s])) for s in (42,43,44)],ddof=1)/3**.5
-        print(k,'interaction ln', round((d('ftvbsu')-d('vbsu'))-(d('ftvb')-d('vb')),3),'+-',round(sum(sd(a)**2 for a in('ftvbsu','vbsu','ftvb','vb'))**.5,3))
-elif sys.argv[1] == 'gp':
-    import warnings; warnings.filterwarnings('ignore')
-    from sklearn.gaussian_process import GaussianProcessRegressor as GP
-    from sklearn.gaussian_process.kernels import RBF, WhiteKernel as W, ConstantKernel as C
-    v,vp,inv=load('vb',4,42); U=c[:,4]; T=v-U
-    m=g('vb',4,42,'mom').reshape(5000,-1,4)[inv]
-    dot=lambda a,b: a[:,0]*b[:,0]-(a[:,1:]*b[:,1:]).sum(1)
-    s=2*dot(m[:,0],m[:,1]); sij={(i,j):2*np.abs(dot(m[:,i],m[:,j]))/s for i in range(5) for j in range(i+1,5)}
-    q=np.load('analysis/loop_transfer_uudd/data/stu_corner.npz')
-    from sklearn.preprocessing import StandardScaler as SS
-    def fun(name,kind):
-        a=q[name].astype(float); y=a[:,3]-(a[:,4] if kind=='T' else 0)
-        F=lambda x,sh: np.c_[np.log(x),np.log1p(-x),np.log(sh)]
-        X=F(np.clip(-a[:,1],1e-9,1-1e-9),a[:,0]); r=np.random.default_rng(0).permutation(5000); tr,te=r[:2000],r[2000:]
-        mu,sd=X.mean(0),X.std(0); M=GP(C(1.)*RBF(np.ones(3)*2,(.05,1e3))+W(1e-4,(1e-9,1))).fit((X[tr]-mu)/sd,(y[tr]-y.mean())/y.std())
-        h=lambda x,sh: M.predict((F(np.clip(x,1e-9,1-1e-9),sh)-mu)/sd)*y.std()+y.mean()
-        print(name,kind,'R2 held out',1-((h(np.clip(-a[te,1],1e-9,1),a[te,0])-y[te])**2).mean()/y[te].var(),flush=True)
-        return lambda x: h(x,SH)
-    SH=c[:,0]
-    eps=1e-9
-    xs=[sij[0,2]/(sij[0,2]+sij[0,3]),sij[1,3]/(sij[1,3]+sij[1,2]),sij[0,2]/(sij[0,2]+sij[0,3]+sij[0,4]),sij[1,3]/(sij[1,3]+sij[1,2]+sij[1,4])]
-    xs=[np.clip(x,eps,1-eps) for x in xs]
-    base=np.stack([np.log(np.maximum(x,1e-9)) for k,x in sij.items() if k!=(0,1)]+[np.log(c[:,0])],1)
-    def gp(F,y,n,seed):
-        r=np.random.default_rng(seed); p=r.permutation(5000); tr,te=p[:n],p[2000:]
-        mu,sd=F[tr].mean(0),F[tr].std(0)+1e-9; ym,ys=np.median(y[tr]),y[tr].std()
-        k=C(1.)*RBF(np.full(F.shape[1],3.),(1e-1,1e3))+W(1e-3,(1e-8,1))
-        M=GP(k,n_restarts_optimizer=0,normalize_y=False).fit((F[tr]-mu)/sd,(y[tr]-ym)/ys)
-        return te,M.predict((F[te]-mu)/sd)*ys+ym
-    import pickle; out={}
-    for kind,y,off in (('V',v,0*v),('T',T,U)):
-        fd,fz,fg=[fun(n,kind) for n in ('uubar_ddbar_qcdborn_nlo','uubar_ZZ_nlo','gg_ttbar_nlo')]
-        sets={'base':base,'base+f(uudd)':np.column_stack([base]+[fd(x) for x in xs]),'base+f(uuZZ)':np.column_stack([base]+[fz(x) for x in xs])}
-        if kind=='V': sets['base+U']=np.column_stack([base,U]); sets['base+U+f(uudd)']=np.column_stack([base,U]+[fd(x) for x in xs])
-        for i,x in enumerate(xs): print(kind,'spearman/corr target, f(uudd)(x%d)'%i,np.corrcoef(y,fd(x))[0,1].round(3))
-        for n in (100,316,1000):
-            for a,F in sets.items():
-                o=[]
-                for sd in range(8 if n<1000 else 2):
-                    te,p=gp(F,y,n,sd); p=p+off[te]; o.append([np.median(np.abs(np.log(np.abs(p/v[te])))),1-((p-v[te])**2).mean()/v.var()])
-                o=np.array(o); print(kind,n,a.ljust(18),np.median(o,0).round(4),'min/max',o[:,0].min().round(3),o[:,0].max().round(3),flush=True)
+def runs():
+    """{(arm, k, seed): predicted V/B on the pool's rows}, and the momenta on those rows. A run's rows are matched to the
+    pool by V/B (both sorted), then each row's V/B and s_hat are asserted equal; the B2 file has no Born, so its rows are
+    matched by momentum to a step 9 run's, and its V over that run's Born is asserted equal to the pool's V/B"""
+    import matched as M
+    z = np.load(os.path.join(DATA, "transfer_read_loopr.npz"), allow_pickle=True)
+    e = np.load(os.path.join(DATA, "transfer_read_edge.npz"), allow_pickle=True)
+    out, mom0, born0 = {}, None, None
+
+    def same(v, what):
+        r = np.abs(v - VB) / (np.abs(VB) + 1e-3)
+        assert r.max() < 1e-2, (what, r.max())
+    for a in ST9:
+        for k in KS:
+            for s in SEEDS:
+                g = lambda f: z[M.STEPS["9"]["tags"][a](P, k, s) + "/" + f]
+                v = g("vt") / g("born")
+                o = np.empty(len(VB), int)
+                o[np.argsort(VB)] = np.argsort(v)
+                m = g("mom").reshape(len(VB), -1, 4)[o].astype(float)
+                q = m[:, 0] + m[:, 1]
+                same(v[o], (a, k, s))
+                sh = np.abs((q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1)) / POOL[P][:, 0] - 1)
+                assert (sh < 1e-3).mean() > 0.99, (a, k, s)
+                out[a, k, s] = (g("vp") / g("born"))[o]
+                if mom0 is None:
+                    mom0, born0 = m, g("born")[o]
+    key = lambda m: np.lexsort(np.round(m.reshape(len(m), -1)[:, -6:], 3).T)
+    for a in B2:
+        for k in KS:
+            for s in SEEDS:
+                f = f"d{k}_{a}_s{s}/"
+                m = e[f + "mom"].reshape(mom0.shape).astype(float)
+                o = np.empty(len(VB), int)
+                o[key(mom0)] = key(m)
+                same(e[f + "vt"][o] / born0, f)
+                out[a, k, s] = e[f + "vp"][o] / born0
+    assert all(np.isfinite(v).all() for v in out.values())
+    return out, mom0
+
+
+R2 = lambda y, x: float(np.corrcoef(y, x)[0, 1] ** 2)
+SLOPE = lambda y: float(np.polyfit(U, y, 1)[0])
+
+
+def measures(vp):
+    """one run: med|ln(|V_pred|/|V_true|)|, MSE(ln|V|), the slope of predicted V/B on U, the share of the variance of
+    (predicted - true) V/B on a line in U, and med|ln| in the quarter of events of largest and of smallest U"""
+    l = np.log(np.abs(vp / VB))
+    q = np.quantile(U, (0.25, 0.75))
+    return {"med": float(np.median(np.abs(l))), "mse": float(np.mean(l ** 2)), "slope": SLOPE(vp), "onU": R2(vp - VB, U),
+            "medhighU": float(np.median(np.abs(l[U > q[1]]))), "medlowU": float(np.median(np.abs(l[U < q[0]])))}
+
+
+def cells():
+    """{(arm, k): {measure: (median, lowest, highest) over the seeds}}"""
+    r = {k: measures(v) for k, v in runs()[0].items()}
+    return {(a, k): {m: tuple(float(f([r[a, k, s][m] for s in SEEDS])) for f in (np.median, min, max)) for m in r[a, k, 42]}
+            for a in (*B2, *ST9) for k in KS}
+
+
+def claims():
+    print(f"slope_true={SLOPE(VB):.4g}\nvar_VB_on_U={R2(VB, U):.4g}")
+    up = np.concatenate([POOL[n][:, 4] for n in PARENTS])
+    for n, u in [("target", U), ("parents", up), ("uudd", POOL[PARENTS[1]][:, 4])]:
+        print("\n".join(f"U_{n}_p{q}={np.percentile(u, q):.4g}" for q in (1, 5, 50, 95, 99)))
+    print(f"target_below_parents_p1={np.mean(U < np.percentile(up, 1)):.4g}")
+    c = cells()
+    for (a, k), m in c.items():
+        for f, v in m.items():
+            print("\n".join(f"d{k}.{a}.{f}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)))
+    for k in KS:
+        for f in ("med", "mse"):
+            print(f"d{k}.vb_over_vbu.{f}={c['ftvb', k][f][0] / c['ftvbsu', k][f][0]:.4g}")
+    for key, v in json.load(open(GP)).items():
+        print("\n".join(f"gp.{key}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)) if isinstance(v, list) else f"gp.{key}={v:.4g}")
+
+
+def figs():
+    import subprocess
+    r, c = runs()[0], cells()
+    TAG = {"Sb2": ("from scratch", "blue", "o"),
+           "Fb2CC": ("fine-tuned from the parent on five\none-loop $2\\to2$ processes", "vermillion", "s"),
+           "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D")}   # pt_transfer's names
+    arms = {"par": {"label": "true, the parent's five processes", "color": "grey", "marker": "^", "ms": 5, "line": None},
+            "true": {"label": "true, $u\\bar u\\to d\\bar dg$", "color": "black", "marker": None, "lw": 2},
+            **{a: {"label": l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in TAG.items()},
+            "how": {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}}
+    recs = []
+
+    def binned(u, ys, n):
+        """(median U, median y of each run) per equal-count bin of U"""
+        for i in np.array_split(np.argsort(u, kind="stable"), n):
+            yield float(np.median(u[i])), [float(np.median(y[i])) for y in ys]
+    for n in PARENTS:
+        if np.ptp(POOL[n][:, 4]) > 0:   # e+e- -> u u~ has one U and one V/B for every event: one point
+            recs += [{"panel": 0, "arm": "par", "x": x, "y": y[0]} for x, y in binned(POOL[n][:, 4], [POOL[n][:, 3]], 5)]
+        else:
+            recs.append({"panel": 0, "arm": "par", "x": float(POOL[n][0, 4]), "y": float(np.median(POOL[n][:, 3]))})
+    recs += [{"panel": 0, "arm": "true", "x": x, "y": y[0]} for x, y in binned(U, [VB], 10)]
+    for a in TAG:
+        for x, y in binned(U, [r[a, 4, s] for s in SEEDS], 10):
+            m = float(np.median(y))
+            recs.append({"panel": 0, "arm": a, "x": x, "y": m, "yerr": [m - min(y), max(y) - m]})
+        for k in KS:
+            m, lo, hi = c[a, k]["slope"]
+            recs.append({"panel": 1, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.03, "Fb2CC": 0, "PT": .03}[a]), "y": m, "yerr": [m - lo, hi - m]})
+    recs += [{"panel": 1, "arm": "true", "x": 10 ** x, "y": SLOPE(VB)} for x in (1.9, 4.1)]
+    LAB = r"$u\bar u\to d\bar dg$, one loop"
+    specs = [{"kind": "panels", "out": os.path.join(FIG, "why_logs"), "records": recs, "arms": arms, "sharey": False,
+              "panels": [{"label": r"$D_{\rm train}=10^2$", "xlabel": r"$U$", "ylabel": r"$V/B$"},
+                         {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "ylabel": r"$a$ in the fit $(V/B)_{\rm pred}=a\,U+b$"}],
+              "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
+    T9 = {"ftvb": ("$V/B$", "vermillion", "s"), "ftvbsu": ("$V/B-U$", "green", "o")}
+    arms = {a: {"label": "pretrained and\nfine-tuned on " + l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in T9.items()}
+    recs = [{"panel": i, "arm": a, "x": 10 ** (k / 2), "y": c[a, k][f][0], "yerr": [c[a, k][f][0] - c[a, k][f][1], c[a, k][f][2] - c[a, k][f][0]]}
+            for i, f in enumerate(("med", "mse")) for a in T9 for k in KS]
+    specs.append({"kind": "panels", "out": os.path.join(FIG, "why_vbu"), "records": recs, "arms": arms, "sharey": False,
+                  "panels": [{"label": LAB, "ylabel": r"$\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ (test)"},
+                             {"label": "", "ylabel": r"MSE$(\ln|V|)$ (test)"}],
+                  "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log", "ncols": 2, "legend": "lower left"})
+    for sp in specs:
+        f = os.path.join(DATA, "uuddg_specs", os.path.basename(sp["out"]) + ".json")
+        json.dump(sp, open(f, "w"), indent=0)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
+def gp():
+    """what the exact V/B (or V/B - U) of a 2 -> 2 process, at four ways of taking the gluon out of the kinematics, adds to
+    a Gaussian process on the target's invariants: trained on n of the target's test events, read on 3000 others"""
+    import warnings
+    from sklearn.exceptions import ConvergenceWarning
+    from sklearn.gaussian_process import GaussianProcessRegressor
+    from sklearn.gaussian_process.kernels import RBF, ConstantKernel, WhiteKernel
+    warnings.filterwarnings("ignore", category=ConvergenceWarning)
+    m = runs()[1]
+    dot = lambda a, b: a[:, 0] * b[:, 0] - (a[:, 1:] * b[:, 1:]).sum(1)
+    s = 2 * dot(m[:, 0], m[:, 1])
+    x = {(i, j): np.maximum(2 * np.abs(dot(m[:, i], m[:, j])) / s, 1e-9) for i in range(5) for j in range(i + 1, 5)}
+    sh = POOL[P][:, 0]
+    cl = lambda f: np.clip(f, 1e-9, 1 - 1e-9)
+    # -t/s of the 2 -> 2 process: from the incoming quark or antiquark, with or without the gluon's share
+    red = [cl(f) for f in (x[0, 2] / (x[0, 2] + x[0, 3]), x[1, 3] / (x[1, 3] + x[1, 2]),
+                           x[0, 2] / (x[0, 2] + x[0, 3] + x[0, 4]), x[1, 3] / (x[1, 3] + x[1, 2] + x[1, 4]))]
+    base = np.stack([np.log(v) for k, v in x.items() if k != (0, 1)] + [np.log(sh)], 1)
+    out = {}
+
+    def parent(name, kind):
+        a = POOL[name]
+        y = a[:, 3] - (a[:, 4] if kind == "VBU" else 0)
+        F = lambda t, e: np.c_[np.log(t), np.log1p(-t), np.log(e)]
+        X = F(cl(-a[:, 1]), a[:, 0])   # stu_corner stores t/s_hat
+        r = np.random.default_rng(0).permutation(len(y))
+        tr, te = r[:2000], r[2000:]
+        mu, sd = X.mean(0), X.std(0)
+        g = GaussianProcessRegressor(ConstantKernel(1.) * RBF(np.full(3, 2.), (.05, 1e3)) + WhiteKernel(1e-4, (1e-9, 1))).fit(
+            (X[tr] - mu) / sd, (y[tr] - y.mean()) / y.std())
+        f = lambda t, e: g.predict((F(t, e) - mu) / sd) * y.std() + y.mean()
+        out[f"{kind}.r2_{name}"] = float(1 - np.mean((f(cl(-a[te, 1]), a[te, 0]) - y[te]) ** 2) / y[te].var())
+        return np.column_stack([f(t, sh) for t in red])
+
+    def fit(F, y, n, seed):
+        r = np.random.default_rng(seed).permutation(len(y))
+        tr, te = r[:n], r[2000:]
+        mu, sd = F[tr].mean(0), F[tr].std(0) + 1e-9
+        g = GaussianProcessRegressor(ConstantKernel(1.) * RBF(np.full(F.shape[1], 3.), (.1, 1e3)) + WhiteKernel(1e-3, (1e-8, 1))).fit(
+            (F[tr] - mu) / sd, (y[tr] - np.median(y[tr])) / y[tr].std())
+        return te, g.predict((F[te] - mu) / sd) * y[tr].std() + np.median(y[tr])
+    for kind, off in (("VB", 0 * U), ("VBU", U)):
+        sets = {"base": base, "uudd": np.column_stack([base, parent(PARENTS[1], kind)]), "uuZZ": np.column_stack([base, parent(PARENTS[2], kind)])}
+        for n, draws in ((100, 8), (316, 8), (1000, 2)):   # shortcut: two draws at 1000, the fit's cost grows as n^3
+            for a, F in sets.items():
+                o = []
+                for seed in range(draws):
+                    te, p = fit(F, VB - off, n, seed)
+                    o.append(np.median(np.abs(np.log(np.abs((p + off[te]) / VB[te])))))
+                out[f"{kind}.n{n}.{a}"] = [float(np.median(o)), float(min(o)), float(max(o))]
+                print(kind, n, a, np.round(out[f"{kind}.n{n}.{a}"], 4), flush=True)
+    json.dump(out, open(GP, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    {"claims": claims, "figs": figs, "gp": gp}[sys.argv[1]]()
