@@ -20934,8 +20934,8 @@ Fig.~\ref{fig:kit-final-ft}, first two panels). On the one-loop $t\bar t$, from 
 fine-tune on $V/B-U$ is not separated from scratch in the core ($r=1.04$, bar $1.52$), at any $\beta$, and in the
 highest $\sqrt s$ bin, $0.0749$ against $0.0316$ ($r=2.37$, bar $2.42$). It is worse in $5$ of the $8$ $\sqrt s$ bins, by up to
 $10.3$ at $3.16$~TeV (Fig.~\ref{fig:kit-final-ft}, last two panels).
-In the mean squared error it is worse in all $8$ $\sqrt s$ bins ($r=5.61$, bar $5.49$ in the highest;
-Fig.~\ref{fig:kit-final-mse}).
+In the mean squared error it is worse in all $8$ $\sqrt s$ bins above the training range, by $92.6$ at $3.16$~TeV (bar $36.3$) and by $5.61$ in the highest
+(bar $5.49$), and not separated from scratch in any $\beta$ bin (Fig.~\ref{fig:kit-final-ft-mse}).
 % src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
 % claim: ee_uug_me2.vs.slim_ft/slimR_A.core.R=2.23
 % claim: ee_uug_me2.vs.slim_ft/slimR_A.core.bar=1.22
@@ -20957,6 +20957,9 @@ Fig.~\ref{fig:kit-final-mse}).
 % claim: ee_tt_virt_finite.bins.VBU_ft/VBU_A.sudakov_sqrts.n.worse=8
 % claim: ee_tt_virt_finite.vs.VBU_ft/VBU_A.sudakov_sqrts.R=5.61
 % claim: ee_tt_virt_finite.vs.VBU_ft/VBU_A.sudakov_sqrts.bar=5.49
+% claim: ee_tt_virt_finite.bins.VBU_ft/VBU_A.sudakov_sqrts.R=92.6
+% claim: ee_tt_virt_finite.bins.VBU_ft/VBU_A.sudakov_sqrts.bar=36.3
+% claim: ee_tt_virt_finite.bins.VBU_ft/VBU_A.threshold_beta.n.worse=0
 % allow: 8 3.16 because they are the number of sqrt(s) bins and the bin's sqrt(s) in TeV, read in the claim's x as 3162 GeV
 
 \begin{figure}[H]
@@ -20977,6 +20980,19 @@ variable over the training bulk.}
 % allow: 1 2 4m 2E 10^5 because they are exponents and factors of the formulas and the training size
 \label{fig:kit-final-ft}
 % src: python3 analysis/kit_benchmark/seed_figs.py @4d8d0ba88
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalft_tt_vbsu_mse_ee_tt_virt_finite_threshold_beta.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/seeds/finalft_tt_vbsu_mse_ee_tt_virt_finite_sudakov_sqrts.pdf}
+\caption{Mean squared error $\langle\ln^2(|V|_{\rm pred}/|V|_{\rm true})\rangle$ per bin on the one-loop $e^+e^-\to t\bar t$, the runs of the last two panels of
+Fig.~\ref{fig:kit-final-ft}: L-GATr slim on $V/B-U$, the virtual over its exact Born less the closed-form one-loop logarithms $U$, fine-tuned on $10^5$ bulk events from a
+pretraining without $t\bar t$, against the same network from scratch on the same events. Left: against $\beta=\sqrt{1-4m_t^2/s}$; right: against $\sqrt s$. Points: the median of three
+seeds; error bars: the lowest to the highest seed; bulk events' range: the span of the variable over the training bulk.}
+% allow: 2 1 4m 10^5 because they are exponents and factors of the formulas and the training size
+\label{fig:kit-final-ft-mse}
+% src: python3 analysis/kit_benchmark/seed_figs.py @a52dec310
 \end{figure}
 
 The $u\bar ugg$ fine-tune, from the same pretraining, is worse than from scratch in the core, $4.36\times10^{-3}$ against $1.33\times10^{-3}$, in the whole bulk ($r=2.95$, bar
