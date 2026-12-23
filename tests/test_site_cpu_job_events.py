@@ -181,7 +181,7 @@ def test_stale_save_survives_the_next_supervisor_pass(tmp_path):
     assert any(k.startswith("FA-ccin2p3-0000000a") for _, _, k in ev), ev       # A's failure is told
     # a run whose files were overwritten and that has no saved copy says so instead of keeping the later job's output
     _row(c, "FA-ccin2p3-0000000e", "ccin2p3", "6", key, state="SUBMITTED", sub=2)
-    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_ID 9\nCCJ_RC 0\nB OUTPUT\n--- slurm log ---\n")
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_ID 9\nCCJ_OUTNEW 1\nCCJ_RC 0\nB OUTPUT\n--- slurm log ---\n")
     m.supervise_pass("FA", log=lambda s: None, beat=False)
     t2 = open(m.ccj_saved("FA-ccin2p3-0000000e")).read()
     assert "B OUTPUT" not in t2 and "overwritten by job 9" in t2, t2
@@ -211,3 +211,22 @@ def test_stale_save_goes_to_the_run_whose_files_they_are(tmp_path):
     m.run_as_job(a, {"scheduler": "slurm", "root": "/w"}, {}, "y", cmd)
     names = os.listdir(m.os.path.join(m.HOME, "ccj_results"))
     assert any(n.startswith("ccj_%s-ccin2p3-" % key) for n in names), names
+
+
+def test_output_not_yet_replaced_by_the_later_job_is_kept(tmp_path):
+    """re-check B: `.id` changes when job B is submitted but `.out` stays A's until B ends: A's output is saved (exit
+    unknown), not dropped as overwritten. Also the `;cluster` suffix of `sbatch --parsable` is no later job."""
+    import hashlib
+    m = _sup(tmp_path, False)
+    key = hashlib.sha1(("FA\0" + "c").encode()).hexdigest()[:12]
+    c = m.ldb()
+    _row(c, "FA-ccin2p3-0000000f", "ccin2p3", "5", key, state="SUBMITTED")
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_ID 9\nCCJ_OUTNEW 0\nCCJ_RC none\nA STILL HERE\n--- slurm log ---\n")
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    t = open(m.ccj_saved("FA-ccin2p3-0000000f")).read()
+    assert "A STILL HERE" in t and "was submitted after this one" in t and "overwritten" not in t, t
+    _row(c, "FA-ccin2p3-00000010", "ccin2p3", "6", key, state="SUBMITTED", sub=2)
+    m.run_ssh = lambda sc, cmd_, timeout=None: (0, "CCJ_ID 6;cluster\nCCJ_OUTNEW 1\nCCJ_RC 0\nSIX\n--- slurm log ---\n")
+    m.supervise_pass("FA", log=lambda s: None, beat=False)
+    t = open(m.ccj_saved("FA-ccin2p3-00000010")).read()
+    assert "SIX" in t and "overwritten" not in t, t

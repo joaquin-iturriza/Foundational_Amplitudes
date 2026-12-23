@@ -870,5 +870,21 @@ def test_w20_confirming_poll_keeps_a_cancelled_pending_job_cancelled(world):
         w.c.execute("UPDATE runs SET state='CANCELLED' WHERE sched_id=?", (sid,)); w.c.commit()
         return "COMPLETED"
     w.m._sched_state = raced
-    w.wait(["FA-ccin2p3-ddddddd2"])
+    code, h = w.wait(["FA-ccin2p3-ddddddd2"])
     assert w.c.execute("SELECT state FROM runs").fetchone()[0] == "CANCELLED"
+    assert code == 0 and h < 1.1, (code, h)       # re-judged from the registry: ended, not "past its requested time"
+    assert not w.c.execute("SELECT * FROM wait_told").fetchall()
+
+
+def test_w21_row_completed_by_the_supervisor_during_the_poll_is_rejudged(world):
+    """re-check A: the supervisor writes COMPLETED between the wait's read and its guarded UPDATE: the wait reads the
+    row again and exits 0, never 5 on the old RUNNING."""
+    w = world()
+    w.add("FA-ccin2p3-eeeeeee1", state="RUNNING", wall_h=1, seen=T0)
+
+    def raced(sc, sid):
+        w.c.execute("UPDATE runs SET state='COMPLETED', finished=? WHERE sched_id=?", (int(w.t), sid)); w.c.commit()
+        return "RUNNING"
+    w.m._sched_state = raced
+    code, h = w.wait(["FA-ccin2p3-eeeeeee1"])
+    assert code == 0 and h < 1.1, (code, h)
