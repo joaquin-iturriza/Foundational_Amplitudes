@@ -141,7 +141,7 @@ def widths(tr):
     return out
 
 
-def width(tr):
+def width(tr, draw=True):
     rec, tab = [], []
     for a, w, own, x, y in widths(tr):
         q, b = R.ratio(x, y)
@@ -151,7 +151,8 @@ def width(tr):
     xs = np.geomspace(1e-5, 30, 60)
     for a, k in (("k1", 1), ("k2", 2)):
         rec += [{"panel": 1, "arm": a, "x": float(x), "y": float(max(1, k * x))} for x in xs]
-    json.dump(tab, open(os.path.join(R.DATA, "s31_width_cost.json"), "w"), indent=1)
+    if not draw:
+        return print(json.dumps({"width": tab}, indent=1))
     y = {"yscale": "log", "label": "", "hlines": [1.0], "ylabel": r"$\mathrm{med}|\ln r|(\sigma)\,/\,\mathrm{med}|\ln r|(\sigma_{\rm own})$"}
     plot("width", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": ""} for a, (l, c, m) in WIDTH.items()}
          | {"k1": {"label": r"$\max(1,\,x)$ and $\max(1,\,2x)$", "color": "grey", "marker": "", "line": "--"}, "k2": {"label": None, "color": "grey", "marker": "", "line": "--"}},
@@ -179,11 +180,13 @@ def angle(tr):
     lab = {"par": ("pretrained network, $|\\mathcal{M}|^2$ at tree level", "black", "o"), "ft": ("fine-tuned from it, one-loop $V/B$", "sky", "v")}
     plot("angle", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": "-"} for a, (l, c, m) in lab.items()} | {a + "b": {"label": None, "color": c, "band": True} for a, (_, c, _) in lab.items()},
          records=rec, process=r"$e^+e^-\to t\bar t$", process_loc="upper right", panels=[
-             {"label": l, "loc": "lower left", "yscale": "log", "ylabel": r"$|\ln r|$, geometric mean", "xlabel": r"$1-|\cos\theta_t|$"} for l in (r"$\cos\theta_t<0$", r"$\cos\theta_t>0$")])
+             {"label": l, "loc": "lower left", "yscale": "log", "ylim": [1e-6, 3e-2], "ylabel": r"$|\ln r|$, geometric mean", "xlabel": r"$1-|\cos\theta_t|$"} for l in (r"$\cos\theta_t<0$", r"$\cos\theta_t>0$")])
 
 
 if __name__ == "__main__":
     tr, _ = R.load()
     F = {f.__name__: f for f in (sizes, traj, groups, blocks, second, btraj, width, angle)}
+    if sys.argv[1:] == ["--claims"]:
+        sys.exit(width(tr, draw=False))
     for n in sys.argv[1:] or F:
         F[n](tr)

@@ -86,7 +86,7 @@ def fig(C, P, tr):
         for i, s0 in enumerate(tr[f"{a} d3"][43]):
             if s0["step"] >= c[0]["val_steps"][0]:
                 F.add(rec, 1, a, s0["step"], [st[i]["val"]["med_r"] for st in tr[f"{a} d3"].values()])
-    A |= {"sel": {"label": "target's own, at its lowest-loss step", "color": "vermillion", "marker": "s", "ms": 3.5, "line": "-"}, "selb": {"label": None, "color": "vermillion", "band": True}}
+    A |= {"sel": {"label": "target's own, at the selected step", "color": "vermillion", "marker": "s", "ms": 3.5, "line": "-"}, "selb": {"label": None, "color": "vermillion", "band": True}}
     early = [s for s in P if C[f"S d3|{s}"]["best_step"] < F.T]
     for lo, hi in zip(EDGES[:-1], EDGES[1:]):
         x = float(np.sqrt((lo - 361) * (hi - 361)))

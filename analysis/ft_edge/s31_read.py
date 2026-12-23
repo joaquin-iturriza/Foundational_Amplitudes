@@ -126,16 +126,33 @@ def read(tr):
     return out
 
 
+def along(tr):
+    """ratios along the kept reads, of the val median and of a new linear fit on the last block (descriptive, written after the labels)"""
+    out = {}
+    for tag in ("", " d3", " d4"):
+        n = [st["step"] for st in tr["LP" + tag][43]]
+        for m, f in (("val_med", lambda s: s["val"]["med_r"]), ("last_block", lambda s: s["refit_blocks"]["b7"])):
+            for x, y in (("LP", "SP"), ("LP", "S"), ("SP", "S")):
+                for i, k in enumerate(n):
+                    q, b = ratio(*(np.array([f(st[i]) for st in tr[a + tag].values()]) for a in (x, y)))
+                    out.setdefault(tag.strip() or "zz", {}).setdefault(m, {}).setdefault(f"{x}/{y}", {})[k] = {"q": q, "b": b}
+    return out
+
+
 def fetch():
     ds = [r["run_dir"] for r in json.load(open(RUNS)) if r["rid"]]
     out = json.load(open(TRAJ)) if os.path.exists(TRAJ) else {}
-    p = subprocess.run(["site", "run", "ccin2p3", "FA", "--item", "ft_edge", "--",
-                        "; ".join(f"echo; echo 'FT {d}'; cat {d}/trajectory.json" for d in ds if d not in out)],
-                       capture_output=True, text=True, timeout=300)
-    for blk in p.stdout.split("\nFT ")[1:]:
-        d, body = blk.split("\n", 1)
-        if body.strip().startswith("{"):
-            out[d.strip()] = json.loads(body.strip())
+    ds_new = [d for d in ds if d not in out]
+    for i in range(0, len(ds_new), 5):   # five a call: one call with twenty came back cut
+        p = subprocess.run(["site", "run", "ccin2p3", "FA", "--item", "ft_edge", "--",
+                            "; ".join(f"echo; echo 'FT {d}'; cat {d}/trajectory.json" for d in ds_new[i:i + 5])], capture_output=True, text=True, timeout=300)
+        for blk in p.stdout.split("\nFT ")[1:]:
+            d, body = blk.split("\n", 1)
+            if body.strip().startswith("{"):
+                try:
+                    out[d.strip()] = json.loads(body.strip())
+                except json.JSONDecodeError as e:
+                    print("cut:", d.strip(), e, repr(body[-120:]))
     json.dump(out, open(TRAJ, "w"))
     print(len(out), "read; missing:", [d for d in ds if d not in out])
 
@@ -143,7 +160,7 @@ def fetch():
 def main():
     tr, none = load()
     four = {a: {s: st for s, st in d.items() if s not in EXTRA} for a, d in tr.items()}
-    out = {**read(four), "no_trajectory": none}
+    out = {**read(four), "no_trajectory": none, "along": along(four)}
     if any(s in EXTRA for d in tr.values() for s in d):   # w's second read (the design: c1 costs, w not resolved); every other ratio is the first read's
         r = read(tr)
         out["second_read_with_seeds_47_50"] = {"w": r["B"]["w"], "E": {a: r["E"][a] for a in ("S", "LP")}}

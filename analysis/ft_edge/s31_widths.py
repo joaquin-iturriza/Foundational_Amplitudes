@@ -93,4 +93,7 @@ def self_test():
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "counts":   # what read wrote, for the notes' claims
+        d = json.load(open(f"{HERE}/data/s31_widths.json"))
+        print(json.dumps({k: d[k] for k in ("n_ft", "n_ft_without_scratch_twin", "n_continuations", "pairs")} | {"rho_max": d["cells"][0]["rho"]})); sys.exit()
     self_test() if sys.argv[1] == "self-test" else collect() if sys.argv[1] == "collect" else read(sys.argv[2])
