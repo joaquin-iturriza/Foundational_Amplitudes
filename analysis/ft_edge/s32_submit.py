@@ -25,13 +25,16 @@ def rows(part, extra=()):
         out = [("ftedge_s32_fth_bbx_zz_nlo", "LPh", ft(pick()[0]), 13500)]
     else:
         out = []
-        for i, c in enumerate(json.load(open(GATE))["candidates"]):
-            if c["passes"]:
+        cand = json.load(open(GATE))["candidates"]
+        assert extra or not any(c["extend_the_side"] for c in cand), "a candidate sits at a side's outer end: extend the search there first (the design), then `s32_read.py gate` again"
+        for c in cand:
+            if c["passes"]:   # named and numbered by its own trial, never by its place in the gate's list, which an extension of the search changes
+                i0, h = 13540 + 20 * (c["idx"] - 8), f"hp{c['hp_idx']}"
                 hp = {k: c["hp"][k] for k in ("training.batchsize", "training.lr")}
-                out += [(scr, f"S_cand{i}", hp, 13540 + 20 * i), (lp, f"LP_cand{i}", ft(hp), 13540 + 20 * i)]
+                out += [(scr, f"S_{h}", hp, i0), (lp, f"LP_{h}", ft(hp), i0)]
         if extra:   # the arms the design's S* and LP* can be besides a candidate
             hp = pick()[0]
-            out += [(scr, "S_pick", hp, 13580), (lp, "LP_pick", ft(hp), 13580), *tt]
+            out += [(scr, "S_pick", hp, 13520), (lp, "LP_pick", ft(hp), 13520), *tt]
     if extra:
         names = [r[1] for r in out]
         assert set(extra) <= set(names) and len(set(extra)) == len(extra), f"--extra-seeds takes arms of {names}"

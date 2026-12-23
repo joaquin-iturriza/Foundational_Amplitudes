@@ -13,7 +13,7 @@ from selection_flips import g  # noqa: E402
 
 SETS = ("17r", "18r", "21", "31", "32")
 PAIRS = (("LP", "S"), ("LP", "SP"), ("SP", "S"), ("C", "S"), ("C", "SP"), ("SPw", "S"), ("LPs", "LP"), ("LPmu", "Smu"), ("LPmu", "SPmu"), ("SPmu", "Smu"), ("Cmu", "Smu"), ("Cmu", "SPmu"),
-         ("LP", "SPatS"), ("SPatS", "S"), ("C", "SPatS"), ("LP_ttset", "S_ttset"), ("LP_ttset", "SP_ttset"), ("SP_ttset", "S_ttset"), ("LPh", "LP"), *((f"LP_cand{i}", f"S_cand{i}") for i in (0, 1)))
+         ("LP", "SPatS"), ("SPatS", "S"), ("C", "SPatS"), ("LP_ttset", "S_ttset"), ("LP_ttset", "SP_ttset"), ("SP_ttset", "S_ttset"), ("LPh", "LP"))
 SIZE = {"d3": 1000, "d4": 10000}
 
 
@@ -34,7 +34,7 @@ def main():
             arms.setdefault(("bbx_zz_nlo" if new else "ee_ttbar_nlo", SIZE.get(d, 3162), r["t_steps"]), {}).setdefault(a, {})[r["seed"]] = v
     out, by = [], {}
     for (t, D, T), A in sorted(arms.items()):
-        for a, b in PAIRS:
+        for a, b in (*PAIRS, *((k, "S" + k[2:]) for k in sorted(A) if k.startswith("LP_hp"))):   # and step 32's candidates
             if a not in A or b not in A:
                 continue
             if min(len(A[a]), len(A[b])) < 3:
