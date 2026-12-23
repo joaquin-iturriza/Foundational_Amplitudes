@@ -26,10 +26,18 @@ GP = os.path.join(DATA, "why_gp.json")
 P, SEEDS, KS = "uubar_ddbarg_qcdborn_nlo", (42, 43, 44), (4, 5, 6, 7, 8)
 PARENTS = ("ee_uu_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "uubar_ttbar_qcdborn_nlo", "gg_ttbar_nlo")
 B2 = ("Sb2", "Fb2CC", "PT")
-ST9 = ("ftvb", "ftvbsu", "vb", "vbsu")
+ST9 = ("ftvb", "ftvb43", "ftvbsu", "vb", "vbsu")   # ftvb43: ftvb from the V/B parent retrained at seed 43
+SRCH = ("ftvb", "ftvbsu", "vb", "vbsu")   # the gain on V/B and on V/B - U, searched batch
 C = np.load(os.path.join(DATA, "stu_corner.npz"))
 POOL = {n: C[n].astype(float) for n in (*PARENTS, P)}   # columns s_hat, t, u, V/B, U
 VB, U = POOL[P][:, 3], POOL[P][:, 4]
+_T = json.loads(str(C["info"]))
+assert _T[P]["U_terms"] == ["dl"] and _T[PARENTS[1]]["U_terms"] == ["dl", "fwd"]
+# the target's U is the double logs between massless coloured legs alone (dl). On the parents only u u~ -> d d~ has them (one
+# massless pair, or none, elsewhere: its ln^2(s_hat/|s_IJ|) is 0); its stored U also holds the forward term
+# (7/6) ln^2(s_hat/|t|) (loop_factor), taken out here so that the two are the same quantity
+DL_UUDD = POOL[PARENTS[1]][:, 4] - 7 / 6 * np.log(-POOL[PARENTS[1]][:, 1]) ** 2
+assert DL_UUDD.max() < 0
 _Z = {}
 
 
@@ -103,17 +111,17 @@ def gains(r, num, den, f="med"):
 
 def claims():
     print(f"slope_true={SLOPE(VB):.4g}\nvar_VB_on_U={R2(VB, U):.4g}")
-    up = np.concatenate([POOL[n][:, 4] for n in PARENTS])
-    for n, u in [("target", U), ("parents", up), ("uudd", POOL[PARENTS[1]][:, 4])]:
+    for n, u in [("target", U), ("uudd", DL_UUDD)]:
         print("\n".join(f"U_{n}_p{q}={np.percentile(u, q):.4g}" for q in (1, 5, 50, 95, 99)))
-    print(f"target_below_parents_p1={np.mean(U < np.percentile(up, 1)):.4g}")
+    print(f"target_below_uudd_p1={np.mean(U < np.percentile(DL_UUDD, 1)):.4g}\ntarget_below_uudd_p5={np.mean(U < np.percentile(DL_UUDD, 5)):.4g}")
     c = cells()
     for (a, k), m in c.items():
         for f, v in m.items():
             print("\n".join(f"d{k}.{a}.{f}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)))
     for k in KS:
         for f in ("med", "mse"):
-            print(f"d{k}.vb_over_vbu.{f}={c['ftvb', k][f][0] / c['ftvbsu', k][f][0]:.4g}")
+            print(f"d{k}.vb_over_vbu.{f}={c['ftvb', k][f][0] / c['ftvbsu', k][f][0]:.4g}\n"
+                  f"d{k}.vb_over_vbu_scratch.{f}={c['vb', k][f][0] / c['vbsu', k][f][0]:.4g}")
     r = {k: measures(v) for k, v in runs()[0].items()}
     # fine-tuned over from scratch, mean ln ratio over seeds; pooled over (D_train, seed) with the standard error
     G = {"B2_five": gains(r, "Fb2CC", "Sb2"), "B2_tree": gains(r, "PT", "Sb2"), "B2_tree_medfix": gains(r, "PT", "Sb2", "medfix"),
@@ -124,7 +132,7 @@ def claims():
     sem = lambda a, k: np.std([np.log(r[a, k, s]["med"]) for s in SEEDS], ddof=1) / 3 ** .5
     for i, k in enumerate(KS):   # what taking U out does to the gain; the four arms' seed errors in quadrature
         print(f"d{k}.gain_change={G['srch_VBU'][i].mean() - G['srch_VB'][i].mean():.4g}\n"
-              f"d{k}.gain_change_se={sum(sem(a, k) ** 2 for a in ST9) ** .5:.4g}")
+              f"d{k}.gain_change_se={sum(sem(a, k) ** 2 for a in SRCH) ** .5:.4g}")
     for key, v in json.load(open(GP)).items():
         print("\n".join(f"gp.{key}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)) if isinstance(v, list) else f"gp.{key}={v:.4g}")
 
@@ -134,8 +142,9 @@ def figs():
     r, c = runs()[0], cells()
     TAG = {"Sb2": ("from scratch", "blue", "o"),
            "Fb2CC": ("fine-tuned from the parent on five\none-loop $2\\to2$ processes", "vermillion", "s"),
-           "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D")}   # pt_transfer's names
-    arms = {"par": {"label": "true, the parent's five processes", "color": "grey", "marker": "^", "ms": 5, "line": None},
+           "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D"),   # pt_transfer's names
+           "ftvb": ("fine-tuned from the parent on five,\nbatch four times smaller", "orange", "v")}
+    arms = {"par": {"label": "true, $u\\bar u\\to d\\bar d$ (in the pretraining)", "color": "grey", "marker": "^", "ms": 5, "line": None},
             "true": {"label": "true, $u\\bar u\\to d\\bar dg$", "color": "black", "marker": None, "lw": 2},
             **{a: {"label": l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in TAG.items()},
             "how": {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}}
@@ -145,11 +154,7 @@ def figs():
         """(median U, median y of each run) per equal-count bin of U"""
         for i in np.array_split(np.argsort(u, kind="stable"), n):
             yield float(np.median(u[i])), [float(np.median(y[i])) for y in ys]
-    for n in PARENTS:
-        if np.ptp(POOL[n][:, 4]) > 0:   # e+e- -> u u~ has one U and one V/B for every event: one point
-            recs += [{"panel": 0, "arm": "par", "x": x, "y": y[0]} for x, y in binned(POOL[n][:, 4], [POOL[n][:, 3]], 5)]
-        else:
-            recs.append({"panel": 0, "arm": "par", "x": float(POOL[n][0, 4]), "y": float(np.median(POOL[n][:, 3]))})
+    recs += [{"panel": 0, "arm": "par", "x": x, "y": y[0]} for x, y in binned(DL_UUDD, [POOL[PARENTS[1]][:, 3]], 10)]
     recs += [{"panel": 0, "arm": "true", "x": x, "y": y[0]} for x, y in binned(U, [VB], 10)]
     for a in TAG:
         for x, y in binned(U, [r[a, 5, s] for s in SEEDS], 10):
@@ -158,7 +163,7 @@ def figs():
         for k in KS:
             for i, f in ((1, "slope"), (2, "medfix")):
                 m, lo, hi = c[a, k][f]
-                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.03, "Fb2CC": 0, "PT": .03}[a]), "y": m, "yerr": [m - lo, hi - m]})
+                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.045, "Fb2CC": -.015, "PT": .015, "ftvb": .045}[a]), "y": m, "yerr": [m - lo, hi - m]})
     recs += [{"panel": 1, "arm": "true", "x": 10 ** x, "y": SLOPE(VB)} for x in (1.9, 4.1)]
     LAB = r"$u\bar u\to d\bar dg$, one loop"
     specs = [{"kind": "panels", "out": os.path.join(FIG, "why_logs"), "records": recs, "arms": arms, "sharey": False,
@@ -167,8 +172,9 @@ def figs():
                          {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
                           "ylabel": r"$\mathrm{med}\,|\ln(|V'_{\rm pred}|/|V_{\rm true}|)|$ (test)"}],
               "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
-    T9 = {"ftvb": ("$V/B$", "vermillion", "s"), "ftvbsu": ("$V/B-U$", "green", "o")}
-    arms = {a: {"label": "pretrained and\nfine-tuned on " + l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in T9.items()}
+    T9 = {"vb": ("from scratch on $V/B$", "blue", "o"), "vbsu": ("from scratch on $V/B-U$", "sky", "o"),
+          "ftvb": ("fine-tuned on $V/B$", "vermillion", "s"), "ftvbsu": ("fine-tuned on $V/B-U$", "orange", "s")}
+    arms = {a: {"label": l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in T9.items()}
     recs = [{"panel": i, "arm": a, "x": 10 ** (k / 2), "y": c[a, k][f][0], "yerr": [c[a, k][f][0] - c[a, k][f][1], c[a, k][f][2] - c[a, k][f][0]]}
             for i, f in enumerate(("med", "mse")) for a in T9 for k in KS]
     specs.append({"kind": "panels", "out": os.path.join(FIG, "why_vbu"), "records": recs, "arms": arms, "sharey": False,
