@@ -373,7 +373,7 @@ def main():
         return fig_step(tr, "controls")
     tr = load()
     out = dict(read(tr), rounding=rounding(), beside=beside(tr), along=along(ended(tr)[0]))
-    if "--test" in sys.argv:   # after `readout.py collect s24`
+    if "--test" in sys.argv or os.path.exists(os.path.join(DATA, "reread_s24_ccin2p3.npz")):   # after `readout.py collect s24`; kept in every rewrite
         out["test_med"] = test_med()
     json.dump(out, open(os.path.join(DATA, "s24_read.json"), "w"), indent=1)
     tr = ended(tr)[0]
