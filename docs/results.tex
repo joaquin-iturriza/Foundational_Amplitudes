@@ -20363,8 +20363,8 @@ invariants, from scratch only. from scratch: on $10^5$ bulk
 events, 1831 steps, the MLP 14400; +hard: continued for
 3000 steps with the benchmark's hard training strata added. Points: the median of three seeds; error bars: the lowest to the highest. KIT's test (stars), preliminary:
 the same test by KIT, the benchmark's authors, on their own events, of our earlier from-scratch run of the factor network and of their MLP. For $c$ and $s$ they quote a range, drawn as the bar with the star at
-its middle; for bulk, $ss$ and other no value.}
-% allow: 1 10^5 3000 0.01 10^{-4} 1831 14400 because they are the ratio's offset, the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
+its middle; for bulk, $ss$ and other no value, and none per class for their MLP. On our events that earlier run gives $0.32$ for $cc$ where KIT's test gives $0.48$; the difference is not explained.}
+% allow: 0.32 0.48 1 10^5 3000 0.01 10^{-4} 1831 14400 because they are the cc ratio of kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont in data/mc_ycut/kit_mc_ycut1e-4.json, KIT's number in its email of 2026-12-04, the ratio's offset, the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
 \label{fig:kit-final-mc}
 % src: python3 analysis/kit_benchmark/final_scalars.py ycut @0a836fe32
 \end{figure}
