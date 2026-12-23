@@ -1,0 +1,76 @@
+"""Submit step 31's fixed-setting runs (step31_design.txt) on CC: the five arms on one-loop b b~ -> Z Z at the pick
+of the search ftedge_s31_scr_bbx_zz_nlo, and S, SP, LP on one-loop t t~ at other training sizes, through
+job_traj.sh (train, then the read of every checkpoint). Runs recorded in data/step31_runs.json.
+    python3 analysis/ft_edge/s31_submit.py --part B|C [--dry] [--only REGEX] [--idx-add N]
+"""
+import argparse, json, os, re, subprocess
+
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = f"{R}/analysis/ft_edge/data/step31_runs.json"
+SEEDS, T, LR0 = (43, 44, 45, 46), 8500, 0.007817   # source: the design; LR0: training.lr of the fine-tune configs
+SRCH = "ftedge_s31_scr_bbx_zz_nlo"
+RHO = 9.6   # source: the design, sigma_parent / sigma_own on one-loop b b~ -> Z Z
+TT = {"training.batchsize": 385, "training.lr": 0.0018284819059873334}   # step 7's trial 1915, as steps 11 and 17
+
+
+def pick():
+    tr = list(json.load(open(f"{R}/sweeps_local/{SRCH}/driver_state.json"))["trials"].values())
+    assert len(tr) >= 8 and all(v["status"] in ("observed", "failed") for v in tr), "the search has not ended"
+    return min((v for v in tr if v["status"] == "observed"), key=lambda v: v["val_loss"])["hp"]
+
+
+def ft(hp, **kw):
+    return {"training.batchsize": hp["training.batchsize"], "fine_tune.lr_scale": hp["training.lr"] / LR0,
+            "fine_tune.layer_decay": 1.0, "fine_tune.linear_probe": "true", **kw}
+
+
+def jobs(part, hp):
+    """(sweep, arm, hp overrides, first trial index)"""
+    if part == "B":
+        return [(SRCH, "S", hp, 13100), ("ftedge_s31_sp_bbx_zz_nlo", "SP", hp, 13110), ("ftedge_s31_spw_bbx_zz_nlo", "SPw", hp, 13120),
+                ("ftedge_s31_ft_bbx_zz_nlo", "LP", ft(hp), 13130),
+                ("ftedge_s31_ft_bbx_zz_nlo", "LPs", ft(hp, **{"fine_tune.head_lr_scale": repr(1 / RHO)}), 13140)]
+    t = "ee_ttbar_nlo"
+    out = [(f"ftedge_s31_{c}_{t}_d{d}", f"{a} d{d}", TT if a != "LP" else ft(TT), 13200 + 100 * (d - 3) + 10 * i)
+           for d in (3, 4) for i, (a, c) in enumerate((("S", "scr"), ("SP", "sp"), ("LP", "ft")))]
+    return out + [(s, f"{a} d3p5", TT if a != "LP" else ft(TT), 13400 + 10 * i) for i, (a, s) in enumerate(
+        (("S", f"ftedge_s17_scr_{t}"), ("SP", f"ftedge_s11_sp_{t}"), ("LP", f"ftedge_s17_ft_{t}")))]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--part", required=True, choices=("B", "C"))
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--idx-add", type=int, default=0, choices=(0, 4), help="4: a rerun under new trial indices")
+    a = ap.parse_args()
+    ck = sorted({round(T ** (i / 24)) for i in range(25)})   # source: steps 2 to 17, 25 log-spaced points
+    done = json.load(open(OUT)) if os.path.exists(OUT) else []
+    taken = {r["run_dir"] for r in done if r["rid"]}
+    hp = pick() if a.part == "B" and not (a.dry and not os.path.exists(f"{R}/sweeps_local/{SRCH}")) else dict(TT)
+    for sweep, arm, over, i0 in jobs(a.part, hp):
+        for i, s in enumerate(SEEDS):
+            if arm.endswith("d3p5") and s < 45 or not re.search(a.only, f"{arm} {s}"):   # d3p5 has 43, 44 from steps 11 and 17
+                continue
+            idx = i0 + i + a.idx_add
+            rd = f"runs/{sweep}/trial_{idx}"
+            assert rd not in taken, f"{rd} is submitted: a rerun takes --idx-add 4"
+            cmd = ["site", "submit", "ccin2p3", "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.4",
+                   "--allow-dirty", "--disk-gb", "0.25", "--note", f"ft_edge step 31 {arm} seed {s}", "--hdr=--time=00:50:00",
+                   "--hdr=--cpus-per-task=4", "--hdr=--mem=16G", "--", rd, "--", "--sweep-config", f"sweep/sweep_config_{sweep}.yaml",
+                   "--detached", "--trial-idx", str(idx), "--hp-idx", str(idx), "--t-steps", str(T)]
+            for k, v in {**over, "seed": s, "training.save_model_at_steps": "[" + ",".join(map(str, ck)) + "]"}.items():
+                cmd += ["--hp", f"{k}={v}"]
+            print(arm, s, rd, json.dumps(over))
+            if a.dry:
+                continue
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            m = re.search(r"\brun\s+(FA-\S+)", r.stdout + r.stderr)
+            done.append(dict(part=a.part, arm=arm, seed=s, sweep=sweep, hp=over, idx=idx, t_steps=T, run_dir=rd,
+                             rid=m.group(1) if m else None, err=None if m else (r.stdout + r.stderr)[-1500:]))
+            json.dump(done, open(OUT, "w"), indent=1)
+            print("  ", done[-1]["rid"] or done[-1]["err"])
+
+
+if __name__ == "__main__":
+    main()
