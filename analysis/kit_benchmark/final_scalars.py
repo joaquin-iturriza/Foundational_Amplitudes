@@ -238,6 +238,9 @@ def bench():
     for k in [k for k in out if ".final." in k]:
         c = out[k.replace(".final.", ".vs.")] = call(out[k], out[k.replace(".final.", ".factor.")])
         print(f"CALL  {k.replace('.final', ''):58s} R {c['R']:8.3g}  bar {c['bar']:6.3g}  {c['call']}")
+    for m in "AB":   # the calls over the four scores' rows
+        cs = [v["call"] for k, v in out.items() if f".{m}." in k and ".vs." in k]
+        out[f"calls.{m}"] = {k: cs.count(c) for k, c in (("better", "better"), ("inside", "inside the bar"), ("worse", "worse"))}
     # the azimuth of g -> g g: rms over events of h = 2 <log10|M|^2 cos 2phi>_phi, truth's, and that of h_pred - h_true
     recs, ys = [], ("0.001", "1e-05", "1e-07")
     for y in ys:
