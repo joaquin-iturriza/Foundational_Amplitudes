@@ -534,7 +534,24 @@ def main(argv):
     rel = [os.path.relpath(os.path.abspath(p), ROOT) for p in paths]
     rc, out = commit(argv[0], extra, msg, rel)
     print(out)
+    if rc == 0 and "STUDIES.md" in rel:
+        for study in [argv[0]] + extra:
+            settled_note(study, out[1:out.index("]")])
     return rc
+
+
+def settled_note(study, sha):
+    """A note, never a refusal (agent_redesign [62]): the section just committed reopens its study on a setting Joaquin has
+    decided (config/decided.yaml) and does not name the decision."""
+    try:
+        import decided
+        old, new = ("".join(dict(sections(lines(head_text("STUDIES.md", rev=r)))).get(study, [])) for r in (sha + "~1", sha))
+        for r in decided.reopened(old, new):
+            print("NOTE %s is reopened and names %s, which Joaquin settled for every study in %s (`site decisions "
+                  "--project FA`, his words). Drop what it settles; what stays names %s in the section." % (
+                      study, r["key"], r["decision"], r["decision"]))
+    except Exception as e:      # noqa: BLE001
+        print("commit_own: the section was not checked against config/decided.yaml: %r" % (e,))
 
 
 if __name__ == "__main__":

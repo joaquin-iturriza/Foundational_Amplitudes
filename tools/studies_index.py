@@ -6,7 +6,7 @@ session start and after a compaction, so the main session resumes from the files
 Design H2-H7 add: the open GUARD and MAINTAIN events and the open ALERTs by site (project FA or none); every
 disabled.json entry with its why and expiry ("not his words" for a key with no expiry whose words are not in his log);
 the supervisor_off file; every `- at once:` line (H4); every open `told Joaquin` line, oldest first (H5); the sections
-with no `- folder:` line (H6); done sections as one count; active or held site items no section names (H7).
+with no `- folder:` line (H6); the decisions recorded as setting a key that config/decided.yaml does not cite; done sections as one count; active or held site items no section names (H7).
 
     python3 tools/studies_index.py [STUDIES.md]
     python3 tools/studies_index.py --questions [STUDIES.md]
@@ -18,7 +18,8 @@ STUDIES_SUPERVISOR_OFF override the sources (tests)."""
 import datetime as dt, json, os, re, sqlite3, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
+sys.path[:0] = [os.path.join(ROOT, ".claude", "hooks"), os.path.join(ROOT, "tools")]
+import decided  # noqa: E402
 import words_log  # noqa: E402
 DISABLED = (os.environ.get("STUDIES_DISABLED") or "%s:%s" % (os.path.join(ROOT, ".claude", "hooks", "disabled.json"),
             os.path.expanduser("~/.claude/hooks/disabled.json"))).split(":")
@@ -264,6 +265,19 @@ def hold_mismatches(text):
     return out or ["  none"]
 
 
+def unset_decisions():
+    """[line] per decision in force recorded with `site decide --sets <key>` whose number config/decided.yaml does not
+    hold: decided, and no run is checked against it (agent_redesign [63]: D946)."""
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % RUNS_DB, uri=True, timeout=30)
+        rows = c.execute("SELECT id, note, quote FROM decisions WHERE project='FA' AND in_force=1 AND note LIKE 'sets %' "
+                         "AND note NOT LIKE 'sets none%' ORDER BY recorded").fetchall()
+        have = {r["decision"] for r in decided.table()} if rows else set()
+    except Exception as e:      # noqa: BLE001  a broken table must not cut the index short
+        return ["  could not be read: %r" % (e,)]
+    return ['  %s %s: "%s"' % (d, n, q[:160]) for d, n, q in rows if d not in have]
+
+
 def needs_worker_lines():
     """agent_redesign step 51: the running studies that need a worker, the main session's own calls, the holds with no
     words of his (tools/needs_worker.py; the whole listing, the told file is take's)."""
@@ -330,7 +344,9 @@ def main(argv):
                           "for):", at_once_lines(text)),
                          ("What you told Joaquin you would do, open, oldest first:", told_lines(text)),
                          ("Active or held site items no section names (give each a section or a step):",
-                          orphan_items(text))):
+                          orphan_items(text)),
+                         ("Decided for every run, and no run is checked against it (write its row in config/decided.yaml "
+                          "now, with the default in config/):", unset_decisions())):
         if lines:
             print(title)
             print("\n".join(lines))

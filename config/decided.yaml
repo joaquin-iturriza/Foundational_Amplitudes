@@ -1,11 +1,12 @@
 # Joaquin's decided run settings, one row per key: the value every new run uses, or a value no run may use (not:).
-# Read by tools/decided.py: tests/test_decided_defaults.py (config/ and the sweep template carry them),
-# sweep/lr_law.py require_audit (every sweep generator, before submission) and .claude/hooks/submit_guard.py (run.py
-# overrides in a submitted command or job script). A run that departs names the key and why: a sweep config in
-# decided_exempt {key: D<n> or a reason}, a submission in its entry's passed design. unless: a later decision sets
-# another target for runs carrying that setting (V/B one-loop target, D702 Kraemer's setup, D748), and the row does not apply.
-# The Z+ng reruns run under these values (D747). words: how a question names the setting; `plan ask` refuses a
-# question naming one unless it names the row's decision (a question to change it shows Joaquin what he decided).
+# Read by tools/decided.py for: tests/test_decided_defaults.py (config/ and the sweep template carry them),
+# sweep/lr_law.py require_audit (every new sweep config, before submission), tools/commit_own.py (a study reopened: a
+# note), tools/studies_index.py (a decision recorded as setting a key that no row cites) and words-check (--run).
+# A row holds for every study, whatever study its decision was recorded under. A sweep config that departs names the key
+# and why in decided_exempt {key: D<n> or a reason}. unless: a later decision sets another target for runs carrying that
+# setting (V/B - U on the loop pools, D968), and the row does not apply. when: the row applies only to settings carrying
+# it, and there an absent key counts as null. The Z+ng reruns run under these values (D747). words: regexes, how a text
+# names the setting. A key a sweep config does not state and its base_config carries is not seen here: a run's load checks it.
 - {key: training.optimizer, value: MuonAdamW, decision: D685, words: [switch to Muon, switches to Muon, Muon as the default, Muon as default, default optimizer]}
 - {key: training.muon_weight_decay, value: 0.01, decision: D738, searched: false, words: [Muon weight decay]}
 - {key: training.cosanneal_eta_min, value: 1.0e-8, decision: D738, searched: false, words: [lr floor, final lr, final learning rate]}
@@ -16,16 +17,21 @@
 - {key: fine_tune.layer_decay, value: 0.9, decision: D711, words: [layer decay]}
 - {key: model, value: lgatr_slim, decision: D721}
 - {key: model.use_diagrams, value: false, decision: D709, words: [diagram encoder]}
-- {key: data.shared_standardization, value: true, decision: D737, words: [per-process standardi, per process standardi]}
+- {key: data.shared_standardization, value: true, decision: D737, words: ['per[- ]process standardi\w*']}
 - {key: data.allow_per_process_std, value: false, decision: D737}
 - {key: fine_tune.target_stats, not: own, decision: D746, words: [own statistics, own stats]}
-- {key: data.target_physics_factor, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
-- {key: data.target_physics_orders, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
-- {key: data.target_physics_antenna, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
+- {key: data.target_physics_factor, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D968}]}
+- {key: data.target_physics_orders, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D968}]}
+- {key: data.target_physics_antenna, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D968}]}
 - {key: data.target_physics_dim_ref, value: shat, decision: D706}
-- {key: data.target_physics_dim_only, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
-- {key: data.target_physics_iden, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D748}]}
-# not a config key: CLAUDE.md "checkpoint selection and the HPO objective stay on val_loss_no_reg [D613, D614, D636]"; the
-# row exists for `plan ask` only (ft_edge asked to pick searches by the validation median on 2026-12-13; Joaquin: "I
-# believe we already decided this a while ago, why are you asking again?")
+- {key: data.target_physics_dim_only, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D968}]}
+- {key: data.target_physics_iden, value: true, decision: D706, unless: [{key: data.target_over_born, value: true, decision: D968}]}
+# the target of every one- and two-loop pool is V/B - U
+- {key: data.target_loop_subtract, not: null, decision: D964, when: {data.target_over_born: true}, state: U (one loop) or U2 (two loops), words: ['V(?:_[12])?/B(?![\s$]*[-−][\s$]*U)']}
+- {key: data.use_PIDs, value: false, decision: D965, words: ['PDG[- ]ids?', 'pIDs?']}
+# not config keys, read for their words only
+- {key: momentum_rescale, value: only where it helps and not where it hurts, decision: D561, words: [rescale]}
+# CLAUDE.md "checkpoint selection and the HPO objective stay on val_loss_no_reg [D613, D614, D636]"; the
+# row is here because ft_edge asked to pick searches by the validation median on 2026-12-13; Joaquin: "I
+# believe we already decided this a while ago, why are you asking again?"
 - {key: checkpoint_selection, value: val_loss_no_reg, decision: D636, words: [instead of val_loss_no_reg, pick by the validation median, picks by the validation median, select by the validation median, selection by the validation median, HPO objective, selection measure]}

@@ -429,3 +429,11 @@ def test_directory_commit_takes_non_ascii_names(repo):
     rc, out = co.commit("loop_r", [], "loop_r: x", ["analysis/loop_r"], root=str(r))
     assert rc == 0, out
     assert "x = 1" in g("-c", "core.quotepath=off", "show", "HEAD:analysis/loop_r/été.py")
+
+
+def test_reopened_study_note(capsys):
+    # f37619089, 2026-12-18: finetune_mechanism reopened on what D561 had settled under selective_rescale
+    co.settled_note("finetune_mechanism", "f37619089")
+    assert "D561" in capsys.readouterr().out
+    co.settled_note("agent_redesign", "f37619089")
+    assert capsys.readouterr().out == ""

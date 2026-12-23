@@ -89,11 +89,6 @@ def test_current_catalog_config_passes():
     assert decided.sweep_departures(cfg) == []
 
 
-def test_overrides_parsed():
-    o = decided.overrides("FOO=1 python run.py training.optimizer=AdamW ++fine_tune.target_stats=own -m x\n# model=lloca\nX=${A/ema=*/ema=true} y=$x model=$M")
-    assert o == {"training.optimizer": "AdamW", "fine_tune.target_stats": "own"}
-
-
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):
@@ -101,17 +96,83 @@ if __name__ == "__main__":
     print("ok")
 
 
-def test_vb_target_passes_and_r_factor_off_refused():
-    # 2026-12-03 15:40: drive.py refused the V/B scratch config of D760 (factor keys false under data.target_over_born,
-    # D702/D748: V/B is Joaquin's one-loop target there); the R cells with the factor off stay refused (D706)
-    vb = at("c28d429b5", "sweep/sweep_config_ltumk_shstd_scrvb16k_uubar_ddbar_qcdborn_nlo_d7.yaml")
+LTU = "sweep/sweep_config_ltumk_shstd_%s_uubar_ddbar_qcdborn_nlo_d7.yaml"
+
+
+def test_vb_needs_its_u_and_r_factor_off_refused():
+    # 2026-12-03 15:40: the factor keys are off under the V/B target (D968's V/B - U), on R they stay on (D706). The V/B
+    # config of D760 itself carries no U: what D964 rules out since 2026-12-23
+    vb, r = (at("c28d429b5", LTU % k) for k in ("scrvb16k", "scr16k"))
+    assert [x.split("=")[0] for x in decided.sweep_departures(vb)] == ["data.target_loop_subtract"]
+    assert "state U (one loop) or U2" in decided.sweep_departures(vb)[0]
+    vb["fixed_params"]["data.target_loop_subtract"] = "U"
     assert decided.sweep_departures(vb) == []
-    r = at("c28d429b5", "sweep/sweep_config_ltumk_shstd_scr16k_uubar_ddbar_qcdborn_nlo_d7.yaml")
     assert decided.sweep_departures(r) == []
     r["fixed_params"]["data.target_physics_factor"] = "false"
     assert any("target_physics_factor=false, but D706" in x for x in decided.sweep_departures(r))
     vb["fixed_params"]["data.target_over_born"] = "false"
     assert any("D706" in x for x in decided.sweep_departures(vb))
+
+
+def test_vb_sweeps_since_d946_refused():
+    # the V/B sweep configs written after "the preprocessing is V/B-U now, not V/B" (2026-12-14, D946, recorded for
+    # loop_r alone): about 349 GPU-h in four studies
+    names = subprocess.run("git -C %s log 6e96ed514 --since=2026-12-14 --diff-filter=AM --name-only --format= -- "
+                           "'sweep/*.yaml' | sort -u" % ROOT, shell=True, capture_output=True, text=True).stdout.split()
+    n = 0
+    for f in names:
+        r = subprocess.run(["git", "-C", ROOT, "show", "6e96ed514:" + f], capture_output=True, text=True)
+        cfg = yaml.safe_load(r.stdout) if r.returncode == 0 else None
+        fp = (cfg or {}).get("fixed_params") or {}
+        if str(fp.get("data.target_over_born")).lower() != "true" or fp.get("data.target_loop_subtract"):
+            continue
+        n += 1
+        assert any("D964" in x for x in decided.sweep_departures(cfg)), f
+        fp["data.target_loop_subtract"] = "U"
+        assert not any("D964" in x for x in decided.sweep_departures(cfg)), f
+    assert n == 32
+
+
+def test_searched_when_key():
+    row = [{"key": "a", "not": None, "decision": "D1", "when": {"b": True}}]
+    assert decided.departures({}, rows=row, searched={"b"}) and not decided.departures({"b": False}, rows=row)
+
+
+def test_null_spellings():
+    row = [{"key": "a", "not": None, "decision": "D1"}]
+    for v in (None, "null", "'null'", "None"):
+        assert decided.departures({"a": v}, rows=row), v
+    assert decided.departures({"a": "U"}, rows=row) == [] == decided.departures({}, rows=row)
+
+
+def test_run_config_read():
+    old = {"data": {"target_over_born": True, "target_physics_factor": False}, "model": {"_target_": "x"}}
+    assert ["D964" in x for x in decided.run_departures(old)] == [True]
+    old["data"]["target_loop_subtract"] = "U2"
+    assert decided.run_departures(old) == []
+    assert decided.run_departures({"data": {"target_over_born": False}}) == []       # a tree-level run
+
+
+def test_named():
+    ids = lambda t: {r["decision"] for r in decided.named(t)}
+    assert ids("retrain on V/B at every size") == {"D964"} == ids("the target $V_2/B$ here")
+    assert ids("V/B - U against $V/B-U$ and $V/B$ $-$ $U$") == set() == ids("V/B is out (D964)")
+    assert ids("rescale off / on") == {"D561"} and ids("not rescaled sign steps") == set()
+
+
+def section(rev, study):
+    t = subprocess.run(["git", "-C", ROOT, "show", rev + ":STUDIES.md"], capture_output=True, text=True, check=True).stdout
+    return re.search(r"^## %s\b.*?(?=^## |\Z)" % study, t, re.S | re.M).group(0)
+
+
+def test_study_reopened_on_a_settled_question_noted():
+    # 2026-12-18: finetune_mechanism set running again on the momentum rescale, settled by D561 (2026-11-25), which was
+    # recorded under selective_rescale and which the section did not name
+    old, new = (section(r, "finetune_mechanism") for r in ("f37619089~1", "f37619089"))
+    ids = lambda o, n: {r["decision"] for r in decided.reopened(o, n)}
+    assert "D561" in ids(old, new)
+    assert "D561" not in ids(old, new + "- decisions: D561\n")
+    assert ids(new, new) == set() == ids("", new)        # a running study edited, a new study
 
 
 def test_tf32_off_by_default():

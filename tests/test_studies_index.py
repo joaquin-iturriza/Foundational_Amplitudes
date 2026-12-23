@@ -170,6 +170,11 @@ def _hworld(d):
         ("FA", "ALERT", "site-down:ccin2p3", "ccin2p3 did not answer two passes", None),
         ("FA", "ALERT", "queue:q1:blocked", "no workers", None), ("FA", "ALERT", "x", "acked one", 1),
         ("other", "ALERT", "y", "another project", None), ("FA", "RUN", "r:FAILED", "a run", None)])
+    c.execute("CREATE TABLE decisions (id TEXT, project TEXT, note TEXT, quote TEXT, recorded INTEGER, in_force INTEGER)")
+    c.executemany("INSERT INTO decisions VALUES (?,?,?,?,1,?)", [
+        ("D99901", "FA", "sets data.x", "no row yet", 1), ("D964", "FA", "sets data.target_loop_subtract", "in the table", 1),
+        ("D99902", "FA", "sets none", "one figure", 1), ("D99903", "FA", "sets data.x", "no longer in force", 0),
+        ("D99904", "FA", None, "older", 1)])
     c.commit()
     log = os.path.join(d, "log.txt")
     t = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
@@ -200,6 +205,9 @@ def test_h_index_lines():
     assert "E1 GUARD g: a guard misfired" in out and "E2 MAINTAIN m" in out
     assert "ALERT ccin2p3: 1 open" in out and "ALERT no site: 1 open" in out
     assert "acked one" not in out and "another project" not in out and "a run" not in out
+    # [63]: a decision recorded as setting a key that config/decided.yaml does not cite, and only that one
+    assert 'D99901 sets data.x: "no row yet"' in out
+    assert not any(q in out for q in ("in the table", "one figure", "no longer in force", "older\""))
     # H3: every disabled.json entry, his words checked against the log
     assert 'g.py' in out and 'his words "Switch the g guard off' in out
     assert "h.py" in out and "not his words" in out.split("h.py", 1)[1].splitlines()[0]
