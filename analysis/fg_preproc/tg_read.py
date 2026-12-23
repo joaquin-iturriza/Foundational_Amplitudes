@@ -220,7 +220,7 @@ def zzz(a):
     ZZZ against its trained neighbours' (same species counts) under both factors, the table's misses sqrt(MSE), the MSE
     of answering with the nearest and the farthest neighbour's level, the levels of
     the table's other processes, and the same levels in catalog_v4, which our pair was trained on.
-    tg_all.json (2026-12-09) was read with target_fg.py at 9f48a3f1f, F_g as Suprio wrote it; its ZZZ levels, 4.77 and 8.11,
+    tg_all.json records no commit; its date is after 9f48a3f1f (tree diagrams only), before the UFO extension; its ZZZ levels, 4.77 and 8.11,
     are those of his PDF (4.77, 8.12). One JSON line for tools/verify_claims.py."""
     from suprio_table import ROWS
     load = lambda f: json.load(open(os.path.join(DATA, f)))
