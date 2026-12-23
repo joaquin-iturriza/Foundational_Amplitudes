@@ -249,9 +249,9 @@ def ydelta():
             recs += [{"panel": j, "arm": a, "x": float(x[i]), "y": float(m[min(i, len(m) - 1)])} for i in range(len(x))]
             recs += [{"panel": j, "arm": a + "_b", "x": float(x[i + d]), "lo": float(lo[i]), "hi": float(hi[i]), "y": float(m[i])} for i in range(len(m)) for d in (0, 1)]
     st = {"final_hard": {"label": "final setup, +hard", "color": "vermillion", "line": "-"}, "final": {"label": "final setup, from scratch", "color": "blue", "line": "-"},
-          "mlp": {"label": "MLP, from scratch", "color": "grey", "line": "-"}}
+          "mlp": {"label": "MLP on log invariants,\nfrom scratch", "color": "grey", "line": "-"}}
     draw({"kind": "panels", "records": recs, "arms": {**{a + "_b": {"color": v["color"], "band": True, "marker": None} for a, v in st.items()}, **{a: {**v, "step": True, "marker": None} for a, v in st.items()}},
-          "panels": [{"label": c} for c in YCUT_CLASSES], "ylim": [0, 1.8], "ncols": 3, "legend_spare": True, "panel_loc": "upper left", "xscale": "log", "yscale": "linear",
+          "panels": [{"label": {"bulk": "bulk (training region)"}.get(c, c)} for c in YCUT_CLASSES], "ylim": [0, 1.8], "ncols": 3, "legend_spare": True, "panel_loc": "upper left", "xscale": "log", "yscale": "linear",
           "xlabel": r"$|\Delta|=|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$"}, "ycut_absdelta_seeds")
     print(json.dumps(out))
 

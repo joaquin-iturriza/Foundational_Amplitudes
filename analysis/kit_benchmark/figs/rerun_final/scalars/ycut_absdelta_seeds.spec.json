@@ -29745,7 +29745,7 @@
    "marker": null
   },
   "mlp": {
-   "label": "MLP, from scratch",
+   "label": "MLP on log invariants,\nfrom scratch",
    "color": "grey",
    "line": "-",
    "step": true,
@@ -29754,7 +29754,7 @@
  },
  "panels": [
   {
-   "label": "bulk"
+   "label": "bulk (training region)"
   },
   {
    "label": "single collinear"
