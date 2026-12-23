@@ -142,17 +142,17 @@ def eff():
     G, J = {}, load(RF + "kit_mc_test_seeds34.json")
     for run, r in J.items():
         p = next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))
-        G.setdefault((p, "factor" if "hpo_asym_cont" in run else "VBU" if "vbsu" in run else "R"), []).append(r["eff_x_q"])
+        G.setdefault((p, "factor" if "hpo_asym_cont" in run else "final"), []).append(r["eff_x_q"])
     for p in ROWS:
         for (q, a), v in G.items():
             if q == p:
                 add(SHORT[p] + ", bulk", a, v)
     for k in (2, 3, 4):
         J = load(f"{RF}kit_mc_ycut1e-{k}_seeds34.json")
-        for a, tag in (("R", "final_slim_seeds"), ("factor", "hpo_asym_cont_seeds")):
+        for a, tag in (("final", "final_slim_seeds"), ("factor", "hpo_asym_cont_seeds")):
             v = [J[f"kit_A_ee_uugg_me2_n100000_t1831_{tag}_seed{s}"]["eps2"] for s in (42, 43, 44)]
             add(rf"{SHORT[UUGG]}, $y_{{\rm cut}}=10^{{-{k}}}$", a, [e["0.999"] if isinstance(e, dict) else e for e in v])
-    draw({"kind": "rows", "records": recs, "arms": {k: ARMS[k] for k in ("R", "VBU", "factor")}, "panels": [{"label": ""}], "xscale": "linear",
+    draw({"kind": "rows", "records": recs, "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"]}, "panels": [{"label": ""}], "xscale": "linear",
           "xlabel": r"$\epsilon_2=\langle r\rangle/r_{\max}$", "row_in": 0.26, "join": False}, "mc_eff_seeds")
     names = [f"{a}_{b}" for a, b in ((UUG, "bulk"), (UUGG, "bulk"), (TT, "bulk"), (UUGG, "y2"), (UUGG, "y3"), (UUGG, "y4"))]
     order = list(dict.fromkeys(d["row"] for d in recs))
