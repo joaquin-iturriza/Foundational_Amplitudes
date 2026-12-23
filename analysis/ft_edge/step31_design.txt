@@ -59,11 +59,14 @@ D. The parent's own error along the angle: dsave_parent_treesin_r4 on the 10^4 t
    scripts/job_zero_shot_parent.sh with PARENTS=runs/data_saving/dsave_parent_treesin_r4, ZS_ARGS="--split test --eval-subsample 10000", PROBE_RECIPES=recipes/catalog_v4_datasaving_epem_ttx.yaml, ZS_SAVE=ftedge_s31_angle; ln r against cos(theta_t) from the pool's momenta (s31_angle.py).
    R = the geometric mean of |ln r| at cos < -0.98 over that at cos > 0.98, on 362 < sqrt(s) < 1000 GeV, the target's range (the parent's process spans 345 to 6000: the full range is told beside, without a label).
    95% interval from 1000 bootstraps of the events. Fewer than 30 events at either end: no label. The interval above 1: "the parent is worse at the same end as the fine-tune: consistent with an inherited end"; below 1: "at the other
-   end"; else "no asymmetry of the parent resolved". The ends start at 0.98, not 0.99, from the event counts, before the parent's error is read: 8 and 7 of the
+   end"; else "no asymmetry of the parent resolved". The ends start at 0.98, not 0.99, from the event counts and with the fine-tunes' own R at 0.9, 0.95, 0.97, 0.98 and 0.99 seen, before the parent's error is read: 8 and 7 of the
    3850 test events in that range lie beyond 0.99, 99 and 94 beyond 0.98. V/B's fine-tunes at 34000 steps (pool events outside each seed's draw) at 0.98: R = 6.8, 5.2, 4.2, 7.5, 0.86, 11.1 at seeds 42-47 (0.86: 0.70 to 1.05), at 0.99
-   15.3, 8.9, 10.5, 10.5, 0.54, 21.9: five of six networks are worse at the cos = -1 end, seed 46 is not. Told beside: these, and both ends against |cos| < 0.5. One network, one seed, |M|^2 and not V/B.
+   15.3, 8.9, 10.5, 10.5, 0.54, 21.9: five of six networks are above 1 at each of the five cuts,
+   seed 46 falls from 1.30 at 0.9 through 1.17, 1.05 and 0.86 to 0.54 at 0.99 (not worse from 0.97 on). Told beside: these, and both ends against |cos| < 0.5. One network, one seed, |M|^2 and not V/B.
    In every outcome the next read is the fitted output layer's step-0 error along the angle; no parent is redesigned on D alone.
-   After it: the parent and the step-0 output layer both worse at cos = -1: the next design is the parent's sampling of the angle's ends; only the step-0 layer worse: the head fit; neither: the error arises in the fine-tune's training.
+   After it: the parent and the step-0 output layer both worse at cos = -1: the next design is the parent's sampling of the angle's ends; only the step-0 layer worse: the head fit; neither: the error arises in the fine-tune's training; the parent worse, the step-0 output layer
+   not: the head fit removes the parent's asymmetry, so the error at that end arises again in training, and the next read is the angle's error along the kept checkpoints. The step-0 read fits the output layer on the run's own 2000 events
+   (trajectory.py's rebuild takes all 3162), else it is not the start the fine-tunes trained from. If no asymmetry is resolved, R's interval is given in the same sentence.
 
 Read of B and C. E: val median |ln r| at the last step (as in steps 21 to 27); q(x, y) = E(x)/E(y), ratio of geometric means over seeds, band b = exp(2 se). Beside each, told in the same sentence when it disagrees beyond
  its band: the test median at the lowest-val-loss checkpoint, MSE(ln r) on val, and the per-region medians. E / sigma is told for every arm. E, the last block's linear fit and the distance per block along k/T are drawn for all of B's and C's arms.
