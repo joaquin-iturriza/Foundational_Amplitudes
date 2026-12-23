@@ -135,8 +135,8 @@ def along(tr):
                      *((g, lambda s, g=g: s["dist_rel"][g]) for g in ("embedding_frames", *(f"block{j}" for j in range(8))))):
             for x, y in (("LP", "SP"), ("LP", "S"), ("SP", "S")):
                 for i, k in enumerate(n):
-                    if not k and m not in ("val_med", "last_block"):
-                        continue   # every distance is 0 at the start
+                    if k < 2 and m not in ("val_med", "last_block"):
+                        continue   # every distance is 0 at the start and after the first step
                     q, b = ratio(*(np.array([f(st[i]) for st in tr[a + tag].values()]) for a in (x, y)))
                     out.setdefault(tag.strip() or "zz", {}).setdefault(m, {}).setdefault(f"{x}/{y}", {})[k] = {"q": q, "b": b}
     return out

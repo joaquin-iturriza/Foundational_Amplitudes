@@ -73,9 +73,24 @@ def finetunes(arm="LP"):
     return out
 
 
+def along():
+    """R at each stored pool read (steps 4, 3540, 23320, 34000), one-loop t t~ at 34000 steps: geometric mean over seeds, band exp(2 se), range; read after the data, no label.
+    Step 4 stands for the start: the output layer fitted on the run's own events, moved by four steps of the warmup"""
+    import s26_edge as E, s26_read as R
+    c, by = np.load(E.NPZ)["c"].astype(float), {}
+    for (a, s), rd in R.runs().items():
+        f = os.path.join(R.OUT, R.name(rd) + "_pool.npz")
+        if a in ("LP", "SPatS") and os.path.exists(f):
+            z = np.load(f); new = np.ones(E.N_POOL, bool); new[E.draw(s)] = False
+            for k, r in zip(z["steps"], z["lnr"]):
+                l = np.log(np.abs(r.astype(float)[new]) + 1e-12); x = c[new]
+                by.setdefault(a, {}).setdefault(int(k), []).append(l[x < -END].mean() - l[x > END].mean())
+    return {a: {k: {"R": float(np.exp(np.mean(v))), "b": float(np.exp(2 * np.std(v, ddof=1) / len(v) ** .5)), "lo": float(np.exp(min(v))), "hi": float(np.exp(max(v))), "n": len(v)} for k, v in d.items()} for a, d in by.items()}
+
+
 def main():
     z = np.load(NPZ); w = (z["q"] > QS[0]) & (z["q"] < QS[1])
-    out = {"target_range": ends(z["c"][w], z["lnr"][w]), "full_range": ends(z["c"], z["lnr"]), "finetunes": finetunes(), "scratch": finetunes("SPatS")}
+    out = {"target_range": ends(z["c"][w], z["lnr"][w]), "full_range": ends(z["c"], z["lnr"]), "finetunes": finetunes(), "scratch": finetunes("SPatS"), "along": along()}
     out["label"] = label(out["target_range"])
     json.dump(out, open(os.path.join(DATA, "s31_angle.json"), "w"), indent=1)
     print(json.dumps(out))
