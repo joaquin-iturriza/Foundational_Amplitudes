@@ -35,6 +35,7 @@ def main():
         n = C[f"kit_A_{p}_n100000_t1831_hpo_asym_cont_seeds_seed42"]["val"]
         print(f"START  {p:32s} new/old - 1 of the seed-42 validation MSE at steps 36, 72, 108, 1800: "
               + ", ".join(f"{n[i] / o[i] - 1:+.2g}" for i in (0, 1, 2, 49)))
+        S[f"start {p} new 42"] = {"off_36_percent": 100 * (n[0] / o[0] - 1)}
     if len(sys.argv) > 2:
         o = load(CUR[TT])[f"kit_A_{TT}_n100000_t1831_hpo_asym_cont"]["val"]
         (name, c), = load(sys.argv[2]).items()

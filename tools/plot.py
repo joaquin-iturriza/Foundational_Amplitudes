@@ -741,8 +741,8 @@ def rows(ps, spec, recs):
             if a.get("open"):   # a white face: the joining line showed through an open marker as a dash (cold read)
                 kw["mfc"] = "white"
             y = [pos[d["row"]] + a.get("dy", 0) + d.get("dy", 0) for d in r]   # dy: a y dodge in rows (arms sharing a row)
-            if any("xerr" in d for d in r):   # [below, above] per point, as in "panels"
-                ax.errorbar([d["x"] for d in r], y, xerr=np.array([d.get("xerr", [0, 0]) for d in r], float).T, capsize=2, **kw)
+            if any("xerr" in d for d in r or [d for d in recs if d["arm"] == arm]):   # [below, above] per point, as in "panels"; an arm absent from this panel keeps its error bar and place in the legend
+                ax.errorbar([d["x"] for d in r], y, xerr=np.array([d.get("xerr", [0, 0]) for d in r], float).reshape(-1, 2).T, capsize=2, **kw)
             else:
                 ax.plot([d["x"] for d in r], y, **kw)
         for k, v in enumerate(pn.get("vlines", [])):   # a reference level (e.g. the control row's median), named once by vline_label

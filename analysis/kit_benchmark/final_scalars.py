@@ -133,28 +133,28 @@ def mc():
 
 def eff():
     """The efficiency of the second unweighting (the benchmark's end-user test): eps2 = <r>/r_max, r = |M|^2/|M_hat|^2 on the network's
-    events (reweighted exact ones), r_max its 0.999 quantile; three seeds. Bulk test events, then u u~ g g down to y_cut."""
+    events (reweighted exact ones), r_max its 0.999 quantile; three seeds. Bulk test events, u u~ g g also down to y_cut."""
     recs, out = [], {}
     def add(row, arm, v):
         assert len(v) == 3, (row, arm, v)
         m = float(np.median(v)); recs.append({"panel": 0, "row": row, "arm": arm, "x": m, "xerr": [m - min(v), max(v) - m]})
         out[f"{row}.{arm}"] = {"med": m, "lo": min(v), "hi": max(v)}
-    G, J = {}, load(RF + "kit_mc_test_seeds34.json")
+    G, J = {}, {**load(RF + "kit_mc_test_seeds34.json"), **load(RF + "kit_mc_test_mlp_seeds34.json")}
     for run, r in J.items():
         p = next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))
-        G.setdefault((p, "factor" if "hpo_asym_cont" in run else "final"), []).append(r["eff_x_q"])
-    for p in ROWS:
+        G.setdefault((p, "mlp" if "mlpmlp" in run else "factor" if "hpo_asym_cont" in run else "final"), []).append(r["eff_x_q"])
+    for p in (UUG, TT, UUGG):   # u u~ g g last: its y_cut rows follow its bulk row
         for (q, a), v in G.items():
             if q == p:
                 add(SHORT[p] + ", bulk", a, v)
     for k in (2, 3, 4):
-        J = load(f"{RF}kit_mc_ycut1e-{k}_seeds34.json")
-        for a, tag in (("final", "final_slim_seeds"), ("factor", "hpo_asym_cont_seeds")):
-            v = [J[f"kit_A_ee_uugg_me2_n100000_t1831_{tag}_seed{s}"]["eps2"] for s in (42, 43, 44)]
+        J = {**load(f"mc_ycut/kit_mc_ycut1e-{k}.json"), **load(f"{RF}kit_mc_ycut1e-{k}_seeds34.json")}
+        for a, tag, ss in (("final", "t1831_final_slim_seeds_seed", (42, 43, 44)), ("factor", "t1831_hpo_asym_cont_seeds_seed", (42, 43, 44)), ("mlp", "t14400_mlpmlp_s", (0, 1, 2))):
+            v = [J[f"kit_A_ee_uugg_me2_n100000_{tag}{s}"]["eps2"] for s in ss]
             add(rf"{SHORT[UUGG]}, $y_{{\rm cut}}=10^{{-{k}}}$", a, [e["0.999"] if isinstance(e, dict) else e for e in v])
-    draw({"kind": "rows", "records": recs, "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"]}, "panels": [{"label": ""}], "xscale": "linear",
-          "xlabel": r"$\epsilon_2=\langle r\rangle/r_{\max}$", "row_in": 0.26, "join": False}, "mc_eff_seeds")
-    names = [f"{a}_{b}" for a, b in ((UUG, "bulk"), (UUGG, "bulk"), (TT, "bulk"), (UUGG, "y2"), (UUGG, "y3"), (UUGG, "y4"))]
+    draw({"kind": "rows", "records": recs, "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "mlp": ARMS["mlp"]}, "panels": [{"label": ""}], "xscale": "linear",
+          "xlabel": r"$\epsilon_2=\langle r\rangle/r_{\max}$", "row_in": 0.26, "band": 3.2, "join": False}, "mc_eff_seeds")
+    names = [f"{a}_{b}" for a, b in ((UUG, "bulk"), (TT, "bulk"), (UUGG, "bulk"), (UUGG, "y2"), (UUGG, "y3"), (UUGG, "y4"))]
     order = list(dict.fromkeys(d["row"] for d in recs))
     print(json.dumps({f"{names[order.index(k.rsplit('.', 1)[0])]}.{k.rsplit('.', 1)[1]}": v for k, v in out.items()}))
 
@@ -278,14 +278,16 @@ def bench():
         cs = [v["call"] for k, v in out.items() if f".{m}." in k and ".vs." in k]
         out[f"calls.{m}"] = {k: cs.count(c) for k, c in (("better", "better"), ("inside", "inside the bar"), ("worse", "worse"))}
     # the same rule on every stratum of the limits, and the two scores that turn worse drawn per stratum
-    for m, i in (("A", 0), ("B", 1)):
+    ALL = SETS[1, TT, "factor42"] + SETS[1, TT, "factor"]   # B_with42: the blown-up seed counted, as seed_bars.py gives every call with and without it
+    for m, i in (("A", 0), ("B", 1), ("B_with42", 1)):
+        fac = lambda p: ALL if (m, p) == ("B_with42", TT) else SETS[i, p, "factor"]
         n = out[f"strata.{m}"] = {"better": 0, "inside": 0, "worse": 0}
         for p in DEEP:
             for st in sorted({x.split("/")[1] for x in SETS[i, p, "final"][0]["strata"]} - {"bulk"}):
                 if st.startswith("azimuth"):
                     continue
                 for name in ("bias", "p99", "weighted"):
-                    c = call(*(stat([FIG[name][0](r, st) for r in SETS[i, p, a]]) for a in ("final", "factor")))
+                    c = call(*(stat([FIG[name][0](r, st) for r in rs]) for rs in (SETS[i, p, "final"], fac(p))))
                     n["inside" if c["call"].startswith("inside") else c["call"]] += 1
                     if c["call"] == "worse":
                         print(f"WORSE {name}.{m}.{p}.{st}  R {c['R']:.3g}  bar {c['bar']:.3g}")
