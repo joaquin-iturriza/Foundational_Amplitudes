@@ -53,8 +53,9 @@ Controls: Part C's own continuations of the same checkpoints (S and SPatS 42-47,
  These are not trials of a better lr: m is fixed beforehand by the measured ratio of D, no arm is a candidate setting, and what is read
  is the error at equal step, not the lowest error.
  8. A read, no training: the output of the final weights (k = T) of S, SPatS, LP (seeds 42-44, Part C's continuations) in float32 and in float64 on the
-    5000 validation events: Q = median over events of sigma |z32 - z64|, against E(T).
- float64 is partial: the standardized targets stay float32 (experiment.py all_amplitudes) and so do Muon's gradient and buffer. The target's own rounding is
+    5000 validation events: Q = median over events of sigma |z32 - z64|, against E(T); beside it the same median between
+    two float32 reads (kernel summation order, frame noise): Q below twice that is told as "not resolved".
+ float64 is partial: the standardized targets stay float32 (experiment.py all_amplitudes) and so do the gradient Muon reads and its orthogonalization. The target's own rounding is
  bounded by half a float32 spacing at |y|, times sigma. A null reads "no cost from the rounding of the forward and backward pass".
 
 Reads. mid: E_mid = the geometric mean of E over the six steps of the three pairs, new runs and controls alike (both phases of the oscillation); each

@@ -293,7 +293,9 @@ def submit_cont(a):
         tag = f"ee_ttbar_nlo {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
             continue
-        assert a.dry or j["run_dir"] not in taken, f"{j['run_dir']} already submitted (step22c_runs.json)"
+        if j["arm"] == "S_f64" and "S_f64" not in (a.only or ""):   # the design: only if another float64 arm shows a cost
+            print(f"{tag}: held back (step24_design.txt, arm 7); --only S_f64 submits it"); continue
+        assert a.dry or j["run_dir"] not in taken, f"{j['run_dir']} already submitted ({os.path.basename(out)})"
         # 0.3 GPU-h: step 21's slowest 34000-step training 47.4 min x 10680/34000 = 15 min, plus the gate's build, the
         # sigma stage and the read of 15 checkpoints; --time 00:45:00 ~1.8x that
         cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", str(j.get("gpu_h", 0.3)), "--allow-dirty",   # other studies' uncommitted files: the job runs the pushed commit
