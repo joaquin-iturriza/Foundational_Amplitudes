@@ -171,7 +171,7 @@ precisely what the reader notices.
 | element | rule |
 |---|---|
 | legend | **`ps.legend(ax, "upper left")` — inside the axes, in a CORNER.** `ps.legend` rejects anything else. `ps.make_room` then grows the y-range until it is clear of the data. |
-| legend entry | **plain words naming the curve, at most two lines of 40 characters** (`from scratch`, `AdamW optimizer`, `pretrained on processes\nsampled from PDFs`). A symbol entry is allowed only where the axis or another entry defines it. `ps.save` warns `!!` on a longer entry and `send_check` refuses the figure. |
+| legend entry | **plain words naming the curve, at most two lines of 40 characters** (`from scratch`, `AdamW optimizer`, `pretrained on processes\nsampled from PDFs`). A symbol entry is allowed only where the axis or another entry defines it. `ps.save` warns `!!` on a longer entry and `send_check` notes it. |
 | legend that will not fit | let `ps.legend` drop the font (it goes to `LEGEND_MIN_PT`, 7.5pt), then shorten the words. |
 | legend, which panel | **one legend per figure**, in whichever panel has room; a panel whose curves differ from the others' carries its own. |
 | process label | `ps.process_label(ax, ...)`, default **upper right**. Do not pick a corner per figure. It **names the process only**: a stratum, cut, energy, event count or model goes in the caption. |
@@ -238,8 +238,8 @@ The reference is the paper's Fig. 8, `analysis/data_saving/example_reruns.py` (f
 
 **No `width=`.** Saved widths vary now (a 1-column figure is ~2.9 in), so `width=\textwidth`
 would scale it up and print its 11 pt labels at 21 pt. Natural size keeps the scale factor
-exactly 1.000, so figure text matches body text. `ps.save` guarantees nothing exceeds
-`\textwidth`.
+exactly 1.000, so figure text matches body text. `ps.save` prints a `!!` line for a canvas
+over 8.2 in.
 
 ## The minimalism rules
 
@@ -283,13 +283,14 @@ A missing glyph is silent: no warning, just a box. Look at the PNG after any lab
 ## Before you call it done
 
 1. **Run the script and read its output.** `!!` lines are the invariant being violated. A
-   `canvas exceeds \textwidth` line means restructure, not shrink; an `empty cell(s)` line means
-   `ps.panels`; a `legend is wider than its plot box` line means factorise the labels.
+   `canvas ... exceeds the printable width` line (8.2 in) means restructure, not shrink; an
+   `empty cell(s)` line means another grid (three panels: 3x1); a `legend is wider than its plot
+   box` error means use `ps.legend`, then shorten the words.
 2. **Look at each PNG on its own** (never a downscaled montage of several), against this skill's lists, not only at
    what the data say. Colliding tick labels, a legend on the data, a missing glyph and a
    colourbar in the wrong place are only visible in the render.
 3. **Run `python scripts/check_tex_figure_rows.py`.** Panels included two per line have
-   to *add up* to under `\textwidth`; if they do not, LaTeX silently drops the last one
+   to *add up* to under 8.2 in; if they do not, LaTeX silently drops the last one
    onto its own line and the caption's "(a) and (b)" stops describing the page. Nothing
    else warns about this: not `ps.save`, not the LaTeX log. `rebuild_figures.sh` runs it
    at the end.
@@ -303,8 +304,8 @@ A missing glyph is silent: no warning, just a box. Look at the PNG after any lab
 
 ## When editing an existing script
 
-Convert it fully rather than patching around it: swap `plt.subplots` for `ps.figure` (or
-`ps.panels` for a 3-panel set), delete local rcParams, colour constants, `figsize`, `lw`/`ms`
+Convert it fully rather than patching around it: swap `plt.subplots` for `ps.figure`,
+delete local rcParams, colour constants, `figsize`, `lw`/`ms`
 overrides and any `tight_layout` call, replace both `savefig` calls with `ps.save`, route
 legends through `ps.legend` and colourbars through `ps.colorbar`, drop any `sharey` or
 outer-edge-labels-only trick that exists to save width, and strip titles, annotations and
