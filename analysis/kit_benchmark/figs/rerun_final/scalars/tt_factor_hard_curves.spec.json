@@ -1505,37 +1505,37 @@
  "arms": {
   "val42": {
    "label": "seed 42, validation",
-   "color": "vermillion",
+   "color": "black",
    "marker": null,
    "line": "-"
   },
   "train42": {
    "label": "seed 42, training",
-   "color": "vermillion",
+   "color": "black",
    "marker": null,
    "line": "--"
   },
   "val43": {
    "label": "seed 43, validation",
-   "color": "blue",
+   "color": "purple",
    "marker": null,
    "line": "-"
   },
   "train43": {
    "label": "seed 43, training",
-   "color": "blue",
+   "color": "purple",
    "marker": null,
    "line": "--"
   },
   "val44": {
    "label": "seed 44, validation",
-   "color": "orange",
+   "color": "grey",
    "marker": null,
    "line": "-"
   },
   "train44": {
    "label": "seed 44, training",
-   "color": "orange",
+   "color": "grey",
    "marker": null,
    "line": "--"
   }

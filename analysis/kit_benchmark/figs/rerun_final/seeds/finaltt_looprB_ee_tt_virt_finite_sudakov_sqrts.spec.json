@@ -734,7 +734,7 @@
  "arms": {
   "k0": {
    "color": "vermillion",
-   "marker": "s",
+   "marker": "P",
    "label": "slim $V/B-U$",
    "line": "",
    "key": true
@@ -782,11 +782,11 @@
   },
   "a0": {
    "color": "vermillion",
-   "marker": "s"
+   "marker": "P"
   },
   "a1": {
    "color": "vermillion",
-   "marker": "s",
+   "marker": "P",
    "line": "--",
    "open": true
   },

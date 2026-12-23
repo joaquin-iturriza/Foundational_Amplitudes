@@ -126,7 +126,7 @@ def curves():
     blew up by tools/kit_curves.py's rule, validation and training both above 5x their minima and never back)"""
     d = load(RF + "kit_curves_seeds34.json")
     recs, arms = [], {}
-    for s, c in ((42, "vermillion"), (43, "blue"), (44, "orange")):
+    for s, c in ((42, "black"), (43, "purple"), (44, "grey")):
         e = d[f"kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed{s}"]
         for q, ln in (("val", "-"), ("train", "--")):
             arms[f"{q}{s}"] = {"label": f"seed {s}, " + {"val": "validation", "train": "training"}[q], "color": c, "marker": None, "line": ln}
