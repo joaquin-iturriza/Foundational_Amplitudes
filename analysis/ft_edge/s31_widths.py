@@ -42,8 +42,9 @@ def read(path, out_json=f"{HERE}/data/s31_widths.json"):
           and "zz_" not in r["rd"] and "_cont_" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
     vb = lambda r: r["switch"] == "vb" or r["target"].get("target_over_born") == "True"
     kind = lambda r: "V/B" if vb(r) else "R" if r["target"].get("target_physics_factor") == "True" else "|M|^2"
+    # over_born_tree_r and over_born_on_r keep tree pools and named processes on R: a one-loop target stays V/B
     # every set flag that changes the target's values for its kind (config/amplitudes.yaml); the propagators' settings only with propagators on
-    acts = {"V/B": ("loop_", "over_born_", "times_"), "R": ("physics_", "antenna_", "times_"), "|M|^2": ("times_",)}
+    acts = {"V/B": ("loop_", "times_"), "R": ("physics_", "antenna_", "times_"), "|M|^2": ("times_",)}
     def more(r):
         t = {k[7:]: v for k, v in r["target"].items()}
         pre = acts[kind(r)] + (("propagator",) if t.get("propagators") == "True" and kind(r) != "V/B" else ())

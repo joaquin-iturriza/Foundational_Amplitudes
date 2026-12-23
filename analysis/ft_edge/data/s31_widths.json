@@ -1,26 +1,27 @@
 {
- "n_runs": 5879,
+ "n_runs": 5913,
  "n_unreadable": 24,
- "n_ft": 569,
- "n_ft_without_scratch_twin": 481,
+ "n_ft": 567,
+ "n_ft_without_scratch_twin": 476,
+ "n_continuations": 120,
  "cells": [
   {
    "recipe": "catalog_v4_datasaving_ee_ttbar_nlo.yaml",
    "target": "V/B",
    "parent": "data_saving/dsave_parent_treesin_r4",
    "sigma_parent": 5.473708220781905,
-   "n_ft": 92,
-   "sigma_own": 0.14585627365328502,
+   "n_ft": 90,
+   "sigma_own": 0.14532770895651467,
    "floor": [
     5.473708220781905e-05,
     0.0001094741644156381
    ],
-   "own_spread": 37.948611545291584,
-   "rho": 37.52809586918049
+   "own_spread": 1.0259495978676687,
+   "rho": 37.664587573039924
   },
   {
    "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 3,
@@ -34,7 +35,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_spin_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -48,7 +49,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "catcase_v4_qn_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -62,7 +63,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -76,7 +77,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_mass_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -118,7 +119,7 @@
   },
   {
    "recipe": "kit_A_ee_tt_virt_finite_n100000_t8000_softpairthr.recipe.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "data_saving/dsave_parent_heldout_kittt_final4",
    "sigma_parent": 5.474226948528646,
    "n_ft": 1,
@@ -155,7 +156,7 @@
     3.232836118054139e-05,
     6.465672236108277e-05
    ],
-   "own_spread": 1.439053717715372,
+   "own_spread": 1.0900598658290044,
    "rho": 5.629211049796315
   },
   {
@@ -183,12 +184,12 @@
     3.163472928730889e-05,
     6.326945857461778e-05
    ],
-   "own_spread": 1.439053717715372,
+   "own_spread": 1.0900598658290044,
    "rho": 5.5084316420165695
   },
   {
    "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_T/trial_0000_r1",
    "sigma_parent": 3.2328361180541383,
    "n_ft": 48,
@@ -202,7 +203,7 @@
   },
   {
    "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_T/trial_0001_r1",
    "sigma_parent": 3.2328361180541383,
    "n_ft": 2,
@@ -216,7 +217,7 @@
   },
   {
    "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_TL3/trial_0000_r1",
    "sigma_parent": 3.172000389002804,
    "n_ft": 40,
@@ -230,7 +231,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_spin_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -244,7 +245,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -258,7 +259,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "catcase_v4_qn_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 3,
@@ -272,7 +273,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_mass_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -286,7 +287,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_ddx_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_mass_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -300,7 +301,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_ddx_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -328,7 +329,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_spin_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 3,
@@ -342,7 +343,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -356,7 +357,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "catcase_v4_pid_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -370,7 +371,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "catcase_v4_qn_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -384,7 +385,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_mass_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -426,7 +427,7 @@
   },
   {
    "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_T/trial_0000_r1",
    "sigma_parent": 3.2328361180541383,
    "n_ft": 39,
@@ -440,7 +441,7 @@
   },
   {
    "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_T/trial_0001_r1",
    "sigma_parent": 3.2328361180541383,
    "n_ft": 2,
@@ -454,7 +455,7 @@
   },
   {
    "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_TL1/trial_0000_r1",
    "sigma_parent": 3.194564932215794,
    "n_ft": 40,
@@ -468,7 +469,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_bbx_zz.yaml",
-   "target": "R",
+   "target": "R, physics_dim_only=True, physics_dim_ref=qperp, physics_orders=True, physics_s0=1.0",
    "parent": "data_saving/dsave_parent_heldoutbbzz",
    "sigma_parent": 5.479842902965245,
    "n_ft": 20,
@@ -482,7 +483,7 @@
   },
   {
    "recipe": "kit_A_uq_zgggg_me2_n500000_t12500.yaml",
-   "target": "R",
+   "target": "R, physics_dim_only=True, physics_dim_ref=qperp, physics_orders=True, physics_s0=1.0",
    "parent": "data_saving/dsave_parent_finale_zng_uq_w_noset_lr1p89e-3",
    "sigma_parent": 2.497144386131842,
    "n_ft": 31,
@@ -496,7 +497,7 @@
   },
   {
    "recipe": "kit_A_uq_zgggg_me2_n500000_t12500.yaml",
-   "target": "R",
+   "target": "R, physics_dim_only=True, physics_dim_ref=qperp, physics_orders=True, physics_s0=1.0",
    "parent": "data_saving/dsave_parent_finale_zng_uq_w_lr1p89e-3_cc",
    "sigma_parent": 2.497144386131842,
    "n_ft": 6,
@@ -510,7 +511,7 @@
   },
   {
    "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_T/trial_0000_r1",
    "sigma_parent": 3.2328361180541383,
    "n_ft": 47,
@@ -524,7 +525,7 @@
   },
   {
    "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_T/trial_0001_r1",
    "sigma_parent": 3.2328361180541383,
    "n_ft": 2,
@@ -538,7 +539,7 @@
   },
   {
    "recipe": "kit_A_uq_zgggg_me2_n500000_t12500.yaml",
-   "target": "R",
+   "target": "R, physics_dim_only=True, physics_dim_ref=qperp, physics_orders=True, physics_s0=1.0",
    "parent": "data_saving/dsave_parent_finale_zng_uq_w_noset_glu_lr1p89e-3",
    "sigma_parent": 2.4423798067852918,
    "n_ft": 14,
@@ -552,7 +553,7 @@
   },
   {
    "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
    "parent": "ltu_pre_shstd_TL2/trial_0000_r1",
    "sigma_parent": 3.1536748886343644,
    "n_ft": 40,
@@ -566,7 +567,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_spin_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -580,7 +581,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_no_BL_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -594,7 +595,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "catcase_v4_pid_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -608,7 +609,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "catcase_v4_qn_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 2,
@@ -622,7 +623,7 @@
   },
   {
    "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
-   "target": "R",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
    "parent": "qnabl_v4_species_mass_large_s42",
    "sigma_parent": 5.999066446506371,
    "n_ft": 1,
@@ -647,6 +648,1401 @@
    ],
    "own_spread": 1.328598709549773,
    "rho": 1.0432253822583413
+  }
+ ],
+ "without_scratch_twin": [
+  {
+   "recipe": "v4_gg_zh_loop.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_fg=True, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "fgpre_v4_targetFg_T16770_s42/sigma_stage",
+   "sigma_parent": 4.061,
+   "n_ft": 14
+  },
+  {
+   "recipe": "v4_gg_zh_loop.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "fgpre_v4_targetR_T16770_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 14
+  },
+  {
+   "recipe": "v4_gg_zh_loop.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_dan_qn_large_s42/sigma_stage",
+   "sigma_parent": 4.311,
+   "n_ft": 14
+  },
+  {
+   "recipe": "v4_uux_ddxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_dan_qn_large_s42/sigma_stage",
+   "sigma_parent": 4.311,
+   "n_ft": 14
+  },
+  {
+   "recipe": "v4_gg_zh_loop.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 14
+  },
+  {
+   "recipe": "v4_uux_ddxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 14
+  },
+  {
+   "recipe": "dc_gg_gttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_dan_qn_large_s42/sigma_stage",
+   "sigma_parent": 4.311,
+   "n_ft": 11
+  },
+  {
+   "recipe": "dc_sxsx_sxsxh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_dan_qn_large_s42/sigma_stage",
+   "sigma_parent": 4.311,
+   "n_ft": 11
+  },
+  {
+   "recipe": "v4_epem_hvmvmxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_fg=True, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "fgpre_v4_targetFg_T16770_s42/sigma_stage",
+   "sigma_parent": 4.061,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_uux_addxgz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_fg=True, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "fgpre_v4_targetFg_T16770_s42/sigma_stage",
+   "sigma_parent": 4.061,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_epem_hvmvmxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "fgpre_v4_targetR_T16770_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_uux_addxgz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "fgpre_v4_targetR_T16770_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_epem_hvmvmxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_dan_qn_large_s42/sigma_stage",
+   "sigma_parent": 4.311,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_uux_addxgz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_dan_qn_large_s42/sigma_stage",
+   "sigma_parent": 4.311,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_epem_hvmvmxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 10
+  },
+  {
+   "recipe": "v4_uux_addxgz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 10
+  },
+  {
+   "recipe": "dc_gg_gttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 7
+  },
+  {
+   "recipe": "dc_sxsx_sxsxh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42/sigma_stage",
+   "sigma_parent": 5.999,
+   "n_ft": 5
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 5
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ug_httxu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 5
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "|M|^2",
+   "parent": "ltu_pre_maitre_TL1/trial_0000",
+   "sigma_parent": 4.213,
+   "n_ft": 4
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_dux_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 4
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_gg_ttxh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 4
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 4
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ccx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 4
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhhz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_hhvevex.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_hhvevex.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ccxhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ddx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ds_dghhs.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_udx_httxwp.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 3
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "|M|^2",
+   "parent": "ltu_pre_maitre_T/trial_0000",
+   "sigma_parent": 4.269,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_scx_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_uux_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ddx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_scx_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ccxhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ccxhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ucx_cxhhu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ccx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_gg_ttxh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhhz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhmupmum.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ucx_cxhhu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_csx_wphh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ccxhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ucx_cxhhu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_udx_httxwp.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ug_httxu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ddx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_dux_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_scx_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_uux_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ccxhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ucx_cxhhu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_us_hhsu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 2
+  },
+  {
+   "recipe": "kit_A_ft_ee_tt_virt_finite_n100000_t1831_final_slim_heldouttt_vbsu.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "data_saving/dsave_parent_heldout_kittt_final4",
+   "sigma_parent": 5.474,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_tt_virt_finite_n100000_t1831_final_slim_heldouttt_vbsu_seed43.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "data_saving/dsave_parent_heldout_kittt_final4",
+   "sigma_parent": 5.474,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_tt_virt_finite_n100000_t1831_final_slim_heldouttt_vbsu_seed44.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "data_saving/dsave_parent_heldout_kittt_final4",
+   "sigma_parent": 5.474,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_uug_me2_n100000_t1831_final_slim_heldoutqqg_seed43.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "data_saving/dsave_parent_finale_kitqqg_final2",
+   "sigma_parent": 3.078,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_uug_me2_n100000_t1831_final_slim_heldoutqqg_seed44.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "data_saving/dsave_parent_finale_kitqqg_final2",
+   "sigma_parent": 3.078,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_uugg_me2_n100000_t1831_final_slim_heldoutqqg_cc_seed42.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "data_saving/dsave_parent_finale_kitqqg_final2",
+   "sigma_parent": 3.078,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_uugg_me2_n100000_t1831_final_slim_heldoutqqg_cc_seed43.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "data_saving/dsave_parent_finale_kitqqg_final2",
+   "sigma_parent": 3.078,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_A_ft_ee_uugg_me2_n100000_t1831_final_slim_heldoutqqg_cc_seed44.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "data_saving/dsave_parent_finale_kitqqg_final2",
+   "sigma_parent": 3.078,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_tt_virt_finite_n100000_t3000_final_slimB.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim",
+   "sigma_parent": 0.744,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_tt_virt_finite_n100000_t3000_final_slimB_vbkl.yaml",
+   "target": "V/B, loop_factor=True, loop_line=True",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbkl_lr1860",
+   "sigma_parent": 0.086,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_lr1860",
+   "sigma_parent": 3.048,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_uug_me2_n100000_t3000_final_slimB.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_final_slim",
+   "sigma_parent": 0.757,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_uugg_me2_n100000_t3000_final_slimB.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim",
+   "sigma_parent": 0.691,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed42.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed42",
+   "sigma_parent": 0.723,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed43.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed43",
+   "sigma_parent": 0.723,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_a2B_seeds_seed44.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed44",
+   "sigma_parent": 0.723,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim",
+   "sigma_parent": 0.744,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbkl.yaml",
+   "target": "V/B, loop_factor=True, loop_line=True",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbkl_lr1860",
+   "sigma_parent": 0.086,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_lr1860",
+   "sigma_parent": 3.048,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu_seeds_seed42.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed42",
+   "sigma_parent": 3.048,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu_seeds_seed43.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed43",
+   "sigma_parent": 3.048,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_final_slimB_vbsu_seeds_seed44.yaml",
+   "target": "V/B, loop_subtract=U",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed44",
+   "sigma_parent": 3.048,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_a2B_seeds_seed42.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont_seeds_seed42",
+   "sigma_parent": 1.478,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_a2B_seeds_seed43.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont_seeds_seed43",
+   "sigma_parent": 1.478,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_a2B_seeds_seed44.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont_seeds_seed44",
+   "sigma_parent": 1.478,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_final_slimB.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_final_slim",
+   "sigma_parent": 0.757,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_final_slimB_seeds_seed42.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_final_slim_seeds_seed42",
+   "sigma_parent": 0.757,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_final_slimB_seeds_seed43.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_final_slim_seeds_seed43",
+   "sigma_parent": 0.757,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_final_slimB_seeds_seed44.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_final_slim_seeds_seed44",
+   "sigma_parent": 0.757,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_a2B_seeds_seed42.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont_seeds_seed42",
+   "sigma_parent": 1.454,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_a2B_seeds_seed43.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont_seeds_seed43",
+   "sigma_parent": 1.454,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_a2B_seeds_seed44.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont_seeds_seed44",
+   "sigma_parent": 1.454,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_final_slimB.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim",
+   "sigma_parent": 0.691,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_final_slimB_seeds_seed42.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim_seeds_seed42",
+   "sigma_parent": 0.691,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_final_slimB_seeds_seed43.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim_seeds_seed43",
+   "sigma_parent": 0.691,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_final_slimB_seeds_seed44.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_final_slim_seeds_seed44",
+   "sigma_parent": 0.691,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_tt_virt_finite_n100000_t3000_a2B.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont",
+   "sigma_parent": 0.723,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_uug_me2_n100000_t3000_a2B.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont",
+   "sigma_parent": 1.478,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_bulk_ee_uugg_me2_n100000_t3000_a2B.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont",
+   "sigma_parent": 1.454,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_tt_virt_finite_n100000_t3000_a2B.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont",
+   "sigma_parent": 0.723,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uug_me2_n100000_t3000_a2B.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uug_me2_n100000_t1831_hpo_asym_cont",
+   "sigma_parent": 1.478,
+   "n_ft": 1
+  },
+  {
+   "recipe": "kit_B_ee_uugg_me2_n100000_t3000_a2B.yaml",
+   "target": "|M|^2",
+   "parent": "kit/kit_A_ee_uugg_me2_n100000_t1831_hpo_asym_cont",
+   "sigma_parent": 1.454,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ccx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_uux_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ds_dghhs.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_httx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ucx_cxhhu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ug_httxu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_us_hhsu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhhz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhmupmum.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_csx_wphh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ddx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_scx_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_uux_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ds_dghhs.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ug_httxu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_dux_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_gg_ttxh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_uux_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhhz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhmupmum.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_httx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_us_hhsu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_hhvevex.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ccx_zhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_dux_wmhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ds_dghhs.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ug_httxu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_hhvevex.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ccxhh.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_dg_dhhz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_httx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_ghttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_us_hhsu.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_ahttx.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_uux_httxz.yaml",
+   "target": "R, physics_antenna=True, physics_dim_only=True, physics_dim_ref=shat, physics_iden=True, physics_orders=True, physics_s0=1.0",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999,
+   "n_ft": 1
   }
  ]
 }
