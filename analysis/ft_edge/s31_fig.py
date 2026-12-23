@@ -149,8 +149,11 @@ def kin(tr, draw=True):
             pan.append({"label": l, "loc": "upper left", "yscale": "log", "xlabel": (r"$\sqrt{s}$ [GeV]", r"$\cos\theta$")[j],
                         "ylabel": r"$|\langle V/B\rangle_{\rm pred}/\langle V/B\rangle_{\rm true}-1|$", **({"xticks": [math.log10(t) for t in ts], "xticklabels": [str(t) for t in ts]} if j == 0 else {})})
     if not draw:
-        return {pan[p]["label"].split("$, $")[-1].split(" ")[0].strip("$") + ("_ZZ" if p > 3 else "") + ("_sqrts" if p % 2 == 0 else "_cos"): {a: {"min": float("%.3g" % min(y)), "max": float("%.3g" % max(y)), "gm": float("%.3g" % gm(y))}
+        out = {pan[p]["label"].split("$, $")[-1].split(" ")[0].strip("$") + ("_ZZ" if p > 3 else "") + ("_sqrts" if p % 2 == 0 else "_cos"): {a: {"min": float("%.3g" % min(y)), "max": float("%.3g" % max(y)), "gm": float("%.3g" % gm(y))}
                 for a in ARM if (y := [r["y"] for r in rec if r["panel"] == p and r["arm"] == a])} for p in range(len(pan))}
+        at = lambda p, a: np.array([r["y"] for r in rec if r["panel"] == p and r["arm"] == a])
+        out["LP_above_S"] = {n: int(sum((at(p, "LP") > at(p, "S")).sum() for p in ps)) for n, ps in (("d3", (0, 1)), ("d4", (2, 3)), ("zz", (4, 5)))}   # of 18 bins each
+        return out
     plot("kin", arms=arms(), records=rec, process="", spare_h_mult=0.5, xscale="linear", panels=pan)
 
 
