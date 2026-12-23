@@ -2014,9 +2014,9 @@ pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the
 - folder: analysis/llm_compare/
 - runs: llmcmp_*, tp_llmcmp_*
 - in flight:
-- status: running (2026-12-18, design H7: its open question below, which no decision settles; site item reopened under D525)
+- status: done (2026-12-23: its one open question was closed, nothing left that he asked for)
 - next steps:
-  - [1] the off-shellness input's encoding (waits on Joaquin: the question below)
+  - [1] the off-shellness input's encoding (done: closed 2026-12-23, he did not ask for another encoding, and the agreed setup keeps the input as it is, D506, D964)
 - question: In the conditions of Suprio's LLM pID run (1501 MadGraph-default processes, 1352 trained, 149 held out; 55,296 events per process per epoch, batches of 6144 events of one process, 4 per step, 20 epochs = 60,840 steps; his target z and test metric, RMSE of log|M|^2 pooled), how does a muP LLoCa transformer do (a) after a DyHPO search, (b) scaled by muP width toward the LLM's 359.6M trained parameters at the tuned HPs, (c) in our latest setup (emission-scale target, inputs, MuonAdamW, WSD), against the LLM (0.321 seen / 0.721 held out) and his LLoCa (0.506 / 0.953)?
 - his words:
   - "The thing is that he didn't particularly optimize the lloca and lgatr runs, (neither the llm, but since it's so expensive to train, we assume doing hp search on it is out of the question) so now what I would like to do is take a lloca transformer in that setup, do HPO and see what we get." (2026-11-22T02:55, D525)
@@ -2031,8 +2031,9 @@ pretraining wave (Sec.~\ref{sec:catv2-census}) leaves these decisions before the
 - decisions: D525, D527, D528, D537, D553, D554, D576, D578, D652
 - questions closed (checked 2026-12-18 against plan/joaquin_log.txt and `site decisions`, design H7):
   - (2026-11-26) Scope: a second seed (seed 43) of part (a) trial 5 and of step 16's level-file arm, ~4 GPU-h per H100 run, ~8 GPU-h in total. The same-setup rerun spread re-measured on held out (analysis/llm_compare/rerun_spread.py @e7fbadada) is 1.07x seen, 2.5x relabels, 5.2x on the new-family median, and step 16 ...; closed: moot: step 30 superseded step 16's verdict, reading the level gain against the re-measured run-to-run spread (b_c/g 2.09 > R_b 1.40, rerun_spread_c_level.json)
-- open questions to Joaquin:
-  - (2026-11-27) Should the off-shellness input (each propagator's per-event off-shellness, fed to the network) be tried in another encoding, or kept as it is? Nothing waits on it.
+- open questions to Joaquin: none
+- questions closed (2026-12-23):
+  - (closed by D506, D964: the agreed setup keeps it as it is) (2026-11-27) Should the off-shellness input (each propagator's per-event off-shellness, fed to the network) be tried in another encoding, or kept as it is? Nothing waits on it.
     - why his (and the question as first asked): (asked again 2026-12-18) Should the off-shellness input of our latest setup (the per-event off-shellness of the propagators fed to the network) be tried in another encoding, or kept as it is? Nothing waits on it. Why it is yours: it is a choice of what to try next, and no decision settles it; searched plan/joaquin_log.txt (no mention) and `site decisions --project FA` (D564, D567, D637: D637 covers the Breit-Wigner factor in the target, not this input).
 - last hand-off (2026-11-30): Parts (a) and (c) done and written (sec:llmcmp, par:llmcmp_a, par:llmcmp_c, par:llmcmp_level @3aaa2d63b); part (b) widening dropped by Joaquin (D576 'widening is not doing much'). Level route closed: step 34 (D652 'try once more') NO, process-alone level 0.842/0.687 new-43 median |log ratio| vs c_best 0.659, step 30 pool-mean level 0.456/0.369, LLM 0.620. Write-up awaiting the notes-editor's verdict (launched 2026-11-30); on PASS: plan done llm_compare --writeup 3aaa2d63b.
   - running: none
