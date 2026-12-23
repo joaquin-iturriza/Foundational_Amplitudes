@@ -58,7 +58,7 @@ def head_text(path, root=None, rev="HEAD"):
 
 def read_text(p):
     try:
-        with open(p, encoding="utf-8", errors="surrogateescape") as f:
+        with open(p, encoding="utf-8", errors="surrogateescape", newline="") as f:   # newline="": CR bytes survive
             return f.read()
     except OSError:
         return None
@@ -289,6 +289,10 @@ def tex_markers(head, cur, i1, i2, j1, j2, fmap, take=()):
     return out
 
 
+def cur_s(t):
+    return t or ""
+
+
 def take_file(path, study, extra, names, root=None, content=None):
     """(new lines or None for a deletion, [left-out descriptions], changed?) for a commit of `study` (+ extra owners)"""
     root = root or ROOT
@@ -301,6 +305,8 @@ def take_file(path, study, extra, names, root=None, content=None):
         return new, ["section %s changed (not yours)" % n for n in left], new != head
     if c is None:
         return None, [], h is not None
+    if "\0" in cur_s(c) or "\0" in cur_s(h):        # a binary file has no lines to split: committed whole
+        return cur, [], cur != head
     rec = view(path, cur, root)
     tex = path == "docs/results.tex"       # shared by every study: a block is also attributed by what it names
     if rec is None and not tex:

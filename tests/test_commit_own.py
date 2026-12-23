@@ -302,3 +302,61 @@ def test_results_tex_shared_folder_goes_to_committing_study(repo):
     rc, out = co.commit("ft_edge", [], "ft_edge: x", ["docs/results.tex"], root=str(r))
     assert rc == 0, out
     assert "NEW FTEDGE" in g("show", "HEAD:docs/results.tex") and "meeting_plan" not in out
+
+
+def _blob(r, path):
+    return subprocess.run(["git", "-C", str(r), "show", "HEAD:" + path], check=True, capture_output=True).stdout
+
+
+def test_binary_and_crlf_files_reach_git_byte_for_byte(repo):
+    """the damage: text-mode reads turned CR bytes into LF, so a committed PNG/PDF did not open"""
+    r, g, agent = repo
+    png = b"\x89PNG\r\n\x1a\n\x00\x00\r\rIDAT\xff\xfe\r\n\x00"
+    crlf = b"a\r\nb\r\n\xff\xfe bad utf8\r\n"
+    (r / "new.png").write_bytes(png)
+    (r / "t.txt").write_bytes(crlf)
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["new.png", "t.txt"], root=str(r))
+    assert rc == 0, out
+    assert _blob(r, "new.png") == png and _blob(r, "t.txt") == crlf
+    png2 = png + b"\r\x00more\r\n"                                   # modified
+    (r / "new.png").write_bytes(png2)
+    rc, out = co.commit("loop_r", [], "loop_r: y", ["new.png"], root=str(r))
+    assert rc == 0, out
+    assert _blob(r, "new.png") == png2
+    (r / "new.png").unlink()                                         # deleted
+    rc, out = co.commit("loop_r", [], "loop_r: z", ["new.png"], root=str(r))
+    assert rc == 0, out
+    assert g("ls-tree", "HEAD", "--name-only").split().count("new.png") == 0
+
+
+def test_recorded_binary_goes_whole_and_text_crlf_splits_by_lines(repo, tmp_path):
+    r, g, agent = repo
+    a, b = agent("a1", "loop_r: worker"), agent("b1", "kit_benchmark: worker")
+    (r / "d.bin").write_bytes(b"x\r\n\x00y\r\n")
+    g("add", "d.bin")
+    g("commit", "-qm", "bin")
+    new = b"x\r\n\x00y\r\nz\r\n"
+    (r / "d.bin").write_bytes(new)
+    co.record("d.bin", "b1", {2}, root=str(r), agent_meta=b)          # another study's record on a binary: whole anyway
+    rc, out = co.commit("loop_r", ["kit_benchmark"], "loop_r: bin", ["d.bin"], root=str(r))
+    assert rc == 0, out
+    assert _blob(r, "d.bin") == new
+    (r / "c.txt").write_bytes(b"1\r\n2\r\n3\r\n")
+    g("add", "c.txt")
+    g("commit", "-qm", "crlf")
+    (r / "c.txt").write_bytes(b"1\r\n2a\r\n3\r\n4\r\n")
+    co.record("c.txt", "a1", {1}, root=str(r), agent_meta=a)
+    co.record("c.txt", "b1", {3}, root=str(r), agent_meta=b)
+    rc, out = co.commit("loop_r", [], "loop_r: crlf", ["c.txt"], root=str(r))
+    assert rc == 0, out
+    assert _blob(r, "c.txt") == b"1\r\n2a\r\n3\r\n"                   # only its own lines, CRs intact
+
+
+def test_staged_and_changed_on_disk_commits_disk_content(repo):
+    r, g, agent = repo
+    (r / "s.bin").write_bytes(b"v1\r\x00")
+    g("add", "s.bin")
+    (r / "s.bin").write_bytes(b"v2\r\x00\r")
+    rc, out = co.commit("loop_r", [], "loop_r: s", ["s.bin"], root=str(r))
+    assert rc == 0, out
+    assert _blob(r, "s.bin") == b"v2\r\x00\r"
