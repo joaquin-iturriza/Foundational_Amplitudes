@@ -43,7 +43,7 @@ index 4e3540c..c9ee374 100644
  - Retired hooks and their tests are in `.claude/hooks/retired/`; `placement_guard.sh` stays unregistered in
    `.claude/hooks/`, run by `site` on every launch (launch_pass's placement check).
 diff --git a/.claude/context/fa-review.txt b/.claude/context/fa-review.txt
-index 0cefcfe..ad80f4f 100644
+index 0cefcfe..bd4d8d8 100644
 --- a/.claude/context/fa-review.txt
 +++ b/.claude/context/fa-review.txt
 @@ -7,9 +7,10 @@ cmds: /review-now, \bgit\s+merge\b
@@ -53,15 +53,15 @@ index 0cefcfe..ad80f4f 100644
 -- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent;
 -  a commit those checks list with no acknowledgement line in the section sends the report back to its worker, once
 -  per commit.
-+- `tools/outbox.py take` withholds the text of a report whose checks are missing and names them. When only commits newer
-+  than the last `code reviewed` are missing, the main session judges: if none of them made the finding, it is ready. A
-+  commit listed under `design changed after its review` or `after the data` with no acknowledgement line in the section
-+  sends the report back to its worker, once per commit.
++- `tools/outbox.py take` withholds the text of a report whose checks are missing and names them. When all that
++  is missing is a code review of commits newer than the last `code reviewed`, the main session judges: if none of them
++  made the finding, it is ready. A commit listed under `design changed after its review` or `after the data` with no
++  acknowledgement line in the section sends the report back to its worker, once per commit.
  - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
    the reviewer ends with `PASS at <sha>` or `FIX at <sha>` and does not edit (notes-editor applies mechanical prose
    fixes). On a pass the worker writes the check into the section; on a fix it applies the findings, and the re-check
 diff --git a/CLAUDE.md b/CLAUDE.md
-index 626fc8d..7ddaafe 100644
+index 626fc8d..839ab38 100644
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
 @@ -59,9 +59,11 @@ whole, and really make sure that it won't have a problem in the future."
@@ -89,9 +89,9 @@ index 626fc8d..7ddaafe 100644
 -  claudemd-keeper.
 +- A new run's design passes the design-reviewer before it is submitted. Before a finding goes to him its section shows
 +  `design reviewed` for each new run, `code reviewed <commit>` covering its commits (repo-reviewer), a `words-check
-+  <date>` made for this report, and no `- open review:` line; until then he hears at most that it is being checked, with
-+  no numbers, unless he asks for the draft. A `docs/results.tex` change goes through notes-editor; a change to the rules
-+  files through claudemd-keeper.
++  <date>` made for this report, and no `- open review:` line (one of a design for later runs does not count); until
++  then he hears at most that it is being checked, with no numbers, unless he asks for the draft. A `docs/results.tex`
++  change goes through notes-editor; a change to the rules files through claudemd-keeper.
  
  ## Talking to Joaquin
  
