@@ -124,8 +124,25 @@ def main():
     # the design's U: the lowest val_loss_no_reg over both searches' seed-42 trials
     u = min(((n, r) for n, f in (("first search", "s22b_search.json"), ("second search", "s23_gate.json")) for r in json.load(open(os.path.join(DATA, f)))["rows"]), key=lambda q: q[1]["loss"])
     out["U"] = {"search": u[0], **{k: u[1][k] for k in ("trial", "hp", "loss")}}
+    out["horizon6"] = horizon6(d)
     json.dump(out, open(os.path.join(DATA, "s23_read.json"), "w"), indent=1)
     print(json.dumps(out, indent=None if "--claims" in sys.argv else 1))
+
+
+def horizon6(d):
+    """after the data: s21_read's q2 = (SP/S at 34000 steps) / (SP/S at 8500) and s21_traj_fig's per region, with SP's 34000-step runs on six seeds"""
+    import s21_read as H
+    t6 = json.load(open(os.path.join(DATA, "step23_traj.json")))
+    f34 = {"S": list(H.traj("21", "S").values()), "SP": list(H.traj("21", "SP").values()) + [
+        {s["step"]: s for s in t6[r["run_dir"]]["steps"]} for r in rows23() if r["arm"] == "SP"]}
+    f8 = {a: list(H.traj(*H.ONE_X[a]).values()) for a in f34}
+    x = {"test": [d["SP"]["test"], d["S"]["test"]] + [list(H.per_run(*H.ONE_X[a], "all").values()) for a in ("SP", "S")]}
+    regs = ("top10_M2", "bottom50_M2", "singular10_ymin", "rest")
+    for k, get in [("val", lambda v: v["med_r"])] + [(g, lambda v, g=g: v["regions"][g]) for g in regs]:
+        x[k] = [[get(s[max(s)]["val"]) for s in f[a]] for f in (f34, f8) for a in ("SP", "S")]
+    assert all([len(v) for v in y] == [6, 6, 3, 3] for y in x.values()) and np.allclose(sorted(x["val"][0]), sorted(d["SP"]["val"]))
+    return {k: {"ratio_34k": r3(gm(a) / gm(b)), "ratio_8.5k": r3(gm(c) / gm(e)), "q2": r3(gm(a) / gm(b) / (gm(c) / gm(e))),
+                "band": r3(float(np.exp(2 * sum(np.var(np.log(v), ddof=1) / len(v) for v in (a, b, c, e)) ** 0.5)))} for k, (a, b, c, e) in x.items()}
 
 
 def self_test():
