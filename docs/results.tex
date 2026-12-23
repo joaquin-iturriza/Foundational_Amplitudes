@@ -16691,7 +16691,8 @@ so that margin is not resolved. Fine-tuned, the two losses agree within the band
 $0.913$ (seed 42 alone $0.910$, $1.12$, $0.897$) against $1.16$, $1.26$, $1.17$ (Fig.~\ref{fig:uuddg_mse}). The outcome
 is the design's ``MSE better'' branch for scratch at all three sizes, unresolved at $10^3$, and ``within'' for the
 fine-tune; with MSE, scratch falls below the fine-tune at $10^2$ ($0.364$ against $0.582$) and $10^{2.5}$ ($0.159$
-against $0.235$). Not run: the MSE search at $10^{3.5}$ and $10^4$. There the D831 reruns (each NLL search's best
+against $0.235$), at $10^{2.5}$ only while the from-scratch seed that shares the parent's first weights is counted
+(p.~\pageref{par:uuddg-seed}). Not run: the MSE search at $10^{3.5}$ and $10^4$. There the D831 reruns (each NLL search's best
 settings trained on MSE without a search, seed 42) were worse than the NLL cells' seed median: NLL over MSE $0.573$
 and $0.317$ from scratch, $0.569$ and $0.236$ fine-tuned.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @db03176e3
@@ -16812,6 +16813,8 @@ $10^2$ every arm is at or above from scratch (scratch over arm $0.692$ to $0.991
 against a seed band of $1.25$, at $10^{3.5}$ within its band except the 10.5k random parent ($1.36$, band $1.26$). At
 $10^4$ every pretrained arm lies at $0.0063$ to $0.0080$, at the best of the three from-scratch runs ($0.0070$); the
 other two from-scratch runs end at $0.0144$ and $0.0152$, which sets the from-scratch median and its band ($2.16$).
+That best run is the one that starts from the parent's own first weights, and the reading at $10^4$ depends on it
+(p.~\pageref{par:uuddg-seed}).
 The one exception is $D_{\rm train}=10^{2.5}$, where the parents with $e^+e^-\to d\bar dg$ events sit
 $1.67\times$ to $2.18\times$ below from scratch (bands $1.11$ to $1.42$) and the $2\to2$ parents $1.12\times$ to
 $1.25\times$. A gain at one training size that the sizes on either side do not show is a dip, not a transfer. The
@@ -17197,6 +17200,115 @@ Errors and bands are as in the previous paragraph.
 % claim: d6.refitbest_Sb2_max=0.193
 % claim: d4.val0_Fb2_min=1.39
 % allow: 10^2 10^{2.5} 10^{3.5} 10^3 10^4 42 44 50k 0 2 3 because they are the training sizes, seeds, the pool size, the step and the process multiplicities
+
+\paragraph{From scratch at the parent's seed (2026-12-23).}\label{par:uuddg-seed}
+Every parent above but one was trained at seed 42, which is also one of the three from-scratch seeds. The seed is set
+just before the network is built, so with the same model configuration the from-scratch run at seed 42 draws the
+parent's own first weights. The weights show it: after one step, the cosine between the block matrices of a
+from-scratch run and those of the trained $2\to2$ parent is $0.554$ at seed 42 and at most $0.0095$ in size at the
+others. The from-scratch run never sees the parent's training. We ask whether the comparisons above
+depend on that seed, by leaving it out of every from-scratch cell (for the parent retrained at $s_p=43$, seed 43),
+and as a control by leaving out each of the other two seeds instead, which shortens the cell as much
+(Fig.~\ref{fig:uuddg_seed_overlap}).
+Of the $176$ comparisons with a from-scratch cell, over arms, sizes, regions and measures, $25$ move between resolved
+and unresolved without the shared seed and none reverses. Without one of the other two seeds $34$ and $20$ move: the
+band of two seeds is narrower than that of three, and the shared start adds nothing visible to that. Where all three
+seeds are plain reruns of one setting, the error at seed 42 is $1.02$ times the geometric mean of the other two
+(one standard error: $0.983$ to $1.07$, $15$ from-scratch cells). Where seed 42 is the search's own best trial and the
+other two its reruns, it is $0.654$ from scratch and $0.786$ fine-tuned ($50$ and $52$ cells, the one-loop $2\to2$ targets
+included): being picked by the search lowers it in fine-tuned cells too, which share no start with the parent. The from-scratch factor is
+the lower of the two, and these cells cannot say whether the shared start is part of that.
+Without the shared seed, the fine-tune over from scratch at the searched batch (p.~\pageref{par:uuddg-edge}) reads
+$0.972$ at $10^2$ and $1.03$ at $10^3$ (bands $1.43$, $1.45$): still level. The fine-tune from the parent with the tree
+process stays above from scratch at $10^2$, $10^{2.5}$ and $10^{3.5}$ ($1.53$, $1.70$, $1.38$, bands $1.40$, $1.38$,
+$1.21$) and level at $10^3$ and $10^4$ ($1.33$, $1.20$, bands $1.51$, $1.93$). The fresh trunks' ridge refit at step 0
+spans $0.690$ to $0.722$ at $10^2$ and $0.660$ to $0.666$ at $10^3$, still at the parent's level or above it.
+Of the readings on all test events with the headline median, these move. At the fixed batch the fine-tune ends above from scratch at $10^{2.5}$ and $10^3$ ($1.51$ and $1.57$, bands
+$1.38$ and $1.51$), where all seeds left it level. With the MSE loss at $10^{2.5}$, from scratch over the fine-tune
+goes from $0.689$ (band $1.42$) to $0.823$ (band $1.39$), no longer resolved, and the same happens to the earlier NLL
+search without the propagator input ($1.24$, band $1.26$). At $10^3$ and $10^{3.5}$ two of the eight pretrained arms
+each become resolved below from scratch ($1.29$ and $1.29$, then $1.20$ and $1.32$, bands $1.25$, $1.23$, $1.17$, $1.23$). At $10^4$ at the searched batch, from
+scratch lies $1.85$ to $2.34$ times above the seven fine-tunes whose parents trained at seed 42, beyond every band (at
+most $1.36$), where all seeds left all but one of them level. That last gain rests on two
+runs and does not repeat at the fixed batch, where the fine-tune over from scratch at $10^4$ is $1.02$ with all seeds
+and $0.980$ without the shared one (bands $1.51$, $1.31$). That no pretraining lowers the error at one training size
+after the next stands, and the shared start does not explain it.
+% src: python3 analysis/loop_transfer_uudd/seed_overlap.py claims @4929eae75
+% claim: cos.shared_max=0.554
+% claim: cos.other_absmax=0.0095
+% claim: total.n=176
+% claim: total.changed=25
+% claim: total.control_max=34
+% claim: total.control_min=20
+% claim: seed42_scratch_rerun.factor=1.02
+% claim: seed42_scratch_rerun.lo=0.983
+% claim: seed42_scratch_rerun.hi=1.07
+% claim: seed42_scratch_rerun.n=15
+% claim: seed42_scratch_searched.factor=0.654
+% claim: seed42_tuned_searched.factor=0.786
+% claim: seed42_scratch_searched.n=50
+% claim: seed42_tuned_searched.n=52
+% claim: d4.F/S=0.972
+% claim: d6.F/S=1.03
+% claim: d4.F/S_band=1.43
+% claim: d6.F/S_band=1.45
+% claim: d4.PT/Sb2=1.53
+% claim: d5.PT/Sb2=1.70
+% claim: d7.PT/Sb2=1.38
+% claim: d4.PT/Sb2_band=1.40
+% claim: d5.PT/Sb2_band=1.38
+% claim: d7.PT/Sb2_band=1.21
+% claim: d6.PT/Sb2=1.33
+% claim: d8.PT/Sb2=1.20
+% claim: d6.PT/Sb2_band=1.51
+% claim: d8.PT/Sb2_band=1.93
+% claim: d4.refit0_S_min=0.690
+% claim: d4.refit0_S_max=0.722
+% claim: d6.refit0_S_min=0.660
+% claim: d6.refit0_S_max=0.666
+% claim: d5.Fb2/Sb2=1.51
+% claim: d6.Fb2/Sb2=1.57
+% claim: d5.Fb2/Sb2_band=1.38
+% claim: d6.Fb2/Sb2_band=1.51
+% claim: d5.scrvbmsesrch/ftLvbmsesrch=0.823
+% claim: d5.scrvbmsesrch/ftLvbmsesrch_band=1.39
+% claim: d5.mse_all=0.689
+% claim: d5.mse_all_band=1.42
+% claim: d5.scrvbsrch/ftLvbsrch=1.24
+% claim: d5.scrvbsrch/ftLvbsrch_band=1.26
+% claim: d6.scr/ftLoff42vbfix=1.29
+% claim: d6.scr/ftLoff42vbfix_band=1.25
+% claim: d6.scr/ftLddgrandvbfix=1.29
+% claim: d6.scr/ftLddgrandvbfix_band=1.23
+% claim: d7.scr/ftLddghardvbfix=1.20
+% claim: d7.scr/ftLddghardvbfix_band=1.17
+% claim: d7.scr/ftLddgsoftvbfix=1.32
+% claim: d7.scr/ftLddgsoftvbfix_band=1.23
+% claim: d8.scr/ftLddgsoftvbfix=1.85
+% claim: d8.scr/ftLddgrand10kvbfix=2.34
+% claim: d8.scr/ftLddgrandvbfix_band=1.36
+% claim: d8.fixed_all=1.02
+% claim: d8.fixed_all_band=1.51
+% claim: d8.Fb2/Sb2=0.980
+% claim: d8.Fb2/Sb2_band=1.31
+% allow: 42 43 10^2 10^{2.5} 10^3 10^{3.5} 10^4 0 2 because they are seeds, the training sizes, the step and the process multiplicity
+
+\begin{figure}[t]
+\centering
+\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/seed_overlap.pdf}
+\caption{Leaving out the from-scratch seed that starts from the parent's own first weights moves the ratio no more than
+leaving out another seed does. Ratio of the test median $\epsilon=\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$ of
+the fine-tune (FT, seeds 42 to 44) to that of training from scratch, on one-loop $u\bar u\to d\bar dg$, against the
+number of training events $D_{\rm train}$; below 1 the fine-tune is better. Blue circles: the median of all three
+from-scratch seeds. Vermillion squares: without seed 42, whose first weights are the parent's. Grey diamonds: without
+seed 43, and without seed 44. Bars: the ratio times and over its band, the larger of the two cells' largest over
+smallest seed (at least $1.12$ at the fixed batch); a bar that crosses 1 is not resolved; the diamonds carry none. Panels: the parent trained
+on five one-loop $2\to2$ processes, at the batch its search kept and at the fixed batch (the second smallest the search
+offered), and that parent with tree-level $u\bar u\to d\bar dg$ added, at the fixed batch.}
+\label{fig:uuddg_seed_overlap}
+% allow: 42 43 44 1 1.12 2 because they are seeds, the ratio of equal errors, the design's band floor and the process multiplicity
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/seed_overlap.json drawn by tools/plot.py @4929eae75
+\end{figure}
 
 \begin{figure}[t]
 \centering
