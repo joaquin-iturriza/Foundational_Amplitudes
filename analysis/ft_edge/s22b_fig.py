@@ -19,20 +19,20 @@ GROUPS = [(r"from scratch, target's own $\mu$, $\sigma$", [("S", hp(385, 1.8, -3
           (r"fine-tuned, parent's $\mu$, $\sigma$, its head", [("C", hp(385, 1.8, -3))])]
 
 
-def draw(d, keys, name, xlabel, xlim):
+def draw(d, keys, name, xlabel, xlim, groups=GROUPS, step="s22b", h=2.0):
     rec, head = [], []
-    for g, rows in GROUPS:
+    for g, rows in groups:
         head.append([rows[0][0], g])
         for a, lab in rows:
             for m, k in zip(("test", "val"), keys):
                 x = B.gm(d[a][k])
                 rec.append({"arm": m, "row": a, "label": lab, "x": x, "xerr": [x - min(d[a][k]), max(d[a][k]) - x]})
-    spec = {"kind": "ranked", "order": "given", "out": f"analysis/ft_edge/figs/ft_edge_s22b_{name}", "records": rec,
-            "headings": head, "legend": "upper right", "xscale": "log", "xlim": xlim, "legend_pt": "min", "h_mult": 2.0,
+    spec = {"kind": "ranked", "order": "given", "out": f"analysis/ft_edge/figs/ft_edge_{step}_{name}", "records": rec,
+            "headings": head, "legend": "upper right", "xscale": "log", "xlim": xlim, "legend_pt": "min", "h_mult": h,
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower right", "xlabel": xlabel,
             "arms": {"test": {"label": "test, lowest-loss checkpoint", "color": "black", "marker": "o"},
                      "val": {"label": "validation, last step", "color": "black", "marker": "o", "open": True}}}
-    p = os.path.join(HERE, "data", f"s22b_{name}_spec.json")
+    p = os.path.join(HERE, "data", f"{step}_{name}_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 

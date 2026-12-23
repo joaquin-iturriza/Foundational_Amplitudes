@@ -9,7 +9,7 @@ A third figure (D613: MSE and per-region errors beside them): per arm at the sel
 MSE(ln V/B) = mean r^2 and the median |r| in the four regions of readout.REG, from data/step<set>_read.json (readout.py
 collect), each the geometric mean over seeds with the lowest-highest seed as a bar (D254).
 
-    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
+    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
 """
 import json, os, subprocess, sys
 
@@ -49,10 +49,13 @@ REF = {"s18r": {1: ("S",), 2: ("Smu",)}}
 import s22b_traj_fig as S22B  # noqa: E402   step 22 Part B: every 34000-step network, step 21's and step 22's in one set
 SETS["s22b"] = {a: (lab, c) for a, (lab, c, _) in S22B.LAB.items()}
 PANELS["s22b"] = list(S22B.COLS)
-JOIN = {"s22b": ("s21", "s22b")}   # a set read from several rereads
+import s23_fig as S23  # noqa: E402   step 23: the second search's two settings beside step 21's S and SP
+SETS["s23"] = {a: (lab, c) for a, (lab, c, _) in S23.LAB.items()}
+JOIN = {"s22b": ("s21", "s22b"), "s23": ("s21", "s23")}   # a set read from several rereads
+NAME = {**S22B.NEW, "SPh": "H", "SPm": "M"}
 # the true-against-predicted figure's arms, where a set has more than one ratio panel shows: the fine-tune and the
 # network from scratch at the two settings compared, and the reference
-TALL = {"s22b": 1.7}   # the legend box's height in plot boxes: eight two-line names
+TALL = {"s22b": 1.7, "s23": 1.2}   # the legend box's height in plot boxes: eight two-line names
 TP_ARMS = {"s22b": {"S": r"scratch, target's $\mu$, $\sigma$, batch 385", "SPatS": r"scratch, parent's $\mu$, $\sigma$, batch 385",
                     "LP": "fine-tuned, fitted head, batch 385", "SP*": r"scratch, parent's $\mu$, $\sigma$, batch 710",
                     "LP*": "fine-tuned, fitted head, batch 710"}}
@@ -66,7 +69,7 @@ def per_arm(s):
     by = {}
     for t, v in ((t, v) for x in JOIN.get(s, (s,)) for t, v in R.load(x)[1].items()):
         a = t.split("|")[3].rsplit("_t", 1)[0]
-        a = S22B.NEW.get(a, a) if s in JOIN else a
+        a = NAME.get(a, a) if s in JOIN else a
         if a not in INVALID.get(s, ()):
             by.setdefault(a, []).append(v)
     return by
@@ -179,7 +182,7 @@ BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")], "s18r": [("Smu", "#00
 
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
-    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
+    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB, "s23": S23.LAB}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
     arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
             for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
     rec = []
@@ -231,7 +234,7 @@ def claims(s):
     seeds = {}
     for key in (k for x in JOIN.get(s, (s,)) for k in R.load(x)[1]):   # the same order per_arm reads them in
         a = key.split("|")[3].rsplit("_t", 1)[0]
-        seeds.setdefault(S22B.NEW.get(a, a) if s in JOIN else a, []).append(int(key.rsplit("|s", 1)[1]))
+        seeds.setdefault(NAME.get(a, a) if s in JOIN else a, []).append(int(key.rsplit("|s", 1)[1]))
     delta, tp = spec(s)
     lnt = next(iter(by.values()))[0]["lnt"].astype(float)
     # the true-against-predicted figure's own bins (they span the predictions too; cold read 2026-12-22 found the

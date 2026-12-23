@@ -1,0 +1,90 @@
+"""ft_edge step 23's figures (step23_design.txt), from s23_read.py's reads:
+  settings, settings_mse   every 34000-step setting: test at the lowest-loss checkpoint, validation at the last step, one row per setting
+  lr                       seed 42, the selected checkpoint: val median and MSE(ln V/B) against lr for every setting from scratch at the parent's standardization
+  traj                     along k/T: val median, val and train MSE(ln V/B), the blocks' distance from the start, the change per step, the momentum
+The test events' distributions, true against predicted, and errors per region: s8_dist.py s23.
+    python3 analysis/ft_edge/s23_fig.py [--claims]   -> figs/ft_edge_s23_{settings,settings_mse,lr,traj}.{png,pdf}, data/s23_{...}_spec.json, data/s23_fig.json
+"""
+import json, os, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import s22b_fig as F  # noqa: E402
+import s22b_traj_fig as TF  # noqa: E402
+import s23_read as R  # noqa: E402
+from s21_traj_fig import WTS, series  # noqa: E402
+
+# batch and lr: data/s23_gate.json (H trial 1032, M trial 949)
+LAB = {"S": TF.LAB["S"], "SP": TF.LAB["SP"], "H": ("from scratch, parent's $\\mu$, $\\sigma$,\nbatch 177, lr $9.2\\times10^{-4}$", "purple", "X"),
+       "M": ("from scratch, parent's $\\mu$, $\\sigma$,\nbatch 2148, lr $4.4\\times10^{-3}$", "orange", "^"),
+       "LPh": ("fine-tuned, fitted head,\nbatch 177, lr $9.2\\times10^{-4}$", "sky", "v")}
+GROUPS = [F.GROUPS[0], (F.GROUPS[1][0], [("M", F.hp(2148, 4.4, -3) + ", lowest median at one seed"), ("SP", F.hp(290, 2.8, -3)), ("SPatS", F.hp(385, 1.8, -3)),
+          ("H", F.hp(177, 9.2, -4) + ", lowest loss at one seed"), ("SPc", F.hp(290, 1.1, -3)), ("SP*", F.hp(710, 2.9, -2) + ", searched")]),
+          (F.GROUPS[2][0], [("LP", F.hp(385, 1.8, -3)), ("LPh", F.hp(177, 9.2, -4)), ("LP*", F.hp(710, 2.9, -2))]), F.GROUPS[3]]
+PROC = {"process": r"$e^{+}e^{-}\to t\bar t$, one loop"}
+
+
+def plot(name, spec):
+    p = os.path.join(HERE, "data", f"s23_{name}_spec.json")
+    json.dump({"out": f"analysis/ft_edge/figs/ft_edge_s23_{name}", **PROC, **spec}, open(p, "w"), indent=1)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+
+
+def lr():
+    s, g = R.settings(), json.load(open(os.path.join(R.DATA, "s23_gate.json")))
+    bins = ((128, 300), (300, 1000), (1000, 3163))
+    arms = {f"b{i}": {"label": f"batch {min(q)} to {max(q)}", "color": c, "marker": m, "line": "", "ms": 5}
+            for i, ((lo, hi), c, m) in enumerate(zip(bins, ("blue", "vermillion", "grey"), "osD")) for q in [[r["batch"] for r in s if lo <= r["batch"] < hi]]}
+    ring = lambda l, c: {"label": l, "color": c, "marker": "o", "line": "", "open": True, "ms": 10}
+    arms |= {"H": ring("batch 177, lr $9.2\\times10^{-4}$", "purple"), "M": ring("batch 2148, lr $4.4\\times10^{-3}$", "orange")}
+    rec = [{"panel": i, "arm": f"b{n}", "x": r["lr"], "y": r[k]} for i, k in enumerate(("val_med", "val_mse")) for r in s for n, (lo, hi) in enumerate(bins) if lo <= r["batch"] < hi]
+    assert len(rec) == 2 * len(s)
+    rec += [{"panel": i, "arm": a, "x": r["lr"], "y": r[k]} for i, k in enumerate(("val_med", "val_mse")) for a in ("H", "M") for r in s if r["lr"] == g[a]["hp"]["training.lr"]]
+    plot("lr", {"kind": "panels", "records": rec, "ncols": 3, "legend_spare": True, "sharey": False, "xscale": "log", "process_loc": "lower left", "arms": arms,
+                "panels": [{"label": "", "ylabel": y, "yscale": "log", "xlabel": "learning rate"} for y in (r"$\mathrm{med}_{\rm val}|\ln r|$", r"MSE$_{\rm val}(\ln V/B)$")]})
+
+
+def trajs():
+    t = {}
+    for n in ("step21_traj.json", "step23_traj.json"):
+        t |= json.load(open(os.path.join(R.DATA, n)))
+    out = {}
+    for f in ("step21_runs.json", "step23_runs.json", "step23b_runs.json"):
+        for r in json.load(open(os.path.join(R.DATA, f))):
+            a = R.NAME.get(r["arm"], r["arm"])
+            if r.get("rid") and a in LAB:
+                out.setdefault(a, {})[r["seed"]] = {s["step"]: s for s in t[r["run_dir"]]["steps"]}
+    assert {a: sorted(v) for a, v in out.items()} == {a: list(R.WANT.get(a, range(42, 48))) for a in LAB}, {a: sorted(v) for a, v in out.items()}
+    return out
+
+
+def traj():
+    tr, rec, cl, qty = trajs(), [], {}, (*TF.OUT, *(w for w in WTS if w[0] != "dist_head"))
+    for p, (key, _, f) in enumerate(qty):
+        for a in LAB:
+            for x, v in series(tr[a], f, TF.T).items():
+                if min(v) > 0:
+                    TF.add(rec, p, a, x, v)
+                    cl.setdefault(key, {}).setdefault(a, {})[f"{x:.3g}"] = R.r3(R.gm(v))
+    arms = {}
+    for a, (l, c, m) in LAB.items():
+        arms |= {a: {"label": l, "color": c, "marker": m, "ms": 2.5, "line": "-"}, a + "b": {"label": None, "color": c, "band": True}}
+    plot("traj", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "process_loc": "lower left",
+                  "panels": [{"label": "", "ylabel": y, "yscale": "log", "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]} for _, y, _ in qty]})
+    return cl
+
+
+def main():
+    d = R.seeds()
+    F.draw(d, ("test", "val"), "settings", r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$", [1e-6, 1e-3], GROUPS, "s23", 2.4)
+    F.draw(d, ("test_mse", "val_mse"), "settings_mse", r"MSE$(\ln V/B)$", [1e-10, 1e-3], GROUPS, "s23", 2.4)
+    lr()
+    out = {"traj": traj()}
+    json.dump(out, open(os.path.join(R.DATA, "s23_fig.json"), "w"), indent=1)
+    if "--claims" in sys.argv:
+        print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main()
