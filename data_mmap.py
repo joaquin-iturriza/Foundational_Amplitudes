@@ -780,7 +780,8 @@ def _base_bytes(need, names, roles, paths):
     M = N = 0
     for r in roles:
         for n in names:
-            ncol = np.load(paths[r][n], mmap_mode="r").shape[1]
+            stub = pool_stub(paths[r][n])
+            ncol = (stub["shape"] if stub is not None else np.load(paths[r][n], mmap_mode="r").shape)[1]
             P = (ncol - 1) // 5
             N += need[(r, n)]; M += need[(r, n)] * P
     return M * (16 + 4) + N * (8 * 4), M, N
