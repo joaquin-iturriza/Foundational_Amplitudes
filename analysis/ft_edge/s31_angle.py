@@ -61,13 +61,13 @@ def label(e):
             "the parent is worse at the other end" if hi < 1 else "no asymmetry of the parent resolved")
 
 
-def finetunes():
-    """the same on one-loop V/B's fine-tunes (LP, 34000 steps), per seed on the pool events outside its draw"""
+def finetunes(arm="LP"):
+    """the same on one-loop V/B's fine-tunes (LP; SPatS: from scratch at the parent's standardization; 34000 steps), per seed on the pool events outside its draw"""
     import s26_edge as E, s26_read as R
     c, out = np.load(E.NPZ)["c"].astype(float), {}
     for (a, s), rd in R.runs().items():
         f = os.path.join(R.OUT, R.name(rd) + "_pool.npz")
-        if a == "LP" and os.path.exists(f):
+        if a == arm and os.path.exists(f):
             z = np.load(f); new = np.ones(E.N_POOL, bool); new[E.draw(s)] = False
             out[s] = ends(c[new], z["lnr"][list(z["steps"]).index(R.T)].astype(float)[new])
     return out
@@ -75,7 +75,7 @@ def finetunes():
 
 def main():
     z = np.load(NPZ); w = (z["q"] > QS[0]) & (z["q"] < QS[1])
-    out = {"target_range": ends(z["c"][w], z["lnr"][w]), "full_range": ends(z["c"], z["lnr"]), "finetunes": finetunes()}
+    out = {"target_range": ends(z["c"][w], z["lnr"][w]), "full_range": ends(z["c"], z["lnr"]), "finetunes": finetunes(), "scratch": finetunes("SPatS")}
     out["label"] = label(out["target_range"])
     json.dump(out, open(os.path.join(DATA, "s31_angle.json"), "w"), indent=1)
     print(json.dumps(out, indent=1))
@@ -94,6 +94,7 @@ def self_test():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["save"]:
-        open(NPZ, "wb").write(base64.b64decode(next(x for x in sys.stdin if x.startswith(TAG)).split(" ", 1)[1]))
+        b = base64.b64decode(next(x for x in sys.stdin if x.startswith(TAG)).split(" ", 1)[1])
+        open(NPZ, "wb").write(b)
     else:
         {"dump": dump, "self-test": self_test}.get((sys.argv[1:] or [""])[0], main)()

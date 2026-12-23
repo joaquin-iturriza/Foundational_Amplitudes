@@ -9,7 +9,7 @@ A third figure (D613: MSE and per-region errors beside them): per arm at the sel
 MSE(ln V/B) = mean r^2 and the median |r| in the four regions of readout.REG, from data/step<set>_read.json (readout.py
 collect), each the geometric mean over seeds with the lowest-highest seed as a bar (D254).
 
-    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23|s27     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
+    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23|s27|s31zz     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
 """
 import json, os, subprocess, sys
 
@@ -58,7 +58,10 @@ _OWN27 = {"S": (r"scratch, target's $\mu$, $\sigma$", "blue"), "SPatS": (r"scrat
 PANELS["s27"] = [("S", "S_up3540", "S_down3540"), ("SPatS", "SPatS_head0", "SPatS_down3540"), ("LP", "LP_head0", "LP_down3540")]   # ft_edge_s27_final's order
 SETS["s27"] = {a: _S27[a.split("_")[1]] if "_" in a else (_OWN27[a][0] + ", unchanged", _OWN27[a][1]) for pn in PANELS["s27"] for a in pn}
 PANEL_NAMES = {"s27": [_OWN27[pn[0]][0] for pn in PANELS["s27"]]}
-JOIN = {"s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
+import s31_fig as S31  # noqa: E402   step 31: one-loop b b~ -> Z Z, the set of its own process
+SETS["s31zz"] = {a: (lab, c) for a, (lab, c, _) in S31.B.items()}
+PROC = {"s31zz": ("bbx_zz_nlo", S31.BBZZ)}   # (target of the runs' tags, label); the others are one-loop t t~
+JOIN = {"s31zz": ("s31",), "s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
 NAME = {**S22B.NEW, "SPh": "H", "SPm": "M"}
 # the true-against-predicted figure's arms, where a set has more than one ratio panel shows: the fine-tune and the
 # network from scratch at the two settings compared, and the reference
@@ -80,8 +83,10 @@ FLOOR = R.FLOOR
 def per_arm(s):
     by = {}
     for t, v in ((t, v) for x in JOIN.get(s, (s,)) for t, v in R.load(x)[1].items()):
+        if s in PROC and t.split("|")[1] != PROC[s][0]:
+            continue
         a = t.split("|")[3].rsplit("_t", 1)[0]
-        a = NAME.get(a, a) if s in JOIN else a
+        a = NAME.get(a, a) if s in JOIN and s not in PROC else a
         if a not in INVALID.get(s, ()):
             by.setdefault(a, []).append(v)
     n = {a: len(v) for a, v in by.items()}
@@ -122,7 +127,7 @@ def spec(s):
                    "pred_lo": pred.min(0).tolist(), "pred_hi": pred.max(0).tolist()})
     rr = [p / q for d in tp for p, q in zip(d["pred"], d["truth"]) if q > 0]   # the seed means: a band past it is cut at the frame
     lo, hi = (0.5, 1.5) if 0.5 <= min(rr) and max(rr) <= 1.5 else (0.0, float(np.ceil(2 * max(rr)) / 2))
-    proc = r"$e^{+}e^{-}\to t\bar t$, one loop"
+    proc = PROC[s][1] if s in PROC else r"$e^{+}e^{-}\to t\bar t$, one loop"
     delta = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_{s}_delta", "arms": arms, "records": rec,
              "ncols": len(PANELS.get(s, [None])) + 1, "legend_spare": True, "process": proc, "process_loc": "upper right",
              "xlabel": r"$\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
@@ -260,7 +265,7 @@ def claims(s):
     seeds = {}
     for key in (k for x in JOIN.get(s, (s,)) for k in R.load(x)[1]):   # the same order per_arm reads them in
         a = key.split("|")[3].rsplit("_t", 1)[0]
-        seeds.setdefault(NAME.get(a, a) if s in JOIN else a, []).append(int(key.rsplit("|s", 1)[1]))
+        seeds.setdefault(NAME.get(a, a) if s in JOIN and s not in PROC else a, []).append(int(key.rsplit("|s", 1)[1]))
     delta, tp = spec(s)
     lnt = next(iter(by.values()))[0]["lnt"].astype(float)
     # the true-against-predicted figure's own bins (they span the predictions too; cold read 2026-12-22 found the

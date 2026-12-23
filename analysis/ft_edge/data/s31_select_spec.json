@@ -2649,12 +2649,22 @@
  "panels": [
   {
    "label": "",
+   "vlines": [
+    4760,
+    4080,
+    4420
+   ],
    "xlabel": "training step $k$",
    "yscale": "log",
    "ylabel": "$\\mathrm{MSE}_{\\rm val}(\\ln r)$"
   },
   {
    "label": "",
+   "vlines": [
+    4760,
+    4080,
+    4420
+   ],
    "xlabel": "training step $k$",
    "yscale": "log",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"

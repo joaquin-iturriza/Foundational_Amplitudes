@@ -92,9 +92,10 @@ def fig(C, P, tr):
         x = float(np.sqrt((lo - 361) * (hi - 361)))
         for a, n in (("S", "last"), ("sel", "sel")):
             F.add(rec, 2, a, x, [float(np.sqrt((P[s][n][(P[s]["q"] >= lo) & (P[s]["q"] < hi)] ** 2).mean())) for s in early])
+    sel = [C[f"S d3|{s}"]["best_step"] for s in early]
     F.plot("select", arms=A, records=rec, process_loc="lower left", panels=[
-        {"label": "", "xlabel": "training step $k$", "yscale": "log", "ylabel": r"$\mathrm{MSE}_{\rm val}(\ln r)$"},
-        {"label": "", "xlabel": "training step $k$", "yscale": "log", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$"},
+        {"label": "", "vlines": sel, "xlabel": "training step $k$", "yscale": "log", "ylabel": r"$\mathrm{MSE}_{\rm val}(\ln r)$"},
+        {"label": "", "vlines": sel, "xlabel": "training step $k$", "yscale": "log", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$"},
         {"label": "", "xlabel": r"$\sqrt{s}-361$ GeV", "yscale": "log", "ylabel": r"$\mathrm{rms}_{\rm val}(\ln r)$"}])
 
 

@@ -3798,7 +3798,7 @@
    "vlines": [
     0.1
    ],
-   "label": "$D_{\\rm train}=1000$",
+   "label": "$D_{\\rm train}=10^3$",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "ylim": [
     1e-06,
@@ -3826,11 +3826,11 @@
    "vlines": [
     0.1
    ],
-   "label": "output layer refitted, $D_{\\rm train}=1000$",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
+   "label": "$D_{\\rm train}=10^3$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, refitted output layer",
    "ylim": [
-    1e-06,
-    30
+    1e-05,
+    0.01
    ],
    "loc": "lower left"
   },
@@ -3840,11 +3840,11 @@
    "vlines": [
     0.1
    ],
-   "label": "output layer refitted, $D_{\\rm train}=10^4$",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
+   "label": "$D_{\\rm train}=10^4$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, refitted output layer",
    "ylim": [
-    1e-06,
-    30
+    1e-05,
+    0.01
    ],
    "loc": "lower left"
   }
