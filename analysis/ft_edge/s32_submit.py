@@ -1,5 +1,5 @@
 """Submit step 32's fixed-setting runs (step32_design.txt) on CC through job_traj.sh; recorded in data/step32_runs.json. All on one-loop b b~ -> Z Z.
-  A   S and LP at each candidate of the two lr searches that passed the gate (data/s32_gate.json, written by s32_read.py gate)
+  A   S and LP at each candidate of the extended lr search that passed the gate (data/s32_gate.json, written by s32_read.py gate)
   B   S, SP and LP at t t~'s batch and lr
   C   LPh, fine-tuned from the parent without the tree-level processes, at step 31's pick
     python3 analysis/ft_edge/s32_submit.py --part A|B|C [--dry] [--only REGEX] [--idx-add N]

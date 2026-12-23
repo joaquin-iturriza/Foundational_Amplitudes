@@ -508,8 +508,8 @@ class Sweep:
             hp_idx, hp, t_steps, idx = t0["hp_idx"], t0["hp"], t0["t_steps"], t0["idx"]
             self.sampler._in_flight.add(hp_idx)
         else:
-            hp_idx, hp, t_steps = self.sampler.suggest()
             idx = self.issued()
+            hp_idx, hp, t_steps = self.sampler.suggest(zone=a.zone[idx % len(a.zone)] if a.zone else None)
         args = ["submit", s, PROJECT, JOB, "--no-sync", "--allow-stale", "--item", a.item,
                 "--note", "%s hp%04d t%d" % (self.name, hp_idx, t_steps),
                 "--hdr=--time=%s" % self.time,
@@ -942,6 +942,9 @@ def main():
     ap.add_argument("--wave-sizes", type=lambda v: [int(x) for x in v.split(",")],
                     help="whole waves, e.g. 3,3,2 (sum = n_trials): wave k+1 starts when waves 1..k are all observed; "
                          "overrides the config's dyhpo.waves")
+    ap.add_argument("--zone", action="append", metavar="HP=LOW:HIGH", type=lambda v: (v.split("=")[0], *map(float, v.split("=")[1].split(":"))),
+                    help="choose the new guided trials in this part of an HP's range, the surrogate keeping every observation: "
+                         "continues an extended search where it would not go by itself; repeated: the trials take the zones in turn")
     ap.add_argument("--site-mem", nargs="+", metavar="SITE=MEM", help="host memory per site over --mem, e.g. jeanzay=64G")
     ap.add_argument("--mem"); ap.add_argument("--cpus", type=int); ap.add_argument("--hours", type=float)
     ap.add_argument("--sites", nargs="*")

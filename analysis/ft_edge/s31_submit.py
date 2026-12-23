@@ -17,8 +17,10 @@ TT = {"training.batchsize": 385, "training.lr": 0.0018284819059873334}   # step 
 
 
 def pick():
+    """of the search's first 8 trials: step 32 extended the search after its arms had run at this pick"""
     tr = list(json.load(open(f"{R}/sweeps_local/{SRCH}/driver_state.json"))["trials"].values())
-    assert len(tr) >= 8 and all(v["status"] in ("observed", "failed") for v in tr), "the search has not ended"
+    tr = [v for v in tr if v["idx"] < 8]
+    assert len(tr) == 8 and all(v["status"] in ("observed", "failed") for v in tr), "the search has not ended"
     best = min((v for v in tr if v["status"] == "observed"), key=lambda v: v["val_loss"])
     hp = best["hp"]
     for x in yaml.safe_load(open(f"{R}/sweep/sweep_config_{SRCH}.yaml"))["search_space"]:

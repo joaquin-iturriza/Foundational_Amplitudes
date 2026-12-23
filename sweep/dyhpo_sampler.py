@@ -270,7 +270,7 @@ class DyHPOSampler:
     # Main interface
     # ------------------------------------------------------------------
 
-    def suggest(self, max_t_steps: int = None) -> Tuple[int, dict, int]:
+    def suggest(self, max_t_steps: int = None, zone: tuple = None) -> Tuple[int, dict, int]:
         """
         Returns
         -------
@@ -280,9 +280,12 @@ class DyHPOSampler:
 
         max_t_steps : if set, clamp the suggested t_steps to the highest
             fidelity level that does not exceed this value.
+        zone : (HP name, low, high): the guided trial is chosen among the candidates in that part of the range, by the
+            surrogate trained on every observation. An extended range's new part, where expected improvement may never go
         """
+        assert zone is None or self.surrogate == 'gp', "a zone is the GP surrogate's"
         if self.surrogate == 'gp':
-            hp_idx, combo = self._suggest_gp(), self.algorithm.all_combos[0]
+            hp_idx, combo = self._suggest_gp(zone), self.algorithm.all_combos[0]
         else:
             hp_idx, combo = self.algorithm.suggest(exclude=self._in_flight)
         self._in_flight.add(hp_idx)
@@ -292,7 +295,7 @@ class DyHPOSampler:
             t_steps = max(allowed) if allowed else self.fidelity_grid['t_steps'][0]
         return hp_idx, self.candidates_raw[hp_idx], t_steps
 
-    def _suggest_gp(self) -> int:
+    def _suggest_gp(self, zone: tuple = None) -> int:
         """Start-up trials in DyHPO's order, then a plain GP + expected improvement over the candidate pool
         (the likelihoods project's `_suggest_gp`). Labels go through the same objective transform as the DyHPO path
         (`DyHPOAlgorithmND._obj`: -log10 for a positive loss, the raw value for a signed one), then are
@@ -311,6 +314,10 @@ class DyHPOSampler:
                 and i not in alg.diverged_configs and i not in self._in_flight]
         if not cand:                                   # everything observed or in flight: lift the exclusions
             cand = [i for i in range(len(X)) if i not in alg.diverged_configs] or list(range(len(X)))
+        if zone:
+            name, lo, hi = zone
+            cand = [i for i in cand if lo <= self.candidates_raw[i][name] <= hi]
+            assert cand, f"no untried candidate with {name} in [{lo}, {hi}]: extend the range first (sweep/extend_sweep.py)"
         if not hs:                                     # nothing observed yet (every start-up trial failed)
             return int(np.random.default_rng(self.seed + len(alg.diverged_configs)).choice(cand))
         from sklearn.gaussian_process import GaussianProcessRegressor
