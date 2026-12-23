@@ -1,6 +1,6 @@
 """ft_edge step 31, part C: which step the selection (lowest validation MSE of ln r, read every 170 steps) takes at D_train = 1000, and which validation events
 decide it. Written after part C's labels were seen: a description, no label. The four runs from scratch at the target's own standardization, whose two reads differ.
-    python3 analysis/ft_edge/s31_select.py fetch   the 24 result jsons and the outputs at step 8500 (job_outputs.sh) -> data/s31_select_{curves.json,last.npz}
+    python3 analysis/ft_edge/s31_select.py fetch   the 44 runs' result jsons and the outputs at step 8500 (job_outputs.sh) -> data/s31_select_{curves.json,last.npz}
     python3 analysis/ft_edge/s31_select.py         -> data/s31_select.json, figs/ft_edge_s31_select.{png,pdf}
 """
 import base64, io, json, os, subprocess, sys
@@ -25,9 +25,9 @@ def site(cmd):
 
 
 def fetch():
-    runs = {str(r["idx"]): r for r in json.load(open(R.RUNS)) if r["part"] == "C"}
+    runs = {str(r["idx"]): r for r in json.load(open(R.RUNS))}
     out = {}
-    for b in site("for f in sweeps/ftedge_s31_*_ee_ttbar_nlo_d[34]/results/*.json; do echo; echo \"FILE $f\"; cat $f; done"):
+    for b in site("for f in sweeps/ftedge_s31_*_ee_ttbar_nlo_d[34]/results/*.json sweeps/ftedge_s31_*_bbx_zz_nlo/results/hp131*.json; do echo; echo \"FILE $f\"; cat $f; done"):
         f, j = b.split("\n", 1)
         r, j = runs[os.path.basename(f)[2:].split("_")[0]], json.loads(j)
         out[f"{r['arm']}|{r['seed']}"] = {"run_dir": r["run_dir"], **{k: j[k] for k in ("best_step", "val_steps", "val_mse_curve")}}

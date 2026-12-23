@@ -6,32 +6,6 @@
  "legend_spare": true,
  "xscale": "log",
  "ncols": 2,
- "arms": {
-  "S": {
-   "label": "from scratch, target's own $\\mu$, $\\sigma$",
-   "color": "blue",
-   "marker": "o",
-   "ms": 3.5,
-   "line": "-",
-   "dx": 0.95
-  },
-  "SP": {
-   "label": "from scratch, parent's $\\mu$, $\\sigma$",
-   "color": "green",
-   "marker": "D",
-   "ms": 3.5,
-   "line": "-",
-   "dx": 1.0
-  },
-  "LP": {
-   "label": "fine-tuned, parent's $\\mu$, $\\sigma$",
-   "color": "sky",
-   "marker": "v",
-   "ms": 3.5,
-   "line": "-",
-   "dx": 1.05
-  }
- },
  "records": [
   {
    "panel": 0,
@@ -304,25 +278,51 @@
    ]
   }
  ],
- "process_loc": "upper right",
  "panels": [
   {
-   "xlabel": "training events $D_{\\rm train}$",
    "yscale": "log",
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"
+   "xlabel": "training events $D_{\\rm train}$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, step $8500$"
   },
   {
-   "xlabel": "training events $D_{\\rm train}$",
    "yscale": "log",
    "label": "",
-   "ylabel": "$\\mathrm{MSE}_{\\rm val}(\\ln r)$"
+   "xlabel": "training events $D_{\\rm train}$",
+   "ylabel": "$\\mathrm{MSE}_{\\rm val}(\\ln r)$, step $8500$"
   },
   {
-   "xlabel": "training events $D_{\\rm train}$",
    "yscale": "log",
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm test}|\\ln r|$"
+   "xlabel": "training events $D_{\\rm train}$",
+   "ylabel": "$\\mathrm{med}_{\\rm test}|\\ln r|$, lowest loss"
   }
- ]
+ ],
+ "arms": {
+  "S": {
+   "label": "from scratch, target's own $\\mu$, $\\sigma$",
+   "color": "blue",
+   "marker": "o",
+   "ms": 3.5,
+   "line": "-",
+   "dx": 0.95
+  },
+  "SP": {
+   "label": "from scratch, parent's $\\mu$, $\\sigma$",
+   "color": "green",
+   "marker": "D",
+   "ms": 3.5,
+   "line": "-",
+   "dx": 1.0
+  },
+  "LP": {
+   "label": "fine-tuned, parent's $\\mu$, $\\sigma$",
+   "color": "sky",
+   "marker": "v",
+   "ms": 3.5,
+   "line": "-",
+   "dx": 1.05
+  }
+ },
+ "process_loc": "upper right"
 }

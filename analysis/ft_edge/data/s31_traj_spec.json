@@ -3,7 +3,7 @@
  "out": "analysis/ft_edge/figs/ft_edge_s31_traj",
  "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
  "sharey": false,
- "legend_spare": false,
+ "legend_spare": true,
  "xscale": "log",
  "ncols": 2,
  "arms": {
@@ -3790,7 +3790,7 @@
    "hi": 8.138025464224626e-05
   }
  ],
- "legend": "upper left",
+ "process_loc": "upper right",
  "panels": [
   {
    "xlabel": "$k/T$, $k$ the step",
@@ -3802,7 +3802,7 @@
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "ylim": [
     1e-06,
-    1000.0
+    30
    ],
    "loc": "lower left"
   },
@@ -3816,7 +3816,7 @@
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "ylim": [
     1e-06,
-    1000.0
+    30
    ],
    "loc": "lower left"
   },
@@ -3830,7 +3830,7 @@
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "ylim": [
     1e-06,
-    1000.0
+    30
    ],
    "loc": "lower left"
   },
@@ -3844,7 +3844,7 @@
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$",
    "ylim": [
     1e-06,
-    1000.0
+    30
    ],
    "loc": "lower left"
   }

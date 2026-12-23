@@ -65,12 +65,12 @@ def along(tr, name, what):
             for i, s0 in enumerate(net[43]):
                 if s0["step"]:
                     add(rec, p, a, s0["step"] / T, [f(st[i]) for st in net.values()])
-    plot(name, arms=arms(), records=rec, legend_spare=False, legend="upper left", panels=[{**KX, "vlines": [0.1], **q} for q, *_ in what])
+    plot(name, arms=arms(), records=rec, process_loc="upper right", panels=[{**KX, "vlines": [0.1], **q} for q, *_ in what])
 
 
 def traj(tr):
     along(tr, "traj", [({"label": y + rf"$D_{{\rm train}}={l}$", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "ylim": yl, "loc": "lower left"}, d, f)
-                       for y, yl, f in (("", [1e-6, 1e3], lambda s: s["val"]["med_r"]), ("output layer refitted, ", [1e-6, 1e3], lambda s: s["refit_blocks"]["b7"]))
+                       for y, yl, f in (("", [1e-6, 30], lambda s: s["val"]["med_r"]), ("output layer refitted, ", [1e-6, 30], lambda s: s["refit_blocks"]["b7"]))
                        for d, l in (("d3", "1000"), ("d4", "10^4"))])
 
 
