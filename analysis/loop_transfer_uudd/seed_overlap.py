@@ -32,8 +32,9 @@ def load(rd):
     c = torch.load(io.BytesIO(gzip.decompress(b) if fs[0].endswith(".gz") else b), map_location="cpu", weights_only=False)
     sd = c.get("model_live", c["model"]) if "step1" in fs[0] or rd.startswith("runs/ltu_pre_") else c["model"]
     cfg = yaml.safe_load(open(os.path.join(rd, "config.yaml")))
-    w = {k: v.double().reshape(-1) for k, v in sd.items() if v.ndim == 2 and ".blocks." in k}
-    return {"seed": cfg["seed"], "file": os.path.basename(fs[0]), "in": list(sd["net.net.linear_in.weight"].shape), "w": w}
+    w = {k[k.index("blocks."):]: v.double().reshape(-1) for k, v in sd.items() if v.ndim == 2 and "blocks." in k}
+    if not w: raise SystemExit("no block matrix in " + fs[0] + ": " + " ".join(list(sd)[:12]))
+    return {"seed": cfg["seed"], "file": os.path.basename(fs[0]), "in": {k: list(v.shape) for k, v in sd.items() if "linear_in" in k and v.ndim > 1 and "blocks." not in k}, "w": w}
 got = {rd: load(rd) for rd in sys.argv[1:]}
 P = {k: v for k, v in got.items() if v and k.startswith("runs/ltu_pre_")}
 out = {}
@@ -105,6 +106,9 @@ def read():
             c = lambda x: {int(s): v for s, v in B["cells"][f"{D}_{x}"][g]["seeds"].items()}
             if a in FRESH or b in FRESH:
                 out["b2"][f"{n} {g}"] = both(c(a), c(b), a in FRESH, b in FRESH, E.FLOOR)
+    for k in (5, 7, 8):   # the fixed batch's fine-tune over from scratch at the sizes edge_read.read_b2 does not pair
+        c = lambda x: {int(s): v for s, v in B["cells"][f"d{k}_{x}"]["all"]["seeds"].items()}
+        out["b2"][f"d{k} Fb2/Sb2 all"] = both(c("Fb2"), c("Sb2"), False, True, E.FLOOR)
     z = U.load()
     for k in U.KS:   # par:uuddg-none (from scratch over each pretrained arm), sec:uuddg-mse; their rule has no floor
         s = U.seed_errors(z, "scrvbpropsrch", k)
@@ -178,6 +182,10 @@ def show(out=None):
     print("refit at step 0:", json.dumps(out["refit"]))
 
 
+def moved(grp, which):
+    return sum(v["all"]["verdict"] != which(v)["verdict"] for v in grp.values())
+
+
 def claims():
     """One JSON line for docs/results.tex: <D>.<pair>[_mse] without the shared seed, its band, and the verdict counts."""
     J, f, out = json.load(open(OUT)), lambda x: float(f"{x:.3g}"), {}
@@ -192,7 +200,16 @@ def claims():
         o = out.setdefault(D, {})
         o[ab], o[ab + "_band"] = f(v["without"]["ratio"]), f(v["without"]["band"])
     for grp in ("edge", "b2", "earlier"):
-        out[grp] = {"n": len(J[grp]), "changed": sum(v["all"]["verdict"] != v["without"]["verdict"] for v in J[grp].values())}
+        out[grp] = {"n": len(J[grp]), "changed": moved(J[grp], lambda v: v["without"]), "control": [moved(J[grp], lambda v: v["control"][i]) for i in (0, 1)]}
+    t = {k: sum(out[g][k] for g in ("edge", "b2", "earlier")) for k in ("n", "changed")}
+    c = [sum(out[g]["control"][i] for g in ("edge", "b2", "earlier")) for i in (0, 1)]
+    out["total"] = {**t, "control_min": min(c), "control_max": max(c)}
+    for name in ("scratch", "tuned"):   # error at seed 42 over the other two's geometric mean, and its one-standard-error factor
+        for how, (m, e, n) in seed42(J, name + "_cells").items():
+            out[f"seed42_{name}_{how}"] = {"factor": f(np.exp(m)), "lo": f(np.exp(m - e)), "hi": f(np.exp(m + e)), "n": n}
+    for D in ("d4", "d6"):   # the fresh trunks' step-0 refits without the one that is the parent's own start
+        v = [x for s, x in J["refit"][D]["S"].items() if int(s) != PARENT_SEED]
+        out[D].update(refit0_S_min=f(min(v)), refit0_S_max=f(max(v)))
     if os.path.exists(W_OUT):
         W = json.load(open(W_OUT)); p = PRE + "vb_L22/trial_0000"
         c = lambda ok: [v["cos"][p] for k, v in W.items() if v and "_edge_" in k and v["file"].startswith("model_run0_step1") and ok(k, v)]
@@ -200,6 +217,29 @@ def claims():
         out["cos"] = {"shared_min": f(min(c(lambda k, v: fresh(k) and v["seed"] == 42))), "shared_max": f(max(c(lambda k, v: fresh(k) and v["seed"] == 42))),
                       "other_absmax": f(max(map(abs, c(lambda k, v: not fresh(k) or v["seed"] != 42))))}
     print(json.dumps(out))
+
+
+def fig():
+    """seed_overlap: fine-tuned over from scratch against D_train with all three from-scratch seeds, without the parent's seed, and without each other seed"""
+    import subprocess
+    J, recs = json.load(open(OUT)), []
+    P = (("earlier", "d{} scr/ftLvbpropsrch", True, "searched batch,\nparent: $2\\to2$"), ("b2", "d{} Fb2/Sb2 all", False, "fixed batch,\nparent: $2\\to2$"),
+         ("b2", "d{} PT/Sb2 all", False, "fixed batch,\nparent: $2\\to2$ + tree"))
+    for i, (g, n, inv, _) in enumerate(P):
+        for k in range(4, 9):
+            v = J[g][n.format(k)]
+            for a, x, dx in [("all", v["all"], -0.06), ("without", v["without"], 0.06)] + [("control", c, 0.0) for c in v["control"]]:
+                q = 1 / x["ratio"] if inv else x["ratio"]
+                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + dx), "y": q, **({} if a == "control" else {"yerr": [q - q / x["band"], q * x["band"] - q]})})
+    arms = {"all": {"label": "from scratch: all three seeds", "color": "blue", "marker": "o", "ms": 5, "line": None},
+            "control": {"label": "without one of the two other seeds", "color": "grey", "marker": "D", "ms": 3, "line": None},
+            "without": {"label": "without the seed that starts from\nthe parent's first weights", "color": "vermillion", "marker": "s", "ms": 5, "line": None}}
+    spec = {"kind": "panels", "out": os.path.join(E.FIG, "seed_overlap"), "records": recs, "arms": arms, "panels": [{"label": x[3], "hlines": [1.0]} for x in P],
+            "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "ylabel": r"$\epsilon_{\rm FT}/\epsilon_{\rm scratch}$",
+            "yticks": [0.3, 0.5, 1, 2, 3], "yticklabels": ["0.3", "0.5", "1", "2", "3"], "process": E.LAB, "legend_spare": True, "ncols": 2, "panel_loc": "upper left", "process_loc": "lower left", "ylim": [0.2, 6]}
+    f = os.path.join(E.SPECS, "seed_overlap.json")
+    json.dump(spec, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(E.ROOT, "tools", "plot.py"), f], check=True)
 
 
 def _self_check():
@@ -212,4 +252,4 @@ def _self_check():
 _self_check()
 
 if __name__ == "__main__":
-    {"probe": probe, "weights": weights, "read": read, "show": show, "claims": claims}[sys.argv[1]]()
+    {"probe": probe, "weights": weights, "read": read, "show": show, "claims": claims, "fig": fig}[sys.argv[1]]()
