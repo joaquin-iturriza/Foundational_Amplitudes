@@ -3220,30 +3220,6 @@
     }
    ]
   },
-  "d4 scr/ftLddgsoftvbfix": {
-   "all": {
-    "ratio": 0.990701154718985,
-    "band": 1.2300516063951827,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.0893322502123208,
-    "band": 1.2300516063951827,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.9838741409823389,
-     "band": 1.2300516063951827,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.096159263948967,
-     "band": 1.2300516063951827,
-     "verdict": "within"
-    }
-   ]
-  },
   "d4 scr/ftLddgrand10kvbfix": {
    "all": {
     "ratio": 0.8147299487439725,
@@ -3264,6 +3240,30 @@
     {
      "ratio": 0.9014562834396769,
      "band": 1.2128959045372172,
+     "verdict": "within"
+    }
+   ]
+  },
+  "d4 scr/ftLddgsoftvbfix": {
+   "all": {
+    "ratio": 0.990701154718985,
+    "band": 1.2300516063951827,
+    "verdict": "within"
+   },
+   "without": {
+    "ratio": 1.0893322502123208,
+    "band": 1.2300516063951827,
+    "verdict": "within"
+   },
+   "control": [
+    {
+     "ratio": 0.9838741409823389,
+     "band": 1.2300516063951827,
+     "verdict": "within"
+    },
+    {
+     "ratio": 1.096159263948967,
+     "band": 1.2300516063951827,
      "verdict": "within"
     }
    ]
@@ -3460,30 +3460,6 @@
     }
    ]
   },
-  "d5 scr/ftLddgsoftvbfix": {
-   "all": {
-    "ratio": 1.6719018398526881,
-    "band": 1.2993174680403028,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 1.6694125932412502,
-    "band": 1.2993174680403028,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.7146048299318095,
-     "band": 1.2993174680403028,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.6267096031621293,
-     "band": 1.2993174680403028,
-     "verdict": "above"
-    }
-   ]
-  },
   "d5 scr/ftLddgrand10kvbfix": {
    "all": {
     "ratio": 1.7126510250123328,
@@ -3504,6 +3480,30 @@
     {
      "ratio": 1.6663573200556439,
      "band": 1.4241255207963899,
+     "verdict": "above"
+    }
+   ]
+  },
+  "d5 scr/ftLddgsoftvbfix": {
+   "all": {
+    "ratio": 1.6719018398526881,
+    "band": 1.2993174680403028,
+    "verdict": "above"
+   },
+   "without": {
+    "ratio": 1.6694125932412502,
+    "band": 1.2993174680403028,
+    "verdict": "above"
+   },
+   "control": [
+    {
+     "ratio": 1.7146048299318095,
+     "band": 1.2993174680403028,
+     "verdict": "above"
+    },
+    {
+     "ratio": 1.6267096031621293,
+     "band": 1.2993174680403028,
      "verdict": "above"
     }
    ]
@@ -3700,30 +3700,6 @@
     }
    ]
   },
-  "d6 scr/ftLddgsoftvbfix": {
-   "all": {
-    "ratio": 1.1018330071126976,
-    "band": 1.2457742891475438,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.227457302705137,
-    "band": 1.2280278314072872,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 1.093985023305404,
-     "band": 1.0394330586381988,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.2196093188978432,
-     "band": 1.2457742891475438,
-     "verdict": "within"
-    }
-   ]
-  },
   "d6 scr/ftLddgrand10kvbfix": {
    "all": {
     "ratio": 1.15359230341542,
@@ -3744,6 +3720,30 @@
     {
      "ratio": 1.2769012312864674,
      "band": 1.7982623291101723,
+     "verdict": "within"
+    }
+   ]
+  },
+  "d6 scr/ftLddgsoftvbfix": {
+   "all": {
+    "ratio": 1.1018330071126976,
+    "band": 1.2457742891475438,
+    "verdict": "within"
+   },
+   "without": {
+    "ratio": 1.227457302705137,
+    "band": 1.2280278314072872,
+    "verdict": "within"
+   },
+   "control": [
+    {
+     "ratio": 1.093985023305404,
+     "band": 1.0394330586381988,
+     "verdict": "above"
+    },
+    {
+     "ratio": 1.2196093188978432,
+     "band": 1.2457742891475438,
      "verdict": "within"
     }
    ]
@@ -3940,30 +3940,6 @@
     }
    ]
   },
-  "d7 scr/ftLddgsoftvbfix": {
-   "all": {
-    "ratio": 1.2166176588306314,
-    "band": 1.2252157514605864,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.319779467563103,
-    "band": 1.2252157514605864,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.2094463563287192,
-     "band": 1.2252157514605864,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.3126081650611907,
-     "band": 1.2252157514605864,
-     "verdict": "above"
-    }
-   ]
-  },
   "d7 scr/ftLddgrand10kvbfix": {
    "all": {
     "ratio": 1.35886623029038,
@@ -3984,6 +3960,30 @@
     {
      "ratio": 1.466080075493447,
      "band": 1.2578307072615242,
+     "verdict": "above"
+    }
+   ]
+  },
+  "d7 scr/ftLddgsoftvbfix": {
+   "all": {
+    "ratio": 1.2166176588306314,
+    "band": 1.2252157514605864,
+    "verdict": "within"
+   },
+   "without": {
+    "ratio": 1.319779467563103,
+    "band": 1.2252157514605864,
+    "verdict": "above"
+   },
+   "control": [
+    {
+     "ratio": 1.2094463563287192,
+     "band": 1.2252157514605864,
+     "verdict": "within"
+    },
+    {
+     "ratio": 1.3126081650611907,
+     "band": 1.2252157514605864,
      "verdict": "above"
     }
    ]
@@ -4156,30 +4156,6 @@
     }
    ]
   },
-  "d8 scr/ftLddgsoftvbfix": {
-   "all": {
-    "ratio": 1.8006126644548808,
-    "band": 2.1638994102201825,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.8478211203416957,
-    "band": 1.1939657311532756,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.3381801001295457,
-     "band": 2.0560864756546002,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.3853885560163606,
-     "band": 2.1638994102201825,
-     "verdict": "within"
-    }
-   ]
-  },
   "d8 scr/ftLddgrand10kvbfix": {
    "all": {
     "ratio": 2.2845782878058714,
@@ -4199,6 +4175,30 @@
     },
     {
      "ratio": 1.7577509465134686,
+     "band": 2.1638994102201825,
+     "verdict": "within"
+    }
+   ]
+  },
+  "d8 scr/ftLddgsoftvbfix": {
+   "all": {
+    "ratio": 1.8006126644548808,
+    "band": 2.1638994102201825,
+    "verdict": "within"
+   },
+   "without": {
+    "ratio": 1.8478211203416957,
+    "band": 1.1939657311532756,
+    "verdict": "above"
+   },
+   "control": [
+    {
+     "ratio": 1.3381801001295457,
+     "band": 2.0560864756546002,
+     "verdict": "within"
+    },
+    {
+     "ratio": 1.3853885560163606,
      "band": 2.1638994102201825,
      "verdict": "within"
     }
@@ -4278,54 +4278,6 @@
     }
    ]
   },
-  "shstd uubar_ddbar_qcdborn_nlo d4 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.9391431903745895,
-    "band": 1.6832811300636015,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.0457055314447692,
-    "band": 1.6832811300636015,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.8821717408817161,
-     "band": 1.6832811300636015,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.8051048046863137,
-     "band": 1.6832811300636015,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ddbar_qcdborn_nlo d4 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 0.6655198494379821,
-    "band": 2.0248625089404704,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.8211205168691299,
-    "band": 2.0248625089404704,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.6383544835290208,
-     "band": 1.6832811300636015,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.8666224084593559,
-     "band": 1.8660425146573394,
-     "verdict": "within"
-    }
-   ]
-  },
   "shstd uubar_ddbar_qcdborn_nlo d5 ftT/scr": {
    "all": {
     "ratio": 0.42815556158543133,
@@ -4374,54 +4326,6 @@
     }
    ]
   },
-  "shstd uubar_ddbar_qcdborn_nlo d5 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.4433109067804149,
-    "band": 2.688774346860494,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.511596890881743,
-    "band": 2.688774346860494,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.39175046858763213,
-     "band": 1.3307220298102143,
-     "verdict": "below"
-    },
-    {
-     "ratio": 0.603219319030046,
-     "band": 2.1284898004471273,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ddbar_qcdborn_nlo d5 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.1190792488636165,
-    "band": 1.965745912991418,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.8271173160029883,
-    "band": 1.965745912991418,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.8011835581263983,
-     "band": 1.7935651886831798,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.1703343513056106,
-     "band": 1.3307220298102143,
-     "verdict": "within"
-    }
-   ]
-  },
   "shstd uubar_ddbar_qcdborn_nlo d6 ftT/scr": {
    "all": {
     "ratio": 0.4946312153014408,
@@ -4446,30 +4350,6 @@
     }
    ]
   },
-  "shstd uubar_ddbar_qcdborn_nlo d6 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.5717362525898582,
-    "band": 1.8388963232662014,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.5475404657208984,
-    "band": 1.8388963232662014,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.4973326354993021,
-     "band": 1.8388963232662014,
-     "verdict": "below"
-    },
-    {
-     "ratio": 0.6391080773706684,
-     "band": 1.8388963232662014,
-     "verdict": "within"
-    }
-   ]
-  },
   "shstd uubar_ddbar_qcdborn_nlo d7 ftT/scr": {
    "all": {
     "ratio": 0.6309535353100457,
@@ -4478,8 +4358,8 @@
    },
    "without": {
     "ratio": 0.48131119820500906,
-    "band": 1.6218111594457358,
-    "verdict": "below"
+    "band": 2.3843530815545555,
+    "verdict": "within"
    },
    "control": [
     {
@@ -4489,30 +4369,6 @@
     },
     {
      "ratio": 0.9367789523965249,
-     "band": 2.881260954957982,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ddbar_qcdborn_nlo d7 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.5953449473998155,
-    "band": 4.672861170026134,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.60475449698576,
-    "band": 4.672861170026134,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.45414784757089394,
-     "band": 1.6218111594457358,
-     "verdict": "below"
-    },
-    {
-     "ratio": 0.8839107555926611,
      "band": 2.881260954957982,
      "verdict": "within"
     }
@@ -4539,30 +4395,6 @@
      "ratio": 1.1625219961712572,
      "band": 1.284954936401136,
      "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ddbar_qcdborn_nlo d8 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.4699642246514644,
-    "band": 1.1806710201582264,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 1.4747747777201812,
-    "band": 1.1806710201582264,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.4366840020291085,
-     "band": 1.1806710201582264,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.5098646610051634,
-     "band": 1.1806710201582264,
-     "verdict": "above"
     }
    ]
   },
@@ -4734,54 +4566,6 @@
     }
    ]
   },
-  "shstd uubar_ZZ_nlo d4 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.7299043489315177,
-    "band": 2.651452861972167,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.6660045103238251,
-    "band": 2.651452861972167,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.5754863748048059,
-     "band": 2.651452861972167,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.8819327826894754,
-     "band": 2.651452861972167,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d4 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 2.3045935092443797,
-    "band": 6.223754685967958,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.8892067830050222,
-    "band": 6.223754685967958,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.8432589832286657,
-     "band": 4.4659210398697775,
-     "verdict": "within"
-    },
-    {
-     "ratio": 2.6835659042008944,
-     "band": 2.651452861972167,
-     "verdict": "above"
-    }
-   ]
-  },
   "shstd uubar_ZZ_nlo d5 ftT/scr": {
    "all": {
     "ratio": 1.4700671185726908,
@@ -4790,14 +4574,14 @@
    },
    "without": {
     "ratio": 1.3237927951955337,
-    "band": 1.3322385322468357,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "control": [
     {
      "ratio": 1.894290488199874,
-     "band": 1.811255735008053,
-     "verdict": "above"
+     "band": 1.9826414869376023,
+     "verdict": "within"
     },
     {
      "ratio": 1.6581924240170598,
@@ -4814,7 +4598,7 @@
    },
    "without": {
     "ratio": 7.180255680687695,
-    "band": 1.436484464056549,
+    "band": 1.9826414869376023,
     "verdict": "above"
    },
    "control": [
@@ -4826,54 +4610,6 @@
     {
      "ratio": 9.048073488121743,
      "band": 2.890136046952829,
-     "verdict": "above"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d5 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.8917461112851883,
-    "band": 3.9170033690938277,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.1490809876333077,
-    "band": 3.9170033690938277,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.8030157687011723,
-     "band": 3.9170033690938277,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.005863356304065,
-     "band": 3.9170033690938277,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d5 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 5.3061267568512225,
-    "band": 3.9170033690938277,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 7.088871404670039,
-    "band": 3.9170033690938277,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 4.355559688664668,
-     "band": 3.9170033690938277,
-     "verdict": "above"
-    },
-    {
-     "ratio": 5.488582286970051,
-     "band": 3.9170033690938277,
      "verdict": "above"
     }
    ]
@@ -4921,54 +4657,6 @@
     },
     {
      "ratio": 0.7811347702690172,
-     "band": 6.456353307120393,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d6 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.08098353986653556,
-    "band": 1.5038284132664834,
-    "verdict": "below"
-   },
-   "without": {
-    "ratio": 0.09643602012484025,
-    "band": 1.471607825378847,
-    "verdict": "below"
-   },
-   "control": [
-    {
-     "ratio": 0.08010658030348689,
-     "band": 1.2577689489921577,
-     "verdict": "below"
-    },
-    {
-     "ratio": 0.09519503042862035,
-     "band": 1.5038284132664834,
-     "verdict": "below"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d6 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.1400026980198408,
-    "band": 6.456353307120393,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.333453272328193,
-    "band": 1.4087478533138162,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.4083803426932014,
-     "band": 4.583043936452523,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.43076723633087327,
      "band": 6.456353307120393,
      "verdict": "within"
     }
@@ -5022,54 +4710,6 @@
     }
    ]
   },
-  "shstd uubar_ZZ_nlo d7 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.9072329675279448,
-    "band": 6.2441130280949535,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.043682658769827,
-    "band": 1.464229369120293,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.323352431903706,
-     "band": 4.611418860756352,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.3391562194767069,
-     "band": 6.2441130280949535,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d7 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 0.862955298339381,
-    "band": 3.176101919048182,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.1449523281616243,
-    "band": 1.9707996085227408,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.6608682738651607,
-     "band": 1.6115803480542112,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.8144973456622456,
-     "band": 3.176101919048182,
-     "verdict": "within"
-    }
-   ]
-  },
   "shstd uubar_ZZ_nlo d8 ftT/scr": {
    "all": {
     "ratio": 1.1074683983027533,
@@ -5113,54 +4753,6 @@
     },
     {
      "ratio": 1.6379547116559041,
-     "band": 1.3949541104927032,
-     "verdict": "above"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d8 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.3914668404459583,
-    "band": 2.957174298538256,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.5005022267200259,
-    "band": 1.2963375909683563,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 0.8228490272473463,
-     "band": 2.957174298538256,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.7889469789299651,
-     "band": 2.5274026711736197,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd uubar_ZZ_nlo d8 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.9754503802874905,
-    "band": 1.3949541104927032,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 2.19300046294971,
-    "band": 1.2963375909683563,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.8652252921069115,
-     "band": 1.2963375909683563,
-     "verdict": "above"
-    },
-    {
-     "ratio": 2.0579907028627895,
      "band": 1.3949541104927032,
      "verdict": "above"
     }
@@ -5222,13 +4814,13 @@
    },
    "without": {
     "ratio": 0.1277464222224142,
-    "band": 1.2209927775827658,
+    "band": 1.9826414869376023,
     "verdict": "below"
    },
    "control": [
     {
      "ratio": 0.1827996295158418,
-     "band": 1.811255735008053,
+     "band": 1.9826414869376023,
      "verdict": "below"
     },
     {
@@ -5246,8 +4838,8 @@
    },
    "without": {
     "ratio": 0.6928969376317944,
-    "band": 1.436484464056549,
-    "verdict": "below"
+    "band": 1.9826414869376023,
+    "verdict": "within"
    },
    "control": [
     {
@@ -5324,7 +4916,7 @@
    "control": [
     {
      "ratio": 0.9162932907180256,
-     "band": 1.3795217332240568,
+     "band": 2.3843530815545555,
      "verdict": "within"
     },
     {
@@ -5342,13 +4934,13 @@
    },
    "without": {
     "ratio": 0.580204298981839,
-    "band": 1.6115803480542112,
-    "verdict": "below"
+    "band": 2.3843530815545555,
+    "verdict": "within"
    },
    "control": [
     {
      "ratio": 1.0052022304586838,
-     "band": 1.9707996085227408,
+     "band": 2.3843530815545555,
      "verdict": "within"
     },
     {
@@ -5454,74 +5046,26 @@
     }
    ]
   },
-  "shstd gg_ttbar_nlo d4 ftT_T43/scr": {
-   "all": {
-    "ratio": 5.430462893891852,
-    "band": 12.096127967955278,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.7416286713232514,
-    "band": 12.096127967955278,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 1.6066702254472598,
-     "band": 5.75989734281674,
-     "verdict": "within"
-    },
-    {
-     "ratio": 7.357468747551695,
-     "band": 2.1000596448199813,
-     "verdict": "above"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d4 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 4.052757857642925,
-    "band": 3.329661771547892,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 5.962957319887674,
-    "band": 2.7831014233707756,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 3.6903887170238066,
-     "band": 1.3524802426433942,
-     "verdict": "above"
-    },
-    {
-     "ratio": 5.210215835474232,
-     "band": 3.329661771547892,
-     "verdict": "above"
-    }
-   ]
-  },
   "shstd gg_ttbar_nlo d5 ftT/scr": {
    "all": {
     "ratio": 0.7795764306421342,
-    "band": 1.311707427574001,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "without": {
     "ratio": 0.7143562857260883,
-    "band": 1.2377912737587893,
-    "verdict": "below"
+    "band": 1.9826414869376023,
+    "verdict": "within"
    },
    "control": [
     {
      "ratio": 0.7480928968824875,
-     "band": 1.311707427574001,
-     "verdict": "below"
+     "band": 1.9826414869376023,
+     "verdict": "within"
     },
     {
      "ratio": 0.8199284926984484,
-     "band": 1.2377912737587893,
+     "band": 1.9826414869376023,
      "verdict": "within"
     }
    ]
@@ -5529,71 +5073,23 @@
   "shstd gg_ttbar_nlo d5 ftT/scrvb": {
    "all": {
     "ratio": 0.8063142538848977,
-    "band": 1.5589406538966792,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "without": {
     "ratio": 0.9568976686111988,
-    "band": 1.5589406538966792,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "control": [
     {
      "ratio": 0.9722946031497325,
-     "band": 1.5184181192570705,
+     "band": 1.9826414869376023,
      "verdict": "within"
     },
     {
      "ratio": 0.7956967407211739,
-     "band": 1.2377912737587893,
-     "verdict": "below"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d5 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.3954234236689302,
-    "band": 1.576167040058533,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.339068640813457,
-    "band": 1.576167040058533,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 1.2786809025591424,
-     "band": 1.576167040058533,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.4676526630012974,
-     "band": 1.576167040058533,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d5 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.4432834966320638,
-    "band": 1.576167040058533,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.7403844069842687,
-    "band": 1.576167040058533,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.712824257314185,
-     "band": 1.576167040058533,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.4242783984949003,
-     "band": 1.576167040058533,
+     "band": 1.9826414869376023,
      "verdict": "within"
     }
    ]
@@ -5646,54 +5142,6 @@
     }
    ]
   },
-  "shstd gg_ttbar_nlo d6 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.19546839554782477,
-    "band": 9.668239134770934,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.12693533960287592,
-    "band": 2.0798104950025462,
-    "verdict": "below"
-   },
-   "control": [
-    {
-     "ratio": 0.1703481494757696,
-     "band": 9.668239134770934,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.3217274783478767,
-     "band": 4.648615418569228,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d6 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.4609906791741438,
-    "band": 1.4570371240522633,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 1.4431640941905328,
-    "band": 1.4570371240522633,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 1.4858108990113261,
-     "band": 1.4570371240522633,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.4673772918822403,
-     "band": 1.4570371240522633,
-     "verdict": "above"
-    }
-   ]
-  },
   "shstd gg_ttbar_nlo d7 ftT/scr": {
    "all": {
     "ratio": 2.1391167092820167,
@@ -5713,8 +5161,8 @@
     },
     {
      "ratio": 2.324634814528425,
-     "band": 1.4186486706976595,
-     "verdict": "above"
+     "band": 2.3843530815545555,
+     "verdict": "within"
     }
    ]
   },
@@ -5726,7 +5174,7 @@
    },
    "without": {
     "ratio": 1.3229868354617054,
-    "band": 1.5725466617528367,
+    "band": 2.3843530815545555,
     "verdict": "within"
    },
    "control": [
@@ -5737,54 +5185,6 @@
     },
     {
      "ratio": 2.4543933770318715,
-     "band": 2.5861527110120957,
-     "verdict": "within"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d7 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.52711810884579,
-    "band": 3.471254536299969,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.8128167232699582,
-    "band": 3.471254536299969,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.7796976781637058,
-     "band": 2.91720573656795,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.6595597174832355,
-     "band": 1.1899244858827986,
-     "verdict": "above"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d7 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.2148619638255804,
-    "band": 4.06684581248512,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.2401476885328961,
-    "band": 4.06684581248512,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.9444819655848878,
-     "band": 1.5725466617528367,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.7521945184349434,
      "band": 2.5861527110120957,
      "verdict": "within"
     }
@@ -5833,54 +5233,6 @@
     },
     {
      "ratio": 2.4117153577560466,
-     "band": 1.6437454658767146,
-     "verdict": "above"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d8 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.8443440268788782,
-    "band": 1.34711839641106,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 1.6360032606998112,
-    "band": 1.34711839641106,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.6079214628672227,
-     "band": 1.2940722783687084,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.8813861427301621,
-     "band": 1.1093958161054438,
-     "verdict": "above"
-    }
-   ]
-  },
-  "shstd gg_ttbar_nlo d8 ftT_T43/scrvb": {
-   "all": {
-    "ratio": 1.7255807756947585,
-    "band": 1.9316781807396435,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.9350115539193828,
-    "band": 1.9316781807396435,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.5866178984057215,
-     "band": 1.175168674737214,
-     "verdict": "above"
-    },
-    {
-     "ratio": 2.1457554160658776,
      "band": 1.6437454658767146,
      "verdict": "above"
     }
@@ -5937,23 +5289,23 @@
   "shstd gg_ttbar_nlo d5 ftTL/scr": {
    "all": {
     "ratio": 1.1607824252536885,
-    "band": 1.4893774494164618,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "without": {
     "ratio": 1.0636702050590816,
-    "band": 1.4893774494164618,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "control": [
     {
      "ratio": 1.113903721336259,
-     "band": 1.4893774494164618,
+     "band": 1.9826414869376023,
      "verdict": "within"
     },
     {
      "ratio": 1.2208662895376996,
-     "band": 1.4893774494164618,
+     "band": 1.9826414869376023,
      "verdict": "within"
     }
    ]
@@ -5961,23 +5313,23 @@
   "shstd gg_ttbar_nlo d5 ftTL/scrvb": {
    "all": {
     "ratio": 1.2005948080936553,
-    "band": 1.5589406538966792,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "without": {
     "ratio": 1.4248121836818324,
-    "band": 1.5589406538966792,
+    "band": 1.9826414869376023,
     "verdict": "within"
    },
    "control": [
     {
      "ratio": 1.4477380833276052,
-     "band": 1.5184181192570705,
+     "band": 1.9826414869376023,
      "verdict": "within"
     },
     {
      "ratio": 1.1847854246952905,
-     "band": 1.4893774494164618,
+     "band": 1.9826414869376023,
      "verdict": "within"
     }
    ]
@@ -6049,7 +5401,7 @@
     },
     {
      "ratio": 1.2564058947491377,
-     "band": 1.83489721875763,
+     "band": 2.3843530815545555,
      "verdict": "within"
     }
    ]
@@ -6062,7 +5414,7 @@
    },
    "without": {
     "ratio": 0.7150406800935697,
-    "band": 1.83489721875763,
+    "band": 2.3843530815545555,
     "verdict": "within"
    },
    "control": [
@@ -6150,30 +5502,6 @@
     }
    ]
   },
-  "maitre uubar_ddbar_qcdborn_nlo d4 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.0965226675401558,
-    "band": 1.4963839729910455,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.1869828378443994,
-    "band": 1.2309962292066867,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.9668213573989493,
-     "band": 1.268304602807169,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.036467535056159,
-     "band": 1.4963839729910455,
-     "verdict": "within"
-    }
-   ]
-  },
   "maitre uubar_ddbar_qcdborn_nlo d5 ftT/scr": {
    "all": {
     "ratio": 1.533878462259057,
@@ -6193,31 +5521,7 @@
     },
     {
      "ratio": 1.7451178390037552,
-     "band": 1.6162876954237975,
-     "verdict": "above"
-    }
-   ]
-  },
-  "maitre uubar_ddbar_qcdborn_nlo d5 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.4538703743792936,
-    "band": 3.7998304354848993,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.7993062207284727,
-    "band": 3.7998304354848993,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.7494326745207222,
-     "band": 2.8799225702537563,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.6540913692677361,
-     "band": 2.482764704672114,
+     "band": 1.9826414869376023,
      "verdict": "within"
     }
    ]
@@ -6246,30 +5550,6 @@
     }
    ]
   },
-  "maitre uubar_ddbar_qcdborn_nlo d6 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.9016589725875246,
-    "band": 3.629394513265252,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.8339920396903314,
-    "band": 3.629394513265252,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.6986559267647319,
-     "band": 3.629394513265252,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.1405119049541232,
-     "band": 3.629394513265252,
-     "verdict": "within"
-    }
-   ]
-  },
   "maitre uubar_ddbar_qcdborn_nlo d7 ftT/scr": {
    "all": {
     "ratio": 1.2030837948533104,
@@ -6278,7 +5558,7 @@
    },
    "without": {
     "ratio": 0.8790167661468697,
-    "band": 1.7373398123609716,
+    "band": 2.3843530815545555,
     "verdict": "within"
    },
    "control": [
@@ -6289,31 +5569,7 @@
     },
     {
      "ratio": 1.3943054960636683,
-     "band": 1.3779600054428625,
-     "verdict": "above"
-    }
-   ]
-  },
-  "maitre uubar_ddbar_qcdborn_nlo d7 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.0791853490933656,
-    "band": 2.393984777297026,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.8762998935398051,
-    "band": 2.393984777297026,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.7884920565726634,
-     "band": 1.7373398123609716,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.250714264417247,
-     "band": 1.4085801434835705,
+     "band": 2.3843530815545555,
      "verdict": "within"
     }
    ]
@@ -6342,30 +5598,6 @@
     }
    ]
   },
-  "maitre uubar_ddbar_qcdborn_nlo d8 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.1062523546583973,
-    "band": 1.349932544400953,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.108147935346005,
-    "band": 1.349932544400953,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 1.1025394977018825,
-     "band": 1.349932544400953,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.100663039627423,
-     "band": 1.349932544400953,
-     "verdict": "within"
-    }
-   ]
-  },
   "maitre gg_ttbar_nlo d4 ftT/scr": {
    "all": {
     "ratio": 0.463511737900156,
@@ -6390,74 +5622,26 @@
     }
    ]
   },
-  "maitre gg_ttbar_nlo d4 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.2228103291497027,
-    "band": 3.2778631609857114,
-    "verdict": "below"
-   },
-   "without": {
-    "ratio": 0.23386588400937808,
-    "band": 3.2778631609857114,
-    "verdict": "below"
-   },
-   "control": [
-    {
-     "ratio": 0.2077801876176848,
-     "band": 3.2778631609857114,
-     "verdict": "below"
-    },
-    {
-     "ratio": 0.25308133609586836,
-     "band": 3.2778631609857114,
-     "verdict": "below"
-    }
-   ]
-  },
   "maitre gg_ttbar_nlo d5 ftT/scr": {
    "all": {
     "ratio": 1.905696170747121,
-    "band": 1.3990440558177317,
-    "verdict": "above"
+    "band": 1.9826414869376023,
+    "verdict": "within"
    },
    "without": {
     "ratio": 1.6847349717813198,
-    "band": 1.2645387602520646,
-    "verdict": "above"
+    "band": 1.9826414869376023,
+    "verdict": "within"
    },
    "control": [
     {
      "ratio": 2.0036065109335888,
-     "band": 1.2645387602520646,
+     "band": 1.9826414869376023,
      "verdict": "above"
     },
     {
      "ratio": 1.7608034879524825,
-     "band": 1.3990440558177317,
-     "verdict": "above"
-    }
-   ]
-  },
-  "maitre gg_ttbar_nlo d5 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.4702435056140832,
-    "band": 1.3990440558177317,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 1.5457812770601917,
-    "band": 1.1557137735993646,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 1.2997720670086272,
-     "band": 1.2623097432733557,
-     "verdict": "above"
-    },
-    {
-     "ratio": 1.3584588837211284,
-     "band": 1.3990440558177317,
+     "band": 1.9826414869376023,
      "verdict": "within"
     }
    ]
@@ -6486,74 +5670,26 @@
     }
    ]
   },
-  "maitre gg_ttbar_nlo d6 ftT_T43/scr": {
-   "all": {
-    "ratio": 1.2556495130353265,
-    "band": 8.690576131329658,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 1.4312519154990473,
-    "band": 8.690576131329658,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 1.1782644992965323,
-     "band": 8.690576131329658,
-     "verdict": "within"
-    },
-    {
-     "ratio": 1.3315680040540212,
-     "band": 8.690576131329658,
-     "verdict": "within"
-    }
-   ]
-  },
   "maitre gg_ttbar_nlo d7 ftT/scr": {
    "all": {
     "ratio": 1.143814960959187,
-    "band": 1.224947261502997,
+    "band": 2.3843530815545555,
     "verdict": "within"
    },
    "without": {
     "ratio": 1.2000222814721584,
-    "band": 1.224947261502997,
+    "band": 2.3843530815545555,
     "verdict": "within"
    },
    "control": [
     {
      "ratio": 1.1401669148920834,
-     "band": 1.224947261502997,
+     "band": 2.3843530815545555,
      "verdict": "within"
     },
     {
      "ratio": 1.2040640833212293,
-     "band": 1.224947261502997,
-     "verdict": "within"
-    }
-   ]
-  },
-  "maitre gg_ttbar_nlo d7 ftT_T43/scr": {
-   "all": {
-    "ratio": 0.9300933160877453,
-    "band": 1.2077366775117102,
-    "verdict": "within"
-   },
-   "without": {
-    "ratio": 0.927126906852332,
-    "band": 1.2077366775117102,
-    "verdict": "within"
-   },
-   "control": [
-    {
-     "ratio": 0.9757983076367951,
-     "band": 1.2077366775117102,
-     "verdict": "within"
-    },
-    {
-     "ratio": 0.9790848994484807,
-     "band": 1.2077366775117102,
+     "band": 2.3843530815545555,
      "verdict": "within"
     }
    ]
@@ -6578,30 +5714,6 @@
     {
      "ratio": 2.2841608473799813,
      "band": 1.2303987288442935,
-     "verdict": "above"
-    }
-   ]
-  },
-  "maitre gg_ttbar_nlo d8 ftT_T43/scr": {
-   "all": {
-    "ratio": 3.5175354372905328,
-    "band": 1.8739652877798623,
-    "verdict": "above"
-   },
-   "without": {
-    "ratio": 3.454413173204602,
-    "band": 1.8739652877798623,
-    "verdict": "above"
-   },
-   "control": [
-    {
-     "ratio": 3.1635340685455984,
-     "band": 1.8739652877798623,
-     "verdict": "above"
-    },
-    {
-     "ratio": 3.8808945456578656,
-     "band": 1.8739652877798623,
      "verdict": "above"
     }
    ]

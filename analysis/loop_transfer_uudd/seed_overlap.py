@@ -122,6 +122,7 @@ def read():
             if f"{ft}/d{k}" in json.load(open(U.OUT))["cells"]:
                 out["earlier"][f"d{k} {sc}/{ft}"] = both(U.seed_errors(z, sc, k), U.seed_errors(z, ft, k), True, False, 1.0)
     two, tuned = {}, {}
+    spread = json.load(open(os.path.join(E.ROOT, "analysis", "transfer", "relmeasure_cells.json")))["search_spread"]   # transfer_read.read's band floor
     for fam in ("shstd", "maitre"):   # the 2->2 targets
         z2 = np.load(os.path.join(E.DATA, f"transfer_read_{fam}.npz"))
         C = json.load(open(os.path.join(E.DATA, f"transfer_read_{fam}.json")))["cells"]
@@ -135,10 +136,10 @@ def read():
                 continue
             if C[c]["med_abs_ln"]["n"] == 3 and not a.endswith("_T43"):
                 (two if a in ("scr", "scrvb") else tuned)[f"{fam} {c}"] = err(c)
-            if a.startswith("ft"):
+            if a.startswith("ft") and not a.endswith("_T43"):   # transfer_read states no comparison of the parent retrained at 43
                 for sc in ("scr", "scrvb"):
                     if f"{p}/{sc}/{k}" in C and C[f"{p}/{sc}/{k}"]["med_abs_ln"]["n"] == 3 == C[c]["med_abs_ln"]["n"]:
-                        out["two_to_two"][f"{fam} {p} {k} {a}/{sc}"] = both(err(c), err(f"{p}/{sc}/{k}"), False, True, 1.0, drop=43 if a.endswith("_T43") else PARENT_SEED)
+                        out["two_to_two"][f"{fam} {p} {k} {a}/{sc}"] = both(err(c), err(f"{p}/{sc}/{k}"), False, True, spread[k])
     # is the shared start itself better or worse? each from-scratch cell's error at the parent's seed over the geometric mean of its two others
     cells = {f"edge d{D}_{a}": {s: per[f"d{D}_{a}_s{s}"]["all"] for s in SEEDS} for D in (4, 6) for a in ("S", "SP", "SatF")}
     cells.update({f"b2 {c}": {int(s): v for s, v in B["cells"][c]["all"]["seeds"].items()} for c in B["cells"] if c.split("_")[1] in FRESH})
@@ -212,10 +213,14 @@ def claims():
         for s, v in zip((43, 44), J["edge"][f"{D} F/S all"]["control"]):
             out[D][f"F/S_no{s}"] = f(v["ratio"])
         out[D]["F/S_all"] = f(J["edge"][f"{D} F/S all"]["all"]["ratio"])
-    below = lambda w: [sum(w(J["earlier"][f"d{k} scr/{a}"])["verdict"] == "above" for k in U.KS) for a in ARMS8]   # sizes at which each arm is resolved below from scratch
-    n3 = {n: sum(x >= 3 for x in below(w)) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]), ("ctl0", lambda v: v["control"][0]), ("ctl1", lambda v: v["control"][1]))}
-    out["arms_at_3_sizes"] = {**n3, "ctl_max": max(n3["ctl0"], n3["ctl1"])}
-    out["arms_d8"] = {n: sum(w(J["earlier"][f"d8 scr/{a}"])["verdict"] == "above" for a in ARMS8) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]))}
+    def cut(a, k, seed):   # an arm against from scratch with that from-scratch seed left out (None: none)
+        v, own = J["earlier"][f"d{k} scr/{a}"], 43 if a == "ftLoff43vbfix" else PARENT_SEED
+        return v["all"] if seed is None else v["without"] if seed == own else v["control"][[x for x in SEEDS if x != own].index(seed)]
+    for name, seed in (("all", None), ("no42", 42), ("no43", 43), ("no44", 44)):   # pretrained arms below from scratch beyond the band
+        n = {a: {k for k in U.KS if cut(a, k, seed)["verdict"] == "above"} for a in ARMS8}
+        out[f"arms_{name}"] = {"d8": sum(8 in x for x in n.values()), "three_sizes": sum(len(x) >= 3 for x in n.values())}
+    out["d8"].update(no42_min=f(min(cut(a, 8, 42)["ratio"] for a in ARMS8)), no42_max=f(max(cut(a, 8, 42)["ratio"] for a in ARMS8)), no42_band_max=f(max(cut(a, 8, 42)["band"] for a in ARMS8)),
+                     off43_no43=f(cut("ftLoff43vbfix", 8, 43)["ratio"]), off43_no43_band=f(cut("ftLoff43vbfix", 8, 43)["band"]))
     v = J["earlier"]["d8 scr/ftLoff43vbfix"]["control"][0]   # its parent trained at 43: seed 42, not its shared one, left out
     out["d8"].update(off43_no42=f(v["ratio"]), off43_no42_band=f(v["band"]), **{f"scr_s{s}": f(J["scratch_cells"]["earlier d8 scrvbpropsrch"][str(s)]) for s in SEEDS})
     v = J["earlier"]["d5 scrvbmsesrch/ftLvbmsesrch"]["control"][0]
