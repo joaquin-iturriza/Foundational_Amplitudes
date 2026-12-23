@@ -17,6 +17,10 @@ import edge_read as E
 
 W_OUT, OUT = (os.path.join(E.DATA, f) for f in ("seed_overlap_weights.json", "seed_overlap.json"))
 SEEDS = E.SEEDS
+EEDDG = "$2\\to2$ + $e^+e^-\\to d\\bar dg$,\n"
+ARMS8 = {"ftLvbpropsrch": "$2\\to2$", "ftLoff42vbfix": "$2\\to2$, retrained\nat seed 42", "ftLoff43vbfix": "$2\\to2$, retrained\nat seed 43",
+         "ftLddgvbfix": EEDDG + "50k", "ftLddgrandvbfix": EEDDG + "30k random", "ftLddghardvbfix": EEDDG + "30k, $y\\geq0.05$",
+         "ftLddgsoftvbfix": EEDDG + "10.5k, $y<0.05$", "ftLddgrand10kvbfix": EEDDG + "10.5k random"}   # par:uuddg-none's pretrained arms: their parents' data, the panel labels
 FRESH = ("S", "SP", "SatF", "Sinp", "SPT", "Sb2")   # arms that build their network from the run's own seed (NatS: seed + 1, _shrink_perturb)
 PARENT_SEED = 42   # source: the parents' config.yaml (probe reads it); retrained at 43: the parents of ftLoff43vbfix and of the ftT_T43 control
 PRE = "runs/ltu_pre_"
@@ -112,7 +116,7 @@ def read():
     z = U.load()
     for k in U.KS:   # par:uuddg-none (from scratch over each pretrained arm), sec:uuddg-mse; their rule has no floor
         s = U.seed_errors(z, "scrvbpropsrch", k)
-        for a in ("ftLvbpropsrch", "ftLoff42vbfix", "ftLoff43vbfix", "ftLddgvbfix", "ftLddgrandvbfix", "ftLddghardvbfix", "ftLddgsoftvbfix", "ftLddgrand10kvbfix"):
+        for a in ARMS8:
             out["earlier"][f"d{k} scr/{a}"] = both(s, U.seed_errors(z, a, k), True, False, 1.0, drop=43 if a == "ftLoff43vbfix" else PARENT_SEED)
         for sc, ft in (("scrvbsrch", "ftLvbsrch"), ("scrvbmsesrch", "ftLvbmsesrch")):
             if f"{ft}/d{k}" in json.load(open(U.OUT))["cells"]:
@@ -204,6 +208,13 @@ def claims():
     m, b = J["earlier"]["d5 scrvbmsesrch/ftLvbmsesrch"]["all"], J["b2"]["d8 Fb2/Sb2 all"]["all"]   # two readings as stated, with all seeds
     out["d5"].update(mse_all=f(m["ratio"]), mse_all_band=f(m["band"]))
     out["d8"].update(fixed_all=f(b["ratio"]), fixed_all_band=f(b["band"]))
+    for D in ("d4", "d6"):   # the fine-tune over from scratch without each other seed (43, 44)
+        for s, v in zip((43, 44), J["edge"][f"{D} F/S all"]["control"]):
+            out[D][f"F/S_no{s}"] = f(v["ratio"])
+    below = lambda w: [sum(w(J["earlier"][f"d{k} scr/{a}"])["verdict"] == "above" for k in U.KS) for a in ARMS8]   # sizes at which each arm is resolved below from scratch
+    n3 = {n: sum(x >= 3 for x in below(w)) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]), ("ctl0", lambda v: v["control"][0]), ("ctl1", lambda v: v["control"][1]))}
+    out["arms_at_3_sizes"] = {**n3, "ctl_max": max(n3["ctl0"], n3["ctl1"])}
+    out["arms_d8"] = {n: sum(w(J["earlier"][f"d8 scr/{a}"])["verdict"] == "above" for a in ARMS8) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]))}
     t = {k: sum(out[g][k] for g in ("edge", "b2", "earlier")) for k in ("n", "changed")}
     c = [sum(out[g]["control"][i] for g in ("edge", "b2", "earlier")) for i in (0, 1)]
     out["total"] = {**t, "control_min": min(c), "control_max": max(c)}
@@ -223,24 +234,32 @@ def claims():
 
 
 def fig():
-    """seed_overlap: fine-tuned over from scratch against D_train with all three from-scratch seeds, without the parent's seed, and without each other seed"""
+    """fine-tuned over from scratch against D_train with all three from-scratch seeds, without the parent's seed, and without each other seed.
+    seed_overlap: par:uuddg-edge's pair and the fixed batch; seed_overlap_parents: par:uuddg-none's eight parents"""
+    p = "parent: $2\\to2$"
+    draw("seed_overlap", 2, (("edge", "d{} F/S all", "searched batch,\n" + p), ("b2", "d{} Fb2/Sb2 all", "fixed batch,\n" + p), ("b2", "d{} PT/Sb2 all", "fixed batch,\n" + p + " + tree")))
+    draw("seed_overlap_parents", 3, [("earlier", "d{} scr/" + a, t) for a, t in ARMS8.items()])
+
+
+def draw(name, ncols, P):
     import subprocess
     J, recs = json.load(open(OUT)), []
-    P = (("earlier", "d{} scr/ftLvbpropsrch", True, "searched batch,\nparent: $2\\to2$"), ("b2", "d{} Fb2/Sb2 all", False, "fixed batch,\nparent: $2\\to2$"),
-         ("b2", "d{} PT/Sb2 all", False, "fixed batch,\nparent: $2\\to2$ + tree"))
-    for i, (g, n, inv, _) in enumerate(P):
+    for i, (g, n, _) in enumerate(P):
         for k in range(4, 9):
+            if n.format(k) not in J[g]:   # par:uuddg-edge's pair was trained at 10^2 and 10^3 only
+                assert g == "edge", n.format(k)
+                continue
             v = J[g][n.format(k)]
             for a, x, dx in [("all", v["all"], -0.06), ("without", v["without"], 0.06)] + [("control", c, 0.0) for c in v["control"]]:
-                q = 1 / x["ratio"] if inv else x["ratio"]
+                q = 1 / x["ratio"] if g == "earlier" else x["ratio"]   # "earlier" holds from scratch over the arm
                 recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + dx), "y": q, **({} if a == "control" else {"yerr": [q - q / x["band"], q * x["band"] - q]})})
     arms = {"all": {"label": "from scratch: all three seeds", "color": "blue", "marker": "o", "ms": 5, "line": None},
             "control": {"label": "without one of the two other seeds", "color": "grey", "marker": "D", "ms": 3, "line": None},
             "without": {"label": "without the seed that starts from\nthe parent's first weights", "color": "vermillion", "marker": "s", "ms": 5, "line": None}}
-    spec = {"kind": "panels", "out": os.path.join(E.FIG, "seed_overlap"), "records": recs, "arms": arms, "panels": [{"label": x[3], "hlines": [1.0]} for x in P],
-            "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "ylabel": r"$\epsilon_{\rm FT}/\epsilon_{\rm scratch}$",
-            "yticks": [0.3, 0.5, 1, 2, 3], "yticklabels": ["0.3", "0.5", "1", "2", "3"], "process": E.LAB, "legend_spare": True, "ncols": 2, "panel_loc": "upper left", "process_loc": "lower left", "ylim": [0.2, 6]}
-    f = os.path.join(E.SPECS, "seed_overlap.json")
+    spec = {"kind": "panels", "out": os.path.join(E.FIG, name), "records": recs, "arms": arms, "panels": [{"label": x[2], "hlines": [1.0]} for x in P],
+            "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "ylabel": r"$\epsilon_{\rm FT}/\epsilon_{\rm scratch}$", "xlim": [60, 17000],
+            "yticks": [0.3, 0.5, 1, 2, 3], "yticklabels": ["0.3", "0.5", "1", "2", "3"], "process": E.LAB, "legend_spare": True, "ncols": ncols, "panel_loc": "upper left", "process_loc": "lower left", "ylim": [0.15, 6]}
+    f = os.path.join(E.SPECS, name + ".json")
     json.dump(spec, open(f, "w"), indent=0)
     subprocess.run([sys.executable, os.path.join(E.ROOT, "tools", "plot.py"), f], check=True)
 
