@@ -319,6 +319,19 @@ def alpha_s_of(cfg, recipe=None):
     return {"rule": "1loop_nf5_mu_sqrt_shat", "alphas_mz": float(amz)}
 
 
+def b_mass_of_pool(pool):
+    """The mass (GeV) of the b inside the loops of a pool's labels, as its own sidecar <pool>.recipe.json states it: MB of
+    the card its generator read, 0 where the model has none (*-no_b_mass). None when it does not say."""
+    p = pool + ".recipe.json"
+    if not os.path.exists(p):
+        return None
+    with open(p) as f:
+        ph = json.load(f).get("physics") or {}
+    if str(ph.get("model") or "").endswith("-no_b_mass"):
+        return 0.0
+    return float(ph["MB"]) if ph.get("MB") is not None else None
+
+
 def b_row(pdg_ids, cfg, spec_physics=None):
     """the particle-table row the encoding reads for the pool's b: {code, mass}; None without an external b"""
     import numpy as np
