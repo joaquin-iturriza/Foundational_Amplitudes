@@ -25,7 +25,7 @@ def collect():
         # one line per run; the values of a per-process standardization are not one width
         print(json.dumps({"rd": rd, "n_std": len(s), "std": float(s[0]) if len(s) == 1 else None,
                           "recipe": os.path.basename(str(d.get("processes_file"))), "D": d.get("train_subsample"),
-                          "target": {k: str(v) for k, v in d.items() if k.startswith("target_") and k != "target_stats_from" and v not in (None, False)},
+                          "target": {k: str(v) for k, v in d.items() if k.startswith("target_") and k != "target_stats_from" and v not in (None, False, [])},
                           "resumed": (c.get("training") or {}).get("resume_seed_best"),
                           "steps": [(c.get("training") or {}).get(k) for k in ("iterations", "increment_steps")], "trafo": str(d.get("amp_trafos")),
                           "stats_from": d.get("target_stats_from"), "switch": ft.get("target_switch"),
@@ -37,9 +37,9 @@ def read(path, out_json=f"{HERE}/data/s31_widths.json"):
     # a sigma stage (<run>/sigma_stage) continues its own run: not a fine-tune, and no from-scratch run either
     # nor is a continuation of another run (cont_run.py: training.resume_seed_best, fewer steps than its schedule), whose config names no parent;
     # warm_start_idx does not tell them apart, base_experiment sets it to 0 on every run
-    cont = lambda r: bool(r.get("resumed")) or (None not in r.get("steps", [None]) and r["steps"][1] < r["steps"][0])
+    cont = lambda r: bool(r.get("resumed")) or (None not in r.get("steps", [None]) and r["steps"][1] > r["steps"][0])
     ok = [r for r in rows if r.get("std") and "sigma_stage" not in r["rd"] and not cont(r)
-          and "zz_" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
+          and "zz_" not in r["rd"] and "_cont_" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
     vb = lambda r: r["switch"] == "vb" or r["target"].get("target_over_born") == "True"
     kind = lambda r: "V/B" if vb(r) else "R" if r["target"].get("target_physics_factor") == "True" else "|M|^2"
     # every set flag that changes the target's values for its kind (config/amplitudes.yaml); the propagators' settings only with propagators on
@@ -78,7 +78,7 @@ def read(path, out_json=f"{HERE}/data/s31_widths.json"):
 def self_test():
     import tempfile
     vb, base = {"target_over_born": "True"}, dict(n_std=1, recipe="p.yaml", D=100, trafo="", stats_from=None, switch=None, parent=None, target_stats="parent", resumed=None, steps=[100, 100])
-    rows = [dict(base, rd="runs/a/trial_1", std=0.1, target=vb), dict(base, rd="runs/c/trial_1_r1", std=5.0, target=vb, resumed=True, steps=[100, 30]),
+    rows = [dict(base, rd="runs/a/trial_1", std=0.1, target=vb), dict(base, rd="runs/c/trial_1_r1", std=5.0, target=vb, steps=[10680, 34000]),
             dict(base, rd="runs/f/trial_1", std=5.0, target=vb, parent="/x/runs/par/models/m.pt"), dict(base, rd="runs/f/trial_2", std=5.0, target={}, parent="/x/runs/par/models/m.pt")]
     with tempfile.TemporaryDirectory() as d:
         open(d + "/l", "w").write("\n".join(map(json.dumps, rows)))
