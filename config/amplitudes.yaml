@@ -78,6 +78,7 @@ data:
  target_physics_factor: true
  target_physics_orders: true
  target_physics_antenna: true
+ target_antenna_massive: false   # diagnostic (kit_benchmark step 44): the massive antenna in place of R's, one heavy pair and one gluon off colourless beams only (experiment.massive_antenna_log)
  target_physics_dim_ref: shat
  target_physics_dim_only: true
  target_physics_iden: true

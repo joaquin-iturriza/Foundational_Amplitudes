@@ -116,6 +116,40 @@ def iden_log(pdg):
     return sum(math.log(spin(p) * col(p)) for p in pdg[:2]) + sum(math.lgamma(c + 1) for c in Counter(pdg[2:]).values())
 
 
+def check_antenna_massive(cfg):
+    """data.target_antenna_massive changes R's antenna only: refused where that antenna is off or replaced, and in
+    float32 runs, whose momenta cannot resolve S_m's cancellation along the quark."""
+    d = cfg.data
+    if bool(d.get("target_antenna_massive", False)):
+        assert bool(d.get("target_physics_factor", False)) and bool(d.get("target_physics_antenna", False)), \
+            "data.target_antenna_massive needs data.target_physics_factor and data.target_physics_antenna"
+        assert str((cfg.get("training", None) or {}).get("dtype", "float32")) == "float64", \
+            "data.target_antenna_massive needs training.dtype=float64"
+        bad = [k for k in ("target_physics_fg", "target_physics_eikonal", "level_file") if d.get(k, None)]
+        assert not bad and str(d.get("target_physics_dim_ref", "shat")) == "shat", \
+            f"data.target_antenna_massive with {bad or d.get('target_physics_dim_ref')}: not defined"
+
+
+def massive_antenna_log(name, pdgs, pp):
+    """data.target_antenna_massive (kit_benchmark step 44, a diagnostic): per event ln(F_m/2), in place of R's
+    ln[s^2/(s_Qg s_Q~g)] of one heavy pair Q Q~ and one gluon off colourless beams. F_m/2 = S_m + (s_Qg/s_Q~g + s_Q~g/s_Qg)/2,
+    S_m = s [s_QQ~/(s_Qg s_Q~g) - m_Q^2/s_Qg^2 - m_Q~^2/s_Q~g^2] the massive eikonal times s, s_ij = 2 p_i.p_j,
+    m from each event's own momenta. Soft gluon: F_m/2 -> S_m; m = 0: F_m = [(s - s_Qg)^2 + (s - s_Q~g)^2]/(s_Qg s_Q~g)."""
+    f = pdgs[2:]
+    assert not any(1 <= abs(p) <= 6 or p == 21 for p in pdgs[:2]) and len(f) == 3 and f.count(21) == 1 and \
+        any(sorted(f) == [-q, q, 21] for q in (4, 5, 6)), f"data.target_antenna_massive: {name} {pdgs} is not one heavy pair and one gluon"
+    g = 2 + f.index(21)
+    a, b = (i for i in (2, 3, 4) if i != g)
+    dot = lambda i, j: pp[:, i, 0] * pp[:, j, 0] - (pp[:, i, 1:] * pp[:, j, 1:]).sum(1)
+    q = pp[:, 0] + pp[:, 1]
+    s, ag, bg = q[:, 0] ** 2 - (q[:, 1:] ** 2).sum(1), 2 * dot(a, g), 2 * dot(b, g)
+    assert (ag > 0).all() and (bg > 0).all(), f"data.target_antenna_massive: {name}: s_Qg <= 0"
+    assert (dot(a, a) > 0).all() and (dot(b, b) > 0).all(), f"data.target_antenna_massive: {name}: a massless heavy quark"
+    e, m = s * 2 * dot(a, b) / (ag * bg), s * (dot(a, a) / ag ** 2 + dot(b, b) / bg ** 2)
+    assert (e - m >= -1e-6 * e).all(), f"data.target_antenna_massive: {name}: negative massive eikonal"   # rounding only: S_m >= 0
+    return np.log(np.maximum(e - m, 0.0) + 0.5 * (ag / bg + bg / ag))
+
+
 def recipe_process_cfg(spec):
     """The PROCESSES entry a recipe spec's pool was generated from (its own name once register_recipe_processes has
     registered a physics scan, else its base), for the encoding's species (particle_ids.species_pdgs); None if unknown."""
@@ -209,7 +243,7 @@ MODEL_TITLE_DICT = {
 
 # the keys of the target factor R (config/amplitudes.yaml) with the values of a run that predates them
 _R_KEYS = (("target_physics_factor", False), ("target_physics_orders", False), ("target_physics_antenna", False),
-           ("target_physics_dim_ref", "shat"), ("target_physics_dim_only", False), ("target_physics_iden", False),
+           ("target_antenna_massive", False), ("target_physics_dim_ref", "shat"), ("target_physics_dim_only", False), ("target_physics_iden", False),
            ("target_physics_eikonal", False), ("target_physics_hybrid", False), ("target_physics_hybrid_blend", 0.0),
            ("target_physics_s0", 289.0), ("target_physics_couplings", None), ("target_physics_alpha_inv", 132.507),
            ("target_over_born_tree_r", False), ("target_over_born_on_r", None))
@@ -234,7 +268,7 @@ def resolve_target_keys(cfg):
     if (bool(d.get("target_over_born", False)) and bool(d.get("target_physics_factor", False))
             and not bool(d.get("target_over_born_tree_r", False))):   # tree_r: R stays on, for the tree pools only
         with open_dict(cfg):
-            for k in ("target_physics_factor", "target_physics_orders", "target_physics_antenna",
+            for k in ("target_physics_factor", "target_physics_orders", "target_physics_antenna", "target_antenna_massive",
                       "target_physics_dim_only", "target_physics_iden"):
                 d[k] = False
 
@@ -790,6 +824,7 @@ class AmplitudeExperiment(BaseExperiment):
                                self._internal_mass_row(proc_idx)])
 
     def init_data(self):
+        check_antenna_massive(self.cfg)
         if bool(self.cfg.data.get("target_physics_fg", False)):
             # data.target_physics_fg (Suprio's setup C, supriodubey/FM_Amp_branch_c 21fba5a0e) replaces F_R inside the
             # target factor, so it needs that factor on; tools/target_fg.py must read the repo's data/diagrams (the ones
@@ -2229,7 +2264,8 @@ class AmplitudeExperiment(BaseExperiment):
                                ("target_physics_s0", 289.0),
                                ("target_physics_dim_ref", "shat"), ("target_physics_couplings", None),
                                ("target_physics_alpha_inv", 132.507), ("target_physics_iden", False),
-                               ("target_physics_antenna", False), ("target_physics_fg", False)):
+                               ("target_physics_antenna", False), ("target_antenna_massive", False),
+                               ("target_physics_fg", False)):
                     # stats written before the key were fitted at its default
                     _a, _b = stats.get(_k, _d), self.cfg.data.get(_k, _d)
                     _same = (abs(float(_a) - float(_b)) < 1e-9 * max(1.0, abs(float(_a)))
@@ -3597,6 +3633,8 @@ class AmplitudeExperiment(BaseExperiment):
         assert len(trip) == len(anti), f"data.target_physics_antenna: {name} {pdgs}: unbalanced colour triplets"
         L, n = len(trip), len(gs)
         out = np.full(mom_phys.shape[0], (L + n) * np.log(3.0))
+        if bool(self.cfg.data.get("target_antenna_massive", False)):
+            return out + massive_antenna_log(name, pdgs, mom_phys)
         if L + n == 0:
             return out
         pp = mom_phys.astype(np.float64)
@@ -4072,6 +4110,7 @@ class AmplitudeExperiment(BaseExperiment):
                 "target_physics_alpha_inv": float(self.cfg.data.get("target_physics_alpha_inv", 132.507)),
                 "target_physics_iden": bool(self.cfg.data.get("target_physics_iden", False)),
                 "target_physics_antenna": bool(self.cfg.data.get("target_physics_antenna", False)),
+                **({"target_antenna_massive": True} if bool(self.cfg.data.get("target_antenna_massive", False)) else {}),
                 # data.target_physics_fg: recorded only when on, so the stats of every other run are unchanged
                 **({"target_physics_fg": True, "target_physics_fg_fallback": self._fg_fallback()}
                    if bool(self.cfg.data.get("target_physics_fg", False)) else {}),

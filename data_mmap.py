@@ -72,7 +72,7 @@ def format_fingerprint():
     me = sys.modules[__name__]
     parts = [inspect.getsource(getattr(me, n)) for n in ("_build_base", "_build_features", "_alloc")]
     parts += [inspect.getsource(f) for f in (E._boost_com, E._physics_logF, E._eikonal_logS, E._antenna_log, E._iden_log,
-                                                E._setup_offshell_masks)]
+                                                E._setup_offshell_masks, experiment.massive_antenna_log)]
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 CHUNK = 1 << 22            # elements per streamed chunk (a multiple of the 8192-element reduction block)
 NP_BLOCK = 8192            # numpy's pairwise-sum block over a contiguous float reduction (NPY_BUFSIZE)
@@ -507,6 +507,7 @@ def features_key_doc(exp, names, want_offshell, sidecars):
                  # appended only when on, so every existing cache keeps its key
                  + (["iden"] if bool(cfg.data.get("target_physics_iden", False)) else [])
                  + (["antenna"] if bool(cfg.data.get("target_physics_antenna", False)) else [])
+                 + (["antenna_massive"] if bool(cfg.data.get("target_antenna_massive", False)) else [])
                  # data.target_physics_fg: F_g of tools/target_fg.py, keyed by its bytes and every process's card as F_g
                  # reads it (target_fg.run_card: masses, widths, Yukawas, a non-SM model's UFO vertex table)
                  + (["fg", _fg_key(exp, names)]
