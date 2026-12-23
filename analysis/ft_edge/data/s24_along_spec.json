@@ -5842,7 +5842,7 @@
  "xscale": "linear",
  "panels": [
   {
-   "label": "changed: lr of all weights",
+   "label": "changed: all weights' lr",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, fit on block 7",
    "yscale": "log",
    "xlabel": "$k/T$",
@@ -5852,7 +5852,7 @@
    ]
   },
   {
-   "label": "changed: lr of the output layer",
+   "label": "changed: output row's lr",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, fit on block 7",
    "yscale": "log",
    "xlabel": "$k/T$",

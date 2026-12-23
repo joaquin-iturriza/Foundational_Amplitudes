@@ -144,6 +144,8 @@ def read(tr):
             q0 = ratio(E(tr, z, rd), E(tr, "S", rd))[0]
             r = {"q": r3(q), "b": r3(b), "q0": r3(q0), "D_ratio": div(D(tr, x), D(tr, y)), "D_ratio_33000": div(D(tr, x, (33000,)), D(tr, y, (33000,)))}
             r["q_over_D_ratio"] = div(q, r["D_ratio"])
+            one = [div(D(tr, x, (k,)), D(tr, y, (k,))) for k in PAIRS]   # shown beside: the rule reads their geometric mean and the last
+            r["D_ratio_lo_hi"] = None if None in one else [min(one), max(one)]
             bad = [k for k in (("D_ratio",) if rd == "mid" else ("D_ratio", "D_ratio_33000")) if r[k] is not None and not 1 / 1.5 <= r[k] <= 1.5]
             if match and None in (r["D_ratio"], r["D_ratio_33000"]):
                 r["label"] = "no label: step not read"
@@ -252,7 +254,7 @@ def bars(v):
     return [gm(v) - min(v), max(v) - gm(v)]
 
 
-PANEL = ("changed: lr of all weights", "changed: lr of the mean's output row")
+PANEL = ("changed: all weights' lr", "changed: output row's lr")
 SHOWN = lambda tr, col: [a for a in (*(b for b in CTL if any(base(x) == b for x in col)), *col) if set(tr.get(a, {})) == set(SEEDS)]
 
 
@@ -274,7 +276,7 @@ def fig_step(tr, name):
                     rec.append({"panel": n * i + j, "arm": a, "x": D(tr, a, (k,)), "y": gm(v), "yerr": bars(v)})
     lab = (r"$\mathrm{med}_{\rm val}|\ln r|$ before the step", r"$\mathrm{med}_{\rm val}|\ln r|$ after the step")
     P = [{"label": PANEL[j] if n > 1 else "", "loc": "upper left", "ylabel": y, "yscale": "log", "xlabel": r"$\mathrm{rms}\,\Delta f$ of one step"} for y in lab for j in range(n)]
-    plot(name, {"arms": {a: v for a, v in key(tr, line=False).items() if any(r["arm"] == a for r in rec)}, "records": rec, "ncols": 3 if n == 1 else 2, "xscale": "log", "process_loc": "lower right", "panels": P})
+    plot(name, {"arms": {a: v for a, v in key(tr, line=n > 1).items() if any(r["arm"] == a for r in rec)}, "records": rec, "ncols": 3 if n == 1 else 2, "xscale": "log", "process_loc": "lower right", "panels": P})
 
 
 def fig_traj(tr):
@@ -289,7 +291,7 @@ def fig_traj(tr):
 
 def fig_ratios(out):
     """q of every pair at both reads, bars b; open: the unchanged networks' ratio q0"""
-    order = ["a", "b", "d", "f", "c", "e"]
+    order = ["a", "b", "f", "d", "c", "e"]   # from scratch all weights, from scratch the output row, fine-tuned
     lab = {"a": "scratch, own: lr $\\times7.65$", "b": "scratch, parent's: lr $/7.65$", "d": "scratch, parent's: head's lr $/37.5$",
            "f": "scratch, own: head's lr $\\times37.5$", "c": "fine-tuned: lr $/4.55$", "e": "fine-tuned: head's lr $/37.5$"}
     sty = {"a": ("blue", "o"), "b": ("green", "D"), "d": ("green", "s"), "f": ("blue", "^"), "c": ("sky", "v"), "e": ("sky", "P")}

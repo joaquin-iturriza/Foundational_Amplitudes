@@ -2482,7 +2482,7 @@
  "xscale": "linear",
  "panels": [
   {
-   "label": "changed: lr of all weights",
+   "label": "changed: all weights' lr",
    "ylabel": "$\\Delta_g(T,0)$",
    "yscale": "log",
    "xlabel": "$g$: embedding (e), block, head (h)",
@@ -2512,7 +2512,7 @@
    ]
   },
   {
-   "label": "changed: lr of the output layer",
+   "label": "changed: output row's lr",
    "ylabel": "$\\Delta_g(T,0)$",
    "yscale": "log",
    "xlabel": "$g$: embedding (e), block, head (h)",
@@ -2542,7 +2542,7 @@
    ]
   },
   {
-   "label": "changed: lr of all weights",
+   "label": "changed: all weights' lr",
    "ylabel": "$\\Delta_g(k+1,k)$, $k=33000$",
    "yscale": "log",
    "xlabel": "$g$: embedding (e), block, head (h)",
@@ -2572,7 +2572,7 @@
    ]
   },
   {
-   "label": "changed: lr of the output layer",
+   "label": "changed: output row's lr",
    "ylabel": "$\\Delta_g(k+1,k)$, $k=33000$",
    "yscale": "log",
    "xlabel": "$g$: embedding (e), block, head (h)",

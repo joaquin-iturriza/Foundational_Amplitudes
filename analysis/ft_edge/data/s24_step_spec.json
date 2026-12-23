@@ -11,28 +11,28 @@
    "color": "blue",
    "marker": "o",
    "ms": 3.5,
-   "line": ""
+   "line": "-"
   },
   "SPatS": {
    "label": "scratch, parent's $\\mu$, $\\sigma$",
    "color": "green",
    "marker": "D",
    "ms": 3.5,
-   "line": ""
+   "line": "-"
   },
   "LP": {
    "label": "fine-tuned, fitted head",
    "color": "sky",
    "marker": "v",
    "ms": 3.5,
-   "line": ""
+   "line": "-"
   },
   "S_up": {
    "label": "scratch, own $\\mu$, $\\sigma$,\nchanged",
    "color": "blue",
    "marker": "o",
    "ms": 3.5,
-   "line": "",
+   "line": "--",
    "open": true
   },
   "SPatS_down": {
@@ -40,7 +40,7 @@
    "color": "green",
    "marker": "D",
    "ms": 3.5,
-   "line": "",
+   "line": "--",
    "open": true
   },
   "LP_down": {
@@ -48,7 +48,7 @@
    "color": "sky",
    "marker": "v",
    "ms": 3.5,
-   "line": "",
+   "line": "--",
    "open": true
   },
   "S_head": {
@@ -56,7 +56,7 @@
    "color": "blue",
    "marker": "o",
    "ms": 3.5,
-   "line": "",
+   "line": "--",
    "open": true
   },
   "SPatS_head": {
@@ -64,7 +64,7 @@
    "color": "green",
    "marker": "D",
    "ms": 3.5,
-   "line": "",
+   "line": "--",
    "open": true
   },
   "LP_head": {
@@ -72,7 +72,7 @@
    "color": "sky",
    "marker": "v",
    "ms": 3.5,
-   "line": "",
+   "line": "--",
    "open": true
   }
  },
@@ -802,28 +802,28 @@
  "xscale": "log",
  "panels": [
   {
-   "label": "changed: lr of all weights",
+   "label": "changed: all weights' lr",
    "loc": "upper left",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$ before the step",
    "yscale": "log",
    "xlabel": "$\\mathrm{rms}\\,\\Delta f$ of one step"
   },
   {
-   "label": "changed: lr of the output layer",
+   "label": "changed: output row's lr",
    "loc": "upper left",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$ before the step",
    "yscale": "log",
    "xlabel": "$\\mathrm{rms}\\,\\Delta f$ of one step"
   },
   {
-   "label": "changed: lr of all weights",
+   "label": "changed: all weights' lr",
    "loc": "upper left",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$ after the step",
    "yscale": "log",
    "xlabel": "$\\mathrm{rms}\\,\\Delta f$ of one step"
   },
   {
-   "label": "changed: lr of the output layer",
+   "label": "changed: output row's lr",
    "loc": "upper left",
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$ after the step",
    "yscale": "log",
