@@ -143,8 +143,8 @@ def level_size(rows, grp, off, L, gl):
     """figs/fgpair_level_size, for Joaquin 2026-12-23 ("It's not clear at all what's going on here", on the scatter it
     replaces). Left: the median over held-out processes of |med Delta| in four groups, F_R run beside F_g run. Right:
     how far med T moves when a gluon is added to a trained process (gluon_added), true and as the network has it."""
-    groups = [(False, True, "no gluon, trained final state"), (False, False, "no gluon, new final state"),
-              (True, True, "gluon, trained final state"), (True, False, "gluon, new final state")]
+    groups = [(False, True, "no gluon, trained final state"), (True, True, "gluon, trained final state"),
+              (True, False, "gluon, new final state"), (False, False, "no gluon, new final state")]   # the 2 processes last
     recs, ticks = [], []
     for i, (g, nb, lab) in enumerate(groups):
         ns = [n for n, k in grp.items() if k in LGROUPS and gl[n] == g and (k != 2) == nb]
@@ -175,7 +175,7 @@ def level_size(rows, grp, off, L, gl):
                       for a, m in (("R", "s"), ("g", "o")) for k, lab in (("true", "true change"), ("net", "network's answer"))}},
           "panels": [{"label": "", "ylabel": "", "ylim": [3.5, -1.7], "yticks": [0, 1, 2, 3], "yticklabels": ticks,
                       "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$"},
-                     {"label": "", "ylabel": "$L_{+\\mathrm{gluon}}-L$,\n$L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$", "xlabel": "$F$",
+                     {"label": "", "ylabel": "$L_\\mathrm{with\\,gluon}-L_\\mathrm{without}$,\n$L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$", "xlabel": "$F$",
                       "xticks": [0, 1], "xticklabels": ["$F_R$", "$F_g$"]}],
           "fixed_y": True, "legend": "upper left"})
 

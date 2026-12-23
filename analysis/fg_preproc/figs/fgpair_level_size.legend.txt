@@ -1,10 +1,10 @@
 # producer: /home/joaquin/work/FA/tools/plot.py 649db197930b110f3a00ee61f99055e423e3e17f
-# data: 4c3af7d5469df00dff585d462723905cf5b73969
-ylabel: $L_{+\mathrm{gluon}}-L$,\n$L=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$
+# data: d3d331f9a54789007ba0b4b3347727ac6c165d4f
+ylabel: $L_\mathrm{with\,gluon}-L_\mathrm{without}$,\n$L=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$
 xlabel: $\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
 xlabel: $F$
 axes: {"x": "$\\mathrm{med}_\\mathrm{processes}\\,|\\,\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$", "y": ""}
-axes: {"x": "$F$", "y": "$L_{+\\mathrm{gluon}}-L$,\n$L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$"}
+axes: {"x": "$F$", "y": "$L_\\mathrm{with\\,gluon}-L_\\mathrm{without}$,\n$L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$"}
 network trained with $F_R$
 network trained with $F_g$
 $F_R$: true change
