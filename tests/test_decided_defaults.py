@@ -161,6 +161,17 @@ def test_named():
     assert ids("rescale off / on") == {"D561"} and ids("not rescaled sign steps") == set()
 
 
+def test_batch_and_draw_rows():
+    # D969 holds only where the batch was searched: no config is refused for its batch or for searching it (D649, D698)
+    ids = lambda t: {r["decision"] for r in decided.named(t)}
+    assert ids("a new batch-size search per size") == {"D969"} == ids("each arm at its searched batch")
+    assert ids("the batch size search is out (D969)") == set() == ids("a batch of 12 runs, one search each")
+    assert decided.departures({"training.batchsize": 512}) == [] == decided.departures({}, searched={"training.batchsize"})
+    assert decided.departures({"data.train_draw": "seed"}) == [] == decided.departures({})
+    assert decided.departures({"data.train_draw": "prefix"}) == ["data.train_draw=prefix, but D970 decided seed"]
+    assert decided.departures({"data.train_draw": "prefix"}, {"data.train_draw": "D921"}) == []
+
+
 def section(rev, study):
     t = subprocess.run(["git", "-C", ROOT, "show", rev + ":STUDIES.md"], capture_output=True, text=True, check=True).stdout
     return re.search(r"^## %s\b.*?(?=^## |\Z)" % study, t, re.S | re.M).group(0)

@@ -29,8 +29,12 @@
 # the target of every one- and two-loop pool is V/B - U
 - {key: data.target_loop_subtract, not: null, decision: D964, when: {data.target_over_born: true}, state: U (one loop) or U2 (two loops), words: ['V(?:_[12])?/B(?![\s$]*[-−][\s$]*U)']}
 - {key: data.use_PIDs, value: false, decision: D965, words: ['PDG[- ]ids?', 'pIDs?']}
+# a rebuild of a run from before the seed drew the rows keeps prefix (D921, scripts/job_rerun_trial.sh)
+- {key: data.train_draw, value: seed, decision: D970}
 # not config keys, read for their words only
 - {key: momentum_rescale, value: only where it helps and not where it hurts, decision: D561, words: [rescale]}
+# only where the batch was searched; a search may still search it, and the catalogue pretraining's batch is D649, D698, D699
+- {key: batch_after_its_search, value: 'one fixed batch, the second smallest of the searched range, at the learning rate found', decision: D969, words: ['batch(?:[- ]?size)? search(?:es)?', 'search(?:es|ed|ing)? (?:over )?(?:the|its) batch(?:[- ]?size)?', 'searched batch(?:es|[- ]?sizes?)?']}
 # CLAUDE.md "checkpoint selection and the HPO objective stay on val_loss_no_reg [D613, D614, D636]"; the
 # row is here because ft_edge asked to pick searches by the validation median on 2026-12-13; Joaquin: "I
 # believe we already decided this a while ago, why are you asking again?"
