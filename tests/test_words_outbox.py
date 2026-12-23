@@ -12,7 +12,6 @@ HOOKS = os.path.join(ROOT, ".claude", "hooks")
 A = "a0123456789abcdef"            # a worker
 B = "afedcba9876543210"
 S = "sess-test"
-HIS = "Make the loss curves for the fine-tuned and the scratch arms side by side, quickly please, I am iterating."
 
 
 def J(x):
@@ -128,7 +127,8 @@ class World:
 
     def holder(self):
         """a real holder process, launched in the transcript and alive by its pid file"""
-        p = subprocess.Popen([sys.executable, os.path.join(ROOT, "tools", "batch_timer.py"), "--session", S],
+        p = subprocess.Popen([sys.executable, os.path.join(ROOT, "tools", "batch_timer.py"), "--session", S,
+                              "--transcript", self.tr],
                              stdout=subprocess.PIPE, text=True, env=dict(os.environ, **self.env))
         self.procs.append(p)
         for _ in range(100):
@@ -307,46 +307,6 @@ def test_c5_old_quick_exits_do_not_break():
     assert w.bt.quick_exits(S, t) == 0
 
 
-def test_c5_resume_without_his_words_is_not_live_and_is_held():
-    w = World()
-    w.typed(HIS)
-    w.agent_launch("toolu_a", A, "ft_edge worker", "Your brief: " + HIS)  # an earlier, live launch is not needed here
-    p = w.holder()
-    w.notification_start("<task-notification><task-id>bx</task-id><status>completed</status></task-notification>")
-    w.hook("outbox_hook.py", "live", {"hook_event_name": "PreToolUse", "tool_name": "SendMessage",
-                                      "tool_input": {"to": B, "message": "your runs ended, carry on"}})
-    assert w.ob.read_json(w.ob.path(S, "live.json"), []) == []
-    assert w.prompt(w.report(B, "carried on"))["decision"] == "block"
-    w.close()
-
-
-def test_c5_live_worker_goes_through_and_live_ends_after_30_min():
-    w = World()
-    w.typed(HIS, ts=time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()))
-    brief = os.path.join(w.d, "brief.txt")
-    open(brief, "w").write("Study ft_edge.\nHis words (2026-12-18): \"%s\"\n" % HIS)
-    rc, out, err = w.hook("outbox_hook.py", "live", {"hook_event_name": "PreToolUse", "tool_name": "Agent",
-                                                     "tool_use_id": "toolu_live",
-                                                     "tool_input": {"description": "ft_edge worker",
-                                                                    "prompt": "Your brief is the file " + brief}})
-    assert rc == 0 and out == "" and len(w.ob.read_json(w.ob.path(S, "live.json"), [])) == 1
-    w.agent_launch("toolu_live", A, "ft_edge worker", "Your brief is the file " + brief)
-    w.holder()
-    assert w.prompt(w.report(A, "first figure")) is None                  # live: through although a holder runs
-    assert w.entries()[0]["state"] == "in context"
-    assert w.ob.is_live(S, A, w.tr)                                       # within 30 minutes of his message
-    assert not w.ob.is_live(S, A, w.tr, t=time.time() + w.ob.LIVE_S + 60)  # 30 min later, a report gone through: ended
-    assert w.prompt(w.report(A, "second figure"))["decision"] == "block"
-    w.close()
-
-
-def test_c5_short_span_is_not_live():
-    w = World()
-    w.typed(HIS)
-    assert not w.ob.has_span([HIS], "side by side, quickly please")      # 28 characters: not enough
-    assert w.ob.has_span([HIS], "x " + HIS[10:52] + " y")
-
-
 def test_c5_routine_ready_step_nothing_in_flight_is_not_routine():
     w = World()
     open(w.env["OUTBOX_STUDIES"], "w").write("# Studies\n\n## ft_edge: the edge\n- status: running\n- next steps:\n"
@@ -357,7 +317,7 @@ def test_c5_routine_ready_step_nothing_in_flight_is_not_routine():
     w.ob.add(S, A, w.report(A, "acked two run events", routine=True)[34:-17], "in context")
     w.ob.add(S, B, w.report(B, "acked one run event", routine=True)[34:-17], "in context")
     msg = w.ob.take([S], w.tr)
-    assert "ROUTINE, but ft_edge has a ready step" in msg and "acked two run events" in msg
+    assert "ROUTINE, but ft_edge has a ready step" in msg and "acked two run events" not in msg
     assert "acked one run event" not in msg and "routine" not in msg.split("\n")[0]
     assert all(e["state"] == "sent" for e in w.entries())                 # the routine one too, unprinted
 
@@ -393,17 +353,6 @@ def test_c5_routine_with_a_pending_wait_stays_routine():
     w.tr = tr
     w.ob.add(S, A, w.report(A, "submitted, waiting", routine=True)[34:-17], "in context")
     assert "submitted, waiting" not in w.ob.take([S], w.tr)
-
-
-def test_c5_his_message_releases_the_held_outbox_into_its_turn():
-    w = World()
-    p = w.holder()
-    w.prompt(w.report(A, "the per-class errors are drawn"))
-    out = w.prompt("What is the status of ft_edge?")
-    ctx = out["hookSpecificOutput"]["additionalContext"]
-    assert "the per-class errors are drawn" in ctx and w.entries()[0]["state"] == "in context"
-    assert w.prompt("and now?") is None                                   # released once
-    w.close()
 
 
 def test_c5_pause_holds_without_holder_and_holder_exits_on_lift():
@@ -465,42 +414,6 @@ def test_c10_dispatcher_notice_reaches_the_next_prompt_once():
 
 def now_ts(dt_s=0):
     return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + dt_s))
-
-
-def live_marked(w, prompt):
-    w.hook("outbox_hook.py", "live", {"hook_event_name": "PreToolUse", "tool_name": "SendMessage",
-                                      "tool_input": {"to": A, "message": prompt}})
-    return len(w.ob.read_json(w.ob.path(S, "live.json"), []))
-
-
-def test_c5_short_message_passed_on_whole_is_live():
-    w = World()
-    w.typed("do it quickly", ts=now_ts())
-    assert live_marked(w, "Joaquin's words: do it quickly. Redraw figure 3.") == 1
-
-
-def test_c5_off_live_only_whole_and_in_the_turn_it_started():
-    w = World()
-    w.typed("Off", ts=now_ts(-60))
-    assert live_marked(w, "Joaquin answered: Off. Leave reply_check off.") == 1      # its own turn: live
-    w2 = World()
-    w2.typed("Off", ts=now_ts(-120))
-    w2.notification_start("<task-notification><task-id>bz</task-id></task-notification>")   # a later turn
-    assert live_marked(w2, "Joaquin answered: Off. Leave reply_check off.") == 0
-    w3 = World()
-    w3.typed("Off", ts=now_ts())
-    assert live_marked(w3, "Turn the plotting flag on, then send it.") == 0          # "Off" not in it as a word run
-    assert not w3.ob.has_span(["Off"], "Offset the axis", short=["Off"])            # inside a word: not his message
-    assert w3.ob.has_span(["Off"], "he said: Off.", short=["Off"])
-
-
-def test_c5_long_message_older_than_30_min_is_not_live():
-    w = World()
-    w.typed(HIS, ts=now_ts(-3600))
-    w.notification_start("<task-notification><task-id>bz</task-id></task-notification>")
-    assert live_marked(w, "Your brief: " + HIS) == 0
-    w.typed(HIS, ts=now_ts(-600))
-    assert live_marked(w, "Your brief: " + HIS) == 1
 
 
 def test_c5_turn_end_no_holder_refused_once_then_passes():
@@ -578,12 +491,13 @@ def test_c9_take_lists_missing_review_marks_for_a_finding():
         "words-check 2026-12-17\n" % shas[0])
     w.agent_launch("toolu_f", A, "ft_edge worker", "brief")
     w.ob.add(S, A, w.report(A, "finding: runs FA-ccin2p3-0000aaaa and FA-ccin2p3-0000bbbb, FA-ccin2p3-0000cccc")[34:-17],
-             "in context", t=_ts("2026-12-18 09:00"))
+             "in context", t=time.time() + 5)
     msg = w.ob.take([S], w.tr)
-    line = [l for l in msg.splitlines() if l.startswith("checks for ft_edge")][0]
+    line = [l for l in msg.splitlines() if l.startswith("  ft_edge: [")][0]
     assert "code reviewed: MISSING, 1 commit(s) of the study since %s: %s" % (shas[0], shas[1]) in line
     assert shas[2] not in line                                            # another study's commit is not counted
-    assert "words-check: MISSING" in line                                 # dated before the report
+    assert "words-check: MISSING" not in line                             # recorded, no earlier hand-back used it
+    assert "finding: runs" not in msg and w.entries()[0]["state"] == "withheld"
     assert "MISSING for FA-ccin2p3-0000bbbb" in line and "0000aaaa," not in line   # submitted before the review
     assert "not in the run registry: FA-ccin2p3-0000cccc" in line
 
@@ -611,9 +525,9 @@ def test_c9_no_marks_at_all():
     open(w.env["OUTBOX_STUDIES"], "w").write("## ft_edge: e\n- status: running\n- checks: none recorded\n")
     w.agent_launch("toolu_f", A, "ft_edge worker", "brief")
     w.ob.add(S, A, w.report(A, "a finding with no run")[34:-17], "in context")
-    line = [l for l in w.ob.take([S], w.tr).splitlines() if l.startswith("checks for ft_edge")][0]
+    line = [l for l in w.ob.take([S], w.tr).splitlines() if l.startswith("  ft_edge: [")][0]
     assert "code reviewed: MISSING (no `code reviewed <commit>` in the section; 1 commit(s)" in line
-    assert "words-check: MISSING" in line and "design reviewed: no run named" in line
+    assert "words-check: MISSING" in line
 
 
 def test_unsent_all_skips_the_holder_log():
@@ -924,88 +838,11 @@ def _study(w, extra=""):
     w.agent_launch("toolu_fa", A, "ft_edge worker", "brief")
 
 
-def _age_entries(w, seconds):
-    es = w.entries()
-    for e in es:
-        e["time"] -= seconds
-    w.ob.save(S, es)
-
-
-def test_h4_quick_study_every_report_at_once_until_the_line_goes():
-    w = World()
-    _study(w, '- at once: "I need the figures quickly" (2026-12-18)\n')
-    w.holder()
-    assert w.prompt(w.report(A, "submitted 12 runs")) is None
-    _age_entries(w, 3 * 3600)                                             # the result, 3 h later
-    assert w.prompt(w.report(A, "the figures are ready")) is None
-    _study(w)                                                             # the line removed with the result sent
-    assert w.prompt(w.report(A, "a later step"))["decision"] == "block"
-    w.close()
-
-
 def test_h4_at_once_under_pause_is_held():
     w = World()
     _study(w, '- at once: "as soon as you have it" (2026-12-18)\n')
     open(w.env["OUTBOX_PAUSE"], "w").write("hold everything\n")
     assert w.prompt(w.report(A, "result"))["decision"] == "block"
-
-
-def _mark(w, agent, age_s):
-    os.makedirs(w.ob.DIR, exist_ok=True)
-    marks = w.ob.read_json(w.ob.path(S, "live.json"), [])
-    marks.append({"tool_use_id": "toolu_m%d" % len(marks), "prompt_sha": "x", "time": time.time() - age_s,
-                  "agent": agent, "tool": "SendMessage"})
-    w.ob.write_json(w.ob.path(S, "live.json"), marks)
-
-
-def test_h4_talk_about_another_study_does_not_keep_this_one_live():
-    w = World()
-    _study(w)
-    w.holder()
-    _mark(w, A, 31 * 60)                                                  # iterating on A 31 minutes ago
-    w.ob.add(S, A, w.report(A, "first figure")[34:-17], "in context", t=time.time() - 30 * 60)   # one through since
-    w.typed("Now on loop_r: what does the R distribution look like after the cut, roughly?", ts=now_ts())  # about B
-    assert w.prompt(w.report(A, "second figure"))["decision"] == "block"
-    words = "Redraw the edge figure with the per-region panels on a shared y axis please."
-    w.typed(words, ts=now_ts())
-    w.hook("outbox_hook.py", "live", {"hook_event_name": "PreToolUse", "tool_name": "SendMessage",
-                                      "tool_input": {"to": A, "message": "Joaquin: " + words}})
-    assert w.prompt(w.report(A, "third figure")) is None                  # new words to A: live again
-    w.close()
-
-
-def test_h4_his_words_in_the_section_keep_the_worker_live():
-    w = World()
-    words = "The edge study: I want the per-region error next to the delta plot, same axes."
-    w.typed(words, ts=now_ts(-20 * 60))
-    _study(w, '- his words:\n  - "%s" (2026-12-18)\n' % words)
-    w.holder()
-    assert w.prompt(w.report(A, "the per-region panel"))  is None          # no SendMessage, 20 minutes later
-    w2 = World()
-    w2.typed(words, ts=now_ts(-40 * 60))                                  # 40 minutes: ended
-    open(w2.env["OUTBOX_STUDIES"], "w").write(SEC_A + '- his words:\n  - "%s"\n' % words)
-    w2.agent_launch("toolu_fa", A, "ft_edge worker", "brief")
-    w2.holder()
-    assert w2.prompt(w2.report(A, "the panel"))["decision"] == "block"
-    w3 = World()
-    w3.typed("Yes", ts=now_ts(-60))                                       # a short message makes no section live
-    open(w3.env["OUTBOX_STUDIES"], "w").write(SEC_A + '- his words:\n  - "Yes"\n')
-    w3.agent_launch("toolu_fa", A, "ft_edge worker", "brief")
-    w3.holder()
-    assert w3.prompt(w3.report(A, "the panel"))["decision"] == "block"
-    for x in (w, w2, w3):
-        x.close()
-
-
-def test_h4_worker_from_his_words_first_report_3h_later_goes_through():
-    w = World()
-    _study(w)
-    w.holder()
-    _mark(w, A, 3 * 3600)
-    assert w.prompt(w.report(A, "the result")) is None                    # nothing through since his words yet
-    _age_entries(w, 0)
-    assert w.prompt(w.report(A, "a later one"))["decision"] == "block"    # one went through, 3 h after: batched
-    w.close()
 
 
 # ------------------------------------------------------------------ H5: the main session's commitments
@@ -1052,6 +889,7 @@ def test_h5_note_survives_a_held_report_and_arrives_with_the_typed_message():
 def test_h5_take_prints_the_open_line_with_its_studys_report():
     w = World()
     _study(w, '  - [2] send the curves (ready) told Joaquin 2026-12-18: "I\'ll send you the curves"\n')
+    w.ob.review_checks = lambda *a: ("checks for ft_edge: all OK", [])
     w.ob.add(S, A, w.report(A, "the curves are drawn")[34:-17], "in context")
     msg = w.ob.take([S], w.tr)
     assert "open commitments of ft_edge" in msg and "told Joaquin 2026-12-18" in msg
@@ -1245,3 +1083,608 @@ def test_code_reviewed_counts_only_reviewed_paths():
     assert not {"fac2f526c", "2b38c56c6"} & {c[:9] for c in w.ob.study_commits("ft_edge", "9f48e2783")}   # STUDIES.md only
     assert w.ob._reviewed_code("fac2f526c") is False and w.ob._reviewed_code("2b38c56c6") is False
     assert w.ob._reviewed_code("80dc94696") is True                                     # adds s21_read.py
+
+
+# ------------------------------------------------------------------ step 60: every report batched, a finding once checked
+def _sec(w, checks="", extra="", study="ft_edge"):
+    """the study's section, committed in the repo the checks are read from (the words-check's time is its commit's)"""
+    p = os.path.join(w.ob.GIT, "STUDIES.md")
+    text = "## %s: e\n- status: running\n%s- checks: %s\n" % (study, extra, checks)
+    open(p, "w").write(text)
+    open(w.env["OUTBOX_STUDIES"], "w").write(text)
+    return p
+
+
+def _commit(w, path, t, subj="ft_edge: x"):
+    """commit `path` at epoch t"""
+    full = os.path.join(w.ob.GIT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    if path != "STUDIES.md":
+        open(full, "a").write("%r\n" % t)
+    env = dict(os.environ, GIT_AUTHOR_DATE="@%d +0000" % t, GIT_COMMITTER_DATE="@%d +0000" % t)
+    run = lambda *a: subprocess.run(["git", "-C", w.ob.GIT, "-c", "user.name=t", "-c", "user.email=t@t"] + list(a),
+                                    capture_output=True, text=True, check=True, env=env).stdout
+    run("add", path)
+    run("commit", "-q", "--no-verify", "-m", subj)
+    return run("rev-parse", "--short", "HEAD").strip()
+
+
+def _checked(w, now):
+    """a repo with the study's code reviewed; returns (the reviewed sha, a report function)"""
+    w.ob.GIT = os.path.join(w.d, "repo")
+    os.environ["OUTBOX_GIT"] = w.env["OUTBOX_GIT"] = w.ob.GIT
+    subprocess.run(["git", "init", "-q", w.ob.GIT], check=True)
+    c = _commit(w, "analysis/ft_edge/a.py", now - 7200)
+    _sec(w, "code reviewed %s" % c)
+    _commit(w, "STUDIES.md", now - 7000)
+    w.agent_launch("toolu_fa", A, "ft_edge: worker", "brief")
+
+    def rep(text, t, agent=A, hb=True, state="held", study="ft_edge"):
+        return w.ob.add(S, agent, w.report(agent, text)[34:-17] if hb else text, state, t=t, study=study)
+    return c, rep
+
+
+def _states(w):
+    return {e["id"]: e["state"] for e in w.entries()}
+
+
+def test_60_brief_and_section_quoting_him_do_not_skip_the_batch():
+    """2026-12-23 21:26: three briefs and sections quoted the message he had just typed; every report went through"""
+    w = World()
+    his = "Fig 9. It's not clear at all what's going on here, and fig 10, what are you talking about?"
+    w.typed(his, ts=now_ts())
+    open(w.env["OUTBOX_STUDIES"], "w").write(SEC_A + '- his words:\n  - "%s"\n' % his)
+    assert w.hook("outbox_hook.py", "live", {"tool_name": "Agent", "tool_input": {"prompt": his}})[:2] == (0, "")
+    w.agent_launch("toolu_fa", A, "ft_edge: redraw fig 9", his)
+    w.holder()
+    assert w.prompt(w.report(A, "redrawn"))["decision"] == "block"
+    settings = open(os.path.join(ROOT, ".claude", "settings.json")).read()
+    assert "outbox_hook.py\\\" live" not in settings and "outbox_hook.py live" not in settings
+    w.close()
+
+
+def _once(w, now, words, marks="words-check 2026-12-23 (a5a9f5bec7f5cb5b4) on step [5]"):
+    _sec(w, "code reviewed %s; %s" % (w.sha, marks), '- at once: "%s" (2026-12-23)\n' % words)
+    _commit(w, "STUDIES.md", now)
+
+
+def _ctx(out):
+    return (out or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+
+
+def test_60_an_at_once_line_lets_one_checked_report_through():
+    w = World()
+    now = int(time.time())
+    w.sha, rep = _checked(w, now)
+    w.holder()
+    _once(w, now - 60, "I need the figure quickly", "none")
+    assert w.prompt(w.report(A, "submitted 12 runs"))["decision"] == "block"    # not the result: held, line kept (H4)
+    _once(w, int(time.time()) + 1, "I need the figure quickly")                              # its words-check is in
+    ctx = _ctx(w.prompt(w.report(A, "the figure")))
+    assert "used up" in ctx and "MISSING" not in ctx and "Earlier reports of ft_edge are held" in ctx
+    assert w.prompt(w.report(A, "a correction"))["decision"] == "block"         # the line still stands: used up
+    _once(w, int(time.time()) + 1, "Now with a log axis, quickly", "words-check 2026-12-23 (a5a9f5bec7f5cb5b4) on step [5]; "
+          "words-check 2026-12-23 (b5a9f5bec7f5cb5b4) on version 2")            # he iterates: his next words
+    assert "used up" in _ctx(w.prompt("<agent-message from=\"%s\">\nversion 2\n</agent-message>" % A))
+    w.close()
+
+
+def test_60_pause_holds_an_at_once_report_and_keeps_its_line():
+    w = World()
+    now = int(time.time())
+    w.sha, rep = _checked(w, now)
+    _once(w, now - 60, "I need the figure quickly")
+    open(w.env["OUTBOX_PAUSE"], "w").write("hold everything\n")
+    assert w.prompt(w.report(A, "the figure"))["decision"] == "block"
+    assert w.ob.at_once(S, "ft_edge")
+
+
+def test_60_report_without_a_holder_goes_through_with_what_it_misses():
+    w = World()
+    _study(w)
+    ctx = w.prompt(w.report(A, "MSE is 0.31"))["hookSpecificOutput"]["additionalContext"]
+    assert "not for Joaquin yet" in ctx and "used up" not in ctx and w.entries()[0]["state"] == "in context"
+    assert w.prompt(w.report(A, "acked", routine=True)) is None
+
+
+def test_60_his_message_leaves_held_reports_to_take():
+    w = World()
+    w.holder()
+    w.prompt(w.report(A, "MSE is 0.31"))
+    ctx = w.prompt("What is the status of ft_edge?")["hookSpecificOutput"]["additionalContext"]
+    assert "1 agent report(s) are held" in ctx and "outbox.py take" in ctx and "0.31" not in ctx
+    assert w.entries()[0]["state"] == "held"
+    assert "Restart the holder" not in w.ob.take([S], w.tr)                    # it still runs
+    w.close()
+
+
+def test_60_open_review_withholds_until_it_closes_and_no_number_is_printed():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    op = "- checks open:\n  - open review: words-check a5a9f5bec7f5cb5b4 on the figure (list not back yet)\n"
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c, op)
+    _commit(w, "STUDIES.md", now - 60)
+    a = rep("the level MSE is 0.31", now)
+    msg = w.ob.take([S], w.tr)
+    assert "nothing for Joaquin" in msg.splitlines()[0] and "0.31" not in msg and "level MSE" not in msg
+    assert "[%s]; handed back at" % a in msg and "open review: words-check a5a9" in msg and "code reviewed" not in msg
+    assert _states(w)[a] == "withheld"
+    assert a not in w.ob.take([S], w.tr)                                       # nothing new of the study: not repeated
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "outbox.py"), "show", a, "--transcript", w.tr],
+                       capture_output=True, text=True, env=dict(os.environ, **w.env))
+    assert "NOT CHECKED: open review: words-check" in r.stdout and "0.31" in r.stdout      # he asks for it directly
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "outbox.py"), "unsent", "--session", S],
+                       capture_output=True, text=True, env=dict(os.environ, **w.env))
+    assert "0.31" not in r.stdout
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c)         # the review closes
+    b = rep("every review is closed", now + 300, hb=False)
+    msg = w.ob.take([S], w.tr)
+    assert msg.startswith("OUTBOX: 1 report(s) for Joaquin") and "every review is closed" in msg     # goes with its hand-back
+    assert "not checked when they came" in msg and a in msg and set(_states(w).values()) == {"sent"} and b in _states(w)
+
+
+def test_60_design_review_of_later_runs_does_not_withhold():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c,
+         "- next:\n    - open review: design-reviewer adcd65c0e3d0b37a1 step32_design.txt FIX\n")
+    _commit(w, "STUDIES.md", now - 60)
+    rep("finished", now)
+    assert w.ob.take([S], w.tr).startswith("OUTBOX: 1 report(s)")
+
+
+def test_60_code_counts_up_to_the_report_and_a_fix_verdict_withholds():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c)
+    _commit(w, "STUDIES.md", now - 60)
+    rep("finished", now)
+    later = _commit(w, "analysis/ft_edge/next_step.py", now + 60)
+    assert w.ob.take([S], w.tr).startswith("OUTBOX: 1 report(s)")               # the next step's code does not count
+    rep("a second result, 0.31", now + 120, hb=False)
+    msg = w.ob.take([S], w.tr)                                                 # named, for the main session to judge
+    assert "nothing for Joaquin" in msg and "0.31" not in msg and "Only its code review is behind" in msg
+    assert '1 commit(s) of the study since %s: %s "ft_edge: x"' % (c, later) in msg
+
+
+def test_60_a_words_check_covers_one_hand_back():
+    """2026-12-23 22:12: an unreviewed first look came 4 minutes after a checked report and shared its words-check"""
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    one = "code reviewed %s; words-check 2026-12-23 on step [9]" % c
+    _sec(w, one)
+    _commit(w, "STUDIES.md", now - 60)
+    rep("step 9 is done", now)
+    b = rep("a first look at ZZZ, 4.77", now + 240)
+    msg = w.ob.take([S], w.tr)
+    assert msg.startswith("OUTBOX: 1 report(s)") and "step 9 is done" in msg and "4.77" not in msg
+    assert "later report [%s] is not checked and may correct the above" % b in msg and "words-check: MISSING" in msg
+    _sec(w, one + "; words-check 2026-12-23 on step [11]")                      # its own check
+    _commit(w, "STUDIES.md", now + 600)
+    rep("step 11 is done", now + 700)
+    msg = w.ob.take([S], w.tr)
+    assert msg.startswith("OUTBOX: 1 report(s)") and "not checked when they came" in msg and b in msg
+
+
+def test_60_two_studies_are_judged_apart_and_a_helper_is_one_line():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    p = _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c)
+    more = "\n## loop_r: R\n- status: running\n- checks: none\n"
+    open(p, "a").write(more)
+    open(w.env["OUTBOX_STUDIES"], "a").write(more)
+    _commit(w, "STUDIES.md", now - 60)
+    rep("ft_edge finished", now)
+    rep("loop_r reads 7.7", now + 5, agent=B, study="loop_r")
+    rep("PASS at abc1234\nsecond line", now + 6, agent="a1111111111111111", study=None)
+    msg = w.ob.take([S], w.tr)
+    assert msg.startswith("OUTBOX: 1 report(s)") and "ft_edge finished" in msg and "7.7" not in msg
+    assert "  loop_r: [" in msg and "PASS at abc1234" in msg and "second line" not in msg and "launched for no study" in msg
+
+
+def test_60_unreadable_checks_withhold():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c)
+    _commit(w, "STUDIES.md", now - 60)
+    w.ob.GIT = os.path.join(w.d, "gone")
+    rep("the MSE is 0.31", now)
+    msg = w.ob.take([S], w.tr)
+    assert "nothing for Joaquin" in msg and "0.31" not in msg and _states(w).popitem()[1] == "withheld"
+
+
+def test_60_take_all_after_a_restart_judges_by_the_stored_study():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    rep("the MSE is 0.31", now)
+    new = os.path.join(w.d, "new.jsonl")                                       # the new session's transcript: no launch in it
+    open(new, "w").close()
+    msg = w.ob.take(["sess-new", S], new)
+    assert "0.31" not in msg and "  ft_edge: [" in msg
+
+
+def test_60_replay_2026_12_23_evening():
+    """the evening's 12 reports (study, time, hand-back or message, what the sections and commits held then): ten went
+    straight through and became 12 messages. Now none goes through; four takes, two with something for him."""
+    w = World()
+    t0 = int(time.time()) - 7200
+    at = lambda hms: t0 + sum(int(x) * k for x, k in zip(hms.split(":"), (3600, 60, 1))) - 21 * 3600 - 33 * 60
+    w.ob.GIT = os.path.join(w.d, "repo")
+    subprocess.run(["git", "init", "-q", w.ob.GIT], check=True)
+    code = {s: _commit(w, "analysis/%s/a.py" % s, t0 - 9000, s + ": reader") for s in
+            ("fg_preproc", "loop_transfer_uudd", "kit_twoloop_data")}
+    state = {s: ["code reviewed %s; words-check 2026-12-23 earlier step" % code[s], ""] for s in code}
+
+    def section(t, s=None, checks=None, op=""):
+        if s:
+            state[s] = [checks or state[s][0], op]
+        text = "\n".join("## %s: x\n- status: running\n%s- checks: %s\n" % (k, v[1], v[0]) for k, v in state.items())
+        for p in (os.path.join(w.ob.GIT, "STUDIES.md"), w.env["OUTBOX_STUDIES"]):
+            open(p, "w").write(text)
+        _commit(w, "STUDIES.md", t, "x: section")
+    section(t0 - 100000)
+    op = "  - open review: %s\n"
+    fg, lt, kt = "fg_preproc", "loop_transfer_uudd", "kit_twoloop_data"
+    ag = {k: c * 17 for k, c in zip("abcd", "1234")}
+    ag = {k: "a" + v[1:] for k, v in ag.items()}
+
+    def rep(name, hms, agent, study, hb=True):
+        body = w.report(ag[agent], name)[34:-17] if hb else name
+        w.ob.add(S, ag[agent], body, "held", t=at(hms), study=study)
+    first = lambda: w.ob.take([S], w.tr)
+    section(at("21:33:20"), fg, op=op % "words-check a5a9 (list not back yet)" + op % "notes-editor ad5a")
+    rep("R2133", "21:33:27", "a", fg); rep("R2135", "21:35:57", "a", fg, False); rep("R2136", "21:36:47", "a", fg, False)
+    section(at("21:36:40"), fg, state[fg][0] + "; words-check 2026-12-23 on step [5]")
+    m = first()                                                                # 21:43
+    assert m.startswith("OUTBOX: 3 report(s)") and all(x in m for x in ("R2133", "R2135", "R2136"))
+    c8 = _commit(w, "analysis/fg_preproc/b.py", at("21:50:00"), "fg_preproc: rows")
+    section(at("21:50:30"), fg, op=op % "repo-reviewer, not started")
+    _commit(w, "analysis/loop_transfer_uudd/why.py", at("21:54:00"), "loop_transfer_uudd: why")
+    rep("R2151", "21:51:10", "a", fg, False); rep("R2152", "21:51:56", "a", fg); rep("R2155", "21:55:30", "b", lt)
+    rep("R2156", "21:56:41", "c", kt); rep("R2159", "21:59:34", "b", lt, False)
+    m = first()                                                                # 22:01
+    assert "nothing for Joaquin" in m and not any(x in m for x in ("R2151", "R2152", "R2155", "R2156", "R2159"))
+    assert all("  %s: [" % s in m for s in (fg, lt, kt)) and m.count("handed back at") == 3
+    section(at("22:07:00"), fg, state[fg][0].replace(code[fg], c8) + "; words-check 2026-12-23 on step [9]")
+    rep("R2208", "22:08:17", "d", fg); rep("R2212", "22:12:01", "d", fg)
+    m = first()                                                                # 22:18
+    assert "R2208" in m and "R2212" not in m and "is not checked and may correct the above" in m
+    rep("R2218", "22:18:37", "b", lt)
+    m = first()                                                                # 22:28
+    assert "nothing for Joaquin" in m and "R2218" not in m
+    assert sorted(_states(w).values()).count("sent") == 6
+
+
+def test_60_a_step_quoting_a_words_check_is_no_words_check():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s" % c, "- next:\n  - [7] From step [5]'s words-check 2026-12-23: two more figures (ready)\n")
+    _commit(w, "STUDIES.md", now - 60)
+    rep("finished", now)
+    assert "words-check: MISSING" in w.ob.take([S], w.tr)
+
+
+def test_60_a_reviewer_whose_worker_ended_does_not_wake_the_session():
+    w = World()
+    p = w.holder()
+    meta = w.ob.subagent_transcript(w.tr, B)[:-6] + ".meta.json"
+    os.makedirs(os.path.dirname(meta), exist_ok=True)
+    open(meta, "w").write('{"agentType":"repo-reviewer","spawnDepth":2}')
+    assert w.prompt(w.report(B, "PASS at abc1234"))["decision"] == "block"
+    es = w.entries()
+    es[0]["time"] -= w.ob.WINDOW_S + 5
+    w.ob.save(S, es)
+    time.sleep(0.8)
+    assert p.poll() is None
+    open(meta, "w").write('{"agentType":"mechanical-worker","spawnDepth":1}')     # the main session's own: it wakes
+    assert "HOLDER: window" in p.communicate(timeout=10)[0]
+
+
+def test_60_a_typed_message_runs_no_check():
+    w = World()
+    w.ob.GIT = os.path.join(w.d, "gone")
+    _study(w)
+    w.holder()
+    for i in range(12):
+        w.prompt(w.report(A, "result %d" % i))
+    t = time.time()
+    assert "12 agent report(s) are held" in _ctx(w.prompt("and fig 10?"))
+    assert time.time() - t < 3 and {e["state"] for e in w.entries()} == {"held"}
+    w.close()
+
+
+def _reviewer(w, agent, parent, desc, kind="repo-reviewer", **meta):
+    f = w.ob.subagent_transcript(w.tr, agent)
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    open(f, "w").write("{}\n")
+    json.dump(dict({"agentType": kind, "description": desc, "parentAgentId": parent, "spawnDepth": 2}, **meta),
+              open(f[:-6] + ".meta.json", "w"))
+    return f
+
+
+def test_60_a_running_reviewer_withholds_without_the_open_review_line():
+    w = World()
+    now = int(time.time())
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s; words-check 2026-12-23 (a5a9f5bec7f5cb5b4) on step [5]" % c)
+    _commit(w, "STUDIES.md", now - 60)
+    i = rep("MSE is 0.31", now)
+    e = w.entries()[0]
+    miss = lambda: w.ob.review_checks(S, e, "ft_edge", w.tr)[1]
+    f = _reviewer(w, B, A, "the figure's code")
+    assert w.ob.blocking(miss()) and "still running: repo-reviewer %s" % B in miss()[0]
+    _reviewer(w, B, A, "ft_edge cold read of fig 9", "general-purpose")
+    assert miss()
+    _reviewer(w, B, A, "ft_edge: design of step 9", "design-reviewer")     # of runs not made yet
+    assert not miss()
+    _reviewer(w, B, "a" + "1" * 16, "ft_edge: code review")                # another worker's, which is at work itself
+    assert not miss()
+    _reviewer(w, "a" + "1" * 16, None, "ft_edge: worker", "study-worker", finished=True)     # ... and has ended
+    assert miss()
+    _reviewer(w, B, A, "the figure's code")
+    os.utime(f, (now - 3600, now - 3600))                                  # dead
+    assert not miss()
+    _reviewer(w, B, A, "the figure's code")
+    out = w.ob.take([S], w.tr)
+    assert "still running" in out and "0.31" not in out and _states(w)[i] == "withheld"
+
+
+def test_60_a_report_in_mid_turn_is_judged_at_the_next_tool_call():
+    w = World()
+    _study(w)
+    post = lambda **k: w.hook("context_note.py", "", dict({"tool_name": "Bash"}, **k))
+    assert post()[:2] == (0, "")
+    w.queued(w.report(A, "MSE is 0.31"), kind="peer", ts=now_ts())
+    assert post(agent_id=B)[:2] == (0, "") and not w.entries()             # a worker's own tool call
+    ctx = _ctx(json.loads(post()[1]))
+    assert "not for Joaquin yet" in ctx and w.entries()[0]["state"] == "in context"
+    assert post()[:2] == (0, "")                                            # said once
+
+
+def test_60_a_routine_report_that_closes_the_checks_brings_the_withheld_finding_back():
+    """2026-12-23 ff691d843e: "ROUTINE: ... the review I listed as open has passed"; the finding stayed withheld for good"""
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    marks = "code reviewed %s; words-check 2026-12-23 on step [5]" % c
+    op = "- checks open:\n  - open review: words-check a5a9f5bec7f5cb5b4 on the figure\n"
+    _sec(w, marks, op)
+    _commit(w, "STUDIES.md", now - 60)
+    a = rep("the level MSE is 0.31", now)
+    w.ob.take([S], w.tr)
+    rep("ROUTINE: still waiting", now + 100, hb=False)
+    r = [e for e in w.entries() if e["routine"]][0]
+    assert not w.ob.closes_withheld(S, r, "ft_edge", w.tr) and w.bt.oldest_held(S, w.tr) is None
+    assert "nothing for Joaquin" in w.ob.take([S], w.tr) and _states(w)[a] == "withheld"
+    _sec(w, marks)
+    rep("ROUTINE: the review I listed as open has passed", now + 200, hb=False)
+    assert w.bt.oldest_held(S, w.tr) == now + 200                               # the holder wakes for it
+    msg = w.ob.take([S], w.tr)
+    assert msg.startswith("OUTBOX: 1 report(s)") and a in msg and set(_states(w).values()) == {"sent"}
+
+
+def test_60_a_routine_close_with_its_code_line_behind_names_the_withheld_finding():
+    for restarted in (False, True):
+        w = World()
+        now = int(time.time()) - 3000
+        c, rep = _checked(w, now)
+        marks = "code reviewed %s; words-check 2026-12-23 on step [5]" % c
+        _sec(w, marks, "- checks open:\n  - open review: words-check a5a9f5bec7f5cb5b4 on the figure\n")
+        _commit(w, "STUDIES.md", now - 60)
+        a = rep("the level MSE is 0.31", now)
+        w.ob.take([S], w.tr)
+        _sec(w, marks)
+        _commit(w, "analysis/ft_edge/next_step.py", now + 100)
+        new = "sess-new" if restarted else S
+        b = w.ob.add(new, A, "ROUTINE: the open review has passed", "held", t=now + 200, study="ft_edge")
+        assert restarted or w.bt.oldest_held(S, w.tr) == now + 200
+        msg = w.ob.take(sorted({S, new}), w.tr)
+        assert "Only its code review is behind" in msg and "ready with it: [%s]" % a in msg and "[%s]" % b in msg
+
+
+def test_60_a_new_at_once_line_below_a_used_one_counts():
+    w = World()
+    line = '- at once: "%s" (2026-12-23)\n'
+    open(w.env["OUTBOX_STUDIES"], "w").write("## ft_edge: e\n" + line % "one" + line % "two")
+    one, two = (line % "one").strip(), (line % "two").strip()
+    assert w.ob.at_once(S, "ft_edge") == one
+    w.ob.add(S, A, "x", "sent", study="ft_edge", at_once=w.ob.sha(one))
+    assert w.ob.at_once(S, "ft_edge") == two
+    w.ob.add(S, A, "y", "sent", study="ft_edge", at_once=w.ob.sha(two))
+    assert w.ob.at_once(S, "ft_edge") is None
+
+
+def test_60_a_withheld_hand_back_uses_no_words_check_up():
+    """2026-12-22 bab5f19de3: a fresh worker closed its predecessor's last check 8 minutes after that one's hand-back"""
+    for one_take in (False, True):
+        w = World()
+        now = int(time.time()) - 3000
+        c, rep = _checked(w, now)
+        marks = "code reviewed %s; words-check 2026-12-23 on step [24]" % c
+        _sec(w, marks, "- checks open:\n  - open review: repo-reviewer a5a9f5bec7f5cb5b4 step 24\n")
+        _commit(w, "STUDIES.md", now - 60)
+        a = rep("step 24, 0.31, checks open", now)
+        if not one_take:
+            w.ob.take([S], w.tr)
+        _sec(w, marks)
+        if one_take:                                                            # found unchecked in this very take
+            e = dict(w.entries()[0], id="x", agent=B, time=now + 480)
+            assert w.ob.review_checks(S, e, "ft_edge", w.tr)[1] and not w.ob.review_checks(S, e, "ft_edge", w.tr, [a])[1]
+            continue
+        rep("step 24 passed", now + 480, agent=B)
+        msg = w.ob.take([S], w.tr)
+        assert msg.startswith("OUTBOX: 1 report(s)") and "step 24 passed" in msg and a in msg
+
+
+def test_60_a_hand_back_with_only_its_code_line_behind_uses_its_words_check_up():
+    """the main session may have sent it, so the next finding needs its own"""
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [9]" % c)
+    _commit(w, "STUDIES.md", now - 60)
+    _commit(w, "analysis/ft_edge/claims.py", now - 30)
+    rep("step 9 is done", now)
+    assert "Only its code review is behind" in w.ob.take([S], w.tr)
+    rep("a first look at ZZZ, 4.77", now + 240)
+    assert "words-check: MISSING" in w.ob.take([S], w.tr)
+
+
+def test_60_a_finished_reviewer_resumed_counts_again():
+    w = World()
+    now = int(time.time())
+    c, rep = _checked(w, now)
+    _reviewer(w, B, A, "code", finished=True)
+    assert not w.ob.running_reviews(w.tr, A, "ft_edge")
+    _reviewer(w, B, A, "code")                                                 # the harness clears the flag on a resume
+    assert w.ob.running_reviews(w.tr, A, "ft_edge")
+
+
+def test_60_context_note_survives_a_broken_outbox():
+    w = World()
+    w.env["OUTBOX_DIR"] = os.path.join(w.d, "log.txt", "x")                     # a file where the directory should be
+    open(os.path.join(w.d, "log.txt"), "w").close()
+    w.queued(w.report(A, "MSE is 0.31"), kind="peer", ts=now_ts())
+    rc, out, err = w.hook("context_note.py", "", {"tool_name": "Bash"})
+    assert rc == 0 and out == "" and "context_note.py" in err
+
+
+# the ways a report was lost or stayed withheld for good, found by the code review of step 60
+OPEN5 = "- checks open:\n  - open review: words-check a5a9f5bec7f5cb5b4 on the figure\n"
+
+
+def _withheld(w, text="the level MSE is 0.31"):
+    """a finding withheld on an open review; returns (time, report function, section text with the review closed, id)"""
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    marks = "code reviewed %s; words-check 2026-12-23 on step [5]" % c
+    _sec(w, marks, OPEN5)
+    _commit(w, "STUDIES.md", now - 60)
+    a = rep(text, now)
+    w.ob.take([S], w.tr)
+    assert _states(w)[a] == "withheld"
+    return now, rep, marks, a
+
+
+def test_60_the_same_text_reported_again_is_a_new_report():
+    w = World()
+    now, rep, marks, a = _withheld(w)
+    assert rep("the level MSE is 0.31", now + 5) == a and _states(w)[a] == "withheld"      # an old transcript record
+    _sec(w, marks)
+    w.holder()
+    assert w.prompt(w.report(A, "the level MSE is 0.31"))["decision"] == "block" and _states(w)[a] == "held"
+    assert "0.31" in w.ob.take([S], w.tr) and _states(w)[a] == "sent"
+    w.close()
+
+
+def test_60_routine_hand_backs_use_no_words_check_up():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    marks = "code reviewed %s; words-check 2026-12-23 on step [5]" % c
+    _sec(w, "code reviewed %s" % c, OPEN5)
+    _commit(w, "STUDIES.md", now - 55)
+    a = rep("the finding 0.31", now)
+    w.ob.take([S], w.tr)
+    _sec(w, marks, OPEN5)
+    _commit(w, "STUDIES.md", now + 50)
+    rep("ROUTINE: words-check in, repo-reviewer still out", now + 100)
+    w.ob.take([S], w.tr)
+    _sec(w, marks)
+    _commit(w, "STUDIES.md", now + 150)
+    r = rep("ROUTINE: the last review passed", now + 200)
+    assert a in w.ob.take([S], w.tr)
+    assert [e for e in w.entries() if e["id"] == r][0]["released"]
+    rep("another finding, 7.7", now + 300)                                      # that close did use it up
+    assert "7.7" not in w.ob.take([S], w.tr)
+
+
+def test_60_a_close_a_day_after_the_words_check():
+    w = World()
+    now, rep, marks, a = _withheld(w)                                           # its words-check came before it
+    _sec(w, marks)
+    _commit(w, "STUDIES.md", now + 90000)
+    e = dict(w.entries()[0], id="x", routine=True, handback=False, time=now + 90000)
+    assert w.ob.closes_withheld(S, e, "ft_edge", w.tr) == [a]
+
+
+def test_60_a_close_with_its_code_line_behind_wakes_once():
+    w = World()
+    now, rep, marks, a = _withheld(w)
+    c = _sec(w, marks) and _commit(w, "analysis/ft_edge/n.py", now + 50)
+    rep("ROUTINE: the review has passed", now + 200, hb=False)
+    assert a in w.ob.take([S], w.tr)
+    rep("ROUTINE: still waiting", now + 300, hb=False)
+    assert w.bt.oldest_held(S, w.tr) is None and a not in w.ob.take([S], w.tr)
+    _sec(w, marks.replace("code reviewed", "code reviewed %s; code reviewed" % c))
+    rep("ROUTINE: the code review has passed too", now + 400, hb=False)          # nothing missing now: brought back
+    assert w.bt.oldest_held(S, w.tr) and a in w.ob.take([S], w.tr) and _states(w)[a] == "sent"
+
+
+def test_60_the_same_text_again_during_a_take_is_judged_at_the_next():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s" % c, OPEN5)
+    _commit(w, "STUDIES.md", now - 60)
+    a = rep("the level MSE is 0.31", now)
+    w.ob.take([S], w.tr, lambda text: rep("the level MSE is 0.31", time.time() + 1))
+    assert _states(w)[a] == "held"
+
+
+def test_60_take_marks_after_it_has_printed():
+    for how in ("killed", "events", "surrogate"):
+        w = World()
+        now = int(time.time()) - 3000
+        c, rep = _checked(w, now)
+        _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c)
+        _commit(w, "STUDIES.md", now - 60)
+        rep("the level MSE is 0.31" + (" \ud83d" if how == "surrogate" else ""), now)
+        if how == "events":
+            w.ob.EVENTS_SEEN = "/proc/nope/x.json"
+            _events(w, [])
+            assert "0.31" in w.ob.take([S], w.tr)
+            continue
+        cmd = [sys.executable, os.path.join(ROOT, "tools", "outbox.py"), "take", "--session", S, "--transcript", w.tr]
+        env = dict(os.environ, **w.env)
+        if how == "killed":
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, env=dict(env, OUTBOX_NEEDS_CMD="exec sleep 5"))
+            time.sleep(3)
+            p.kill()
+            assert p.communicate()[0] == "" and set(_states(w).values()) == {"held"}
+        else:
+            r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+            assert "0.31" in r.stdout and set(_states(w).values()) == {"sent"}, r.stderr
+
+
+def test_60_two_words_checks_of_one_day_with_the_same_text_are_two():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    one = "code reviewed %s; words-check 2026-12-23 (final, list in the hand-back)" % c
+    _sec(w, one)
+    _commit(w, "STUDIES.md", now - 50)
+    rep("first", now)
+    w.ob.take([S], w.tr)
+    _sec(w, one + "; words-check 2026-12-23 (final, list in the hand-back)")
+    rep("second 0.44", now + 900)
+    assert "second 0.44" in w.ob.take([S], w.tr)
+
+
+def test_60_a_report_that_went_at_once_is_not_judged_again():
+    w = World()
+    now = int(time.time()) - 3000
+    c, rep = _checked(w, now)
+    _sec(w, "code reviewed %s; words-check 2026-12-23 on step [5]" % c)
+    _commit(w, "STUDIES.md", now - 60)
+    _commit(w, "analysis/ft_edge/n.py", now - 30)
+    w.ob.add(S, A, "the figure", "in context", t=now, study="ft_edge", at_once="h")
+    assert "Checks missing" not in w.ob.take([S], w.tr) and set(_states(w).values()) == {"sent"}

@@ -74,16 +74,17 @@ _routine_seen = {}          # report id -> (time checked, why it is not routine 
 
 def oldest_held(session, transcript):
     """the time of the oldest held report that is not routine, or None. A ROUTINE report never makes the window
-    (nothing would be sent, and a turn must print text), unless outbox.not_routine() says it is not routine; that
+    (nothing would be sent, and a turn must print text), nor does a reviewer's whose worker has ended (it is for the next
+    worker), unless outbox.wakes() says why it does; that
     reading is redone at most once a minute."""
     held = []
     for e in outbox.load(session):
-        if e["state"] != "held":
+        if e["state"] != "held" or (not e.get("study") and outbox.launched_by_agent(transcript, e["agent"])):
             continue
         if e["routine"]:
             t, why = _routine_seen.get(e["id"], (0, None))
             if time.time() - t > 60:
-                why = outbox.not_routine(e, transcript)
+                why = outbox.wakes(session, e, transcript)
                 _routine_seen[e["id"]] = (time.time(), why)
             if not why:
                 continue

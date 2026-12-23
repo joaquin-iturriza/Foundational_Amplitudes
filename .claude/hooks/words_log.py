@@ -13,7 +13,7 @@ reply_check skips. A record is human when the transcript says so (origin.kind "h
 same text in the same session within 5 minutes. Appends take a lock (two sessions at once). Never blocks: any error
 exits 0 with a note on stderr.
 
-The transcript readers here (human_records, turn_start_words, last_human_time) and the log readers (entries,
+The transcript readers here (human_records, last_human_time) and the log readers (entries,
 recent_words_of_log, span_in_log: are these his recent words, are recorded words still his) are shared with
 tools/outbox.py, tools/hook_incident.py and tools/studies_index.py. WORDS_LOG, OUTBOX_STUDIES and OUTBOX_NOTICES
 override the paths (tests)."""
@@ -150,32 +150,6 @@ def human_records(path, offset=0, last=""):
     if w.cur:
         w.last = "\n\n".join(w.cur)[-ANSWER_CHARS:]
     return end, w.last, msgs
-
-
-def turn_start_words(path):
-    """The texts Joaquin typed in the current turn: the turn's prompt when it is his, and every message of his queued
-    after it (a fact of the transcript: origin.kind "human")."""
-    words = []
-    for r in tail_records(path):
-        k = classify(r)
-        if not k or k[0] == "assistant":
-            continue
-        if k[0] in ("human", "start"):
-            words = []
-        if k[0] in ("human", "queued"):
-            words.append(k[1])
-    return words
-
-
-def recent_words(path, seconds, t=None):
-    """the texts Joaquin typed in the last `seconds` (by the transcript's timestamps)."""
-    t = t or time.time()
-    out = []
-    for r in tail_records(path):
-        k = classify(r)
-        if k and k[0] in ("human", "queued") and (_epoch(k[3]) or 0) >= t - seconds:
-            out.append(k[1])
-    return out
 
 
 def turn_start_uuid(path):

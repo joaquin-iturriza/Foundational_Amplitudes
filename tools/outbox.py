@@ -3,34 +3,35 @@
 
 Every agent report that reaches the main session is appended to .claude/outbox/<session>.jsonl with a state:
   held         blocked at UserPromptSubmit (no turn) until the batch window;
-  in context   it went through (the main session read it), not yet sent to Joaquin;
-  sent         printed by `take` (or by its release into one of his turns).
+  in context   it went straight through (the main session read it), not yet judged by `take`;
+  withheld     `take` found a check of its finding missing: named without its text, listed again under its study's
+               next checked report;
+  sent         handed over by `take`.
 A report is held only when both facts agree: this session's transcript shows tools/batch_timer.py launched in the
 background with no notice of its end since, and its pid file names a live process with the same start time. Otherwise
-it goes through (fail open). Joaquin's pause (.claude/pause) holds every report with no holder required. A live
-worker's reports are never held. A broken holder (.claude/outbox/<session>.broken) holds nothing.
+it goes through (fail open). Joaquin's pause (.claude/pause) holds every report with no holder required. A broken holder
+(.claude/outbox/<session>.broken) holds nothing. One `- at once: "<his words>" (<date>)` line in a study's section lets
+that study's next checked report through, once (agent_redesign step 60: nothing else skips the batch).
 
-    python3 tools/outbox.py take [--all]       the window message: every unsent report once;
-                                               marks them sent (--all: every session's, after a restart)
+    python3 tools/outbox.py take [--all]       the window message: every checked report once, one line per study for the
+                                               new ones whose checks are missing (--all: every session's, after a restart)
     python3 tools/outbox.py show <id>...       entries in full
     python3 tools/outbox.py unsent [--all]     one line per unsent report (for the session-start index)
-    python3 tools/outbox.py live               the live workers of this session and why
     python3 tools/outbox.py pause "<his words>" | --lift | (nothing: show)
     python3 tools/outbox.py supervisor-off "<his words>" | --lift | (nothing: show)
                                                his words of the last 30 minutes switch the turn-end supervisor check
                                                off (design H2); honoured only while they are still in his words log
 
-A report also goes through at once while its study's section holds `- at once: "<his words>" (<date>)` (design H4).
 take also prints the GUARD, MAINTAIN and ALERT events opened since the last take and each reporting study's open
 `told Joaquin` lines (design H2, H5). stop() is the main session's one turn-end check: the holder, the supervisor (its
 lock's process and heartbeat, read never taken), refused together once per turn (the question-list fact was removed
 on Joaquin's 2026-12-21 words, agent_redesign step 55).
 
-The hook (.claude/hooks/outbox_hook.py) calls prompt(), live_pre() and stop() from here. OUTBOX_DIR, OUTBOX_PAUSE,
+The hook (.claude/hooks/outbox_hook.py) calls prompt() and stop() from here. OUTBOX_DIR, OUTBOX_PAUSE,
 OUTBOX_RUNS_DB, OUTBOX_STUDIES, OUTBOX_NOTICES, OUTBOX_SUPERVISOR_LOCK, OUTBOX_SUPERVISOR_HEARTBEAT,
 OUTBOX_SUPERVISOR_OFF and OUTBOX_EVENTS_SEEN override paths (tests). The session is
 $CLAUDE_CODE_SESSION_ID unless --session is given."""
-import argparse, datetime as dt, fcntl, fnmatch, glob, hashlib, json, os, re, shlex, sqlite3, subprocess, sys, time
+import argparse, collections, datetime as dt, fcntl, fnmatch, glob, hashlib, json, os, re, shlex, sqlite3, subprocess, sys, time
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, ".claude", "hooks"))
@@ -51,10 +52,7 @@ SUP_STALE_S = 3 * 1200 + 2400   # three supervisor intervals plus PASS_LIMIT (si
 SUP_LIVED_S = 600         # a supervisor that lived this long clears its broken file
 QUICK_S, BROKEN_WINDOW_S = 60, 900   # 3 launches that ended within 60 s, inside 15 minutes: broken (as the holder)
 WINDOW_S = 600            # the batch window: the holder exits when the oldest held report is this old
-LIVE_S = 1800             # live ends 30 minutes after his newest words to the worker, once a report went through
-SPAN = 40                 # a verbatim span of his words this long marks a worker live
 FRESH_S = 900             # a notice that a report was delivered: the report came within this (notification_absorb)
-CONTEXT_CHARS = 9000      # the harness turns an additionalContext over 10,000 chars into a preview
 ENDED = ("COMPLETED", "FAILED", "TIMEOUT", "CANCELLED", "OUT_OF_MEMORY", "NODE_FAIL", "PREEMPTED", "BOOT_FAIL",
          "DEADLINE", "REMOVED", "REVOKED")
 
@@ -168,27 +166,26 @@ def key_of(agent, body):
     return sha(agent + "\0" + body_text(body))
 
 
-def add(session, agent, body, state, t=None):
-    """append one report unless the same one is there already; returns its id."""
+def as_entry(agent, body, t=None):
+    return {"agent": agent, "time": t or now(), "body": body, "routine": is_routine(body),
+            "handback": "[Subagent hand-back]" in body[:300]}
+
+
+def add(session, agent, body, state, t=None, **more):
+    """append one report unless the same one is there already; returns its id. A withheld one that arrives again (its
+    checks have closed) is taken as new; a transcript record from before it was withheld is not an arrival."""
     k = key_of(agent, body)
     with Lock(session):
         es = load(session)
-        if any(e["id"] == k for e in es):
+        old = next((e for e in es if e["id"] == k), None)
+        if old and (old["state"] != "withheld" or (t or now()) <= max(old["time"], old.get("withheld_at") or 0)):
+            if old and old["state"] == "held":
+                old["again_at"] = t or now()          # a take under way may be about to withhold it
+                save(session, es)
             return k
-        es.append({"id": k, "agent": agent, "time": t or now(), "state": state, "body": body,
-                   "routine": is_routine(body), "handback": "[Subagent hand-back]" in body[:300]})
+        es = [e for e in es if e is not old] + [dict(as_entry(agent, body, t), id=k, state=state, **more)]
         save(session, es)
     return k
-
-
-def set_state(session, ids, state):
-    with Lock(session):
-        es = load(session)
-        for e in es:
-            if e["id"] in ids:
-                e["state"] = state
-                e[state.replace(" ", "_") + "_at"] = now()
-        save(session, es)
 
 
 # ------------------------------------------------------------------ the holder: two facts
@@ -293,130 +290,16 @@ def paused():
         return None
 
 
-# ------------------------------------------------------------------ live workers
-def _norm(s):
-    return " ".join((s or "").split())
-
-
-def has_span(words, text, n=SPAN, short=()):
-    """a verbatim span of min(n, its length) characters of any of `words` is in `text` (whitespace runs count as one
-    space). A message shorter than n counts only whole and only when it is in `short` (the messages that started
-    this turn): "Off" quoted in a longer brief is chance, "do it quickly" passed on in its own turn is not."""
-    t = _norm(text)
-    short = {_norm(x) for x in short}
-    for w in words:
-        w = _norm(w)
-        if not w:
-            continue
-        if len(w) < n:
-            if w in short and re.search(r"(?<!\w)%s(?!\w)" % re.escape(w), t):
-                return True
-            continue
-        for i in range(0, len(w) - n + 1):
-            if w[i:i + n] in t:
-                return True
-    return False
-
-
-def named_files(text, limit=1 << 20):
-    """the text of every existing file an absolute path in the prompt names (a brief passed as a file)."""
-    out = []
-    for p in set(re.findall(r"(/[\w.~+-]+(?:/[\w.~+-]+)+)", text or "")):
-        try:
-            if os.path.isfile(p) and os.path.getsize(p) <= limit:
-                out.append(open(p, errors="replace").read())
-        except OSError:
-            pass
-    return out
-
-
-def live_pre(inp):
-    """PreToolUse Agent|SendMessage in the main session: the call is marked live when its prompt (or a brief file it
-    names) holds a verbatim span of a message he typed in the last 30 minutes (has_span). Never refuses."""
-    if inp.get("agent_id") or inp.get("tool_name") not in ("Agent", "SendMessage"):
-        return
-    ti = inp.get("tool_input") or {}
-    prompt = str(ti.get("prompt") or ti.get("message") or "")
-    words = words_log.recent_words(inp.get("transcript_path"), LIVE_S)
-    if not words or not has_span(words, "\n".join([prompt] + named_files(prompt)),
-                                 short=words_log.turn_start_words(inp.get("transcript_path"))):
-        return
-    session = inp.get("session_id") or "?"
-    with Lock(session):
-        marks = read_json(path(session, "live.json"), [])
-        marks.append({"tool_use_id": inp.get("tool_use_id"), "prompt_sha": sha(prompt), "time": now(),
-                      "agent": ti.get("to") if inp.get("tool_name") == "SendMessage" else None,
-                      "tool": inp.get("tool_name")})
-        write_json(path(session, "live.json"), marks)
-
-
-def _resolve(marks, transcript):
-    """fill the agent id of Agent marks from the transcript (the launch's result names it)."""
-    todo = [m for m in marks if not m.get("agent")]
-    if not todo:
-        return False
-    try:
-        data = open(transcript, "rb").read()
-    except (OSError, TypeError):
-        return False
-    changed = False
-    for m in todo:
-        tu = m.get("tool_use_id")
-        if not tu:                                 # no id in the hook input: the Agent call whose prompt matches
-            for pos, line in _lines_with(data, b'"Agent"'):
-                try:
-                    r = json.loads(line)
-                except ValueError:
-                    continue
-                for b in (r.get("message") or {}).get("content") or []:
-                    if isinstance(b, dict) and b.get("name") == "Agent" and \
-                            sha(str((b.get("input") or {}).get("prompt") or "")) == m.get("prompt_sha"):
-                        tu = b.get("id")
-            if not tu:
-                continue
-        for pos, line in _lines_with(data, tu.encode()):
-            a = re.search(rb"agentId: (a[0-9a-f]{16})", line) if b'"tool_result"' in line else None
-            if a:
-                m["agent"], changed = a.group(1).decode(), True
-                break
-    return changed
-
-
-def is_live(session, agent, transcript, t=None):
-    """design H4 (a), "actively iterating on it": the worker is live
-    - from his newest words passed to it (its newest mark) while no report since has gone through, then 30 minutes;
-      words about another study do not keep it live;
-    - or while its study's section holds a 40-character span of a message he typed in the last 30 minutes (he
-      iterates with the main session, which copies his words into the section), ending 30 minutes after it."""
-    t = t or now()
-    with Lock(session):
-        marks = read_json(path(session, "live.json"), [])
-        if _resolve(marks, transcript):
-            write_json(path(session, "live.json"), marks)
-    mine = [m for m in marks if m.get("agent") == agent]
-    if mine:
-        last = max(m["time"] for m in mine)
-        through = any(e["agent"] == agent and e["time"] > last and e["state"] != "held" for e in load(session))
-        if not through or t - last <= LIVE_S:
-            return True
-        with Lock(session):
-            write_json(path(session, "live.json"),
-                       [m for m in read_json(path(session, "live.json"), []) if m.get("agent") != agent])
-    study = study_of(agent, transcript)
-    sec = section(study) if study else None
-    words = words_log.recent_words(transcript, LIVE_S, t) if sec else []
-    return bool(words and has_span(words, sec, short=()))
-
-
+# ------------------------------------------------------------------ at once
 AT_ONCE = re.compile(r"^- at once: .*$", re.M)
 
 
-def at_once(agent, transcript):
-    """design H4 (b), "I ask for something to be done quickly": the `- at once: "<his words>" (<date>)` line the main
-    session wrote into the report's study's section, or None."""
-    study = study_of(agent, transcript)
-    m = AT_ONCE.search(section(study) or "") if study else None
-    return m.group(0) if m else None
+def at_once(session, study):
+    """design H4 (b), "I ask for something to be done quickly": the study's first `- at once: "<his words>" (<date>)` line
+    that has let no report through yet, or None (his next words make a new line)."""
+    used = {e.get("at_once") for e in load(session)}
+    lines = AT_ONCE.findall(section(study) or "") if study else []
+    return next((l for l in lines if sha(l) not in used), None)
 
 
 # ------------------------------------------------------------------ the two empty notices (from notification_absorb)
@@ -508,19 +391,19 @@ def _context(text):
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
 
 
-def release_text(entries):
-    head = ("OUTBOX: %d agent report(s) held for the batch are released into this turn; relay what is new to Joaquin "
-            "in this reply, then mark them sent with `python3 tools/outbox.py take`." % len(entries))
-    parts, used = [head], len(head)
-    for e in entries:
-        full = "--- [%s] from %s at %s%s\n%s" % (e["id"], e["agent"], iso(e["time"]), " (ROUTINE)" if e["routine"] else "",
-                                                  body_text(e["body"]))
-        short = "--- [%s] from %s: %s (full: python3 tools/outbox.py show %s)" % (e["id"], e["agent"],
-                                                                                  first_line(e["body"]), e["id"])
-        pick = full if used + len(full) < CONTEXT_CHARS and not e["routine"] else short
-        parts.append(pick)
-        used += len(pick)
-    return "\n".join(parts)
+def through_note(session, i, line, transcript):
+    """what the main session is told beside a report that was not held (a prompt hook cannot cut its text)."""
+    e = next(x for x in load(session) if x["id"] == i)
+    out = []
+    if line:
+        out.append("Report %s went through at once on %s's line `%s`, which is now used up: later reports are batched "
+                   "until his next words make a new line." % (i, e["study"], line))
+        if any(x["state"] == "held" and x.get("study") == e["study"] for x in load(session)):
+            out.append("Earlier reports of %s are held: `python3 tools/outbox.py take` before you answer." % e["study"])
+    missing = [] if e["routine"] or not e.get("study") else review_checks(session, e, e["study"], transcript)[1]
+    if missing:
+        out.append("Report %s: %s. %s" % (i, " | ".join(missing), NOT_YET if blocking(missing) else CODE_BEHIND))
+    return "\n".join(out)
 
 
 def prompt(inp):
@@ -534,25 +417,24 @@ def prompt(inp):
         return {"decision": "block", "reason": why}
     reports = agent_messages(p)
     if reports:
-        hold = bool(paused()) or (not broken(session) and not any(is_live(session, a, transcript) or
-                                                                  at_once(a, transcript) for a, _ in reports)
-                                  and holder_alive(session, transcript))
-        ids = [add(session, a, b, "held" if hold else "in context") for a, b in reports]
+        studies = [study_of(a, transcript) for a, _ in reports]
+        lines = [l if l and not is_routine(b) and not blocking(review_checks(session, as_entry(a, b), s, transcript)[1]) else None
+                 for (a, b), s, l in zip(reports, studies, [at_once(session, s) for s in studies])]
+        hold = bool(paused()) or (not broken(session) and not any(lines) and holder_alive(session, transcript))
+        ids = [add(session, a, b, "held" if hold else "in context", study=s, at_once=sha(l) if l and not hold else None)
+               for (a, b), s, l in zip(reports, studies, lines)]
         if hold:
             return {"decision": "block", "reason": "report(s) %s held for the batch window (python3 tools/outbox.py "
                     "show <id>)" % ", ".join(ids)}
-        notes = pop_notices(session)
+        notes = [through_note(session, i, l, transcript) for i, l in zip(ids, lines)] + pop_notices(session)
+        notes = [n for n in notes if n]
         return _context("\n".join(notes)) if notes else None
     notes = pop_notices(session)
     if words_log.typed(p):
-        with Lock(session):
-            es = load(session)
-            held = [e for e in es if e["state"] == "held"]
-            for e in held:
-                e["state"], e["in_context_at"] = "in context", now()
-            save(session, es)
-        if held:
-            notes.append(release_text(held))
+        n = len([e for e in load(session) if e["state"] == "held"])
+        if n:
+            notes.append("OUTBOX: %d agent report(s) are held for the batch: run `python3 tools/outbox.py take` before you "
+                         "answer Joaquin, and put what it hands over into this reply." % n)
     return _context("\n".join(notes)) if notes else None
 
 
@@ -573,19 +455,50 @@ def scan_queued(session, transcript):
             continue
         pr = pr if isinstance(pr, str) else words_log.text_of(pr)
         for a, b in MSG.findall(pr or ""):
-            add(session, a, b.strip(), "in context", words_log._epoch(r.get("timestamp")))
+            add(session, a, b.strip(), "in context", words_log._epoch(r.get("timestamp")),
+                study=study_of(a, transcript))
     st["offset"] = end
     write_json(path(session, "scan.json"), st)
 
 
+def mid_turn(inp):
+    """what the reports that reached the running turn with no prompt hook miss, judged at the main session's next tool
+    call (context_note.py), or None. shortcut: with no tool call after it, such a report is judged only at the next take."""
+    session, transcript = inp.get("session_id") or "?", inp.get("transcript_path")
+    seen = {e["id"] for e in load(session)}
+    scan_queued(session, transcript)
+    notes = [through_note(session, e["id"], None, transcript) for e in load(session)
+             if e["id"] not in seen and now() - e["time"] < 3600]      # a first scan reads old ones too
+    return "\n".join(n for n in notes if n) or None
+
+
+def closes_withheld(session, e, study, transcript, sessions=()):
+    """the ids of the study's withheld reports (in `sessions` too, after a restart) when the ROUTINE report `e` finds no
+    check that holds a finding missing ("the review I listed as open has passed"), else []: nothing else would bring
+    them back."""
+    old = [x for s in {session, *sessions} for x in load(s)
+           if x["state"] == "withheld" and study and x.get("study") == study]
+    missing = review_checks(session, e, study, transcript)[1] if old else []
+    if missing:       # only the code line is behind: once, for those the main session was not yet told are ready
+        old = [x for x in old if x.get("unchecked") and not x.get("named_ready")] if not blocking(missing) else []
+    return [x["id"] for x in old]
+
+
+def wakes(session, e, transcript):
+    """why a held ROUTINE report ends the batch window all the same, or None."""
+    if closes_withheld(session, e, e.get("study"), transcript):
+        return "it closes the checks of a withheld report"
+    return not_routine(e, transcript)
+
+
 def holder_fact(session, transcript):
     """the holder's turn-end fact (design C5), or None."""
-    # held ROUTINE reports need no wake: the holder never exits for them and take marks them sent unprinted
-    held = [e for e in load(session) if e["state"] == "held" and (not e["routine"] or not_routine(e, transcript))]
     if paused() or broken(session) or holder_alive(session, transcript):
         return None
     if "DO NOT RESTART" in last_holder_notice(transcript):
         return None
+    # held ROUTINE reports need no wake: the holder never exits for them and take marks them sent unprinted
+    held = [e for e in load(session) if e["state"] == "held" and (not e["routine"] or wakes(session, e, transcript))]
     if not held:
         return ("no batch holder runs in this session, so the next reports would each start a turn of their own. "
                 "Start it: Bash with run_in_background, `python3 tools/batch_timer.py`.")
@@ -738,9 +651,9 @@ def stop(inp):
 
 
 # ------------------------------------------------------------------ take: the window message
-def section(study):
+def section(study, text=None):
     try:
-        text = open(STUDIES).read()
+        text = open(STUDIES).read() if text is None else text
     except OSError:
         return None
     for sec in (x for x in re.split(r"(?m)^(?=## )", text) if x.startswith("## ")):   # a file may start with a section
@@ -793,6 +706,37 @@ def subagent_transcript(transcript, agent):
     return os.path.join(transcript[:-6], "subagents", "agent-%s.jsonl" % agent)
 
 
+def launched_by_agent(transcript, agent):
+    """another agent launched `agent` (its meta's spawnDepth), so its report is for that agent's study, not for Joaquin."""
+    f = subagent_transcript(transcript, agent)
+    return ((read_json(f[:-6] + ".meta.json") if f else None) or {}).get("spawnDepth", 1) > 1
+
+
+REVIEWERS = ("repo-reviewer", "notes-editor", "words-check", "claudemd-keeper")
+
+
+def running_reviews(transcript, agent, study):
+    """the study's reviewers and cold reads still at work, whatever its section says: launched by `agent`, or by an earlier
+    worker that has ended; not `finished` in the harness's meta (cleared when a message resumes one); their transcript
+    written to in the last 30 minutes, so a dead one stops counting."""
+    d = os.path.dirname(subagent_transcript(transcript, "") or "")
+    out = []
+    for p in glob.glob(os.path.join(d, "agent-*.meta.json")) if d else []:
+        m = read_json(p) or {}
+        desc = str(m.get("description") or "")
+        parent = m.get("parentAgentId")
+        if m.get("finished") or not parent or not (m.get("agentType") in REVIEWERS or re.search(r"cold.?read", desc, re.I)):
+            continue
+        pm = read_json(os.path.join(d, "agent-%s.meta.json" % parent)) or {}
+        try:
+            fresh = now() - os.path.getmtime(p[:-len(".meta.json")] + ".jsonl") < 1800
+        except OSError:
+            continue
+        if fresh and (parent == agent or (pm.get("finished") and re.split(r"[\s:]", str(pm.get("description")), maxsplit=1)[0] == study)):
+            out.append("still running: %s %s (%s)" % (m.get("agentType"), os.path.basename(p)[6:-len(".meta.json")], desc[:60]))
+    return out
+
+
 def not_routine(e, transcript):
     """why a ROUTINE report is not routine, or None: its study has runs not ended or a ready step, and its worker has
     no `site wait` pending, so nothing would carry the work on."""
@@ -825,10 +769,12 @@ def _git(*args):
     return r.stdout if r.returncode == 0 else None
 
 
-def study_commits(study, base):
+def study_commits(study, base, until=None):
     """the study's commits after `base` (all of the last 30 days when there is none): those touching analysis/<study>/
-    or whose subject starts with its name. None when git cannot read the range (base not a commit here)."""
+    or whose subject starts with its name, up to the time `until`. None when git cannot read the range (base not a commit here)."""
     rng = ["%s..HEAD" % base] if base else ["--since=30.days"]
+    if until:
+        rng.append("--until=%s" % iso(until))
     by_path = _git("log", "--format=%h", *rng, "--", "analysis/%s/" % study)
     subjects = _git("log", "--format=%h\x1f%s\x1f%(trailers:key=Studies,valueonly,separator=%x2C)", *rng)
     if by_path is None or subjects is None:
@@ -1084,41 +1030,70 @@ def design_marks(sec, study, runs):
         return "design reviewed: unreadable (git)", "after the data: unreadable (git)"
 
 
-def review_checks(e, study):
-    """design C9: the three marks a study's section must carry before its finding goes to Joaquin, each OK or MISSING."""
+WORDS_MARK = re.compile(r"words-check \d{4}-\d{2}-\d{2}(?!:)[^\n;]{0,80}")      # with a colon it is quoted by a step
+OPEN_REVIEW = re.compile(r"^\s*- (open review: (?!design).{0,90})", re.M)     # a design's is for runs not made yet
+
+
+NOT_YET = ("Its finding is not for Joaquin yet: at most \"being checked\", with no numbers, unless his own words ask for the "
+           "draft. A submission in it (with its GPU cost) or a question to him does go to him.")
+CODE_BEHIND = "Only its code review is behind: if none of these commits made its finding, it is ready; if one did, it waits."
+
+
+def blocking(missing):
+    """the missing checks that hold a finding back for certain. The study's commits since its last code review do not:
+    of 12-21 to 12-23's finished findings 7 had only a claims line or the next step's script there, so they are named
+    and the main session judges."""
+    return [m for m in missing if not m.startswith("code reviewed: MISSING, ")]
+
+
+def review_checks(session, e, study, transcript=None, open_ids=()):
+    """design C9 and agent_redesign step 60: (the line of the marks a study's section must carry before the report's
+    finding goes to Joaquin, the missing ones). Judged on the section now and on the study's commits up to the report: the
+    worker's next step does not un-review a finished finding. A words-check counts for the reports up to the study's next
+    hand-back: one recorded for an earlier finding says nothing of this one. A hand-back that take found unchecked (in an earlier
+    take, or in this one: `open_ids`) has used none up; one whose code line alone was behind may have been sent, so it has; a ROUTINE one has
+    not, unless it brought a withheld finding back (`released`). A check that cannot be read is missing."""
     sec = section(study) or ""
-    out = []
-    shas = re.findall(r"code reviewed ([0-9a-f]{7,40})\b", sec)
-    if not shas:
-        n = study_commits(study, None)
-        out.append("code reviewed: MISSING (no `code reviewed <commit>` in the section; %s commit(s) of the study in "
-                   "the last 30 days)" % ("?" if n is None else len(n)))
+    out = [" ".join(m.split()) for m in OPEN_REVIEW.findall(sec)] + running_reviews(transcript, e["agent"], study)
+    missing = list(out)
+    shas = set(re.findall(r"code reviewed ([0-9a-f]{7,40})\b", sec))
+    behind = {s: _git("rev-list", "--count", "%s..HEAD" % s) for s in shas}
+    known = [s for s in shas if behind[s] is not None]
+    if shas and not known:
+        out.append("code reviewed: MISSING (%s is not a commit of this checkout)" % ", ".join(sorted(shas)))
     else:
-        best = None
-        for s in shas:
-            n = study_commits(study, s)
-            if n is not None and (best is None or len(n) < len(best[1])):
-                best = (s, n)
-        if best is None:
-            out.append("code reviewed: MISSING (%s is not a commit of this checkout)" % ", ".join(shas))
-        elif best[1]:
+        s = min(known, key=lambda x: int(behind[x])) if known else None        # the newest on trunk, which is linear
+        n = study_commits(study, s, e["time"])
+        if s and n == []:
+            out.append("code reviewed: OK (%s covers its commits)" % s)
+        elif s and n:
+            names = (_git("show", "-s", "--format=%h \"%s\"", *n[:4]) or " ".join(n[:4])).split("\n")
             out.append("code reviewed: MISSING, %d commit(s) of the study since %s: %s" % (
-                len(best[1]), best[0], " ".join(best[1][:8]) + (" ..." if len(best[1]) > 8 else "")))
+                len(n), s, ", ".join(x[:90] for x in names if x) + (" ..." if len(n) > 4 else "")))
         else:
-            out.append("code reviewed: OK (%s covers its commits)" % best[0])
-    words = [_stamp(m) for m in re.findall(r"words-check " + _DAY, sec)]
-    day = dt.datetime.fromtimestamp(e["time"], dt.timezone.utc).strftime("%Y-%m-%d")
-    after = [t for t, timed in words if (t >= e["time"] if timed else iso(t)[:10] >= day)]
-    out.append("words-check: OK" if after else "words-check: MISSING (none dated at or after the report, %s)"
-               % iso(e["time"]))
+            out.append("code reviewed: MISSING (no `code reviewed <commit>` in the section; %s commit(s) of the study in "
+                       "the last 30 days)" % ("?" if n is None else len(n)))
+    prev = [x for x in load(session) if x.get("study") == study and x["handback"] and x["time"] < e["time"]
+            and not x.get("unchecked") and x["id"] not in open_ids and (not x["routine"] or x.get("released"))]
+    if prev and not e["handback"] and prev[-1]["agent"] == e["agent"]:
+        prev.pop()                    # a worker's message after its hand-back ("the last check is in") goes with it
+    waiting = [x["time"] for x in load(session) if x.get("study") == study and x["state"] == "withheld"]
+    since = max([x["time"] for x in prev] + [min(waiting + [e["time"]]) - 86400])    # a day before the oldest it may close
+    rev = _git("rev-list", "-1", "--before=%s" % iso(since), "HEAD", "--", "STUDIES.md")
+    then = _git("show", "%s:STUDIES.md" % rev.strip()) if rev and rev.strip() else rev
+    marks = lambda text: collections.Counter(WORDS_MARK.findall(text or ""))      # two of one day can read the same
+    new = then is not None and marks(sec) - marks(section(study, then))
+    out.append("words-check: OK" if new else "words-check: MISSING (%s)" % (
+        "git could not be read" if then is None else "none recorded since %s, the study's previous hand-back or a day before "
+        "this report" % iso(since)))
     runs = list(dict.fromkeys(RUN_ID.findall(body_text(e["body"]))))
     if runs:
         out.extend(design_marks(sec, study, runs))
     else:
         out.append("design reviewed: no run named in the report")
         out.append("after the data: no run named in the report")
-    return "checks for %s (design C9; a MISSING one is done before this finding goes to Joaquin): %s" % (
-        study, " | ".join(out))
+    missing += [x for x in out if "MISSING" in x and x not in missing]
+    return "checks for %s: %s" % (study, " | ".join(out)), missing
 
 
 TOLD = re.compile(r"told Joaquin (\d{4}-\d{2}-\d{2})")
@@ -1146,43 +1121,92 @@ def new_events():
         c.close()
     except sqlite3.Error as e:
         return ["(the run registry's events could not be read: %s)" % e]
-    write_json(EVENTS_SEEN, {"last_id": max(top, seen or 0), "time": now()})
+    try:
+        write_json(EVENTS_SEEN, {"last_id": max(top, seen or 0), "time": now()})
+    except OSError:
+        pass                    # they are listed again at the next take
     out = ["E%d %s %s: %s%s" % (i, k, key[:60], " ".join(m.split())[:240],
                                 " (since acked: %s)" % note[:80] if acked else "") for i, k, key, m, acked, note in rows]
     return out[:30] + (["... and %d more: `site events --project FA`" % (len(out) - 30)] if len(out) > 30 else [])
 
 
-def take(sessions, transcript):
-    out, ids, n, studies = [], {}, 0, []
+def short_form(e):
+    return "--- [%s] from %s at %s: %s (full: python3 tools/outbox.py show %s)" % (
+        e["id"], e["agent"], iso(e["time"]), first_line(e["body"]), e["id"])
+
+
+def take(sessions, transcript, emit=lambda text: None):
+    """the batch: checked reports, then one line per study for the reports whose checks are missing. The entries are
+    marked after `emit` has put the text out, so a crash hands them over again rather than never."""
+    routine, helpers, own, groups, done, out, withheld, n = [], [], [], {}, [], [], [], 0
+    all_unchecked, released, named, t0 = set(), set(), set(), now()
     for s in sessions:
         for e in load(s):
             if e["state"] == "sent":
                 continue
-            ids.setdefault(s, []).append(e["id"])
-            if e["routine"]:
-                why = not_routine(e, transcript)
-                if not why:
-                    continue                      # marked sent below, never printed
-                out.append("--- [%s] from %s at %s: ROUTINE, but %s: start a worker for it (design C3)\n%s" % (
-                    e["id"], e["agent"], iso(e["time"]), why, body_text(e["body"])))
-            elif e["state"] == "in context":
-                out.append("--- [%s] from %s at %s, already in your context: %s (full: python3 tools/outbox.py show "
-                           "%s)" % (e["id"], e["agent"], iso(e["time"]), first_line(e["body"]), e["id"]))
-            else:
-                out.append("--- [%s] from %s at %s\n%s" % (e["id"], e["agent"], iso(e["time"]), body_text(e["body"])))
-            n += 1
-            study = study_of(e["agent"], transcript)
-            if study and not e["routine"]:
-                out.append(review_checks(e, study))
-            if study and study not in studies:
-                studies.append(study)
-                told = told_lines(section(study))
-                if told:
-                    out.append("open commitments of %s to Joaquin (design H5; one this report makes due is done or "
-                               "told): %s" % (study, " | ".join(told)))
-    for s, i in ids.items():
-        set_state(s, set(i), "sent")
-    head = "OUTBOX: %d report(s) for Joaquin in one message." % n
+            study = e.get("study") or study_of(e["agent"], transcript)
+            if study and (not e["routine"] or closes_withheld(s, e, study, transcript, sessions)):
+                groups.setdefault(study, []).append((s, e))
+                released |= {e["id"]} if e["routine"] else set()
+                continue
+            done.append((s, e["id"], "sent"))
+            why = not_routine(e, transcript) if e["routine"] else None
+            if why:
+                routine.append("--- [%s] from %s at %s: ROUTINE, but %s: start a worker for it (design C3; its text: python3 "
+                               "tools/outbox.py show %s)" % (e["id"], e["agent"], iso(e["time"]), why, e["id"]))
+            elif not e["routine"]:
+                (helpers if launched_by_agent(transcript, e["agent"]) else own).append(short_form(e))
+    for study, es in groups.items():
+        old = [(s, e["id"]) for s, e in es if e["state"] == "withheld"]
+        es = sorted((x for x in es if x[1]["state"] != "withheld"), key=lambda x: x[1]["time"])
+        ready, open_, unchecked = [], [], []
+        for s, e in es:
+            line, missing = review_checks(s, e, study, transcript, unchecked)
+            if e.get("at_once") and not blocking(missing):
+                missing = []      # it went through at once with its code line named: not judged a second time
+            (open_ if missing else ready).append(e)
+            done.append((s, e["id"], "withheld" if missing else "sent"))
+            if missing:
+                last = missing
+                unchecked += [e["id"]] if blocking(missing) else []
+                continue
+            if old:                   # his next checked report of the study: the withheld ones have been waiting for it
+                out.append("earlier reports of %s, not checked when they came; read them (python3 tools/outbox.py show <id>), what the "
+                           "report below does not replace goes to him with it, unless you sent it already: %s" % (
+                    study, " ".join(i for _, i in old)))
+                done, old = done + [(s2, i, "sent") for s2, i in old], []
+            out.append(short_form(e) if e["state"] != "held" else "--- [%s] from %s at %s\n%s" % (
+                e["id"], e["agent"], iso(e["time"]), body_text(e["body"])))
+            out.append(line)
+        if len(ready) > 1:
+            out.append("%s has %d reports here: one message, the later one holds where they differ." % (study, len(ready)))
+        if ready and open_ and open_[-1]["time"] > ready[-1]["time"]:
+            out.append("%s's later report [%s] is not checked and may correct the above: read it (`show`) before you send."
+                       % (study, open_[-1]["id"]))
+        told = told_lines(section(study)) if ready else []
+        if told:
+            out.append("open commitments of %s to Joaquin (design H5; one this report makes due is done or told): %s" % (
+                study, " | ".join(told)))
+        if open_:
+            hb = [e for e in open_ if e["handback"]]
+            withheld.append("  %s: %s%s: %s%s" % (study, " ".join("[%s]" % e["id"] for e in open_), "; handed back at %s"
+                            % iso(hb[-1]["time"]) if hb else "", " | ".join(last), "" if blocking(last) else ". " + CODE_BEHIND + (
+                               " Withheld before it, and ready with it: %s" % " ".join("[%s]" % i for _, i in old) if old else "")))
+        n += len(ready)
+        all_unchecked |= set(unchecked)
+        if open_ and not blocking(last):
+            named |= {i for _, i in old}
+    head = ("OUTBOX: %d report(s) for Joaquin in one message." % n if n else "OUTBOX: nothing for Joaquin in this batch: do "
+            "what is below for you and end the turn with one short line.")
+    if withheld:
+        out += ["", "Checks missing. %s A worker that handed back with work left is replaced in this turn. The text: python3 "
+                "tools/outbox.py show <id>" % NOT_YET] + withheld
+    if helpers:
+        out += ["", "From reviewers whose worker has ended: for the study's worker, not for "
+                "Joaquin:"] + helpers
+    if own:
+        out += ["", "From agents you launched for no study (read each: `show`; what he asked for goes to him):"] + own
+    out += routine
     ev = new_events()
     if ev:
         out += ["", "Raised by the supervisor or the guards since the last take (fix each by a mechanical-worker, or "
@@ -1193,8 +1217,23 @@ def take(sessions, transcript):
     notes = pop_notices(sessions[0] if sessions else "?")
     if notes:
         out += [""] + notes
-    tail = [] if paused() else ["Restart the holder now: Bash with run_in_background, `python3 tools/batch_timer.py`."]
-    return "\n".join([head] + out + [""] + tail)
+    tail = [] if paused() or any(pid_ok(s) for s in sessions) else ["Restart the holder now: Bash with run_in_background, `python3 tools/batch_timer.py`."]
+    text = "\n".join([head] + out + [""] + tail)
+    emit(text)
+    for s in {x[0] for x in done}:
+        with Lock(s):
+            es, now_ = load(s), {i: st for s2, i, st in done if s2 == s}
+            for e in es:
+                e.update({"named_ready": True} if e["id"] in named else {})
+                if now_.get(e["id"]) == "withheld" and (e.get("again_at") or 0) > t0:
+                    continue                          # it arrived again meanwhile: judged at the next take
+                if e["id"] in now_:
+                    e["state"] = now_[e["id"]]
+                    e[e["state"] + "_at"] = now()
+                    e.update({"unchecked": True} if e["id"] in all_unchecked else {})
+                    e.update({"released": True} if e["id"] in released else {})
+            save(s, es)
+    return text
 
 
 NEEDS_CMD = os.environ.get("OUTBOX_NEEDS_CMD") or "python3 %s --told" % shlex.quote(
@@ -1220,7 +1259,7 @@ def transcript_of(session):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["take", "show", "unsent", "live", "pause", "supervisor-off"])
+    ap.add_argument("cmd", choices=["take", "show", "unsent", "pause", "supervisor-off"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--session", default=os.environ.get("CLAUDE_CODE_SESSION_ID") or "?")
     ap.add_argument("--transcript", help="the session's transcript (default: found from the session id)")
@@ -1231,27 +1270,22 @@ def main(argv=None):
     allsess = sorted(b for b in (os.path.basename(p)[:-6] for p in glob.glob(os.path.join(DIR, "*.jsonl")))
                      if "." not in b)  # <session>.holder.jsonl is the holder's log, not an outbox
     if a.cmd == "take":
-        print(take(allsess if a.all else [a.session], tr))
+        sys.stdout.reconfigure(errors="backslashreplace")       # one bad character must not stop every later take
+        take(allsess if a.all else [a.session], tr, lambda text: print(text, flush=True))
     elif a.cmd == "show":
         for s in allsess:
             for e in load(s):
                 if e["id"] in a.args:
-                    print("--- [%s] from %s at %s, %s\n%s" % (e["id"], e["agent"], iso(e["time"]), e["state"],
-                                                            body_text(e["body"])))
+                    study = None if e["routine"] or e["state"] == "sent" else e.get("study") or study_of(e["agent"], tr)
+                    missing = review_checks(s, e, study, tr)[1] if study else []
+                    print("--- [%s] from %s at %s, %s%s\n%s" % (e["id"], e["agent"], iso(e["time"]), e["state"],
+                          ", NOT CHECKED: " + " | ".join(missing) if missing else "", body_text(e["body"])))
     elif a.cmd == "unsent":
         for s in (allsess if a.all else [a.session]):
             for e in load(s):
-                if e["state"] != "sent":
+                if e["state"] != "sent" and not (e["state"] == "withheld" and now() - e["time"] > 7 * 86400):
                     print("%s [%s] %s from %s at %s: %s" % (s[:8], e["id"], e["state"], e["agent"], iso(e["time"]),
-                                                            first_line(e["body"])))
-    elif a.cmd == "live":
-        marks = read_json(path(a.session, "live.json"), [])
-        _resolve(marks, tr)
-        for m in marks:
-            print("%s via %s at %s: %s" % (m.get("agent") or "?", m.get("tool"), iso(m["time"]),
-                                         "live" if m.get("agent") and is_live(a.session, m["agent"], tr) else "ended"))
-        if not marks:
-            print("no live worker in session %s" % a.session)
+                          "a report of %s" % e["study"] if e.get("study") else first_line(e["body"])))
     elif a.cmd == "pause":
         if a.lift:
             if os.path.exists(PAUSE):

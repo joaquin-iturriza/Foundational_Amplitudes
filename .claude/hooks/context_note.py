@@ -1,7 +1,8 @@
 """PostToolUse note (never a refusal): tells an agent how full its context is, because it cannot see that itself.
 A subagent past WORKER_AT is told to write where it stands into its STUDIES.md section and end; the main session,
 NOTE_BELOW tokens before auto-compaction, is told to write into STUDIES.md whatever of Joaquin's words and state is
-not there yet. Repeated every STEP tokens past the mark. Compaction loses detail; ending on files loses none."""
+not there yet. Repeated every STEP tokens past the mark. Compaction loses detail; ending on files loses none.
+For the main session it also carries tools/outbox.py mid_turn(): what a report that arrived in mid-turn misses."""
 import json, os, sys
 
 
@@ -70,6 +71,13 @@ def note(inp, tokens):
 def main():
     inp = json.load(sys.stdin)
     msg = note(inp, context_tokens(transcript(inp)))
+    if not inp.get("agent_id"):
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+            import outbox
+            msg = "\n".join(m for m in (msg, outbox.mid_turn(inp)) if m)
+        except Exception as e:      # noqa: BLE001  (a note is never worth a failed hook)
+            print("context_note.py: %r" % (e,), file=sys.stderr)
     if msg:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": msg}}))
     return 0

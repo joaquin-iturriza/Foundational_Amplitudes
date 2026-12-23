@@ -2,11 +2,10 @@
 """The outbox hook (design C5): the logic is in tools/outbox.py.
 
     outbox_hook.py prompt   UserPromptSubmit: blocks the two empty agent notices; holds a report (no turn) only when
-                            the holder is alive by both facts or Joaquin paused, else lets it through; releases the
-                            held reports into his typed turn; carries the dispatcher's one-line notices
-    outbox_hook.py live     PreToolUse Agent|SendMessage: marks a worker live (a verbatim span of his words this turn)
+                            the holder is alive by both facts or Joaquin paused, else lets it through with what its
+                            checks miss; tells his typed turn that reports are held; carries the dispatcher's one-line notices
     outbox_hook.py stop     Stop: logs reports that came in as queued commands; then the main session's one turn-end
-                            check (design H2): no holder, no live or a hung supervisor, a question without the list,
+                            check (design H2): no holder, no live or a hung supervisor,
                             judged together and refused once per turn in one message (question_check.py retired)
 
 Any error of its own exits 0 with a note on stderr: the prompt goes through, the call and the turn end are allowed."""
@@ -23,8 +22,6 @@ def main(mode):
         out = outbox.prompt(inp)
         if out:
             print(json.dumps(out))
-    elif mode == "live":
-        outbox.live_pre(inp)
     elif mode == "stop":
         rc, msg = outbox.stop(inp)
         if rc:
