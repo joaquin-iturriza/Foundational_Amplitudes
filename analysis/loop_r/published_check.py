@@ -70,6 +70,34 @@ def placed():
     return out
 
 
+def sample(recipe, rows):
+    """each one-loop pool's first rows (momenta, V/B, colour correlations) as one line of base64 npz, for local reads"""
+    import base64
+    import io
+    import yaml
+    from analysis.loop_r.cat_loop_ready import pools_of
+    from experiment import AmplitudeExperiment as E
+    procs = yaml.safe_load(open(recipe))["processes"]
+    names = list(procs) if isinstance(procs, dict) else [q["name"] for q in procs]
+    for n in [n for n in names if re.search(r"_nlo", n)] + ["uubar_ddbarg_qcdborn_nlo"]:
+        try:
+            f = sorted(pools_of(n), key=lambda q: ["_test" in q, "_val" in q].index(True) if "_test" in q or "_val" in q else 2)
+            x = np.load(f[0], mmap_mode="r")
+            m = min(rows, len(x))
+            P = (x.shape[1] - 1) // 5
+            legs, cc = E._cc_born_of_pool(f[0], m)
+            d = {"p": np.asarray(x[:m, :4 * P], float), "pdg": np.asarray(x[0, 4 * P:-1]).astype(int),
+                 "vb": np.asarray(x[:m, -1], float) / E._born_of_pool(f[0], m)[:m, 0]}
+            if cc is not None:
+                d.update(cc=np.asarray(cc), legs=np.asarray(legs))
+            b = io.BytesIO()
+            np.savez_compressed(b, **d)
+            print(f"PUBSAMPLE {n} " + base64.b64encode(b.getvalue()).decode(), flush=True)
+        except Exception as ex:   # one pool that cannot be read is listed, the others go on
+            print(f"PUBSAMPLE_ERR {n} {type(ex).__name__}: {str(ex)[:200]}", flush=True)
+    print("PUBSAMPLE_DONE")
+
+
 def pools(recipe, rows):
     import yaml
     from analysis.loop_r.cat_loop_ready import iqr, pools_of
@@ -118,7 +146,7 @@ if __name__ == "__main__":
     ap.add_argument("recipe", nargs="?")
     ap.add_argument("--rows", type=int, default=50000)
     a = ap.parse_args()
-    if a.cmd == "pools":
-        pools(a.recipe, a.rows)
+    if a.cmd in ("pools", "sample"):
+        globals()[a.cmd](a.recipe, a.rows)
     else:
         globals()[a.cmd]()
