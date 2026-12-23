@@ -189,9 +189,9 @@ def _Lside(p, s):
 
 
 def _tu(p, pdg=(0,) * 4):
-    """|t|, |u| of a 2 -> 2; to a heavy quark |t - m^2| = 2 p_1.p_3, its propagator"""
-    return [np.abs(2 * _dot(p[:, 0], p[:, k])) if HEAVY in np.abs(pdg[2:]) else np.abs(_dot(p[:, 0] - p[:, k], p[:, 0] - p[:, k]))
-            for k in (2, 3)]
+    """|t|, |u| of a 2 -> 2; to a heavy quark |t - m^2|, its propagator (2 p_1.p_3 on shell)"""
+    m2 = [_dot(p[:, k], p[:, k]) for k in (2, 3) if abs(int(pdg[k])) == HEAVY]
+    return [np.abs(_dot(p[:, 0] - p[:, k], p[:, 0] - p[:, k]) - (np.minimum(m2[0], m2[-1]) if m2 else 0.0)) for k in (2, 3)]
 
 
 def _w_side(pdg, X):
