@@ -9,7 +9,7 @@
 # per-checkpoint read of that run (analysis/ft_edge/trajectory.py) in the same job, on the same GPU.
 #   job_traj.sh <run_dir relative to the checkout> [--keep-steps] [--source <trial dir>] [--also <finished run dir>]... -- <run_trial.py arguments>
 # The step checkpoints go to the job's transient scratch (training.save_model_at_steps_dir), read there; the reader
-# keeps the first and the last in <run_dir>/models. --also: the step-0 and best CKA of a finished run (the design's
+# keeps the last in <run_dir>/models. --also: the step-0 and best CKA of a finished run (the design's
 # range check), written to <run_dir>/cka_<its name>.json. --keep-steps: every step checkpoint is kept gzipped in
 # <run_dir>/models (ft_edge step 17: later reads of the same run need them; trajectory.py reads .pt.gz).
 _CCORCH_ROOT="${CCORCH_PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/../.." && pwd)}}"

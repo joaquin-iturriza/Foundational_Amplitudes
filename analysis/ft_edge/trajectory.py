@@ -20,7 +20,7 @@ and once: val median |r| along theta(a) = (1 - a) theta_0 + a theta_best, N_ALPH
     python analysis/ft_edge/trajectory.py <run_dir> [--ckpt-dir D] [--source TRIAL_DIR]   # -> <run_dir>/trajectory.json
     python analysis/ft_edge/trajectory.py <old run_dir> --best-only --out <json>          # step 0 and best, no steps
 --ckpt-dir: where the step checkpoints are (training.save_model_at_steps_dir, the job's transient scratch; default
-<run_dir>/models); the first and the last are copied gzipped into <run_dir>/models, the rest stay transient inputs.
+<run_dir>/models); the last is copied gzipped into <run_dir>/models, the rest stay transient inputs.
 --source: the trial whose config.yaml the run repeats; every key that differs is listed in the json (config_diff).
 --best-only: the measures of step 0 and of the best checkpoint of a finished run (the CKA range check of the design).
 --outputs-only (ft_edge step 22 Part A; job_outputs.sh, a GPU job since a CC CPU job ran out of memory): only the network's mean output mu on the first N_VAL val
@@ -656,7 +656,7 @@ def main():
     if os.path.abspath(ckdir) != os.path.join(rd, "models"):
         import gzip
         rec["kept"] = []
-        for p in sorted({ck[0], ck[-1]}) if ck else ():    # the first and the last step stay with the run
+        for p in ck[-1:]:    # the last step alone stays with the run (CC's disk, 2026-12-23: 14 MB a step, and no read took the first)
             dst = os.path.join(rd, "models", os.path.basename(p) + ("" if p.endswith(".gz") else ".gz"))
             with open(p, "rb") as fi, gzip.open(dst, "wb", compresslevel=9) as fo:
                 shutil.copyfileobj(fi, fo)
