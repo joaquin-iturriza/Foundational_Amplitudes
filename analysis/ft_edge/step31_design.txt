@@ -56,11 +56,12 @@ C. Other training sizes: one-loop t t~ at D_train = 1000 and 10^4, 8500 steps, S
    rho is 37.5 at both sizes, so H1 predicts the same cost at both and H2 a cost that follows 1/E(S): C is the part that best tells the two apart.
 
 D. The parent's own error along the angle: dsave_parent_treesin_r4 on the 10^4 test events of tree-level e+e- -> t t~, a process of its training (test, since its checkpoint was selected on the validation pool). One short GPU job,
-   scripts/job_zero_shot_parent.sh with ZS_ARGS="--split test --eval-subsample 10000", PROBE_RECIPES=recipes/catalog_v4_datasaving_epem_ttx.yaml, ZS_SAVE=ftedge_s31_angle; ln r against cos(theta_t) from the pool's momenta.
+   scripts/job_zero_shot_parent.sh with PARENTS=runs/data_saving/dsave_parent_treesin_r4, ZS_ARGS="--split test --eval-subsample 10000", PROBE_RECIPES=recipes/catalog_v4_datasaving_epem_ttx.yaml, ZS_SAVE=ftedge_s31_angle; ln r against cos(theta_t) from the pool's momenta (s31_angle.py).
    R = the geometric mean of |ln r| at cos < -0.99 over that at cos > 0.99, on 362 < sqrt(s) < 1000 GeV, the target's range (the parent's process spans 345 to 6000: the full range is told beside, without a label).
    95% interval from 1000 bootstraps of the events. Fewer than 30 events at either end: no label. The interval above 1: "the parent is worse at the same end as the fine-tune: consistent with an inherited end"; below 1: "at the other
    end"; else "no asymmetry of the parent resolved". Told beside: the same for V/B's fine-tunes from data/step26 (pool read), and both ends against |cos| < 0.5. One network, one seed, |M|^2 and not V/B.
    In every outcome the next read is the fitted output layer's step-0 error along the angle; no parent is redesigned on D alone.
+   After it: the parent and the step-0 output layer both worse at cos = -1: the next design is the parent's sampling of the angle's ends; only the step-0 layer worse: the head fit; neither: the error arises in the fine-tune's training.
 
 Read of B and C. E: val median |ln r| at the last step (as in steps 21 to 27); q(x, y) = E(x)/E(y), ratio of geometric means over seeds, band b = exp(2 se). Beside each, told in the same sentence when it disagrees beyond
  its band: the test median at the lowest-val-loss checkpoint, MSE(ln r) on val, and the per-region medians. E / sigma is told for every arm. E, the last block's linear fit and the distance per block along k/T are drawn for all of B's and C's arms.
@@ -72,7 +73,8 @@ Labels. Every ratio by itself, by one rule: q > b "costs" (for LP or LPs in the 
    H1: g = 1; c(1000) = c(10^4) = c2 = 8.38 (band 1.78, so 4.7 to 14.9; t t~ at S's settings, whose mean is the parent's: a 1.05x effect); c1 between 1.1 and 7.8 (t t~'s at rho 6.1 and 15 with their bands: c1 hardly tests H1).
    H2: g = c(10^4)/c(1000) as predicted next; c(D) = max(1, k 5.474 / E(S, D)); c1 = max(1, k 5.474 / E(S)); c2 = max(1, k 21.4 / E(S)).
    A form is "contradicted" by a ratio when the measured range q/b to q x b does not meet its predicted range; otherwise "not contradicted". Every ratio's verdict is told for both forms.
-   Which is closer: the one g does not contradict, when g contradicts only the other; else the one that fewer of c(1000), c(10^4), c1, c2 contradict; a tie: "not told apart". Without B (gate not passed) c1 and c2 drop out.
+   Which is closer: the one g does not contradict, when g contradicts only the other; else the one that fewer of c(1000), c(10^4), c1, c2 contradict; a tie: "not told apart".
+   Where the count decides it is said that the count favours the vaguer form (H1's ranges span a factor 3.2 for c2 and c(D) and 7 for c1, H2's 2 or less). A form named closer that g itself contradicts is told as "closer, but contradicted by g". Without B (gate not passed) c1 and c2 drop out.
 
 What each outcome changes. No outcome withdraws the D746 question.
  c1 costs, w above: the fine-tune at its parent's normalization loses to scratch on a second process; A's list goes to him with it, added to his open question; fine-tunes on such targets are reported beside from scratch at the parent's
@@ -81,7 +83,7 @@ What each outcome changes. No outcome withdraws the D746 question.
  c1 costs, w not resolved: seeds 47-50 for S and LP (3.2 GPU-h, s31_submit.py --extra-seeds), once; the report says w was read twice, with the four-seed value beside; then told as not resolved.
  c1 no cost as large as 2.4x, or helps: the question on D746 is narrowed to targets whose scratch error lies below k x sigma_parent (H2) or to larger rho (H1), whichever is closer.
  c1 not resolved: nothing is concluded from c1; c2 and C stand by themselves.
- The exposure list (A): H2 closer: ordered by k x sigma_parent over scratch's error; H1 closer: by rho; not told apart: told with both columns and no order.
+ The exposure list (A): H2 closer: ordered by k x sigma_parent over scratch's error; H1 closer: by rho; H1 closer but contradicted by g (the cost then changes at fixed rho), or not told apart: told with both columns and no order.
  g grows: small-data fine-tunes need no change of normalization, and the question to him is about the large sizes. Shrinks: the reverse. Not resolved: said so, c and w at each size told; next, D = 3 x 10^4 if H2 is contradicted by neither B nor C.
  w at each size: kept at 1000 and lost at 10^4, or lost at 1000 and kept at 10^4: the size at which fine-tuning pays is told. Lost at all three: told for t t~ only. Not resolved at a size: told with its range.
  r below, as on t t~ (0.646x at 34000 steps): the slowed output row is proposed to him as the default for fine-tunes at a wide normalization, since it leaves the normalization the parent's. Not below: kept as a t t~ read.

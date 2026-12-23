@@ -38,7 +38,8 @@ def closer(H):
     if "g" in H and bad("g", "H1") != bad("g", "H2"):
         return "H2" if bad("g", "H1") else "H1"
     n1, n2 = (sum(bad(n, h) for n in H if n != "g") for h in ("H1", "H2"))
-    return "H1" if n1 < n2 else "H2" if n2 < n1 else "not told apart"
+    h = "H1" if n1 < n2 else "H2" if n2 < n1 else None
+    return "not told apart" if h is None else h + " (by the count" + (", but contradicted by g)" if "g" in H and bad("g", h) else ")")
 
 
 def load():
@@ -133,7 +134,7 @@ def self_test():
     assert r["hypotheses"]["c2"]["H2"][2] == "not contradicted" and r["g"]["label"].startswith("the cost grows")
     assert r["hypotheses"]["g"]["H1"][2] == "contradicted" and r["hypotheses"]["g"]["H2"][2] == "not contradicted" and r["closer"] == "H2"
     c, n = [1, 1, "contradicted"], [1, 1, "not contradicted"]
-    assert closer({"g": {"H1": n, "H2": n}, "c1": {"H1": n, "H2": c}}) == "H1" and closer({"g": {"H1": c, "H2": c}}) == "not told apart"
+    assert closer({"g": {"H1": n, "H2": n}, "c1": {"H1": n, "H2": c}}) == "H1 (by the count)" and closer({"g": {"H1": c, "H2": c}}) == "not told apart"
     assert r["B"]["c2"]["val_med"]["label"] == "costs" and r["B"]["w"] == {}
     print("self-test ok")
 
