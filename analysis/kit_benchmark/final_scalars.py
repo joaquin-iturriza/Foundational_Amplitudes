@@ -88,7 +88,8 @@ def mc():
                    "mcerr": {"label": r"$\delta_{\rm MC}\sigma/\sigma$, Monte Carlo", "color": "grey", "marker": "o", "open": True}},
           "panels": [{"label": ""}], "xscale": "log", "xlabel": r"$|\hat\sigma/\sigma-1|$, $\delta_{\rm MC}\sigma/\sigma$",
           "row_in": 0.26, "band": 4, "join": False}, "mc_bias_seeds")
-    print(json.dumps({f"{d['row']}.{d['arm']}": d["x"] for d in recs}))
+    q = {v: k for k, v in ROWS.items()}
+    print(json.dumps({f"{q[d['row']]}.{d['arm']}": d["x"] for d in recs}))
 
 
 def curves():
