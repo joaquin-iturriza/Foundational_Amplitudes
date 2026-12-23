@@ -181,7 +181,7 @@ def small_lr(tr):
     """no label: at k = T each small lr on both standardizations. q_s the gap at one equal small lr, kappa its cost at the target's own standardization, u and own the error against
     the exchange from 23320 and the unchanged run"""
     out = {}
-    for n, f in (("7.65", lambda a: a), ("40.3", M40.get)):
+    for n, f in (("by7p65", lambda a: a), ("by40p3", M40.get)):
         x, y = f("SPatS_down3540"), f("S_down3540")
         if all(set(SEEDS) <= set(tr.get(a, {})) for a in (x, y)):
             e = lambda a: E(tr, a, "end")
@@ -252,7 +252,7 @@ def test_med():
     for a, own, sd, f in (*((a, "resumed " + o, SEEDS, paired) for a, o in A.items()), ("LP_head0", "LP", SIX, paired), ("SPatS_head0", "SPatS", SIX, paired),
                           ("LP_head0", "SPatS_head0", SIX, ratio), ("LP_head0", "S", SIX, ratio), ("LP_down3540", "SPatS_down3540", SEEDS, ratio)):
         sd = [s for s in sd if (a, s) in v and (own, s) in v]
-        out[f"{a}/{own}"] = {"n": len(sd), **rb(*f([v[a, s] for s in sd], [v[own, s] for s in sd]))} if len(sd) > 1 else {"n": len(sd)}
+        out[f"{a}/{own}".replace(" ", "_")] = {"n": len(sd), **rb(*f([v[a, s] for s in sd], [v[own, s] for s in sd]))} if len(sd) > 1 else {"n": len(sd)}
     return out
 
 

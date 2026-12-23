@@ -138,7 +138,7 @@
   }
  },
  "small_lr": {
-  "7.65": {
+  "by7p65": {
    "q_s": {
     "ratio": 5.11,
     "band": 1.5
@@ -360,22 +360,22 @@
   }
  },
  "test_med": {
-  "S_up3540/resumed S": {
+  "S_up3540/resumed_S": {
    "n": 3,
    "ratio": 0.991,
    "band": 4.78
   },
-  "SPatS_down3540/resumed SPatS": {
+  "SPatS_down3540/resumed_SPatS": {
    "n": 3,
    "ratio": 2.13,
    "band": 1.37
   },
-  "LP_down3540/resumed LP": {
+  "LP_down3540/resumed_LP": {
    "n": 3,
    "ratio": 0.244,
    "band": 5.92
   },
-  "S_down3540/resumed S": {
+  "S_down3540/resumed_S": {
    "n": 3,
    "ratio": 0.928,
    "band": 2.95
