@@ -1,0 +1,295 @@
+{
+ "kind": "panels",
+ "out": "analysis/ft_edge/figs/ft_edge_s24_ratios",
+ "sharey": false,
+ "legend_spare": true,
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "lower left",
+ "arms": {
+  "a": {
+   "label": "scratch, own: lr $\\times7.65$",
+   "color": "blue",
+   "marker": "o",
+   "ms": 5,
+   "line": ""
+  },
+  "b": {
+   "label": "scratch, parent's: lr $/7.65$",
+   "color": "green",
+   "marker": "D",
+   "ms": 5,
+   "line": ""
+  },
+  "d": {
+   "label": "scratch, parent's: head's lr $/37.5$",
+   "color": "green",
+   "marker": "s",
+   "ms": 5,
+   "line": ""
+  },
+  "f": {
+   "label": "scratch, own: head's lr $\\times37.5$",
+   "color": "blue",
+   "marker": "^",
+   "ms": 5,
+   "line": ""
+  },
+  "c": {
+   "label": "fine-tuned: lr $/4.55$",
+   "color": "sky",
+   "marker": "v",
+   "ms": 5,
+   "line": ""
+  },
+  "e": {
+   "label": "fine-tuned: head's lr $/37.5$",
+   "color": "sky",
+   "marker": "P",
+   "ms": 5,
+   "line": ""
+  },
+  "q0": {
+   "label": "unchanged runs",
+   "color": "grey",
+   "marker": "_",
+   "ms": 14,
+   "line": ""
+  }
+ },
+ "records": [
+  {
+   "panel": 0,
+   "arm": "a",
+   "x": 0,
+   "y": 1.71,
+   "yerr": [
+    0.2849999999999999,
+    0.3420000000000001
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "q0",
+   "x": 0,
+   "y": 10.1
+  },
+  {
+   "panel": 0,
+   "arm": "b",
+   "x": 1,
+   "y": 2.46,
+   "yerr": [
+    0.7153191489361701,
+    1.0086
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "q0",
+   "x": 1,
+   "y": 10.1
+  },
+  {
+   "panel": 0,
+   "arm": "d",
+   "x": 2,
+   "y": 7.17,
+   "yerr": [
+    1.4340000000000002,
+    1.7925000000000004
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "q0",
+   "x": 2,
+   "y": 10.1
+  },
+  {
+   "panel": 0,
+   "arm": "f",
+   "x": 3,
+   "y": 1.14,
+   "yerr": [
+    0.18999999999999995,
+    0.22799999999999998
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "q0",
+   "x": 3,
+   "y": 10.1
+  },
+  {
+   "panel": 0,
+   "arm": "c",
+   "x": 4,
+   "y": 2.52,
+   "yerr": [
+    0.36615384615384583,
+    0.4283999999999999
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "q0",
+   "x": 4,
+   "y": 5.9
+  },
+  {
+   "panel": 0,
+   "arm": "e",
+   "x": 5,
+   "y": 3.75,
+   "yerr": [
+    0.3409090909090913,
+    0.375
+   ]
+  },
+  {
+   "panel": 0,
+   "arm": "q0",
+   "x": 5,
+   "y": 5.9
+  },
+  {
+   "panel": 1,
+   "arm": "a",
+   "x": 0,
+   "y": 2.64,
+   "yerr": [
+    0.458181818181818,
+    0.5543999999999998
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "q0",
+   "x": 0,
+   "y": 5.26
+  },
+  {
+   "panel": 1,
+   "arm": "b",
+   "x": 1,
+   "y": 4.68,
+   "yerr": [
+    0.8439344262295081,
+    1.0295999999999994
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "q0",
+   "x": 1,
+   "y": 5.26
+  },
+  {
+   "panel": 1,
+   "arm": "d",
+   "x": 2,
+   "y": 3.97,
+   "yerr": [
+    0.8684375000000002,
+    1.1116000000000006
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "q0",
+   "x": 2,
+   "y": 5.26
+  },
+  {
+   "panel": 1,
+   "arm": "f",
+   "x": 3,
+   "y": 1.53,
+   "yerr": [
+    0.30600000000000005,
+    0.38250000000000006
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "q0",
+   "x": 3,
+   "y": 5.26
+  },
+  {
+   "panel": 1,
+   "arm": "c",
+   "x": 4,
+   "y": 2.76,
+   "yerr": [
+    0.9442105263157894,
+    1.4352
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "q0",
+   "x": 4,
+   "y": 2.24
+  },
+  {
+   "panel": 1,
+   "arm": "e",
+   "x": 5,
+   "y": 1.45,
+   "yerr": [
+    0.4068345323741007,
+    0.5654999999999999
+   ]
+  },
+  {
+   "panel": 1,
+   "arm": "q0",
+   "x": 5,
+   "y": 2.24
+  }
+ ],
+ "ncols": 3,
+ "xscale": "linear",
+ "panels": [
+  {
+   "label": "during the decay",
+   "ylabel": "$E_{\\rm parent's}/E_{\\rm own}$",
+   "yscale": "log",
+   "xticks": [],
+   "hlines": [
+    1
+   ],
+   "ylim": [
+    0.7,
+    16
+   ],
+   "yticks": [
+    1,
+    2,
+    5,
+    10
+   ]
+  },
+  {
+   "label": "last step",
+   "ylabel": "$E_{\\rm parent's}/E_{\\rm own}$",
+   "yscale": "log",
+   "xticks": [],
+   "hlines": [
+    1
+   ],
+   "ylim": [
+    0.7,
+    16
+   ],
+   "yticks": [
+    1,
+    2,
+    5,
+    10
+   ]
+  }
+ ]
+}

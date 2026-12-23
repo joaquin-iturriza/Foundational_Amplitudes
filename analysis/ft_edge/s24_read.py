@@ -167,6 +167,14 @@ def read(tr):
             l = np.log(E(tr, a + "_f64", "end") / E(tr, a, "end"))   # paired by seed
             g, b = float(np.exp(l.mean())), float(np.exp(2 * l.std(ddof=1) / np.sqrt(len(l))))
             out["f64"][a] = {"g": r3(g), "b": r3(b), "label": "rounding costs" if g < 1 / b else "no cost resolved"}
+    # no label: each changed run over its own unchanged run (paired by seed: ratio, band, lowest and highest seed), and every arm over S per step
+    out["own"] = {}
+    for a in (x for c in COLS for x in c if full(x)):
+        for rd in ("mid", "end"):
+            l = np.log(E(tr, a, rd) / E(tr, base(a), rd))
+            out["own"].setdefault(a, {})[rd] = {"ratio": r3(np.exp(l.mean())), "b": r3(np.exp(2 * l.std(ddof=1) / np.sqrt(len(l)))), "lo": r3(np.exp(l.min())), "hi": r3(np.exp(l.max()))}
+    out["over_S"] = {a: {str(k): r3(gm([tr[a][s][k]["val"]["med_r"] / tr["S"][s][k]["val"]["med_r"] for s in SEEDS])) for k in sorted(set.intersection(*(set(tr[a][s]) for s in SEEDS))) if k > 0}
+                     for a in tr if full(a) and a != "S"}
     out["conclusions"] = conclude(out["pairs"])
     out["E"] = {a: {rd: r3(gm(E(tr, a, rd))) for rd in ("mid", "end")} for a in tr if full(a)}
     out["D"] = {a: {str(k): div(D(tr, a, (k,)), 1) for k in PAIRS} for a in tr if full(a)}
@@ -235,35 +243,38 @@ def plot(name, spec):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
-def arm(a, line):
-    lab = NAME[base(a)] + (",\n" + CHANGE[a] if a in CHANGE else "")
-    return {"label": lab, "color": LAB[base(a)][1], "marker": LAB[base(a)][2], "ms": 3.5, "line": line, **({"open": True} if a in CHANGE else {})}
-
-
-def fig_step(tr, name):
-    """E against D at the three pairs, before and after the step: one curve if the step sets the error"""
-    arms, rec = {}, []
-    for a in [x for x in (*CTL, *COLS[0], *COLS[1]) if set(tr.get(x, {})) == set(SEEDS) and D(tr, x)]:   # a run without its outputs-only read has no step size
-        arms[a] = arm(a, "")
-        for i in (0, 1):
-            for k in PAIRS:
-                v = [tr[a][s][k + i]["val"]["med_r"] for s in SEEDS]
-                rec.append({"panel": i, "arm": a, "x": D(tr, a, (k,)), "y": gm(v), "yerr": [gm(v) - min(v), max(v) - gm(v)]})
-    lab = (r"$\mathrm{med}_{\rm val}|\ln r|$ before the step", r"$\mathrm{med}_{\rm val}|\ln r|$ after the step")
-    plot(name, {"arms": arms, "records": rec, "ncols": 3, "xscale": "log",
-                "panels": [{"label": "", "ylabel": y, "yscale": "log", "xlabel": r"$\mathrm{rms}\,\Delta f$ of one step"} for y in lab]})
+def arm(a, line, keyed):
+    """keyed: this entry's label shows; the changed runs of a network share one entry, what is changed stands on the panel"""
+    return {"label": (NAME[base(a)] + (",\nchanged" if a in CHANGE else "")) if keyed else None, "color": LAB[base(a)][1], "marker": LAB[base(a)][2], "ms": 3.5, "line": line or "", **({"open": True} if a in CHANGE else {})}
 
 
 def bars(v):
     return [gm(v) - min(v), max(v) - gm(v)]
 
 
+PANEL = ("changed: lr of all weights", "changed: lr of the output layer")
 SHOWN = lambda tr, col: [a for a in (*(b for b in CTL if any(base(x) == b for x in col)), *col) if set(tr.get(a, {})) == set(SEEDS)]
 
 
-def key(tr):
-    """one entry per curve: solid the unchanged continuation, dashed with open markers the changed one"""
-    return {a: arm(a, "--" if a in CHANGE else "-") for a in SHOWN(tr, [x for c in COLS for x in c])}
+def key(tr, line=True):
+    """solid the unchanged continuation, dashed with open markers the changed one, one entry each per network"""
+    return {a: arm(a, line and ("--" if a in CHANGE else "-"), a in CTL or a in COLS[0]) for a in SHOWN(tr, [x for c in COLS for x in c])}
+
+
+def fig_step(tr, name):
+    """E against D at the three pairs, before and after the step (rows), one column per change, the unchanged runs in each: one curve if the
+    step sets the error"""
+    cols, rec = [CTL] if name == "controls" else [(*CTL, *c) for c in COLS[:2]], []
+    n = len(cols)
+    for j, c in enumerate(cols):
+        for a in [x for x in c if set(tr.get(x, {})) == set(SEEDS) and D(tr, x)]:   # a run without its outputs-only read has no step size
+            for i in (0, 1):
+                for k in PAIRS:
+                    v = [tr[a][s][k + i]["val"]["med_r"] for s in SEEDS]
+                    rec.append({"panel": n * i + j, "arm": a, "x": D(tr, a, (k,)), "y": gm(v), "yerr": bars(v)})
+    lab = (r"$\mathrm{med}_{\rm val}|\ln r|$ before the step", r"$\mathrm{med}_{\rm val}|\ln r|$ after the step")
+    P = [{"label": PANEL[j] if n > 1 else "", "loc": "upper left", "ylabel": y, "yscale": "log", "xlabel": r"$\mathrm{rms}\,\Delta f$ of one step"} for y in lab for j in range(n)]
+    plot(name, {"arms": {a: v for a, v in key(tr, line=False).items() if any(r["arm"] == a for r in rec)}, "records": rec, "ncols": 3 if n == 1 else 2, "xscale": "log", "process_loc": "lower right", "panels": P})
 
 
 def fig_traj(tr):
@@ -273,7 +284,7 @@ def fig_traj(tr):
     lo, hi = min(r["y"] for r in rec) / 2, max(r["y"] for r in rec) * 2
     plot("traj", {"arms": key(tr), "records": rec, "ncols": 2, "xscale": "linear", "process_loc": "lower left",
                   "panels": [{"label": l, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": "$k/T$", "ylim": [lo, hi]}
-                             for l in ("lr of all weights", "lr of the output layer", "double precision")]})
+                             for l in (*PANEL, "changed: double precision")]})
 
 
 def fig_ratios(out):
@@ -291,7 +302,7 @@ def fig_ratios(out):
             if "q" in r:
                 rec += [{"panel": i, "arm": p, "x": x, "y": r["q"], "yerr": [r["q"] - r["q"] / r["b"], r["q"] * r["b"] - r["q"]]}, {"panel": i, "arm": "q0", "x": x, "y": r["q0"]}]
     plot("ratios", {"arms": arms, "records": rec, "ncols": 3, "xscale": "linear",
-                    "panels": [{"label": l, "ylabel": r"$E_{\rm parent's}/E_{\rm own}$", "yscale": "log", "xticks": [], "hlines": [1]} for l in ("during the decay", "last step")]})
+                    "panels": [{"label": l, "ylabel": r"$E_{\rm parent's}/E_{\rm own}$", "yscale": "log", "xticks": [], "hlines": [1], "ylim": [0.7, 16], "yticks": [1, 2, 5, 10]} for l in ("during the decay", "last step")]})
 
 
 def fig_groups(tr):
@@ -300,7 +311,7 @@ def fig_groups(tr):
     rec, P = [], []
     for r, (q, k, y) in enumerate((("dist_rel", T, r"$\Delta_g(T,0)$"), ("step_rel", 33001, r"$\Delta_g(k+1,k)$, $k=33000$"))):
         for i, c in enumerate(COLS[:2]):
-            P.append({"label": ("lr of all weights", "lr of the output layer")[i], "ylabel": y, "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)",
+            P.append({"label": PANEL[i], "ylabel": y, "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)",
                       "xticks": list(range(len(g))), "xticklabels": ["e", *map(str, range(8)), "h"]})
             for a in SHOWN(tr, c):
                 for x, n in enumerate(g):
