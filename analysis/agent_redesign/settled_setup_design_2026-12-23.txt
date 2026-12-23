@@ -4,7 +4,12 @@ removals, from the design-reviewer's third FIX. PASS at 82939ddb2, its two wordi
 f34035487, 5 at d72e0f681 with the exemption by decision only. Not live: point 6, and the refusal at load.
 
 COUNT CORRECTED 2026-12-24: the V/B configs without U written after D946's words (2026-12-14T17:53 UTC) are 41, all refused; the 32
-below were counted by a `git log --since` that began at the clock time of the call (~23:30). The 349 GPU-h was not recounted.
+below were counted by a `git log --since` that began at the clock time of the call (~23:30). The 349
+GPU-h, recounted 2026-12-24: its start is right (17:53 UTC, set in code), but it summed the hours estimated at submission,
+and left out 31 V/B jobs of loop_r (16 trainings and 15 evaluations). Every job of V/B without U
+submitted from 2026-12-14T17:53 to 2026-12-23T21:32 UTC, training or read, failed and cancelled included, target read from
+its sweep config: 699 jobs, 229 GPU-h by the clusters' accounting (sacct elapsed x GPUs): ft_edge 167, loop_transfer_uudd 36,
+loop_r 20, kit_twoloop_data 7. 11 ft_edge jobs that failed on lxplus have no accounting (about 6 GPU-h estimated, not in the sum).
 
 HIS WORDS (plan/joaquin_log.txt, 2026-12-23T21:32 and the last entry)
 "You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without
