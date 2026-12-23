@@ -169,7 +169,10 @@ def test_step24_options(tmp_path):
     for e, c in ((a, ck), (b, up)):   # _init_scheduler's restore of the stored lr
         for g, lr in zip(e.optimizer.param_groups, c["scheduler"]["_last_lr"]):
             g["lr"] = lr
-    assert CR.gate_state(b, up) == []
+    assert CR.gate_state(b, up) == [] and CR.gate_decay(b, ck, 7.02) == []
+    assert CR.gate_decay(a, ck, 7.02) and CR.gate_decay(a, ck, 1.0) == []   # the multiplier lost on the way: refused
+    b.optimizer.param_groups[0]["weight_decay"] *= 7.02
+    assert CR.gate_decay(b, ck, 7.02)   # the decay scaled up with the lr: refused
     for _ in range(3):
         assert abs(b.optimizer.param_groups[0]["lr"] / a.optimizer.param_groups[0]["lr"] - 7.02) < 1e-3
         a.scheduler.step(); b.scheduler.step()

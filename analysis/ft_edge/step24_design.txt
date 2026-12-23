@@ -1,4 +1,4 @@
-ft_edge step 24 (2026-12-23, before any result): does the size of the optimizer's step, in units of the target, set the
+ft_edge step 24 (2026-12-23, before any result; revised after the design-reviewer's FIX at 71ff69dcc): does the size of the optimizer's step, in units of the target, set the
 error at the parent's standardization? Tested by exchanging that size between the two standardizations from a common
 checkpoint, beside float32 rounding as the competing cause.
 One-loop e+e- -> t t~, target V/B, D_train = 3162, T = 34000 steps, batch 385, peak lr 1.83e-3, one GPU per job, CC.
@@ -14,75 +14,93 @@ Names. y = (ln V/B - mu)/sigma. S: scratch at the target's own mu, sigma (sigma_
 E(k) = val median |ln r| at step k. D(k) = rms change of the output over the single step k -> k+1, times sigma (units of the target).
 sigma_p/sigma_o = 37.5.
 
-What is known (par:ftedge_onestep). At k = 23320 D is 7.02x (SPatS) and 3.77x (LP) that of S, and E is 11.5x and 7.47x. At k = T
-E is 5.89x (band 1.30) and 2.18x (band 1.35). The blocks end equally far from their start in LP and SPatS (0.67), so the
-distance the weights move does not tell them apart. "The step sets the error" fits these reads and was never tested.
+What is known (par:ftedge_onestep; Part C's continuations, data/step22c_{traj,check}.json, seeds 42-44). At the pairs (24388, 24389),
+(28660, 28661), (33000, 33001) D is 7.05, 8.07, 7.86x (SPatS) and 4.30, 4.90, 4.46x (LP) that of S: geometric means 7.65 and 4.55.
+E over the six steps is 10.1x (SPatS) and 5.90x (LP) that of S. At k = T E is 5.89x (band 1.30) and 2.18x (band 1.35).
+At these steps the networks at the parent's standardization oscillate: one step changes the output by 1.1-1.7x the error, mostly against it
+(cosine 0.72-0.99), and E after the step is 0.61-0.71 of E before it, in phase in every seed; S does not (1.11, 1.07, 0.82).
+The blocks end equally far from their start in LP and SPatS (0.67), so the distance the weights move does not tell them apart.
+"The step sets the error" fits these reads and was never tested.
 Prior work searched: docs/results.tex (par:ftedge_onestep, _firststep, _curv, _fittedhead: the head's lr at 0 and 0.1 from the
 START of LP at 8500 steps does not keep the fitted start), STUDIES.md, plan/joaquin_log.txt (step size, rounding, float32,
 float64), site decisions.
 
 Three causes, and what each predicts
- H-step   E follows D: two networks with equal D have equal E, whatever their standardization.
+ H-step   E follows D: two networks with equal D have equal E, whatever their standardization; with D equal through the whole anneal, also
+          at k = T, where the step itself has gone to zero (lr 2.3e-9).
  H-state  the network at the parent's standardization has reached a worse place by k = 23320: at equal D its E stays above.
  H-round  the output is computed in float32, whose rounding is multiplied by sigma, 37.5x more at the parent's. At k = T the val medians
           of SPatS and LP are 30-63 and 13-20 times sigma_p x 2^-24, those of S 210-384 times sigma_o x 2^-24 (step21_traj.json). Only the end can be
           affected: at k = 23320 E is ~1e4 such units.
 
 Runs: continuations from the kept step-23320 checkpoint (weights, optimizer state, schedule) to 34000, by step 22 Part C's
-cont_run.py with its gate, seeds 42-44, checkpoints every 1068 steps and the pairs (24388, 24389), (28660, 28661), (33000, 33001).
+cont_run.py with its gate, seeds 42-44, checkpoints every 1068 steps and the three pairs.
 Controls: Part C's own continuations of the same checkpoints (S and SPatS 42-47, LP 42-44; unchanged settings), done.
- 1. S-up       S with every parameter group's lr x 7.02 for the rest of the run (the schedule's shape unchanged)
- 2. SPatS-down SPatS with every lr x 1/7.02
- 3. LP-down    LP with every lr x 1/3.77
+ 1. S-up       S with every parameter group's lr x 7.65 for the rest of the run (the schedule's shape unchanged)
+ 2. SPatS-down SPatS with every lr x 1/7.65
+ 3. LP-down    LP with every lr x 1/4.55
+    In 1-3 each group's weight decay is divided by the same factor: Muon multiplies the weights by 1 - lr x wd, so the decay per step stays the control's.
  4. SPatS-head SPatS, only the output layer's mean row at lr x 1/37.5 (fine_tune.head_lr_scale)
  5. LP-head    LP, the same
  6. S-head     S, the mean row at lr x 37.5
- 7. S-f64, SPatS-f64, LP-f64: the unchanged continuation in float64 (training.dtype=float64)
- Arms 4-6: the output layer is linear and its row sits in AdamW without weight decay, whose update does not depend on the gradient's
- scale. The row's lr x sigma_o/sigma_p is therefore the same network, from this checkpoint on, as one whose output layer was rewritten
- in the target's own units. They ask whether the standardization acts through that layer's step. They are also the only
- candidate remedy that leaves D746 as it is.
+ 7. SPatS-f64, LP-f64: the unchanged continuation in float64 (training.dtype=float64). S-f64 only if one of them shows a cost (S lies 210-384
+    rounding units up).
+ Arms 4-6: the output layer is linear and its mean row sits in AdamW without weight decay, whose update does not depend on the
+ gradient's scale. For the mean row only, and up to AdamW's eps and the gradient clip (5), lr x sigma_o/sigma_p is the same network, from this
+ checkpoint on, as one whose mean row was rewritten in the target's own units; the sigma row of the likelihood is not rescaled. The share of steps the
+ clip binds is reported per arm. These arms ask whether the standardization acts through that layer's step, and are the only candidate remedy that
+ leaves D746 as it is.
  These are not trials of a better lr: m is fixed beforehand by the measured ratio of D, no arm is a candidate setting, and what is read
  is the error at equal step, not the lowest error.
  8. A read, no training: the output of the final weights (k = T) of S, SPatS, LP (seeds 42-44, Part C's continuations) in float32 and in float64 on the
     5000 validation events: Q = median over events of sigma |z32 - z64|, against E(T).
- A larger lr raises E during training in any network, so S-up rising is not evidence by itself; the evidence is where it lands at
- equal D.
+ float64 is partial: the standardized targets stay float32 (experiment.py all_amplitudes) and so do Muon's gradient and buffer. The target's own rounding is
+ bounded by half a float32 spacing at |y|, times sigma. A null reads "no cost from the rounding of the forward and backward pass".
 
-Reads. mid: k = 28660; end: k = T. For a pair (X, Y), X at the parent's standardization and Y at the target's own:
+Reads. mid: E_mid = the geometric mean of E over the six steps of the three pairs, new runs and controls alike (both phases of the oscillation); each
+ phase is shown. end: k = T. For a pair (X, Y), X at the parent's standardization and Y at the target's own:
  residual q = E(X)/E(Y), geometric means over seeds 42-44, b = exp(2 se of ln q) from the per-seed values;
- share s = ln q / ln q0, q0 = E(SPatS)/E(S) for pairs a, b, d and E(LP)/E(S) for c, e, from the controls at the same k and seeds.
+ share s = ln q / ln q0, q0 = E(SPatS)/E(S) for a, b, d, f and E(LP)/E(S) for c, e, from the controls at the same read and seeds
+ (mid 10.1 and 5.90, end 5.9 and 2.2). Beside q: q over the pair's D ratio.
  Pairs: a (SPatS, S-up), b (SPatS-down, S), c (LP-down, S), d (SPatS-head, S), e (LP-head, S), f (SPatS, S-head).
+ The edge at a small step: h = E(LP-down)/E(SPatS-down), both at S's step, against E(LP)/E(SPatS) of the controls (0.59 mid, 0.37 end).
+ What the weights do: the distance from the start and the change per step, per block and head (trajectory.py dist_rel, step_rel), of every new
+ arm against its control, in a figure.
  Shown beside, without a label: MSE(ln V/B) on validation and training events, the train median, theta_sel's test median, D, E against D.
 
 Outcome rule, in this order, for each pair and each read:
  0. fewer than 3 seeds passed the gate and ended: no label; a run that blew up is listed with its step.
- 1. pairs a, b, c: D(X)/D(Y) at k = 28660 outside [1/1.5, 1.5]: "step not matched", no label at mid or end; m is corrected once by the
-    measured ratio and the pair rerun. (Pairs d, e, f change one layer's step and have no such condition; their D is reported.)
- 2. q <= b and s <= 0.25: "closed".  3. q > b and s >= 0.75: "open".  4. anything else: "part", with s.
-    (b is about 1.4 and q0 5.9 at the end: s resolves about 0.2. For c and e at the end q0 is 2.18, so s resolves only about 0.4: their
-    end label is told as weak.)
- Whole: "the step sets the error" at a read = a and b closed; "it does not" = a and b open; a closed, b open = "a large step is enough
- to make S as bad, a small one does not repair SPatS" (H-state adds to it); any other combination is told pair by pair.
- "through the output layer" = d and f closed.
- Rounding, at the end only: Q/E(T) <= 0.1 for all networks: "rounding excluded in the output", otherwise "possible". f64 arms: g(X) = E(X-f64)/E(X) for X = SPatS, LP
- paired by seed: g < 1/b: "rounding costs", with q(X-f64, S-f64) and its share s; otherwise "no cost resolved".
+ 1. pairs a, b, c: the geometric mean of D(X)/D(Y) over the pairs (mid), or D(X)/D(Y) at 33000 as well (end), outside [1/1.5, 1.5]: "step not matched", no label at
+    that read; m is corrected once by the measured ratio and the pair rerun. (Pairs d, e, f change one layer's step and have no such condition.)
+ 2. |s| <= 0.25: "closed".  3. s < -0.25: "overshoots".  4. s >= 0.75: "open".  5. otherwise "part", with s. b is told beside every label, and a label whose s moves
+    past its limit within b is told as unresolved. (For c and e at the end q0 is 2.2 and b about 1.4: s resolves only about 0.4, a weak label.)
+ From scratch: "the step sets the error" at a read = a and b closed; "it does not" = a and b open; a closed, b open = "a large step is
+ enough to make S as bad, a small one does not repair SPatS"; any other combination is told pair by pair.
+ Fine-tune: c closed = "at S's step the fine-tune is as good as S"; the edge: h < 1/b = "the pretraining's lead survives at the small step", h > b = "reversed",
+ otherwise "no lead resolved".
+ "Through the output layer" = d and f closed; e says the same of the fine-tune.
+ Rounding, at the end only: Q/E(T) <= 0.1 for all networks: "small in the output", otherwise "possible". g(X) = E(X-f64)/E(X), paired by seed: g < 1/b: "rounding
+ costs"; otherwise "no cost resolved".
 
 What changes next
- step closed, through the output layer: LP from its start with that layer's lr in the target's units at 34000 steps, against LP and S, with the body's
+ step closed, through the output layer: LP from its start with that row's lr in the target's units at 34000 steps, against LP and S, with the body's
    lr by a DyHPO search at that rule (own design).
  step closed, not through the output layer: the body's step is the lever: the schedule (warmup length, decay) by a DyHPO search (D241; own design).
- open: the state at k = 23320 is worse: the read moves to the representation before it (the last block's linear fit, 3x worse
-   at the parent's standardization) and continuations start from earlier checkpoints.
- rounding costs: every one-loop comparison at the parent's standardization at this accuracy is rerun or restated; float64 for the last
-   part of a fine-tune becomes the remedy to test.
+ a closed with b open, or both open: the state at k = 23320 is worse: the read moves to the representation before it (the last block's linear fit, 3x worse
+   at the parent's standardization) and the same exchange starts from earlier checkpoints.
+ part: the same exchange from the end of the warmup (kept step 3540), where the fine-tune has lost most of its lead: whether the rest is state built up between
+   the two checkpoints.
+ rounding costs: every one-loop comparison at the parent's standardization at this accuracy is rerun or restated, S-f64 runs, and float64 for the last
+   part of a fine-tune becomes the remedy to test. No cost resolved: rounding is dropped as a cause and said so.
 
-Cases. Gate refusal (exit 3, nothing trained): read, fixed, new trial index. Divergence of S-up: listed; if 2 of 3 seeds diverge, a has no label
- and m = 3.77 is the one retry. Wall kill: resubmitted with the measured time. The controls ran at an earlier commit: the
- training code's diff between that commit and the submitted one is read before submission; if it touches these runs' path, one
- control per network is repeated. Kernel summation order makes repeats differ (sd of the val median under 1% of it): far below b.
+Cases. Gate refusal (exit 3, nothing trained; it also checks lr x weight decay per group against the original checkpoint's): read, fixed, new trial
+ index. Divergence of S-up: listed; if 2 of 3 seeds diverge, a has no label and m = 4.55 is the one retry. Wall kill: resubmitted with the measured
+ time. The controls ran at a commit after the two resume fixes 880a95909 and e9fac00ab; no commit since then touches base_experiment.py, experiment.py, models/, misc.py,
+ run.py, dataset.py or optim/. Kernel summation order makes repeats differ (sd of the val median about 1% of it): far below b.
+Not in this design, still open in the section: why the errors are large at |cos theta_t| > 0.99.
 
-Cost on CC: arms 1-6, 18 x 0.3 = 5.4 GPU-h (Part C's estimate, 45 min wall); arm 7, 9 x ~0.6 = 5.4 (float64 taken as 2x; wall 1:30); read 8 ~0.15. About 11
- GPU-h, 27.5 at the walls. Disk ~30 MB kept a job.
+Cost on CC: arms 1-6, 18 x 0.27 = 4.9 GPU-h (Part C's continuations: at most 16 min each, queue included; wall 30 min); arm 7, 6 x ~0.55 = 3.3 (float64
+ taken as 2x, not measured; wall 1:00); read 8 ~0.15. About 8.4 GPU-h, 15 at the walls. Disk ~30 MB kept a job, 0.8 GB.
 Figures. (i) E(k) along k/T, columns: step exchanged, output layer only, float64; the controls in every column. (ii) E against D at the
- three pair steps, all arms: one line if H-step holds. (iii) q at the end for every pair, bars b, lines at 1 and at q0.
+ three pairs, both phases, all arms and the controls (the controls' points drawn first: they need no run). (iii) q at both reads for every pair, bars b,
+ lines at 1 and q0. (iv) distance from the start per block and head, each new arm against its control.

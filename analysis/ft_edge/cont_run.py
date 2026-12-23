@@ -36,11 +36,13 @@ def opts(new):
 
 
 def scale_lr(ck, m):
-    """every group's lr times m in a checkpoint dict: the schedule multiplies base_lrs, the first step takes _last_lr"""
+    """every group's lr times m, its weight decay over m, in a checkpoint dict: the schedule multiplies base_lrs, the first step takes _last_lr"""
     for g in ck["optimizer"]["param_groups"]:
         for k in ("lr", "initial_lr"):
             if k in g:
                 g[k] *= m
+        if "weight_decay" in g:   # Muon and AdamW decay by lr x wd a step: that product stays the control's
+            g["weight_decay"] /= m
     for k in ("base_lrs", "_last_lr"):
         ck["scheduler"][k] = [x * m for x in ck["scheduler"][k]]
     return ck
@@ -113,6 +115,14 @@ def _get(c, k):
     return c
 
 
+def gate_decay(exp, ck0, m):
+    """step 24: lr x weight decay of every group as in the original checkpoint, and its lr m times the original's"""
+    g0, g1 = ck0["optimizer"]["param_groups"], exp.optimizer.param_groups
+    bad = [i for i, (a, b) in enumerate(zip(g0, g1))
+           if abs(b["lr"] - m * a["lr"]) > 1e-9 * m * a["lr"] or abs(b["lr"] * b["weight_decay"] - a["lr"] * a["weight_decay"]) > 1e-9 * a["lr"] * a["weight_decay"]]
+    return [f"(f) groups {bad} of {len(g0)}/{len(g1)}: lr or lr x weight decay not as set"] if bad or len(g0) != len(g1) else []
+
+
 def gate_state(exp, ck):
     """(b), (d) on the built experiment against the checkpoint dict: a list of failures"""
     import torch
@@ -149,6 +159,7 @@ def gate(orig, new, stepdir):
     exp.init_model(); exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
     ck = TJ.load(os.path.join(new, "models", "model_run0.pt"))
     bad += gate_state(exp, ck)
+    bad += gate_decay(exp, TJ.load(os.path.join(orig, "models", f"model_run0_step{START}.pt.gz")), opts(new)["lr_mult"])
     exp.model.eval()
     z, y, _, _ = TJ.forward(exp, exp.val_loader, TJ.N_VAL, False)
     med = float(np.median(np.abs((z - y) * float(np.asarray(exp.prepd_std[0]).ravel()[0]))))
