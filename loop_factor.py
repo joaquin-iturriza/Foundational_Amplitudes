@@ -243,7 +243,9 @@ def _coll_published(p, pdg, s, w_soft, g_soft):
     l = ln(s_hat/|s_ij|): l [(C_P + C_i - C_j) ln|z_i| + (C_P + C_j - C_i) ln|z_j|] + b l, with P the parent. b is the bare
     splitting amplitude's single pole, gamma_P - gamma_i - gamma_j + beta_0 (the coupling's counterterm carries no s_ij):
     0 except 2 beta_0 - 3 C_F when P is a gluon and i, j are quarks. The l^2 (T_i.T_j) is U_dl's. z: energy fractions;
-    initial i crossed, z_i -> 1/x, z_j -> (1 - x)/x, x = 1 - E_j/E_i in the partonic frame. Each pair times _w(|s_ij|/s_hat,
+    initial i crossed, z_i -> 1/x, z_j -> (1 - x)/x, x = 1 - E_j/E_i in the partonic frame; there l ln(1/x) holds for
+    |s_ij| << x s_hat only, and is written (l^2 - ln^2(1 + x s_hat/|s_ij|))/2, the form of the published q q~ -> V V'
+    remainder (hep-ph/9803250, _fwd_amplitude's massive finals), which goes over into the Regge C_P l^2 at small x. Each pair times _w(|s_ij|/s_hat,
     SW_Y); pairs that share a leg blended by 1/s_ij^2; a gluon the soft term covers (g_soft, its weight w_soft) keeps
     1 - w_soft of its pairs. A photon is a colourless j off a quark line."""
     cas = lambda i: CAS.get(_massless_type(pdg[i]), 0.0)
@@ -258,7 +260,9 @@ def _coll_published(p, pdg, s, w_soft, g_soft):
             if None in (a, b) or (a, b) in (("a", "a"), ("a", "g"), ("g", "a")):
                 continue
             if a == b == "q":
-                if net(i) != -net(j):
+                # a gluon parent needs a Born to enter: another quark line, or nothing but gluons
+                rest = [k for k in range(len(pdg)) if k not in (i, j)]
+                if net(i) != -net(j) or not (any(ty[k] == "q" for k in rest) or all(ty[k] == "g" for k in rest)):
                     continue
                 par = "g"
             else:
@@ -266,12 +270,15 @@ def _coll_published(p, pdg, s, w_soft, g_soft):
             v = np.abs(2 * _dot(p[:, i], p[:, j])) / s
             if i < 2:
                 x = np.clip(1 - E[:, j] / E[:, i], 1e-12, None)
-                zi, zj = 1 / x, np.maximum(E[:, j] / E[:, i], 1e-300) / x
+                l = -np.log(v)   # l ln(1/x) where |s_ij| << x s_hat, the squared mass of the rest; l^2/2 where not
+                lix, lz = (l ** 2 - np.log1p(x / v) ** 2) / 2, l * np.log(np.maximum(E[:, j] / E[:, i], 1e-300))
+                Li, Lj = lix, lix + lz
             else:
                 zi, zj = E[:, i] / (E[:, i] + E[:, j]), E[:, j] / (E[:, i] + E[:, j])
+                Li, Lj = -np.log(v) * np.log(zi), -np.log(v) * np.log(zj)
             C, Ci, Cj = CAS[par], cas(i), cas(j)
             b1 = 2 * GAM["g"] - 2 * GAM["q"] if a == b == "q" else 0.0
-            t = -np.log(v) * ((C + Ci - Cj) * np.log(zi) + (C + Cj - Ci) * np.log(zj) + b1)
+            t = (C + Ci - Cj) * Li + (C + Cj - Ci) * Lj - b1 * np.log(v)
             pairs.append((i, j, v, t * _w(v, SW_Y) * (1 - w_soft if g_soft in (i, j) else 1.0)))
     out = np.zeros(len(p))
     for i, j, v, t in pairs:

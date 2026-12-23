@@ -48,3 +48,11 @@ add the factor when it matters and not when it doesn't?").
   forward=true given, which still is V/B - U); tree-only fine-tune from a parent whose stats store forward=False (must
   pass: no U in either); memmap path; two-loop with U2 = 0 (g g -> H H); mixed one- and two-loop pools (refused: one key).
 What it changes next: every loop parent trained on another target or U is retrained before its next use.
+
+== After the pools were read once (FA-ccin2p3-b6bd9541 @4b465eb14, 2026-12-23): told as such ==
+2 -> 2: every change stays (rule passed but for the two identical-quark pools b b -> b b, d d -> d d, IQR 4 % and std 6 %
+larger; their forward single log follows the closed form on the placed points). coll FAILED the rule (larger on most
+five-leg pools). Causes found, both the term acting outside its published limit: (1) a quark pair with no other quark
+line has no gluon parent (e+e- -> c c~ g, u g -> l l u): no term there now; (2) on a beam-final pair l ln(1/x) holds only
+for |s_ij| << x s_hat; now the published interpolation (l^2 - ln^2(1 + x s/|s_ij|))/2 (hep-ph/9803250's form). Same rule,
+read again on the same pools. If coll still fails for a class (final-final pairs; beam-final pairs), that class is left out.

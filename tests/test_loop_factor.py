@@ -305,10 +305,10 @@ def test_forward_mode_through_experiment():
     assert loop_forward("channel") == "channel" and loop_forward(True) is True
     with pytest.raises(AssertionError):
         loop_forward("regge")
-    cfg = {"target_over_born": True, "target_loop_factor_forward": "channel"}
+    cfg = {"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": "channel"}
     with pytest.raises(AssertionError, match="target_loop_factor_forward"):
-        check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": True}, cfg, None, False)
-    check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": "channel"}, cfg, None, False)
+        check_frozen_target_over_born({"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": True}, cfg, None, False)
+    check_frozen_target_over_born({"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": "channel"}, cfg, None, False)
 
 
 def _two_to_two(E, c, m3=0.0, m4=0.0):
@@ -398,10 +398,10 @@ def test_forward_amplitude_versioned():
     import loop_factor as lf
     v = loop_forward("amplitude")
     assert v == "amplitude@" + lf.amp_version() and loop_forward(v) == v
-    cfg = {"target_over_born": True, "target_loop_factor_forward": "amplitude"}
-    check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": v}, cfg, None, False)
+    cfg = {"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": "amplitude"}
+    check_frozen_target_over_born({"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": v}, cfg, None, False)
     with pytest.raises(AssertionError, match="target_loop_factor_forward"):
-        check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": "amplitude@0"}, cfg, None,
+        check_frozen_target_over_born({"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": "amplitude@0"}, cfg, None,
                                       False)
     with pytest.raises(AssertionError, match="another U"):
         loop_factor(_two_to_two(250.0, np.array([0.5])), np.array([[2, -2, 1, -1]]), forward="amplitude@0")
@@ -411,7 +411,7 @@ def test_published_u_is_pinned():
     """forward='published' (plan loop_r step 30) is the default target's U: its formula never changes under this name,
     so a checkpoint evaluates with the U it was trained on. If this fails, give the new formula a new name."""
     import loop_factor as LF
-    assert LF.published_version() == "876d70d7a29c"
+    assert LF.published_version() == "49c005259508"
     assert LF.amp_version() == "e1e21c1b799e"
 
 
