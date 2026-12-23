@@ -212,13 +212,11 @@ def summarise(rows, probe_th, null_rho):
 
 def error_groups(rows):
     """[(row label, rows)]: trained, then held out by how far the median T_g lies outside its trained neighbours' range
-    (d_g: 0, up to 1, above 1), without a trained neighbour, and loop-induced"""
+    (d_g = 0, d_g > 0), without a trained neighbour, and loop-induced"""
     r = [x for x in rows if x["lr"] is not None]
-    out = [x for x in r if x["group"] == "held_out"]
     g = [("training processes", [x for x in r if x["group"].startswith("train_")]),
          ("held out, level in trained range", [x for x in r if x["group"] == "held_in"]),
-         ("held out, up to 1 outside it", [x for x in out if x["d_g"] <= 1]),
-         ("held out, over 1 outside it", [x for x in out if x["d_g"] > 1]),
+         ("held out, level outside it", [x for x in r if x["group"] == "held_out"]),
          ("held out, no trained neighbour", [x for x in r if x["group"] == "held_none"]),
          (r"held out, loop-induced $gg\to ZH$", [x for x in r if x["group"] == "held_loop"])]
     assert sum(len(xs) for _, xs in g) == len(r)
@@ -244,7 +242,7 @@ def figures(rows, tag, draw=True):
                 pt[f"{k}_{a}"] = [round(v, 3) for v in (m, m - e[0], m + e[1])]
         pts.append(pt)
     if draw:
-        ax = {"label": "", "ylabel": "", "ylim": [5.5, -1.7], "yticks": list(range(6)), "yticklabels": ticks, "xscale": "log"}
+        ax = {"label": "", "ylabel": "", "ylim": [4.5, -1.7], "yticks": list(range(5)), "yticklabels": ticks, "xscale": "log"}
         spec = {"kind": "panels", "out": os.path.join(FIGS, f"pair_{tag}_error"), "records": recs, "sharey": False, "fixed_y": True,
                 "arms": {a: {"label": f"$F_{a}$", "color": c, "marker": m, "line": ""} for a, c, m in (("R", "C1", "s"), ("g", "C0", "o"))},
                 "legend": "upper right",
@@ -254,7 +252,7 @@ def figures(rows, tag, draw=True):
         p = spec["out"] + ".spec.json"
         json.dump(spec, open(p, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), p], check=True)
-    return dict(zip(("trained", "inside", "upto1", "above1", "none", "loop"), pts))
+    return dict(zip(("trained", "inside", "outside", "none", "loop"), pts))
 
 
 def analyse(a, pair=None, levels=None, noise=None, null=None, draw=True):
@@ -389,7 +387,7 @@ def selftest():
     assert s["verdict"] == "yes (coverage)", s["verdict"]
     assert s["missing"] == {"neither": 1, "expected": 6, "g_only": [], "R_only": []}, s["missing"]
     assert s["extra_sets"] == {"H3": 1} and all(x["axis"] != "H3" for x in s["rows"])   # H3 not in the design
-    assert [len(x) for _, x in error_groups(s["rows"])] == [2, 1, 0, 3, 0, 1]   # B 2, C 4, L 8 above 1; hd ZH loop
+    assert [len(x) for _, x in error_groups(s["rows"])] == [2, 1, 3, 0, 1]
     r["val"]["t1"] = rd(.01)   # F_R ten times better on a trained process: the target itself
     assert analyse(None, pair, lv, noise, null=(0.5, None), draw=False)["verdict"] == "no (the target itself)"
     print("selftest OK")

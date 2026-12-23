@@ -218,9 +218,10 @@ def answer_mse(t, c):
 def zzz(a):
     """why F_g does poorly on u u~ -> ZZZ in Suprio's table (suprio_table.py; trained on Daniel's catalogue): the level med T of
     ZZZ against its trained neighbours' (same species counts) under both factors, the table's misses sqrt(MSE), the MSE
-    of answering with the farthest neighbour's level, the levels of
+    of answering with the nearest and the farthest neighbour's level, the levels of
     the table's other processes, and the same levels in catalog_v4, which our pair was trained on.
-    One JSON line for tools/verify_claims.py."""
+    tg_all.json (2026-12-09) was read with target_fg.py at 9f48a3f1f, F_g as Suprio wrote it; its ZZZ levels, 4.77 and 8.11,
+    are those of his PDF (4.77, 8.12). One JSON line for tools/verify_claims.py."""
     from suprio_table import ROWS
     load = lambda f: json.load(open(os.path.join(DATA, f)))
     d = {k: v for k, v in load("tg_all.json").items() if "error" not in v}
@@ -236,11 +237,10 @@ def zzz(a):
         out[k] = {"uuzzz": d["dc_uux_zzz"][k]["med"], "zzz_min": min(zs), "zzz_max": max(zs), "nb_min": min(v), "nb_max": max(v),
                   "outside": outside(d["dc_uux_zzz"][k]["med"], min(v), max(v))}
     ev = load("tg_dc_uux_zzz.json")["events"]["T_g"]
-    out["mse_farthest"] = answer_mse(ev, out["T_g"]["nb_min"])
+    v = [answer_mse(ev, d[m]["T_g"]["med"]) for m in nb]
+    out["mse_nearest"], out["mse_farthest"] = min(v), max(v)
     r = ROWS["uux_zzz"]
     out["table"] = {k: {"mse": x, "rms": x ** 0.5} for k, x in zip(("slim_R", "slim_g", "lloca_R", "lloca_g"), r[2:])}
-    out["slim_R_above3"] = sum(x[2] ** 0.5 > 3 for x in ROWS.values())
-    out["slim_g_above3"] = sum(x[3] ** 0.5 > 3 for x in ROWS.values())
     # the same comparison on every process of the table: does F_g lose where it puts the level further out than F_R?
     rows = {}
     for n, x in ROWS.items():
