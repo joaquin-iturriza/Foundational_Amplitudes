@@ -119,6 +119,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - status: running
 - question: When the network predicts a process it never trained on, what does it do with the kinematic distributions (D632): does it copy a close trained process (e.g. q q~ -> t t~ H trained, g g -> t t~ H predicted, or the reverse: their threshold behaviours differ, s-wave vs p-wave-like, so a copy gets the threshold wrong), does extra conditioning (quantum numbers, diagrams) change that, can it be fixed, what happens with extra legs (Z+ng, W+ng, the multi-Higgs and t t~ H families: storyline 4b), and which trained process does the network treat as closest (an established representation-similarity measure: CKA or nearest neighbours of the per-process mean embedding, attribution), and in general how it organises processes, classes and particles (explainable AI)?
 - his words:
+  - "Fig 8. Good, so what now?" (2026-12-23, on copy_dist_zs)
   - "5. No clue what this is showing" (2026-12-21, on fig. s11c_c, the copy test)
   - "We want to see what the model does when extrapolating, in particular look at what it does with the kinematic distributions, is it just mimicking a close example?" (2026-11-28T19:09, D632)
   - "4. Yes" (2026-12-09T12:02, D918: his yes to the sets of nearly-closest pretraining processes (plan.yaml l.100583), not to storyline 4b, which is ours under D632's cover 'extra legs'; results.tex sec:extrap-legs-s4b retagged D632 at 9e85e0a09)
