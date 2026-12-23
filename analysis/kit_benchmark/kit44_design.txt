@@ -23,7 +23,7 @@ BEFORE SUBMISSION
  - the many-line, many-gluon form this would lead to, and that it reduces to F_m.
  - key data.target_antenna_massive, default false. Goes into _R_KEYS, the V/B switch-off list, the frozen-stats check and the saved stats
    (experiment.py 211, 237, 2227, 4074); into the memmap key only when on (data_mmap.py 509); the fingerprint re-recorded after key-off
-   output is shown bitwise equal. Refused without target_physics_antenna, with fg, eikonal, qperp or level_file, and on any process other than
+   output is shown bitwise equal, any helper holding the formula added to format_fingerprint (data_mmap.py 74). Refused without target_physics_antenna, with fg, eikonal, qperp or level_file, and on any process other than
    colourless beams to one heavy pair and one gluon. float64, mass from the event's p^2, S_m >= -tolerance asserted. Test: prediction times
    factor returns |M|^2, also through kit_predict.
  - kit41_read.py and kit41_figs.py take the arm; --cfg job against step [41]'s saved config differs by the new key only.
@@ -34,6 +34,8 @@ READ (before the runs): step [41]'s regions, measures and rule, plus, along the 
 1 - cos theta = 5e-5 are one flat extrapolation, not independent evidence. "Not separated" is said as such, never "still good".
  passes both, nowhere worse than R => removing the fall suffices (it does not tell the fall from the sparse coverage); a massive R for every
    heavy line goes to Joaquin as a proposal, since it changes R (D706).
+ passes both, worse than R somewhere => removing the fall cures the top at a cost elsewhere; every worse region is listed, and F_m is not
+   proposed as it stands.
  better than R, not passing => part of it; next, coverage: training events along the top.
  not better than R => the target is not the cause; next, the same coverage test.
 COST: 3 x 0.27 = 0.8 GPU-h expected, 1.5 at the limits, under 1 GB, CC.
