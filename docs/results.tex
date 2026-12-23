@@ -17893,6 +17893,130 @@ Errors and bands are as in the previous paragraph.
 % claim: d4.val0_Fb2_min=1.39
 % allow: 10^2 10^{2.5} 10^{3.5} 10^3 10^4 42 44 50k 0 2 3 because they are the training sizes, seeds, the pool size, the step and the process multiplicities
 
+\paragraph{Why the pretrained networks end above from scratch: missed logarithms and the batch (2026-12-23).}\label{par:uuddg-why}
+Fig.~\ref{fig:uuddg_pt} shows that nothing transfers, not why (Joaquin, 2026-12-23: ``this is not an answer or an
+explanation''). We test one candidate, the double logarithms of the target. The missed logarithms account for a small part of the
+excess of the pretrained networks. The batch moves it more, for the one parent where a second batch was run.
+\par
+The virtual matrix element over the Born, $V/B$, of one-loop $u\bar u\to d\bar dg$ is mostly the soft and collinear double
+logarithms, known in closed form, $U=\tfrac12\sum_{I\neq J}\langle T_I\cdot T_J\rangle/B\,\ln^2(\hat s/|s_{IJ}|)$ over the
+massless coloured legs: a line in $U$ holds $0.913$ of the variance of $V/B$. Of the parent's five one-loop processes only $u\bar
+u\to d\bar d$ has any, and $0.328$ of the target's events have a $U$ below its $1\%$ quantile, $-18.6$.
+The networks of Fig.~\ref{fig:uuddg_pt} have to learn the rest from the target's events. At $D_{\rm train}=10^{2.5}$ both
+fine-tunes follow the truth at the largest $U$ and stay flat below, where from scratch falls with the truth
+(Fig.~\ref{fig:uuddg_why_logs}, top left): in the quarter of events with the smallest $U$ the test median is $0.493$ from
+scratch, $1.42$ fine-tuned from the five-process parent and $1.63$ with the target's tree level added to that parent. A line
+in $U$ fitted to the predicted $V/B$ has slope $1.35$ for the truth and, at $10^{2.5}$, $0.793$ from scratch (seeds
+$0.694$ to $1.00$), $0.246$ ($0.0685$ to $0.605$) and $0.217$ ($0.150$ to $0.217$) for the two fine-tunes. At $10^2$ no
+arm has the logarithms ($0.0148$, $0.264$, $0.118$), at $10^3$ the fine-tunes still lag ($1.28$ against $1.02$ and $1.04$),
+and from $10^{3.5}$ all arms have them (Fig.~\ref{fig:uuddg_why_logs}, top right).
+\par
+This is not enough to explain Fig.~\ref{fig:uuddg_pt}. We take the line in $U$ out of each network's error and read the
+median again (Fig.~\ref{fig:uuddg_why_logs}, bottom). The mean of $\ln(\text{fine-tuned}/\text{from scratch})$ over sizes and
+seeds, the excess of the tree-added parent's fine-tune, goes from $0.356\pm0.071$ to $0.319\pm0.059$, that of the five-process
+parent's from $0.193\pm0.068$ to $0.278\pm0.060$. Only at $10^2$ does most of the tree-added parent's excess lie on the line ($0.425$ to $0.165$).
+\par
+The batch matters more. Fig.~\ref{fig:uuddg_pt} compares all arms at a fixed batch, four times larger than the one the
+fine-tune's own search picked. At the smaller batch and the same learning rate, a fine-tune from the same five processes has
+slope $1.11$ at $10^{2.5}$ ($0.912$ to $1.13$; $1.05$ from a parent trained at another seed), and its test median is $0.354$ against
+$0.643$ at the fixed batch, and $0.0659$ against $0.268$ at $10^3$. These fine-tunes ran on Jean Zay from a retrained parent,
+the others on CC-IN2P3. The fine-tune from the tree-added parent has no run at the smaller batch, and from scratch
+also changes with its batch (Par.~\ref{par:uuddg-edge}: at each arm's own batch the two are level at $10^2$ and $10^3$). Why
+the larger batch keeps a pretrained network from the logarithms is not known.
+\par
+Taking the logarithms out by formula helps with and without pretraining. With $V/B-U$ as target in place of $V/B$, for parent and
+fine-tune, the fine-tune's test median falls from $0.747$ to $0.237$ at $10^2$, from $0.354$ to $0.176$ at $10^{2.5}$, from
+$0.0659$ to $0.0567$ at $10^3$, where the seeds overlap, from $0.0277$ to $0.0161$ at $10^{3.5}$ and from $0.0073$ to $0.0060$ at $10^4$
+(Fig.~\ref{fig:uuddg_why_vbu}). From scratch gains a factor $1.53$, $1.65$, $1.37$, $1.86$ and $2.00$ at the same sizes. On
+MSE$(\ln|V|)$ the fine-tune gains $2.25$, $1.43$, $0.985$, $1.51$ and $2.58$. The change of $\ln(\text{fine-tuned}/\text{from scratch})$ from
+$V/B$ to $V/B-U$ is $-0.677\pm0.201$ at $10^2$, $-0.368\pm0.189$ at $10^{2.5}$ and $+0.388\pm0.118$ at $10^4$: in favour of
+pretraining at small $D_{\rm train}$, against it at the largest. The from-scratch runs of this comparison lack six input properties
+that the fine-tunes have, so whether pretraining beats from scratch on $V/B-U$ is not established.
+\par
+What $u\bar u\to d\bar d$ could give the target at most is small. We test this without a network: a Gaussian process on
+the target's invariants, trained on $D$ of its test events and read on $3000$ others, with and without the one-loop function of $u\bar
+u\to d\bar d$ as further input, at four ways of absorbing the gluon into $2\to2$ kinematics; the function is itself a fit to
+$2000$ exact values. On $V/B-U$ the median error is $0.108$ without and $0.110$ with it at $D=10^2$, $0.0568$ and $0.0477$ at
+$10^{2.5}$, $0.0292$ and $0.0250$ at $10^3$: nothing at $10^2$, a factor $1.2$ above. On $V/B$ it is $0.0696$ and $0.0582$ at $10^{2.5}$,
+the same factor. These are medians of eight draws, two at $10^3$.
+\par
+Still open are the larger loss of the tree-added parent, a loss of the start in the fine-tune's first steps, and whether a parent with
+one-loop gluon emission would help. All reads of this paragraph were made on finished runs, with no outcome rule stated before.
+% src: python3 analysis/loop_transfer_uudd/why_read.py claims @0935057a3
+% claim: var_VB_on_U=0.913
+% claim: target_below_uudd_p1=0.328
+% claim: U_uudd_p1=-18.6
+% claim: gain.B2_tree=0.356
+% claim: gain.B2_tree_se=0.071
+% claim: gain.B2_tree_medfix=0.319
+% claim: gain.B2_tree_medfix_se=0.059
+% claim: gain.B2_five=0.193
+% claim: gain.B2_five_se=0.068
+% claim: gain.B2_five_medfix=0.278
+% claim: gain.B2_five_medfix_se=0.060
+% claim: d4.gain.B2_tree=0.425
+% claim: d4.gain.B2_tree_medfix=0.165
+% claim: d5.ftvb.slope=1.11
+% claim: d5.ftvb.slope_min=0.912
+% claim: d5.ftvb.slope_max=1.13
+% claim: d5.ftvb43.slope=1.05
+% claim: d5.Fb2CC.med=0.643
+% claim: d6.Fb2CC.med=0.268
+% claim: d4.vb_over_vbu_scratch.med=1.53
+% claim: d5.vb_over_vbu_scratch.med=1.65
+% claim: d6.vb_over_vbu_scratch.med=1.37
+% claim: d7.vb_over_vbu_scratch.med=1.86
+% claim: d8.vb_over_vbu_scratch.med=2.00
+% claim: d5.vb_over_vbu.mse=1.43
+% claim: d7.vb_over_vbu.mse=1.51
+% claim: d8.vb_over_vbu.mse=2.58
+% claim: d4.gain_change=-0.677
+% claim: d4.gain_change_se=0.201
+% claim: d5.gain_change=-0.368
+% claim: d5.gain_change_se=0.189
+% claim: d8.gain_change=0.388
+% claim: d8.gain_change_se=0.118
+% claim: gp.VBU.n100.base=0.108
+% claim: gp.VBU.n100.uudd=0.110
+% claim: gp.VBU.n316.base=0.0568
+% claim: gp.VBU.n316.uudd=0.0477
+% claim: gp.VBU.n1000.base=0.0292
+% claim: gp.VBU.n1000.uudd=0.0250
+% claim: gp.VB.n316.base=0.0696
+% claim: gp.VB.n316.uudd=0.0582
+% claim: slope_true=1.35
+% claim: d4.Sb2.slope=0.0148
+% claim: d4.Fb2CC.slope=0.264
+% claim: d4.PT.slope=0.118
+% claim: d5.Sb2.slope=0.793
+% claim: d5.Sb2.slope_min=0.694
+% claim: d5.Sb2.slope_max=1.00
+% claim: d5.Fb2CC.slope=0.246
+% claim: d5.Fb2CC.slope_min=0.0685
+% claim: d5.Fb2CC.slope_max=0.605
+% claim: d5.PT.slope=0.217
+% claim: d5.PT.slope_min=0.150
+% claim: d5.PT.slope_max=0.217
+% claim: d6.Sb2.slope=1.28
+% claim: d6.Fb2CC.slope=1.02
+% claim: d6.PT.slope=1.04
+% claim: d4.ftvb.med=0.747
+% claim: d4.ftvbsu.med=0.237
+% claim: d5.ftvb.med=0.354
+% claim: d5.ftvbsu.med=0.176
+% claim: d6.ftvb.med=0.0659
+% claim: d6.ftvbsu.med=0.0567
+% claim: d7.ftvb.med=0.0277
+% claim: d7.ftvbsu.med=0.0161
+% claim: d8.ftvb.med=0.0073
+% claim: d8.ftvbsu.med=0.0060
+% claim: d4.vb_over_vbu.mse=2.25
+% claim: d6.vb_over_vbu.mse=0.985
+% claim: d5.Sb2.medlowU=0.493
+% claim: d5.Fb2CC.medlowU=1.42
+% claim: d5.PT.medlowU=1.63
+% allow: 10^2 10^{2.5} 10^{3.5} 10^3 10^4 2 1 1.2 3000 2000 because they are the training sizes, the process multiplicities, the quantile, the rounded ratio of two pinned medians and the event counts of the fit (why_read.py gp)
+
 \paragraph{From scratch at the parent's seed (2026-12-23).}\label{par:uuddg-seed}
 Every parent above but one was trained at seed 42, which is also one of the three from-scratch seeds. The seed is set
 just before the network is built, so with the same model configuration the from-scratch run at seed 42 draws the
@@ -18114,6 +18238,24 @@ Fig.~\ref{fig:uuddg_seed_overlap}.}
 \label{fig:uuddg_pt}
 % allow: 1 2 3 4 5 6 10^2 10^{2.5} 10^3 10^{3.5} 5000 42 43 44 50k because they are the arm numbers, the training sizes, test events, seeds and the pool size
 % figure: analysis/loop_transfer_uudd/data/uuddg_specs/pt_transfer.json drawn by tools/plot.py @8fd9a84ed
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\widerow{\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/why_logs.pdf}}
+\caption{At the same fixed batch, the pretrained networks learn the double logarithms of one-loop $u\bar u\to d\bar dg$ later than from scratch; at a batch four times smaller they do not. The missed logarithms are not the whole loss: with them taken out, the pretrained networks stay above from scratch at the fixed batch. Top left: the virtual matrix element over the Born, $V/B$, against $U$, the double logarithms $\ln^2(\hat s/|s_{IJ}|)$ between massless coloured legs in closed form. The black line is the truth on 5000 test events of the target; the grey triangles are the truth for $u\bar u\to d\bar d$, the only one of the five pretraining processes ($e^+e^-\to u\bar u$, $u\bar u\to d\bar d$, $u\bar u\to ZZ$, $u\bar u\to t\bar t$, $gg\to t\bar t$) with such logarithms; the coloured curves are the networks' predictions for the target after training on $D_{\rm train}=10^{2.5}$ of its events. Each point is the median in bins of $U$ with equal numbers of events. Top right: the slope $a$ of a line in $U$ fitted to the predicted $V/B$ over the test events, against the number of training events $D_{\rm train}$; the black line is the slope of the truth, so a network below it misses part of the logarithms. Bottom: the test median error, with $V'_{\rm pred}$ the prediction after a line in $U$ fitted to its error on $V/B$ is taken out, so what remains is wrong for other reasons. From scratch: fresh weights. Fine-tuned: from the parent on the five processes, or from a parent with tree-level $u\bar u\to d\bar dg$ added to them. These three train at the same fixed batch per $D_{\rm train}$; the fourth arm is the fine-tune from the five processes, their parent trained again, at a batch four times smaller and the same learning rate. Markers are medians of three seeds (42, 43, 44), bars their lowest to highest; against $D_{\rm train}$ the arms are drawn slightly apart. All networks train on $V/B$.}
+\label{fig:uuddg_why_logs}
+% allow: 5000 10^{2.5} 2 42 43 44 because they are the test events, the training size, the power of the logarithm and the seeds
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/why_logs.json drawn by tools/plot.py @0935057a3
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\widerow{\includegraphics{../analysis/loop_transfer_uudd/figs_uuddg/why_vbu.pdf}}
+\caption{Taking the double logarithms $U$ out of the training target lowers the median error on one-loop $u\bar u\to d\bar dg$ with and without pretraining. Error on 5000 test events against the number of training events $D_{\rm train}$: left the median $\mathrm{med}\,|\ln(|V_{\rm pred}|/|V_{\rm true}|)|$, right MSE$(\ln|V|)$, both on the full virtual matrix element $V$. The fine-tuned networks are pretrained on the same five one-loop $2\to2$ processes, the others start from fresh weights; each pair shares its learning rate, batch and seeds and differs only in the target of all its training, $V/B$ ($B$ the Born) or $V/B-U$, with $U$ the double logarithms $\ln^2(\hat s/|s_{IJ}|)$ between coloured legs in closed form, added back to the prediction. Markers are medians of three seeds (42, 43, 44), bars their lowest to highest, smaller than the marker where not seen. Compare targets, not fine-tuned with from scratch: the from-scratch networks lack six particle properties (baryon and lepton number, and four that are zero for every particle here) among their inputs that the fine-tuned ones have.}
+\label{fig:uuddg_why_vbu}
+% allow: 5000 2 42 43 44 because they are the test events, the process multiplicity and the seeds
+% figure: analysis/loop_transfer_uudd/data/uuddg_specs/why_vbu.json drawn by tools/plot.py @0935057a3
 \end{figure}
 
 \begin{figure}[t]
