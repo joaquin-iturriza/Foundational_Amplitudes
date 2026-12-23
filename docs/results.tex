@@ -1297,7 +1297,11 @@ median $|\mathrm{med}\,\Delta|$ of $0.15$ against $0.34$, and on the $2$ without
 trained process, $0.693$ against $1.787$, and
 on the $116$ with external gluons and a trained process of the same final-state particle counts, $0.205$ against $0.259$. It
 breaks on the $27$ with external gluons and no such trained process: $1.218$ against $0.428$, worse on $21$ of them
-(Fig.~\ref{fig:fgpair_level}, first row). As a stand-in for the network's guess we fit the trained processes' median $T$
+(Fig.~\ref{fig:fgpair_level}, first row, left). The break shows directly on the $9$ of the $27$ that are a trained
+process without an external gluon plus one gluon (first row, right). Adding the gluon raises $\mathrm{med}\,T_g$ by a
+median of $6.14$, where the $T_g$ network's own level rises by $2.08$, too little on all $9$; it raises
+$\mathrm{med}\,T_R$ by $1.12$, where the $T_R$ network's rises by $0.80$. On these $9$ the median $|\mathrm{med}\,\Delta|$ is $4.56$ for $T_g$ and $0.58$ for $T_R$, on the
+other $18$ $0.85$ and $0.34$. As a stand-in for the network's guess we fit the trained processes' median $T$
 linearly on their species counts. A guess additive in the counts holds when $\ln F$ changes with content as
 $\ln|\mathcal M|^2$ does, by an amount per particle. $F_R$ does: its coupling powers count coupling orders and its
 antenna depends on the momenta alone. $F_g$ changes form with the gluons (Eq.~\eqref{eq:fg}): without an external
@@ -1343,7 +1347,18 @@ probes $\mathrm{med}\,T_g$ lies within the trained one-loop processes' range, an
 median $|\mathrm{med}\,\Delta|$ of $3.34$ for $T_g$ and $2.65$ for $T_R$, $T_g$ worse on $18$. This means that $T_g$ is a sound target only where a trained process shares the held-out process's
 final-state particle counts and gluon case; a catalogue for the $T_g$ target needs both gluon cases at every final-state
 content it is to reach.
-% src: python3 analysis/fg_preproc/pair_why.py claims @7edddb07b
+% src: python3 analysis/fg_preproc/pair_why.py claims @a976d1b0a
+% claim: jump.n=9
+% claim: jump.n_others=18
+% claim: jump.true_g=6.14
+% claim: jump.net_g=2.08
+% claim: jump.n_low_g=9
+% claim: jump.true_R=1.12
+% claim: jump.net_R=0.8
+% claim: jump.pairs_med_abs_g=4.56
+% claim: jump.pairs_med_abs_R=0.58
+% claim: jump.others_med_abs_g=0.85
+% claim: jump.others_med_abs_R=0.34
 % claim: net.nog.n=208
 % claim: net.nog.g_med_abs_bias=0.15
 % claim: net.nog_none.n=2
@@ -1445,7 +1460,7 @@ content it is to reach.
 
 \begin{figure}[t]
 \centering
-\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_net.pdf}}\\
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_size.pdf}}\\
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_fitnet.pdf}}\\
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_gluon.pdf}}\\
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_level_parts.pdf}}
@@ -1460,16 +1475,20 @@ for the lines the antenna does not describe. On those processes the miss sits in
 denominators, not in $F_R$'s colour antenna, whose part of the miss has the opposite sign (last two rows). The
 network trained with $F_R$ follows its own count fit less on the same open markers, slope $0.18$ (second row,
 left), and that fit misses $\ln(|\mathcal M|^2/F_R)$ less there, median $|\hat T-\mathrm{med}\,T|$ of $1.68$ against
-$2.72$, so it stays closer. Why its slope is smaller is not shown here, nor are, on processes without an external
-gluon (first row, left), its own large misses or those where the network trained with $F_g$ is high. The two catalog\_v4 pretrainings are identical but for the target,
+$2.72$, so it stays closer. Why its slope is smaller is not shown here. The two catalog\_v4 pretrainings are identical but for the target,
 $\ln(|\mathcal M|^2/F_R)$, with $F_R$ the coupling powers times the colour antenna, or $\ln(|\mathcal M|^2/F_g)$, with
 $F_g$ the diagram factor, an incoherent sum over tree diagrams of couplings squared times propagator denominators (Eq.~\eqref{eq:fg});
-one seed each. Each point is one held-out tree process, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
-trained at, predicted zero-shot; green
+one seed each. The held-out tree processes are processes outside the pretraining catalogue or pretraining processes read at an energy window or cut they were not
+trained at, predicted zero-shot. First row, left: the median over the processes of each group of the absolute level
+error $|\mathrm{med}\,\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$, the inner median over a process's
+events, with the number of processes in brackets; ``gluon'' is an external gluon, and a final state is new when no
+pretraining process has the same final-state particle counts. Error bars are the $16$ to $84\%$ range of the median
+over bootstrap resamples of the processes, and join the two values in the group of $2$. First row, right: the change
+of the level $L$ when a gluon is added, over the $9$ of the $27$ processes that are a pretraining process without an
+external gluon plus one gluon, the median of the true change (filled) and of the change of the network's own level between the two
+processes (open), with the same error bars. In the other rows each point is one held-out process, green
 squares without and purple circles with an external gluon; an open marker means no pretraining process has the same final-state particle counts; the dashed line is
-$y=x$. Every axis is a guess minus the truth. First row: the network's level, the median over the process's events of
-$\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, of the network trained with $F_R$ (x) against that
-trained with $F_g$ (y); left without, right with external gluons. Second row: each network's level (y) against the
+$y=x$, and every axis is a guess minus the truth. Second row: each network's level error (y) against the
 guess of a count fit of its own target (x), left trained with $F_R$, right with $F_g$; a network that guessed the
 count fit's level would lie on $y=x$. The count fit $\hat T$ is a linear fit of the pretraining processes' median
 target $T$ on their counts of each final-state and beam particle species and their multiplicity;
@@ -1493,7 +1512,11 @@ miss of $\ln(|\mathcal M|^2/F_g)$. Processes without an external gluon have larg
 in the sum.}
 \label{fig:fgpair_level}
 \end{figure}
-% src: python3 analysis/fg_preproc/pair_why.py claims @7edddb07b
+% src: python3 analysis/fg_preproc/pair_why.py claims @a976d1b0a
+% claim: jump.n=9
+% claim: net.glu_none.n=27
+% allow: 16 because the lower quantile of the error bar, in percent
+% allow: 84 because the upper quantile of the error bar, in percent
 % claim: lgroup.2.add_slope_offg=0.51
 % claim: lgroup.2.add_slope_offR=0.18
 % claim: lgroup.2.add_T_R_med_abs=1.68
