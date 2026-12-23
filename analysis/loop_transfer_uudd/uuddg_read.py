@@ -19,7 +19,7 @@ checkpoint on validation mu-MSE), then the sigma fit (trial_<hp>_rerunmse): arms
 
 D837 (step 37, small D_train per D840): the same lr+batch search with mu trained on MSE (objective and checkpoint on
 validation mu-MSE, then the sigma stage), d4-d6, seed 42 only: arms scrvbmsesrch, ftLvbmsesrch (the search's first-8
-best), read like for like against the NLL search's seed-42 best (comparison key *_s42), the 3-seed median beside it.
+best; at d6 the best of all 16, widened), read like for like against the NLL search's seed-42 best (comparison key *_s42), the 3-seed median beside it.
 """
 import json
 import os
