@@ -1155,15 +1155,16 @@ $0.001$, up to $6.825$), and the $383$ others are unchanged.
 \widerow{\includegraphics[width=1.15\textwidth]{../analysis/fg_preproc/figs/pair_fgpre_v4_error.pdf}}
 \caption{Whether $F_g$ gives a better network than $F_R$, and whether it loses where the level of a process lies outside
 the trained ones: it has the smaller error on the training processes and on the held-out processes inside the
-trained range, neither is better far outside it, and it loses where training has no process with the same final-state
+trained range, the two do not differ by more than the error bars outside it, and it loses where training has no process with the same final-state
 particle counts and on loop-induced $gg\to ZH$. Two catalog\_v4 pretrainings, one seed each, identical but for the
 factor $F$ of their target $\ln(|\mathcal M|^2/F)$: $F_R$, coupling powers times the colour antenna, or $F_g$, Suprio's
-sum over diagrams of couplings and propagators, read without fine-tuning. Each point is the median over the probes of a
+sum over diagrams of couplings and propagators, read without fine-tuning. A process read at two
+energy windows or cuts, or in two sets, is two probes. Each point is the median over the probes of a
 group, their number in brackets, of a probe's median $|\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$ over its events
 (left) and of its MSE$(\ln|\mathcal M|^2)$ (right). First row: the training processes, on their validation events. All other rows
-are held out. Rows two to four: the level, the median of $\ln(|\mathcal M|^2/F_g)$ over a process's events, lies inside
-the range of the levels of the training processes with the same final-state particle counts ($W$, $Z$ and $H$ counted together),
-or outside it by the distance $d_g$ given. Fifth row: training has no such process. Error bars are the $16$ to $84\%$ range of the median over bootstrap
+are held out. Rows two and three: the level, the median of $\ln(|\mathcal M|^2/F_g)$ over a process's events, lies inside
+or outside the range of the levels of the training processes with the same final-state particle counts ($W$, $Z$ and $H$ counted
+together). Fourth row: training has no such process. Error bars are the $16$ to $84\%$ range of the median over bootstrap
 resamples of the processes, without the spread between seeds, and join the two values for $gg\to ZH$.}
 \label{fig:fg_pair}
 \end{figure}
@@ -1174,21 +1175,27 @@ resamples of the processes, without the spread between seeds, and join the two v
 \paragraph{Why $u\bar u\to ZZZ$ does poorly in Suprio's run (2026-12-23).} The question (2026-12-08): ``in a few cases with
 for example ZZZ in daniel's heldout it did poorly. Could you look into this preprocessing, and look into why that might
 be the case?'' Joaquin's own reading the same day: ``that's not a problem of the preprocessing itself, but rather the
-catalog not having examples.'' The data agree with it. In Suprio's table, one pretraining per entry on Daniel's
-catalogue, $F_g$ in place of $F_R$ takes the MSE$(\ln|\mathcal M|^2)$ of $u\bar u\to ZZZ$ from $1.62$ to $28.1$ with
-L-GATr slim, and from $4.43$ to $2.88$ with LLoCa. Daniel's catalogue trains on no $ZZZ$: all $5$ quark flavours are held
-out. With $F_g$, the level the network has to produce, the median of $\ln(|\mathcal M|^2/F_g)$ over the events, is
-$4.77$ on $u\bar u\to ZZZ$, above every one of the $23$ trained processes with the same final-state particle counts,
-$1.24$ to $4.05$. With $F_R$ it is $8.11$, inside their range of $5.93$ to $9.55$. The same holds for the other flavours:
-over the $5$ the level is $4.77$ to $5.19$ with $F_g$ and $8.01$ to $9.23$ with $F_R$. So $F_g$ asks for an extrapolation
-that $F_R$ does not, and a $ZZZ$ process in training would remove it. This explains less than half of the slim
-network's MSE: always answering the level of the farthest of the $23$, $1.24$, would give $11.9$. LLoCa's $2.88$ is well below that. Nor does the
-distance alone make the slim network fail: on $b\bar b\to HH$, whose level lies outside its trained range by $0.88$
-against $0.73$ for $ZZZ$, its $\sqrt{\text{MSE}}$ is $0.90$ against $5.30$. The rest cannot be told from the spread between
-seeds, which one run per entry does not give. Our own pair could not show the failure, because catalog\_v4 trains on
-$u\bar u\to ZZZ$ itself, at another energy window: its level there, $4.70$, and that of Daniel's sample, $4.77$, lie inside the
-range of the trained tree-level processes of these counts, $0.57$ to $5.02$, and the errors on Daniel's sample are $m_g=0.027$ and $m_R=0.020$.
-% src: python3 analysis/fg_preproc/tg_read.py zzz @b0990a38d
+catalog not having examples.'' The data show that the examples are missing where $F_g$ needs them, but not that this makes the error so large. In Suprio's
+table, which holds only the MSE$(\ln|\mathcal M|^2)$, one pretraining per entry on Daniel's catalogue, $F_g$ in place of $F_R$
+takes $u\bar u\to ZZZ$ from $1.62$ to $28.1$ with L-GATr slim, and from $4.43$ to $2.88$ with LLoCa. Daniel's catalogue
+trains on no $ZZZ$: all $5$ quark flavours are held out. With $F_g$, the level the network has to produce, the median of
+$\ln(|\mathcal M|^2/F_g)$ over the events, is $4.77$ on $u\bar u\to ZZZ$, above every one of the $23$ trained processes with
+the same final-state particle counts, $1.24$ to $4.05$. With $F_R$ it is $8.11$, inside their range of $5.93$ to $9.55$.
+So without $ZZZ$ in training $F_g$ asks for an extrapolation that $F_R$ does not.
+\par
+The extrapolation is short. Always answering the nearest of the $23$ trained levels would give an MSE of $0.55$, and even the
+farthest $11.9$, so the $28.1$ of the slim network is not explained by the missing level. Nor does the level account for the other
+losses in the table. $F_g$ has the larger MSE on $4$ of the $15$
+processes with each architecture, and never on the same process with both. It puts the level further outside the
+trained range than $F_R$ on $3$ of the $15$, and only $1$ of the $4$ losses with L-GATr slim, $ZZZ$ itself, and $2$ of the $4$
+with LLoCa are among them. With one run per entry, these losses cannot be told from the spread between seeds.
+\par
+Our own pair could not show the failure on $ZZZ$, because catalog\_v4 trains on $u\bar u\to ZZZ$ itself, with its
+energies sampled differently. Its level there, $4.70$, and that of Daniel's sample, $4.77$, lie inside the range of the trained tree-level processes
+of these counts, $0.57$ to $5.02$, and the errors on Daniel's sample are $m_g=0.027$ and $m_R=0.020$. In our pair, too, a level outside
+the trained range does not by itself make $F_g$ lose (Fig.~\ref{fig:fg_pair}, third row).
+% src: python3 analysis/fg_preproc/tg_read.py zzz @1c570b3c4
+% claim: mse_nearest=0.55
 % claim: table.slim_R.mse=1.62
 % claim: table.slim_g.mse=28.1
 % claim: table.lloca_R.mse=4.43
@@ -1202,14 +1209,14 @@ range of the trained tree-level processes of these counts, $0.57$ to $5.02$, and
 % claim: T_R.uuzzz=8.11
 % claim: T_R.nb_min=5.93
 % claim: T_R.nb_max=9.55
-% claim: T_g.zzz_max=5.19
-% claim: T_R.zzz_min=8.01
-% claim: T_R.zzz_max=9.23
 % claim: mse_farthest=11.9
-% claim: bbhh.outside_g=0.88
-% claim: T_g.outside=0.73
-% claim: bbhh.slim_g_rms=0.90
-% claim: table.slim_g.rms=5.30
+% claim: slim.n_lose=4
+% claim: lloca.n_lose=4
+% claim: n_rows=15
+% claim: n_lose_both=0
+% claim: n_further_out=3
+% claim: slim.n_lose_further_out=1
+% claim: lloca.n_lose_further_out=2
 % claim: ours.uuzzz_trained=4.70
 % claim: ours.nb_min=0.57
 % claim: ours.nb_max=5.02
@@ -1760,7 +1767,8 @@ identical but for the target, $\ln(|\mathcal M|^2/F_g)$ (blue, solid) or $\ln(|\
 quark-antiquark initial states with only colourless final states. Per $\sqrt{\hat s}$ quintile of the process's events,
 each network's median $|\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$
 against the spread $(q_{84}-q_{16})/2$ in that quintile of the interference $\ln(C/I)$,
-$C=\sum_\text{hel}|\sum_d A_d|^2$, $I=\sum_\text{hel}\sum_d|A_d|^2$; the lines join the quintiles in the order of the
+$C=\sum_\text{hel}|\sum_d A_d|^2$, $I=\sum_\text{hel}\sum_d|A_d|^2$; the spread grows with $\sqrt{\hat s}$, so a rise may come
+from either. The lines join the quintiles in the order of the
 spread, which is that of $\sqrt{\hat s}$ except that on $u\bar u\to W^+W^-$ the third and fourth quintiles are exchanged. Error bars are the $16$ to $84\%$
 range of the median over bootstrap resamples of the quintile's events. The three probes where the network trained with $F_g$ is worse beyond the seed spread, and $d\bar d\to ZZZ$
 for contrast.}
