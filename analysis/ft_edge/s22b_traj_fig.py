@@ -34,7 +34,8 @@ COLS = (("S", "SPatS", "LP", "C"), ("SP", "SPc", "SP*", "LP*"))
 OUT = (("val", r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s, k, kp: s["val"]["med_r"]),
        ("val_mse", r"MSE$_{\rm val}(\ln V/B)$", lambda s, k, kp: s["val"]["mse"]),
        ("train_mse", r"MSE$_{\rm train}(\ln V/B)$", lambda s, k, kp: s["train"]["mse"]))
-QE = (0, .01, .02, .05, .1, .2, .4, .6, .8, 1)   # source: display only; finer at the threshold, where the test errors rise
+QE = (0, .01, .02, .05, .1, .2, .4, .6, .8, 1)   # finer at the threshold, where the test errors rise; chosen after the data, and
+# the notes' threshold shares are read from the first bins (laststep.QLOW: how a share's result moves with its size)
 PAIRS = (("LP", "SPatS"), ("C", "SPatS"), ("LP*", "SP*"), ("LP*", "LP"), ("SP*", "SPatS"), ("SP*", "SP"), ("SPatS", "S"), ("SP*", "S"))
 
 

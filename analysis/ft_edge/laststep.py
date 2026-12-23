@@ -33,8 +33,12 @@ def save():
 
 
 ARMS = ("S", "SPatS", "LP", "C")   # the batch-385 networks: the pair whose median and MSE disagree, and the two references
-CMAX = 0.99   # source: set after the data, to leave out the 1% of the angle's range where the largest errors were seen
-QC = np.linspace(-1, 1, 10)        # source: display only: nine equal bins of cos(theta)
+NOUT = (3, 5, 10, 25, 50, 100)              # the largest errors left out per network, and the cuts on |cos(theta)|: ladders set
+CUTS = (0.95, 0.97, 0.98, 0.99, 0.995, 0.999)   # after the data; every step is printed, the text gives where the order resolves
+QLOW = (0.01, 0.02, 0.03, 0.05, 0.1)        # the lowest share of sqrt(s), the same: a ladder set after the data
+QC = np.linspace(-1, 1, 10)        # nine equal bins of cos(theta), chosen for the figure; dev_max is read from them
+TOL, TOL_LISTED = 5e-3, {("S", 43): 0.05}   # the kept outputs against the stored median and MSE at k = T: 20 of 21 runs agree within
+# 3.3e-3; S seed 43's MSE is off by 3.6e-2, cause not found (listed, printed in stored_rel_max; no LP/SPatS number uses it)
 
 
 def events():
@@ -43,7 +47,7 @@ def events():
     import readout as RO
     z, val = np.load(NPZ), RO.load("s21", "val")[1]
     t21 = json.load(open(os.path.join(HERE, "data", "step21_traj.json")))
-    out, kin = {}, None
+    out, kin, rel = {}, None, {}
     for x in json.load(open(os.path.join(HERE, "data", "step21_runs.json"))):
         n = x["run_dir"].split("/")[-1]
         r, y = z[n + "/r"].astype(float), z[n + "/y"].astype(float)
@@ -52,27 +56,28 @@ def events():
         assert np.ptp(y - lnt) < 1e-4, (n, "the outputs' events are not the reread's validation events in order")
         st = next(q for q in t21[x["run_dir"]]["steps"] if q["step"] == T)["val"]
         for a, b in ((np.median(np.abs(r)), st["med_r"]), (np.mean(r ** 2), st["mse"])):
-            assert abs(a / b - 1) < 0.05, (n, a, b)
+            assert abs(a / b - 1) < TOL_LISTED.get((x["arm"], x["seed"]), TOL), (n, a, b)
+            rel[f"{x['arm']}_{x['seed']}"] = max(rel.get(f"{x['arm']}_{x['seed']}", 0.0), abs(a / b - 1))
         m = v["mom_ids"].astype(float)
         assert (m[:, 18] == 6).all() and (m[:, 3] > 0).all(), n   # the third particle is the top, the first runs along +z
         kin = (v["sqrts"].astype(float), m[:, 11] / np.linalg.norm(m[:, 9:12], axis=1), lnt, v["ymin"]) if kin is None else kin
         assert np.array_equal(lnt, kin[2]), n
         out.setdefault(x["arm"], []).append(r)
-    return out, kin
+    return out, kin, rel
 
 
 def main():
     import readout as RO
     from s22b_read import gm, band, r3
     from s22b_traj_fig import LAB, QE
-    ev, (q, c, lnt, ymin) = events()
+    ev, (q, c, lnt, ymin), rel = events()
     axes = ((r"$\sqrt{s}$ [GeV]", q, np.quantile(q, QE)), (r"$\cos\theta_t$", c, QC))
     arms = {}
     for a in ARMS:
         lab, col, m = LAB[a]
         arms[a] = {"label": lab, "color": col, "marker": m, "ms": 2.5, "line": "-"}
         arms[a + "b"] = {"label": None, "color": col, "band": True}
-    cl = {"n": {a: len(v) for a, v in ev.items()}}
+    cl = {"n": {a: len(v) for a, v in ev.items()}, "stored_rel_max": {k: r3(v) for k, v in rel.items()}}
     meds = {"med": (r"$\mathrm{med}_{\rm val}|\ln r|$", np.median), "mse": (r"MSE$_{\rm val}(\ln V/B)$", lambda r: np.mean(r ** 2))}
     add = lambda rec, p, a, x, v: rec.extend([{"panel": p, "arm": a, "x": x, "y": gm(v)}, {"panel": p, "arm": a + "b", "x": x, "lo": min(v), "hi": max(v)}])
     P, rec, K, krec = [], [], [], []
@@ -112,22 +117,27 @@ def main():
     for a in ARMS:
         top = [np.sort(r ** 2)[::-1][:50].sum() / (r ** 2).sum() for r in ev[a]]
         thr = [(r[q < np.quantile(q, QE[1])] ** 2).sum() / (r ** 2).sum() for r in ev[a]]
-        bulk = [np.sort(r ** 2)[:-50].mean() for r in ev[a]]
-        cl.setdefault("share_top50", {})[a] = {"mean": r3(np.mean(top)), "min": r3(min(top)), "max": r3(max(top))}
-        cl.setdefault("share_threshold", {})[a] = {"mean": r3(np.mean(thr)), "min": r3(min(thr)), "max": r3(max(thr))}
-        cl.setdefault("mse_without_top50", {})[a] = [float(v) for v in bulk]
-    w = cl["mse_without_top50"]
-    # the same events for every network: the edge of the angle left out
-    cut = np.abs(c) < CMAX
-    wc = {a: [np.mean(r[cut] ** 2) for r in ev[a]] for a in ARMS}
-    cl["edge"] = {"n_out": int((~cut).sum()), "n": len(c), "share": {a: r3(np.mean([(r[~cut] ** 2).sum() / (r ** 2).sum() for r in ev[a]])) for a in ARMS}}
-    big = [np.argsort(-np.abs(r))[:3] for r in ev["LP"]]   # each fitted-head seed's three largest errors
-    cl["LP_top3"] = {"share_min": r3(min((r[i] ** 2).sum() / (r ** 2).sum() for r, i in zip(ev["LP"], big))),
-                     "cos_max": r3(max(c[i].max() for i in big)), "n_events": len({int(j) for i in big for j in i})}
+    ratio = lambda x, y: {"ratio": r3(gm(x) / gm(y)), "band": r3(band(x, y))}
+    mse = lambda a, f: [f(r) for r in ev[a]]
+    for n in NOUT:
+        cl.setdefault("largest_out", {})[f"n{n}"] = ratio(*(mse(a, lambda r: np.sort(r ** 2)[:-n].mean()) for a in ("LP", "SPatS")))
+    for i, m in enumerate(CUTS):
+        k = np.abs(c) < m
+        cl.setdefault("cos_cut", {})[f"c{i}"] = {"cut": m, "n_out": int((~k).sum()), **ratio(*(mse(a, lambda r: np.mean(r[k] ** 2)) for a in ("LP", "SPatS")))}
+    edge = np.abs(c) > 0.99
+    cl["edge_share"] = {a: r3(np.mean([(r[edge] ** 2).sum() / (r ** 2).sum() for r in ev[a]])) for a in ARMS}
+    for a in ARMS:   # each seed's three largest errors, every network alike
+        big = [np.argsort(-np.abs(r))[:3] for r in ev[a]]
+        cl.setdefault("top3", {})[a] = {"share_min": r3(min((r[i] ** 2).sum() / (r ** 2).sum() for r, i in zip(ev[a], big))),
+                                        "abscos_min": r3(min(np.abs(c[i]).min() for i in big)), "largest_beyond_0p99": int(sum(abs(c[i[0]]) > 0.99 for i in big)),
+                                        "events": sorted({int(j) for i in big for j in i}), "n_events": len({int(j) for i in big for j in i}),
+                                        "largest": [[int(i[0]), r3(q[i[0]]), r3(c[i[0]]), r3(abs(r[i[0]]))] for r, i in zip(ev[a], big)],
+                                        "largest_gm": r3(gm([abs(r[i[0]]) for r, i in zip(ev[a], big)]))}
     cl["edges_GeV"] = [r3(e) for e in np.quantile(q, QE)]
-    cl["LP/SPatS"] = {"mse": {"ratio": r3(gm([np.mean(r ** 2) for r in ev["LP"]]) / gm([np.mean(r ** 2) for r in ev["SPatS"]]))},
-                      "mse_edge_out": {"ratio": r3(gm(wc["LP"]) / gm(wc["SPatS"])), "band": r3(band(wc["LP"], wc["SPatS"]))},
-                      "mse_without_top50": {"ratio": r3(gm(w["LP"]) / gm(w["SPatS"])), "band": r3(band(w["LP"], w["SPatS"]))}}
+    cl["LP/SPatS"] = {"mse": ratio(mse("LP", lambda r: np.mean(r ** 2)), mse("SPatS", lambda r: np.mean(r ** 2)))}
+    for i, f in enumerate(QLOW):
+        k = q < np.quantile(q, f)
+        cl.setdefault("sqrts_low", {})[f"q{i}"] = {"share": f, **{f"{x}/{y}": ratio(*([np.median(np.abs(r[k])) for r in ev[a]] for a in (x, y))) for x, y in (("SPatS", "S"), ("LP", "S"))}}
     # the fine-tune over scratch, and the standardization's cost, region by region: the median |r| (readout.regions) and the sqrt(s) bins
     lo = q < np.quantile(q, QE[2])   # the two lowest bins
     reg = lambda r: {**{k: g["med_r"] for k, g in RO.regions(lnt, r, ymin).items() if k != "all"}, "all": np.median(np.abs(r)),
