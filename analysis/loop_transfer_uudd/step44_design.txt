@@ -1,6 +1,6 @@
-loop_transfer_uudd step 44, design revision 2 (2026-12-23): does pretraining on cheaper one-loop processes, or on the
+loop_transfer_uudd step 44, design revision 2.1 (2026-12-23): does pretraining on cheaper one-loop processes, or on the
 target's own tree level, lower the error on one-loop u u~ -> d d~ g, on V/B - U with the completed U; and if not, why.
-Revision 1 (b85c3fd6b) got FIX; what changed is at the end. NOTHING IS SUBMITTED before U is complete (loop_r step [30]).
+Revisions 1 (b85c3fd6b) and 2 (d31ac90c3) got FIX; what changed is at the end. NOTHING IS SUBMITTED before U is complete (loop_r step [30]).
 
 HIS WORDS
 "fig 5. Okay, but this is not an answer or an explanation." (2026-12-23T20:22, on figs_uuddg/pt_transfer.png)
@@ -9,6 +9,8 @@ HIS WORDS
 "You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without U?
 I really don't get why you keep doing this, or why you keep working and running things for studies that are not using the
 setup we agreed on" (D964)
+"if there is a problem with inhereting the preprocessing from the parent this should be understood, I thought this was
+already studied" (2026-12-23T21:32)
 "I asked you to build U out of known general results for 1 loop and 2 loop. And now you come and tell me that you found more
 and that if you use them it improves?? Duh Obviously" (D966)
 "we pretrain once and that's it" (D922); "1. 3 seeds please" (D818); "Maybe we run with a fixed batch size, and the lr found,
@@ -34,32 +36,42 @@ FOUR NEW PRETRAININGS: a run refuses frozen statistics made under another U, and
 (lr 1.33e-3, batch 16384, 64000 steps, seed 42), pools, U and input table changed only. One seed each (D922).
 
 LEARNING RATE AND BATCH
-Batch: the second smallest of each search (D904): 50, 39, 125, 98, 312. The learning rates in hand were found on V/B, and at every size
-but from scratch at 10^2.5 at a batch four times smaller. On this target that already mattered: on V/B, at 10^3, the
-fine-tune over from scratch is level at the searched batch and above at the fixed one. So two versions:
- A  the learning rates found (ftLvbpropsrch for the four fine-tunes, scrvbpropsrch for from scratch): 75 runs.
- B  first a search of the learning rate alone at the fixed batch, on the new target: 10 searches (from scratch and `five`,
-    five sizes) of 8 trials, start-up then two waves (D244), window of the template; the other three parents take the
-    rate found for `five`, which favours `five` over them and is said in every read. Then the same 75 runs.
-B is recommended: under A a loss of the fine-tunes could again be the rate and not the parent. B is a search of one
-hyperparameter, which needs his yes (D241).
+Batch: the second smallest of each search (D904): 50, 39, 125, 98, 312. Learning rate: the project's standard sweep, which searches
+training.lr alone (sweep_config_jeanzay_template.yaml), at that batch and on the new target: 10 searches (from scratch and `five`,
+five sizes) of 8 trials, start-up then two waves (D244). The other three parents take the rate found for `five`; every read of them
+says so. Why not the rates in hand: they were found on another target, all but one at a batch about four times smaller, and the
+law's from-scratch rate scales with batch (exponent 0.39) while the fine-tune's does not, so keeping them shifts the two arms differently: a
+level or losing fine-tune could then not be read (33.8 GPU-h for possibly no answer).
+Windows [c/3, 3c] of sweep/lr_law.py at the fixed batch, except from scratch at 10^2.5 (0.0004 to 0.01) and 10^4 (0.003 to 0.06), set by
+hand: the law's windows there have the best known rate at the edge (0.0011) or outside (0.0202), which could only make from scratch look worse.
+Edge rule: a best trial in the outer tenth of its window (in ln) has that search widened on that side by 3 trials before its runs go out.
+The search's best trial is the seed-42 run when it trained the full horizon on seed-42 rows with the same config; if not, it is rerun.
+At 10^2 the search is noisy (trials at one rate gave validation losses 0.40 to 0.69 before), so the rate there is weakly fixed.
 
 COST (GPU-h, V100, measured on the same setup on CC by sacct: a fine-tune 0.09, 0.14, 0.23, 0.43, 0.44 at the five sizes,
 from scratch 0.10, 0.14, 0.24, 0.42, 0.43, the six-pool pretraining 3.43)
- four pretrainings 13.7; 75 runs 20.0; four zero-shot reads 0.1: A = 33.8.
- The 80 search trials 21.3: B = 55.1. The conditional arm below adds 1.0 to either.
-Disk 0.1 GB a run, about 8 GB; CC had 34 GB free on 2026-12-23, stop after 16 GB.
+ four pretrainings 13.7; 80 search trials 21.3; 75 runs less the 10 the searches give 17.3; zero-shot reads 0.1: 52.4.
+ On top, only if needed: 0.3 to 1.3 per widened search; 1.0 per parent that loses (the mean-and-width arm).
+ His option: `self` only at 10^2 and 10^3 (the sizes its check uses), 3.0 less, without the share of the possible gain elsewhere.
+Disk 0.1 GB a run or kept trial, about 16 GB if every trial is kept: each search's trials but the best pruned by the sweep's own
+pruning as it ends; CC had 34 GB free on 2026-12-23, stop after 16 GB.
 Above 30 GPU-h: a question to Joaquin, not split and not cut to fit.
 
 BEFORE SUBMISSION (launcher analysis/loop_transfer_uudd/submit_why.py, rewritten for this revision once U's flags are committed;
 to the repo-reviewer): every source config and parent checked on CC first (submit_pt.missing); a recorded run that FAILED is
 sent again, not skipped; the resolved configs of scratch, of each fine-tune and of the four pretrainings compared
-(partb_cfgdiff.py): only the arm's own keys may differ, and the target_physics_* flags that differ between scratch and
+(partb_cfgdiff.py): only the arm's own keys may differ, data.drop_properties is shown equal in all five arms and four parents (the scratch
+sources carry []), and the target_physics_* flags that differ between scratch and
 fine-tune are listed (they act on tree pools only). site sync ccin2p3 first. The completed U is defined on all seven processes
 (a unit call of loop_factor on each pool's first rows, no failure, no term silently absent).
 Sources: fine-tunes the kept ftLvbpropsrch trials; scratch the fixed-batch runs on CC (ltumk_edge_scr_*_d{4,6}/trial_008{0,1,2},
 d5 trial_1466_rerunkbs<s>_rerunCC, d7 trial_1034_rerunfbs<s>_rerunCC, d8 trial_0990_rerunfbs<s>_rerunCC).
-Printed for every run: mean and width of the standardized target. At 10^2 they differed between parent and scratch before.
+Printed for every run: mean and width of the standardized target. The parent's width against the target's own spread on V/B - U is
+ft_edge step [33]'s number, taken from there.
+
+EXPECTED
+five: a gain at small D that fades to level by 10^4 (the V/B - U runs in hand, earlier U, smaller batch, unequal inputs, gave ln ratios -0.36,
+-0.65, -0.30, -0.16, 0.00). +gluon: as five or below. +tree: level with five or above. self: far below scratch at every D. scratch: falls with D.
 
 READ (5000 test events): med|ln(|V_pred|/|V_true|)|, beside MSE(ln|V|), delta plots, true against predicted, hard, collinear, soft
 Figure: the median against D_train, all five arms, seed medians with their lowest and highest; the same for MSE.
@@ -74,19 +86,29 @@ Checked in this order:
  2. SETUP. `self` fine-tuned at most scratch/2 at both 10^2 and 10^3, beyond the band: the fine-tune carries a start that is there.
     Else the setup loses it: labels 3 and 4 are "setup not excluded", next step the fine-tune's schedule from `self`. Where `self`
     ends above its own zero-shot beyond the band at some D, a level or losing arm at that D is "setup not excluded".
- 3. five: gains -> with the logarithms known in closed form, the 2 -> 2 processes transfer. level or loses, with 2 passed -> what
-    they hold beyond U is not what the target needs, at these sizes. If it is not a gain: scratch with the parent's target mean and width
-    (data.target_stats_from) at 10^2 and 10^3, 6 runs, to tell the standardization from the weights.
- 4. +gluon and +tree, each against five in the same pairs: below -> one-loop gluon emission, or the target's Born kinematics, is a part of what is missing.
-    Level or above -> that process, at this parent size and training, does not add it; nothing wider is claimed. A gain at
-    one D only counts beyond 0.18 in ln.
+ 3. five, read per D first: "gains up to D*, level above" (D* the largest D with a gain outside the band), "gains" at every D, "level", or
+    "loses"; the pooled g beside it. With a gain: how many training events the pretraining is worth, read off the scratch curve (ln-ln
+    interpolated) at equal error. Level or loses, with 2 passed -> these parents, at this size and training, give no head start beyond U.
+ 4. +gluon and +tree, each against five in the same pairs, at the rate found for five. Below -> one-loop gluon emission, or the target's Born
+    kinematics, is a part of what is missing; a gain at one D only counts beyond 0.18 in ln. Level -> that process, at this parent size,
+    training and rate, does not add it. Above -> it costs, and the reads that separate why: its zero-shot error; its mean and width with step 5's
+    arm; its own test error on the five one-loop processes against five's (each process gets 5/6 of the events at the same steps).
+ 5. For each of the three parents that loses to scratch: scratch with that parent's target mean and width (data.target_stats_from) at 10^2 and
+    10^3, 6 runs: as bad as the fine-tune -> the inherited standardization, else the weights.
+ Beside every label: each parent's own test errors and training curves.
  Share of the possible gain at each D: ln(scratch/A) / ln(scratch/self).
 What each outcome changes: five or an added process gains -> that parent is the one to use, and more of that kind is next; all level with 2
 passed -> cheaper one-loop parents do not save data here; the target is shown that way and the question goes back to his first setup
 (e+e- -> d d~, Z Z to u u~ -> d d~). 2 fails -> the fine-tune schedule.
-Not tested: a second pretraining seed (D922); a batch search; the rates of the three other parents.
+Not tested: a second pretraining seed (D922); a batch search; the rates of the three other parents; the pretraining rate, 1.33e-3, found on
+V/B with five pools and used here on the new target with one, five and six.
 
 CHANGED SINCE REVISION 1
 F1 (gain on V/B - U minus gain on V/B) dropped: V/B is ruled out (D964). F2 fixed batch, with the rate's own risk now a choice.
 F3, F9 launcher sources, checks, sync, zero-shot reads. F4 done, then closed with V/B. F5 step 2. F6 mean and width, conditional arm.
 F7 step 4's wording. F8 without seed 42. New: completed U, so all four parents are pretrained again; +tree added; today's inputs in every run.
+
+CHANGED SINCE REVISION 2 (design-reviewer a3a503ea11e9445af, FIX at d31ac90c3, items 1 to 8 applied as written; "no third design review is
+needed if these are applied as written"): hand-set windows and edge rule; the reason for the search; one version, the search's best as
+the seed-42 run; his words on the inherited preprocessing, the mean-and-width arm for every losing parent; "above" for an added process;
+read per D, events saved, expected results; the narrower "level or loses"; the input table in the config comparison.
