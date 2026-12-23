@@ -80,6 +80,11 @@ GROUPS = ["held out, no external gluon", "held out, external gluons", "held out,
           "trained, external gluons", "trained, loop-induced"]
 
 
+def process(pdgs):
+    """one key per process: a process read at two energy windows or cuts, or in two sets, has one"""
+    return tuple(sorted(pdgs[:2])), tuple(sorted(pdgs[2:]))
+
+
 def read(pair, x):
     side = lambda k: pair["runs"][pair[k]]
     return {a: (side(k)["val"][x["name"]] if x["axis"] == "val" else side(k)["reads"][x["axis"]][x["name"]])
@@ -127,13 +132,13 @@ def pairs():
     for x in rows:
         gi = group(x, L[x["name"]]["pdgs"])
         r = read(pair, x)
-        recs.append({"panel": gi, "arm": str(gi), "x": abs(r["R"]["bias"]), "y": abs(r["g"]["bias"])})
+        recs.append({"panel": gi, "proc": process(L[x["name"]]["pdgs"]), "x": abs(r["R"]["bias"]), "y": abs(r["g"]["bias"])})
     lo = min(v for d in recs for v in (d["x"], d["y"]) if v > 0)
     for d in recs:   # shortcut: an exact zero offset (none in the pair's reads) would vanish on log axes
         assert d["x"] > 0 and d["y"] > 0, (d, lo)
     for i in range(5):   # per panel: probes, how many F_g's offset is smaller, median log10 of the offsets' ratio g/R
         r = [d for d in recs if d["panel"] == i]
-        print(json.dumps({"panel": i, "n": len(r), "g_smaller": sum(d["y"] < d["x"] for d in r),
+        print(json.dumps({"panel": i, "n": len(r), "n_processes": len({d["proc"] for d in r}), "g_smaller": sum(d["y"] < d["x"] for d in r),
                           "med_log10_g_over_R": round(float(np.median([np.log10(d["y"] / d["x"]) for d in r])), 3)}))
 
 
@@ -218,15 +223,15 @@ def level():
             if gi < 4:
                 sets.append((1, [abs(d["x"]) for d in fit if d["panel"] == i and d["arm"] == str(gi)]))
             for panel, v in sets:
-                m, e = med_err(v)
+                m, e = med_err(v, [process(L[x["name"]]["pdgs"]) for x in xs])
                 recs.append({"panel": panel, "arm": a, "x": m, "y": gi + dy, "xerr": e, "yerr": 0})
     lab = [f"{t.replace('held out, ', '')} ({len(of[i])})" for i, t in enumerate(GROUPS[:5])]
     ax = {"label": "", "ylabel": "", "ylim": [4.5, -1.7], "yticks": list(range(5))}
     draw({"kind": "panels", "out": os.path.join(FIGS, "fails_level"), "records": recs, "sharey": False, "fixed_y": True,
           "arms": {a: {"label": f"$F_{a}$", "color": c, "marker": m, "line": ""} for a, c, m in (("R", "C1", "s"), ("g", "C0", "o"))},
           "legend": "upper right",
-          "panels": [{**ax, "yticklabels": lab, "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$"},
-                     {**ax, "yticks": list(range(4)), "yticklabels": lab[:4], "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"}]})
+          "panels": [{**ax, "yticklabels": lab, "xlabel": r"$\mathrm{med}\,|\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$"},
+                     {**ax, "yticks": list(range(4)), "yticklabels": lab[:4], "xlabel": r"$\mathrm{med}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"}]})
 
 
 def group_box(out, arms, value, xlabel, **kw):

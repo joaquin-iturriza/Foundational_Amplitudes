@@ -1,8 +1,8 @@
 # producer: /home/joaquin/work/FA/tools/plot.py 649db197930b110f3a00ee61f99055e423e3e17f
-# data: 6d363655426c0f11e2c7b8ec4612b5abe879e3ca
-xlabel: $\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
-xlabel: $\mathrm{med}_\mathrm{processes}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$
-axes: {"x": "$\\mathrm{med}_\\mathrm{processes}\\,|\\,\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$", "y": ""}
-axes: {"x": "$\\mathrm{med}_\\mathrm{processes}\\,|\\hat T-T|$, $T=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$", "y": ""}
+# data: 50bf8e13c4d819c1db03e2738c695ae4fd613cd0
+xlabel: $\mathrm{med}\,|\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
+xlabel: $\mathrm{med}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$
+axes: {"x": "$\\mathrm{med}\\,|\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$", "y": ""}
+axes: {"x": "$\\mathrm{med}\\,|\\hat T-T|$, $T=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$", "y": ""}
 $F_R$
 $F_g$

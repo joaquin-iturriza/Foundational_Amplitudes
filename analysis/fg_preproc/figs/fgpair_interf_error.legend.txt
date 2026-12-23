@@ -1,5 +1,5 @@
-# producer: /home/joaquin/work/FA/tools/plot.py bcc3a6397f4e084df4d1d9a9a861dc02d307ae2b
-# data: 24319d6f1b231b9cb796cb68574c6a1f7bed914c
+# producer: /home/joaquin/work/FA/tools/plot.py 649db197930b110f3a00ee61f99055e423e3e17f
+# data: e7b425170275e1fca6b8ed6585bc79ea463403f9
 ylabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
 ylabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
 xlabel: $(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile

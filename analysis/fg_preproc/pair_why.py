@@ -111,14 +111,22 @@ def gluon_added(rows, L):
     return out
 
 
-def med_err(v, seed=0, n_boot=4000):
+def med_err(v, proc=None, seed=0, n_boot=4000):
     """median and its [below, above] error: the 16-84% range of the medians of bootstrap resamples of the processes; two
-    values have no such range, theirs is the two values"""
+    values have no such range, theirs is the two values. proc: the process of each value, when one is read more than
+    once (at two energy windows or cuts, or in two sets): its values are drawn together"""
     v = np.asarray(v, float)
     m = float(np.median(v))
     if len(v) < 3:
         return m, [m - float(v.min()), float(v.max()) - m]
-    b = np.median(v[np.random.default_rng(seed).integers(0, len(v), (n_boot, len(v)))], axis=1)
+    proc = list(range(len(v))) if proc is None else list(proc)
+    assert len(proc) == len(v)
+    of = {}
+    for x, p in zip(v, proc):
+        of.setdefault(p, []).append(x)
+    of = list(of.values())
+    b = [np.median(np.concatenate([of[j] for j in d]))
+         for d in np.random.default_rng(seed).integers(0, len(of), (n_boot, len(of)))]
     lo, hi = np.quantile(b, [0.16, 0.84])
     return m, [max(m - float(lo), 0.0), max(float(hi) - m, 0.0)]
 
@@ -141,7 +149,7 @@ def level_size(rows, grp, off, L, gl):
     for i, (lab, ns) in enumerate(four_groups(grp, gl)):
         ticks.append(lab)
         for a, dy in (("R", -0.13), ("g", 0.13)):
-            m, e = med_err([abs(off[n][a]["bias"]) for n in ns])
+            m, e = med_err([abs(off[n][a]["bias"]) for n in ns], [F.process(L[n]["pdgs"]) for n in ns])
             recs.append({"panel": 0, "arm": a, "x": m, "y": i + dy, "xerr": e, "yerr": 0})
     pairs = gluon_added(rows, L)
     assert pairs["v4_uux_ghzzz"] == "v4_uux_hzzz"
@@ -187,7 +195,7 @@ def level_why(grp, M, L, gl, pairs):
         ticks.append(lab)
         d = {"fitmiss": lab.split(" (")[0].replace(", ", "_").replace(" ", "_"), "n": len(ns)}
         for (k, fk), y in dy.items():
-            m, e = med_err([abs(M[(fk, k, n)]) for n in ns])
+            m, e = med_err([abs(M[(fk, k, n)]) for n in ns], [F.process(L[n]["pdgs"]) for n in ns])
             recs.append({"panel": 0, "arm": f"{k}_{fk}", "x": m, "y": i + y, "xerr": e, "yerr": 0})
             d[f"{k}_{fk}"] = round(m, 2)
         print(json.dumps(d))
@@ -389,6 +397,15 @@ LOSE = json.load(open(os.path.join(DATA, "seed_noise.json")))["pooled_abs_q"]["9
 sig = lambda v: float((np.quantile(v, .84) - np.quantile(v, .16)) / 2)
 
 
+def rounded(x):
+    """an interf() row as printed: errors to 3 decimals, the field check to 4, the rest to 2; the statistics and figures
+    use the unrounded row (u dbar -> W+ W+ W-, spread 2.004, was binned at 2.0)"""
+    if isinstance(x, list):
+        return [rounded(v) for v in x]
+    return {k: rounded(v) if isinstance(v, list) else v if not isinstance(v, float) else
+            round(v, 3 if k in ("lr", "m_g", "m_R", "mse_g", "mse_R") else 4 if k == "ans_check" else 2) for k, v in x.items()}
+
+
 def interf():
     from scipy.stats import spearmanr
     D = interf_data()
@@ -397,28 +414,28 @@ def interf():
     for p in order:
         d = D[p]
         has = sig(d["CI"]) >= 0.005   # one diagram, or diagrams that never interfere (H tau tau): C = I on every event
-        x = {"proc": p, "n": len(d["Tg"]), "n_diag": d["n_diag"], "ngraphs": d["ngraphs"], "ans_check": round(d["ans_check"], 4),
-             "lr": round(d["lr"], 3), "m_g": round(d["m_g"], 3), "m_R": round(d["m_R"], 3),
-             "mse_g": round(d["mse_g"], 3), "mse_R": round(d["mse_R"], 3),
-             "sd_Tg": round(sig(d["Tg"]), 2), "sd_CI": round(sig(d["CI"]), 2), "sd_rest": round(sig(d["rest"]), 2),
-             "sd_TR": round(sig(d["TR"]), 2), "med_CI": round(float(np.median(d["CI"])), 2),
-             "corr_CI_rest": round(float(np.corrcoef(d["CI"], d["rest"])[0, 1]), 2) if has else None}
+        x = {"proc": p, "n": len(d["Tg"]), "n_diag": d["n_diag"], "ngraphs": d["ngraphs"], "ans_check": d["ans_check"],
+             "lr": d["lr"], "m_g": d["m_g"], "m_R": d["m_R"],
+             "mse_g": d["mse_g"], "mse_R": d["mse_R"],
+             "sd_Tg": sig(d["Tg"]), "sd_CI": sig(d["CI"]), "sd_rest": sig(d["rest"]),
+             "sd_TR": sig(d["TR"]), "med_CI": float(np.median(d["CI"])),
+             "corr_CI_rest": float(np.corrcoef(d["CI"], d["rest"])[0, 1]) if has else None}
         ad = np.abs(d["dg"] - np.median(d["dg"]))
         ci = np.abs(d["CI"] - np.median(d["CI"]))
-        x["rho_absdg_absCI"] = round(float(spearmanr(ad, ci).statistic), 2) if has else None
-        x["rho_absdR_absCI"] = round(float(spearmanr(np.abs(d["dR"] - np.median(d["dR"])), ci).statistic), 2) \
+        x["rho_absdg_absCI"] = float(spearmanr(ad, ci).statistic) if has else None
+        x["rho_absdR_absCI"] = float(spearmanr(np.abs(d["dR"] - np.median(d["dR"])), ci).statistic) \
             if has else None
         q = np.quantile(d["shat"], [0, .2, .4, .6, .8, 1])   # sqrt(s_hat) quintiles of these events
         b = np.clip(np.searchsorted(q, d["shat"], side="right") - 1, 0, 4)
-        x["region"] = [{"sd_CI": round(sig(d["CI"][b == i]), 2), "m_g": round(float(np.median(np.abs(d["dg"][b == i]))), 3),
-                        "m_R": round(float(np.median(np.abs(d["dR"][b == i]))), 3),
-                        "mse_g": round(float(np.mean(d["dg"][b == i] ** 2)), 3),
-                        "mse_R": round(float(np.mean(d["dR"][b == i] ** 2)), 3)} for i in range(5)]
-        x["rho_region_sdCI_lr"] = round(float(spearmanr([r["sd_CI"] for r in x["region"]],
-                                                        [np.log10(r["m_g"] / r["m_R"]) for r in x["region"]]).statistic), 2) \
+        x["region"] = [{"sd_CI": sig(d["CI"][b == i]), "m_g": float(np.median(np.abs(d["dg"][b == i]))),
+                        "m_R": float(np.median(np.abs(d["dR"][b == i]))),
+                        "mse_g": float(np.mean(d["dg"][b == i] ** 2)),
+                        "mse_R": float(np.mean(d["dR"][b == i] ** 2))} for i in range(5)]
+        x["rho_region_sdCI_lr"] = float(spearmanr([r["sd_CI"] for r in x["region"]],
+                                                        [np.log10(r["m_g"] / r["m_R"]) for r in x["region"]]).statistic) \
             if has else None
         per.append(x)
-        print(json.dumps(x))
+        print(json.dumps(rounded(x)))
     wi = [x for x in per if x["corr_CI_rest"] is not None]   # the probes with interference
     lrs, sci = [x["lr"] for x in per], [x["sd_CI"] for x in per]
     lmse = [np.log10(x["mse_g"] / x["mse_R"]) for x in per]
@@ -442,14 +459,14 @@ def interf():
                       "n_sdCI_gt_sdTg_wi": sum(x["sd_CI"] > x["sd_Tg"] for x in wi), "n_lose": len(lose), "lose": [x["proc"] for x in lose],
                       "n_win": sum(x["lr"] < -LOSE for x in per),
                       "n_mse_lose": sum(x["mse_g"] > x["mse_R"] for x in per),
-                      **{f"{k}_{f.__name__}": f(x[k] for x in wi) for k in ("corr_CI_rest", "rho_absdg_absCI", "rho_absdR_absCI")
+                      **{f"{k}_{f.__name__}": round(f(x[k] for x in wi), 2) for k in ("corr_CI_rest", "rho_absdg_absCI", "rho_absdR_absCI")
                          for f in (min, max)},
                       "sd_ratio_CI_Tg_min": round(min(x["sd_CI"] / x["sd_Tg"] for x in wi), 1),
                       "sd_ratio_CI_Tg_max": round(max(x["sd_CI"] / x["sd_Tg"] for x in wi), 1),
                       "sd_CI_med": round(float(np.median([x["sd_CI"] for x in wi])), 2),
                       "sd_CI_rank_lose": sorted(sci, reverse=True).index(max(x["sd_CI"] for x in lose)) + 1 if lose else None,
                       "n_sdCI_gt_lose_min": sum(x["sd_CI"] > min(y["sd_CI"] for y in lose) and x["lr"] <= LOSE for x in per),
-                      "ans_check_max": max(x["ans_check"] for x in per),
+                      "ans_check_max": round(max(x["ans_check"] for x in per), 4),
                       "n_ngraphs_eq_ndiag": sum(x["ngraphs"] == x["n_diag"] for x in per),
                       "ngraphs_ne_ndiag": [[x["proc"], x["ngraphs"], x["n_diag"]] for x in per if x["ngraphs"] != x["n_diag"]],
                       "gauges": sorted({D[p]["gauge"] for p in D}, key=str)}))
@@ -465,16 +482,16 @@ def interf():
                                   (1, "R", -0.08, lambda x: x["m_R"]), (1, "g", 0.08, lambda x: x["m_g"]),
                                   (2, "ratio", 0, lambda x: x["m_g"] / x["m_R"]),
                                   (3, "R", -0.08, lambda x: x["mse_R"]), (3, "g", 0.08, lambda x: x["mse_g"])):
-            m, e = med_err([f(x) for x in b])
+            m, e = med_err([f(x) for x in b], [x["proc"].split("__")[0] for x in b])
             recs.append({"panel": panel, "arm": arm, "x": i + dx, "y": m, "yerr": e})
             ib.setdefault(f"p{panel}_{arm}", []).append(round(m, 3))
     print(json.dumps(ib))
     tick = {"xticks": [0, 1, 2, 3], "xticklabels": [k for k, _ in bins], "label": ""}
     draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_bins"), "records": recs, "ncols": 2, "sharey": False,
-          "legend": "upper left", "legend_each": True, "xlim": [-0.5, 3.5],
+          "legend": "upper left", "legend_each": True, "xlim": [-1, 3.5],
           "xlabel": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$",
-          "panels": [{**tick, "ylabel": "$(q_{84}-q_{16})/2$"},
-                     {**tick, "ylabel": r"$\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$", "yscale": "log"},
+          "panels": [{**tick, "ylabel": "$(q_{84}-q_{16})/2$ of each quantity"},
+                     {**tick, "ylabel": r"$\mathrm{med}\,|\Delta|$", "yscale": "log"},
                      {**tick, "ylabel": r"$\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$", "yscale": "log", "hlines": [1], "yticks": [0.1, 0.2, 0.5, 1]},
                      {**tick, "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"}],
           "arms": {"CI": {"label": r"interference $\ln(C/I)$", "color": "black", "marker": "D", "line": ""},
@@ -557,6 +574,9 @@ def selftest():
     assert np.allclose(ridge(X, 2 * X[:, 0] + 1), [2, 1], atol=0.05)
     assert abs(sig(np.random.default_rng(0).normal(0, 2, 200000)) - 2) < 0.03
     assert med_err([1.0, 3.0]) == (2.0, [1.0, 1.0])
+    v = np.arange(20.0)
+    assert med_err(v) == med_err(v, range(20)) and med_err(np.repeat(v, 2), [i // 2 for i in range(40)]) == med_err(v)
+    assert rounded({"sd_CI": 2.0037, "m_g": 0.12345, "region": [{"sd_CI": 1.005001}], "c": None})["sd_CI"] == 2.0
     gg = lambda q, s: {"pdgs": q, "sets": s, "T_g": 0}   # gluon_added: one final gluon and a trained partner only
     L = {"a": gg([2, -2, 23, 23], ["train"]), "a_loop": gg([2, -2, 23], ["train"]), "a__v": gg([2, -2, 23, 23], ["train"]),
          "h1": gg([2, -2, 23, 21, 23], []), "h2": gg([2, -2, 23, 21, 21, 23], []), "h3": gg([2, 21, 2, 21, 23], []),
