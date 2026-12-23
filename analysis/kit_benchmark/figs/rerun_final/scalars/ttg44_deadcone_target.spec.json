@@ -1217,12 +1217,12 @@
   },
   "emission_t": {
    "label": "$F=1/q_\\perp^2$",
-   "color": "orange",
+   "color": "blue",
    "marker": null
   },
   "emission": {
    "label": null,
-   "color": "orange",
+   "color": "blue",
    "marker": "D",
    "line": "",
    "open": true
