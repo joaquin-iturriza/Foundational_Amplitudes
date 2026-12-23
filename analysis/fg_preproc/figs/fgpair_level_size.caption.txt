@@ -1,4 +1,4 @@
-The network trained with F_g gets the overall level of |M|^2 wrong mainly when a process has an external gluon and a final state with no counterpart in training; elsewhere it is as close as the network trained with F_R, or closer.
+The network trained with F_g gets the overall level of |M|^2 wrong mainly when a process has an external gluon and a final state with no counterpart in training; where the final state has a counterpart in training it is as close as the network trained with F_R, or closer.
 
 The two networks are pretrained identically (one pretraining each) except for the factor F: they learn ln(|M|^2/F). F_R (orange squares) is coupling powers times the colour antenna, a function of the momenta. F_g (blue circles) is, without an external gluon, a sum over Feynman diagrams of couplings and propagators. All processes are tree level, held out of the training (a new process, or a training process at energies or cuts it was not trained at), and predicted without fine-tuning.
 
