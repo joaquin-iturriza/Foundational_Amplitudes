@@ -1,0 +1,6 @@
+{"fa_ee_ttg_me2": {
+  "final": ["runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed42", "runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed43", "runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed44"],
+  "factor_1668": ["runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp1668_seeds_seed42", "runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp1668_seeds_seed43", "runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp1668_seeds_seed44"],
+  "factor_0353": ["runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp0353_seeds_seed42", "runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp0353_seeds_seed43", "runs/kit/kit_A_fa_ee_ttg_me2_n100000_t1831_hpo_asym_hp0353_seeds_seed44"]},
+ "ee_uugg_me2": {
+  "slim_ft": ["runs/kit/kit_A_ft_ee_uugg_me2_n100000_t1831_final_slim_heldoutqqg_cc_seed42", "runs/kit/kit_A_ft_ee_uugg_me2_n100000_t1831_final_slim_heldoutqqg_cc_seed43", "runs/kit/kit_A_ft_ee_uugg_me2_n100000_t1831_final_slim_heldoutqqg_cc_seed44"]}}
