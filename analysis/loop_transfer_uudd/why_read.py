@@ -4,8 +4,9 @@ read. U: the closed-form logarithms of loop_factor that the target V/B - U takes
   B2     pt_transfer's own runs on V/B at the fixed batch (data/transfer_read_edge.npz): from scratch (Sb2), fine-tuned from
          the five one-loop 2 -> 2 processes (Fb2CC) and from those plus tree u u~ -> d d~ g (PT)
   step 9 loop_r step 9's fine-tunes from the five processes at the searched batch, parent and fine-tune on V/B (ftvb) or
-         both on V/B - U (ftvbsu) (data/transfer_read_loopr.npz). Its from-scratch runs are not read: they trained
-         without six input properties the fine-tunes had (data.drop_properties' default of e5f25c1fb)
+         both on V/B - U (ftvbsu) (data/transfer_read_loopr.npz). Its from-scratch runs (vb, vbsu) trained without six
+         input properties the fine-tunes had (data.drop_properties' default of e5f25c1fb): read only in the ratios
+         `gain`, stated with that confound, never drawn
 Truth, U and the parents' pools: data/stu_corner.npz.
     python analysis/loop_transfer_uudd/why_read.py claims  # every number of par:uuddg-why, key=value
     python analysis/loop_transfer_uudd/why_read.py figs    # figs_uuddg/why_logs, why_vbu through tools/plot.py
@@ -25,7 +26,7 @@ GP = os.path.join(DATA, "why_gp.json")
 P, SEEDS, KS = "uubar_ddbarg_qcdborn_nlo", (42, 43, 44), (4, 5, 6, 7, 8)
 PARENTS = ("ee_uu_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "uubar_ttbar_qcdborn_nlo", "gg_ttbar_nlo")
 B2 = ("Sb2", "Fb2CC", "PT")
-ST9 = ("ftvb", "ftvbsu")
+ST9 = ("ftvb", "ftvbsu", "vb", "vbsu")
 C = np.load(os.path.join(DATA, "stu_corner.npz"))
 POOL = {n: C[n].astype(float) for n in (*PARENTS, P)}   # columns s_hat, t, u, V/B, U
 VB, U = POOL[P][:, 3], POOL[P][:, 4]
@@ -82,7 +83,9 @@ def measures(vp):
     (predicted - true) V/B on a line in U, and med|ln| in the quarter of events of largest and of smallest U"""
     l = np.log(np.abs(vp / VB))
     q = np.quantile(U, (0.25, 0.75))
-    return {"med": float(np.median(np.abs(l))), "mse": float(np.mean(l ** 2)), "slope": SLOPE(vp), "onU": R2(vp - VB, U),
+    d = vp - VB   # medfix: the error with its own line in U taken out, i.e. what is wrong besides the logarithms
+    fix = np.log(np.abs((vp - np.polyval(np.polyfit(U, d, 1), U)) / VB))
+    return {"med": float(np.median(np.abs(l))), "medfix": float(np.median(np.abs(fix))), "mse": float(np.mean(l ** 2)), "slope": SLOPE(vp), "onU": R2(vp - VB, U),
             "medhighU": float(np.median(np.abs(l[U > q[1]]))), "medlowU": float(np.median(np.abs(l[U < q[0]])))}
 
 
@@ -91,6 +94,11 @@ def cells():
     r = {k: measures(v) for k, v in runs()[0].items()}
     return {(a, k): {m: tuple(float(f([r[a, k, s][m] for s in SEEDS])) for f in (np.median, min, max)) for m in r[a, k, 42]}
             for a in (*B2, *ST9) for k in KS}
+
+
+def gains(r, num, den, f="med"):
+    """ln(num / den) of a measure, per (D_train, seed)"""
+    return np.array([[np.log(r[num, k, s][f] / r[den, k, s][f]) for s in SEEDS] for k in KS])
 
 
 def claims():
@@ -106,6 +114,17 @@ def claims():
     for k in KS:
         for f in ("med", "mse"):
             print(f"d{k}.vb_over_vbu.{f}={c['ftvb', k][f][0] / c['ftvbsu', k][f][0]:.4g}")
+    r = {k: measures(v) for k, v in runs()[0].items()}
+    # fine-tuned over from scratch, mean ln ratio over seeds; pooled over (D_train, seed) with the standard error
+    G = {"B2_five": gains(r, "Fb2CC", "Sb2"), "B2_tree": gains(r, "PT", "Sb2"), "B2_tree_medfix": gains(r, "PT", "Sb2", "medfix"),
+         "B2_five_medfix": gains(r, "Fb2CC", "Sb2", "medfix"), "srch_VB": gains(r, "ftvb", "vb"), "srch_VBU": gains(r, "ftvbsu", "vbsu")}
+    for n, g in G.items():
+        print(f"gain.{n}={g.mean():.4g}\ngain.{n}_se={g.std(ddof=1) / g.size ** .5:.4g}")
+        print("\n".join(f"d{k}.gain.{n}={x:.4g}" for k, x in zip(KS, g.mean(1))))
+    sem = lambda a, k: np.std([np.log(r[a, k, s]["med"]) for s in SEEDS], ddof=1) / 3 ** .5
+    for i, k in enumerate(KS):   # what taking U out does to the gain; the four arms' seed errors in quadrature
+        print(f"d{k}.gain_change={G['srch_VBU'][i].mean() - G['srch_VB'][i].mean():.4g}\n"
+              f"d{k}.gain_change_se={sum(sem(a, k) ** 2 for a in ST9) ** .5:.4g}")
     for key, v in json.load(open(GP)).items():
         print("\n".join(f"gp.{key}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)) if isinstance(v, list) else f"gp.{key}={v:.4g}")
 
@@ -137,13 +156,16 @@ def figs():
             m = float(np.median(y))
             recs.append({"panel": 0, "arm": a, "x": x, "y": m, "yerr": [m - min(y), max(y) - m]})
         for k in KS:
-            m, lo, hi = c[a, k]["slope"]
-            recs.append({"panel": 1, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.03, "Fb2CC": 0, "PT": .03}[a]), "y": m, "yerr": [m - lo, hi - m]})
+            for i, f in ((1, "slope"), (2, "medfix")):
+                m, lo, hi = c[a, k][f]
+                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.03, "Fb2CC": 0, "PT": .03}[a]), "y": m, "yerr": [m - lo, hi - m]})
     recs += [{"panel": 1, "arm": "true", "x": 10 ** x, "y": SLOPE(VB)} for x in (1.9, 4.1)]
     LAB = r"$u\bar u\to d\bar dg$, one loop"
     specs = [{"kind": "panels", "out": os.path.join(FIG, "why_logs"), "records": recs, "arms": arms, "sharey": False,
               "panels": [{"label": r"$D_{\rm train}=10^{2.5}$", "xlabel": r"$U$", "ylabel": r"$V/B$"},
-                         {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "ylabel": r"$a$ in the fit $(V/B)_{\rm pred}=a\,U+b$"}],
+                         {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "ylabel": r"$a$ in the fit $(V/B)_{\rm pred}=a\,U+b$"},
+                         {"label": "", "xlabel": r"$D_{\rm train}$", "xscale": "log", "yscale": "log",
+                          "ylabel": r"$\mathrm{med}\,|\ln(|V'_{\rm pred}|/|V_{\rm true}|)|$ (test)"}],
               "legend_spare": True, "ncols": 2, "panel_loc": "upper left"}]
     T9 = {"ftvb": ("$V/B$", "vermillion", "s"), "ftvbsu": ("$V/B-U$", "green", "o")}
     arms = {a: {"label": "pretrained and\nfine-tuned on " + l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in T9.items()}
