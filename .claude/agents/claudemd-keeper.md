@@ -86,8 +86,7 @@ then the rest. Always the canonical-run section (`.claude/context/fa-canonical-s
 `config/default.yaml`, `config/amplitudes.yaml`, `config/model/lloca.yaml`, `sweep/sweep_config_jeanzay_template.yaml`
 and what recent sweep configs and job scripts set (`git log --since=30.days --name-only -- sweep scripts`); a value
 `docs/results.tex` contradicts; a quantity with two values anywhere. A thing an agent must do that no passage says how
-(a verb with no line, a step no section names) is a finding too ("missing"). Propose the correction with its source;
-Joaquin decides it.
+(a verb with no line, a step no section names) is a finding too ("missing"). Propose the correction with its source.
 
 ## Report
 

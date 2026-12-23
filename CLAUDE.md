@@ -203,8 +203,8 @@ whole, and really make sure that it won't have a problem in the future."
   mistake is fixed by a note, never by a new block.
 - All guidance lives in the two CLAUDE.md files, the agent definitions, the skills and the sections listed below;
   a rule binding every agent lives here, an agent definition carries only what is specific to its role; no other
-  CLAUDE.md, no memory file, no Claude persistent memory. A change to these rules that his words ask for
-  is applied when its review passes, then shown to him as a diff, never put to him as a question.
+  CLAUDE.md, no memory file, no Claude persistent memory. A change to these rules is shown to him as a
+  diff: one his words ask for after it is applied, once its reviews pass; any other before.
 - Never create a new `.md`, `.tex` or `.rst` file without his approval (exempt: `CLAUDE.md`, `README*`,
   `.claude/agents|commands/*.md`).
 
