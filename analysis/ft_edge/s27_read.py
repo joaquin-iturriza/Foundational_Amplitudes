@@ -163,6 +163,49 @@ def combined(tr, un, P, matched, full):
             "excluded_beyond": {"u_below": r3(u / bu), **({"S_up_above": r3(up[0] * up[1])} if a_ok else {})}}
 
 
+M40 = {"SPatS_down3540": "SPatS_down3540_m40", "S_down3540": "S_down3540_m40"}   # the design's one correction, of pair b alone
+PEAK = 1.828482e-3   # step 21's peak lr, the unit of the lr in per_lr
+
+
+def read_m40(tr, probe, un):
+    """the same rule with the two runs at lr / 40.3 in the place of those at lr / 7.65; pairs a and c are as before. The design's added words on (iv)"""
+    sw = lambda d: {**{k: v for k, v in d.items() if k not in M40}, **{k: d[v] for k, v in M40.items() if v in d}}
+    out = read_a(sw(tr), sw(probe), un)
+    c = out["combined"]
+    if (c.get("label") or "").startswith("(iv)") and c["u"]["ratio"] > c["u"]["band"]:
+        c["told"] = "the final error rose" + ("; no repair seen, with undertraining present" if side(*c.get("kappa", {"r": 1, "b": 2}).values()) == 1 else "")
+    return {"pairs": {"b": out["pairs"]["b"]}, "missing": [M40[a] for a in out["missing"] if a in M40], "combined": c, "last_block": {a: out["last_block"].get(a) for a in M40}}
+
+
+def small_lr(tr):
+    """no label: at k = T each small lr on both standardizations. q_s the gap at one equal small lr, kappa its cost at the target's own standardization, u and own the error against
+    the exchange from 23320 and the unchanged run"""
+    out = {}
+    for n, f in (("7.65", lambda a: a), ("40.3", M40.get)):
+        x, y = f("SPatS_down3540"), f("S_down3540")
+        if all(set(SEEDS) <= set(tr.get(a, {})) for a in (x, y)):
+            e = lambda a: E(tr, a, "end")
+            out[n] = {"q_s": rb(*ratio(e(x), e(y))), "kappa": rb(*paired(e(y), e("S"))), "u": rb(*paired(e(x), e("SPatS_down"))), "own": rb(*paired(e(x), e("SPatS")))}
+    return out
+
+
+def LR(tr, un, a, s, k):
+    """the lr of the step from k; the unchanged runs' before 23320 from their unbroken trajectories"""
+    return (tr[a][s].get(k) or un[a][s][k])["lr"][0]
+
+
+def per_lr(tr, probe, un):
+    """after the first read, no label: D over the lr of that step in units of PEAK, per arm and step, geometric mean over the seeds: how much one step at one lr moves the output"""
+    out = {}
+    for a in (*A24.CTL, *A, *M40.values()):
+        if set(SEEDS) <= set(tr.get(a, {})):
+            y = {k: [probe[a][s][k] / LR(tr, un, a, s, k) for s in SEEDS] for k in PROBE
+                 if all(k in probe.get(a, {}).get(s, {}) for s in SEEDS)}
+            y |= {k + 1: [tr[a][s][k + 1]["D"] / LR(tr, un, a, s, k) for s in SEEDS] for k in A24.PAIRS if all(tr[a][s][k + 1].get("D") for s in SEEDS)}
+            out[a] = {str(k): r3(gm(v) * PEAK) for k, v in sorted(y.items())}
+    return out
+
+
 def read_b(un):
     good, lost = {}, []
     for a in ("S", "SPatS", "LP", "SPatS_head0", "LP_head0"):
@@ -238,6 +281,17 @@ def self_test():
     assert world(base, drop=("S_down3540",))["combined"]["label"] is None
     x = world(nos, S_up3540=30.)["combined"]
     assert x["label"].endswith("the large step was not read") and "S_up_above" not in x["excluded_beyond"]
+    # the pair at lr / 40.3 is read in the place of the one at 7.65, whose step is not matched: (iv) with the added words
+    row = lambda e, x: {"val": {"med_r": e, "mse": e * e}, "refit_blocks": {"b7": e}, "D": x}
+    z = {"S": (1., 1.), "SPatS": (5.3, 7.65), "LP": (2.2, 4.55), "SPatS_down3540": (9., 6.), "S_down3540": (2., .4), "SPatS_down": (4.7, 1.), "SPatS_down3540_m40": (11., 1.), "S_down3540_m40": (2., .1)}
+    tt = {a: {s: {q: row(e * np.exp(.02 * i), x) for q in (*A24.MID, *(k + 1 for k in A24.PAIRS), T)} for i, s in enumerate(SEEDS)} for a, (e, x) in z.items()}
+    pp = {a: {s: {q: x for q in PROBE} for s in SEEDS} for a, (_, x) in z.items()}
+    uu = {"S": {s: {T: tt["S"][s][T]} for s in SEEDS}}
+    assert read_a(tt, pp, uu)["pairs"]["b"]["end"]["label"] == "step not matched"
+    m = read_m40(tt, pp, uu)
+    assert m["pairs"]["b"]["end"]["label"] == "open" and m["combined"]["label"].startswith("(iv)") and m["combined"]["told"] == "the final error rose; no repair seen, with undertraining present", m
+    del tt["S_down3540_m40"]
+    assert read_m40(tt, pp, uu)["missing"] == ["S_down3540_m40"]
     assert world(rep, SPatS_down3540=1.504)["pairs"]["b"]["end"]["label"] == "step not matched"   # 1.504 is 1.5 at three digits
     f = lambda e: {s: {k: {"val": {"med_r": e * np.exp(.02 * rng.normal()), "mse": 1.}} for k in (4, 120, 3540, 5164, T)} for s in SIX}
     un = {"S": f(1.), "SPatS": f(5.), "LP": f(2.), "LP_head0": f(1.4), "SPatS_head0": f(4.)}
@@ -254,7 +308,8 @@ def self_test():
 
 def main():
     tr, probe, un = load()
-    out = {"A": read_a(tr, probe, un), "B": read_b(un)}
+    good = ended(tr)[0]
+    out = {"A": read_a(tr, probe, un), "A_m40": read_m40(tr, probe, un), "small_lr": small_lr(good), "per_lr": per_lr(good, probe, un), "B": read_b(un)}
     if os.path.exists(os.path.join(DATA, "reread_s27_ccin2p3.npz")):   # after `readout.py collect s27`
         out["test_med"] = test_med()
     json.dump(out, open(os.path.join(DATA, "s27_read.json"), "w"), indent=1)
