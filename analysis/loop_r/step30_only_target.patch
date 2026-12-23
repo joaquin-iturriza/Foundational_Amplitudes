@@ -1,0 +1,248 @@
+diff --git a/config/amplitudes.yaml b/config/amplitudes.yaml
+index af995942b..eea848ff2 100644
+--- a/config/amplitudes.yaml
++++ b/config/amplitudes.yaml
+@@ -64,16 +64,16 @@ data:
+  eval_subsample: null
+  phase_space_on_pool: false   # momentum scale + target propagators from the whole train pool's momenta, amplitude stats from the train_subsample events (data-scaling grids)
+  memmap: false               # recipe path: the arrays built once into memory-mapped files under $SCRATCH and gathered per batch (data_mmap.py); host RAM scales with the batch
+- target_over_born: false      # the one-loop virtual over its exact Born, from each pool's <pool>.born.npy (plan virtual_over_born); the memmap path too (data_mmap._open_run)
++ target_over_born: null       # null: on for a run with a loop pool (V/B - U is the loop target, D946, D964; experiment.resolve_loop_target), off on trees. The one-loop virtual over its exact Born, from each pool's <pool>.born.npy (plan virtual_over_born); the memmap path too (data_mmap._open_run)
+  target_over_born_tree_r: false  # with target_over_born: the tree pools stay on R, only the one-loop pools (<entry>_nlo, _loop) on V/B (D748)
+  target_over_born_on_r: []        # with tree_r: one-loop pools kept on R too (constant V/B, D375)
+  target_loop_factor: false    # with target_over_born: V/B over K = sqrt(1+U^2), U the closed-form one-loop logs (loop_factor.py, plan loop_r, D805)
+- target_loop_factor_soft_x0: null  # with target_loop_factor: the one-loop soft current's cross term (q q~ g Borns), weight 1/(1+(x_g/x0)^4)
+- target_loop_factor_forward: false  # with target_loop_factor: the forward limit's double logs (q q~ -> V V quark exchange C_F(L^2-3L), L = ln(s/|t|); u u~ -> d d~ +(7/6) ln^2(s/|t|)), plan loop_r step 4
++ target_loop_factor_soft_x0: 0.7  # with target_loop_factor: the one-loop soft current's cross term (q q~ g Borns), weight 1/(1+(x_g/x0)^4)
++ target_loop_factor_forward: published  # U of every known general one-loop result (loop_factor.py, D966); true, channel, amplitude: the older U's, for their own runs. # with target_loop_factor: the forward limit's double logs (q q~ -> V V quark exchange C_F(L^2-3L), L = ln(s/|t|); u u~ -> d d~ +(7/6) ln^2(s/|t|)), plan loop_r step 4
+  target_loop_factor_single_logs: false  # with target_loop_factor or target_loop_subtract: U adds the I-operator's single logs sum <T_I.T_J>/B gamma_I/C_I ln(s/|s_IJ|) at mu^2 = s (loop_factor.py U_sl), plan loop_r step 16
+  target_loop_factor_switch: false  # with target_loop_factor: each of K's double-log, forward, Coulomb and Sudakov terms weighted 1/(1+(v/v0)^4) by its own limit variable (loop_factor.py SW_*; D838); or a list of the switched terms of dl, fwd, coul, sud (e.g. [dl, fwd], the per-term mix)
+  target_loop_line: false  # with target_loop_factor: K = sqrt(1+(c+aU)^2), c and a the least-squares line of V/B on U over each process's train rows (plan loop_r step 14 part B, kterms_forms.json)
+- target_loop_subtract: null  # with target_over_born, target_loop_factor off: T = V/B - O, O = U (U) or c + sum_k a_k U_k fitted on each process's train rows (line), U as target_loop_factor_* set it; evaluation adds O back (raw = V/B; preds npz key offset), plan loop_r step 16
++ target_loop_subtract: auto  # auto: U on one-loop pools, U2 on two-loop ones, null without a loop pool; # with target_over_born, target_loop_factor off: T = V/B - O, O = U (U) or c + sum_k a_k U_k fitted on each process's train rows (line), U as target_loop_factor_* set it; evaluation adds O back (raw = V/B; preds npz key offset), plan loop_r step 16
+  # the target is R of eq. 3 (antenna-factor, coupling-order and identical-particle division, s_hat-referenced, dimension only):
+  # preproc_settle arm A2's keys. Joaquin 2026-12-01: "R is decided to be the thing that we use, there is no question about it."
+  target_physics_factor: true
+diff --git a/experiment.py b/experiment.py
+index 98f0fab0b..02ea1c511 100644
+--- a/experiment.py
++++ b/experiment.py
+@@ -265,6 +265,12 @@ def resolve_target_keys(cfg):
+                     d[k] = pd.get(k, dflt)
+         else:
+             LOGGER.warning(f"fine-tune: no {pcfg}: the target keys stay as configured")
++    _r_off_for_vb(cfg)
++
++
++def _r_off_for_vb(cfg):
++    """a V/B target without tree pools on R is not R-divided"""
++    d = cfg.data
+     if (bool(d.get("target_over_born", False)) and bool(d.get("target_physics_factor", False))
+             and not bool(d.get("target_over_born_tree_r", False))):   # tree_r: R stays on, for the tree pools only
+         with open_dict(cfg):
+@@ -326,6 +332,48 @@ def parent_ckpt_exists(path):
+     from base_experiment import ckpt_path
+     return ckpt_path(os.path.expandvars(str(path))) is not None
+ 
++def resolve_loop_target(cfg):
++    """The target of every one-loop and two-loop pool is V/B - U (Joaquin 2026-12-14 "the preprocessing is V/B-U now, not
++    V/B", D946; 2026-12-23, D963, D964, D966): data.target_over_born null and data.target_loop_subtract auto, the
++    defaults, become V/B - U on a run with a loop pool that has a Born (U2 on the two-loop files, tree pools staying on
++    R), and off on a tree-only run. Called once data.dataset is known; a saved config holds the resolved values, so an
++    old run keeps its own."""
++    d = cfg.data
++    names = [str(n) for n in d.dataset]
++    on_r = [str(x) for x in (d.get("target_over_born_on_r", None) or [])]
++    loops = [n for n in names if _is_loop_pool(n) and n not in on_r and not re.search(r"_loop(_|$)", n)]
++    with open_dict(cfg):
++        if d.get("target_over_born", None) is None:
++            d["target_over_born"] = bool(loops)
++            if loops and len(loops) < len(names):
++                d["target_over_born_tree_r"] = True
++        if d.get("target_loop_subtract", None) == "auto":
++            two = [_is_two_loop(n) for n in loops]
++            if any(two) and not all(two):
++                raise ValueError("data.target_loop_subtract=auto: one- and two-loop pools in one run need U and U2, one key")
++            on = bool(d["target_over_born"]) and bool(loops) and not bool(d.get("target_loop_factor", False))
++            d["target_loop_subtract"] = ("U2" if all(two) else "U") if on else None
++    _r_off_for_vb(cfg)
++
++
++def refuse_vb_without_u(sub, loop_factor_on, name, particles, pdg_ids, cc=None, cc_legs=None):
++    """D946, D964: no new training run on V/B of a loop pool whose U is not zero. Zero is read on the pool's own rows
++    (a constant V/B, no two coloured legs), so nothing is guessed from the name. A Born with several colour structures
++    always has a U."""
++    if sub or not len(particles):
++        return
++    parts = {}
++    try:
++        loop_factor(particles, pdg_ids, soft_x0=0.7, forward="published", cc=cc, cc_legs=cc_legs, parts=parts)
++        zero = all(np.abs(np.asarray(v)).max() < 1e-9 for v in parts.values())
++    except ValueError:
++        zero = False
++    if not zero:
++        raise ValueError(f"D946/D964: {name} would train on V/B{'/K' if loop_factor_on else ''} and its U is not zero: the "
++                         "loop target is V/B - U (data.target_loop_subtract=auto, the default; a fine-tune from a parent "
++                         "on another target declares fine_tune.target_switch=vbsu)")
++
++
+ def loop_switch(v):
+     """data.target_loop_factor_switch as loop_factor takes it: False, True (every term) or a sorted list of the switched
+     terms (loop_factor.SW_TERMS; the per-term mix of plan loop_r step 14)"""
+@@ -337,10 +385,11 @@ def loop_forward(v):
+     rule, plan loop_r step 22); the strings 'true'/'false' of a sweep yaml as bools, anything else refused"""
+     if isinstance(v, str) and v.lower() in ("true", "false"):
+         return v.lower() == "true"
+-    if isinstance(v, str) and v.split("@")[0] == "amplitude":   # plan loop_r step 27: versioned, as stored in the stats
++    if isinstance(v, str) and v.split("@")[0] in ("amplitude", "published"):   # versioned, as stored in the stats
+         from loop_factor import amp_version
+-        return v if "@" in v else "amplitude@" + amp_version()
+-    assert v in (None, False, True, "channel"), f"data.target_loop_factor_forward={v!r}: False, True, 'channel' or 'amplitude'"
++        return v if "@" in v else v + "@" + amp_version(v)
++    assert v in (None, False, True, "channel"), \
++        f"data.target_loop_factor_forward={v!r}: False, True, 'channel', 'amplitude' or 'published'"
+     return v if v == "channel" else bool(v)
+ 
+ 
+@@ -366,17 +415,19 @@ def check_frozen_target_over_born(stats, data_cfg, ft, own):
+     # fine_tune.target_switch=vbk (from a V/B parent, or from an R parent: then V/B is switched on too)
+     _k_stats, _k_cfg = bool(stats.get("target_loop_factor", False)), bool(data_cfg.get("target_loop_factor", False))
+     _vbk = switch == "vbk" and _k_cfg and not _k_stats
++    # U's own settings are part of the target only where the parent's target held a U
++    _nou = not _k_stats and stats.get("target_loop_subtract", None) is None
+     _x0s, _x0c = stats.get("target_loop_factor_soft_x0", None), data_cfg.get("target_loop_factor_soft_x0", None)
+-    assert own or _x0s == _x0c or (_vbk and _x0s is None), (
++    assert own or _nou or _x0s == _x0c, (
+         f"frozen data stats were fitted with target_loop_factor_soft_x0={_x0s}, this run sets {_x0c}")
+     _fws, _fwc = loop_forward(stats.get("target_loop_factor_forward", False)), loop_forward(data_cfg.get("target_loop_factor_forward", False))
+-    assert own or _fws == _fwc or (_vbk and not _fws), (
++    assert own or _nou or _fws == _fwc, (
+         f"frozen data stats were fitted with target_loop_factor_forward={_fws}, this run sets {_fwc}")
+     _sls, _slc = bool(stats.get("target_loop_factor_single_logs", False)), bool(data_cfg.get("target_loop_factor_single_logs", False))
+-    assert own or _sls == _slc or (_vbk and not _sls), (
++    assert own or _nou or _sls == _slc, (
+         f"frozen data stats were fitted with target_loop_factor_single_logs={_sls}, this run sets {_slc}")
+     _sws, _swc = loop_switch(stats.get("target_loop_factor_switch", False)), loop_switch(data_cfg.get("target_loop_factor_switch", False))
+-    assert own or _sws == _swc or (_vbk and not _sws), (
++    assert own or _nou or _sws == _swc, (
+         f"frozen data stats were fitted with target_loop_factor_switch={_sws}, this run sets {_swc}")
+     _lls, _llc = bool(stats.get("target_loop_line", False)), bool(data_cfg.get("target_loop_line", False))
+     assert own or _lls == _llc or (_vbk and not _lls), (
+@@ -454,6 +505,11 @@ def _is_loop_pool(name):
+     return is_loop_pool(name)
+ 
+ 
++def _is_two_loop(name):
++    from tools import kit_hardps
++    return kit_hardps.is_loop_target(kit_base_name(name))
++
++
+ def kit_base_name(name):
+     """a KIT dataset's role variants (<name>__hard: hard strata added, protocol B; <name>__valtest) are the process <name>"""
+     return name.rsplit("__", 1)[0] if name.endswith(("__hard", "__valtest")) else name
+@@ -482,6 +538,7 @@ class AmplitudeExperiment(BaseExperiment):
+         # the `data.processes` spec before anything reads cfg.data.dataset.
+         if self.cfg.data.get("source", "files") == "recipes":
+             self._resolve_recipe_config()
++        resolve_loop_target(self.cfg)
+ 
+         self.n_datasets = len(self.cfg.data.dataset)
+         # particles per event of each process (initial + final), filled by the data path;
+@@ -3925,6 +3982,17 @@ class AmplitudeExperiment(BaseExperiment):
+         # |pred/true - 1|) of V/B is that of the recombined V = (V/B) B, B being exact.
+         amplitudes = amplitudes / self._born_of_pool(pool, rows,
+                                                      loop_induced_ok=True)
++        if (role == "train" and not _sub and "_loop_" not in os.path.basename(pool) and bool(self.cfg.get("train", True))
++                and not self.warm_start and not bool(self.cfg.training.get("heterosc_sigma_only", False))):
++            if _is_two_loop(name):
++                if np.any(self._u2_of_pool(pool, rows, name) != 0):
++                    raise ValueError(f"D946/D963/D964: {name} would train on V_2/B and its U_2 is not zero: the target is "
++                                     "V_2/B - U_2 (data.target_loop_subtract=auto, the default)")
++            else:
++                _k = slice(0, 1000)
++                _lg, _c = self._cc_born_of_pool(pool, rows)
++                refuse_vb_without_u(_sub, bool(self.cfg.data.get("target_loop_factor", False)), name, particles[_k],
++                                    pdg_ids[_k], None if _c is None else _c[_k], _lg)
+         if _sub == "U2":
+             # plan kit_twoloop_data step 12: T = V2/B - U2, U2 the closed-form two-loop U of a KIT two-loop
+             # target (loop_factor.u2_*), per event from the pool's sidecar; a pool without one has U2 = 0
+diff --git a/tests/test_loop_target_is_vb_minus_u.py b/tests/test_loop_target_is_vb_minus_u.py
+new file mode 100644
+index 000000000..811d6ef69
+--- /dev/null
++++ b/tests/test_loop_target_is_vb_minus_u.py
+@@ -0,0 +1,74 @@
++"""V/B - U is every loop pool's target (D946, D963, D964, D966): the default resolves to it, V/B without U is refused."""
++import os
++
++import numpy as np
++import pytest
++
++pytest.importorskip("torch")
++from omegaconf import OmegaConf
++
++from experiment import (check_frozen_target_over_born, loop_forward, refuse_vb_without_u, resolve_loop_target)
++
++DEF = OmegaConf.load(os.path.join(os.path.dirname(__file__), "..", "config", "amplitudes.yaml")).data
++
++
++def _run(names, **kw):
++    c = OmegaConf.create({"data": OmegaConf.to_container(DEF, resolve=False), "fine_tune": {}})
++    c.data.dataset = names
++    for k, v in kw.items():
++        c.data[k] = v
++    resolve_loop_target(c)
++    return c.data
++
++
++def test_default_target_per_pool_kind():
++    d = _run(["v4_ddx_zz_nlo"])
++    assert d.target_over_born is True and d.target_loop_subtract == "U" and d.target_physics_factor is False
++    assert d.target_loop_factor_forward == "published" and d.target_loop_factor_soft_x0 == 0.7
++    d = _run(["v4_ddx_zz_nlo", "v4_ddx_zz"])                      # trees stay on R
++    assert d.target_over_born_tree_r is True and d.target_physics_factor is True and d.target_loop_subtract == "U"
++    d = _run(["v4_ddx_zz"])
++    assert d.target_over_born is False and d.target_loop_subtract is None and d.target_physics_factor is True
++    assert _run(["v4_gg_hh_loop"]).target_over_born is False      # loop-induced: no Born
++    assert _run(["kit_ho_gg_tt__vb2"]).target_loop_subtract == "U2"
++    assert _run(["v4_ddx_zz_nlo"], target_over_born=True).target_loop_subtract == "U"
++    with pytest.raises(ValueError, match="one- and two-loop"):
++        _run(["kit_ho_gg_tt__vb2", "v4_ddx_zz_nlo"])
++
++
++def test_a_saved_config_keeps_its_own_target():
++    d = _run(["v4_ddx_zz_nlo"], target_over_born=True, target_loop_subtract=None, target_loop_factor_forward=False)
++    assert d.target_loop_subtract is None and d.target_loop_factor_forward is False
++    d = _run(["v4_ddx_zz_nlo"], target_over_born=True, target_loop_subtract="U", target_loop_factor_forward=True)
++    assert d.target_loop_subtract == "U" and d.target_loop_factor_forward is True
++
++
++def _p(c=0.5, E=250.0):
++    s = np.sqrt(1 - c * c)
++    return np.array([[E, 0, 0, E, E, 0, 0, -E, E, E * s, 0, E * c, E, -E * s, 0, -E * c]])
++
++
++def test_vb_without_u_refused():
++    for pdg in ([2, -2, 22, 22], [2, -2, 1, -1], [21, 21, 21, 21]):   # the last: several colour structures
++        for k in (False, True):
++            with pytest.raises(ValueError, match="D964"):
++                refuse_vb_without_u(None, k, "x_nlo", _p(), np.array([pdg]))
++        refuse_vb_without_u("U", False, "x_nlo", _p(), np.array([pdg]))
++    for pdg in ([-11, 11, 2, -2], [2, -2, 23, 25]):                   # U = 0: passes
++        refuse_vb_without_u(None, False, "x_nlo", _p(), np.array([pdg]))
++
++
++def test_u_settings_matter_only_with_a_u():
++    """a tree parent stored forward=False under the old default: a tree or loop fine-tune under the new one passes;
++    a V/B - U parent under another U is refused"""
++    new = {"target_over_born": False, "target_loop_subtract": None, "target_loop_factor_forward": "published",
++           "target_loop_factor_soft_x0": 0.7}
++    old = {"target_over_born": False, "target_loop_factor_forward": False}
++    check_frozen_target_over_born(old, new, None, False)
++    ft = OmegaConf.create({"target_switch": "vbsu"})
++    loop = dict(new, target_over_born=True, target_loop_subtract="U")
++    check_frozen_target_over_born(old, loop, ft, False)
++    with pytest.raises(AssertionError, match="target_loop_factor_forward"):
++        check_frozen_target_over_born({"target_over_born": True, "target_loop_subtract": "U", "target_loop_factor_forward": True,
++                                       "target_loop_factor_soft_x0": 0.7}, loop, None, False)
++    assert loop_forward("published").startswith("published@") and loop_forward(loop_forward("published")) == loop_forward("published")
