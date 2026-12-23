@@ -218,7 +218,9 @@ def claims():
         return v["all"] if seed is None else v["without"] if seed == own else v["control"][[x for x in SEEDS if x != own].index(seed)]
     for name, seed in (("all", None), ("no42", 42), ("no43", 43), ("no44", 44)):   # pretrained arms below from scratch beyond the band
         n = {a: {k for k in U.KS if cut(a, k, seed)["verdict"] == "above"} for a in ARMS8}
-        out[f"arms_{name}"] = {"d8": sum(8 in x for x in n.values()), "three_sizes": sum(len(x) >= 3 for x in n.values())}
+        out[f"arms_{name}"] = {"d8": sum(8 in x for x in n.values()), "three_sizes": sum(len(x) >= 3 for x in n.values()), "d5_and_d6": sum({5, 6} <= x for x in n.values())}
+    v = cut("ftLddgvbfix", 6, None)   # beyond its band by the fourth figure
+    out["d6"].update(ddg50k_all=float(f"{v['ratio']:.4g}"), ddg50k_all_band=float(f"{v['band']:.4g}"))
     out["d8"].update(no42_min=f(min(cut(a, 8, 42)["ratio"] for a in ARMS8)), no42_max=f(max(cut(a, 8, 42)["ratio"] for a in ARMS8)), no42_band_max=f(max(cut(a, 8, 42)["band"] for a in ARMS8)),
                      off43_no43=f(cut("ftLoff43vbfix", 8, 43)["ratio"]), off43_no43_band=f(cut("ftLoff43vbfix", 8, 43)["band"]))
     v = J["earlier"]["d8 scr/ftLoff43vbfix"]["control"][0]   # its parent trained at 43: seed 42, not its shared one, left out
