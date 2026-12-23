@@ -15621,7 +15621,7 @@ $1.10$ times above it. The other two are $2.58$ and $6.37$ times above it on the
 % claim: known_s42.SPc.val_mse_over_pick=6.37
 
 No single group of weights sets the fine-tunes apart at batch $385$ (Fig.~\ref{fig:ftedge_s22b_groups}). In all four networks the distance from the start rises
-from the first block to the sixth or seventh and drops in the last, between $0.432$ and $0.861$ in every block. The embedding differs more, from $0.301$ to $0.570$, and the head
+from block $0$ to block $5$ or $6$ and drops in block $7$, between $0.432$ and $0.861$ in every block. The embedding differs more, from $0.301$ to $0.570$, and the head
 most, but its distance does not follow the error: it moves $5.70$ times its starting norm in the fine-tune with the fitted head, $3.77$ from scratch at the same standardization and $1.40$ in the fine-tune with the
 parent's head, against $1.04$ at the target's own standardization. The norm of the optimizer's momentum rises at the very end in every network (Fig.~\ref{fig:ftedge_s22b_weights}, bottom), from $0.337$ at $k/T=0.686$ to $4.88$ at the last step
 for the fitted-head fine-tune and from $0.302$ to $2.28$ at the target's own standardization. We have not found its cause, and since every network shows it, it does not separate them.
@@ -15638,7 +15638,7 @@ for the fitted-head fine-tune and from $0.302$ to $2.28$ at the target's own sta
 % claim: weights.momentum.LP.1=4.88
 % claim: weights.momentum.S.0.686=0.302
 % claim: weights.momentum.S.1=2.28
-% allow: 385 0.686 because the batch size and the checkpoint's position
+% allow: 385 0.686 0 5 6 7 because the batch size, the checkpoint's position and the blocks' numbers
 
 The whole distribution of the error shifts with the median (Fig.~\ref{fig:ftedge_s22b_delta}). The two fine-tunes at batch $385$ have a second,
 narrow peak from one seed each, whose lowest validation loss falls early in training. The order of the networks from scratch at the parent's
