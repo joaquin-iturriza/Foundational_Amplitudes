@@ -37,7 +37,8 @@ What it changes.
  A0 "the fitted head's own" (whatever A1): next whether its head or its body carries it, on kept checkpoints and without training (a head refitted on the frozen last block with
  the pool's events in the fit, read on O_ang; the same for C and SPatS); then a run that changes that part.
  A0 "the pretraining's": next the parent's own error along cos on its training processes.
- A0 "its origin is not": C has three seeds against six; next C at seeds 45-47 (step 21's config, 3 runs, 2.6 GPU-h) and the same read again.
+ A0 "its origin is not": C has three seeds against six; next C at seeds 45-47 (step 21's config, 3 runs, 2.6 GPU-h) and the same read again. This is done once:
+  LP/C and C/SPatS are then read on 42-47 with the same rule, and if the origin is still not resolved, the item closes as that, with its ratios and bands.
  A0 "no excess resolved": the fine-tune's excess outside the training events closes as unresolved, told with its three ratios and bands; no further run for it.
  A1 falls for LP and A2 says "the reversal stays": the ends are not the whole of it; the events that carry R2 are named, by place and by share, from the same pool read (no run).
  A1 falls for LP and A2 is not resolved: told as such with R2 and its band; the second process is read before anything is claimed on the squared error.
@@ -68,7 +69,8 @@ Rule, per network, geometric means over 3 seeds: the share of ln(|buf|_T/|buf|_2
  |buf| at 23320 with the weights still over |buf| there as scheduled >= the square root of the whole rise: "holding the weights still is enough"; else "not enough". Nothing is concluded about what is left to learn. It changes no next step.
 
 Cost on CC. A 9 x 0.85 = 7.7 GPU-h, wall 1:30, disk 9 x 0.5 = 4.5 GB of 51 GB free (read 2026-12-23). The reads one GPU job, about 1.3 GPU-h (estimate: 51 builds at 1 minute, 45 x 100 steps, 72 passes over 50000 events), wall 2:00. The pool read of the filled runs and of LP at 45-47 after they end, 12 builds, 0.3. No Jean Zay.
-Confounds. A: 24 events are taken out of the interior (0.8%). A run from scratch fits its input scales (momenta, off-shellness) on its own events, so SPatS filled's move slightly with the 25; the pool read keeps each run's own. LP has three seeds. The hull is in (sqrt s, cos), not in the network's inputs. A0's direction was seen on the val events; the pool events are new. B: CKA of two trainings on one task is high by itself, hence scratch and B0.
+Confounds. A: 24 events are taken out of the interior (0.8%). The momentum and mass scales are fitted on the whole pool and do not change. The off-shellness columns are fitted on the run's kept events of every role,
+ so SPatS filled's move slightly with the 25, and LP filled's only on columns the parent saw constant (read from the two runs' data_stats.json, told beside the result); the pool read keeps each run's own. LP has three seeds. The hull is in (sqrt s, cos), not in the network's inputs. A0's direction was seen on the val events; the pool events are new. B: CKA of two trainings on one task is high by itself, hence scratch and B0.
  C: 100 steps from a restored state use another batch order than the run did.
 Cases. A diverged run is listed with its step. A build failure: read, fixed, new trial index. A checkpoint missing: that run is left out of the read and named; below 3 seeds no label. The pool's events are matched to the loader's by (beta, cos), one to one, else the read stops.
 Prior work searched: docs/results.tex par:ftedge_tail, _why, _onestep, _stepswap, _firststep, _curv, _fittedhead; STUDIES.md; plan/joaquin_log.txt; site decisions.

@@ -1,1 +1,1 @@
-runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11731 runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711
+runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11731 runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711 runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11701

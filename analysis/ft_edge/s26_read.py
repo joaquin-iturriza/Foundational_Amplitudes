@@ -50,7 +50,7 @@ def fetch():
         open(p + ".tmp", "wb").write(b); os.replace(p + ".tmp", p)
         print("fetched", f)
     tr, ds = {}, [rd for (a, _), rd in runs().items() if a.endswith("_fill")]
-    for blk in "\n".join(sh("; ".join(f"echo; echo 'FT {d}'; cat {d}/trajectory.json" for d in ds) or "true")).split("\nFT ")[1:]:
+    for blk in "\n".join(sh("; ".join(f"echo; echo 'FT {d}'; cat {d}/trajectory.json" for d in ds) + "; true")).split("\nFT ")[1:]:
         d, body = blk.split("\n", 1)
         if body.strip().startswith("{"):
             tr[d.strip()] = json.loads(body.strip())

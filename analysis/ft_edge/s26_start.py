@@ -19,7 +19,7 @@ import trajectory as TR
 
 STEPS_B = (0, 120, 784, 1144, 1664, 2428, 3540, 10972, 23320, 34000)   # source: the design, as all below
 MODES_C, N_C = ((23320, "schedule"), (34000, "schedule"), (23320, "still")), 100
-TOL_TRAIN = 0.05   # the read's own repeatability at k = T: 40 reads of one network's val squared error span 4% (data/event_noise.jsonl)
+TOL_TRAIN = 0.05   # 40 reads of one network's val median span 1.3% (data/event_noise.jsonl); the pool's events are read in other random frames than in training
 STEPS_POOL, KEEP = (4, 3540, 23320, 34000), (3540, 34000)
 norm = lambda ts: float(torch.sqrt(sum((t.double() ** 2).sum() for t in ts)))
 
