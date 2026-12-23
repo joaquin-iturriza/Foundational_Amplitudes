@@ -1,0 +1,92 @@
+diff --git a/.claude/agents/design-reviewer.md b/.claude/agents/design-reviewer.md
+index 144c675..71bcc95 100644
+--- a/.claude/agents/design-reviewer.md
++++ b/.claude/agents/design-reviewer.md
+@@ -16,7 +16,9 @@ in STUDIES.md; a restatement of what he wants is not his words, so ignore it.
+ Answer each of these, with evidence (file:line, a number, a config key):
+ 1. His words. Take each sentence of his that asks for something and compare the design with it: does it answer his
+    question as he framed it, every arm, seed and setting he named, and nothing he did not ask for? Quote each
+-   sentence it fails and what the design does instead. A narrower, wider or different question is a FIX.
++   sentence it fails and what the design does instead. A narrower, wider or different question is a FIX, and so is
++   leaving off, or taking to him as a question, what his words already ask for. What he asked is read in his words,
++   never in a decision's covers.
+ 2. Cheaper. Is there a design that answers it with fewer GPU-hours, fewer runs or less code? Examples: reuse
+    existing runs or predictions, a smaller grid that still separates the outcomes, an analysis of data already on
+    disk. Estimate the saving.
+diff --git a/.claude/agents/study-worker.md b/.claude/agents/study-worker.md
+index d580678..1e27f27 100644
+--- a/.claude/agents/study-worker.md
++++ b/.claude/agents/study-worker.md
+@@ -54,10 +54,12 @@ Results
+   its label.
+ - Before you report a finding, the section's checks are done (CLAUDE.md, How work runs), in this order: words-check
+   on the draft figures and text first (its drawable gaps are drawn), then repo-reviewer on your commits,
+-  notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check (written
+-  `words-check <date> on <what it covered>`, no colon after the date, a new one for each hand-back), whose new PARTLY
+-  or NOT DONE items become next steps in the report; a CONTRADICTED one is fixed first; an UNCLEAR one is a
+-  question to Joaquin.
++  notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check, a new one for each
++  hand-back; a CONTRADICTED item is fixed first; an UNCLEAR one is a question to Joaquin.
++- Every PARTLY, NOT DONE or CONTRADICTED item of a words-check, and every item a survey found and left out, becomes a
++  numbered step in that turn (one left out on purpose: a step closed with why); a question only where his words do not
++  already ask for it. The check's record: `words-check <date> on <what it covered> (<agent id>), open [31] (1 4) [32] (7)`, the list's
++  item numbers after the step that does them, or `..., nothing open`; no colon after the date.
+ - An open review, one not started or not back when you report included, is a section line `- open review: <kind>
+   <agent id, or "not started"> <range> <its FIX items, one line each>`, removed when that reviewer passes (a cold
+   read's also when the figure goes out as fallen short). It holds your finding back from Joaquin: when the last check
+diff --git a/.claude/agents/words-check.md b/.claude/agents/words-check.md
+index c85cdf4..19c2b41 100644
+--- a/.claude/agents/words-check.md
++++ b/.claude/agents/words-check.md
+@@ -23,6 +23,10 @@ Do this:
+    - NOT DONE: nothing in the work does it.
+    - CONTRADICTED: the work does something his words exclude; quote both.
+    - UNCLEAR: his words read two ways; name both readings and which one the work took.
++   A request for every, all or any known X is DONE only against a list you make from the sources, each item
++   with its state.
++   For runs a figure or number uses, `python3 tools/decided.py --run <their config.yaml>` names each setting that departs
++   from what he decided: a result on such a run is CONTRADICTED unless his words ask for it.
+ 3. Also list anything in the work that his words did not ask for and that changes what he asked for (a narrowing, a
+    substitution, a rule of his dropped).
+ 
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 839ab38..4847e13 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -105,9 +105,10 @@ whole, and really make sure that it won't have a problem in the future."
+ 
+ ## What you may do
+ 
+-- His explicit words are done as said, never narrowed, widened or worked around; a disagreement is said openly with
+-  its reason before acting; a request that reads two ways is asked back, each reading named, before anything runs on
+-  it.
++- His explicit words are done as said, never narrowed, widened or worked around; what he says of how things
++  are done holds for every study unless his own words name one, whatever study our question was about, and is applied
++  that turn to each it touches; a disagreement is said openly with its reason before acting; a request that reads two
++  ways is asked back, each reading named, before anything runs on it.
+ - "Run X" means every probe, parent, arm, seed and horizon of its design; fewer or more is his call, asked before the
+   configs are made, with what it costs the comparison. An investigation he asks for includes every configuration that
+   tests it, within budget. A plan he was told (cores, jobs, wall time) is a commitment: a tool's refusal is a gap to
+@@ -115,7 +116,8 @@ whole, and really make sure that it won't have a problem in the future."
+ - The ponytail plugin's "smallest change" governs code, never a study's arms, seeds, probes or horizons.
+ - A repair never changes the setup he asked for (inputs, target, loss, schedule, data); a model that cannot take his
+   data is extended, never the data cut. A quantity brought back to its own definition, or a decision of his carried
+-  to data it did not reach, is a fix; a reviewer's rewording that narrows a claim to its data is applied, then listed.
++  to data it did not reach, or what completes a thing his words already asked for, is a fix, never a
++  question; a reviewer's rewording that narrows a claim to its data is applied, then listed.
+ - A dead end ends one attempt, never the work: the next attempt is designed at once; giving up is his call.
+ - Reading state, git and file edits are never confirm-first; an easy fix that loses nothing hard to get back is done,
+   then reported, never asked.
+diff --git a/home/.claude/context/ledger.txt b/home/.claude/context/ledger.txt
+index fa880d6..7b40373 100644
+--- a/home/.claude/context/ledger.txt
++++ b/home/.claude/context/ledger.txt
+@@ -5,6 +5,8 @@ Enforced where `~/.config/ccorch/projects.toml` has `ledger = true` (FA does).
+ 
+ ```
+ site decide <project> --kind approve|hold|release|forbid|prefer|scope --quote "<the user's exact words>" --covers ...
++          --sets <config key>|none   (not for hold and release) the run setting his words decide, for every study: its
++                             --covers begins "every study"; `none` when they decide no such setting
+           [--supersedes D<n>,...]   the old decisions stop being in force (`site decisions --all` still lists them)
+           [--forbids REGEX]  part-hold (--covers <item>:<part>): commands matching REGEX are refused
+ site undecide <project> D<n>[,D<m>...] --quote "<the user's words asking for it>"   marks them deleted (kept under `--all`)
