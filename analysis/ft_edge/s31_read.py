@@ -180,7 +180,7 @@ def main():
     tr, none = load()
     four = {a: {s: st for s, st in d.items() if s not in EXTRA} for a, d in tr.items()}
     out = {**read(four), "no_trajectory": none, "along": along(four), "cka": similarity(four),
-           "late_fall": {a: float(np.exp(np.mean([np.log(st[-2]["val"]["med_r"] / st[-1]["val"]["med_r"]) for st in four[a].values()])))   # step 5830 over 8500
+           "late_fall": {a.replace(" ", "_"): float(np.exp(np.mean([np.log(st[-2]["val"]["med_r"] / st[-1]["val"]["med_r"]) for st in four[a].values()])))   # step 5830 over 8500
                          for a in ("S", "SP", "LP", "S d3", "SP d3", "LP d3", "S d4", "SP d4", "LP d4")}}
     if any(s in EXTRA for d in tr.values() for s in d):   # w's second read (the design: c1 costs, w not resolved); every other ratio is the first read's
         r = read(tr)
