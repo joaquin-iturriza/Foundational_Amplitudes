@@ -1,0 +1,449 @@
+{
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12600": {
+  "arm": "LP_head0",
+  "seed": 42,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12600"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12600"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12600_t34000_1798005384.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794788"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12601": {
+  "arm": "LP_head0",
+  "seed": 43,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11731",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11731",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12601"
+   ],
+   "run_name": [
+    "trial_11731",
+    "trial_12601"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11731_t34000_1797925313.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12601_t34000_1798005541.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743650",
+    "/tmp/ft_edge_steps_794789"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12602": {
+  "arm": "LP_head0",
+  "seed": 44,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11732",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11732",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12602"
+   ],
+   "run_name": [
+    "trial_11732",
+    "trial_12602"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11732_t34000_1797925312.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12602_t34000_1798005552.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743651",
+    "/tmp/ft_edge_steps_794793"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12603": {
+  "arm": "LP_head0",
+  "seed": 45,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12603"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12603"
+   ],
+   "seed": [
+    42,
+    45
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12603_t34000_1798005554.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794794"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12604": {
+  "arm": "LP_head0",
+  "seed": 46,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12604"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12604"
+   ],
+   "seed": [
+    42,
+    46
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12604_t34000_1798005557.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794795"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12605": {
+  "arm": "LP_head0",
+  "seed": 47,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12605"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12605"
+   ],
+   "seed": [
+    42,
+    47
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12605_t34000_1798005570.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794796"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12610": {
+  "arm": "SPatS_head0",
+  "seed": 42,
+  "against": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11710",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11710",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12610"
+   ],
+   "run_name": [
+    "trial_11710",
+    "trial_12610"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp11710_t34000_1797922981.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp12610_t34000_1798005768.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743638",
+    "/tmp/ft_edge_steps_794798"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12611": {
+  "arm": "SPatS_head0",
+  "seed": 43,
+  "against": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12611"
+   ],
+   "run_name": [
+    "trial_11711",
+    "trial_12611"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp11711_t34000_1797924038.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp12611_t34000_1798005790.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743643",
+    "/tmp/ft_edge_steps_794799"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12612": {
+  "arm": "SPatS_head0",
+  "seed": 44,
+  "against": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11712",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11712",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12612"
+   ],
+   "run_name": [
+    "trial_11712",
+    "trial_12612"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp11712_t34000_1797924038.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp12612_t34000_1798005796.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743645",
+    "/tmp/ft_edge_steps_794800"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12613": {
+  "arm": "SPatS_head0",
+  "seed": 45,
+  "against": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11713",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11713",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12613"
+   ],
+   "run_name": [
+    "trial_11713",
+    "trial_12613"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp11713_t34000_1797932556.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp12613_t34000_1798005977.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_752898",
+    "/tmp/ft_edge_steps_794802"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12614": {
+  "arm": "SPatS_head0",
+  "seed": 46,
+  "against": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11714",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11714",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12614"
+   ],
+   "run_name": [
+    "trial_11714",
+    "trial_12614"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp11714_t34000_1797932564.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp12614_t34000_1798006014.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_752899",
+    "/tmp/ft_edge_steps_794803"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12615": {
+  "arm": "SPatS_head0",
+  "seed": 47,
+  "against": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11715",
+  "diff": {
+   "fine_tune.head_lr_scale": [
+    null,
+    0.02666667
+   ],
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11715",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_spats_ee_ttbar_nlo/trial_12615"
+   ],
+   "run_name": [
+    "trial_11715",
+    "trial_12615"
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp11715_t34000_1797932564.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_spats_ee_ttbar_nlo/results/hp12615_t34000_1798007723.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_752900",
+    "/tmp/ft_edge_steps_794804"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12623": {
+  "arm": "LP",
+  "seed": 45,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12623"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12623"
+   ],
+   "seed": [
+    42,
+    45
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12623_t34000_1798007861.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794805"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12624": {
+  "arm": "LP",
+  "seed": 46,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12624"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12624"
+   ],
+   "seed": [
+    42,
+    46
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12624_t34000_1798008238.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794813"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ },
+ "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12625": {
+  "arm": "LP",
+  "seed": 47,
+  "against": "runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+  "diff": {
+   "run_dir": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_11730",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s21_ft_ee_ttbar_nlo/trial_12625"
+   ],
+   "run_name": [
+    "trial_11730",
+    "trial_12625"
+   ],
+   "seed": [
+    42,
+    47
+   ],
+   "training.result_path": [
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp11730_t34000_1797924791.json",
+    "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/sweeps/ftedge_s21_ft_ee_ttbar_nlo/results/hp12625_t34000_1798008340.json"
+   ],
+   "training.save_model_at_steps_dir": [
+    "/tmp/ft_edge_steps_743649",
+    "/tmp/ft_edge_steps_794816"
+   ]
+  },
+  "unexpected": {},
+  "ok": true
+ }
+}
