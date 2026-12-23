@@ -1,0 +1,121 @@
+agent_redesign [60]: every report waits for the batch, and a finding waits for its checks (design draft 1, 2026-12-23)
+
+HIS WORDS
+- "Updates should be batched, unless I ask for something to be done quickly or I'm actively iterating on it, then the
+  updates should reach me immediately." (2026-12-18)
+- "Build it correctly, not only in the sense that the last mistake is patched, but look at it as a whole, and really
+  make sure that it won't have a problem in the future" (2026-12-18)
+- "Can you explain to me why you had to make 10 turns correcting yourself ovrr and over?" (2026-12-23)
+- "What do you mean the reports reach you as soon as they are done and not batched? Then what is the point of
+  batching?? And again, why do I care about you telling me that from now on you will follow that rule?" (2026-12-23)
+- "The 10 min batch is fine." (2026-11-12, D416)
+Told him 2026-12-23: "a result reaches you once, after its last check, and anything still being checked is only named
+as being checked, with no numbers".
+
+PURPOSE of the piece (tools/outbox.py, tools/batch_timer.py, .claude/hooks/outbox_hook.py): worker reports reach the
+main session in 10-minute batches, so he gets one message per batch, of results that are finished.
+
+WHAT HAPPENED (main transcript 7a0b7e1d, CET, 2026-12-23; outbox entries of the same session)
+- 10:26-15:36, he is away: every report held and sent by the holder's batch, at most 11 minutes after it came. Batching works.
+- 21:22 he comments on ten figures. 21:26 three workers start; their briefs quote him, as every brief must.
+  21:33 to 22:18: 10 reports go straight through, 2 are held. 12 messages to him between 21:34 and 22:12; four are "nothing new",
+  four correct an earlier one.
+- Cause 1: is_live()/live_pre() mark a worker live when its brief, or its study's section, holds 40 characters he typed
+  in the last 30 minutes. Both must quote him, so any message of his turns batching off for every worker started from
+  it. Neither says he is iterating or wants it quickly, which is what his words name.
+- Cause 2: `take`, the release into his typed turn and the direct path hand over the finding in full whatever the
+  checks say; "MISSING" is a line under it.
+- Cause 3: `take` does not read the fact that identifies tonight's unchecked reports: the section's `- open review:`
+  lines. At 21:33 fg_preproc's section said "open review: words-check a5a9f5bec7f5cb5b4 ... (list not back yet)" and the
+  main session sent the figure 20 s later.
+- Cause 4: "words-check: OK" is given by any words-check dated that day. fg_preproc's of step [5] covered every
+  later report of that day.
+
+DESIGN
+1. Removed: live_pre, is_live, _resolve, has_span, named_files, LIVE_S, SPAN, `outbox.py live`, the hook's `live` mode and
+   its Agent|SendMessage registration in .claude/settings.json, <session>.live.json, and words_log.recent_words and
+   turn_start_words (no other caller). ~130 lines.
+2. At once: only the `- at once: "<his words>" (<date>)` line, which the main session writes into the study's section
+   (as today). One line lets ONE report through: the entry stores the line's hash, and a line whose hash is already on
+   an entry of this session's outbox holds nothing open any more. Written again with his next words, it is a new line.
+   So a line nobody removed cannot switch batching off, which is the old marks' failure.
+3. One verdict per report, unchecked(entry), from the section and git, used at every place a report is handed over
+   (take, the release into his turn, the note beside a report that goes straight through, `unsent`, `show`):
+   what is missing, or nothing. It is the C9 checks as they are (code reviewed, words-check, design reviewed for runs
+   the report names), with three changes:
+   - `- open review:` lines of the section count, except a design's (that one is for runs not made yet);
+   - commits are counted up to the report's time: the worker's next step does not un-review a finished finding;
+   - a words-check mark counts once: each sent report stores the study's words-check marks it was sent under, and a
+     later report needs a mark not among them. The date test goes from "that day" to "at most a day before the report"
+     (the words-check comes before the report; a timed mark before it reads MISSING today, and so does a mark just
+     before midnight UTC).
+4. take: a report with nothing missing is printed as today. One with something missing is not printed: its study gets
+   one line, with the report ids, how many are new, whether its worker handed back, and what is missing; no first line, no
+   numbers. State "withheld": every later take judges it again; when nothing is missing any more it is listed (first
+   line and `show <id>`) with the study's newest report. The header says what a withheld line is for: a worker that
+   handed back with work left is replaced in this turn; to him the thing is at most "being checked".
+   Reports are grouped by study, in time order; when a study has more than one, the group says the later one holds where
+   they differ, and when a later one is withheld, that it may correct the ready one: read it (`show`) before sending.
+   A report of no study (a reviewer whose worker has ended) is one line: it is for the next worker, not for him.
+   A ROUTINE report whose study still has work is one line (its text was printed until now).
+   The first line counts what is for him; at 0 it says so and that the turn ends with one short line.
+5. A report that goes straight through (at once, no holder, broken holder) cannot be cut: a prompt hook can block a
+   prompt or add to it, not change it. So the hook adds a note: what is missing, and that to him it is "being
+   checked", without its numbers, unless his words ask for the draft. For an at-once one it adds that the line is used up.
+   The entry is stored before the note is computed, so a slow git (the hook has 30 s) loses the note, never the report.
+6. The holder is unchanged: it wakes for the oldest held report at 10 minutes. A withheld report has been seen once
+   and does not wake it again; its closing report does, and tools/needs_worker.py does for a study left with work.
+
+CASES (what handles it; piece touched)
+ 1. He iterates on one figure: the main session writes the line with his words when he sends them; the next report of that
+    study goes through at once, unchecked or not, with the note; what comes after it waits for the batch until his
+    next words. [at_once, prompt]
+ 2. He asks a broad question about ten figures: three briefs quote him, no line is written; all their reports are held;
+    he gets one message per 10 minutes, of finished results. [is_live and live_pre removed]
+ 3. He is away: as this afternoon. [unchanged]
+ 4. A worker hands back at 300k tokens: held at most 10 minutes, then its study's line says "handed back" and the main
+    session starts the next one in that turn. Ten minutes is soon enough: it is the wait he accepted (D416), this
+    day's four handovers had it, and the runs do not wait for it. No separate path: a path for "urgent for the
+    main session" is what an unchecked result would travel on. [take]
+ 5. A report is corrected minutes later: same batch, grouped, the later one holds. In a later batch: the first was
+    ready, so a correction needs its own check (a new words-check) before it reaches him; the main session sees that one is
+    waiting. [take]
+ 6. A check is missing or comes back FIX (its `- open review:` line stays): withheld. [unchecked]
+ 7. A check closes after the report but before the take (21:33 to 21:36 tonight): judged at the take, so ready.
+ 8. The holder is dead: the report goes straight through with the note; the turn-end check has it restarted. [prompt]
+ 9. The holder is broken: the same, told once. [unchanged, plus the note]
+10. The pause is on: everything is held, an at-once line included and not used up. [unchanged]
+11. Restart, a new session: `take --all` reads every session's outbox; each entry now stores its study, since the new
+    transcript cannot name an old session's agents. Withheld entries stay withheld. An at-once line works once more.
+12. Two studies at once: judged apart; one's missing check does not hold the other's result. [take]
+13. Two part workers of one study: an open code review of one part withholds the other's report until the next take
+    after it closes. Accepted: the section does not say which part a review belongs to. Late, never lost.
+14. A report with no finding (runs submitted, no result yet): withheld, one line. Nothing is lost: what it did is in the
+    section, a question to him is in the section.
+15. He asks directly for an unchecked number: `outbox.py show <id>` prints it with what is missing on top. The main
+    session can always read it; whether to answer with it is judged by his words. [show]
+16. He types while reports are held: they are released into his turn, ready ones in full, the rest as lines. [prompt]
+17. A report arrives while the main session is mid-turn (8 of them 12-20 to 12-23, none tonight): the harness puts it
+    into the turn with no hook, so it is read in full; it is logged at the turn end and judged at the next take.
+    NOT FIXED: it can be answered before its checks. It costs no message of its own.
+18. The checks cannot be read (git fails, section gone): withheld, saying so. Its text is one `show` away.
+19. A report with missing checks whose study is dropped or held: its line stays in every take until the section's checks
+    close. shortcut: no way to dismiss one; add it if lines pile up.
+20. The main session states a number it read in a section or in the notes, not in a report: NOT FIXED by this; no hook
+    sees where a sentence came from.
+21. The switch itself: hooks run the files on disk at each call, the holder keeps the old module in memory until its next
+    restart (it reads only state "held", unchanged). An old registration calling `live` gets exit 0, nothing done.
+
+TESTS (tests/test_words_outbox.py, on copies through OUTBOX_DIR): the live tests go with the code; one test per case
+1, 2, 4-8, 10-16, 18, 21; and a replay of tonight's fg_preproc, loop_transfer_uudd and kit_twoloop_data reports (time, study, hand-back or
+message, open-review lines of the section at that minute; no report text) with a holder running, which must give: none
+straight through, and at each window's take the reports printed and withheld as the design says.
+
+RULES TEXT (prepared as a diff through claudemd-keeper, not applied: it goes to him first)
+- CLAUDE.md, How work runs: "at once when ..." says that one line lets one report through.
+- .claude/agents/study-worker.md: a check not started or not back when a finding is handed back has its `- open
+  review:` line (the workers already did this tonight); the final words-check line names the step it covers.
+- .claude/context/fa-hooks.txt, fa-review.txt: the live marker goes; `take` withholds instead of listing.
+
+COST: no run, no GPU. take reads git per study with reports, a few seconds. The main session reads less: tonight's
+12 reports were 55 kB of text.
