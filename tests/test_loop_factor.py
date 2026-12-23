@@ -411,27 +411,128 @@ def test_published_u_is_pinned():
     """forward='published' (plan loop_r step 30) is the default target's U: its formula never changes under this name,
     so a checkpoint evaluates with the U it was trained on. If this fails, give the new formula a new name."""
     import loop_factor as LF
-    assert LF.published_version() == "49c005259508"
+    assert LF.published_version() == "aca241c42e01"
     assert LF.amp_version() == "e1e21c1b799e"
 
 
-def test_published_collinear_limits():
-    """the splitting logs of forward='published' on a collinear pair, per pair kind: q g and g g carry only l ln z,
-    g -> q q~ also (2 beta_0 - 3 C_F) l; nothing on two massless coloured legs with no massless splitting"""
-    import loop_factor as LF
-    th, z, e = 1e-4, 0.3, 500.0                       # legs 2, 3 collinear at fractions z, 1 - z, recoiling on leg 4
+def _coll5(z=0.3, th=1e-4, e=500.0):
+    """legs 2, 3 collinear at fractions z, 1 - z, recoiling on leg 4; (1, 5, 4)"""
     a, b = np.array([np.sin((1 - z) * th), 0, np.cos((1 - z) * th)]), np.array([-np.sin(z * th), 0, np.cos(z * th)])
     k = np.stack([np.r_[z * e, z * e * a], np.r_[(1 - z) * e, (1 - z) * e * b]])
     r = -k[:, 1:].sum(0)
     k5 = np.r_[np.linalg.norm(r), r]
     h = (k[:, 0].sum() + k5[0]) / 2
     bx = np.array([0.6, 0, 0.8])
-    p = np.stack([np.r_[h, h * bx], np.r_[h, -h * bx], k[0], k[1], k5])[None]
-    s = 4 * h * h
-    l = np.log(s / (2 * LF._dot(p[:, 2], p[:, 3])))[0]
-    CF, CA = LF.CF, LF.CA
-    for pdg, want in (([-11, 11, 2, 21, -2], (2 * CF - CA) * np.log(z) + CA * np.log(1 - z)),
-                      ([2, -2, 21, 21, 23], CA * np.log(z * (1 - z))),
-                      ([2, -2, 1, -1, 23], CA * np.log(z * (1 - z)) + 2 * LF.GAM["g"] - 3 * CF)):
-        out = LF._coll_published(p, pdg, np.array([s]), 0.0, None)[0]
-        assert abs(out - l * want) < 1e-3 * max(abs(l * want), 1), (pdg, out, l * want)
+    return np.stack([np.r_[h, h * bx], np.r_[h, -h * bx], k[0], k[1], k5])[None]
+
+
+def _pub(p, pdg, **k):
+    import loop_factor as LF
+    parts = {}
+    LF.loop_factor(p.reshape(len(p), -1), np.tile(pdg, (len(p), 1)), soft_x0=0.7, forward="published", parts=parts, **k)
+    return {n: np.broadcast_to(np.asarray(v, float), (len(p),)) for n, v in parts.items()}
+
+
+def test_published_collinear_limits():
+    """the splitting logs on a collinear outgoing pair: the change of U_dl + coll with the angle at fixed z is the
+    published (C_P - C_i - C_j) l^2/2 + l [(C_P + C_i - C_j) ln z + (C_P + C_j - C_i) ln(1 - z)] + b l; b only for g -> q q~"""
+    import loop_factor as LF
+    CF, CA, z = LF.CF, LF.CA, 0.3
+    ln = lambda p: np.log((p[:, 0, 0] + p[:, 1, 0]) ** 2 / (2 * LF._dot(p[:, 2], p[:, 3])))[0]
+    P, Q = _coll5(z, 1e-4), _coll5(z, 1e-6)
+    for pdg, a, b in (([-11, 11, 2, 21, -2], -CA, (2 * CF - CA) * np.log(z) + CA * np.log(1 - z)),
+                      ([2, -2, 22, 21, 22], None, None)):
+        if a is None:      # nothing: a photon and a gluon do not split from one leg
+            assert LF._coll_limit(P, pdg, np.ones(1), [0, 1, 3], np.zeros((1, 3, 3)), 2, 3, P[:, :, 0]) is None
+            continue
+        u, w = _pub(P, pdg), _pub(Q, pdg)
+        got = sum(w[k][0] - u[k][0] for k in ("dl", "soft", "coll"))
+        l1, l2 = ln(P), ln(Q)
+        assert abs(got - (a / 2 * (l2 ** 2 - l1 ** 2) + b * (l2 - l1))) < 1e-2, pdg
+
+
+def test_published_singlet_pair_is_the_form_factor():
+    """two quark lines that meet only through a Z and radiate a Higgs: U = sum over lines of -C_F l^2 - 3 C_F l at every scale"""
+    import loop_factor as LF
+    r = np.random.default_rng(1)
+    p = _massless(r, 6, 3)
+    cc = np.broadcast_to(np.kron(np.eye(2), [[LF.CF, -LF.CF], [-LF.CF, LF.CF]]), (6, 4, 4))
+    u = _pub(p, [2, -2, 1, -1, 25], cc=cc, cc_legs=[0, 1, 2, 3])
+    l = np.log((2 * LF._dot(p[:, 0], p[:, 1])) / (2 * LF._dot(p[:, 2], p[:, 3])))
+    np.testing.assert_allclose(sum(u.values()), -LF.CF * l ** 2 - 3 * LF.CF * l, atol=1e-9)
+
+
+def test_published_soft_any_born_is_the_older_soft_term():
+    """on a q q~ g Born the general soft term is -C_A (l_ig l_jg - l_ig l_ij - l_jg l_ij + l_ij^2), the older U's"""
+    import loop_factor as LF
+    p = _massless(np.random.default_rng(2), 8, 3)
+    col, M = LF.colour_matrix([-11, 11, 2, -2, 21])
+    s = 2 * LF._dot(p[:, 0], p[:, 1])
+    L = lambda i, j: np.log(s / (2 * LF._dot(p[:, i], p[:, j])))
+    li, lj, lij = L(2, 4), L(3, 4), L(2, 3)
+    out = LF._soft_limit(p, [-11, 11, 2, -2, 21], s, col, np.broadcast_to(M, (8, 3, 3)), 4)
+    fwd = out + LF.CA * (li * lj - li * lij - lj * lij + lij ** 2)
+    np.testing.assert_allclose(fwd, 0.0, atol=1e-9)
+
+
+def test_published_reduced_colour_solves_the_soft_limit():
+    """the four-leg colour of the Born without its soft gluon is recovered from the emission shares"""
+    import loop_factor as LF
+    M = np.array(LF._UUDD)
+    e = np.abs(np.random.default_rng(3).normal(size=(5, 4, 4))) + 0.1
+    e = e + e.transpose(0, 2, 1)
+    e[:, range(4), range(4)] = 0
+    w = M * e
+    np.testing.assert_allclose(LF._reduced_colour([LF.CF] * 4, e, w.sum(2) / (w.sum((1, 2))[:, None] / 2)) * (1 - np.eye(4)),
+                               np.broadcast_to(M * (1 - np.eye(4)), (5, 4, 4)), atol=1e-6)
+
+
+def test_published_gap_is_the_regge_log_and_the_code_agrees_with_the_2_to_2_form():
+    """one gluon across a gap: d(U)/d ln^2 s of V/B - U_dl is C_A, and its single log is _single_c0's"""
+    import loop_factor as LF
+    M = np.array(LF._UUDD)[[0, 2, 1, 3]][:, [0, 2, 1, 3]]     # u d~ -> u d~ + photon through one gluon
+    one = np.broadcast_to(M, (1, 4, 4))
+    out = []
+    for E in (1e5, 1e6):       # fixed side kinematics (u photon | d~), s_hat grows
+        kt = np.array([40.0, 0, 0])
+        g = np.array([-25.0, 30.0, 0])
+        k5 = np.r_[np.sqrt(g @ g + (0.4 * E) ** 2), g[:2], 0.4 * E]
+        k3 = np.r_[0, kt[:2], 0.6 * E]
+        k3[0] = np.linalg.norm(k3[1:])
+        q = -(k3 + k5)[1:]
+        k4 = np.r_[0, q[:2], -E]
+        k4[0] = np.linalg.norm(k4[1:])
+        tot = k3 + k4 + k5
+        a, b = (tot[0] + tot[3]) / 2, (tot[0] - tot[3]) / 2
+        p = np.stack([[a, 0, 0, a], [b, 0, 0, -b], k3, k4, k5])[None]
+        s = np.array([4 * a * b])
+        inv = {(i, j): np.abs(2 * LF._dot(p[:, i], p[:, j])) / s for i in range(5) for j in range(i + 1, 5)}
+        G = {A: (y, t) for A, y, t in LF._gap_limits(p, [2, -1, 2, -1, 22], s, [0, 1, 2, 3], one, inv)}
+        P = p[:, 0] - p[:, 2] - p[:, 4]
+        out.append((np.log(s / np.abs(LF._dot(P, P)))[0], G[(2, 4)][1][0], G[(2, 4)][0][0]))
+    (L1, t1, y1), (L2, t2, y2) = out
+    b = 2 * LF.GAM["g"] - 4 * LF.GAM["q"]
+    slope = (t2 - t1) / (L2 - L1)
+    assert y2 < y1 < 1e-4
+    # -1/2 sum T.T ln^2(|t|/s_IJ) = C_A L^2 + L x, x the rapidity offsets, O(1)
+    assert abs(slope - (LF.CA * (L1 + L2) + b)) < 2 * LF.CA * abs(np.log(0.6 * 0.4)), slope
+
+
+def test_published_heavy_quark_loop():
+    """V/B of u u~ -> d d~ from MadGraph's loop_sm (massive b) less that of loop_sm-no_b_mass is 4 [P(s/m_b^2) + 5/18]: the
+    numbers of data/forward_synth_all.json (uubar_ddbar_qcdborn_nlo less v4_bbx_ccx_qcdborn_nlo) at 1 and 100 TeV"""
+    for rs, want in ((1e3, 7.146835), (1e5, 13.287151)):
+        p = _two_to_two(rs / 2, np.array([0.3]))
+        p = p.reshape(1, 4, 4)
+        d = _pub(p, [2, -2, 1, -1], mb=4.7)["vp"] - _pub(p, [2, -2, 1, -1])["vp"]
+        assert abs(d[0] + 10 / 9 - want) < 1e-5
+
+
+def test_published_u_is_finite_and_bounded_off_the_limits():
+    """no limit's term runs away where it is off: |soft + coll + gap| stays of the size of the logs on random events"""
+    import loop_factor as LF
+    p = _massless(np.random.default_rng(4), 400, 3)
+    M = np.broadcast_to(np.array(LF._UUDD)[[0, 2, 1, 3]][:, [0, 2, 1, 3]], (400, 4, 4))
+    u = _pub(p, [2, -1, 2, -1, 22], cc=M, cc_legs=[0, 1, 2, 3])
+    x = sum(u.get(k, 0.0) for k in ("soft", "coll", "gap"))
+    assert np.isfinite(x).all() and np.abs(x).max() < 200

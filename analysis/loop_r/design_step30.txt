@@ -83,3 +83,23 @@ The b quark. The hand-made one-loop pools (uubar_ddbar_qcdborn_nlo, uubar_ddbarg
   data/forward_synth_all.json): this is the "twice the expected top loop". So the heavy-quark-loop term sums over the
   decoupled quarks of the pool's own model: the top always; the b, on those pools, as 4 P(q^2/m_b^2) less the massless b's
   own (2/3) ln(|q^2|/s) that the five-flavour single logs already hold.
+
+== Draft 3 after its reads of 2026-12-23 (local sample, 1500 events a pool; placed points), told as such ==
+Changed after the slopes (R2) were read, none by the widths:
+(a) The variable of a pair's fade-out. |s_ij|/s < 0.2 let the splitting form act on soft gluons at a wide angle, where it
+  does not hold (there the soft form gives k = 1.0 and V/B - U a spread of 0.6 against 10; the splitting form k 0.1 to 0.8).
+  This was the step that widened the gluon pools. Published condition: strong ordering. Now y = |s_ij| over the smallest
+  other invariant of the event, a soft gluon's 2 p_g.P over the smallest invariant of the hard legs. k -> 1 below y = 0.2 in
+  every class and passes 1/2 near y = 0.5 (pairs) and 4 (soft): COLL_Y, SOFT_Y, one number each for all processes (this
+  replaces R4 for them; the soft gluon on 2 -> 2 keeps x0 = 0.7).
+(b) A double count: the incoming pair's form (l^2 - ln^2(1 + x s/|s_ij|))/2 contains -ln^2(x)/2, which the change of U_dl from
+  the reduced Born already has. Now l ln(1/x), which on q q~ -> gamma V is the published limit exactly. k of the incoming
+  pairs: 1.10-1.38 before, 0.88-1.11 after.
+(c) The 2 -> 3 high-energy limit is in ('gap'): one Reggeised gluon or quark across a gap, whose trajectory has no finite
+  part at mu^2 = |t|, so the poles fix every log of s_hat, whatever sits on either side. Placed points of step 28 (V/B truth, five
+  q q' + Z processes, 1 and 100 TeV, lambda 1e-2 to 1e-4): on the 80 series that go to a pure gap, V/B - U_dl moves by 120
+  (median) and V/B - U by 0.4, all 80 below 10. The gaps take what soft and coll leave; GAP_PAIR = 0.3 is the best of
+  1, 0.3, 0.1, 0.03, 0.01 on these placed points.
+(d) 'ff': a singlet quark pair of a four-quark + Higgs Born is one current's vertex; its form factor is exact, never faded.
+R1 to R3 stand. The full rerun (50 000 test events a pool, other events than the sample's) reads R2 again.
+Not in U, and why: loop_known.py, the one list of every known result (loops, source, state), tested against the code.

@@ -12,6 +12,8 @@ form (nothing learned), mu^2 = s_hat as the pools' one-loop convention (tools/nl
 K >= 1 everywhere, K = 1 where U = 0 (two massless coloured legs and no top pair: plain V/B), K -> |U| in every limit.
 K and B are exact per event, so the log-space error of T is that of V.
 """
+import itertools
+
 import numpy as np
 
 from twoloop_constants import CA, CF  # noqa: E402  (the one file of published constants)
@@ -222,68 +224,286 @@ def _fwd_amplitude(p, pdg, s, col, M, singles=False):
     return out
 
 
-# m_t of the generated one-loop pools (param_card MT), the top loop's scale in _vp_top
+# m_t of the generated one-loop pools (param_card MT), the top loop's scale in _heavy_loop
 MT_VP = 172.5
+SOFT_X0 = 0.7      # forward='published': x_g's fade-out scale of a soft gluon (data.target_loop_factor_soft_x0's value in use)
+# fade-out scales of the 2 -> 3 limits in units of the event's other invariants (limit_terms): where the coefficient of the
+# published log in V/B has fallen to a half (design_step30.txt, draft 3), one number for every pair, one for every soft gluon
+COLL_Y, SOFT_Y = 0.5, 4.0
+GAP_PAIR = 0.3     # on step 28's placed 2 -> 3 high-energy points (design_step30.txt, draft 3)
 
 
-def _vp_top(s):
-    """4 Re P_T(s_hat/m_t^2), P_T(x) = int_0^1 z(1-z) ln|1 - z(1-z) x| dz: the top quark's vacuum polarisation of one
-    s-channel gluon between two quark lines, subtracted at zero momentum (the pools' decoupling scheme, n_f = 5), in V/B's
-    units; high energy: (2/3) ln(s_hat/m_t^2). Closed form of the standard one-loop function."""
-    x = np.asarray(s, np.float64) / MT_VP ** 2
+def _vp(q2, m):
+    """4 Re P(q^2/m^2), P(x) = int_0^1 z(1-z) ln|1 - z(1-z) x| dz: a quark of mass m's vacuum polarisation of one gluon of
+    virtuality q^2 (time- or spacelike), subtracted at zero momentum (decoupling scheme), in V/B's units; 0 for
+    |q^2| << m^2, (2/3) ln(|q^2|/m^2) - 10/9 for |q^2| >> m^2. Closed form of the standard one-loop function."""
+    x = np.asarray(q2, np.float64) / m ** 2
+    x = np.where(np.abs(x) < 1e-3, 1e-3, x)            # P(x) = -x/30 below: 1e-4 at most, the closed form cancels there
     a = 4.0 / x                                        # int = -5/18 - a/6 + (1 + a/2)/6 * r * ln|(1+r)/(1-r)|, r = sqrt(1-a)
     r = np.sqrt(np.abs(1 - a))
     g = np.where(a < 1, r * np.log(np.abs((1 + r) / np.where(r == 1, np.nan, 1 - r))), 2 * r * np.arctan(1 / np.maximum(r, 1e-300)))
     return 4 * (-5.0 / 18 - a / 6 + (1 + a / 2) / 6 * g)
 
 
-def _coll_published(p, pdg, s, w_soft, g_soft):
-    """forward='published', five or more legs: the logs of the published one-loop splitting amplitudes (hep-ph/9903515,
-    hep-ph/9903516, arXiv:1112.4405) that U_dl lacks, per pair of massless legs i, j a Born can split into,
-    l = ln(s_hat/|s_ij|): l [(C_P + C_i - C_j) ln|z_i| + (C_P + C_j - C_i) ln|z_j|] + b l, with P the parent. b is the bare
-    splitting amplitude's single pole, gamma_P - gamma_i - gamma_j + beta_0 (the coupling's counterterm carries no s_ij):
-    0 except 2 beta_0 - 3 C_F when P is a gluon and i, j are quarks. The l^2 (T_i.T_j) is U_dl's. z: energy fractions;
-    initial i crossed, z_i -> 1/x, z_j -> (1 - x)/x, x = 1 - E_j/E_i in the partonic frame; there l ln(1/x) holds for
-    |s_ij| << x s_hat only, and is written (l^2 - ln^2(1 + x s_hat/|s_ij|))/2, the form of the published q q~ -> V V'
-    remainder (hep-ph/9803250, _fwd_amplitude's massive finals), which goes over into the Regge C_P l^2 at small x. Each pair times _w(|s_ij|/s_hat,
-    SW_Y); pairs that share a leg blended by 1/s_ij^2; a gluon the soft term covers (g_soft, its weight w_soft) keeps
-    1 - w_soft of its pairs. A photon is a colourless j off a quark line."""
-    cas = lambda i: CAS.get(_massless_type(pdg[i]), 0.0)
+def _octet(M, a, b):
+    """the colour-octet share of the quark pair of columns a, b: (T_a + T_b)^2 = 2 C_F + 2 <T_a.T_b>/B is C_A for an
+    octet, 0 for a singlet"""
+    return np.clip((CF + M[:, a, b]) / (CA / 2), 0.0, 1.0)
+
+
+def _heavy_loop(p, pdg, s, col, M, mb):
+    """forward='published': the loop of every quark the pools' coupling decouples, at every scale: (n_g - n_ext)/2 times
+    the vacuum polarisation of the exchanged gluon, n_g the power of g_s in the Born amplitude, n_ext its external gluons
+    (each internal gluon propagator carries one, an external gluon's vertex takes one back: |q^2| >> m^2: n_g/3 ln from
+    the coupling's decoupling less 1/3 ln per external gluon, hep-ph/0612149, arXiv:0704.3582). So +1 for two quark lines
+    joined by a gluon, 0 with as many external gluons as couplings (q g, g g -> q q~, q q~ g ...), -1 for g g -> g g.
+    q^2: the invariant mass of either quark line, over every pairing of the four quarks into two lines of conserved
+    flavour, and t, u, s of g g -> g g, averaged with the propagators' 1/q^4; a pair that is a colour singlet has no gluon.
+    The top always (_vp at MT_VP); mb > 0: a pool whose internal b is massive (loop_sm), 4 P(q^2/m_b^2) less the massless
+    b's (2/3) ln(|q^2|/s) that the five-flavour single logs hold. None: no such gluon."""
+    ty = [_massless_type(x) for x in pdg]
+    qs, n_ext = [i for i, a in enumerate(ty) if a == "q" or abs(int(pdg[i])) == 6], ty.count("g")
+    P = p * np.where(np.arange(p.shape[1]) < 2, -1.0, 1.0)[None, :, None]    # all outgoing
+    q2 = lambda *k: _dot(P[:, list(k)].sum(1), P[:, list(k)].sum(1))
+    props, n = [], 1.0        # n_g - n_ext = 2: every further external gluon brings its own coupling
+    if len(qs) == 4:
+        out = lambda i: int(pdg[i]) * (1 if i > 1 else -1)
+        a, rest = qs[0], qs[1:]
+        one = np.ones(len(p))
+        octet = lambda i, j: _octet(M, col.index(i), col.index(j)) if i in col and j in col else one
+        for b in rest:
+            c, d = [k for k in rest if k != b]
+            if out(a) == -out(b) and out(c) == -out(d):
+                props += [(q2(a, b), octet(a, b)), (q2(c, d), octet(c, d))]
+        if 6 in np.abs(pdg) and len(pdg) != 4:      # a top pair's colour is not in M: q q~ -> t t~ only
+            return None
+    elif len(qs) == 0 and n_ext == 4 and len(pdg) == 4:
+        props, n = [(q2(0, 1), 1.0), (q2(0, 2), 1.0), (q2(0, 3), 1.0)], -1.0
+    if not props:
+        return None
+
+    def loop(v):
+        v = np.where(np.abs(v) < 1e-12 * s, 1e-12 * s, v)
+        return _vp(v, MT_VP) + (_vp(v, mb) - 2.0 / 3 * np.log(np.abs(v) / s) if mb else 0.0)
+    w = [1.0 / np.maximum(np.abs(v), 1e-12 * s) ** 2 for v, _ in props]
+    return n * sum(k * o * loop(v) for k, (v, o) in zip(w, props)) / sum(w)
+
+
+def _reduced_colour(C, e, f):
+    """<T_i.T_j>/B of the Born without its soft gluon, per event, from the pool's own colour-correlated Born: C the hard
+    legs' Casimirs, e (N, k, k) the eikonal factors s_ij/(s_iq s_jq), f (N, k) the share of the emission the dipoles of
+    leg i carry, -2 <T_q.T_i>/(C_A B). Two and three legs: colour conservation fixes it. Four legs: colour conservation
+    leaves two numbers, solved from sum_j <T_i.T_j> e_ij = f_i sum_(i<j) <T_i.T_j> e_ij (exact in the soft limit)."""
+    n, k = len(e), len(C)
+
+    def four(a, b):
+        m, c = np.zeros((n, 4, 4)), -C[0] - a - b
+        for (i, j), v in {(0, 1): a, (0, 2): b, (0, 3): c, (2, 3): a + (C[0] + C[1] - C[2] - C[3]) / 2,
+                          (1, 3): b + (C[0] + C[2] - C[1] - C[3]) / 2, (1, 2): c + (C[0] + C[3] - C[1] - C[2]) / 2}.items():
+            m[:, i, j] = m[:, j, i] = v
+        return m
+    if k == 4:
+        e = e / e.max((1, 2), keepdims=True)
+
+        def res(m):
+            w = m * e
+            return w.sum(2) - f * w.sum((1, 2))[:, None] / 2
+        z, o = np.zeros(n), np.ones(n)
+        r0 = res(four(z, z))
+        A = np.stack([res(four(o, z)) - r0, res(four(z, o)) - r0], -1)
+        ab = -np.einsum("nij,nj->ni", np.linalg.pinv(A, rcond=1e-6), r0)
+        return four(ab[:, 0], ab[:, 1])
+    m = np.zeros((n, k, k))
+    for i in range(k):
+        for j in range(k):
+            if i != j:
+                m[:, i, j] = -C[0] if k == 2 else (C[3 - i - j] - C[i] - C[j]) / 2
+    return m
+
+
+def _forward_red(p, pdg, col, M):
+    """the forward term of the 2 -> 2 Born a soft or collinear limit of a 2 -> 3 leaves (legs p, not exactly on shell), at
+    its own s_hat; 0 without a coloured leg"""
+    P = p[:, 2] + p[:, 3]
+    return _fwd_amplitude(p, pdg, np.maximum(np.abs(_dot(P, P)), 1e-300), col, M, singles=True) if len(col) else 0.0
+
+
+def _soft_limit(p, pdg, s, col, M, g):
+    """the logs V/B - U_dl keeps where the outgoing gluon g is soft, any Born (one-loop soft current, Catani-Grazzini
+    hep-ph/0007142): -C_A/2 sum_(i<j) W_ij ln^2(s_hat s_ij/(s_iq s_jq)) / sum W_ij, W_ij = <T_i.T_j> s_ij/(s_iq s_jq) of the
+    Born without g (_reduced_colour), less what U_dl already holds of it, plus the forward term of a 2 -> 2 Born left.
+    On a q q~ g Born it is the 'soft' term of the older U's."""
+    q, hard = col.index(g), [k for k in range(len(col)) if col[k] != g]
+    inv = lambda i, j: np.abs(2 * _dot(p[:, col[i]], p[:, col[j]]))
+    l2 = lambda i, j: np.log(inv(i, j) / s) ** 2
+    e = np.zeros((len(p), len(hard), len(hard)))
+    for a, i in enumerate(hard):
+        for b, j in enumerate(hard):
+            if a != b:
+                e[:, a, b] = s * inv(i, j) / (inv(i, q) * inv(j, q))
+    R = _reduced_colour([CAS[_massless_type(pdg[col[k]])] for k in hard], e, -2 * M[:, hard, q] / CA)
+    W, le = R * e, np.log(np.where(e > 0, e, 1.0)) ** 2
+    # sum W < 0 in the soft limit; away from it the solved colour can bring it to 0: the mean stays within the logs' range
+    t = -CA / 2 * np.clip((W * le).sum((1, 2)) / np.minimum(W.sum((1, 2)), -1e-300), 0.0, le.max((1, 2)))
+    for a, i in enumerate(hard):
+        t = t - M[:, i, q] * l2(i, q)
+        for b, j in enumerate(hard):
+            if a < b:
+                t = t - (M[:, i, j] - R[:, a, b]) * l2(i, j)
+    if len(pdg) == 5:
+        keep = [k for k in range(5) if k != g]
+        t = t + _forward_red(p[:, keep], [pdg[k] for k in keep], [keep.index(col[k]) for k in hard], R)
+    return t
+
+
+def _coll_limit(p, pdg, s, col, M, i, j, E):
+    """the logs V/B - U_dl keeps where the massless legs i < j are collinear, j outgoing (one-loop splitting amplitudes:
+    hep-ph/9903515, hep-ph/9903516, arXiv:1112.4405), l = ln(s_hat/|s_ij|), P the parent:
+    (C_P + C_i - C_j) [l ln|z_i| - ln^2|z_i|/2 where |z_i| < 1] + (i <-> j) + b l, less what U_dl holds beyond the U_dl of the Born with P in
+    place of i, j ((C_P - C_i - C_j) l^2/2 is U_dl's own), plus that Born's forward term (2 -> 2). b is the bare splitting
+    amplitude's single pole, gamma_P - gamma_i - gamma_j + beta_0 (the coupling's counterterm carries no s_ij): 0 except
+    2 beta_0 - 3 C_F when P is a gluon and i, j are quarks. z: energy fractions; an incoming i crossed, z_i -> 1/x,
+    z_j -> (1 - x)/x, x = 1 - E_j/E_i in the partonic frame, and the Born with P sits at x s_hat, whose own single logs are
+    (-sum gamma + n_g beta_0) ln(1/x). On q q~ -> gamma V this is
+    the published remainder's limit, C_F [L^2 - ln^2(1 + M^2/|t|)] (hep-ph/9803250). A photon is a colourless j. A quark pair has a gluon parent in its octet share
+    (_octet) and where a Born can take the gluon in; its singlet share (a photon, Z or W parent) is the quark form
+    factor at q^2 = s_ij, -3 C_F l beside U_dl. None: no such splitting."""
     ty = [_massless_type(x) or ("a" if int(x) == 22 else None) for x in pdg]
-    P = p[:, 0] + p[:, 1]
-    E = _dot(p, P[:, None]) / np.sqrt(s)[:, None]
-    net = lambda i: int(pdg[i]) * (1 if i > 1 else -1)     # as outgoing
-    pairs = []
-    for i in range(len(pdg)):
-        for j in range(max(i + 1, 2), len(pdg)):
-            a, b = ty[i], ty[j]
-            if None in (a, b) or (a, b) in (("a", "a"), ("a", "g"), ("g", "a")):
+    a, b = ty[i], ty[j]
+    if None in (a, b) or (a, b) in (("a", "a"), ("a", "g"), ("g", "a")):
+        return None
+    net = lambda k: int(pdg[k]) * (1 if k > 1 else -1)     # as outgoing
+    dot = lambda q, k: np.abs(2 * _dot(q, p[:, k])) / s
+    v = dot(p[:, i], j)
+    l, oct, qq = -np.log(v), 1.0, a == b == "q"
+    ch = _charge(net(i)) + _charge(net(j))
+    if qq:
+        if net(i) * net(j) > 0 or round(abs(ch) * 3) not in (0, 3):
+            return None
+        oct = _octet(M, col.index(i), col.index(j))
+        # a gluon parent needs a Born to enter: another quark line, or nothing but gluons
+        rest = [k for k in range(len(pdg)) if k not in (i, j)]
+        if (net(i) != -net(j) or not (any(ty[k] == "q" for k in rest) or all(ty[k] == "g" for k in rest))) and oct.max() > 1e-6:
+            return None
+    par = "q" if "q" in (a, b) and not qq else "g"
+    CP, Ci, Cj = CAS[par], CAS.get(a, 0.0), CAS.get(b, 0.0)
+    if i < 2:
+        x = np.maximum(1 - E[:, j] / E[:, i], v)      # |s_ij| << x s_hat in the limit; below it the weight is off
+        Li = -l * np.log(x)
+        lz = np.log(np.maximum(E[:, j] / E[:, i], 1e-300))          # 1 - x
+        Lj = Li + l * lz - lz ** 2 / 2
+        red = [par] + [ty[k] for k in range(len(pdg)) if k not in (i, j)]
+        n_g = max(sum(k in ("q", "g") for k in red) - 2, 0)
+        single, pP = (n_g * GAM["g"] - sum(GAM.get(k, 0.0) for k in red)) * -np.log(x), p[:, i] - p[:, j]
+    else:
+        zi, zj = np.log(E[:, i] / (E[:, i] + E[:, j])), np.log(E[:, j] / (E[:, i] + E[:, j]))
+        Li, Lj, single, pP = l * zi - zi ** 2 / 2, l * zj - zj ** 2 / 2, 0.0, p[:, i] + p[:, j]
+    split = (CP + Ci - Cj) * Li + (CP + Cj - Ci) * Lj + single + ((2 * GAM["g"] - 2 * GAM["q"]) * l if qq else 0.0)
+    # U_dl beyond the reduced Born's: the pairs (i, k), (j, k) against (P, k)
+    rest = 0.0
+    for k in col:
+        if k not in (i, j):
+            lP = np.log(np.maximum(dot(pP, k), 1e-300)) ** 2
+            for m in (i, j):
+                if m in col:
+                    rest = rest - M[:, col.index(m), col.index(k)] * (np.log(dot(p[:, m], k)) ** 2 - lP)
+    out = rest + (oct * split - (1 - oct) * 3 * CF * l if qq else split)
+    if len(pdg) != 5:
+        return out
+    # the 2 -> 2 Born with P in place of i, j: its colour, <T_P.T_k> = <T_i.T_k> + <T_j.T_k>, and forward term
+    keep, q, kind = [k for k in range(5) if k != j], p.copy(), [int(k) for k in pdg]
+    q[:, i] = pP
+    kind[i] = (24 * int(round(ch)) or 22) * (1 if i > 1 else -1) if qq and oct.max() < 1e-6 else 21 if par == "g" else \
+        int(pdg[i]) if a == "q" else int(pdg[j]) * (1 if i > 1 else -1)
+    cr = [k for k in keep if _massless_type(kind[k])]
+    of = lambda k: [col.index(u) for u in ((i, j) if k == i else (k,)) if u in col]
+    R = np.zeros((len(p), len(cr), len(cr)))
+    for x_, k in enumerate(cr):
+        for y_, m in enumerate(cr):
+            R[:, x_, y_] = CAS[_massless_type(kind[k])] if k == m else sum(M[:, u, w] for u in of(k) for w in of(m))
+    return out + _forward_red(q[:, keep], [kind[k] for k in keep], [keep.index(k) for k in cr], R)
+
+
+def _gap_limits(p, pdg, s, col, M, inv):
+    """the logs V/B - U_dl keeps in the high-energy limit of a 2 -> 3 (or more): one gluon or quark exchanged across a gap
+    between beam 0 with the finals A and beam 1 with the rest, for every A: [(A, y, term)]. The exchanged particle
+    Reggeises with a trajectory without finite part at mu^2 = |t| (Fadin-Lipatov; the quark: hep-ph/0601117), so V/B at mu^2 =
+    |t| does not grow with s_hat and the poles alone carry it to mu^2 = s_hat: -1/2 sum <T_I.T_J>/B ln^2(|t|/s_IJ) over the
+    pairs across the gap plus (n_g beta_0 - sum gamma) ln(s_hat/|t|). On a 2 -> 2 it is _fwd_amplitude's C_X L^2 + b L. y =
+    the largest of |t|, the masses and the invariants on either side over the smallest across. A neutral exchange counts
+    by the colour-octet share of the Born (sum of <T_I.T_J> across over -C_A); a side changes flavour only by its own W or
+    lepton pair. Beams coloured; no gap for a W or an exchanged quark pair."""
+    n, out = len(pdg), []
+    if 0 not in col or 1 not in col:
+        return out
+    gam, of = sum(GAM[_massless_type(pdg[k])] for k in col), lambda i, j: inv[min(i, j), max(i, j)]
+
+    def emits(side):
+        """(quark number, 3 x charge) of what the side gives off, None where one gluon or quark cannot be it"""
+        num = lambda ids: sum((1 if k > 1 else -1) * int(np.sign(pdg[k])) for k in side if abs(int(pdg[k])) in ids)
+        quark, ch = num(range(1, 6)), round(3 * sum((1 if k > 1 else -1) * _charge(pdg[k]) for k in side))
+        net = sum(abs(num([f])) for f in range(1, 6))
+        if any(num(f) for f in ((11, 12), (13, 14), (15, 16))):
+            return None
+        if quark == 0 and ch == 0 and (net == 0 or net == 2 and any(abs(int(pdg[k])) in (24, 12, 14, 16) for k in side)):
+            return 0, 0
+        # a massless quark does not end on a Higgs alone
+        return (quark, ch) if abs(quark) == net == 1 and abs(ch) in (1, 2) and any(pdg[k] != 25 for k in side[1:]) else None
+    for r in range(1, n - 2):
+        for A in itertools.combinations(range(2, n), r):
+            sides = (0,) + A, (1,) + tuple(k for k in range(2, n) if k not in A)
+            quark = [emits(side) for side in sides]
+            if None in quark or quark[0][0] != -quark[1][0]:
                 continue
-            if a == b == "q":
-                # a gluon parent needs a Born to enter: another quark line, or nothing but gluons
-                rest = [k for k in range(len(pdg)) if k not in (i, j)]
-                if net(i) != -net(j) or not (any(ty[k] == "q" for k in rest) or all(ty[k] == "g" for k in rest)):
-                    continue
-                par = "g"
-            else:
-                par = "q" if "q" in (a, b) else "g"
-            v = np.abs(2 * _dot(p[:, i], p[:, j])) / s
-            if i < 2:
-                x = np.clip(1 - E[:, j] / E[:, i], 1e-12, None)
-                l = -np.log(v)   # l ln(1/x) where |s_ij| << x s_hat, the squared mass of the rest; l^2/2 where not
-                lix, lz = (l ** 2 - np.log1p(x / v) ** 2) / 2, l * np.log(np.maximum(E[:, j] / E[:, i], 1e-300))
-                Li, Lj = lix, lix + lz
-            else:
-                zi, zj = E[:, i] / (E[:, i] + E[:, j]), E[:, j] / (E[:, i] + E[:, j])
-                Li, Lj = -np.log(v) * np.log(zi), -np.log(v) * np.log(zj)
-            C, Ci, Cj = CAS[par], cas(i), cas(j)
-            b1 = 2 * GAM["g"] - 2 * GAM["q"] if a == b == "q" else 0.0
-            t = (C + Ci - Cj) * Li + (C + Cj - Ci) * Lj - b1 * np.log(v)
-            pairs.append((i, j, v, t * _w(v, SW_Y) * (1 - w_soft if g_soft in (i, j) else 1.0)))
-    out = np.zeros(len(p))
-    for i, j, v, t in pairs:
-        out = out + t / sum((v / vk) ** 2 for a, b, vk, _ in pairs if {a, b} & {i, j})
+            quark = quark[0][0]
+            cross = [(i, j) for i in sides[0] for j in sides[1]]
+            c = [(i, j) for i, j in cross if i in col and j in col]
+            C = -sum(M[:, col.index(i), col.index(j)] for i, j in c)
+            if quark and np.abs(C - CF).max() > 1e-6:
+                continue
+            P = p[:, 0] - p[:, list(A)].sum(1)
+            t = np.maximum(np.abs(_dot(P, P)) / s, 1e-300)
+            y = np.max([t] + [np.abs(_dot(p[:, k], p[:, k])) / s for k in range(2, n)]
+                       + [of(i, j) for side in sides for i, j in itertools.combinations(side, 2)], 0) / np.min([of(i, j) for i, j in cross], 0)
+            n_g = len(col) - 2 - (0 if quark else 2 * (1 - np.clip(C / CA, 0, 1)))
+            term = -sum(M[:, col.index(i), col.index(j)] * np.log(t / of(i, j)) ** 2 for i, j in c)
+            out.append((A, y, term - (n_g * GAM["g"] - gam) * np.log(t)))
     return out
+
+
+def limit_terms(p, pdg, s, col, M, x0=SOFT_X0):
+    """forward='published': every soft, collinear and (2 -> 3) high-energy limit of a Born: [(name, i, j, v, v0, term)], v its variable (x_g =
+    2 p_g.P/s_hat of a soft gluon, i = j = g; |s_ij|/s_hat of a pair), v0 the scale it fades out at, term unweighted
+    (_soft_limit, _coll_limit; 'gap', i the finals with beam 0: _gap_limits, v = y, v0 = SW_Y). loop_factor adds each times _w(v, v0), shared between them by (v0/v)^2, so each limit takes
+    its own form; the gaps share what the soft and collinear terms leave (these carry the forward log of the Born left). The published forms hold under strong ordering, so v0 is set by the event's other invariants: COLL_Y times
+    the smallest other |s_kl| for a pair (a soft gluon at a wide angle has a small |s_ij| and is not collinear), SOFT_Y
+    times the smallest |s_kl| of the hard legs for a soft gluon. 2 -> 2: the soft gluon only, v0 = x0 (the pairs' limits
+    are the forward ones). Exact at every scale, no limit: a colour-singlet quark pair of a four-quark Born whose other
+    finals are Higgses is one electroweak current's vertex, the quark form factor ('ff', v = 0)."""
+    # shortcut: at most five coloured legs (_reduced_colour solves four hard ones); more: U_dl alone
+    if len(col) > 5:
+        return []
+    n, terms, P = len(pdg), [], p[:, 0] + p[:, 1]
+    E = _dot(p, P[:, None]) / np.sqrt(s)[:, None]
+    inv = {(i, j): np.maximum(np.abs(2 * _dot(p[:, i], p[:, j])) / s, 1e-300) for i in range(n) for j in range(i + 1, n)}
+    low = lambda drop: np.min([v for k, v in inv.items() if not drop(k)], 0)
+    for g in col:
+        if g > 1 and len(col) > 2 and _massless_type(pdg[g]) == "g" and not _soft_never(pdg, g, p):
+            v0 = x0 if n == 4 else SOFT_Y * low(lambda k: g in k)
+            terms.append(("soft", g, g, 2 * _dot(p[:, g], P) / s, v0, _soft_limit(p, pdg, s, col, M, g)))
+    currents = [_massless_type(x) for x in pdg].count("q") == 4 and all(_massless_type(x) == "q" or int(x) == 25 for x in pdg)
+    for i, j in inv if n > 4 and len(col) else ():
+        t = _coll_limit(p, pdg, s, col, M, i, j, E) if j > 1 else None
+        if t is not None and currents and _octet(M, col.index(i), col.index(j)).max() < 1e-6:
+            terms.append(("ff", i, j, 0.0, 1.0, -3 * CF * -np.log(inv[i, j])))
+        elif t is not None:
+            terms.append(("coll", i, j, inv[i, j], COLL_Y * low(lambda k: k == (i, j)), t))
+    if n > 4:
+        gaps = [("gap", A, None, y, SW_Y, t) for A, y, t in _gap_limits(p, pdg, s, col, M, inv)]
+        if gaps:     # inside a gap a pair takes over only when it is ordered GAP_PAIR times more strongly
+            g = np.max([_w(k[3], SW_Y) for k in gaps], 0)
+            terms = [k[:4] + (k[4] * (1 - g + g * GAP_PAIR),) + k[5:] if k[0] != "ff" else k for k in terms] + gaps
+    return terms
 
 
 def published_version():
@@ -330,9 +550,13 @@ def amp_version(forward="amplitude"):
         h = k[:, :, 0].sum(1) / 2
         z = np.zeros_like(h)
         p5 = np.concatenate([np.stack([np.stack([h, z, z, h], -1), np.stack([h, z, z, -h], -1)], 1), k], 1)
-        for pdg in ([-11, 11, 2, -2, 21], [2, -2, 22, 22, 21], [2, 21, 22, 22, 2]):
-            parts = {}
-            loop_factor(p5.reshape(5, -1), np.tile(pdg, (5, 1)), soft_x0=0.7, forward=forward, parts=parts)
+        one_gluon = np.array(_UUDD)[[0, 2, 1, 3]][:, [0, 2, 1, 3]]        # u d~ -> u d~ + photon through one gluon
+        for pdg, mb in (([-11, 11, 2, -2, 21], 0.0), ([2, -2, 22, 22, 21], 0.0), ([2, 21, 22, 22, 2], 0.0),
+                        ([2, -1, 2, -1, 22], 4.7), ([2, -2, 1, -1, 25], 0.0)):
+            parts, cc, legs = {}, None, None
+            if len([x for x in pdg if _massless_type(x)]) == 4:
+                cc, legs = np.broadcast_to(one_gluon if mb else np.kron(np.eye(2), [[CF, -CF], [-CF, CF]]), (5, 4, 4)), [0, 1, 2, 3]
+            loop_factor(p5.reshape(5, -1), np.tile(pdg, (5, 1)), soft_x0=0.7, forward=forward, parts=parts, cc=cc, cc_legs=legs, mb=mb)
             for n in sorted(parts):
                 vals += [n] + [f"{v:.8g}" for v in np.broadcast_to(np.asarray(parts[n], np.float64), (5,))]
     # shortcut: 8 significant digits absorb CPU float noise; a value sitting on a rounding edge would flip the id
@@ -340,7 +564,7 @@ def amp_version(forward="amplitude"):
 
 
 def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_legs=None, switched=False, parts=None,
-                single_logs=False):
+                single_logs=False, mb=0.0):
     """K = sqrt(1 + U^2) per event; particles (N, 4n) flat four-momenta, incoming legs first; pdg_ids (N, n), one
     process per pool (the colour matrix is read from the first row). soft_x0 (data.target_loop_factor_soft_x0): for a
     q q~ g Born, add the one-loop soft current's cross term (Catani-Grazzini, hep-ph/0007142), the part of the soft
@@ -365,8 +589,10 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     each side from the amplitude's own closed-form limit (_fwd_amplitude), and the soft term skipped where the gluon
     cannot be soft (_soft_never); True and 'channel' unchanged.
     forward='published' (plan loop_r step 30; Joaquin 2026-12-23, D966: "I asked you to build U out of known general
-    results"): 'amplitude' plus the published single logs: forward (_single_c0), splitting amplitudes on five or more
-    legs (_coll_published), the heavy pair's mass log (sud1) and the top's vacuum polarisation of an s-channel gluon (vp).
+    results"): 'amplitude' plus every published general log it lacks, listed with its source in loop_known.py: the forward
+    single logs (_single_c0), the soft gluon off any Born, the splittings and the 2 -> 3 high-energy gaps (limit_terms),
+    the heavy pair's mass log (sud1) and the heavy quarks' vacuum polarisation (vp, _heavy_loop). Logs and powers only.
+    mb: the internal b mass of the pool's generator model in GeV, 0 when massless (vp only).
     switched (data.target_loop_factor_switch): the double-log, forward, Coulomb and Sudakov terms each weighted by _w
     of their own limit variable (SW_Y, SW_BETA, SW_SUD above); True switches all four, a collection of names from
     SW_TERMS only those (the per-term mix, plan loop_r step 14).
@@ -394,6 +620,7 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     # ln(s_hat/s_12) is 0; a top pair with massless coloured finals needs massive colour correlations, refused
     assert not top or all(_massless_type(x) is None for x in pdg[2:]), \
         f"data.target_loop_factor: {list(pdg)} has a top pair and massless coloured finals"
+    pub = isinstance(forward, str) and forward.split("@")[0] == "published"
     for a, I in enumerate(col):
         for b, J in enumerate(col):
             if a != b:
@@ -402,26 +629,31 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
                     t = _massless_type(pdg[I])
                     U += _part(parts, "sl", M[:, a, b] * GAM[t] / CAS[t] * L(I, J) * W(np.exp(-L(I, J)), SW_Y, "dl"))
     ty = [_massless_type(pdg[i]) for i in col]
-    pub = isinstance(forward, str) and forward.split("@")[0] == "published"
     amp = pub or isinstance(forward, str) and forward.split("@")[0] == "amplitude"
     if amp and "@" in forward:
         assert forward.split("@")[1] == amp_version(forward.split("@")[0]), (
             f"loop_factor: forward={forward!r} was fitted under another U than this code's {amp_version(forward.split('@')[0])}")
-    w_soft, g = 0.0, None
-    if soft_x0 is not None and sorted(ty) == ["g", "q", "q"] and not (amp and _soft_never(pdg, col[ty.index("g")], p)):
+    if pub and M is not None:
+        lim = limit_terms(p, pdg, s, col, M, SOFT_X0 if soft_x0 is None else soft_x0)
+        near = 1.0
+        for group in (("soft", "coll"), ("gap",)):
+            g = [k for k in lim if k[0] in group]
+            for name, _, _, v, v0, t in g:
+                U += _part(parts, name, near * t * _w(v, v0) / sum((v * k[4] / (v0 * k[3])) ** 2 for k in g))
+            near = 1.0 - np.max([_w(k[3], k[4]) for k in g], 0) if g else 1.0
+        for k in lim:
+            if k[0] == "ff":
+                U += _part(parts, "ff", k[5])
+    elif soft_x0 is not None and sorted(ty) == ["g", "q", "q"] and not (amp and _soft_never(pdg, col[ty.index("g")], p)):
         g = col[ty.index("g")]
         i, j = [k for k in col if k != g]
         li, lj, lij = L(i, g), L(j, g), L(i, j)
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
-        w_soft = 1 / (1 + (xg / soft_x0) ** 4)
-        U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) * w_soft)
-    if pub and len(pdg) > 4 and len(col):
-        U += _part(parts, "coll", _coll_published(p, pdg, s, w_soft, g))
-    # one s-channel gluon between two quark lines (its colour matrix, or a top pair from q q~)
-    if pub and len(pdg) == 4 and pdg[0] == -pdg[1] and pdg[2] == -pdg[3] and _massless_type(pdg[0]) == "q" \
-            and abs(pdg[0]) != abs(pdg[2]) and abs(pdg[2]) <= 6:
-        one_g = True if top else np.abs(np.abs(M[:, 0, 1]) - 1 / 6) < 1e-6   # <T_1.T_2>/B = C_A/2 - C_F: an octet pair
-        U += _part(parts, "vp", np.where(one_g, _vp_top(s), 0.0))
+        U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4))
+    if pub:
+        t = _heavy_loop(p, pdg, s, col, M, mb)
+        if t is not None:
+            U += _part(parts, "vp", t)
     assert forward in (False, True, "channel") or amp, f"loop_factor: forward={forward!r} (False, True, 'channel', 'amplitude', 'published')"
     if amp and len(pdg) == 4 and not top:
         U += _part(parts, "fwd", _fwd_amplitude(p, pdg, s, col, M, singles=pub) * W(np.exp(-_Lside(p, s)), SW_Y, "fwd"))

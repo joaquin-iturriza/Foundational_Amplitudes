@@ -2,7 +2,7 @@ import sys,json,numpy as np
 sys.path[:0]=['/home/joaquin/work/FA','/home/joaquin/work/FA/tools']
 import loop_factor as LF
 d=json.load(open('/home/joaquin/work/FA/analysis/loop_r/data/forward_synth_all.json'))
-P4=lambda x: LF._vp_top(x*LF.MT_VP**2)
+P4=lambda x: LF._vp(x*LF.MT_VP**2,LF.MT_VP)
 seen=set()
 for k,e in d.items():
     pdg=e['pdg']
