@@ -495,6 +495,27 @@ def claims():
     print(json.dumps(out))
 
 
+def matchedfig():
+    """The D837 MSE search cells beside the NLL searches rerun with the propagator input (claims' *_matched_*), 10^2 to
+    10^3, 3-seed median with min and max; the uuddg_msesrch_curve layout. Figure figs_uuddg/uuddg_msesrch_matched_curve."""
+    c = json.load(open(OUT))["cells"]
+    s = json.load(open(os.path.join(SPECS, "uuddg_msesrch_curve.json")))
+    s["out"] = os.path.join(FIG, "uuddg_msesrch_matched_curve")
+    s["arms"], s["records"] = {}, []
+    for a, lab in (("scrvbpropsrch", "from scratch, NLL"), ("scrvbmsesrch", "from scratch, MSE"),
+                   ("ftLvbpropsrch", "fine-tuned, NLL"), ("ftLvbmsesrch", "fine-tuned, MSE")):
+        mse = "mse" in a
+        s["arms"][a] = {"color": "blue" if a.startswith("scr") else "vermillion", "marker": "s" if a.startswith("scr") else "P",
+                        "label": lab, "line": "--" if mse else "-", **({"open": True, "dx": 1.04} if mse else {})}
+        for k in KS[:3]:
+            m = c[f"{a}/d{k}"]["med_abs_ln"]
+            s["records"].append({"arm": a, "x": 10 ** (k / 2), "y": m["median"],
+                                 "yerr": [m["median"] - m["min"], m["max"] - m["median"]]})
+    f = os.path.join(SPECS, "uuddg_msesrch_matched_curve.json")
+    json.dump(s, open(f, "w"), indent=0)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
+
+
 def profile():
     """D844 (why nothing transfers): the median of ln|V/B| in 10 equal-count bins of E_g/sqrt(s_hat) on the 5000 test
     events, true against each arm's prediction (the NLL and the MSE searches' bests, scratch and pretrained), one panel
@@ -909,4 +930,4 @@ def regions3(cut="0.05"):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), f], check=True)
 
 if __name__ == "__main__":
-    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks, "regions": regions, "seedsfig": seedsfig, "seedcurve": seedcurve, "regions3": regions3}[sys.argv[1]](*sys.argv[2:])
+    {"collect": collect, "read": read, "claims": claims, "profile": profile, "curves": curves, "nll5": nll5, "nll5_s42": nll5_s42, "nll5_s42_numbers": nll5_s42_numbers, "masks": masks, "matchedfig": matchedfig, "regions": regions, "seedsfig": seedsfig, "seedcurve": seedcurve, "regions3": regions3}[sys.argv[1]](*sys.argv[2:])
