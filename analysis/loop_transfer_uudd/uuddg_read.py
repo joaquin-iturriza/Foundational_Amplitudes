@@ -417,6 +417,11 @@ def claims():
             out[f"{short}_d{k}"] = {**{f"{a}_{q}": m[a][q] for a in m for q in ("median", "min", "max")},
                                     "ratio": r["ratio"], "band": r["band"],
                                     "ratio_s42": comp[f"{na}_over_{da}_s42/d{k}"]["ratio"]}
+            # the same MSE cells against the NLL searches rerun with the propagator input and TF32 off (propsrch), which the
+            # MSE runs trained with and the *srch NLL runs did not; band = the NLL cell's max/min, as the D837 design has it
+            n = c[f"{na[:-4]}propsrch/d{k}"]["med_abs_ln"]
+            out[f"{short}_matched_d{k}"] = {**{f"nll_{q}": n[q] for q in ("median", "min", "max")},
+                                            "ratio": n["median"] / m["mse"]["median"], "band": n["max"] / n["min"]}
         for k in (7, 8):   # D831: the NLL search best rerun on MSE without a search (one seed), NLL 3-seed median / MSE
             r = comp.get(f"{na}_over_{na[:-4]}mse/d{k}")   # absent since read() pairs the repaired (propsrch) bests
             if r:
