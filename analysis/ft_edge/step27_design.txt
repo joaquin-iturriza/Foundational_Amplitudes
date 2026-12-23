@@ -75,6 +75,7 @@ Outcome rule, fixed now, in this order.
    (iii) else, E(S-up3540)/E(S) > its paired band: "a large step after the warmup is enough to raise the final error, a small one does not repair it". (iii) also needs pair a's step matched.
    (iv) else "no effect of the step after the warmup on the final gap is resolved", with the smallest effect the bands exclude.
    kappa and E(S-up3540)/E(S) are also told against the unbroken S. If the two controls put either on different sides of its band, (ii) or (iii) is told as unresolved.
+   "Different sides" means that only one of the two lies above its band, the one thing (ii) and (iii) ask (written before any run ended).
  A, the last block (question 1): l(SPatS-down3540) < 1/b_l: "the large step makes part of the last block's deficit"; > b_l: "the small step makes it worse"; else "not resolved". The same for
    S-up3540 with the signs exchanged. l never acquits or convicts the step for E: in step 24 SPatS-head's last block got 1.30x worse (b 1.07) while its E fell to 0.755.
  A, the lead: at each read, h < 1/b "survives", h > b "reversed", else "no lead resolved"; at mid only with b and c matched; at the end likewise. (Step 24 gave the end no label; here it is
