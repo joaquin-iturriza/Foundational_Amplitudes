@@ -98,8 +98,8 @@ def main():
            "ratios": {f"{x}/{s}": q(x, s) for x, s in pairs}, "labels": {}}
     for x in ("H", "M"):
         for m in ("test", "val"):
-            a, b = out["ratios"][f"{x}/SP"][m], out["ratios"][f"{x}/S"][m]
-            out["labels"].setdefault(x, {})[m] = label(a["ratio"], a["band"], b["ratio"], b["band"])
+            rb = [f(d[x][m], d[s][m]) for s in ("SP", "S") for f in (lambda u, v: gm(u) / gm(v), band)]   # unrounded
+            out["labels"].setdefault(x, {})[m] = label(*rb)
         v = out["labels"][x]
         v["followed"] = v["test"] if v["test"] != "unresolved" else v["val"]
     f = [out["labels"][x]["followed"] for x in ("H", "M")]
@@ -110,6 +110,9 @@ def main():
     out["trend"] = {"new trials": trend([r for r in s if r["src"] == "second search" and lo <= r["lr"] <= hi]), "all points (partly seen before the rule)": trend(s)}
     out["trend"]["supports"] = out["trend"]["new trials"]["rho"] > 0 and out["trend"]["new trials"]["p"] < 0.05
     out["settings"] = s
+    # the design's U: the lowest val_loss_no_reg over both searches' seed-42 trials
+    u = min(((n, r) for n, f in (("first search", "s22b_search.json"), ("second search", "s23_gate.json")) for r in json.load(open(os.path.join(DATA, f)))["rows"]), key=lambda q: q[1]["loss"])
+    out["U"] = {"search": u[0], **{k: u[1][k] for k in ("trial", "hp", "loss")}}
     json.dump(out, open(os.path.join(DATA, "s23_read.json"), "w"), indent=1)
     print(json.dumps(out, indent=None if "--claims" in sys.argv else 1))
 

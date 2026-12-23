@@ -2,7 +2,7 @@
 kept step-23320 checkpoint (model, optimizer, scheduler) to step 34000 in a new run dir, with checkpoints every 1068
 steps and the adjacent pairs (24388, 24389), (28660, 28661), (33000, 33001); then the trajectory read of those steps.
     python analysis/ft_edge/cont_run.py <step-21 run dir> <new run dir> [--lr-mult M] [--head-scale H] [--dtype float64] [--start 3540]
-    (job_cont.sh, a GPU job on the site). --start 3540 (step 27, step27_design.txt): from that kept checkpoint in place of 23320. The options are step 24's (step24_design.txt), kept in <new>/cont_opts.json: M times
+    (job_cont.sh, a GPU job on the site). --start 3540 (step 27, step27_design.txt): from that kept checkpoint in place of 23320, which every "23320" below then stands for. The options are step 24's (step24_design.txt), kept in <new>/cont_opts.json: M times
     every group's lr for the rest of the schedule, written into the copied checkpoint; H the lr factor of the output layer's
     mean row (fine_tune.head_lr_scale); the continuation, and its read, in float64.
 1. prepare: <new>/config.yaml, data_stats.json, particle_tokenizer.json, lap_pe_basis.npz copied from the step-21 run,
