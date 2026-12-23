@@ -15515,7 +15515,7 @@ networks the $2\%$ of events of lowest $\sqrt s$ hold more than half of what is 
 % claim: final.gm.SPatS.val_over_train_mse=63.2
 % claim: final.gm.LP*.val_over_train_mse=2.24
 % claim: final.gm.SP*.val_over_train_mse=3.23
-% src: python3 analysis/ft_edge/laststep.py @cc2f2bb70
+% src: python3 analysis/ft_edge/laststep.py @60a959102
 % claim: top3.LP.share_min=0.919
 % claim: top3.LP.n_events=5
 % claim: top3.LP.abscos_min=0.976
@@ -15547,7 +15547,7 @@ regions of Fig.~\ref{fig:ftedge_s22b_lastreg}. The cost of the parent's standard
 network from scratch at the parent's standardization is level with the one at the target's own ($1.18$, band $1.45$), and the fine-tune is below the latter ($0.513$,
 band $1.40$). The former stays level up to the lowest $5\%$ ($1.33$, band $1.68$) and no longer at $10\%$ ($2.10$, band $1.52$). Above the $2\%$ the ratios are $5.52$ (band $1.29$) and $2.03$ (band $1.33$). The mean of $V/B$ in bins of $\sqrt s$ and $\cos\theta_t$ is reproduced
 within $3.45\times10^{-3}$ by every seed of the four networks (Fig.~\ref{fig:ftedge_s22b_lastkin}).
-% src: python3 analysis/ft_edge/laststep.py @cc2f2bb70
+% src: python3 analysis/ft_edge/laststep.py @60a959102
 % claim: sqrts_low.q3.SPatS/S.ratio=1.33
 % claim: sqrts_low.q3.SPatS/S.band=1.68
 % claim: sqrts_low.q4.SPatS/S.ratio=2.10
@@ -15661,14 +15661,14 @@ parent's output layer kept; geometric mean over seeds, band the lowest and highe
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_last.pdf}
 \caption{At the last step the fine-tune with the fitted head is below the network from scratch at the same standardization in the median at every angle and
-energy, while a few events with $\cos\theta_t$ close to $-1$ raise its squared error (bottom): with all events it is the larger of the two, and from $n=5$ largest errors left out it is the smaller, as in the median, beyond the band from $n=25$ on. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, step $34000$ of $34000$, $5000$ validation
+energy, while a few events with $\cos\theta_t$ close to $-1$ raise its squared error (bottom): with all events it is the larger of the two, and from $n=5$ largest errors left out it is the smaller, as in the median, beyond two standard errors of the log ratio from $n=15$ on. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, step $34000$ of $34000$, $5000$ validation
 events, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, $\theta_t$ the angle between the electron beam and the top quark. Left: median $|\ln r|$; right: mean of $\ln^2r$; top in bins of the centre-of-mass energy $\sqrt s$, narrower at low $\sqrt s$, middle in
 bins of $\cos\theta_t$. Bottom: mean of $\ln^2r$ over the events left when the $n$ with the largest $|\ln r|$ are taken out, for each network its own, the axis logarithmic in $n+1$. In the lowest bin of $\cos\theta_t$ and at $n=0$ the two fine-tunes lie on top of each other. Networks at batch $385$ and learning rate (lr) $1.8\times10^{-3}$; $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both
 fine-tunes); ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds (three for the fine-tunes, six from
 scratch), bands the lowest and highest seed.}
 \label{fig:ftedge_s22b_last}
-% allow: 3162 34000 5000 385 1.8 10 1 2 0 5 25 because the training size, the horizon, the validation events, the setting, the end of the angle's range, the square, no event left out and where the order resolves (claimed in par:ftedge_tail)
-% figure: analysis/ft_edge/data/s22b_last_spec.json (laststep.py @cc2f2bb70) drawn by tools/plot.py
+% allow: 3162 34000 5000 385 1.8 10 1 2 0 5 15 because the training size, the horizon, the validation events, the setting, the end of the angle's range, the square, no event left out and where the order resolves (claimed in par:ftedge_tail)
+% figure: analysis/ft_edge/data/s22b_last_spec.json (laststep.py @60a959102) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
@@ -15789,7 +15789,19 @@ blocks' weights hardly move (Fig.~\ref{fig:ftedge_s22c_traj}).
 A larger step in units of the target and a gap that narrows when the steps shrink fit together: the error during training is then set by the step
 and not by what the network can represent. This is consistent with the two reads and not a test of it.
 These gaps are not noise of the evaluation. Ten evaluations of the same checkpoint give a validation squared error that varies by at
-most $6.04\times10^{-4}$ of its value (standard deviation) in any of these networks. We have not read the spread of the median, nor what the same noise does during training.
+most $6.04\times10^{-4}$ of its value (standard deviation) in any of these networks. That holds for the checkpoints selected on the validation loss. At the last step one of the six seeds at the target's own
+standardization varies more: over $40$ evaluations its squared error spans $4.13\%$, and only $0.591\%$ without a single event, just above the threshold with the top quark almost along the beam, whose error jumps between
+$2.10\times10^{-3}$ and $2.36\times10^{-3}$. The value stored during the run and the one read here fall at the two ends of this range. The jump remains when the random choice of the network's reference frames is fixed, so it has another source,
+which we have not identified. The median of this network spans $1.26\%$. In the two other networks we repeated, another seed and one of the fitted-head fine-tune, the squared error spans at most $0.159\%$ and the median $0.987\%$. What the same noise does during training we have not read.
+% src: python3 analysis/ft_edge/event_noise.py --claims @60a959102
+% claim: trial_11701.n_reads=40
+% claim: trial_11701.range_pct=4.13
+% claim: trial_11701.range_without_top_mover_pct=0.591
+% claim: trial_11701.event_min=2.10e-3
+% claim: trial_11701.event_max=2.36e-3
+% claim: trial_11701.med_range_pct=1.26
+% claim: trial_11700.range_pct=0.159
+% claim: trial_11700.med_range_pct=0.987
 On the validation median at the last step, at batch $385$, the pretraining therefore leaves the fine-tune ahead of a network from scratch at the same standardization, and behind
 one at the target's own. At the checkpoint of lowest validation loss the order of the fine-tune and the network from scratch at the same standardization is not resolved on the test median of these continuations ($2.82$, band $8.01$). The distributions and regions of the original runs, not of these continuations, are those of
 Figs.~\ref{fig:ftedge_s22b_last}--\ref{fig:ftedge_s22b_measures}.
