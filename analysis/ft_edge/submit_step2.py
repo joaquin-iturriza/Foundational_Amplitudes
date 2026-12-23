@@ -58,7 +58,7 @@ LR0_FT = yaml.safe_load(open(f"{R}/sweep/sweep_config_ftedge_s21_ft_ee_ttbar_nlo
 S23 = ("SPh", "SPm", "LPh")
 SP34MID = "ftedge_s23_spsrchmid34k_ee_ttbar_nlo"
 # step 27 B (step27_design.txt): step 21's LP and SPatS from step 0 with the output layer's mean row at lr x sigma_o/sigma_p
-S27 = ("LP_head0", "SPatS_head0")
+S27 = ("LP_head0", "SPatS_head0", "LP")   # LP: the unchanged control at 45-47, step 21 has 42-44
 LONG = ("s21", "s22", "s23", "s27")   # the 34000-step steps: T21, CKPT21, kept steps
 SPSRCH = "ftedge_s13_spsrch_ee_ttbar_nlo"   # SP: step 13's search pick (trial 1099), as step 13r
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
@@ -145,7 +145,7 @@ def arm_hp(t, arm):
             n, hp = arm_hp(t, arm.replace("_head0", ""))
         finally:
             PICKS = "s27"
-        return n, {**hp, "fine_tune.head_lr_scale": repr(1 / 37.5)}
+        return n, {**hp, **({"fine_tune.head_lr_scale": repr(1 / 37.5)} if arm != "LP" else {})}
     if PICKS == "s21" and arm == "SPatS":   # step 11's SP (S's HPs, the parent's standardization) through its step-21 copy
         return f"ftedge_s21_spats_{t}", s
     if PICKS == "s21" and arm in S21:   # step 17's arm through the step-21 copy of its config
@@ -250,6 +250,8 @@ def jobs(smoke, only_t=()):
                     continue   # LP at SP*'s HPs at seeds 42-44 (revision 4)
                 if PICKS == "s23" and arm == "LPh" and seed > 45:
                     continue
+                if PICKS == "s27" and arm == "LP" and seed < 45:
+                    continue
                 out.append(dict(target=t, arm=arm, seed=seed, sweep=name, hp=hp, idx=IDX0 + {"s3": 200, "s7": 600, "s11": 800, "s13": 1000, "s14": 1200, "s15": 1400, "s16": 1600, "s17": 1800, "s18": 2000, "s21": 2200, "s22": 2400, "s23": 2800, "s27": 3100}.get(PICKS, 0) + 100 * ti + 10 * ai + si,
                                 t_steps=T21 if PICKS in LONG else T, ckpt=CKPT21 if PICKS in LONG else CKPT, also=[],
                                 limit="01:30:00" if PICKS in LONG else "00:40:00" if PICKS in ("s15", "s16", "s17", "s18") else "00:50:00",   # s21: step 21's slowest-arm job ran ~50 min (FA-ccin2p3-f09b9ff9, 47.4 min training), ~1.8x   # s15, s16: slowest step-11 job 1464 s
@@ -281,6 +283,7 @@ S24 = {"S_up": ("S", ["--lr-mult", "7.65"], 0.3, "00:30:00"),
 
 # step 27 A (step27_design.txt): step 24's whole-lr changes from the kept step-3540 checkpoint, trial 12500 + 10 arm + seed
 S27C = {f"{n}3540": (S24[n][0], [*S24[n][1], "--start", "3540"], 0.8, "01:30:00") for n in ("S_up", "SPatS_down", "LP_down")}
+S27C["S_down3540"] = ("S", S27C["SPatS_down3540"][1], 0.8, "01:30:00")   # the small step's cost where the standardization is not at issue
 
 
 def s24_jobs(retry=0):
@@ -348,7 +351,7 @@ def main():
     PICKS = a.picks
     if PICKS in ("s22c", "s24", "s27c"):
         return submit_cont(a)
-    if PICKS == "s22":   # step 22's control at seeds 42-47 under its own fresh indices (2400+)
+    if PICKS in ("s22", "s27"):   # step 22's control, step 27's B, at seeds 42-47 under its own fresh indices (2400+)
         SEEDS = (42, 43, 44, 45, 46, 47)
     if PICKS == "s23":   # seed 42 chose H and M: left out (the design)
         SEEDS = (43, 44, 45, 46, 47, 48)

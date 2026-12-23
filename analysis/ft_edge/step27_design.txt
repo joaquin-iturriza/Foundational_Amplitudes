@@ -1,10 +1,15 @@
-ft_edge step 27 (2026-12-23, before any run): the step's size exchanged from the end of the warmup, and the output layer's mean row slowed from step 0.
+ft_edge step 27 (2026-12-23, before any run; revised after the design-reviewer's FIX at adbefd021): the step's size exchanged from the end of the warmup, and the output layer's mean row slowed from step 0.
 One-loop e+e- -> t t~, target V/B, D_train = 3162, T = 34000 steps, batch 385, peak lr 1.83e-3, one GPU per job, CC.
 
 Joaquin's words (2026-11-28T19:09, D631): "if this is not it, and we really are not keeping the edge, then investigate the
 training trajectory, what the weights do across the training, really really look into anything and everything you can
 think of that can explain what's happening, don't run a few tests varying the lr, look at the results, say nothing and
-call it a day." D746 fixes the parent's standardization for every fine-tune. D613, D614, D636: the median |ln r| is the measure shown.
+call it a day." D746, his words (2026-12-03): "1 yes, and what do you mean the finetune  target standardizes with it's own
+statistics, are you kidding me again?????"; the ledger's covers text: fine-tunes never standardize the target with its own statistics. D613, D614, D636: the median |ln r| is the measure shown.
+
+These are not trials of a better lr: the factors are fixed by the measured ratio of D and no arm of A is a candidate setting. The report opens with what the weights do
+(the last block's fit and the distance per block along k/T), then the errors. Step [26]'s three causes (the errors at |cos theta_t| > 0.99, whether the searched lr erases the start, the
+momentum's rise at the last step) are not covered here.
 
 Names, as step24_design.txt. S: scratch at the target's own mu, sigma (0.146). SPatS: scratch at the parent's (5.474). LP: fine-tuned at the
 parent's, output layer first fitted. All at one batch and lr. The two from scratch are never called a fine-tune. E(k): val median |ln r|. D: rms change of the output over one step, times
@@ -22,68 +27,81 @@ New read of the kept checkpoints (step21_traj.json, geometric means, seeds 42-44
      last block, SPatS 2.92e-4  2.70e-4  2.07e-4  1.82e-4  7.55e-5  6.66e-5  5.44e-5
      last block, LP    2.09e-4  1.26e-4  1.26e-4  1.07e-4  9.55e-5  7.72e-5  6.62e-5
      E: LP/SPatS       0.37     0.62     0.70     0.57     0.63     0.62     0.44
- At the end of the warmup (3540) the last block is equally good in S and SPatS (1.07x) and better in LP (0.77x). It falls behind after it. So an exchange from
- 3540 starts from equal last blocks, which the one from 23320 did not.
+ At 3540 no difference of the last blocks is resolved (SPatS/S 1.07, b 1.62; LP/S 0.77, b 1.65), while E already differs 21x. After it the last block falls behind. The exchange
+ from 23320 started when it already had (SPatS/S 2.6).
 
 Question. (1) Is the worse last block, and with it the final error at the parent's standardization, made by the large step between 3540 and 23320? (2) With the small
 step from 3540, does the fine-tune keep the lead it still has there? (3) Does slowing only the output layer's mean row, from the start, lower the fine-tune's final error,
 as seen after the data from 23320, and does the fine-tune then beat scratch with the same change?
 
-Runs, seeds 42-44 everywhere, the controls' seeds.
+Runs. The new and the control runs of every comparison have the same seeds: 42-44 in A, 42-47 in B.
  A. Continuations from the kept step-3540 checkpoint (weights, optimizer state, schedule) to 34000, cont_run.py with its gate, as step 24's:
     1. S-up3540      S, every lr x 7.65        2. SPatS-down3540   SPatS, every lr / 7.65        3. LP-down3540   LP, every lr / 4.55
+    4. S-down3540   S, every lr / 7.65. It measures what the small step costs where the standardization is not at issue: kappa = E(S-down3540)/E(S), paired by seed.
     each group's weight decay divided by the same factor. The factors are step 24's, so that only the step of the exchange differs between the two tests. They fit here too: D(SPatS)/D(S)
     is 11.0, 8.94, 7.39, 7.02 and D(LP)/D(S) 4.71, 4.24, 3.97, 3.77 at 5164, 7528, 15996, 23320 (the probe): within 1.44 and 1.21 of the factors.
  B. From step 0, step 21's configs and seeds with fine_tune.head_lr_scale = 1/37.5 (= sigma_o/sigma_p) added:
-    4. LP-head0      5. SPatS-head0
+    5. LP-head0, seeds 42-47      6. SPatS-head0, seeds 42-47      and the unchanged LP at seeds 45-47 (step 21 has LP at 42-44, S and SPatS at 42-47). 15 runs, one read, no extension.
     1/37.5 is not tuned: at it the mean row's AdamW update has, in units of the target, the size it has at the target's own standardization.
- Controls, all done: S, SPatS, LP at seeds 42-44: step 21's runs up to 23320, Part C's continuations of the same runs after it (the pairs' steps and k = T), as step 24.
+    This holds for the size of the update, not for the start: at step 0 the val median is 1.9 to 7.4 (SPatS) against 0.13 to 0.16 (S), and the slowed row cannot remove that itself.
+    LP's layer_decay is 1.0 through step 21's HPs (the yaml's fixed value is 0.9): B is launched by submit_step2.py --picks s27 only.
+ Controls of A, done: S, SPatS, LP at seeds 42-44: step 21's runs up to 23320, Part C's continuations of the same runs after it (the pairs' steps and k = T), as step 24.
+ Controls of B: step 21's unbroken runs, LP 45-47 new.
 Not run, and why: the all-weights small step from step 0 (LP's fitted start is lost within the first ten steps, at lr below 2.2e-5, 1% of the peak: a factor 4.55 only moves that
  loss to a later step, and the runs would be a scan of the lr); S-head0 (S-head already equals the parent's error during the decay in step 24, and it is no remedy);
  float64 (no cost resolved).
 
 Reads: step 24's. mid: geometric mean of E over the six steps of the pairs at 24388, 28660, 33000. end: k = T.
  Pairs: a (SPatS, S-up), b (SPatS-down, S), c (LP-down, S). edge: h = E(LP-down)/E(SPatS-down), against E(LP)/E(SPatS).
+ D in the interval tested: job_probe.sh (ten optimizer steps from each of the kept steps 5164, 7528, 15996, 23320) on the twelve A runs' read/ directories, against the same probe of the
+ controls (the revision-11 read).
  L(X) = the last block's linear fit (refit_blocks b7, val median) of X at k = T; l = L(X)/L(its own unchanged run), paired by seed, b_l = exp(2 se).
- B: r(X) = E(X-head0)/E(X) at k = T, paired by seed, with its b. e0 = E(LP-head0)/E(SPatS-head0), unpaired b.
+ B: r(X) = E(X-head0)/E(X) at k = T, paired by seed, with its b. e0 = E(LP-head0)/E(SPatS-head0) and w = E(LP-head0)/E(S), unpaired b. Seeds 42-47.
  Shown beside, no label: E along k/T with 5164, 7528, 10972, 15996; the last block along k/T; distance and step per block; val and train MSE(ln);
- the test median at the lowest-val-loss checkpoint; LP-head0/S and SPatS-head0/S; D at the pairs. For B also E over the first 3540 steps: where the fitted start is lost.
+ the test median at the lowest-val-loss checkpoint; SPatS-head0/S; D at the pairs. For B also E over the first 3540 steps: where the fitted start is lost.
 
 Outcome rule, fixed now, in this order.
  0. Fewer than 3 seeds ended or passed the gate: no label. A run that blew up is listed with its step.
- A, each pair and read: step 24's rule word for word (step matched within 1.5 or no label; s <= 0.25 closed, < -0.25 overshoots, >= 0.75 open, else part; unresolved when s passes its
+ A, each pair and read: step 24's rule word for word (step matched within 1.5 or no label, and here also the geometric mean of the probe's ratio over its four steps
+   within [1/1.5, 1.5], else "step not matched" and no label; s <= 0.25 closed, < -0.25 overshoots, >= 0.75 open, else part; unresolved when s passes its
    limit within b; c at mid only).
- A, combined, at the end read, from pair b, which asks for the repair:
-   b closed or part, and s_b below step 24's 0.930 by more than the band (ln b / ln q0 of the two reads, in quadrature): "the large step between 3540 and 23320 makes part of the final gap", with 1 - s_b.
-   otherwise, l(SPatS-down) > b_l: "the small step slows the body": the parent's standardization needs a large step in the body and a small one at the output.
-   otherwise, "the step after the warmup does not make the final gap".
-   Pair a at the end is told beside it: how much of the gap the large step alone makes in S from an equal last block.
+ A, combined, all at k = T, only if b's step is matched; otherwise no combined label.
+   u = E(SPatS-down3540)/E(SPatS-down from 23320, step 24), paired by seed, b_u = exp(2 se). S does not enter it.
+   q_s = E(SPatS-down3540)/E(S-down3540), unpaired b: the gap at one equal small lr. b_kappa: kappa's paired band.
+   In this order:
+   (i) u < 1/b_u (b closed, part or overshooting alike): "the large step between 3540 and 23320 makes part of the final gap", share 0.930 - s_b.
+   (ii) else, kappa > b_kappa and q_s below E(SPatS)/E(S) by more than their bands in quadrature: "the small step undertrains, and this hides what it repairs": no verdict on the step.
+   (iii) else, E(S-up3540)/E(S) > its paired band: "a large step after the warmup is enough to raise the final error, a small one does not repair it".
+   (iv) else "no effect of the step after the warmup on the final gap is resolved", with the smallest effect the bands exclude.
+ A, the last block (question 1): l(SPatS-down3540) < 1/b_l: "the large step makes part of the last block's deficit"; > b_l: "the small step makes it worse"; else "not resolved". The same for
+   S-up3540 with the signs exchanged. l never acquits or convicts the step for E: in step 24 SPatS-head's last block got 1.30x worse (b 1.07) while its E fell to 0.755.
  A, the lead: at each read, h < 1/b "survives", h > b "reversed", else "no lead resolved"; at mid only with b and c matched; at the end likewise. (Step 24 gave the end no label; here it is
    labelled, because the question is the final error.)
  B: r(LP) < 1/b "the slower output row lowers the fine-tune's final error", > b "raises it", else "not resolved". The same for r(SPatS).
    e0 < 1/b "the fine-tune keeps a lead with the change", > b "reversed", else "no lead resolved".
-   Extension, only for B, only if r(LP) or e0 is not resolved: seeds 45-47 of LP-head0, SPatS-head0 and the LP control (SPatS has them), 9 runs, once; the 6-seed read replaces the 3-seed one, both are told.
+   w < 1/b "the fine-tune beats scratch at the target's own standardization", > b "the edge is still lost", else "level within the band". The same ratio on val MSE is told in the same sentence.
+   e0 is told with E of both arms at 3540 and 5164, because SPatS-head0 starts from an unfitted row that the slowed update cannot correct.
  These labels rest on the last step's val median. If the test median at the lowest-val-loss checkpoint points the other way beyond its own band, that is said in the same sentence.
 
 What each outcome changes
- b's gap made by the step: the remedy is the size of the step after the warmup at the parent's standardization: a DyHPO search over the body's lr and the decay with the output row in the
-   target's units (own design), and D746's question to Joaquin gains this option.
- small step slows the body: one lr for all weights cannot be right at the parent's standardization; only per-layer steps can. If B lowers the error it becomes the setting carried on, else the width of the
-   parent's standardization (the open D746 question) is what is left, and we say so.
- the step does not make it: the step's size is dropped as the cause of the final gap; what remains is the representation learned at the parent's standardization with the gradient's own scale (loss, sigma row),
-   the next design. No further lr runs.
- the lead: survives at the end = the small step from 3540 goes with the fine-tune as an arm of its next search; no lead or reversed = the lead at k = T owes to scratch being hurt by the large
-   step, and the pretraining is said to add nothing resolved at equal steps on this process.
- B lowers it and e0 keeps a lead: head_lr_scale = sigma_o/sigma_p is proposed to Joaquin as the default for fine-tunes, first tested on a second process. Lowers it, no lead: a repair of the standardization,
-   not of the edge. Not resolved after six seeds, or raises: the gain seen from 23320 belongs to the end of training only and is told as withdrawn as a remedy from the start.
+ (i): the remedy is the size of the step after the warmup at the parent's standardization: a DyHPO search over the body's lr and the decay with the output row in the target's units (own
+   design), and D746's question to Joaquin gains this option.
+ (ii): the exchange cannot acquit the step; the next design changes the step per layer, not for all weights.
+ (iii): the step is a sufficient cause and not the only one; the next read is the representation at the parent's standardization between 0 and 3540.
+ (iv): the step's size is dropped as the cause of the final gap; what remains is the representation learned at the parent's standardization with the gradient's own scale (loss, sigma row), the next
+   design. No further lr runs.
+ the lead: survives at the end = the small step from 3540 goes with the fine-tune as an arm of its next search. Reversed: the lead at the large step owes to scratch being hurt by it. No lead resolved:
+   nothing is concluded about the pretraining; h, its band and step 24's 0.590 (b 1.51) are told together.
+ B: r(LP) lowers it and w < 1/b: proposed to Joaquin as the fine-tune default, after a second process. r(LP) lowers it and w >= 1/b: a partial repair of the standardization, told as falling
+   short of scratch; it joins the open D746 question as an option and is not proposed as a default. Raises: the gain seen from 23320 is withdrawn as a remedy from the start. Not resolved: said as not
+   resolved, with the range the band allows; the gain from 23320 stands as a read of the end of training only.
 
-Confounds. The small step from 3540 also trains less (the sum of the lr falls 7.65x): that is why the last block is read against its own unchanged run before the step is acquitted. Muon's matrices and
- the AdamW groups are scaled together in A; B scales the one row alone. The controls after 23320 are resumed once, the new A runs once, B never: for S, SPatS, LP the resumed run ends at 0.76-1.03x the unbroken one (s22c_read.json join);
- B is therefore read against step 21's unbroken runs at k = T, A against the resumed ones.
- One process, one training size, one batch and lr: every label says so.
+Confounds. The small step from 3540 also trains less (the sum of the lr falls 7.65x): S-down3540 measures that cost. Muon's matrices and the AdamW groups are scaled together in A; B scales the one row alone.
+ Resumed over unbroken at k = T, seeds 42-44: S 0.845, SPatS 1.01, LP 0.983. On S this moves s_b by 0.10, so the combined rule uses u, which has no S. B is read against step 21's unbroken runs.
+ A has three seeds: only a large effect in pair b, or a large lead h, will be resolved. One process, one training size, one batch and lr: every label says so.
 
-Cost on CC. A: 9 x 0.8 = 7.2 GPU-h (34000-step jobs ran 46 to 55 min; 30460 steps and the read of 16 checkpoints), wall 1:30. B: 6 x 0.85 = 5.1, wall 1:30. Reads of D 0.3. 12.6 GPU-h; the extension 9 x 0.85 = 7.7 more, 20.3 at most.
- Disk: 9 x 0.25 + 6 x 0.5 = 5.3 GB of 55 GB free (the extension 4.5).
+Cost on CC. A 12 x 0.8 = 9.6 GPU-h (34000-step jobs ran 46 to 55 min; 30460 steps and the read of 20 checkpoints), B 15 x 0.85 = 12.75, probe and D reads about 0.5 (estimate): 22.9 GPU-h, walls 1:30.
+ Disk 12 x 0.25 + 15 x 0.5 = 10.5 GB of 55 GB free. A retry of S-up3540 at m = 4.55 adds 2.4.
 Cases. Gate refusal: exit 3, nothing trained, read and fixed, new trial index. S-up3540 trains at a peak lr of 1.40e-2 (the search trained to 2.90e-2 at batch 710): if 2 of 3 seeds diverge, a has no
  label and m = 4.55 is the one retry. Wall kill: cause from its log, resubmitted with the measured time. Step not matched: m corrected once by the measured ratio, that pair rerun.
 Prior work searched: docs/results.tex par:ftedge_stepswap, _onestep, _fittedhead, _why, _hps34k; STUDIES.md; plan/joaquin_log.txt; site decisions.
