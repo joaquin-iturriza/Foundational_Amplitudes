@@ -214,6 +214,45 @@ def label(only=None):
     print("PUBPT_DONE", flush=True)
 
 
+def mass_power(name, P, h=1e-3):
+    """d ln B/d ln m_t of the Born at momenta P (N, n, 4) in row order: the top's mass and Yukawa coupling moved together, W, Z, v and the momenta held;
+    a top that is a leg keeps its mass (its momenta are given) and only the coupling moves"""
+    import colour_born as CB
+    import mg5_pipeline_final as mg
+    cfg = CB.V.VIRT_PROCESSES[mg.PROCESSES[name]["virt_base"]]
+    old, keys = cfg.get("param_card_patches", {}), ["ymt"] if 6 in np.abs(cfg["pdg_ids"]) else ["MT", "ymt"]
+    v = []
+    try:
+        for e in (h, -h):
+            cfg["param_card_patches"] = {**old, "MT": MT, "ymt": MT, **{k: MT * (1 + e) for k in keys}}
+            b = CB.Born(name)
+            v.append(np.log([b.jamps(p[b.swap])[0] for p in P]))
+    finally:
+        cfg["param_card_patches"] = old
+    return (v[0] - v[1]) / (2 * h)
+
+
+def mass_powers(rows="1500"):
+    """CC CPU job: mass_power on the placed YUK points and on the first events of every saved pool with a top, or a b and a W: MPOW lines"""
+    import glob
+    for k in sorted(set(YUK)):
+        p = [q for q in plan(YUK) if q[1] == k]
+        print("MPOW " + json.dumps({k + "|2": np.round(mass_power(k, np.array([q[4] for q in p])), 6).tolist()}), flush=True)
+    for f in sorted(glob.glob(os.path.join(HERE, "given", "step30_events", "*.npz"))):
+        d, n = np.load(f), os.path.basename(f)[:-4]
+        ids = np.abs(d["pdg"])
+        if not (6 in ids or 5 in ids and 24 in ids):
+            continue
+        try:
+            p = d["p"][:int(rows)].reshape(-1, len(ids), 4)
+            v = mass_power(n, p[:5])
+            v = np.zeros(len(p)) if np.abs(v).max() < 1e-6 else mass_power(n, p)
+            print("MPOW " + json.dumps({n: np.round(v, 6).tolist()}), flush=True)
+        except Exception as ex:   # one pool that fails is listed, the others go on
+            print("MPOW_ERR " + json.dumps({n: f"{type(ex).__name__}: {str(ex)[:300]}"}), flush=True)
+    print("MPOW_DONE", flush=True)
+
+
 def collect(*logs):
     out = json.load(open(OUT)) if os.path.exists(OUT) else {}
     for f in logs:
