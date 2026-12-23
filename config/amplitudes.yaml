@@ -60,6 +60,7 @@ data:
  # null = load the whole pool.
  train_subsample: null
  train_draw: seed             # which train_subsample rows a run trains on: seed = drawn by the run's seed (D907; val and test fixed), prefix = the pool's first rows (every run before D907: a config.yaml without the key reads as prefix)
+ train_rows_add: null         # with train_draw seed: a json list of pool rows the sample must hold, in place of its last-drawn ones (ft_edge step 26; one process)
  eval_subsample: null
  phase_space_on_pool: false   # momentum scale + target propagators from the whole train pool's momenta, amplitude stats from the train_subsample events (data-scaling grids)
  memmap: false               # recipe path: the arrays built once into memory-mapped files under $SCRATCH and gathered per batch (data_mmap.py); host RAM scales with the batch

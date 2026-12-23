@@ -721,7 +721,17 @@ class AmplitudeExperiment(BaseExperiment):
         its config.yaml has no key), for a run without a seed, or when n covers the pool. Val and test never pass here."""
         if n is None or n >= N or str(self.cfg.data.get("train_draw", "prefix")) != "seed" or self.cfg.get("seed") is None:
             return slice(0, n)
-        return np.sort(np.random.default_rng(int(self.cfg.seed)).permutation(N)[:n])
+        rows = np.random.default_rng(int(self.cfg.seed)).permutation(N)[:n]
+        add = self.cfg.data.get("train_rows_add", None)
+        if add:   # a json list of pool rows the sample must hold, each in place of the last-drawn row that is not one of them
+            assert len(self.cfg.data.dataset) == 1, "data.train_rows_add names rows of one pool"
+            with open(add) as f:
+                add = np.unique(json.load(f))
+            assert add.min() >= 0 and add.max() < N and len(add) < n, f"{len(add)} rows to add, {n} kept of a pool of {N}"
+            new = np.setdiff1d(add, rows)
+            if len(new):
+                rows = np.concatenate([np.delete(rows, np.where(~np.isin(rows, add))[0][-len(new):]), new])
+        return np.sort(rows)
 
     def _aug_seed(self):
         """The seed of the per-event augmentation draws (keyed_aug): the run's seed, or when the run has none the
