@@ -83,16 +83,19 @@ def points(arm, src, p, fam, key="lnmed"):
 
 
 def mse_figs():
-    """<ln ratio^2> per bin of the u u~ g g limits with hard points, on the axes and arms of its median figure (step 37)"""
+    """<ln ratio^2> per bin, on the axes, runs and arms of the median figure: the u u~ g g limits with hard points (step 37) and the
+    one-loop t t~ fine-tune (step 45)"""
     src = {**B, "a1": [(RF + "kit_zoom_final_B.json", "B_bulk", (0,))], "a3": [(RF + "kit_zoom_maitre_B.json", "B_bulk", (0,))]}
-    for fam in ("coll_qg_y", "coll_gg_y", "soft_x"):
-        spec = json.load(open(os.path.join(ROOT, f"{F}seeds/finalB_{UUGG}_{fam}.spec.json")))
-        for a, s in src.items():   # the same runs as the median figure
+    for stem, p, fam, arms in [("finalB", UUGG, f, src) for f in ("coll_qg_y", "coll_gg_y", "soft_x")] + \
+            [("finalft_tt_vbsu", TT, f, FTT) for f in ("threshold_beta", "sudakov_sqrts")]:
+        spec = json.load(open(os.path.join(ROOT, f"{F}seeds/{stem}_{p}_{fam}.spec.json")))
+        for a, s in arms.items():   # the same runs as the median figure
             y = lambda q: sorted((d["x"], d["y"]) for d in q)
-            assert np.allclose(y(d for d in spec["records"] if d["arm"] == a), y(points(a, s, UUGG, fam)), rtol=1e-6), (fam, a)
-        assert set(src) == {a for a, v in spec["arms"].items() if not v.get("key")}, fam
-        spec["records"] = [d for a, s in src.items() for d in points(a, s, UUGG, fam, "mse")]
-        spec.update(ylabel=r"$\langle\log^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$", out=f"{F}seeds/finalB_mse_{UUGG}_{fam}")
+            assert np.allclose(y(d for d in spec["records"] if d["arm"] == a), y(points(a, s, p, fam)), rtol=1e-6), (fam, a)
+        assert set(arms) == {a for a, v in spec["arms"].items() if not v.get("key")}, fam
+        spec["records"] = [d for a, s in arms.items() for d in points(a, s, p, fam, "mse")]
+        q = r"|V|" if p == TT else r"|\mathcal{M}|^2"
+        spec.update(ylabel=rf"$\langle\log^2({q}_{{\rm pred}}/{q}_{{\rm true}})\rangle$", out=f"{F}seeds/{stem}_mse_{p}_{fam}")
         spec.pop("ylim", None)
         json.dump(spec, open(os.path.join(ROOT, spec["out"] + ".spec.json"), "w"), indent=1)
         subprocess.run([sys.executable, "tools/plot.py", spec["out"] + ".spec.json"], cwd=ROOT, check=True)
