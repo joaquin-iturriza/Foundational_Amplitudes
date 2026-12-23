@@ -20374,9 +20374,16 @@ $|\Delta|=|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$, in every 
 scratch the final setup's errors are smaller than the MLP's in every class and for every seed. The gap is smallest for a single
 soft gluon, where the median $|\Delta|$ is $0.0705$ against $0.125$, and largest for two collinear pairs, $0.0138$ against
 $0.126$. The hard points halve the error in the single limits, to $0.0354$ for a soft gluon and from $0.0157$ to $0.00717$ for a
-collinear pair. In the overlapping limits they change little: for the triple collinear limit the median goes from $0.0596$ to
-$0.0555$, and for the other three the ranges over the seeds overlap.
-% src: python3 analysis/kit_benchmark/final_scalars.py ydelta @e7bb416e2
+collinear pair. In the overlapping limits the gain is smaller: the median goes from $0.0596$ to $0.0555$ for the triple collinear
+limit, from $0.0441$ to $0.0335$ for soft and collinear and from $0.0523$ to $0.0437$ for double soft, the last two with overlapping ranges
+over the seeds, and for the double collinear limit it does not improve ($0.0141$). The factor network is not drawn here; its cross section in
+the same classes is in Fig.~\ref{fig:kit-final-mc}.
+% src: python3 analysis/kit_benchmark/final_scalars.py ydelta @78bba41bd
+% claim: final.soft_collinear.med=0.0441
+% claim: final_hard.soft_collinear.med=0.0335
+% claim: final.double_soft.med=0.0523
+% claim: final_hard.double_soft.med=0.0437
+% claim: final_hard.double_collinear.med=0.0141
 % claim: final.single_soft.med=0.0705
 % claim: mlp.single_soft.med=0.125
 % claim: final.double_collinear.med=0.0138
@@ -20396,12 +20403,12 @@ $|\Delta|=|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ over event
 each normalized to its own events. The class is set by the pairs with a gluon that have $s_{ij}/s<0.01$: none in the bulk, one collinear
 pair, one soft gluon, two disjoint collinear pairs, a soft gluon and a collinear pair, a quark collinear to both gluons, two soft gluons; other:
 any other combination. Lines: the median over three seeds in each bin; bands: the lowest to the highest seed. Events below $10^{-5}$
-are counted in the first bin. final setup: L-GATr slim on the target $R$; MLP: the benchmark's reference network on the logarithms of
-the invariants. from scratch: on $10^5$ bulk events, 1831 steps, the MLP 14400; +hard: continued for 3000 steps with the
-benchmark's hard training strata added.}
+are counted in the first bin. final setup: L-GATr slim on the target $R$; MLP on log invariants: the benchmark's reference network on the
+logarithms of the invariants. from scratch: on $10^5$ bulk events, 1831 steps, the MLP 14400, so every panel but the first is an extrapolation; +hard:
+continued for 3000 steps with the benchmark's hard training strata added, which also reach the soft and collinear limits.}
 % allow: 2 10^{-4} 0.01 10^{-5} 10^5 1831 14400 3000 because they are the square of |M|^2, the plotted cut, the unresolved-pair cut, the first bin's edge, the training size and the networks' step counts
 \label{fig:kit-final-absdelta}
-% src: python3 analysis/kit_benchmark/final_scalars.py ydelta @e7bb416e2
+% src: python3 analysis/kit_benchmark/final_scalars.py ydelta @78bba41bd
 \end{figure}
 
 The benchmark also asks how many events survive a second unweighting, from the network's $|\hat{\mathcal M}|^2$ to the exact $|\mathcal M|^2$: the efficiency
