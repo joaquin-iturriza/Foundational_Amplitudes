@@ -68,9 +68,11 @@ def config_diff(run_dir, source):
     return {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
 
 
-def build(run_dir, work, dtype=None, whole_pool=False):
+def build(run_dir, work, dtype=None, whole_pool=False, val_as_given=False):
     """dtype: float32 or float64 in place of the run's own (rounding_read.py). whole_pool: every event of the training pool in the
-    train loaders, for reads of loaded weights only (s26_start.py): S's own mu, sigma are then the pool's, and no head is fitted"""
+    train loaders, for reads of loaded weights only (s26_start.py): S's own mu, sigma are then the pool's, no head is fitted, and the
+    inputs stay on the run's own scales (its data_stats.json). val_as_given: the validation momenta without the run's random frames, so
+    the features of two runs are read on the same inputs"""
     from omegaconf import OmegaConf
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
     OmegaConf.set_struct(cfg, False)
@@ -78,8 +80,14 @@ def build(run_dir, work, dtype=None, whole_pool=False):
         cfg.training.dtype = dtype
     if whole_pool:
         cfg.data.train_subsample = 50000   # the pool's size (s26_edge.N_POOL)
+        own = json.load(open(os.path.join(run_dir, "data_stats.json")))
+        cfg.data.offshell_stats = own["offshell_stats"]   # else refitted over the 50000 events, as a run without a parent refits the rest
+        if (cfg.get("fine_tune", None) or {}).get("pretrained_path") is None:
+            cfg.data.input_stats_from, cfg.data.input_stats_parts = run_dir, ["tokenizer", "momenta", "mass"]
         if cfg.get("fine_tune", None) is not None:
             cfg.fine_tune.linear_probe = False
+    if val_as_given:
+        cfg.data.unaugmented_roles = ["val"]
     D = int(cfg.data.train_subsample)
     cfg.run_dir = work    # the rebuild writes nothing into the run itself; removed at the end
     cfg.warm_start_idx = None
@@ -94,6 +102,10 @@ def build(run_dir, work, dtype=None, whole_pool=False):
     exp.init_physics()
     exp.init_geometric_algebra()
     exp.init_data()
+    if whole_pool:
+        new = [exp.mom_div, exp.mom_mean[0], exp.mom_std[0], *np.ravel(exp._dimless_mass_stats), *np.ravel(exp._offshell_stats)]
+        old = [own["mom_div"], own["mom_mean"], own["mom_std"], *np.ravel(own["dimless_mass_stats"]), *np.ravel(own["offshell_stats"])]
+        assert np.array_equal(np.array(new, float), np.array(old, float)), f"the rebuilt input scales {new} are not the run's {old}"
     exp._init_dataloader()
     exp.init_model()
     exp.model.to(exp.device, dtype=exp.dtype).eval()

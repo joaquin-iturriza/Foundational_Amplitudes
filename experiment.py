@@ -719,10 +719,12 @@ class AmplitudeExperiment(BaseExperiment):
         'from now on seeds define the shuffle too') n rows drawn by the run's seed, in pool order, so two seeds train
         on different events and D < D' at one seed nest; the first n (a slice) under prefix (every run before D907:
         its config.yaml has no key), for a run without a seed, or when n covers the pool. Val and test never pass here."""
-        if n is None or n >= N or str(self.cfg.data.get("train_draw", "prefix")) != "seed" or self.cfg.get("seed") is None:
+        add = self.cfg.data.get("train_rows_add", None)
+        seeded = str(self.cfg.data.get("train_draw", "prefix")) == "seed" and self.cfg.get("seed") is not None
+        assert seeded or not add, "data.train_rows_add needs data.train_draw=seed and a seed"
+        if n is None or n >= N or not seeded:
             return slice(0, n)
         rows = np.random.default_rng(int(self.cfg.seed)).permutation(N)[:n]
-        add = self.cfg.data.get("train_rows_add", None)
         if add:   # a json list of pool rows the sample must hold, each in place of the last-drawn row that is not one of them
             assert len(self.cfg.data.dataset) == 1, "data.train_rows_add names rows of one pool"
             with open(add) as f:

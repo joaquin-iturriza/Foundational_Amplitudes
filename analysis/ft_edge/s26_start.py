@@ -1,6 +1,6 @@
 """ft_edge step 26 B and C (step26_design.txt), a GPU job on kept checkpoints; nothing is trained further and kept.
 A, pool:     ln r of kept checkpoints on every event of the 50000-event training pool, in its row order.
-B, start:    per run and kept step, the live weights' projection on the parent's over Muon's matrices, the part of a start the weight
+B, start:    on the validation events as given, without the run's random frames (so not step 21's stored CKA): per run and kept step, the live weights' projection on the parent's over Muon's matrices, the part of a start the weight
              decay alone leaves, d(k) = prod_{i<k} (1 - lr_i wd) with the run's stored lr, each block's linear CKA with the parent's on
              the first N_CKA validation events, and the cosine between the weights of two runs.
 C, momentum: from a kept step, N_C optimizer steps on the run's own batches, as the schedule has them or with every update multiplied by 0;
@@ -19,6 +19,7 @@ import trajectory as TR
 
 STEPS_B = (0, 120, 784, 1144, 1664, 2428, 3540, 10972, 23320, 34000)   # source: the design, as all below
 MODES_C, N_C = ((23320, "schedule"), (34000, "schedule"), (23320, "still")), 100
+TOL_TRAIN = 0.05   # the read's own repeatability at k = T: 40 reads of one network's val squared error span 4% (data/event_noise.jsonl)
 STEPS_POOL, KEEP = (4, 3540, 23320, 34000), (3540, 34000)
 norm = lambda ts: float(torch.sqrt(sum((t.double() ** 2).sum() for t in ts)))
 
@@ -65,12 +66,15 @@ def start(rd, exp, ref):
             live = exp.model.state_dict()
         w = flat(live)
         _, y, _, F = TR.forward(exp, exp.val_loader, TR.N_CKA, True)
+        P = torch.cat([b[0] for b in exp.val_loader])[:4 * TR.N_CKA, :4].double().cpu(); P /= P.norm()   # a fine-tune's momenta carry its parent's scale
         F, y = {b: F[b] for b in sorted(F) if b.startswith("b")}, y * float(np.ravel(exp.prepd_std[0])[0])   # ln(V/B) up to the run's own mean
         if ref is None:
             assert ft, "the first run must be a fine-tune: its step 0 is the parent"
-            ref = {"y": y, "F": F, "w": w, "names": names, "kept": {}}
+            ref = {"y": y, "P": P, "F": F, "w": w, "names": names, "kept": {}}
         assert names == ref["names"] and np.ptp(y - ref["y"]) < 1e-3, (rd, "not the reference's matrices or validation events in order")
+        assert float((P - ref["P"]).abs().max()) < 1e-6 * float(ref["P"].abs().max()), (rd, "its validation momenta are not the reference's: another frame")
         if not k and ft:
+            assert min(TR.cka(F[b], ref["F"][b]) for b in F) > 0.999, (rd, "the same weights read another CKA than 1")
             assert float((w - ref["w"]).norm() / ref["w"].norm()) < 1e-6, (rd, "its start is not the parent")
         dot = lambda a, b: float(a @ b)
         rec["steps"].append({"step": k, "p_parent": dot(w, ref["w"]) / dot(ref["w"], ref["w"]), "p_own": dot(w, w0) / dot(w0, w0), "norm_rel": (dot(w, w) / dot(w0, w0)) ** 0.5,
@@ -103,6 +107,7 @@ def pool_read(rd, work, out):
     st = json.load(open(os.path.join(rd, "data_stats.json")))
     mean, std = (float(np.ravel(st[k])[0]) for k in ("prepd_mean", "prepd_std"))   # the run's own: the whole-pool build refits S's
     exp, _, _ = TR.build(os.path.abspath(rd), work, whole_pool=True)
+    stored = {x["step"]: x["train"]["med_r"] for x in json.load(open(os.path.join(rd, "trajectory.json")))["steps"] if "train" in x}
     add = exp.cfg.data.get("train_rows_add", None)   # a filled run's own events
     rows = E.filled(int(exp.cfg.seed), np.array(json.load(open(add)))) if add else E.draw(int(exp.cfg.seed))
     tree, ks, R = cKDTree(np.c_[pool["beta"], pool["c"]]), [], []
@@ -122,8 +127,9 @@ def pool_read(rd, work, out):
                 y_off = max(y_off, float(np.abs(ly - pool["l"][i]).max())); seen += len(i)
         assert seen == E.N_POOL and np.isfinite(r).all() and y_off < 1e-5, (rd, k, seen, int(np.isnan(r).sum()), y_off)
         ks.append(k); R.append(r.astype(np.float32))
-        tr = float(np.median(np.abs(r[rows])))   # against the run's stored train median (s26_read.py)
-        print("POOL " + json.dumps({"run": rd, "step": k, "med_draw": tr, "med_all": float(np.median(np.abs(r))), "target_off": y_off}), flush=True)
+        tr = float(np.median(np.abs(r[rows])))
+        assert abs(tr / stored[k] - 1) < TOL_TRAIN, (rd, k, tr, stored[k], "not the run's stored train median")
+        print("POOL " + json.dumps({"run": rd, "step": k, "med_draw": tr, "med_stored": stored[k], "med_all": float(np.median(np.abs(r))), "target_off": y_off}), flush=True)
     f = os.path.join(out, name_of(rd) + "_pool.npz")
     with open(f + ".tmp", "wb") as g:
         np.savez_compressed(g, steps=np.array(ks), lnr=np.stack(R))
@@ -167,7 +173,7 @@ def main(what, out, *runs):
         try:
             if what == "pool":
                 pool_read(rd, work, out); continue
-            exp, cfg, _ = TR.build(os.path.abspath(rd), work)
+            exp, cfg, _ = TR.build(os.path.abspath(rd), work, val_as_given=what == "start")
             TR.probe_init(exp, cfg)
             assert exp._muon_warmup == exp._adamw_warmup == 0, "a fine-tune warmup resets the update multipliers"
             if what == "start":

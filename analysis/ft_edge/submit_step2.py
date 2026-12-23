@@ -59,8 +59,8 @@ S23 = ("SPh", "SPm", "LPh")
 SP34MID = "ftedge_s23_spsrchmid34k_ee_ttbar_nlo"
 # step 27 B (step27_design.txt): step 21's LP and SPatS from step 0 with the output layer's mean row at lr x sigma_o/sigma_p
 S27 = ("LP_head0", "SPatS_head0", "LP")   # LP: the unchanged control at 45-47, step 21 has 42-44
-# step 26 A (step26_design.txt): step 21's S, SPatS, LP with the pool's extreme events (s26_edge.py's hull rows) in the training sample
-S26 = ("S_fill", "SPatS_fill", "LP_fill")
+# step 26 A (step26_design.txt): step 21's SPatS, LP with the pool's extreme events (s26_edge.py's hull rows) in the training sample
+S26 = ("SPatS_fill", "LP_fill")
 LONG = ("s21", "s22", "s23", "s27", "s26")   # the 34000-step steps: T21, CKPT21, kept steps
 SPSRCH = "ftedge_s13_spsrch_ee_ttbar_nlo"   # SP: step 13's search pick (trial 1099), as step 13r
 IDX0 = 9400   # trial indices 9400+: no stage-2 trial uses them (hp idx < 2100)
@@ -215,6 +215,13 @@ def sp_pick():
 
 
 def source_of(t, arm):
+    global PICKS
+    if PICKS in ("s27", "s26"):   # the step-21 arm's own source, as arm_hp
+        step, PICKS = PICKS, "s21"
+        try:
+            return source_of(t, arm.replace("_head0", "").replace("_fill", ""))
+        finally:
+            PICKS = step
     if arm == "F655":
         return f"runs/{sweep(t, 'ft')}/trial_{F655:04d}"
     if PICKS == "s23" and arm != "LPh":
@@ -223,7 +230,7 @@ def source_of(t, arm):
         return f"runs/{SP34}/trial_{sp34_pick():04d}"
     if PICKS in ("s17", "s21") and arm == "SP" or PICKS == "s22" and arm == "SPc" or PICKS == "s18" and arm == "SPmu":
         return f"runs/{SPSRCH}/trial_{sp_pick():04d}"
-    scr = arm in ("S", "SP", "Smu", "SPmu", "SPatS", "SPatS_head0") or arm.startswith("SP+") or arm == "SatF" or arm in S14
+    scr = arm in ("S", "SP", "Smu", "SPmu", "SPatS") or arm.startswith("SP+") or arm == "SatF" or arm in S14
     return trial_dir(t, "scr" if scr else "ft")
 
 

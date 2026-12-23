@@ -14,6 +14,17 @@ def _rows(add, N=50000, n=3162, seed=42):
     return E._train_rows(types.SimpleNamespace(cfg=cfg), N, n)
 
 
+def test_ignored_nowhere():
+    """the key on a run that draws no seeded sample stops it; without the key such a run keeps the pool's first rows"""
+    import pytest
+    from experiment import AmplitudeExperiment as E
+    row = lambda d, seed, add: E._train_rows(types.SimpleNamespace(cfg=OmegaConf.create({"seed": seed, "data": {"train_draw": d, "dataset": ["p"], "train_rows_add": add}})), 100, 10)
+    for d, seed in (("prefix", 42), ("seed", None)):
+        assert row(d, seed, None) == slice(0, 10)
+        with pytest.raises(AssertionError):
+            row(d, seed, "rows.json")
+
+
 def test_rows_added(tmp_path):
     base = _rows(None)
     assert np.array_equal(base, np.sort(np.random.default_rng(42).permutation(50000)[:3162]))
