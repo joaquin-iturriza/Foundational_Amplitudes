@@ -12,7 +12,7 @@ T_g = ln(C/I) + (T_g - ln(C/I)), C and I the coherent and incoherent sums over d
 MadGraph on every row of the read's own pools, data/interf_read_<p>.json), matched by pool row to the zero-shot
 predictions (per_event.py, data/per_event.json); Delta = ln(|M|^2_pred/|M|^2_true).
 
-    python analysis/fg_preproc/pair_why.py level      figs/fgpair_level_gluon, figs/fgpair_level_parts; prints numbers
+    python analysis/fg_preproc/pair_why.py level      figs/fgpair_level_size, _fitnet, _gluon, _parts; prints numbers
     python analysis/fg_preproc/pair_why.py rest       what the account leaves: the worst three refitted, the loop probes; prints
     python analysis/fg_preproc/pair_why.py interf     figs/fgpair_interf_spread, figs/fgpair_interf_error; prints numbers
     python analysis/fg_preproc/pair_why.py claims     the numbers of docs/results.tex, one JSON line
@@ -107,6 +107,79 @@ def eq_panels(spec, room=0.5, legend_panel=None, legend="lower right", panel_loc
 LGROUPS = {0: "held out, no external gluon", 1: "held out, external gluons", 2: "held out, no trained neighbour"}
 
 
+def gluon_added(rows, L):
+    """{held-out process with exactly one external gluon, final, and no trained neighbour: the trained tree process that
+    is the same without the gluon}; F_g holds the propagator factors in the second and not in the first. With another
+    gluon external, removing one does not change F_g's form: left out."""
+    key = lambda q: (tuple(q[:2]), tuple(sorted(q[2:])))
+    tr = {}
+    for n, v in L.items():
+        if "T_g" in v and "train" in v["sets"] and not n.endswith(("_loop", "_nlo")) and "__" not in n:   # __: a variant
+            tr.setdefault(key(v["pdgs"]), []).append(n)
+    out = {}
+    for n, x in rows.items():
+        q = L[n]["pdgs"]
+        if F.group(x, q) == 2 and q.count(21) == 1 and 21 in q[2:]:
+            m = tr.get(key([p for p in q if p != 21]))
+            assert m is None or len(m) == 1, (n, m)   # a second model with the same particles would be another process
+            if m:
+                out[n] = m[0]
+    return out
+
+
+def med_err(v, seed=0, n_boot=4000):
+    """median and its [below, above] error: the 16-84% range of the medians of bootstrap resamples of the processes; two
+    values have no such range, theirs is the two values"""
+    v = np.asarray(v, float)
+    m = float(np.median(v))
+    if len(v) < 3:
+        return m, [m - float(v.min()), float(v.max()) - m]
+    b = np.median(v[np.random.default_rng(seed).integers(0, len(v), (n_boot, len(v)))], axis=1)
+    lo, hi = np.quantile(b, [0.16, 0.84])
+    return m, [max(m - float(lo), 0.0), max(float(hi) - m, 0.0)]
+
+
+def level_size(rows, grp, off, L, gl):
+    """figs/fgpair_level_size, for Joaquin 2026-12-23 ("It's not clear at all what's going on here", on the scatter it
+    replaces). Left: the median over held-out processes of |med Delta| in four groups, F_R run beside F_g run. Right:
+    how far med T moves when a gluon is added to a trained process (gluon_added), true and as the network has it."""
+    groups = [(False, True, "no gluon, trained final state"), (False, False, "no gluon, new final state"),
+              (True, True, "gluon, trained final state"), (True, False, "gluon, new final state")]
+    recs, ticks = [], []
+    for i, (g, nb, lab) in enumerate(groups):
+        ns = [n for n, k in grp.items() if k in LGROUPS and gl[n] == g and (k != 2) == nb]
+        ticks.append(f"{lab} ({len(ns)})")
+        for a, dy in (("R", -0.13), ("g", 0.13)):
+            m, e = med_err([abs(off[n][a]["bias"]) for n in ns])
+            recs.append({"panel": 0, "arm": a, "x": m, "y": i + dy, "xerr": e, "yerr": 0})
+    pairs = gluon_added(rows, L)
+    d = {"jump": "gluon_added", "n": len(pairs)}
+    for i, a in enumerate("Rg"):
+        true = {n: L[n][f"T_{a}"][2] - L[m][f"T_{a}"][2] for n, m in pairs.items()}
+        net = {n: true[n] + off[n][a]["bias"] for n in pairs}
+        for k, v, dx in (("true", true, -0.1), ("net", net, 0.1)):
+            m, e = med_err(list(v.values()))
+            recs.append({"panel": 1, "arm": f"{k}_{a}", "x": i + dx, "y": m, "yerr": e})
+            d[f"{k}_{a}"] = round(m, 2)
+        d[f"n_low_{a}"] = sum(off[n][a]["bias"] < 0 for n in pairs)
+        print(json.dumps({"jumps": a, **{n: [round(true[n], 2), round(net[n], 2)] for n in pairs}}))
+        rest = [n for n in rows if grp[n] == 2 and gl[n] and n not in pairs]
+        d[f"pairs_med_abs_{a}"] = round(float(np.median([abs(off[n][a]["bias"]) for n in pairs])), 2)
+        d[f"others_med_abs_{a}"] = round(float(np.median([abs(off[n][a]["bias"]) for n in rest])), 2)
+        d["n_others"] = len(rest)
+    print(json.dumps(d))
+    col = {"R": "vermillion", "g": "blue"}   # as fails.py's figures
+    draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_level_size"), "records": recs, "sharey": False, "legend_each": True,
+          "arms": {**{a: {"label": f"network trained with $F_{a}$", "color": col[a], "marker": m, "line": ""} for a, m in (("R", "s"), ("g", "o"))},
+                   **{f"{k}_{a}": {"label": f"$F_{a}$: {lab}", "color": col[a], "marker": m, "line": "", "open": k == "net"}
+                      for a, m in (("R", "s"), ("g", "o")) for k, lab in (("true", "true change"), ("net", "network's answer"))}},
+          "panels": [{"label": "", "ylabel": "", "ylim": [3.5, -1.7], "yticks": [0, 1, 2, 3], "yticklabels": ticks,
+                      "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$"},
+                     {"label": "", "ylabel": "$L_{+\\mathrm{gluon}}-L$,\n$L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$", "xlabel": "$F$",
+                      "xticks": [0, 1], "xticklabels": ["$F_R$", "$F_g$"]}],
+          "fixed_y": True, "legend": "upper left"})
+
+
 def level():
     from scipy.stats import spearmanr
     rows, grp, M, off = level_data()
@@ -157,16 +230,7 @@ def level():
                               **{f"{a}_med_abs_bias": round(float(np.median([abs(off[n][a]["bias"]) for n in ns])), 3)
                                  for a in "gR"},
                               "n_g_worse": sum(abs(off[n]["g"]["bias"]) > abs(off[n]["R"]["bias"]) for n in ns)}))
-    # figure A1, the question: per held-out tree probe, the network's level miss med Delta, F_R-target run (x) against
-    # F_g-target run (y), one panel without and one with external gluons
-    recs = [{"panel": int(gl[n]), "arm": key(n), "x": round(off[n]["R"]["bias"], 3), "y": round(off[n]["g"]["bias"], 3)}
-            for n in tree]
-    net = {k: (dict(v, label=None) if k in ("glu", "nog") else v) for k, v in arms.items() if k not in ("cfit", "sfit")}
-    draw(eq_panels({"out": os.path.join(FIGS, "fgpair_level_net"), "arms": net, "records": recs,
-                    "panels": [{"label": "without an external gluon"}, {"label": "with external gluons"}],
-                    "xlabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_R$",
-                    "ylabel": "$\\mathrm{med}\\,\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$,\ntrained with $F_g$"},
-                   room=ROOM, legend_panel=1, panel_loc="upper left"))
+    level_size(rows, grp, off, L, gl)
     # figure A1b: each network's level against the count fit's guess of it, T_hat - med T (guess minus truth, as
     # med Delta is): a network that guessed the count fit's level would lie on y = x
     recs = [{"panel": j, "arm": key(n), "x": round(-M[("add", k, n)], 3), "y": round(off[n][a]["bias"], 3)}
@@ -476,7 +540,11 @@ def claims():
             fn()
         for line in buf.getvalue().splitlines():
             d = json.loads(line)
-            if "net" in d:
+            if "jump" in d:
+                out["jump"] = d
+            elif "jumps" in d:
+                out.setdefault("jumps", {})[d["jumps"]] = d
+            elif "net" in d:
                 out.setdefault("net", {})[d["net"]] = d
             elif "partsize" in d:
                 out.setdefault("partsize", {})[d["partsize"]] = d
@@ -506,6 +574,7 @@ def selftest():
     X = np.c_[np.arange(10.0), np.ones(10)]
     assert np.allclose(ridge(X, 2 * X[:, 0] + 1), [2, 1], atol=0.05)
     assert abs(sig(np.random.default_rng(0).normal(0, 2, 200000)) - 2) < 0.03
+    assert med_err([1.0, 3.0]) == (2.0, [1.0, 1.0])
     print("selftest ok")
 
 
