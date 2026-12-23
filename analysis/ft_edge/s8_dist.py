@@ -52,10 +52,10 @@ PANELS["s22b"] = list(S22B.COLS)
 import s23_fig as S23  # noqa: E402   step 23: the second search's two settings beside step 21's S and SP
 SETS["s23"] = {a: (lab, c) for a, (lab, c, _) in S23.LAB.items()}
 # step 27: the network is the panel (its colour in step 27's other figures for the unchanged runs), the change of the lr the colour and line
-_S27 = {"up3540": (r"every lr $\times7.65$ from step 3540", "grey", ":"), "down3540": ("every lr smaller from step 3540", "black", "--"),
+_S27 = {"up3540": (r"every lr $\times7.65$ from step 3540", "orange", ":"), "down3540": ("every lr smaller from step 3540", "black", "--"),
         "head0": (r"output row's lr $/37.5$ from step 0", "purple", "-.")}
 _OWN27 = {"S": (r"scratch, target's $\mu$, $\sigma$", "blue"), "SPatS": (r"scratch, parent's $\mu$, $\sigma$", "green"), "LP": ("fine-tuned, fitted head", "sky")}
-PANELS["s27"] = [("S", "S_up3540", "S_down3540"), ("SPatS", "SPatS_down3540", "SPatS_head0"), ("LP", "LP_down3540", "LP_head0")]
+PANELS["s27"] = [("S", "S_up3540", "S_down3540"), ("SPatS", "SPatS_head0", "SPatS_down3540"), ("LP", "LP_head0", "LP_down3540")]   # ft_edge_s27_final's order
 SETS["s27"] = {a: _S27[a.split("_")[1]] if "_" in a else (_OWN27[a][0] + ", unchanged", _OWN27[a][1]) for pn in PANELS["s27"] for a in pn}
 PANEL_NAMES = {"s27": [_OWN27[pn[0]][0] for pn in PANELS["s27"]]}
 JOIN = {"s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
@@ -206,9 +206,9 @@ BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")], "s18r": [("Smu", "#00
 
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
-    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB, "s23": S23.LAB}.get(s, {}).items()}
+    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB, "s23": S23.LAB}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
     if s == "s27":
-        mk = {a: {"S": "o", "SPatS": "D", "LP": "v"}[a.split("_")[0]] for a in arms_of}   # step 16, 17's markers as in its trajectory figure
+        mk = {a: {"S": "o", "SPatS": "D", "LP": "v"}[a.split("_")[0]] for a in arms_of}
     arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
             for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
     rec = []
@@ -242,7 +242,7 @@ def measures_spec(s):
             "sharey": False, "ncols": 4 if s in KEYED or s in TALL else 7, "legend_spare": True, "spare_h_mult": TALL.get(s, 1.0), "xscale": "linear",   # keyed: its taller legend pushes one row's ticks off the canvas
            
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper left", "panel_loc": "lower right",
-            "panels": [{"label": lab, "xticks": [], "yscale": "log",
+            "panels": [{"label": lab, **({"xticks": [1, 4, 7], "xticklabels": ["scratch,\nown", "scratch,\nparent's", "fine-\ntuned"]} if s == "s27" else {"xticks": []}), "yscale": "log",
                         "ylabel": yl or r"$\mathrm{med}_{\rm test}\,|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$"}
                        for m, yl, lab in MEAS]}
 

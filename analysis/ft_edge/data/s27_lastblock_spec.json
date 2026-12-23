@@ -80,14 +80,14 @@
    "color": "grey",
    "marker": null,
    "key": true,
-   "label": "smaller lr",
+   "label": "every lr smaller (left),\noutput row's (right)",
    "line": "--"
   },
   "up": {
    "color": "grey",
    "marker": null,
    "key": true,
-   "label": "larger lr",
+   "label": "every lr larger",
    "line": ":"
   }
  },

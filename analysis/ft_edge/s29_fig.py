@@ -3,10 +3,9 @@ error's order at batch 177. The fine-tune with the fitted output layer against s
   parts    along k/T, one panel per setting: the val median of the fine-tune; of its blocks at step k under the output layer of step 4; of its output layer at step k on the
            blocks of step 4; of a new linear fit on its last block's output; and of the network from scratch
   groups   along k/T, one panel per group of weights: the distance from the start; the fine-tune's output layer from its fit (step 4, s29_head.py)
-  events   batch 177, the 46838 pool events outside each seed's draw (s26_start.py pool, data/step29_pool_args.txt): the share of the squared error carried by the n events
-           with the largest errors, and the errors along |cos theta_t|, at k = 23320 and 34000
+  events   k = T, on the 46814 or 46815 pool events outside the seed's draw and the 25 extreme ones (s26_start.py pool, fetched by s26_read.py --fetch and with data/step29_pool_args.txt):
+           the share of the summed (ln r)^2 that a network's own n largest hold, and the mean over the others; batch 385, 385 with the 25 extreme events trained on (step 26), 177
     python3 analysis/ft_edge/s29_fig.py [--claims]   -> figs/ft_edge_s29_{parts,groups,events}.{png,pdf}, data/s29_{...}_spec.json, data/s29_fig.json
-    python3 analysis/ft_edge/s29_fig.py --fetch      the head read's line (the CPU job's stdout) -> data/step29_head.json, the pool files -> runs/ftedge_s26_start
 """
 import json, os, subprocess, sys
 
@@ -18,6 +17,8 @@ sys.path.insert(0, HERE)
 import s22b_traj_fig as TF  # noqa: E402
 import s23_fig as F  # noqa: E402
 import s23_read as R  # noqa: E402
+import s26_edge as E  # noqa: E402
+import s26_read as P  # noqa: E402
 
 DATA, T, K1 = R.DATA, TF.T, 4
 SETT = {n: (x, y, l) for n, (x, y, l, *_) in F.SETT.items()}
@@ -84,6 +85,41 @@ def groups(tr, fit):
     return cl
 
 
+EVENTS = (("385", "LP", "SPatS", "batch 385"), ("385 filled", "LP_fill", "SPatS_fill", "batch 385,\n25 extreme events added"), ("177", "LPh", "SPh", "batch 177"))
+N = (0, 1, 2, 5, 10, 20, 47, 100, 200, 468, 1000, 2000, 4681)   # 47, 468, 4681: 0.1%, 1%, 10% of the events
+
+
+def events():
+    """each network leaves out its own n largest; `back` leaves out the same events for all, cos theta_t < -0.99"""
+    c = np.load(E.NPZ)["c"].astype(float)
+    hull = np.array(json.load(open(os.path.join(DATA, "s26_hull_rows.json"))))
+    rd = P.runs() | {(r["arm"], r["seed"]): r["run_dir"] for r in json.load(open(os.path.join(DATA, "step23b_runs.json"))) if r["arm"] in ("LPh", "SPh") and r.get("rid")}
+    rec, cl = [], {}
+    for p, (n, x, y, _) in enumerate(EVENTS):
+        got = {}
+        for a, arm in (("ft", x), ("scr", y)):
+            for (_, s), d in sorted((k, d) for k, d in rd.items() if k[0] == arm):
+                z = np.load(os.path.join(P.OUT, P.name(d) + "_pool.npz"))
+                new = np.ones(E.N_POOL, bool); new[E.draw(s)] = new[hull] = False
+                e, back = z["lnr"][list(z["steps"]).index(T)].astype(float)[new] ** 2, c[new] < -0.99
+                o = np.sort(e)[::-1]
+                got.setdefault(a, []).append({**{f"share{k}": o[:k].sum() / o.sum() for k in N[1:]}, **{f"rest{k}": o[k:].mean() for k in N},
+                                              "share_back": e[back].sum() / e.sum(), "rest_back": e[~back].mean(), "n_back": int(back.sum())})
+        for a, v in got.items():
+            for k in N[1:]:
+                TF.add(rec, p, a, k, [q[f"share{k}"] for q in v]); TF.add(rec, p + 3, a, k, [q[f"rest{k}"] for q in v])
+            cl.setdefault(n, {})[a] = {"seeds": len(v), **{k: {"mean": R.r3(R.gm([q[k] for q in v])), "lo": R.r3(min(q[k] for q in v)), "hi": R.r3(max(q[k] for q in v))} for k in ("share1", "share10", "share47", "share468", "share_back", "n_back", "rest0", "rest468")}}
+        for k in (*(f"rest{k}" for k in N), "rest_back"):
+            q = [[w[k] for w in got[a]] for a in ("ft", "scr")]
+            cl[n].setdefault("ft/scr", {})[k] = {"ratio": R.r3(R.gm(q[0]) / R.gm(q[1])), "band": R.r3(R.band(*q))}
+    ax = {"xlabel": "$n$, events with the largest $(\\ln r)^2$"}
+    plot("events", {"arms": band_arms({"ft": ("fine-tuned, fitted head", "sky", "v"), "scr": ("from scratch, parent's $\\mu$, $\\sigma$", "green", "D")}), "records": rec, "ncols": 3, "xscale": "log",
+                    "legend_spare": False, "legend_panel": 3, "legend": "lower left", "process_loc": "lower right",
+                    "panels": [{**ax, "label": l, "ylabel": "share of $\\sum(\\ln r)^2$ in the $n$", "ylim": [0, 1.35], "loc": "upper left"} for *_, l in EVENTS]
+                    + [{**ax, "label": l, "ylabel": "mean $(\\ln r)^2$ without the $n$", "yscale": "log", "ylim": [3e-12, 1e-5], "loc": "upper right"} for *_, l in EVENTS]})
+    return cl
+
+
 def heads():
     d = json.load(open(os.path.join(DATA, "step29_head.json")))
     d["runs"] = {}
@@ -96,9 +132,7 @@ def heads():
 
 def main():
     tr = {**TF.trajs(), **F.trajs()}
-    out = {"parts": parts(tr)}
-    if os.path.exists(os.path.join(DATA, "step29_head.json")):
-        out["groups"] = groups(tr, heads())
+    out = {"parts": parts(tr), "groups": groups(tr, heads()), "events": events()}
     json.dump(out, open(os.path.join(DATA, "s29_fig.json"), "w"), indent=1)
     if "--claims" in sys.argv:
         print(json.dumps(out))

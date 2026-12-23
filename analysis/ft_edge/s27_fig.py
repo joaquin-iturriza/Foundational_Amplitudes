@@ -7,7 +7,7 @@
   final, final_mse   every run of the step beside its unchanged runs: test at the lowest-loss checkpoint, validation at the last step
   response   after the data (no pair's step is matched): the change of the output per optimizer step over that step's lr, the lr changed at 3540 and at 23320
   weights    along the training: the distance of the output layer and of the blocks from the start, and the last block's CKA with it
-  swap       the slowed row alone: the output layer and the blocks of step 4 and of step k exchanged
+  swap       the fine-tune, unchanged and with the slowed row: its error with the output layer and the blocks of step 4 and of step k exchanged, beside its own
     python3 analysis/ft_edge/s27_fig.py [--claims]   data/s27_fig.json, figs/ft_edge_s27_{traj,lastblock,start,ratios,groups,final,final_mse,response,weights,swap}.{png,pdf}
 """
 import json, os, subprocess, sys
@@ -24,6 +24,7 @@ K0 = 3540
 A = ("S_up3540", "S_down3540", "SPatS_down3540", "LP_down3540")
 B = ("SPatS_head0", "LP_head0")
 PANEL = ("all lr changed at $k=3540$", "output row's from $k=0$")
+ROW, BOTH = "output row's lr $/37.5$", "every lr smaller (left),\noutput row's (right)"
 own = lambda a: a.split("_")[0]
 QUANT = ((r"$\mathrm{med}_{\rm val}|\ln r|$", lambda x: x["val"]["med_r"]), (r"$\mathrm{med}_{\rm val}|\ln r|$, fit on block 7", R.last))
 
@@ -35,12 +36,12 @@ def style(a):
     return {"label": None, "color": LAB[own(a)][1], "marker": LAB[own(a)][2], "ms": 3.5, "line": ":" if a == "S_up3540" else "--", "open": True}
 
 
-def legend(cols):
+def legend(cols, down="smaller lr"):
     """the arms drawn, then the two line styles; the factors stand in the caption"""
     out = {a: style(a) for a in (*A24.CTL, *A, *B) if any(a in d for d in cols)}
     k = {"color": "grey", "marker": None, "key": True}
-    out["down"] = {**k, "label": "smaller lr", "line": "--"}
-    return {**out, "up": {**k, "label": "larger lr", "line": ":"}} if "S_up3540" in out else out
+    out["down"] = {**k, "label": down, "line": "--"}
+    return {**out, "up": {**k, "label": "every lr larger", "line": ":"}} if "S_up3540" in out else out
 
 
 def curves(tr, un):
@@ -81,12 +82,12 @@ def fig_traj(cols):
         rec = [p for i, d in enumerate(cols) for p in points(d, i, f, lambda k: k >= K0)]
         P = [{"label": l, "loc": "upper right", "ylabel": y, "yscale": "log", "xlabel": "$k/T$"} for l in PANEL]
         same_y(rec, P, ((0, 1),))
-        plot(name, {"arms": legend(cols), "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
+        plot(name, {"arms": legend(cols, BOTH), "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
 
 
 def fig_start(d):
     rec = [p for i, (_, f) in enumerate(QUANT) for p in points(d, i, f, lambda k: 0 < k <= K0)]
-    plot("start", {"arms": legend([d]), "records": rec, "xscale": "log", "ncols": 3,
+    plot("start", {"arms": legend([d], ROW), "records": rec, "xscale": "log", "ncols": 3,
                    "panels": [{"label": "", "ylabel": y, "yscale": "log", "xlabel": "$k/T$"} for y, _ in QUANT]})
 
 
@@ -120,7 +121,7 @@ def fig_groups(cols):
                 y = [q[T]["dist_rel"][n] for q in v.values()]
                 rec.append({"panel": i, "arm": a, "x": x, "y": gm(y), "yerr": bars(y)})
     same_y(rec, P, ((0, 1),))
-    plot("groups", {"arms": legend(cols), "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
+    plot("groups", {"arms": legend(cols, BOTH), "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
 
 
 FINAL = [(r"from scratch, target's own $\mu$, $\sigma$", [("S", "unchanged"), ("S_up3540", "every lr $\\times7.65$ from step 3540"), ("S_down3540", "every lr $/7.65$ from step 3540")]),
@@ -160,10 +161,10 @@ def fig_response(tr, probe, un):
                   for k, v in d[a].items() for q in [k if k in R.PROBE else k - 1]}
     arms = {a.replace("3540", ""): style(a) for a in (*A24.CTL, *A)}
     key = {"color": "grey", "marker": None, "key": True}
-    P = [{"label": l, "loc": "upper right", "ylabel": r"RMS$(\Delta f)\,\eta_{\max}/\eta(k)$", "yscale": "log", "xlabel": "$k/T$", "xlim": [0.1, 1.02]}
+    P = [{"label": l, "loc": "upper right", "ylabel": r"RMS$(\Delta f)\,\eta_{\max}/\eta(k)$", "yscale": "log", "xlabel": "$k/T$", "xlim": [0.1, 1.02], "vlines": [23320 / T]}
          for l in ("every lr changed at $k=3540$", "every lr changed at $k=23320$")]
     same_y(rec, P, ((0, 1),))
-    plot("response", {"arms": {**arms, "down": {**key, "label": "smaller lr", "line": "--"}, "up": {**key, "label": "larger lr", "line": ":"}},
+    plot("response", {"arms": {**arms, "down": {**key, "label": "every lr smaller", "line": "--"}, "up": {**key, "label": "every lr larger", "line": ":"}},
                       "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
     return out
 
@@ -171,33 +172,40 @@ def fig_response(tr, probe, un):
 def fig_weights(cols):
     """along the training, for the runs changed and unchanged: the distance from the start of the output layer and of the eight blocks, and the last block's CKA with the start"""
     Q = ((r"$\Delta_{\rm head}(k,0)$", lambda x: x["dist_rel"]["head"], "log"), (r"$\Delta_{\rm blocks}(k,0)$", lambda x: gm([x["dist_rel"][f"block{b}"] for b in range(8)]), "log"),
-         ("CKA of block 7 with the start", lambda x: x["cka"]["b7"], "linear"))
+         (r"$\mathrm{CKA}_{\rm last\ block}(k,0)$", lambda x: x["cka"]["b7"], "linear"))
     rec, P, out = [], [], {}
     for r, (y, f, sc) in enumerate(Q):
         for c, d in zip(("all_lr", "row"), cols):
             for a, v in d.items():
                 out.setdefault(c, {}).setdefault(a, {})[("head", "blocks", "cka7")[r]] = {str(k): R.r3(gm([f(x[k]) for x in v.values()])) for k in (K0, 23320, T)}
+                if r == 1 and c == "row" and a in B:
+                    out.setdefault("blocks_over_unchanged", {})[a] = {str(k): dict(zip(("ratio", "band"), map(R.r3, R.paired([f(x[k]) for x in v.values()], [f(x[k]) for x in d[own(a)].values()])))) for k in (K0, T)}
         for i, d in enumerate(cols):
-            rec += points(d, 2 * r + i, f, lambda k: k >= K0)
+            rec += points(d, 2 * r + i, f, lambda k: 4 < k <= 23320 or k == T)   # after 23320 the last step alone: the bars there lie on each other
             P.append({"label": PANEL[i] if r == 0 else "", "loc": "lower right", "ylabel": y, "yscale": sc, "xlabel": "$k/T$"})
     same_y(rec, P, ((0, 1), (2, 3)))
     for i in (4, 5):
         P[i]["ylim"] = [0, 1.05]
-    plot("weights", {"arms": legend(cols), "records": rec, "xscale": "linear", "ncols": 2, "panels": P, "process_loc": "upper left"})
+    plot("weights", {"arms": legend(cols, BOTH), "records": rec, "xscale": "log", "ncols": 2, "panels": P, "process_loc": "upper left"})
     return out
 
 
 def fig_swap(d):
-    """the slowed output row alone: the output layer of step 4 on the blocks of step k, and the layer of step k on the blocks of step 4, each over the network's own error"""
-    Q = (("head of step 4, blocks of step $k$", "head_k1_body_k"), ("head of step $k$, blocks of step 4", "head_k_body_k1"))
+    """the fine-tune's own error, that of its output layer at step k on the blocks of step 4, and that of the layer of step 4 on its blocks at step k; unchanged and with the slowed row"""
+    Q = {"own": ("fine-tuned", "sky", "v", lambda x: x["val"]["med_r"]), "body": ("its blocks at step $k$,\noutput layer of step 4", "vermillion", "^", lambda x: x["swap"]["head_k1_body_k"]),
+         "head": ("its output layer at step $k$,\nblocks of step 4", "purple", "o", lambda x: x["swap"]["head_k_body_k1"])}
     rec, out = [], {}
-    for i, (_, q) in enumerate(Q):
-        f = lambda x: x["swap"][q] / x["val"]["med_r"] if "swap" in x else np.nan
-        rec += points(d, i, f, lambda k: k > 4)
-        out[q] = {a: {str(k): R.r3(gm([f(x[k]) for x in v.values()])) for k in (120, 784, K0, T)} for a, v in d.items()}
-    P = [{"label": l, "loc": "upper left", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$, exchanged / own", "yscale": "log", "xlabel": "$k/T$", "hlines": [1]} for l, _ in Q]
+    for i, a in enumerate(("LP", "LP_head0")):
+        for q, (*_, f) in Q.items():
+            pts = [{**r, "arm": q} for r in points({a: d[a]}, i, lambda x: f(x) if "swap" in x else np.nan, lambda k: k > 0)]
+            rec += pts
+            out.setdefault(a, {})[q] = {f"{r['x'] * T:.0f}": R.r3(r["y"]) for r in pts}
+        assert set(out[a]["own"]) == set(out[a]["head"]) == set(out[a]["body"])
+        out[a]["head_over_own"] = {k: R.r3(out[a]["head"][k] / v) for k, v in out[a]["own"].items()}
+        out[a]["body_over_own"] = {k: R.r3(out[a]["body"][k] / v) for k, v in out[a]["own"].items()}
+    P = [{"label": l, "loc": "upper left", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": "$k/T$", "vlines": [0.1]} for l in ("unchanged", ROW)]
     same_y(rec, P, ((0, 1),))
-    plot("swap", {"arms": legend([d]), "records": rec, "xscale": "log", "ncols": 3, "panels": P, "process_loc": "lower right"})
+    plot("swap", {"arms": {q: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": "-"} for q, (l, c, m, _) in Q.items()}, "records": rec, "xscale": "log", "ncols": 3, "panels": P, "process_loc": "lower right"})
     return out
 
 

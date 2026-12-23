@@ -48,7 +48,7 @@
    "color": "grey",
    "marker": null,
    "key": true,
-   "label": "smaller lr",
+   "label": "output row's lr $/37.5$",
    "line": "--"
   }
  },
