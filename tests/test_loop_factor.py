@@ -386,9 +386,9 @@ def test_amp_version_follows_the_values(monkeypatch):
     # a sign flip of the forward term (K = sqrt(1 + U^2) would not see it on a row where it is all of U)
     f = lf._fwd_amplitude
     with monkeypatch.context() as m:   # a change on the top-exchange gate's side alone (b b~ -> W+ W-)
-        m.setattr(lf, "_fwd_amplitude", lambda p, pdg, *a: f(p, pdg, *a) * (2.0 if abs(int(pdg[0])) == 5 else 1.0))
+        m.setattr(lf, "_fwd_amplitude", lambda p, pdg, *a, **k: f(p, pdg, *a, **k) * (2.0 if abs(int(pdg[0])) == 5 else 1.0))
         assert lf.amp_version() != v
-    monkeypatch.setattr(lf, "_fwd_amplitude", lambda *a: -f(*a))
+    monkeypatch.setattr(lf, "_fwd_amplitude", lambda *a, **k: -f(*a, **k))
     assert lf.amp_version() != v
 
 
@@ -403,5 +403,35 @@ def test_forward_amplitude_versioned():
     with pytest.raises(AssertionError, match="target_loop_factor_forward"):
         check_frozen_target_over_born({"target_over_born": True, "target_loop_factor_forward": "amplitude@0"}, cfg, None,
                                       False)
-    with pytest.raises(AssertionError, match="another U_amp"):
+    with pytest.raises(AssertionError, match="another U"):
         loop_factor(_two_to_two(250.0, np.array([0.5])), np.array([[2, -2, 1, -1]]), forward="amplitude@0")
+
+
+def test_published_u_is_pinned():
+    """forward='published' (plan loop_r step 30) is the default target's U: its formula never changes under this name,
+    so a checkpoint evaluates with the U it was trained on. If this fails, give the new formula a new name."""
+    import loop_factor as LF
+    assert LF.published_version() == "876d70d7a29c"
+    assert LF.amp_version() == "e1e21c1b799e"
+
+
+def test_published_collinear_limits():
+    """the splitting logs of forward='published' on a collinear pair, per pair kind: q g and g g carry only l ln z,
+    g -> q q~ also (2 beta_0 - 3 C_F) l; nothing on two massless coloured legs with no massless splitting"""
+    import loop_factor as LF
+    th, z, e = 1e-4, 0.3, 500.0                       # legs 2, 3 collinear at fractions z, 1 - z, recoiling on leg 4
+    a, b = np.array([np.sin((1 - z) * th), 0, np.cos((1 - z) * th)]), np.array([-np.sin(z * th), 0, np.cos(z * th)])
+    k = np.stack([np.r_[z * e, z * e * a], np.r_[(1 - z) * e, (1 - z) * e * b]])
+    r = -k[:, 1:].sum(0)
+    k5 = np.r_[np.linalg.norm(r), r]
+    h = (k[:, 0].sum() + k5[0]) / 2
+    bx = np.array([0.6, 0, 0.8])
+    p = np.stack([np.r_[h, h * bx], np.r_[h, -h * bx], k[0], k[1], k5])[None]
+    s = 4 * h * h
+    l = np.log(s / (2 * LF._dot(p[:, 2], p[:, 3])))[0]
+    CF, CA = LF.CF, LF.CA
+    for pdg, want in (([-11, 11, 2, 21, -2], (2 * CF - CA) * np.log(z) + CA * np.log(1 - z)),
+                      ([2, -2, 21, 21, 23], CA * np.log(z * (1 - z))),
+                      ([2, -2, 1, -1, 23], CA * np.log(z * (1 - z)) + 2 * LF.GAM["g"] - 3 * CF)):
+        out = LF._coll_published(p, pdg, np.array([s]), 0.0, None)[0]
+        assert abs(out - l * want) < 1e-3 * max(abs(l * want), 1), (pdg, out, l * want)

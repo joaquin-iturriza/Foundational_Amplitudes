@@ -1,0 +1,50 @@
+loop_r step 30: U from the known general one-loop results, and V/B - U the only loop target (2026-12-23)
+
+His words: 2026-12-23 "I asked you to build U out of known general results for 1 loop and 2 loop. And now you come and
+tell me that you found more and that if you use them it improves?? Duh Obviously" (D966); "why do I care about results
+trained on V/B without U? I really don't get why you keep doing this, or why you keep working and running things for
+studies that are not using the setup we agreed on" (D964); 2026-12-14 "the preprocessing is V/B-U now, not V/B" (D946);
+2026-12-05 "add the factor when it matters and not when it doesn't" (paraphrase of his 23:52: "Why wouldn't be able to
+add the factor when it matters and not when it doesn't?").
+
+1. U = loop_factor(forward='published', soft_x0=0.7). Terms (all closed form, mu^2 = s_hat, no per-process number):
+  dl    I-operator double logs (Catani-Seymour hep-ph/9605323, Catani hep-ph/9802439)              all legs, unchanged
+  soft  one-loop soft-gluon current (hep-ph/0007142), weight 1/(1+(x_g/0.7)^4)                      q q~ g Borns, unchanged
+  fwd   2 -> 2, the side with the smaller |t|: a L^2 + b L. a as forward='amplitude' (par:loopr_forward_amp).
+        NEW b: -sum gamma_I + n_g beta_0 where a gluon or quark is exchanged, -sum gamma_I for a W between two quark
+        lines, 2<T_1.T_X>/B for flavour exchange (par:loopr_forward_single). Massive finals: L -> L - sum l_i, as a.
+  coll  NEW, five or more legs: l ln z and l terms of the one-loop splitting amplitudes (hep-ph/9903515, 9903516,
+        1112.4405), weight 1/(1+(|s_ij|/s/0.2)^4). synth5.pred_collinear's single log lacks + beta_0 (the coupling's
+        counterterm carries no s_ij); the form here is the bare splitting's pole, zero for q g and g g.
+  coul  threshold pi^2/beta, unchanged.   sud C_F ln^2(s/m_t^2), unchanged.
+  sud1  NEW C_F ln(s/m_t^2): each heavy leg's single mass log (hep-ph/0612149).
+  vp    NEW the top loop of a single s-channel gluon between two quark lines, 4 Re P_T(s/m_t^2) (decoupling scheme).
+ Left out (no general closed form, or not evaluable from a pool's own columns): the top-quark exchange side of
+ b b~ -> W+W-; the mixed-order four-quark sides (the flavour law with the pool's colour is used, it misses b by 0.08);
+ the soft gluon on a Born with several colour structures (its published form needs the reduced process's colour
+ correlations); the high-energy forward limit of 2 -> 3 (published per gap, no per-event form away from the strict
+ limit); the top loop of t-channel gluons.
+
+2. Check, truth on disk only, rule fixed before the pools are read:
+  (i) placed points (2 -> 2, 100 sides, 1 and 100 TeV; read already, `published_check.py placed`): std of V/B - U.
+  (ii) every catalogue one-loop pool's own test events (CC CPU job, `published_check.py pools`): IQR and std of V/B - U
+      against forward='amplitude'. A new part stays when no pool it changes has both measures larger beyond the
+      2-sigma bootstrap error of their ratio. A part that fails on a pool is not kept as it is: its cause is found
+      (wrong form, or acting outside its limit), then it is fixed or left out for the whole class of processes, never for one pool.
+      Pools where one measure grows and the other falls are listed.
+  No training, no V/B arm.
+
+3. Only target. New training runs: data.target_over_born and data.target_loop_subtract default to auto: a run with a
+  one-loop or two-loop pool gets V/B - U (U2 for the two-loop files; tree pools stay on R), a tree-only run is
+  unchanged. A new training run (not a resume, not the sigma stage, not evaluation) whose loop pool has U != 0 and whose
+  target is not V/B - U is refused in experiment.py, beside D746 / D737. U = 0 is computed on the pool's first rows
+  (a fact read from the data), so constant or uncoloured pools and loop-induced ones pass.
+  Versions: forward is stored as 'published@<id>' in the frozen stats; the id is U on fixed probe rows, pinned in a
+  test, so the formula never changes under the name. True / 'channel' / 'amplitude' keep their code: an old run
+  evaluates from its own config.yaml.
+
+4. Cases: resume of an old V/B run; sigma stage of an old run; evaluation of an old run; fine-tune from an R parent
+  (target_switch vbsu); from a V/B - U parent under the old U (refused: other U; the parent must be retrained or
+  forward=true given, which still is V/B - U); tree-only fine-tune from a parent whose stats store forward=False (must
+  pass: no U in either); memmap path; two-loop with U2 = 0 (g g -> H H); mixed one- and two-loop pools (refused: one key).
+What it changes next: every loop parent trained on another target or U is retrained before its next use.

@@ -165,7 +165,20 @@ def _w_side(pdg, X):
         for a, b in ((pdg[0], pdg[X]), (pdg[1], pdg[5 - X])))
 
 
-def _fwd_amplitude(p, pdg, s, col, M):
+def _single_c0(pdg, X, C, M, col):
+    """forward='published': the L coefficient of V/B on a forward side, L = ln(s_hat/|s_X|), from the published one-loop
+    amplitudes (par:loopr_forward_single, analysis/loop_r/single_closed.py closed_b): a gluon or quark exchanged (C > 0),
+    -sum gamma_I + n_g beta_0 (hep-ph/0109028, hep-ph/0201240; n_g = 2 less the colourless finals); a W between two quark
+    lines, -sum gamma_I (the quark form factor); flavour exchange, 2 <T_1.T_X>/B (hep-ph/0010212, hep-ph/0201274)"""
+    g = sum(GAM[_massless_type(x)] for x in pdg if _massless_type(x))
+    if C > 0:
+        return -g + (2 - sum(_massless_type(x) is None for x in pdg)) * GAM["g"]
+    if _w_side(pdg, X):
+        return -g
+    return 2 * M[:, col.index(0), col.index(X)] if 0 in col and X in col else 0.0
+
+
+def _fwd_amplitude(p, pdg, s, col, M, singles=False):
     """forward='amplitude' (plan loop_r step 27, design rev 3, part A): on the side with the smaller |s_X| of a 2 -> 2
     (X = leg 3 on the t side, leg 4 on the u side), a_side L^2 with the amplitude's own forward coefficient of
     V/B - U_dl, closed forms only:
@@ -181,7 +194,8 @@ def _fwd_amplitude(p, pdg, s, col, M):
     l_i = ln(1 + M_i^2/|s_X|), M_i^2 = p_i^2 of the row's finals (0 for massless ones): Dixon-Kunszt-Signer
     hep-ph/9803250 (q q~ -> V V', V gamma) and Bern-Dixon-Kosower hep-ph/9708239 App. IV (q g -> q V quark forward);
     carried by topology to q q~ -> g V and q g -> q V's quark-exchange side. Not on a side whose exchanged quark is a
-    top (b b~ -> W+ W-'s exchange side): no published form, today's massless term kept (a listed gap)."""
+    top (b b~ -> W+ W-'s exchange side): no published form, today's massless term kept (a listed gap).
+    singles (forward='published'): b of every side from _single_c0, in place of -3 C_F on two colourless vectors only."""
     t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
     u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
     Lf = _Lside(p, s)
@@ -195,17 +209,83 @@ def _fwd_amplitude(p, pdg, s, col, M):
         C = exchange_casimir(pdg, X)
         sq, ln = (Lf ** 2, Lf) if (top and C > 0) else (L2, L1)
         if C > 0:
-            a = C * sq - (3 * CF * ln if (vec and C == CF) else 0.0)
+            a = C * sq + (_single_c0(pdg, X, C, M, col) * ln if singles else
+                          -3 * CF * ln if (vec and C == CF) else 0.0)
         elif _massless_type(pdg[0]) == "q" and _massless_type(pdg[X]) == "q" and 0 in col and X in col \
                 and not _w_side(pdg, X):
-            a = -M[:, col.index(0), col.index(X)] * sq
+            a = -M[:, col.index(0), col.index(X)] * sq + (_single_c0(pdg, X, C, M, col) * ln if singles else 0.0)
+        elif singles:   # a W between two quark lines (no L^2), or no colour shared (0)
+            a = _single_c0(pdg, X, C, M, col) * ln
         else:
             continue
         out = out + np.where(on, a, 0.0)
     return out
 
 
-def amp_version():
+# m_t of the generated one-loop pools (param_card MT), the top loop's scale in _vp_top
+MT_VP = 172.5
+
+
+def _vp_top(s):
+    """4 Re P_T(s_hat/m_t^2), P_T(x) = int_0^1 z(1-z) ln|1 - z(1-z) x| dz: the top quark's vacuum polarisation of one
+    s-channel gluon between two quark lines, subtracted at zero momentum (the pools' decoupling scheme, n_f = 5), in V/B's
+    units; high energy: (2/3) ln(s_hat/m_t^2). Closed form of the standard one-loop function."""
+    x = np.asarray(s, np.float64) / MT_VP ** 2
+    a = 4.0 / x                                        # int = -5/18 - a/6 + (1 + a/2)/6 * r * ln|(1+r)/(1-r)|, r = sqrt(1-a)
+    r = np.sqrt(np.abs(1 - a))
+    g = np.where(a < 1, r * np.log(np.abs((1 + r) / np.where(r == 1, np.nan, 1 - r))), 2 * r * np.arctan(1 / np.maximum(r, 1e-300)))
+    return 4 * (-5.0 / 18 - a / 6 + (1 + a / 2) / 6 * g)
+
+
+def _coll_published(p, pdg, s, w_soft, g_soft):
+    """forward='published', five or more legs: the logs of the published one-loop splitting amplitudes (hep-ph/9903515,
+    hep-ph/9903516, arXiv:1112.4405) that U_dl lacks, per pair of massless legs i, j a Born can split into,
+    l = ln(s_hat/|s_ij|): l [(C_P + C_i - C_j) ln|z_i| + (C_P + C_j - C_i) ln|z_j|] + b l, with P the parent. b is the bare
+    splitting amplitude's single pole, gamma_P - gamma_i - gamma_j + beta_0 (the coupling's counterterm carries no s_ij):
+    0 except 2 beta_0 - 3 C_F when P is a gluon and i, j are quarks. The l^2 (T_i.T_j) is U_dl's. z: energy fractions;
+    initial i crossed, z_i -> 1/x, z_j -> (1 - x)/x, x = 1 - E_j/E_i in the partonic frame. Each pair times _w(|s_ij|/s_hat,
+    SW_Y); pairs that share a leg blended by 1/s_ij^2; a gluon the soft term covers (g_soft, its weight w_soft) keeps
+    1 - w_soft of its pairs. A photon is a colourless j off a quark line."""
+    cas = lambda i: CAS.get(_massless_type(pdg[i]), 0.0)
+    ty = [_massless_type(x) or ("a" if int(x) == 22 else None) for x in pdg]
+    P = p[:, 0] + p[:, 1]
+    E = _dot(p, P[:, None]) / np.sqrt(s)[:, None]
+    net = lambda i: int(pdg[i]) * (1 if i > 1 else -1)     # as outgoing
+    pairs = []
+    for i in range(len(pdg)):
+        for j in range(max(i + 1, 2), len(pdg)):
+            a, b = ty[i], ty[j]
+            if None in (a, b) or (a, b) in (("a", "a"), ("a", "g"), ("g", "a")):
+                continue
+            if a == b == "q":
+                if net(i) != -net(j):
+                    continue
+                par = "g"
+            else:
+                par = "q" if "q" in (a, b) else "g"
+            v = np.abs(2 * _dot(p[:, i], p[:, j])) / s
+            if i < 2:
+                x = np.clip(1 - E[:, j] / E[:, i], 1e-12, None)
+                zi, zj = 1 / x, np.maximum(E[:, j] / E[:, i], 1e-300) / x
+            else:
+                zi, zj = E[:, i] / (E[:, i] + E[:, j]), E[:, j] / (E[:, i] + E[:, j])
+            C, Ci, Cj = CAS[par], cas(i), cas(j)
+            b1 = 2 * GAM["g"] - 2 * GAM["q"] if a == b == "q" else 0.0
+            t = -np.log(v) * ((C + Ci - Cj) * np.log(zi) + (C + Cj - Ci) * np.log(zj) + b1)
+            pairs.append((i, j, v, t * _w(v, SW_Y) * (1 - w_soft if g_soft in (i, j) else 1.0)))
+    out = np.zeros(len(p))
+    for i, j, v, t in pairs:
+        out = out + t / sum((v / vk) ** 2 for a, b, vk, _ in pairs if {a, b} & {i, j})
+    return out
+
+
+def published_version():
+    """The identity of forward='published''s U, as amp_version's; pinned in tests/test_loop_factor.py: the formula never
+    changes under this name (a new U is a new name), so every checkpoint evaluates with the U it was trained on."""
+    return amp_version("published")
+
+
+def amp_version(forward="amplitude"):
     """The identity of forward='amplitude''s U (stored in the frozen stats as 'amplitude@<id>', refused on mismatch by
     experiment.check_frozen_target_over_born): U_amp itself on fixed synthetic 2 -> 2 probe rows (as u2_version does for
     U2), so every function, constant and gate it reads counts and a comment edit does not. Processes: each branch of
@@ -216,7 +296,8 @@ def amp_version():
     vals = []
     for pdg, m in (([2, -2, 1, -1], 0.0), ([2, 21, 22, 2], 0.0), ([2, 3, 4, 1], 0.0), ([2, -2, 23, 23], 91.19),
                    ([2, -2, 21, 23], 91.19), ([2, -2, 21, 22], 0.0), ([21, 2, 21, 2], 0.0), ([2, 21, 2, 23], 91.19),
-                   ([5, -5, 24, -24], 80.4)):   # the top-exchange gate (A4 kept off there)
+                   ([5, -5, 24, -24], 80.4)) + ((([2, -2, 6, -6], 172.5), ([21, 21, 6, -6], 172.5))
+                                                if forward == "published" else ()):   # the top-exchange gate (A4 kept off there)
         m3, m4 = (0.0, m) if 21 in pdg[2:] or 2 in pdg[2:] else (m, m)
         k3 = (4 * E * E + m3 ** 2 - m4 ** 2) / (4 * E)
         P = np.sqrt(k3 ** 2 - m3 ** 2)
@@ -230,10 +311,23 @@ def amp_version():
         if M is not None:
             cc, legs = np.broadcast_to(np.array(M), (len(c), 4, 4)), [0, 1, 2, 3]
         parts = {}   # each signed term of U (what the targets subtract or fit), never only K = sqrt(1 + U^2)
-        loop_factor(p, np.tile(pdg, (len(c), 1)), soft_x0=0.7, forward="amplitude", cc=cc, cc_legs=legs, parts=parts)
+        loop_factor(p, np.tile(pdg, (len(c), 1)), soft_x0=0.7, forward=forward, cc=cc, cc_legs=legs, parts=parts)
         for k in sorted(parts):
             vals.append(k)
             vals += [f"{v:.8g}" for v in np.broadcast_to(np.asarray(parts[k], np.float64), (len(c),))]
+    if forward == "published":   # five legs: the splitting terms, final-final and initial-final, with the soft term
+        r = np.random.default_rng(0)
+        d = r.normal(size=(5, 3, 3))
+        d[:, 2] = -d[:, 0] - d[:, 1]
+        k = np.concatenate([np.linalg.norm(d, axis=-1, keepdims=True), d], -1)
+        h = k[:, :, 0].sum(1) / 2
+        z = np.zeros_like(h)
+        p5 = np.concatenate([np.stack([np.stack([h, z, z, h], -1), np.stack([h, z, z, -h], -1)], 1), k], 1)
+        for pdg in ([-11, 11, 2, -2, 21], [2, -2, 22, 22, 21], [2, 21, 22, 22, 2]):
+            parts = {}
+            loop_factor(p5.reshape(5, -1), np.tile(pdg, (5, 1)), soft_x0=0.7, forward=forward, parts=parts)
+            for n in sorted(parts):
+                vals += [n] + [f"{v:.8g}" for v in np.broadcast_to(np.asarray(parts[n], np.float64), (5,))]
     # shortcut: 8 significant digits absorb CPU float noise; a value sitting on a rounding edge would flip the id
     return hashlib.sha1(" ".join(vals).encode()).hexdigest()[:12]
 
@@ -263,6 +357,9 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
     forward='amplitude' (plan loop_r step 27, part A; 'amplitude@<id>' as stored in frozen stats): the forward term of
     each side from the amplitude's own closed-form limit (_fwd_amplitude), and the soft term skipped where the gluon
     cannot be soft (_soft_never); True and 'channel' unchanged.
+    forward='published' (plan loop_r step 30; Joaquin 2026-12-23, D966: "I asked you to build U out of known general
+    results"): 'amplitude' plus the published single logs: forward (_single_c0), splitting amplitudes on five or more
+    legs (_coll_published), the heavy pair's mass log (sud1) and the top's vacuum polarisation of an s-channel gluon (vp).
     switched (data.target_loop_factor_switch): the double-log, forward, Coulomb and Sudakov terms each weighted by _w
     of their own limit variable (SW_Y, SW_BETA, SW_SUD above); True switches all four, a collection of names from
     SW_TERMS only those (the per-term mix, plan loop_r step 14).
@@ -298,19 +395,29 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
                     t = _massless_type(pdg[I])
                     U += _part(parts, "sl", M[:, a, b] * GAM[t] / CAS[t] * L(I, J) * W(np.exp(-L(I, J)), SW_Y, "dl"))
     ty = [_massless_type(pdg[i]) for i in col]
-    amp = isinstance(forward, str) and forward.split("@")[0] == "amplitude"
+    pub = isinstance(forward, str) and forward.split("@")[0] == "published"
+    amp = pub or isinstance(forward, str) and forward.split("@")[0] == "amplitude"
     if amp and "@" in forward:
-        assert forward == "amplitude@" + amp_version(), (
-            f"loop_factor: forward={forward!r} was fitted under another U_amp than this code's {amp_version()}")
+        assert forward.split("@")[1] == amp_version(forward.split("@")[0]), (
+            f"loop_factor: forward={forward!r} was fitted under another U than this code's {amp_version(forward.split('@')[0])}")
+    w_soft, g = 0.0, None
     if soft_x0 is not None and sorted(ty) == ["g", "q", "q"] and not (amp and _soft_never(pdg, col[ty.index("g")], p)):
         g = col[ty.index("g")]
         i, j = [k for k in col if k != g]
         li, lj, lij = L(i, g), L(j, g), L(i, j)
         xg = 2 * _dot(p[:, g], p[:, 0] + p[:, 1]) / s
-        U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) / (1 + (xg / soft_x0) ** 4))
-    assert forward in (False, True, "channel") or amp, f"loop_factor: forward={forward!r} (False, True, 'channel', 'amplitude')"
+        w_soft = 1 / (1 + (xg / soft_x0) ** 4)
+        U += _part(parts, "soft", -CA * (li * lj - li * lij - lj * lij + lij ** 2) * w_soft)
+    if pub and len(pdg) > 4 and len(col):
+        U += _part(parts, "coll", _coll_published(p, pdg, s, w_soft, g))
+    # one s-channel gluon between two quark lines (its colour matrix, or a top pair from q q~)
+    if pub and len(pdg) == 4 and pdg[0] == -pdg[1] and pdg[2] == -pdg[3] and _massless_type(pdg[0]) == "q" \
+            and abs(pdg[0]) != abs(pdg[2]) and abs(pdg[2]) <= 6:
+        one_g = True if top else np.abs(np.abs(M[:, 0, 1]) - 1 / 6) < 1e-6   # <T_1.T_2>/B = C_A/2 - C_F: an octet pair
+        U += _part(parts, "vp", np.where(one_g, _vp_top(s), 0.0))
+    assert forward in (False, True, "channel") or amp, f"loop_factor: forward={forward!r} (False, True, 'channel', 'amplitude', 'published')"
     if amp and len(pdg) == 4 and not top:
-        U += _part(parts, "fwd", _fwd_amplitude(p, pdg, s, col, M) * W(np.exp(-_Lside(p, s)), SW_Y, "fwd"))
+        U += _part(parts, "fwd", _fwd_amplitude(p, pdg, s, col, M, singles=pub) * W(np.exp(-_Lside(p, s)), SW_Y, "fwd"))
     elif forward == "channel" and len(pdg) == 4 and not top:
         t_ = np.abs(_dot(p[:, 0] - p[:, 2], p[:, 0] - p[:, 2]))
         u_ = np.abs(_dot(p[:, 0] - p[:, 3], p[:, 0] - p[:, 3]))
@@ -350,6 +457,8 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
         assert ini is not None, f"data.target_loop_factor: no threshold colour fraction for the beams {list(pdg[:2])}"
         U += _part(parts, "coul", COULOMB[ini] * np.pi ** 2 / beta * W(beta, SW_BETA, "coul"))   # COULOMB holds -<T_t.T_tbar>
         U += _part(parts, "sud", CF * np.log(s / m2) ** 2 * W(4 * m2 / shat, SW_SUD, "sud"))
+        if pub:   # each heavy leg's single mass log (Mitov-Moch hep-ph/0612149 Z^(1) = C_F (L^2 + L + ...))
+            U += _part(parts, "sud1", CF * np.log(s / m2) * W(4 * m2 / shat, SW_SUD, "sud"))
     return np.sqrt(1 + U ** 2)
 
 
