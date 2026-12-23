@@ -16020,13 +16020,19 @@ is $1.23$ times (band $1.17$) its unchanged value, so the smaller step does not 
 
 By the outcome rule fixed before the data, the share of the gap that is left, on a log scale, is at most $0.25$ (closed), at least $0.75$ (open) or between (part). During the decay it is $0.232$ for the larger step at the target's own standardization,
 closed but not resolved within its band, $0.391$ for the smaller step at the parent's, part and not resolved, and $0.520$ for the fine-tune, part. At the last step it is $0.584$, part, and $0.930$, open. None of the rule's combined
-statements for the networks from scratch applies: that the step sets the error, that it does not, or that a large step is enough to raise it while a small one does not repair it.
+statements for the networks from scratch applies: that the step sets the error, that it does not, or that a large step is enough to raise it while a small one does not repair it. These are reads of the validation events. On the test median at the checkpoint of lowest validation loss none of the three changes is resolved: $0.892$ times the unchanged value (band $4.49$) with the larger step at the target's own standardization, $0.967$ (band $1.24$) with the smaller one at the parent's, and $0.520$ (band $10.5$) for the fine-tune.
 % src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: pairs.a.mid.s=0.232
 % claim: pairs.b.mid.s=0.391
 % claim: pairs.c.mid.s=0.520
 % claim: pairs.a.end.s=0.584
 % claim: pairs.b.end.s=0.930
+% claim: test_med.S_up.over_unchanged.ratio=0.892
+% claim: test_med.S_up.over_unchanged.b=4.49
+% claim: test_med.SPatS_down.over_unchanged.ratio=0.967
+% claim: test_med.SPatS_down.over_unchanged.b=1.24
+% claim: test_med.LP_down.over_unchanged.ratio=0.520
+% claim: test_med.LP_down.over_unchanged.b=10.5
 % allow: 0.25 0.75 because the rule's limits
 
 One layer alone does not act symmetrically. We scale the learning rate of the output layer's row for the mean by the ratio of the two widths, $37.5$. The larger rate at the target's own standardization brings that network to
