@@ -69,12 +69,12 @@ def main():
             recs += [{"arm": k, "x": float(q), "y": float(v)} for q, v in zip(x, p)]
             out[k].update(error=float(np.median(e[:, 0])), seeds=len(e), missed=float(np.median(e[:, 0]) / fall))
     st = {"none": ("grey", "o", r"$F=1$"), "emission": ("orange", "D", r"$F=1/q_\perp^2$"), "antenna": ("vermillion", "s", r"$F=s^2/(s_{tg}s_{\bar tg})$"),
-          "massive": ("green", "^" if K44 else None, r"$F=2S_m+\frac{s_{tg}}{s_{\bar tg}}+\frac{s_{\bar tg}}{s_{tg}}$")}
+          "massive": ("green", "v" if K44 else None, r"$F=2S_m+\frac{s_{tg}}{s_{\bar tg}}+\frac{s_{\bar tg}}{s_{tg}}$")}
     arms = {}
     for k, (c, m, l) in st.items():
         arms[k + "_t"] = {"label": l, "color": c, "marker": None}
         if m:
-            arms[k] = {"label": None, "color": c, "marker": m, "line": ""}
+            arms[k] = {"label": None, "color": c, "marker": m, "line": "", "open": K44}   # open: the massive target's line runs under its markers
     arms["k"] = {"label": "markers: networks", "color": "black", "marker": None, "line": "", "key": True}
     draw({"kind": "metric", "records": recs, "arms": arms, "xscale": "log", "xlabel": LIM["coll_tg"][1], "process": PROC, "process_loc": "lower right", "legend": "upper left", "legend_pt": "min",
           "h_mult": 1.6, "ylim": [-2.3, None], "fit_top": True, "fit_pad": 0.06, "ylabel": r"$\log(|\mathcal{M}|^2/F)-\log(|\mathcal{M}|^2/F)_{0.08}$"}, "scalars/ttg_deadcone_target")

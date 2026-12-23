@@ -31,7 +31,7 @@ LIM = {"soft_x": ("x", r"$x=2E_g/\sqrt{s}$", "soft"), "coll_tg": ("ctg", r"$1-\c
 K44 = "kit44" in sys.argv
 if K44:   # step 44's arm, our setup with F_m/2 in R's antenna's place (kit_zoom_kit44.json, kit_result_kit44.json)
     RUNS = {"final": RUNS["final"], "mantenna": "final_slim_mantenna", **RUNS}
-    ARMS = {"final": ARMS["final"], "mantenna": {"color": "green", "marker": "D", "label": r"slim, massive antenna"}, **ARMS}
+    ARMS = {"final": ARMS["final"], "mantenna": {"color": "green", "marker": "v", "label": r"slim, massive antenna"}, **ARMS}
 PROC = r"$e^+e^-\to t\bar t g$"
 MED, MSE = (r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", r"$\langle\log^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$")
 

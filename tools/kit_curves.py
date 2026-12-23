@@ -306,12 +306,13 @@ def raw_fig(data, runs, base):
             ax.plot(e["log_steps"], e["log_val"], color=ps.C.vermillion, marker="o", ms=2.5, label="validation")
         else:
             ax.plot(es, e["val_curve"], color=ps.C.vermillion, marker="o", ms=2.5, label="validation")
-        t, src = train_pair(e)
+        t, src = train_pair({**e, "reg": 0})   # an L2 term stays in the per-batch loss, as raw_jumps keeps it
         ax.plot(es, t, color=ps.C.green, marker="s", ms=2, ls="--",
                 label="training, as validation" if src == "train_eval" else "training, interval median")
         # linear within 10 nats of zero, where the curves end; logarithmic above, where the first steps sit
-        ax.set_yscale("symlog", linthresh=10.0, linscale=3.0)
-        ax.set_xlabel("training step"); ax.set_ylabel("loss (negative\nlog-likelihood, nats)")
+        if max(np.nanmax(e["loss"]), np.nanmax(e["log_val"] or [0])) > 30:   # a curve within 30 reads on a plain axis
+            ax.set_yscale("symlog", linthresh=10.0, linscale=3.0)
+        ax.set_xlabel("training step"); ax.set_ylabel(r"$\langle r^2/2\sigma^2+\log\sigma\rangle$")
         if lab:
             ps.process_label(ax, lab, loc="lower left")   # make_room moves the curves' tail above it
     ps.legend(axes.flat[0], "upper right")
