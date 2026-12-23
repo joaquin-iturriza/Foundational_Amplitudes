@@ -530,7 +530,7 @@ def main():
     exp, cfg, D = build(rd, work)
     std = float(np.asarray(exp.prepd_std[0]).ravel()[0])
     model = exp.model
-    theta0 = {k: v.detach().clone().cpu() for k, v in model.state_dict().items()}
+    theta0 = {k: v.detach().clone().cpu() for k, v in model.state_dict().items()}   # a scratch start is redrawn in the run's dtype: float64 gives another draw, so dist_rel and cka of a scratch float64 continuation are not from its own start
     params = [n for n, _ in model.named_parameters()]
     # the parent's features: the run's own init when it is the parent (no shrink_perturb), else the parent rebuilt
     ft = cfg.get("fine_tune", {}) or {}

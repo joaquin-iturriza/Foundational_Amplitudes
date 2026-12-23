@@ -252,7 +252,7 @@ def bars(v):
     return [gm(v) - min(v), max(v) - gm(v)]
 
 
-PANEL = ("changed: lr of all weights", "changed: lr of the output layer")
+PANEL = ("changed: lr of all weights", "changed: lr of the mean's output row")
 SHOWN = lambda tr, col: [a for a in (*(b for b in CTL if any(base(x) == b for x in col)), *col) if set(tr.get(a, {})) == set(SEEDS)]
 
 
