@@ -11,7 +11,7 @@
 
 Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -182,48 +182,37 @@ def ycut():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from kit_mc_madgraph import BAKAR_BIAS, BAKAR_CLASS, CLASS_SYM, YCUT_CLASSES
     G = "kit_{}_ee_uugg_me2_n100000_t{}_{}"
-    R, F, M = ({k: ARMS[a][k] for k in ("color", "marker", "label")} for a in ("R", "factor", "mlp"))
-    R["label"] = "final setup"
-    BULK = {"line": "--", "open": True}
-    # arm: (run names, style); every point at its true x (D866: no sideways offsets)
-    runs = {"R_hard": ([G.format("B", 3000, f"final_slimB_seeds_seed{s}") for s in (42, 43, 44)], R), "R": ([G.format("A", 1831, f"final_slim_seeds_seed{s}") for s in (42, 43, 44)], {**R, **BULK}),
-            "factor_hard": ([G.format("B", 3000, f"a2B_seeds_seed{s}") for s in (42, 43, 44)], F), "factor": ([G.format("A", 1831, f"hpo_asym_cont_seeds_seed{s}") for s in (42, 43, 44)], {**F, **BULK}),
-            "mlp": ([G.format("A", 14400, f"mlpmlp_s{s}") for s in (0, 1, 2)], {**M, **BULK})}
+    # arm: its run names
+    runs = {"final_hard": [G.format("B", 3000, f"final_slimB_seeds_seed{s}") for s in (42, 43, 44)], "final": [G.format("A", 1831, f"final_slim_seeds_seed{s}") for s in (42, 43, 44)],
+            "factor_hard": [G.format("B", 3000, f"a2B_seeds_seed{s}") for s in (42, 43, 44)], "factor": [G.format("A", 1831, f"hpo_asym_cont_seeds_seed{s}") for s in (42, 43, 44)],
+            "mlp": [G.format("A", 14400, f"mlpmlp_s{s}") for s in (0, 1, 2)]}
     ys, out, bias, cls = (1e-4, 1e-3, 1e-2), {}, [], []
     J = {y: {**load(f"mc_ycut/kit_mc_ycut1e-{k}.json"), **load(f"{RF}kit_mc_ycut1e-{k}_seedsAB34.json")} for y, k in zip(ys, (4, 3, 2))}
 
     def rec(recs, arm, x, v, name):
         m = float(np.median(v))
         recs.append({"arm": arm, "x": x, "y": m, "yerr": [m - min(v), max(v) - m]})
-        out[name] = {"med": m, "lo": min(v), "hi": max(v), "n": len(v)}
+        out[re.sub("^final", "R", name)] = {"med": m, "lo": min(v), "hi": max(v), "n": len(v)}
 
-    cl = [c for c in YCUT_CLASSES if c in J[1e-4][runs["R"][0][0]]["classes"]]
-    for a, (names, _) in runs.items():
+    cl = [c for c in YCUT_CLASSES if c in J[1e-4][runs["final"][0]]["classes"]]
+    for a, names in runs.items():
         for y in ys:
             assert all(J[y][k]["ycut"] == y for k in names)
             rec(bias, a, y, [J[y][k]["bias"] for k in names], f"{a}.{y:g}")
         for j, c in enumerate(cl):
             rec(cls, a, j, [J[1e-4][k]["classes"][c]["ratio"] for k in names], f"{a}.0.0001." + c.replace(" + ", "_").replace(" ", "_"))
-    kit = {"kf": {"color": "orange", "marker": "*", "line": "", "ms": 9, "zorder": 4}, "km": {"color": "grey", "marker": "*", "line": "", "ms": 9, "zorder": 4}}
     for y, f, m in zip((1e-2, 1e-3, 1e-4), BAKAR_BIAS["surr"], BAKAR_BIAS["mlp"]):
         bias += [{"arm": "kf", "x": y, "y": f}, {"arm": "km", "x": y, "y": m}]
     cls += [{"arm": "kf", "x": j, "y": BAKAR_CLASS[c][0], "yerr": BAKAR_CLASS[c][1]} for j, c in enumerate(cl) if c in BAKAR_CLASS]
-    keys = {f"k{i}": {**st, "line": "", "key": True} for i, st in enumerate((R, F, {**M, "open": True}))}
-    keys["k_kit"] = {"label": "KIT's own numbers", "color": "black", "marker": "*", "line": "", "ms": 9, "key": True}
-    tr = {"k_hard": {"label": "+hard", "color": "black", "marker": None, "key": True}, "k_bulk": {"label": "from scratch", "color": "black", "marker": None, "line": "--", "key": True}}
-    st = {a: {k: v for k, v in s.items() if k != "label"} for a, (_, s) in runs.items()}
-    for d in bias:   # the fixed y range below: nothing cut off
-        b, t = np.broadcast_to(d.get("yerr", 0), 2)
-        assert -0.95 < d["y"] - b and d["y"] + t < 0.12, d
-    draw({"kind": "metric", "yscale": "linear", "process": ROWS["ee_uugg_me2"], "legend_pt": "min", "h_mult": 1.5, "records": bias, "arms": {**keys, **tr, **st, **kit}, "xscale": "log",
-          "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$", "process_loc": "upper right", "legend": "lower right", "hline": {"y": 0, "label": None}, "xlim": [5e-5, 2e-2], "ylim": [-0.95, 0.12]}, "ycut_bias_seeds")
-    # the classes as rows, from scratch and +hard in panels of their own as the score figures; KIT's numbers are of networks trained on the bulk
-    row = lambda d: {"panel": int(d["arm"].endswith("_hard")), "row": CLASS_SYM[cl[d["x"]]], "arm": {"R": "final", "kf": "kit"}.get(a := d["arm"].replace("_hard", ""), a), "x": d["y"],
-                     "xerr": [float(v) for v in np.broadcast_to(d["yerr"], 2)]}
-    draw({"kind": "rows", "records": [row(d) for d in cls], "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "mlp": ARMS["mlp"],
-                                                                     "kit": {"label": "LLoCa + factor, KIT", "color": "black", "marker": "*", "dy": 0.22}},
-          "panels": [{"label": "from scratch"}, {"label": "+hard"}], "xscale": "linear", "xlabel": r"$\hat\sigma/\sigma$ in the class", "row_in": 0.26, "join": False,
-          "ticks_every": True, "legend": "upper left", "panel_loc": "upper right"}, "ycut_classes_seeds")
+    # rows: every value at its own x, the networks apart only vertically (D866); KIT's factor numbers are its test of our earlier from-scratch run
+    arms = {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "mlp": ARMS["mlp"],
+            "kf": {"label": "LLoCa + factor, KIT's test", "color": "black", "marker": "*", "dy": 0.22}, "km": {"label": "MLP, KIT's test", "color": "blue", "marker": "*"}}
+    def rowfig(recs, row, xl, name):
+        recs = [{"panel": int(d["arm"].endswith("_hard")), "row": row(d["x"]), "arm": d["arm"].replace("_hard", ""), "x": d["y"], "xerr": [float(v) for v in np.broadcast_to(d.get("yerr", 0), 2)]} for d in recs]
+        draw({"kind": "rows", "records": recs, "arms": {a: v for a, v in arms.items() if a in {d["arm"] for d in recs}}, "panels": [{"label": "from scratch"}, {"label": "+hard"}], "xscale": "linear", "xlabel": xl,
+              "row_in": 0.26, "join": False, "ticks_every": True, "legend": "upper left", "panel_loc": "upper right"}, name)
+    rowfig(sorted(bias, key=lambda d: -d["x"]), lambda y: rf"$y_{{\rm cut}}=10^{{{round(np.log10(y))}}}$", r"$\hat\sigma/\sigma-1$", "ycut_bias_seeds")
+    rowfig(cls, lambda j: CLASS_SYM[cl[j]], r"$\hat\sigma/\sigma$ in the class", "ycut_classes_seeds")
     print(json.dumps(out))
 
 

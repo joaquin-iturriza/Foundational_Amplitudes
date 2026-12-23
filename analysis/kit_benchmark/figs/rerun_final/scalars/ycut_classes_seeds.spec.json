@@ -404,7 +404,7 @@
   {
    "panel": 0,
    "row": "$c$",
-   "arm": "kit",
+   "arm": "kf",
    "x": 0.775,
    "xerr": [
     0.075,
@@ -414,7 +414,7 @@
   {
    "panel": 0,
    "row": "$s$",
-   "arm": "kit",
+   "arm": "kf",
    "x": 0.775,
    "xerr": [
     0.075,
@@ -424,7 +424,7 @@
   {
    "panel": 0,
    "row": "$cc$",
-   "arm": "kit",
+   "arm": "kf",
    "x": 0.48,
    "xerr": [
     0.0,
@@ -434,7 +434,7 @@
   {
    "panel": 0,
    "row": "$sc$",
-   "arm": "kit",
+   "arm": "kf",
    "x": 0.13,
    "xerr": [
     0.0,
@@ -444,7 +444,7 @@
   {
    "panel": 0,
    "row": "$ccc$",
-   "arm": "kit",
+   "arm": "kf",
    "x": 0.2,
    "xerr": [
     0.0,
@@ -470,7 +470,7 @@
    "color": "grey",
    "marker": "v"
   },
-  "kit": {
+  "kf": {
    "label": "LLoCa + factor, KIT",
    "color": "black",
    "marker": "*",
