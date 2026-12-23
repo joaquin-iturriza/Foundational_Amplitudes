@@ -408,7 +408,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 
 - folder: analysis/kit_twoloop/
 - runs: kit_twoloop_*, ho2_*, zz_smoke_*ho2_*
-- in flight:
+- in flight: worker ac860b39881e53a46 (steps [44] and [43]; no run)
 - status: running (2026-12-18: the 57 step-34/35 reruns read (collect FA-ccin2p3-eb464452, 59 lines); `fixed_batch_read.py step34` and `transfer_b2` drawn at 74359e419/623e6fe1a/5bfef75f2; fixes after cold reads and repo-reviewer to bed35f528, caption batch values at the last commit; step 36 two-loop set ready for Joaquin, sent to main 2026-12-18; numbers and the 24 worse cells in backups/studies_kit.txt)
 - his words:
   - "Fig 6. Okay, but we had seen improvements on 2 loops from fine tune, why not here, what's happening? We did see improvement in this case if I'm not misremembering, so what's going on? And again? why so few cells? I already asked this." (2026-12-23, on tree_ft_research_uugg_v3_med_abs_ln)

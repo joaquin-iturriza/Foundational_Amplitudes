@@ -35,46 +35,37 @@ def draw(key):
     base = os.path.join(fb.FIG, f"ft_gain_two_loop_{key}")
     lab = dict(s.PROC)
     spec = {"kind": "panels", "room": True, "out": base, "records": recs, "xscale": "log", "yscale": "log",
-            "xlabel": r"$D_{\rm train}$", "arms": ARMS, "ncols": 2, "sharey": False, "legend_panel": 4, "legend_pt": "min",
+            "xlabel": r"$D_{\rm train}$", "arms": ARMS, "ncols": 2, "sharey": False, "legend_panel": 0, "legend_pt": "min",
             "legend": "upper right", "panel_loc": "lower left",
             "panels": [{"label": f"{lab[p]}, {PROC[p][0]}\n{b}", "ylabel": s.YLAB[key]} for p in PROC
-                       for b in ("batch: each search's own", "batch: same for every model")]}
+                       for b in ("batch: chosen for each model", "batch: same for every model")]}
+
     def cells(col, v0):   # the D_train where all three seeds of a fine-tune lie below (LOWER) or above from scratch's
         t = []
         for p in PROC:
             q = []
-            for a, nm in (("T", "tree parent"), ("TLL", "larger parent")):
+            for a, nm in (("T", "blue"), ("TLL", "green")):
                 Ds = sorted(k[2] for k, v in out.items() if (k[0], k[1], k[3]) == (p, a, col) and v == v0)
                 if Ds:
                     q.append(f"{nm} at {', '.join(map(str, Ds))}")
             if q:
-                t.append(f"{s.PLAIN[p].replace(' (leading colour)', '')} ({', '.join(q)})")
+                t.append(f"{s.PLAIN[p].replace(' (leading colour)', '')}, {' and '.join(q)}")
         return "; ".join(t) or "nowhere"
-    fts = ("T", "TLL")
-    moved = [D for D in sorted({k[2] for k in kept if k[0] == "ggtt"})
-             if all(kept["ggtt", a, D][0] != kept["ggtt", a, D][1] for a in fts) and kept["ggtt", "scr", D][0] == kept["ggtt", "scr", D][1]]
-    fixed = [D for D in sorted({k[2] for k in kept if k[0] == "ggtt"}) if all(kept["ggtt", a, D][0] == kept["ggtt", a, D][1] for a in ("scr",) + fts)]
     s._draw(spec, base, (
-        "Where fine-tuning beats training from scratch at two loops, counting a D_train only when all three seeds of one "
-        f"lie beyond all three of the other. At each search's own batch (left) it wins for {cells(0, 'LOWER')}, and loses "
-        f"for {cells(0, 'HIGHER')}. At one batch for every model (right) it wins for {cells(1, 'LOWER')}, and loses for "
-        f"{cells(1, 'HIGHER')}. Elsewhere the seeds overlap. "
-        "The two columns differ in the batch alone: each search chose learning rate and batch together, and the right column "
-        "changes the batch but keeps that learning rate. A model whose search had already kept that batch does not move; the "
-        "others run at a pair of batch and learning rate their search did not choose. For g g -> t t~ at D_train = " + ' and '.join(map(str, moved)) + " this "
-        f"moves both fine-tunes and not from scratch; at D_train = {' and '.join(map(str, fixed))} all three had kept that batch "
-        "and the two columns are the same runs. "
-        f"{MEAS[key]} on KIT's held-out two-loop test events away from the phase-space edges, against the number of two-loop "
-        "training events D_train; lower is better. Each panel names its process and what the models learn: V_2/B, the "
-        "two-loop finite remainder over the Born, or V_2/B - U_2, U_2 its closed-form threshold logarithms, added back for "
-        "scoring; U_2 = 0 for g g -> H H. No fine-tune on V_2/B - U_2 has been run for the other two processes. \"from scratch\" = trained on those events only; \"tree parent\" = "
-        "started from a model pretrained on 22 tree-level datasets; \"tree + 1- + 2-loop parent\" (the larger parent) = from a model pretrained "
-        "on those, 7 one-loop datasets and KIT's other three two-loop sets. Dotted line: the error a perfect model would "
-        "show against KIT's values, which carry a Monte Carlo error for g g -> H H. Every point is one 8-trial "
-        "search of learning rate and batch, except e+e- -> u u~ g g, tree parent, at D_train = 3162 and 10000: two searches, "
-        "the better by validation loss shown (the first found a poor learning rate). The batch of the right column is the "
-        "second-smallest each search offered. Marker = median of three seeds (42, 43, 44, each its own training draw), bar = "
-        "smallest to largest seed."))
+        "Does fine-tuning beat training from scratch at two loops? A fine-tune wins where its whole bar lies below the grey "
+        f"one. With the batch size chosen for each model (left) that is {cells(0, 'LOWER')}; its whole bar lies above for "
+        f"{cells(0, 'HIGHER')}. With one batch size for every model (right) it wins for {cells(1, 'LOWER')}, and loses for "
+        f"{cells(1, 'HIGHER')}. Everywhere else the bars overlap.\n"
+        f"Vertical axis: {MEAS[key]} on held-out two-loop events, lower is better. Horizontal axis: D_train, the number of "
+        "two-loop training events. Grey: trained on those events only. Blue: first pretrained on 22 tree-level datasets. "
+        "Green: first pretrained on those, 7 one-loop datasets and the other three two-loop processes. Marker: median of "
+        "three seeds, each with its own training draw; bar: lowest to highest seed. Each panel names the process and what the "
+        "models learn: V_2/B, the two-loop finite part over the Born, or V_2/B - U_2, the same with its known threshold "
+        "logarithms U_2 subtracted and added back for scoring (U_2 = 0 for g g -> H H). Left: learning rate and batch size "
+        "both from that model's own search of 8 trials. Right: that learning rate, but one batch size per D_train for all "
+        "three models, the second smallest searched. Dotted: the error a perfect model would show, because KIT's g g -> H H "
+        "values carry a Monte Carlo error. For e+e- -> u u~ g g, blue at 3162 and 10000 comes from a second search, which "
+        "found a better learning rate than the first."))
     return base + ".png"
 
 
