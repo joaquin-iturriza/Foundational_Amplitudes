@@ -3,6 +3,8 @@ target's finite remainder that the two-loop IR structure fixes, per event, in KI
 KIT's hard strata. Values print to stdout only (KIT data, D809).
 
     python3 analysis/kit_twoloop/u2.py check
+    python3 analysis/kit_twoloop/u2.py check2  U2 against its version 2 (twoloop_constants.u2v2_*, loop_r step 30): per stratum
+                                               med|R|, the spread and the slope in the stratum's logarithm
     python3 analysis/kit_twoloop/u2.py fig     u u~ g g: med|R| per stratum against its depth, R = H2, H2 - H1^2/2,
                                                H2 - U2 (spec, figure and caption in the gitignored backups/.../u2/)
 
@@ -72,6 +74,41 @@ def check():
           f"(N_c/2 = {lf.KAP})")
 
 
+def check2():
+    import h5py
+    import twoloop_constants as tc
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from checks import D2L
+
+    def row(name, L, arms):
+        out = []
+        for a, r in arms.items():
+            q = np.percentile(r, [16, 84])
+            k = np.abs(r - np.median(r)) < 5 * (q[1] - q[0])      # slope only: a few points of the deepest strata are off by orders of magnitude; count printed
+            sl = np.polyfit(L[k], r[k], 1, cov=True) if np.ptp(L) > 0.1 and k.sum() > 9 else None
+            out.append(f"{a}: med|R|={np.median(np.abs(r)):.4g} spread={(q[1] - q[0]) / 2:.3g}"
+                       + (f" slope={sl[0][0]:+.3g}+-{np.sqrt(sl[1][0, 0]):.2g} ({(~k).sum()} of {k.size} points out)" if sl else ""))
+        print(name, " | ".join(out))
+
+    for stem in ("ho_gg_tt", "ho_uu_tt", "ho_gg_hh", "ho_ee_uugg"):
+        with h5py.File(os.path.join(D2L, stem + ".h5"), "r") as f:
+            for grp in ("bulk_test", "hard_test"):
+                for st, g in f[grp].items():
+                    v = g["singular_var"][:]
+                    if stem == "ho_ee_uugg":
+                        H1, H, p = g["H1"][:], g["H2"][:], g["momenta"][:]
+                        old, new, L = u2_uugg(H1, p), tc.u2v2_uugg(H1, p), np.log(np.maximum(v, 1e-12))
+                    elif "ratio_to_born" not in g:
+                        continue
+                    elif stem == "ho_gg_hh":
+                        H, old, new, L = g["ratio_to_born"][:], 0 * v, tc.u2v2_hh(v), np.log(v ** 2)
+                    else:
+                        ini = "gg" if stem == "ho_gg_tt" else "qq"
+                        H, c, L = g["ratio_to_born"][:], g["cos_theta"][:], np.log(v)
+                        old, new = u2_tt(v, c, ini), tc.u2v2_tt(v, c, ini)
+                    row(f"{stem} {grp}/{st}", L, {"V2": H, "V2-U2": H - old, "V2-U2v2": H - new})
+
+
 def _soft_p1(S, j, o):
     """<P1> of gluon j soft over the two LC orderings (loop_factor._soft_orderings, the one-loop tower)."""
     p1, _, w = lf._soft_orderings(S, j, o)
@@ -135,5 +172,7 @@ if __name__ == "__main__":
         fig()
     elif sys.argv[1:2] == ["check"]:
         check()
+    elif sys.argv[1:2] == ["check2"]:
+        check2()
     else:
         sys.exit(__doc__)
