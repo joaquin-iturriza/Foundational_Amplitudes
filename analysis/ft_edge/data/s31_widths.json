@@ -3,7 +3,13 @@
  "n_unreadable": 24,
  "n_ft": 567,
  "n_ft_without_scratch_twin": 476,
- "n_continuations": 120,
+ "n_continuations": 60,
+ "pairs": {
+  "n": 21,
+  "above_15": 2,
+  "6_to_15": 3,
+  "below_6": 16
+ },
  "cells": [
   {
    "recipe": "catalog_v4_datasaving_ee_ttbar_nlo.yaml",

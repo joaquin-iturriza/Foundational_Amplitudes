@@ -2,7 +2,13 @@
   sizes    one-loop t t~: the last step's val median and MSE of ln r, and the test median at the lowest validation loss, against D_train; S, SP, LP
   traj     one-loop t t~ at D_train = 1000 and 10^4 along k/T: the val median, and that of a new linear fit on the last block's output
   groups   the same runs: the distance of the embedding and three blocks from the start
-    python3 analysis/ft_edge/s31_fig.py [sizes|traj|groups]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
+  blocks   the distance of the embedding and of all eight blocks from the start, after the warmup and at the last step: both sizes, and one-loop b b~ -> Z Z
+           (the output layer is left out: the rebuilt step 0 of a fine-tune has another output layer than the run's, step31_design.txt)
+  second   one-loop b b~ -> Z Z, five arms: the last step's val median and MSE of ln r, and the test median at the lowest validation loss
+  btraj    the same runs along k/T: the val median, that of a new linear fit on the last block's output, the distance of three groups from the start
+  width    from scratch at a width sigma over from scratch at the target's own, against sigma / sigma_own and against 1e-5 sigma over scratch's error; all processes
+  angle    part D: |ln r| against 1 - |cos theta_t|, the parent on tree-level e+e- -> t t~ and its fine-tune on V/B
+    python3 analysis/ft_edge/s31_fig.py [sizes|traj|groups|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
 """
 import json, os, subprocess, sys
 
@@ -34,16 +40,20 @@ def plot(name, **spec):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
-def sizes(tr):
+def ends(tr, name, cells, panel, **spec):
+    """cells: [(arm, x, its key in tr)]; the last step's val median and MSE, and the test median at the lowest validation loss"""
     rec = []
     for p, get in enumerate((lambda s: s["val"]["med_r"], lambda s: s["val"]["mse"], lambda s: s["test_med"])):
-        for a in ARM:
-            for d, n in SIZE.items():
-                v = R.E(tr, f"{a} {d}", get)
-                rec.append({"panel": p, "arm": a, "x": n, "y": gm(v), "yerr": [gm(v) - float(v.min()), float(v.max()) - gm(v)]})
-    x = {"xlabel": r"training events $D_{\rm train}$", "yscale": "log", "label": ""}
-    plot("sizes", arms=arms(True), records=rec, process_loc="upper right",
-         panels=[{**x, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$"}, {**x, "ylabel": r"$\mathrm{MSE}_{\rm val}(\ln r)$"}, {**x, "ylabel": r"$\mathrm{med}_{\rm test}|\ln r|$"}])
+        for a, x, k in cells:
+            v = R.E(tr, k, get)
+            if v is not None:
+                rec.append({"panel": p, "arm": a, "x": x, "y": gm(v), "yerr": [gm(v) - float(v.min()), float(v.max()) - gm(v)]})
+    plot(name, records=rec, panels=[{"yscale": "log", "label": "", **panel, "ylabel": y} for y in (
+        r"$\mathrm{med}_{\rm val}|\ln r|$, step $8500$", r"$\mathrm{MSE}_{\rm val}(\ln r)$, step $8500$", r"$\mathrm{med}_{\rm test}|\ln r|$, lowest loss")], **spec)
+
+
+def sizes(tr):
+    ends(tr, "sizes", [(a, n, f"{a} {d}") for a in ARM for d, n in SIZE.items()], {"xlabel": r"training events $D_{\rm train}$"}, arms=arms(True), process_loc="upper right")
 
 
 def along(tr, name, what):
@@ -69,7 +79,111 @@ def groups(tr):
                          for g, n in (("embedding_frames", "embedding"), ("block0", "block 0"), ("block7", "block 7")) for d, l in (("d3", "1000"), ("d4", "10^4"))])
 
 
+B = ARM | {"SPw": ("from scratch, own $\\mu$, $37.5\\,\\sigma$", "orange", "s"), "LPs": ("fine-tuned, output row at lr$/9.6$", "purple", "^")}
+BBZZ = r"$b\bar b\to ZZ$, one loop"
+
+
+def b_arms(line):
+    return {a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": line} for a, (l, c, m) in B.items()}
+
+
+def second(tr):
+    ends(tr, "second", [(a, i + 1, a) for i, a in enumerate(("S", "SP", "SPw", "LP", "LPs"))], {"xlabel": " ", "xticks": []}, arms=b_arms(""), xscale="linear", process=BBZZ, process_loc="upper left")
+
+
+def blocks(tr):
+    rec, pan, names = [], [], ["embedding_frames"] + [f"block{i}" for i in range(8)]
+    for t, l in ((" d3", r"$e^+e^-\to t\bar t$, $10^3$ events"), (" d4", r"$e^+e^-\to t\bar t$, $10^4$ events"), ("", r"$b\bar b\to ZZ$, $3162$ events")):
+        for k in (885, T):
+            if "S" + t not in tr:
+                continue
+            for a in B:
+                for i, g in enumerate(names):
+                    v = [s["dist_rel"][g] for st in tr.get(a + t, {}).values() for s in st if s["step"] == k and "val" in s]
+                    if v:
+                        add(rec, len(pan), a, i, v)
+            pan.append({"label": f"{l}, $k={k}$", "loc": "upper left", "xlabel": "embedding, then blocks", "xticks": list(range(9)), "xticklabels": ["emb."] + [str(i) for i in range(8)],
+                        "yscale": "log", "ylim": [1e-2, 3], "ylabel": r"$\|\theta_k-\theta_0\|/\|\theta_0\|$"})
+    plot("blocks", arms=b_arms("-") | {a + "b": {"label": None, "color": c, "band": True} for a, (_, c, _) in B.items()}, records=rec, xscale="linear", process="one loop", process_loc="lower right", panels=pan)
+
+
+def btraj(tr):
+    rec, dist = [], lambda g: lambda s: s["dist_rel"][g]
+    what = [(r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s: s["val"]["med_r"]), (r"$\mathrm{med}_{\rm val}|\ln r|$, refitted output layer", lambda s: s["refit_blocks"]["b7"]),
+            *((r"$\|\theta_k-\theta_0\|/\|\theta_0\|$, " + n, dist(g)) for g, n in (("embedding_frames", "embedding"), ("block0", "block 0"), ("block7", "block 7")))]
+    for p, (_, f) in enumerate(what):
+        for a in B:
+            for i, s0 in enumerate(tr[a][43]):
+                if s0["step"]:
+                    add(rec, p, a, s0["step"] / T, [f(st[i]) for st in tr[a].values()])
+    plot("btraj", arms=b_arms("-") | {a + "b": {"label": None, "color": c, "band": True} for a, (_, c, _) in B.items()}, records=rec, process=BBZZ, process_loc="lower left",
+         panels=[{**KX, "label": "", "ylabel": y, "vlines": [0.1]} for y, _ in what])
+
+
+WIDTH = {"tt_w": (r"$e^+e^-\to t\bar t$, one loop, four $\sigma$", "blue", "o"), "tt_D": (r"the same, three $D_{\rm train}$", "sky", "v"),
+         "zz1": (r"$b\bar b\to ZZ$, one loop", "vermillion", "s"), "zz0": (r"$b\bar b\to ZZ$, tree level", "orange", "D"), "uu": (r"$u\bar u\to d\bar dg$, one loop, two $D_{\rm train}$", "green", "^")}
+
+
+def widths(tr):
+    """[(arm, sigma, sigma_own, errors at sigma, errors at the own width)], validation medians at step 8500; u u~ -> d d~ g test medians (loop_transfer_uudd)"""
+    out = [("tt_D", R.S_PAR, .146, R.E(tr, f"SP {d}"), R.E(tr, f"S {d}")) for d in SIZE]
+    out += [("zz1", w, .570, R.E(tr, a), R.E(tr, "S")) for a, w in (("SP", R.S_PAR), ("SPw", R.S_WIDE)) if R.E(tr, a) is not None]
+    for n, target, own, arms_ in (("14r", "ee_ttbar_nlo", .146, {"sd0p3611": .361, "sd0p8938": .894, "sd2p212": 2.21, "sd5p474": R.S_PAR}), ("6", "bbx_zz", 2.30, {"SP": 5.48})):
+        t, v = json.load(open(f"{R.DATA}/step{n}_traj.json")), {}
+        for r in json.load(open(f"{R.DATA}/step{n}_runs.json")):
+            if r["target"] == target and r["arm"] in ("S", *arms_):
+                v.setdefault(r["arm"], []).append(t[r["run_dir"]]["steps"][-1]["val"]["med_r"])
+        out += [("tt_w" if n == "14r" else "zz0", w, own, np.array(v[a]), np.array(v["S"])) for a, w in arms_.items()]
+    u = json.load(open(os.path.join(ROOT, "analysis", "loop_transfer_uudd", "data", "edge_read.json")))["runs"]
+    for d in ("d4", "d6"):
+        e = lambda a: np.array([u[f"{d}_{a}_s{s}"]["all"] for s in (42, 43, 44)])
+        out.append(("uu", 1.20, 1.154, e("SP"), e("S")))
+    return out
+
+
+def width(tr):
+    rec, tab = [], []
+    for a, w, own, x, y in widths(tr):
+        q, b = R.ratio(x, y)
+        dodge = 1.12 ** sum(t["arm"] == a and t["sigma"] == w for t in tab) * (1.12 if a == "tt_D" else 0.94 if a == "zz1" else 1)   # points at one sigma / sigma_own side by side
+        tab.append({"arm": a, "sigma": w, "rho": w / own, "floor_over_E": 1e-5 * w / gm(y), "q": q, "b": b})
+        rec += [{"panel": p, "arm": a, "x": tab[-1][k] * (dodge if p == 0 else 1), "y": q, "yerr": [q - q / b, q * b - q]} for p, k in enumerate(("rho", "floor_over_E"))]
+    xs = np.geomspace(1e-5, 30, 60)
+    for a, k in (("k1", 1), ("k2", 2)):
+        rec += [{"panel": 1, "arm": a, "x": float(x), "y": float(max(1, k * x))} for x in xs]
+    json.dump(tab, open(os.path.join(R.DATA, "s31_width_cost.json"), "w"), indent=1)
+    y = {"yscale": "log", "label": "", "hlines": [1.0], "ylabel": r"$\mathrm{med}|\ln r|(\sigma)\,/\,\mathrm{med}|\ln r|(\sigma_{\rm own})$"}
+    plot("width", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": ""} for a, (l, c, m) in WIDTH.items()}
+         | {"k1": {"label": r"$\max(1,\,x)$ and $\max(1,\,2x)$", "color": "grey", "marker": "", "line": "--"}, "k2": {"label": None, "color": "grey", "marker": "", "line": "--"}},
+         records=rec, process="", panels=[{**y, "xlabel": r"$\sigma\,/\,\sigma_{\rm own}$"}, {**y, "xlabel": r"$10^{-5}\,\sigma\,/\,\mathrm{med}|\ln r|(\sigma_{\rm own})$"}])
+
+
+def angle(tr):
+    import s26_edge as Ed, s26_read as S
+    import s31_angle as A
+    from s26_fig import BINS
+    z = np.load(A.NPZ); w = (z["q"] > A.QS[0]) & (z["q"] < A.QS[1]); rec = []
+    c0 = np.load(Ed.NPZ)["c"].astype(float); sets = [("par", z["c"][w], np.abs(z["lnr"][w]) + 1e-12)]
+    for (a, s), rd in S.runs().items():
+        f = os.path.join(S.OUT, S.name(rd) + "_pool.npz")
+        if a == "LP" and os.path.exists(f):
+            y = np.load(f); new = np.ones(Ed.N_POOL, bool); new[Ed.draw(s)] = False
+            sets.append(("ft", c0[new], np.abs(y["lnr"][list(y["steps"]).index(S.T)].astype(float)[new]) + 1e-12))
+    for p, side in enumerate((-1, 1)):
+        for a in ("par", "ft"):
+            for lo, hi in zip(BINS, BINS[1:]):
+                v = [(float(np.exp(np.log(1 - np.abs(c[m])).mean())), float(np.exp(np.log(r[m]).mean()))) for b, c, r in sets if b == a
+                     if (m := (c * side > 0) & (1 - np.abs(c) >= lo) & (1 - np.abs(c) < hi)).sum() >= 10]
+                if v:
+                    add(rec, p, a, gm([x for x, _ in v]), [q for _, q in v])
+    lab = {"par": ("pretrained network, $|\\mathcal{M}|^2$ at tree level", "black", "o"), "ft": ("fine-tuned from it, one-loop $V/B$", "sky", "v")}
+    plot("angle", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": "-"} for a, (l, c, m) in lab.items()} | {a + "b": {"label": None, "color": c, "band": True} for a, (_, c, _) in lab.items()},
+         records=rec, process=r"$e^+e^-\to t\bar t$", process_loc="upper right", panels=[
+             {"label": l, "loc": "lower left", "yscale": "log", "ylabel": r"$|\ln r|$, geometric mean", "xlabel": r"$1-|\cos\theta_t|$"} for l in (r"$\cos\theta_t<0$", r"$\cos\theta_t>0$")])
+
+
 if __name__ == "__main__":
     tr, _ = R.load()
-    for n in sys.argv[1:] or ("sizes", "traj", "groups"):
-        {"sizes": sizes, "traj": traj, "groups": groups}[n](tr)
+    F = {f.__name__: f for f in (sizes, traj, groups, blocks, second, btraj, width, angle)}
+    for n in sys.argv[1:] or F:
+        F[n](tr)

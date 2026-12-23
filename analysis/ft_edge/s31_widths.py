@@ -39,7 +39,7 @@ def read(path, out_json=f"{HERE}/data/s31_widths.json"):
     # warm_start_idx does not tell them apart, base_experiment sets it to 0 on every run
     cont = lambda r: bool(r.get("resumed")) or (None not in r.get("steps", [None]) and r["steps"][1] > r["steps"][0])
     ok = [r for r in rows if r.get("std") and "sigma_stage" not in r["rd"] and not cont(r)
-          and "zz_" not in r["rd"] and "_cont_" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
+          and "zz_" not in r["rd"] and not re.search(r"ftedge_s\d+_cont_", r["rd"]) and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
     vb = lambda r: r["switch"] == "vb" or r["target"].get("target_over_born") == "True"
     kind = lambda r: "V/B" if vb(r) else "R" if r["target"].get("target_physics_factor") == "True" else "|M|^2"
     # over_born_tree_r and over_born_on_r keep tree pools and named processes on R: a one-loop target stays V/B
@@ -68,9 +68,13 @@ def read(path, out_json=f"{HERE}/data/s31_widths.json"):
     for c in cells:
         assert c["own_spread"] < WIDE, f"{c['recipe']} {c['target']}: from-scratch widths differ by x{c['own_spread']:.2f}, not one target"
     assert cells, "no fine-tune with a from-scratch twin: nothing written"
+    # one pair per recipe, target and parent's width: parents whose pooled widths agree to 0.1 count once
+    g = {(c["recipe"], c["target"], round(c["sigma_parent"], 1)): c["rho"] for c in cells}
+    pairs = {"n": len(g), "above_15": sum(v > 15 for v in g.values()), "6_to_15": sum(6 <= v <= 15 for v in g.values()), "below_6": sum(v < 6 for v in g.values())}
+    print(pairs)
     lone = [dict(recipe=k[0], target=k[1], parent=k[2], sigma_parent=k[3], n_ft=n) for k, n in alone.most_common()]
     json.dump({"n_runs": len(rows), "n_unreadable": sum("error" in r for r in rows), "n_ft": sum(c["n_ft"] for c in cells), "n_ft_without_scratch_twin": sum(alone.values()),
-               "n_continuations": sum(cont(r) for r in rows), "cells": cells, "without_scratch_twin": lone},
+               "n_continuations": sum(cont(r) and "sigma_stage" not in r["rd"] for r in rows), "pairs": pairs, "cells": cells, "without_scratch_twin": lone},
               open(out_json, "w"), indent=1)
     for c in cells:
         print(f"{c['rho']:8.2f} {c['sigma_parent']:7.3f} {c['sigma_own']:7.3f} x{c['own_spread']:.2f} n{c['n_ft']:4d} {c['target']:6s} {c['recipe'][:48]:48s} {c['parent'][-60:]}")

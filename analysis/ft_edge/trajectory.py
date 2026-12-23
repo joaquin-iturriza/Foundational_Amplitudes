@@ -656,7 +656,7 @@ def main():
     if os.path.abspath(ckdir) != os.path.join(rd, "models"):
         import gzip
         rec["kept"] = []
-        for p in ck[-1:]:    # the last step alone stays with the run (CC's disk, 2026-12-23: 14 MB a step, and no read took the first)
+        for p in ck[-1:]:    # the last step alone stays with the run (CC's disk, 2026-12-23: 14 MB a step; h8_read.py, which reads step 1, needs --keep-steps)
             dst = os.path.join(rd, "models", os.path.basename(p) + ("" if p.endswith(".gz") else ".gz"))
             with open(p, "rb") as fi, gzip.open(dst, "wb", compresslevel=9) as fo:
                 shutil.copyfileobj(fi, fo)
