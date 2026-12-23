@@ -42,8 +42,9 @@
    "label": "fine-tuned, fitted head,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "sky",
    "marker": "v",
-   "ms": 2.5,
-   "line": "-"
+   "ms": 3.5,
+   "line": "-",
+   "zorder": 5
   },
   "LPb": {
    "label": null,
@@ -54,8 +55,9 @@
    "label": "fine-tuned, its head,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "#4d4d4d",
    "marker": "P",
-   "ms": 2.5,
-   "line": "-"
+   "ms": 5,
+   "line": "-",
+   "lw": 2.4
   },
   "Cb": {
    "label": null,

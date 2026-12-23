@@ -25,14 +25,16 @@
    "color": "sky",
    "marker": "v",
    "ms": 4,
-   "line": ""
+   "line": "",
+   "zorder": 5
   },
   "C": {
    "label": "fine-tuned, its head,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "#4d4d4d",
    "marker": "P",
    "ms": 4,
-   "line": ""
+   "line": "",
+   "lw": 2.4
   }
  },
  "records": [

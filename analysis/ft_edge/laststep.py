@@ -106,11 +106,13 @@ def main():
                 add(krec, len(K) - 1, a, xx, dev[:, n].tolist())
             cl.setdefault("dev_max", {}).setdefault("sqrts" if j == 0 else "cos", {})[a] = r3(dev.max())
     # the squared error of each network without its n largest errors: how many events carry the reversal
-    P.append({"label": "", "ylabel": r"MSE$_{\rm val}(\ln V/B)$ without the" + "\n" + r"$n$ largest $|\ln r|$", "yscale": "log", "xlabel": "$n$ of 5000 events", "xscale": "linear",
+    P.append({"label": "", "ylabel": r"MSE$_{\rm val}(\ln V/B)$ without the" + "\n" + r"$n$ largest $|\ln r|$", "yscale": "log", "xlabel": "$n$ of 5000 events",
+              "xticks": [float(np.log10(n + 1)) for n in (0, 1, 3, 10, 25, 50)], "xticklabels": ["0", "1", "3", "10", "25", "50"],   # drawn at log10(n + 1): plot.py's panels share one xscale
               "yticks": [1e-10, 1e-9, 1e-8, 1e-7, 1e-6], "yticklabels": [f"$10^{{{k}}}$" for k in range(-10, -5)]})
     for a in ARMS:
         for n in NDRAW:
-            add(rec, 4, a, n, [np.sort(r ** 2)[:len(r) - n].mean() for r in ev[a]])
+            add(rec, 4, a, float(np.log10(n + 1)), [np.sort(r ** 2)[:len(r) - n].mean() for r in ev[a]])
+            cl.setdefault("without_n", {}).setdefault(a, {})[f"n{n}"] = r3(rec[-2]["y"])
     for a in ARMS:
         top = [np.sort(r ** 2)[::-1][:50].sum() / (r ** 2).sum() for r in ev[a]]
         thr = [(r[q < np.quantile(q, QE[1])] ** 2).sum() / (r ** 2).sum() for r in ev[a]]
@@ -147,6 +149,8 @@ def main():
         cl.setdefault("regions", {})[f"{x}/{y}"] = {k: {"ratio": r3(gm([d[k] for d in per[x]]) / gm([d[k] for d in per[y]])),
                                                         "band": r3(band([d[k] for d in per[x]], [d[k] for d in per[y]]))} for k in per[x][0]}
     base = {"kind": "panels", "sharey": False, "legend_spare": True, "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "upper right"}
+    arms["LP"].update(zorder=5, ms=3.5)   # drawn over the other fine-tune, whose curve it meets at the largest errors
+    arms["C"].update(lw=2.4, ms=5)
     true = {"true": {"label": "true", "color": "black", "marker": "o", "ms": 6, "open": True, "line": ""}}
     R, rrec = [], []   # the four regions the ratios above are read in, drawn as s8_dist's test-set figure
     for i, (k, lab) in enumerate((("top10_M2", r"10% largest $V/B$"), ("bottom50_M2", r"50% smallest $V/B$"), ("singular10_ymin", RO.REG["singular10_ymin"]), ("rest", RO.REG["rest"]))):
