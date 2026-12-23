@@ -17419,7 +17419,7 @@ in size at the others. For the other runs the shared start is taken from the see
 comparisons above again without the from-scratch seed that shares its parent's start (seed 43 for the parent retrained
 at $s_p=43$) and, as a control, without each of the other two seeds instead. This read was set after the data were seen,
 with no outcome rule stated beforehand. A ratio is resolved when it lies outside its band, the larger of the two arms'
-largest over smallest seed, which narrows when a seed is left out, whichever it is.
+largest over smallest seed, which can only narrow when a seed is left out, whichever it is.
 Of the $176$ comparisons with from scratch on this target, over arms, sizes, regions and measures, $25$ move
 between resolved and unresolved without the shared seed; without one of the other two seeds $34$ and
 $20$ move. Of the $62$ on the one-loop $2\to2$ targets $6$ move, and $6$ and $6$ without the others. None of either
@@ -17429,7 +17429,8 @@ $10^3$) and without the shared one ($0.972$ and $1.03$, bands $1.43$ and $1.45$)
 moves it further at each size, to $1.02$ at $10^2$ without seed 43 and to $1.09$ at $10^3$ without seed 44
 (Fig.~\ref{fig:uuddg_seed_overlap}).
 At $10^4$ the median error of the eight pretrained arms of p.~\pageref{par:uuddg-none} against from scratch (their MSE
-was not read) rests on one from-scratch run, seed 42 (Fig.~\ref{fig:uuddg_seed_overlap_parents}), which ends at $0.0070$ against $0.0152$ and $0.0144$ at seeds 43 and 44.
+was not read) rests on one from-scratch run, seed 42 (Fig.~\ref{fig:uuddg_seed_overlap_parents}), which ends at
+$0.0070$ against $0.0152$ and $0.0144$ at seeds 43 and 44.
 With all seeds one arm lies below from scratch beyond its band. Without seed 42 all eight do, from scratch lying $1.85$
 to $2.34$ times above them (bands at most $1.36$), and without seed 43 or 44 none does. The arm whose parent trained at
 seed 43 follows the others: it is resolved without seed 42 ($2.02$, band $1.23$), whose start it does not share, and not
