@@ -82,8 +82,9 @@ DESIGN
 
 8. What brings a withheld finding back. Its worker reports it again when the last check closes (rules text). If that report is
    a ROUTINE one and nothing is missing any more, take prints it, lists the withheld ids under it, counts it as for him,
-   and the holder wakes for it. A withheld hand-back has used no words-check up, so a fresh worker that closes its
-   predecessor's last check is not held for want of a new one (bab5f19de3, 12-22).
+   and the holder wakes for it. A hand-back that take found unchecked has used no words-check up, so a fresh
+   worker that closes its predecessor's last check is not held for want of a new one. One whose code line alone was behind
+   has: the main session may have sent it.
 
 EVIDENCE (the built code on copies; scratchpad rep3.py, replay.py; sections and HEAD of each moment from git)
 - 12-21 to 12-23, 264 reports of studies at their real take times: 112 not held back, 71 of them with the code line (their
@@ -93,6 +94,11 @@ EVIDENCE (the built code on copies; scratchpad rep3.py, replay.py; sections and 
   The other way, same scan: seven whose first line says "not ready" or "not reviewed" are not held back. Four have the code
   line only (5692c9d1ab, a5fc4581ba, 99a7506d0c on 12-21, c6dbccdc98 on 12-22); three have nothing missing: 88e8e37461 (12-21,
   before the `- open review:` line was a rule), and 067af396d1 and ee41a38c4c, whose reviews had closed by their real take.
+- Point 8's words-check rule on the same three days (268 reports by now, rep4.py): not held back 112 without it, 115 with it;
+  the three are messages with the code line (5b7d7d2032, c9d1b8645e, ab201446bc), none says it is unreviewed. bab5f19de3
+  (12-23 05:39) stays held: only the code line was missing at its predecessor's hand-back. Tried: a message also goes with
+  a predecessor's hand-back of that kind. It lets bab5f19de3 through and 20 more, among them a1d470b2a7 "nothing for Joaquin
+  yet" and c7262d403e, called ready; not kept. bab5f19de3's cost is one line in take and a new words-check.
 - Tonight, 12 reports: none straight through, four takes (21:43 the redrawn figure with both its corrections, 22:01
   nothing, 22:18 the step-9 result with the ZZZ first look held back, 22:28 nothing) in place of 12 messages.
 
