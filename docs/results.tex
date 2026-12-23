@@ -15502,8 +15502,8 @@ error from scratch at the parent's standardization, $0.854$ in the fine-tune wit
 is larger in the latter, $0.0261$ against $0.0104$ from scratch at the same standardization.
 How many events carry the reversal we read by leaving out the largest errors of each network, with cuts set after the data (Fig.~\ref{fig:ftedge_s22b_last}, bottom). Without the $10$ largest the fine-tune's squared error is $0.522$ times
 that from scratch, within the band ($2.67$); without the $25$ largest it is $0.342$ times (band $1.80$) and without the $50$ largest $0.223$ times (band $1.67$), in agreement with the median. The fine-tune is thus the more accurate of
-the two on almost all events, and has the larger errors on a few. A cut on the angle alone, the same for both, does not resolve the order at $0.99$ ($0.267$, band $13.6$), since what is left is
-dominated by a few events near the threshold in $8$ of their $9$ seeds. It does at $0.97$ ($0.147$, band $2.52$), again in agreement with the median. We have not tested why the errors are large at the end of the angular range.
+the two on almost all events, and has the larger errors on a few. A cut on the angle alone, the same for both, does not resolve the order at $0.99$ ($0.267$, band $13.6$), since in $8$ of the $9$ seeds of the two
+networks the $2\%$ of events of lowest $\sqrt s$ hold more than half of what is left. It does at $0.97$ ($0.147$, band $2.52$), again in agreement with the median. We have not tested why the errors are large at the end of the angular range.
 % src: python3 analysis/ft_edge/s22b_traj_fig.py --claims @abe16336b
 % claim: final.LP/SPatS.train_mse.ratio=0.152
 % claim: final.LP/SPatS.train_mse.band=1.91
@@ -15515,7 +15515,7 @@ dominated by a few events near the threshold in $8$ of their $9$ seeds. It does 
 % claim: final.gm.SPatS.val_over_train_mse=63.2
 % claim: final.gm.LP*.val_over_train_mse=2.24
 % claim: final.gm.SP*.val_over_train_mse=3.23
-% src: python3 analysis/ft_edge/laststep.py @59011a4fa
+% src: python3 analysis/ft_edge/laststep.py @cc2f2bb70
 % claim: top3.LP.share_min=0.919
 % claim: top3.LP.n_events=5
 % claim: top3.LP.abscos_min=0.976
@@ -15540,14 +15540,14 @@ dominated by a few events near the threshold in $8$ of their $9$ seeds. It does 
 % claim: cos_cut.c1.band=2.52
 % claim: cut99_threshold.n_above_half=8
 % claim: cut99_threshold.n=9
-% allow: 34000 385 5000 0.99 0.97 10 25 50 because the horizon, the batch size, the validation events, the cuts on the angle and the numbers of events left out
+% allow: 34000 385 5000 0.99 0.97 10 25 50 2 because the horizon, the batch size, the share of lowest sqrt(s), the validation events, the cuts on the angle and the numbers of events left out
 
 The fine-tune's edge in the median holds in every region at the last step: over the network from scratch the ratio is between $0.347$ and $0.405$ in the four
 regions of Fig.~\ref{fig:ftedge_s22b_lastreg}. The cost of the parent's standardization does not. In the $2\%$ of events of lowest $\sqrt s$, below $374$ GeV, a share set after the data, the
 network from scratch at the parent's standardization is level with the one at the target's own ($1.18$, band $1.45$), and the fine-tune is below the latter ($0.513$,
 band $1.40$). The former stays level up to the lowest $5\%$ ($1.33$, band $1.68$) and no longer at $10\%$ ($2.10$, band $1.52$). Above the $2\%$ the ratios are $5.52$ (band $1.29$) and $2.03$ (band $1.33$). The mean of $V/B$ in bins of $\sqrt s$ and $\cos\theta_t$ is reproduced
 within $3.45\times10^{-3}$ by every seed of the four networks (Fig.~\ref{fig:ftedge_s22b_lastkin}).
-% src: python3 analysis/ft_edge/laststep.py @59011a4fa
+% src: python3 analysis/ft_edge/laststep.py @cc2f2bb70
 % claim: sqrts_low.q3.SPatS/S.ratio=1.33
 % claim: sqrts_low.q3.SPatS/S.band=1.68
 % claim: sqrts_low.q4.SPatS/S.ratio=2.10
@@ -15661,14 +15661,14 @@ parent's output layer kept; geometric mean over seeds, band the lowest and highe
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_last.pdf}
 \caption{At the last step the fine-tune with the fitted head is below the network from scratch at the same standardization in the median at every angle and
-energy, while a few events with $\cos\theta_t$ close to $-1$ raise its squared error: without the few largest errors of each network the order of the two is that of the median. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, step $34000$ of $34000$, $5000$ validation
+energy, while a few events with $\cos\theta_t$ close to $-1$ raise its squared error (bottom): with all events it is the larger of the two, and from $n=5$ largest errors left out it is the smaller, as in the median, beyond the band from $n=25$ on. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, step $34000$ of $34000$, $5000$ validation
 events, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, $\theta_t$ the angle between the electron beam and the top quark. Left: median $|\ln r|$; right: mean of $\ln^2r$; top in bins of the centre-of-mass energy $\sqrt s$, narrower at low $\sqrt s$, middle in
-bins of $\cos\theta_t$. Bottom: mean of $\ln^2r$ over the events left when the $n$ with the largest $|\ln r|$ are taken out, for each network its own. In the lowest bin of $\cos\theta_t$ and at $n=0$ the two fine-tunes lie on top of each other. Networks at batch $385$ and learning rate (lr) $1.8\times10^{-3}$; $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both
+bins of $\cos\theta_t$. Bottom: mean of $\ln^2r$ over the events left when the $n$ with the largest $|\ln r|$ are taken out, for each network its own, the axis logarithmic in $n+1$. In the lowest bin of $\cos\theta_t$ and at $n=0$ the two fine-tunes lie on top of each other. Networks at batch $385$ and learning rate (lr) $1.8\times10^{-3}$; $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both
 fine-tunes); ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds (three for the fine-tunes, six from
 scratch), bands the lowest and highest seed.}
 \label{fig:ftedge_s22b_last}
-% allow: 3162 34000 5000 385 1.8 10 1 2 0 because the training size, the horizon, the validation events, the setting, the end of the angle's range, the square and no event left out
-% figure: analysis/ft_edge/data/s22b_last_spec.json (laststep.py @59011a4fa) drawn by tools/plot.py
+% allow: 3162 34000 5000 385 1.8 10 1 2 0 5 25 because the training size, the horizon, the validation events, the setting, the end of the angle's range, the square, no event left out and where the order resolves (claimed in par:ftedge_tail)
+% figure: analysis/ft_edge/data/s22b_last_spec.json (laststep.py @cc2f2bb70) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
