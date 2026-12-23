@@ -117,14 +117,38 @@ def plan():
     return out
 
 
-def label():
+# the pair series whose last points leave the straight approach to the limit: MadLoop's precision or the amplitude?
+DOUBT = [("v4_bg_bgg_nlo", "23:z0.15:c-0.7"), ("v4_gg_bbxg_nlo", "24:z0.15:c-0.7"), ("v4_bg_bgg_nlo", "34:z0.15:c-0.7"),
+         ("v4_bg_bgg_nlo", "34:z0.5:c-0.7")]
+
+
+def rotated():
+    """the same series, every point also turned rigidly in space three times: V/B does not change, so the spread of its values
+    is MadLoop's own error. [(kind 'rot', name|rot, series key#turn, x, momenta)]"""
+    from scipy.spatial.transform import Rotation
+    out = []
+    for kind, name, key, x, p in plan():
+        if (name, key) in DOUBT:
+            for r in range(4):
+                q = p.copy()
+                if r:
+                    q[:, 1:] = Rotation.random(random_state=r).apply(p[:, 1:])
+                out.append(("rot", name + "|rot", f"{key}#{r}", x, q))
+    return out
+
+
+def label(only=None):
+    """only: one process of plan(), or 'rot' for rotated(); all of plan() without it"""
     import datagen
     import mg5_pipeline_final as mg
     import colour_born as CB
     by = {}
-    for k in plan():
+    for k in rotated() if only == "rot" else plan():
         by.setdefault(k[1], []).append(k)
-    for name, ks in by.items():
+    for key, ks in by.items():
+        name = key.split("|")[0]
+        if only not in (None, "rot", name):
+            continue
         try:
             if not datagen.virt_backend_ready(name)[0]:
                 assert not os.path.exists(datagen._virt_standalone_dir(name)), f"a standalone that is not ready: {datagen.virt_backend_ready(name)[1]}"
@@ -134,13 +158,13 @@ def label():
             val, ok, born, _ = mg.lhe_label_virt(name, P)
             rec = {"pdg": pdg, "model": str(mg.PROCESSES[name].get("model")), "kind": [k[0] for k in ks], "key": [k[2] for k in ks],
                    "x": [k[3] for k in ks], "p": P.tolist(), "c0": [float(v / b) if o else None for v, b, o in zip(val, born, ok)]}
-            if sum(abs(x) in (1, 2, 3, 4, 5, 6, 21) for x in pdg) > 3:
+            if only != "rot" and sum(abs(x) in (1, 2, 3, 4, 5, 6, 21) for x in pdg) > 3:
                 b, C0, CC, legs, _ = CB.setup(name)
                 rec["cc"] = np.round([CB.colour_correlations(b, C0, CC, q)[0] for q in P], 11).tolist()
                 rec["cc_legs"] = [int(x) for x in legs]
         except Exception as ex:   # one process that cannot be labelled is listed, the others go on
             rec = {"error": f"{type(ex).__name__}: {str(ex)[:300]}"}
-        print("PUBPT " + json.dumps({name: rec}), flush=True)
+        print("PUBPT " + json.dumps({key: rec}), flush=True)
     print("PUBPT_DONE", flush=True)
 
 
@@ -161,6 +185,12 @@ def read():
         if "error" in r:
             continue
         p, c0 = np.array(r["p"]), np.array([np.nan if v is None else v for v in r["c0"]])
+        if name.endswith("|rot"):
+            for k in sorted({z.split("#")[0] for z in r["key"]}):
+                x = sorted({v for v, z in zip(r["x"], r["key"]) if z.split("#")[0] == k}, reverse=True)
+                v = [[c0[j] for j, z in enumerate(r["key"]) if z.split("#")[0] == k and r["x"][j] == u] for u in x]
+                res[f"{name}:{k}"] = dict(x=x, spread=[float(np.ptp(q)) for q in v], median=[float(np.nanmedian(q)) for q in v])
+            continue
         parts = {}
         loop_factor(p.reshape(len(p), -1), np.tile(r["pdg"], (len(p), 1)), soft_x0=0.7, forward="published", parts=parts,
                     cc=np.array(r["cc"]) if "cc" in r else None, cc_legs=r.get("cc_legs"))
@@ -180,6 +210,9 @@ def read():
             res[f"{name}:{kk[0]}:{kk[1]}"] = o
     json.dump(res, open(OUT.replace(".json", "_read.json"), "w"))
     for k, o in res.items():
+        if "spread" in o:
+            print(k, "V/B's spread over four orientations of the same point", dict(zip(np.round(o["x"], 9), np.round(o["spread"], 3))))
+            continue
         print(k, *(f"{a} {o[a]:.3f}" for a in ("slope_dl", "slope_U", "k") if a in o), "| V/B-U_dl", np.round([o["left_dl"][0], o["left_dl"][-1]], 1),
               "V/B-U", np.round([o["left"][0], o["left"][-1]], 2))
 
