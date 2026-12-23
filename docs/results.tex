@@ -15501,7 +15501,7 @@ The largest error lies at $|\cos\theta_t|>0.99$ in $4$ of $6$ seeds from scratch
 error from scratch at the parent's standardization, $0.854$ in the fine-tune with the parent's head and $0.965$ in the one with the fitted head, as means over seeds. The largest error itself
 is larger in the latter, $0.0261$ against $0.0104$ from scratch at the same standardization.
 How many events carry the reversal we read by leaving out the largest errors of each network, with cuts set after the data (Fig.~\ref{fig:ftedge_s22b_last}, bottom). Without the $10$ largest the fine-tune's squared error is $0.522$ times
-that from scratch, within the band ($2.67$); without the $25$ largest it is $0.342$ times (band $1.80$) and without the $50$ largest $0.223$ times (band $1.67$), in agreement with the median. The fine-tune is thus the more accurate of
+that from scratch, within the band ($2.67$); without the $15$ largest it is $0.440$ times (band $2.14$), without the $25$ largest $0.342$ times (band $1.80$) and without the $50$ largest $0.223$ times (band $1.67$), in agreement with the median. The fine-tune is thus the more accurate of
 the two on almost all events, and has the larger errors on a few. A cut on the angle alone, the same for both, does not resolve the order at $0.99$ ($0.267$, band $13.6$), since in $8$ of the $9$ seeds of the two
 networks the $2\%$ of events of lowest $\sqrt s$ hold more than half of what is left. It does at $0.97$ ($0.147$, band $2.52$), again in agreement with the median. We have not tested why the errors are large at the end of the angular range.
 % src: python3 analysis/ft_edge/s22b_traj_fig.py --claims @abe16336b
@@ -15530,6 +15530,8 @@ networks the $2\%$ of events of lowest $\sqrt s$ hold more than half of what is 
 % claim: top3.SPatS.largest_gm=0.0104
 % claim: largest_out.n10.ratio=0.522
 % claim: largest_out.n10.band=2.67
+% claim: largest_out.n15.ratio=0.440
+% claim: largest_out.n15.band=2.14
 % claim: largest_out.n25.ratio=0.342
 % claim: largest_out.n25.band=1.80
 % claim: largest_out.n50.ratio=0.223
@@ -15540,7 +15542,7 @@ networks the $2\%$ of events of lowest $\sqrt s$ hold more than half of what is 
 % claim: cos_cut.c1.band=2.52
 % claim: cut99_threshold.n_above_half=8
 % claim: cut99_threshold.n=9
-% allow: 34000 385 5000 0.99 0.97 10 25 50 2 because the horizon, the batch size, the share of lowest sqrt(s), the validation events, the cuts on the angle and the numbers of events left out
+% allow: 34000 385 5000 0.99 0.97 10 15 25 50 2 because the horizon, the batch size, the share of lowest sqrt(s), the validation events, the cuts on the angle and the numbers of events left out
 
 The fine-tune's edge in the median holds in every region at the last step: over the network from scratch the ratio is between $0.347$ and $0.405$ in the four
 regions of Fig.~\ref{fig:ftedge_s22b_lastreg}. The cost of the parent's standardization does not. In the $2\%$ of events of lowest $\sqrt s$, below $374$ GeV, a share set after the data, the
@@ -15790,11 +15792,12 @@ A larger step in units of the target and a gap that narrows when the steps shrin
 and not by what the network can represent. This is consistent with the two reads and not a test of it.
 These gaps are not noise of the evaluation. Ten evaluations of the same checkpoint give a validation squared error that varies by at
 most $6.04\times10^{-4}$ of its value (standard deviation) in any of these networks. That holds for the checkpoints selected on the validation loss. At the last step one of the six seeds at the target's own
-standardization varies more: over $40$ evaluations its squared error spans $4.13\%$, and only $0.591\%$ without a single event, just above the threshold with the top quark almost along the beam, whose error jumps between
-$2.10\times10^{-3}$ and $2.36\times10^{-3}$. The value stored during the run and the one read here fall at the two ends of this range. The jump remains when the random choice of the network's reference frames is fixed, so it has another source,
-which we have not identified. The median of this network spans $1.26\%$. In the two other networks we repeated, another seed and one of the fitted-head fine-tune, the squared error spans at most $0.159\%$ and the median $0.987\%$. What the same noise does during training we have not read.
-% src: python3 analysis/ft_edge/event_noise.py --claims @60a959102
+standardization varies more: over $40$ evaluations its squared error has a standard deviation of $1.57\%$ and spans $4.13\%$, and only $0.591\%$ without a single event, just above the threshold with the top quark almost along the beam, whose error jumps between
+$2.10\times10^{-3}$ and $2.36\times10^{-3}$. The value stored during the run and the one read here fall at the two ends of this range. A gap of the same size remains between two evaluations with the random choice of the network's reference frames fixed, so that choice is not its only source;
+we have not identified the other. The median of this network spans $1.26\%$. In the two other networks we repeated, another seed and one of the fitted-head fine-tune, the squared error spans at most $0.159\%$ and the median $0.987\%$. What the same noise does during training we have not read.
+% src: python3 analysis/ft_edge/event_noise.py --claims @ef917b472
 % claim: trial_11701.n_reads=40
+% claim: trial_11701.sd_pct=1.57
 % claim: trial_11701.range_pct=4.13
 % claim: trial_11701.range_without_top_mover_pct=0.591
 % claim: trial_11701.event_min=2.10e-3
