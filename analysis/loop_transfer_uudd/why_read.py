@@ -174,8 +174,9 @@ def figs():
     TAG = {"Sb2": ("from scratch", "blue", "o"),
            "Fb2CC": ("fine-tuned from the parent on five\none-loop $2\\to2$ processes", "vermillion", "s"),
            "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D"),   # pt_transfer's names
+           "S": ("from scratch,\nbatch four times smaller", "sky", "^"),   # at 10^2 and 10^3 only
            "ftvb": ("fine-tuned from the parent on five,\nbatch four times smaller", "orange", "v")}
-    arms = {"par": {"label": "true, $u\\bar u\\to d\\bar d$ (in the pretraining)", "color": "grey", "marker": "^", "ms": 5, "line": None},
+    arms = {"par": {"label": "true, $u\\bar u\\to d\\bar d$ (in the pretraining)", "color": "grey", "marker": "x", "ms": 5, "line": None},
             "true": {"label": "true, $u\\bar u\\to d\\bar dg$", "color": "black", "marker": None, "lw": 2},
             **{a: {"label": l, "color": co, "marker": m, "ms": 5} for a, (l, co, m) in TAG.items()},
             "how": {"label": "marker: median of 3 seeds;\nbar: their lowest to highest", "color": "grey", "marker": "|", "ms": 10, "line": None, "key": True}}
@@ -188,13 +189,13 @@ def figs():
     recs += [{"panel": 0, "arm": "par", "x": x, "y": y[0]} for x, y in binned(DL_UUDD, [POOL[PARENTS[1]][:, 3]], 10)]
     recs += [{"panel": 0, "arm": "true", "x": x, "y": y[0]} for x, y in binned(U, [VB], 10)]
     for a in TAG:
-        for x, y in binned(U, [r[a, 5, s] for s in SEEDS], 10):
+        for x, y in () if (a, 5) not in c else binned(U, [r[a, 5, s] for s in SEEDS], 10):
             m = float(np.median(y))
             recs.append({"panel": 0, "arm": a, "x": x, "y": m, "yerr": [m - min(y), max(y) - m]})
-        for k in KS:
+        for k in (k for k in KS if (a, k) in c):
             for i, f in ((1, "med"), (2, "med_bins")):
                 m, lo, hi = c[a, k][f]
-                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.045, "Fb2CC": -.015, "PT": .015, "ftvb": .045}[a]), "y": m, "yerr": [m - lo, hi - m]})
+                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + {"Sb2": -.045, "Fb2CC": -.015, "PT": .015, "S": .045, "ftvb": .075}[a]), "y": m, "yerr": [m - lo, hi - m]})
     LAB = r"$u\bar u\to d\bar dg$, one loop"
     YL = [0.006, 2.5]   # one y range for the two error panels, so they compare by eye
     specs = [{"kind": "panels", "out": os.path.join(FIG, "why_logs"), "records": recs, "arms": arms, "sharey": False,
