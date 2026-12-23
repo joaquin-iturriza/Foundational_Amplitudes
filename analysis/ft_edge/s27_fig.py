@@ -23,6 +23,7 @@ from s24_read import DATA, LAB, NAME, SEEDS, T, bars, gm  # noqa: E402
 K0 = 3540
 A = ("S_up3540", "S_down3540", "SPatS_down3540", "LP_down3540")
 B = ("SPatS_head0", "LP_head0")
+M40 = ("SPatS_down3540_m40", "S_down3540_m40")   # the one correction of pair b, lr / 40.3; drawn in response and traj
 PANEL = ("all lr changed at $k=3540$", "output row's from $k=0$")
 ROW, BOTH = "output row's lr $/37.5$", "every lr smaller (left),\noutput row's (right)"
 own = lambda a: a.split("_")[0]
@@ -33,14 +34,15 @@ def style(a):
     """the colour and marker name the network, the line what is changed: one legend entry each (legend())"""
     if a in NAME:
         return {"label": NAME[a], "color": LAB[a][1], "marker": LAB[a][2], "ms": 3.5, "line": "-"}
-    return {"label": None, "color": LAB[own(a)][1], "marker": LAB[own(a)][2], "ms": 3.5, "line": ":" if a == "S_up3540" else "--", "open": True}
+    return {"label": None, "color": LAB[own(a)][1], "marker": LAB[own(a)][2], "ms": 3.5, "line": ":" if a == "S_up3540" else "-." if a in M40 else "--", "open": True}
 
 
 def legend(cols, down="smaller lr"):
     """the arms drawn, then the two line styles; the factors stand in the caption"""
-    out = {a: style(a) for a in (*A24.CTL, *A, *B) if any(a in d for d in cols)}
+    out = {a: style(a) for a in (*A24.CTL, *A, *B, *M40) if any(a in d for d in cols)}
     k = {"color": "grey", "marker": None, "key": True}
     out["down"] = {**k, "label": down, "line": "--"}
+    out.update({"m40": {**k, "label": "every lr $/40.3$ (left)", "line": "-."}} if M40[0] in out else {})
     return {**out, "up": {**k, "label": "every lr larger", "line": ":"}} if "S_up3540" in out else out
 
 
@@ -77,8 +79,9 @@ def same_y(rec, P, groups):
             P[i]["ylim"] = [min(v) / 1.6, max(v) * 2.5]
 
 
-def fig_traj(cols):
+def fig_traj(cols, m40):
     for name, (y, f) in zip(("traj", "lastblock"), QUANT):
+        cols = ({**cols[0], **m40}, cols[1])
         rec = [p for i, d in enumerate(cols) for p in points(d, i, f, lambda k: k >= K0)]
         P = [{"label": l, "loc": "upper right", "ylabel": y, "yscale": "log", "xlabel": "$k/T$"} for l in PANEL]
         same_y(rec, P, ((0, 1),))
@@ -151,7 +154,7 @@ def fig_response(tr, probe, un):
     late = ("S_up", "SPatS_down", "LP_down")
     d = R.per_lr(tr, probe, un, late, each=True)
     rec, out = [], {}
-    for i, arms in enumerate(((*A24.CTL, *A), (*A24.CTL, *late))):
+    for i, arms in enumerate(((*A24.CTL, *A, *M40), (*A24.CTL, *late))):
         for a in arms:
             for k, v in d.get(a, {}).items():
                 if i == 0 or k > 23320 or a in A24.CTL:
@@ -159,12 +162,12 @@ def fig_response(tr, probe, un):
     for a in (*A, *late):   # the same change as a ratio to the unchanged run's, the lr's own change not divided out
         out[a] = {str(k): R.r3(gm([x * R.LR(tr, un, a, s, q) / (y * R.LR(tr, un, own(a), s, q)) for x, y, s in zip(v, d[own(a)][k], SEEDS)]))
                   for k, v in d[a].items() for q in [k if k in R.PROBE else k - 1]}
-    arms = {a.replace("3540", ""): style(a) for a in (*A24.CTL, *A)}
+    arms = {a.replace("3540", ""): style(a) for a in (*A24.CTL, *A, *M40)}
     key = {"color": "grey", "marker": None, "key": True}
     P = [{"label": l, "loc": "upper right", "ylabel": r"RMS$(\Delta f)\,\eta_{\max}/\eta(k)$", "yscale": "log", "xlabel": "$k/T$", "xlim": [0.1, 1.02], "vlines": [23320 / T]}
          for l in ("every lr changed at $k=3540$", "every lr changed at $k=23320$")]
     same_y(rec, P, ((0, 1),))
-    plot("response", {"arms": {**arms, "down": {**key, "label": "every lr smaller", "line": "--"}, "up": {**key, "label": "every lr larger", "line": ":"}},
+    plot("response", {"arms": {**arms, "down": {**key, "label": "every lr smaller", "line": "--"}, "m40": {**key, "label": "every lr $/40.3$ (left)", "line": "-."}, "up": {**key, "label": "every lr larger", "line": ":"}},
                       "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
     return out
 
@@ -222,7 +225,7 @@ def main():
     if "--claims" in sys.argv:
         return print(json.dumps(out))
     fig_final(tr, un)
-    fig_traj(cols), fig_start(cols[1]), fig_groups(cols)
+    fig_traj(cols, {a: tr[a] for a in M40}), fig_start(cols[1]), fig_groups(cols)
     fig_ratios(json.load(open(os.path.join(DATA, "s27_read.json")))["A"]["pairs"], json.load(open(os.path.join(DATA, "s24_read.json")))["pairs"])
 
 

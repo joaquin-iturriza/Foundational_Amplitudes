@@ -117,24 +117,43 @@
   "pairs": {
    "b": {
     "mid": {
-     "label": "no label: fewer than 3 seeds"
+     "q": 3.1,
+     "b": 1.48,
+     "q0": 10.1,
+     "b0": 1.21,
+     "D_ratio": 2.35,
+     "D_ratio_33000": 4.12,
+     "probe_ratio": 1.1,
+     "label": "step not matched"
     },
     "end": {
-     "label": "no label: fewer than 3 seeds"
+     "q": 13.7,
+     "b": 1.82,
+     "q0": 5.26,
+     "b0": 1.26,
+     "D_ratio": 2.35,
+     "D_ratio_33000": 4.12,
+     "probe_ratio": 1.1,
+     "label": "step not matched"
     }
    }
   },
-  "missing": [
-   "SPatS_down3540_m40",
-   "S_down3540_m40"
-  ],
+  "missing": [],
   "combined": {
    "label": null,
    "why": "pair b missing or its step not matched"
   },
   "last_block": {
-   "SPatS_down3540": null,
-   "S_down3540": null
+   "SPatS_down3540": {
+    "ratio": 2.3,
+    "band": 1.22,
+    "label": "the small step makes it worse"
+   },
+   "S_down3540": {
+    "ratio": 3.81,
+    "band": 1.4,
+    "label": null
+   }
   }
  },
  "small_lr": {
@@ -154,6 +173,24 @@
    "own": {
     "ratio": 2.16,
     "band": 1.36
+   }
+  },
+  "by40p3": {
+   "q_s": {
+    "ratio": 4.3,
+    "band": 1.89
+   },
+   "kappa": {
+    "ratio": 3.18,
+    "band": 1.35
+   },
+   "u": {
+    "ratio": 2.92,
+    "band": 1.96
+   },
+   "own": {
+    "ratio": 2.6,
+    "band": 1.53
    }
   }
  },
@@ -220,6 +257,24 @@
    "24389": 0.0129,
    "28661": 0.0132,
    "33001": 0.0128
+  },
+  "SPatS_down3540_m40": {
+   "5164": 0.199,
+   "7528": 0.197,
+   "15996": 0.193,
+   "23320": 0.188,
+   "24389": 0.213,
+   "28661": 0.217,
+   "33001": 0.598
+  },
+  "S_down3540_m40": {
+   "5164": 0.0132,
+   "7528": 0.0155,
+   "15996": 0.0147,
+   "23320": 0.0146,
+   "24389": 0.015,
+   "28661": 0.0126,
+   "33001": 0.0243
   }
  },
  "B": {
