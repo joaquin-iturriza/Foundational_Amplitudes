@@ -321,6 +321,36 @@ def fig_groups(tr):
     plot("groups", {"arms": {a: v for a, v in key(tr).items() if a in CTL or a in COLS[0] + COLS[1]}, "records": rec, "ncols": 2, "xscale": "linear", "panels": P})
 
 
+ALONG = (("last_block", r"$\mathrm{med}_{\rm val}|\ln r|$, fit on block 7", lambda x: x["refit_blocks"]["b7"]),
+         ("blocks_dist", r"$\mathrm{med}_{g\in{\rm blocks}}\,\Delta_g(k,0)$", lambda x: float(np.median([x["dist_rel"][f"block{i}"] for i in range(8)]))),
+         ("head_dist", r"$\Delta_{\rm head}(k,0)$", lambda x: x["dist_rel"]["head"]),
+         ("momentum", r"$|m|$, Muon's momentum", lambda x: x["optimizer_norm"]["momentum_buffer"]))
+
+
+def along(tr):
+    """{quantity: {arm: {k: seed geometric mean}}}: what the network and its weights do between the restart and the end"""
+    return {n: {a: {str(k): r3(gm([f(tr[a][s][k]) for s in SEEDS])) for k in sorted(tr[a][42]) if k > 0} for a in tr if set(tr[a]) == set(SEEDS)
+                # trajectory.py rebuilds a scratch run's start in the run's precision: in float64 it is another draw, so no distance from it
+                and not (n.endswith("_dist") and a in ("SPatS_f64", "S_f64"))} for n, _, f in ALONG}
+
+
+def fig_along(tr):
+    """ALONG's quantities (rows) along k/T, one column per change"""
+    rec, P = [], []
+    for r, (_, y, f) in enumerate(ALONG):
+        for i, c in enumerate(COLS[:2]):
+            P.append({"label": PANEL[i] if r == 0 else "", "ylabel": y, "yscale": "log", "xlabel": "$k/T$"})
+            for a in SHOWN(tr, c):
+                for k in sorted(tr[a][42]):
+                    if k > 0 and k - 1 not in tr[a][42]:
+                        v = [f(tr[a][s][k]) for s in SEEDS]
+                        rec.append({"panel": 2 * r + i, "arm": a, "x": k / T, "y": gm(v), "yerr": bars(v)})
+        v = [z for d in rec if d["panel"] // 2 == r for z in (d["y"] - d["yerr"][0], d["y"] + d["yerr"][1])]
+        for q in P[-2:]:
+            q["ylim"] = [min(v) / 1.3, max(v) * (2 if r == 0 else 1.3)]
+    plot("along", {"arms": {a: v for a, v in key(tr).items() if a in CTL or a in COLS[0] + COLS[1]}, "records": rec, "ncols": 2, "xscale": "linear", "process_loc": "lower left", "panels": P})
+
+
 def main():
     if "--fetch" in sys.argv:
         return fetch()
@@ -333,13 +363,13 @@ def main():
                           "over_error": {a: [r3(gm([tr[a][s][k + 1]["D"] / np.sqrt(tr[a][s][k]["val"]["mse"]) for s in SEEDS])) for k in PAIRS] for a in CTL}}))
         return fig_step(tr, "controls")
     tr = load()
-    out = dict(read(tr), rounding=rounding(), beside=beside(tr))
+    out = dict(read(tr), rounding=rounding(), beside=beside(tr), along=along(ended(tr)[0]))
     if "--test" in sys.argv:   # after `readout.py collect s24`
         out["test_med"] = test_med()
     json.dump(out, open(os.path.join(DATA, "s24_read.json"), "w"), indent=1)
     tr = ended(tr)[0]
     if "--claims" not in sys.argv:
-        fig_traj(tr), fig_step(tr, "step"), fig_ratios(out), fig_groups(tr)
+        fig_traj(tr), fig_step(tr, "step"), fig_ratios(out), fig_groups(tr), fig_along(tr)
     print(json.dumps(out))
 
 
