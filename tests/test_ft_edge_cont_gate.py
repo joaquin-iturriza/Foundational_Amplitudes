@@ -181,3 +181,18 @@ def test_step24_options(tmp_path):
     assert cfg.fine_tune.head_lr_scale == 1 / 37.5 and cfg.training.dtype == "float64"
     e = _resume(ck, 34000); e.model.double()
     assert CR.gate_state(e, ck) == []
+
+
+def test_step27_start(tmp_path):
+    """step 27: from the kept step-3540 checkpoint, the run still ends at 34000 on the original's schedule and passes the config gate"""
+    new = _new(tmp_path)
+    try:
+        CR.set_start(3540)
+        cfg = CR.resumed_cfg(new, "/tmp/steps")
+        assert cfg.training.iterations == 30460 and cfg.training.increment_steps == 34000
+        want = sorted(3540 + int(k) for k in cfg.training.save_model_at_steps)
+        assert want == CR.GRID and {5164, 23320, 24388, 24389, 33001, 34000} <= set(want) and min(want) > 3540
+        assert CR.gate_cfg(OmegaConf.load(FIX), cfg) == []
+    finally:
+        CR.set_start(23320)
+    assert len(CR.GRID) == 14

@@ -1,8 +1,8 @@
 """ft_edge step 22 Part C (design analysis/ft_edge/step22_design.txt revisions 4-5): one step-21 run continued from its
 kept step-23320 checkpoint (model, optimizer, scheduler) to step 34000 in a new run dir, with checkpoints every 1068
 steps and the adjacent pairs (24388, 24389), (28660, 28661), (33000, 33001); then the trajectory read of those steps.
-    python analysis/ft_edge/cont_run.py <step-21 run dir> <new run dir> [--lr-mult M] [--head-scale H] [--dtype float64]
-    (job_cont.sh, a GPU job on the site). The options are step 24's (step24_design.txt), kept in <new>/cont_opts.json: M times
+    python analysis/ft_edge/cont_run.py <step-21 run dir> <new run dir> [--lr-mult M] [--head-scale H] [--dtype float64] [--start 3540]
+    (job_cont.sh, a GPU job on the site). --start 3540 (step 27, step27_design.txt): from that kept checkpoint in place of 23320. The options are step 24's (step24_design.txt), kept in <new>/cont_opts.json: M times
     every group's lr for the rest of the schedule, written into the copied checkpoint; H the lr factor of the output layer's
     mean row (fine_tune.head_lr_scale); the continuation, and its read, in float64.
 1. prepare: <new>/config.yaml, data_stats.json, particle_tokenizer.json, lap_pe_basis.npz copied from the step-21 run,
@@ -24,9 +24,16 @@ import argparse, glob, gzip, json, os, re, shutil, subprocess, sys
 
 START, END = 23320, 34000
 GRID = sorted({START + 1068 * j for j in range(1, 11)} | {24389, 28661, 33000, 33001})   # source: the design (rev. 4)
+GRIDS = {23320: GRID, 3540: sorted({5164, 7528, 10972, 15996, 23320} | set(GRID))}   # step27_design.txt: step 21's kept steps, then the same grid
 COPY = ("config.yaml", "data_stats.json", "particle_tokenizer.json", "lap_pe_basis.npz")
-NEW_DIR = re.compile(r"/ftedge_s2[24]_cont_")
+NEW_DIR = re.compile(r"/ftedge_s2[247]_cont_")
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def set_start(k):
+    """the checkpoint the continuation starts from, and the steps it saves"""
+    global START, GRID
+    START, GRID = k, GRIDS[k]
 
 
 def opts(new):
@@ -53,7 +60,7 @@ def overrides(new, stepdir):
     o = opts(new)
     return [f"run_dir={new}", f"run_name={os.path.basename(new)}", f"exp_name={os.path.basename(os.path.dirname(new))}",
             "warm_start_idx=0",                           # model, optimizer, scheduler from models/model_run0.pt
-            f"training.iterations={END - START}",         # the loop counts from 0: 10680 more steps end at 34000
+            f"training.iterations={END - START}",         # the loop counts from 0: END - START more steps end at 34000
             f"training.increment_steps={END}",            # the cosine's T_max and warmup as the original's (34000, 3400)
             "training.is_dyhpo_run=false",                # a DyHPO resume starts a fresh cycle (_init_scheduler skips the load)
             "training.resume_seed_best=true",             # the selection starts from the resumed checkpoint's validation
@@ -203,13 +210,15 @@ def main():
     ap.add_argument("orig"); ap.add_argument("new")
     ap.add_argument("--lr-mult", type=float, default=1.0)
     ap.add_argument("--head-scale", type=float, default=1.0)
+    ap.add_argument("--start", type=int, choices=sorted(GRIDS), default=START)
     ap.add_argument("--dtype", choices=("float32", "float64"), default="float32")
     a = ap.parse_args()
     gate_only, orig, new = a.gate, os.path.abspath(a.orig), os.path.abspath(a.new)
+    set_start(opts(new).get("start", START) if gate_only else a.start)   # the gate's own process reads it from cont_opts.json
     stepdir = os.environ.get("CONT_STEPDIR") or os.path.join(new, "zz_steps")
     if gate_only:
         sys.exit(3 if gate(orig, new, stepdir) else 0)
-    prepare(orig, new, {"lr_mult": a.lr_mult, "head_scale": a.head_scale, "dtype": a.dtype})
+    prepare(orig, new, {"lr_mult": a.lr_mult, "head_scale": a.head_scale, "dtype": a.dtype, "start": a.start})
     # the gate in its own process: its build (pools, model) is freed before run.py builds the same again
     if subprocess.run([sys.executable, os.path.abspath(__file__), "--gate", orig, new]).returncode:
         sys.exit(3)
