@@ -16385,6 +16385,149 @@ parent's, $/4.55$ fine-tuned) or of the output layer's row for the mean (right; 
 % figure: analysis/ft_edge/data/s24_along_spec.json (s24_read.py @81f512ff5) drawn by tools/plot.py
 \end{figure}
 
+\paragraph{The step exchanged from the end of the warmup, and the output layer slowed from the start, on one-loop $e^+e^-\to t\bar t$ (2026-12-23).}\label{par:ftedge_stepearly}
+The exchange of Sec.~\ref{par:ftedge_stepswap} starts at step $23320$, when the last block is already worse at the parent's standardization. We repeat it from step $3540$, the end of the warmup, where the last blocks are
+not yet resolved apart, with the same factors on the learning rate, and add the network from scratch at the target's own standardization with $1/7.65$ of it, which measures what the smaller step costs by itself. In a second test only the row of the output
+layer that gives the mean is slowed, by $37.5$ from step $0$. This is the ratio of the two widths, and it gives the row's update the size it has at the target's own standardization. Both tests ask whether the step sets the final
+error at the parent's standardization, and the second also whether the fine-tune then ends below the network from scratch at the target's own.
+% allow: 23320 3540 1 7.65 37.5 0 because the steps and the factors of the design (step27_design.txt)
+
+Slowing the row for the mean lowers the final validation median of the fine-tune to $0.646$ times (band $1.23$, six seeds), and the edge is still lost: the fine-tune ends $1.37$ times (band $1.29$) above the network
+from scratch at the target's own standardization, against $2.12$ times unchanged (Fig.~\ref{fig:ftedge_s27_final}). On the mean squared error no gain is resolved: the ratio of the changed to the unchanged fine-tune is $1.07$ (band $5.73$), and the changed one
+stays $26.5$ times (band $16.6$) above that network (Fig.~\ref{fig:ftedge_s27_final_mse}). From scratch at the parent's standardization we resolve no effect of the slower row ($0.984$, band $1.84$), and the fine-tune with the slower row ends at $0.255$ times (band $1.64$) the network from scratch with the
+same change. On the test median at the checkpoint of lowest validation loss neither the gain ($0.337$, band $3.17$) nor the distance to the target's own standardization ($2.62$, band $4.13$) is resolved. The slower row does not keep the fitted start: over the warmup the median of
+the fine-tune rises as in the unchanged one, from $9.52\times10^{-4}$ at step $4$ to $0.0313$ at its end (Fig.~\ref{fig:ftedge_s27_start}).
+% src: python3 analysis/ft_edge/s27_read.py @e3e7ec775
+% claim: B.ratios.LP_head0/LP.ratio=0.646
+% claim: B.ratios.LP_head0/LP.band=1.23
+% claim: B.ratios.LP_head0/S.ratio=1.37
+% claim: B.ratios.LP_head0/S.band=1.29
+% claim: B.ratios.LP/S.ratio=2.12
+% claim: B.ratios.LP_head0/LP.mse.ratio=1.07
+% claim: B.ratios.LP_head0/LP.mse.band=5.73
+% claim: B.ratios.LP_head0/S.mse.ratio=26.5
+% claim: B.ratios.LP_head0/S.mse.band=16.6
+% claim: B.ratios.SPatS_head0/SPatS.ratio=0.984
+% claim: B.ratios.SPatS_head0/SPatS.band=1.84
+% claim: B.ratios.LP_head0/SPatS_head0.ratio=0.255
+% claim: B.ratios.LP_head0/SPatS_head0.band=1.64
+% claim: test_med.LP_head0/LP.ratio=0.337
+% claim: test_med.LP_head0/LP.band=3.17
+% claim: test_med.LP_head0/S.ratio=2.62
+% claim: test_med.LP_head0/S.band=4.13
+% claim: B.E.LP_head0.4=9.52e-4
+% claim: B.E.LP_head0.3540=0.0313
+% allow: 4 because the first kept step
+
+The linear fit on the last block does not set the final error of the fine-tune. With the slower row this fit has $3.97$ times (band $1.61$) the error it has in the unchanged fine-tune (Fig.~\ref{fig:ftedge_s27_lastblock}), while the network's own error is lower. The head ends $0.423$ times (band $1.33$) as far from the parent's, and the
+blocks about as far from their start as without the change (Fig.~\ref{fig:ftedge_s27_groups}).
+% src: python3 analysis/ft_edge/s27_fig.py --claims @e3e7ec775
+% claim: head0.LP_head0.last_block.ratio=3.97
+% claim: head0.LP_head0.last_block.band=1.61
+% claim: head0.LP_head0.dist_head.ratio=0.423
+% claim: head0.LP_head0.dist_head.band=1.33
+
+From the end of the warmup the learning rate does not exchange the step, so the first test gives no verdict. Changed at step $23320$, the learning rate moves the output's change per step almost in proportion: $7.65$ times the rate gives
+$5.74$ to $6.25$ times the change. Changed at step $3540$, the change per step drifts back towards that of the unchanged run while the learning rate stays changed (Fig.~\ref{fig:ftedge_s27_response}). At the parent's standardization $1/7.65$ of the rate gives $0.291$ of the change at step $5164$ and $0.854$ at step $23320$. At the target's own $7.65$ times the rate gives $2.77$ and $1.11$ times,
+and $1/7.65$ of it $0.245$ and $0.449$. With the smaller rate the change per step at the parent's standardization therefore stays $6.28$ times that at the target's own with its rate unchanged, where the rule asks for agreement within $1.5$. Over a long training at another learning rate the network thus moves to weights where the same
+step in the weights changes its output more or less than before, which undoes most of the change of the rate. The step in units of the target cannot be set by the learning rate alone when it is changed this early. This is read after the data, on three seeds.
+% src: python3 analysis/ft_edge/s27_fig.py --claims @e3e7ec775
+% claim: response.S_up.24389=5.74
+% claim: response.S_up.28661=6.25
+% claim: response.SPatS_down3540.5164=0.291
+% claim: response.SPatS_down3540.23320=0.854
+% claim: response.S_up3540.5164=2.77
+% claim: response.S_up3540.23320=1.11
+% claim: response.S_down3540.5164=0.245
+% claim: response.S_down3540.23320=0.449
+% src: python3 analysis/ft_edge/s27_read.py @e3e7ec775
+% claim: A.pairs.b.mid.D_ratio=6.28
+% allow: 23320 3540 7.65 1 5164 1.5 because the steps, the factor and the tolerance of the design
+
+The final errors of these runs are read without that test. None of the changes at the end of the warmup lowers the final median. With the smaller rate the network from scratch at the parent's standardization ends $11.4$ times (band $1.23$) above the unchanged one at the target's own,
+against $5.26$, and the fine-tune $3.90$ times (band $1.20$), against $2.24$, although through most of the training both are below their unchanged runs (Fig.~\ref{fig:ftedge_s27_traj}). With the smaller rate the linear fit on the last block also ends worse, $2.48$ times (band $1.90$) from scratch and $1.93$ (band $1.20$) in the
+fine-tune. At the target's own standardization the larger rate gives the lowest error of this fit, $0.566$ times (band $1.24$) the unchanged one, but a higher final median: the unchanged network at the parent's standardization is $2.27$ times (band $1.61$) above it, against $5.26$. Again the last block and the final error do not go together.
+% src: python3 analysis/ft_edge/s27_read.py @e3e7ec775
+% claim: A.pairs.b.end.q=11.4
+% claim: A.pairs.b.end.b=1.23
+% claim: A.pairs.b.end.q0=5.26
+% claim: A.pairs.c.end.q=3.90
+% claim: A.pairs.c.end.b=1.20
+% claim: A.pairs.c.end.q0=2.24
+% claim: A.pairs.a.end.q=2.27
+% claim: A.pairs.a.end.b=1.61
+% claim: A.last_block.SPatS_down3540.ratio=2.48
+% claim: A.last_block.SPatS_down3540.band=1.90
+% claim: A.last_block.LP_down3540.ratio=1.93
+% claim: A.last_block.LP_down3540.band=1.20
+% claim: A.last_block.S_up3540.ratio=0.566
+% claim: A.last_block.S_up3540.band=1.24
+
+\begin{figure}[H]\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_final.pdf}
+\caption{Slowing the output layer's row for the mean lowers the final error of the fine-tune but not to that of the network from scratch at the target's own standardization, and changing every learning rate (lr) at the end of the warmup lowers no final error. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $34000$ steps, warmup to step $3400$.
+$\mu$ and $\sigma$ are the mean and width that standardize the target: its own, or the pretrained parent's, whose $\sigma$ is $37.5$ times wider. ``Fitted head'': the output layer is first fitted with the parent's other weights fixed, then every weight is trained. ``Output row'': the row of the output layer that gives the mean. Points: geometric mean over seeds
+(six, three where the lr changes at step $3540$), bars the lowest and highest seed.}
+\label{fig:ftedge_s27_final}
+% allow: 3162 385 34000 3400 37.5 3540 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s27_final_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_final_mse.pdf}
+\caption{On the mean squared error the seeds spread over decades and neither change of the learning rate (lr) gives a resolved gain. Networks, setting and names as in Fig.~\ref{fig:ftedge_s27_final}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps. Points: geometric mean over seeds (six, three where the lr changes at step $3540$), bars the lowest and highest seed.}
+\label{fig:ftedge_s27_final_mse}
+% allow: 3162 34000 3540 because the setting and the step of the design
+% figure: analysis/ft_edge/data/s27_final_mse_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_response.pdf}}
+\caption{A learning rate (lr) changed at step $3540$ is mostly undone in the output by step $23320$; changed at step $23320$ it is not. Root mean square over the validation events of the output's change in one optimizer step, over that of the same network with its lr unchanged. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps.
+$\mu$ and $\sigma$ standardize the target: its own, or the pretrained parent's, whose $\sigma$ is $37.5$ times wider; ``fitted head'': fine-tuned from the parent after a fit of the output layer alone. Dotted lines: no change, and the change of the lr itself ($7.65$, $1/4.55$, $1/7.65$). Up to step $23320$ each point is a mean over ten steps taken from a kept checkpoint, after it the change between two
+consecutive checkpoints of the run. Points: geometric mean over three seeds, bars the lowest and highest seed.}
+\label{fig:ftedge_s27_response}
+% allow: 3162 385 34000 37.5 3540 23320 7.65 4.55 1 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s27_response_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_traj.pdf}}
+\caption{At the parent's standardization a smaller learning rate (lr) from the end of the warmup lowers the error through most of the training and raises it at the last step; the slower output row lowers only the fine-tune's last value. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps. Median of $|\ln r|$, $r$ the predicted over the true $V/B$, on the validation events at step $k$. Solid: the unchanged runs, from scratch
+with the target standardized by its own mean $\mu$ and width $\sigma$ or by the pretrained parent's, whose $\sigma$ is $37.5$ times wider, and fine-tuned from the parent after a fit of the output layer alone (``fitted head''). Left: from step $3540$ the lr of all weights is $\times7.65$ (dotted) or $/7.65$ (dashed) from scratch and $/4.55$ for the fine-tune. Right: the lr of the output layer's row for the mean is
+$/37.5$ from step $0$. Points: geometric mean over seeds (three left, six right), bars the lowest and highest seed.}
+\label{fig:ftedge_s27_traj}
+% allow: 3162 385 34000 37.5 3540 7.65 4.55 0 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s27_traj_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_lastblock.pdf}}
+\caption{At the parent's standardization the linear fit on the last block's output ends worse with either smaller learning rate (lr), and in the fine-tune with the slower output row this goes with a lower error of the network (Fig.~\ref{fig:ftedge_s27_traj}). Median of $|\ln r|$ on the validation events of a linear fit to the training events on the output of the last block at step $k$. Networks, changes and points as in Fig.~\ref{fig:ftedge_s27_traj}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps;
+left the lr of all weights $\times7.65$, $/7.65$ or $/4.55$ from step $3540$, right the lr of the output row for the mean $/37.5$ from step $0$.}
+\label{fig:ftedge_s27_lastblock}
+% allow: 3162 34000 3540 7.65 4.55 37.5 0 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s27_lastblock_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_start.pdf}}
+\caption{The slower output row does not keep the fine-tune's fitted start: its error rises through the warmup with and without it, while the linear fit on its last block improves. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps, up to step $3540$. Left: median of $|\ln r|$, $r$ the predicted over the true $V/B$, on the validation events; right: the same for a linear fit to the training events on the output of the last block. Solid: unchanged runs, from scratch with the target's own
+$\mu$, $\sigma$ or the parent's, and fine-tuned from the parent after a fit of the output layer alone. Dashed: the lr of the output layer's row for the mean is $/37.5$ from step $0$. Points: geometric mean over six seeds, bars the lowest and highest seed.}
+\label{fig:ftedge_s27_start}
+% allow: 3162 385 34000 3540 37.5 0 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s27_start_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s27_groups.pdf}}
+\caption{The learning rate (lr) of all weights sets how far the blocks end from their start; the slower output row changes mostly the head's distance. Distance of a group of weights $g$ at the last step from its start, over the norm of the start. For the fine-tune the start is the parent with its own head. Networks and changes as in Fig.~\ref{fig:ftedge_s27_traj}: one-loop $e^+e^-\to t\bar t$, $D_{\rm train}=3162$, $T=34000$ steps; left the lr of all weights $\times7.65$, $/7.65$ or $/4.55$ from step $3540$, right the
+lr of the output row for the mean $/37.5$ from step $0$. Points: geometric mean over seeds (three left, six right), bars the lowest and highest seed.}
+\label{fig:ftedge_s27_groups}
+% allow: 3162 34000 3540 7.65 4.55 37.5 0 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s27_groups_spec.json (s27_fig.py @e3e7ec775) drawn by tools/plot.py
+\end{figure}
+
 \paragraph{Where the pretraining's edge goes on one-loop $e^+e^-\to t\bar t$ (2026-12-23).}\label{par:ftedge_why}
 We join the reads of the paragraphs above into one account. At batch $385$ and $34000$ steps the fine-tune with the fitted head ends at $0.371$ times the validation
 median of a network from scratch at the same standardization (band $1.34$). On this measure the pretraining therefore still helps. That standardization, the parent's, raises the median of a network from scratch
@@ -16429,7 +16572,8 @@ last step the linear fit on it has $0.572$ times the error from scratch at batch
 move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). What does separate the network at the target's own standardization from the others is its last block: a linear fit on the block's output has a median error of $1.57\times10^{-5}$, against
 $4.91\times10^{-5}$ to $6.62\times10^{-5}$ for the networks at the parent's standardization at batch $385$ (Fig.~\ref{fig:ftedge_s22_blocks}). Why the parent's standardization raises the final error is only partly established. A step that is larger in
 units of the target makes, on a log scale, most of the gap from scratch and about half of the fine-tune's while the learning rate decays, but at equal small steps from $k/T=0.686$ on the gap is back at the last step (Sec.~\ref{par:ftedge_stepswap}). We resolve no cost from rounding. A large step in the output layer alone is enough to raise
-the error during the decay, and a smaller one there lowers the fine-tune's final validation median to $0.647$ times. What the network at the parent's standardization lacks by $k/T=0.686$, or cannot do in the last part of the decay, is open; its last block is already worse there.
+the error during the decay, and a smaller one there lowers the fine-tune's final validation median to $0.647$ times. With the smaller step there from the first step on, the gain is $0.646$ times, and the fine-tune still ends $1.37$ times above the network at the target's own standardization, while the linear fit on its last block is worse (Sec.~\ref{par:ftedge_stepearly}). This fit
+therefore tells the two standardizations apart but does not set the error. A learning rate changed at the end of the warmup does not test the step any earlier, since its effect on the output's change per step is mostly undone by $k/T=0.686$. What the network at the parent's standardization lacks there, or cannot do in the last part of the decay, is open.
 % src: python3 analysis/ft_edge/s22_read.py --claims @7cdb15af2
 % claim: blocks.refit|34000|1.S.7=1.57e-5
 % claim: blocks.refit|34000|1.C.7=4.91e-5
@@ -16442,6 +16586,9 @@ the error during the decay, and a smaller one there lowers the fine-tune's final
 % claim: edge.last_block.385.1.ratio=1.09
 % src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: own.LP_head.end.ratio=0.647
+% src: python3 analysis/ft_edge/s27_read.py @e3e7ec775
+% claim: B.ratios.LP_head0/LP.ratio=0.646
+% claim: B.ratios.LP_head0/S.ratio=1.37
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
 
