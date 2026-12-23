@@ -1,4 +1,4 @@
-loop_transfer_uudd step [42] (b), 2026-12-23: a note, for every study, that a from-scratch run starts from its parent's own first weights
+loop_transfer_uudd step [42] (b), 2026-12-23, rev 2 (the design-reviewer's seven items at 7d5083a29 applied): a note, for every study, that a from-scratch run starts from its parent's own first weights
 
 Purpose. A fine-tune is compared with training from scratch, seed by seed over the same seeds 42-44, and nearly every parent here was trained at seed
 42. base_experiment sets torch's seed just before it builds the model, so a from-scratch run at the parent's seed with the parent's model config draws the
@@ -7,40 +7,48 @@ start itself. Nobody saw it for months: ft_edge met it on 2026-12-23 as an unexp
 control cell that is tied to the parent, which nothing in the runs' records says. The purpose is that whoever reads the comparison is told; what to do
 about it (leave the seed out, train the control at other seeds) is the study's own choice. A note, never a stop.
 
-What it was checked on. analysis/loop_transfer_uudd/seed_overlap.py: in this study, leaving the parent's seed out changes no more verdicts than leaving out
-either other seed, and where all three seeds are plain reruns seed 42's from-scratch error is exp(0.023 +- 0.041) of the other two. So a stop would be
-wrong; the note is for comparisons with the parent's weights and for counting independent seeds.
+What it was checked on. analysis/loop_transfer_uudd/seed_overlap.py, set after the data: over 176 comparisons, leaving the shared seed out changes 25
+verdicts and leaving out either other seed 34 and 20, but at 10^4 seven of the eight pretrained arms are below from scratch only without it. Whether to leave the
+seed out is therefore a judgment on each comparison: a note, never a stop.
 
 What exists. tools/cfg_check.py runs at the start of every run (base_experiment._cfg_check, main rank), reads the parent's config.yaml of every
 fine-tune, compares with the runs named in CFG_CONTROL, writes <run_dir>/cfg_check.json; `cfg_check.py --item <study>` does the same over recorded pairs.
-Only this study's submitters and sweep/submit_fixed_batch.py name a control. tools/collect_run.py reads every collected run's whole log and prints one summary per run.
+Only this study's submitters and sweep/submit_fixed_batch.py name a control. tools/collect_run.py reads every collected run's whole log and prints one
+summary per run. No tool reads the notes inside cfg_check.json.
 
 Design.
-(1) cfg_check.start_seed(config): the seed a run's first weights are drawn from. From scratch: its seed. fine_tune.shrink_perturb [0, x] (fresh weights in
-    the fine-tune path): seed + 1 (base_experiment._shrink_perturb). Any other run with a parent, or no seed: None.
-(2) cfg_check.shared_start(fresh, parent): None unless both start seeds exist and are equal; else one sentence. With every model.* key and training.dtype equal: "starts from the
-    parent's own first weights (seed N, same model config)"; else "seed N is the parent's, its model config differs in <keys>: check the start". Both add that the input width, set from
-    the data, is not in the config. 
-(3) Where a pair is known (check_run's controls, both directions; item_check): the sentence goes into the pair's notes, in cfg_check.json or as a `note` line. It never enters `stop`.
-(4) Where no control is named, which is most studies: a fine-tune's check already has the parent's config, so it prints one log line
-    `CFG_CHECK PARENT_SEED <N>: a from-scratch run at seed <N> with this model config starts from this parent's own first weights`, and
-    records parent_seed in cfg_check.json. collect_run.py passes the line on in the run's summary; it does not change its exit status.
+(1) cfg_check.origin(path, cfg, load) -> (run dir, seed, config) of the run whose random draw the weights descend from: the run itself when it has no
+    fine_tune.pretrained_path (its seed), or when fine_tune.shrink_perturb is [0, x] (fresh weights, seed + 1: base_experiment._shrink_perturb); else its
+    parent's origin. None when a config on the way is unreadable, a seed is null, or after 10 steps.
+(2) cfg_check.shared_start(a, b) of two origins with equal seeds, a the from-scratch run's own: "draws the same first weights as <b's run>, which <the
+    fine-tune> descends from (seed N), if the model code and input width are unchanged"; when model.* or training.dtype differ: "seed N is also <b's
+    run>'s, ... its model config differs in <keys>: check the start".
+(3) item_check only (nothing in check_run's controls): for each pair where exactly one side is its own origin, the sentence as a `note` line. It
+    fetches the configs of the controls' parents and of every further ancestor, each on the site of the run it belongs to; one that is missing gives no note and does not count in `bad`.
+(4) check_run at when="start" only, for a run with a parent, in its own try after the existing comparisons (an exception goes to rec["errors"], `stop` is
+    untouched): records rec["parent_seed"] and prints, flushed, `CFG_CHECK PARENT_SEED N <origin run>: a from-scratch run at seed N with this model config
+    draws the same first weights if the model code and input width are unchanged`.
+(5) collect_run.py: parse_log collects that text (found anywhere in a line, distinct texts once) in its own key, and the run's summary ends with
+    ` | parent seed: ...`. `off`, `notes` and the exit status are untouched.
 
 Cases.
- 1 fine-tune, from-scratch control named, same seed as the parent and same model config: (3) and (4).
- 2 the same with other seeds: (4) only. 
- 3 from-scratch run whose named control is the fine-tune: (3) through the control's own parent (its config.yaml on this site).
+ 1 fine-tune against a from-scratch control at the origin's seed, same model config: (3) at the item check, (4) in the log.
+ 2 the same at other seeds: (4) only.
+ 3 from-scratch run against a fine-tune control (42 recorded pairs here): (3), through the control's ancestors on the control's site.
  4 no control named: (4), at collection. A study that never fine-tunes: nothing.
- 5 the parent is itself a fine-tune: its first weights are its own parent's: start_seed None, nothing.
- 6 fresh weights through the fine-tune path (shrink_perturb [0,1]): seed + 1, by (1).
- 7 model config differs (width, blocks, readout): the second sentence, with the keys.
- 8 seed null in either config: nothing.
- 9 parent's or control's config.yaml missing or unreadable: as today (recorded; an error never stops the run); no note.
-10 the sigma stage: skipped as today. A resumed segment: the parent is read again, the line is printed again; collect_run prints it once a run.
-11 two runs at once: each writes its own run dir only. A crash after the line: the log holds it.
-12 old runs, before this change: `cfg_check.py --item` with a pairs file reads their saved configs; nothing is back-filled.
+ 5 the parent is itself a fine-tune: its weights descend from the first from-scratch ancestor, which is the one named.
+ 6 fresh weights through the fine-tune path (shrink_perturb [0, x]): the run is its own origin, at seed + 1.
+ 7 model config differs: the second sentence, with the keys.
+ 8 a null seed, an unreadable ancestor, a loop of parents: no note, no `bad`, no stop.
+ 9 two from-scratch runs at one seed (paired by design), or two fine-tunes of one parent: no note.
+10 the sigma stage: skipped as today. A resumed segment prints the line again: collect_run keeps it once.
+11 two runs at once: each writes its own run dir only. A crash after the line: the log holds it. An exception in (4): recorded, a control stop still stops.
+12 old runs: `cfg_check.py --item` with a pairs file reads their saved configs; nothing is back-filled.
 13 Joaquin present or away: nothing waits on it and nothing is sent to him by it.
 
-Not covered: a script that compares runs without collect_run or a named control; a from-scratch run whose input width differs from its parent's (said in the sentence, not detected).
-Test (tests/test_cfg_check.py): cases 1-3, 5-8 on toy configs, that `stop` is unchanged in every one, the item_check line, and collect_run's parse of the line.
-Weight: about 30 lines in cfg_check.py, 3 in collect_run.py.
+Not covered: DyHPO trials read through sweep/drive.py and studies read by their own scripts (neither passes collect_run, so (4) stays in the run's log and
+cfg_check.json); shrink_perturb with lambda > 0 at parent seed = seed + 1, which mixes in the parent's own start; an input width or model code that
+differs (said in the sentence, not detected).
+Tests (tests/test_cfg_check.py): item_check for cases 1, 2, 3, 5 (two-level chain), 6, 7, 8 (missing ancestor, `bad` unchanged), 9; check_run's line and
+record, nothing at "end", and an exception in it leaving a control's `stop` intact; collect_run.parse_log on a timestamped, repeated line.
+Weight: about 40 lines in cfg_check.py, 5 in collect_run.py.
