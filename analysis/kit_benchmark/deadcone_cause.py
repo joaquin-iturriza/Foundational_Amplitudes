@@ -5,6 +5,7 @@ networks that exist (no training). ln(|M|^2/F) against 1 - cos theta_tg, each cu
              none      LLoCa on ln|M|^2, one seed (kit_zoom.json "scratch")
              emission  LLoCa on |M|^2 times the emission scales (physics_scales.qperp_logs), one seed ("emis_m")
              antenna   L-GATr slim on R, F = s^2/(s_tg s_t~g), three seeds (kit_zoom_kit41.json "final")
+             massive   (kit44) L-GATr slim with F_m/2 in R's place, three seeds
   F_m      the same exact |M|^2 over candidate factors no network has trained on:
              eikonal   S = s_tt~ s/(s_tg s_t~g) - m^2 s/s_tg^2 - m^2 s/s_t~g^2, the massive eikonal, 0 at theta = 0
              massive   2 S + s_tg/s_t~g + s_t~g/s_tg, positive everywhere; at m = 0 the full q q~ g antenna
@@ -14,6 +15,7 @@ networks that exist (no training). ln(|M|^2/F) against 1 - cos theta_tg, each cu
 so ln(|M|^2/F) is a difference of medians; "median_vs_event" is what the fall would change by, event by event, with F_m in |M|^2's place. "missed": the share of the target's fall
 the network does not follow, (prediction - truth in the deepest bin)/(fall of ln(|M|^2/F) from 0.08 to the deepest bin).
 
+    python3 analysis/kit_benchmark/deadcone_cause.py kit44   # step 44's network on F_m added, figure scalars/ttg44_deadcone_target
     python3 analysis/kit_benchmark/deadcone_cause.py   # figure scalars/ttg_deadcone_target, JSON last line"""
 import json, os, sys
 import numpy as np
@@ -21,7 +23,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from kit41_figs import LIM, PROC, TTG, Z41, draw  # noqa: E402
+from kit41_figs import K44, LIM, PROC, TTG, draw, ttg  # noqa: E402
 from kit_ttg import SQRTS, cut, dot, from_top_angle  # noqa: E402
 from physics_scales import qperp_logs  # noqa: E402
 from seed_bars import load  # noqa: E402
@@ -41,7 +43,7 @@ def factors(ev):
 
 
 def main():
-    z = {"new": load(Z41)[TTG]["fams"]["coll_tg"]["band"], "old": load("kit_zoom.json")[TTG]["fams"]["coll_tg"]["band"]}
+    z = {"new": ttg()["fams"]["coll_tg"]["band"], "old": load("kit_zoom.json")[TTG]["fams"]["coll_tg"]["band"]}
     x = np.array(z["new"]["x"]); truth = LN * np.array(z["new"]["truth"]); n = len(x) - 1
     assert np.allclose(z["old"]["truth"], z["new"]["truth"])
     rng = np.random.default_rng(0); lF, pp = {}, []
@@ -52,7 +54,7 @@ def main():
         for k, v in q.items():
             lF.setdefault(k, []).append(np.median(v))
     recs, out = [], {}
-    NET = {"none": ("old", "scratch"), "emission": ("old", "emis_m"), "antenna": ("new", "final")}
+    NET = {"none": ("old", "scratch"), "emission": ("old", "emis_m"), "antenna": ("new", "final"), **({"massive": ("new", "mantenna")} if K44 else {})}
     for k, f in lF.items():
         T = truth - np.array(f); T0 = T[n]; fall = float(T0 - T[0])
         prox = [(pp[n][k][j] - pp[0][k][j]) for j in (0, 1)]   # the fall with F_m for |M|^2: difference of medians, median of differences
@@ -67,7 +69,7 @@ def main():
             recs += [{"arm": k, "x": float(q), "y": float(v)} for q, v in zip(x, p)]
             out[k].update(error=float(np.median(e[:, 0])), seeds=len(e), missed=float(np.median(e[:, 0]) / fall))
     st = {"none": ("grey", "o", r"$F=1$"), "emission": ("orange", "D", r"$F=1/q_\perp^2$"), "antenna": ("vermillion", "s", r"$F=s^2/(s_{tg}s_{\bar tg})$"),
-          "massive": ("green", None, r"$F=2S_m+\frac{s_{tg}}{s_{\bar tg}}+\frac{s_{\bar tg}}{s_{tg}}$")}
+          "massive": ("green", "^" if K44 else None, r"$F=2S_m+\frac{s_{tg}}{s_{\bar tg}}+\frac{s_{\bar tg}}{s_{tg}}$")}
     arms = {}
     for k, (c, m, l) in st.items():
         arms[k + "_t"] = {"label": l, "color": c, "marker": None}
