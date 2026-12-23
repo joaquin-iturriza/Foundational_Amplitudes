@@ -211,7 +211,7 @@
   },
   "mantenna": {
    "color": "green",
-   "marker": "D",
+   "marker": "v",
    "label": "slim, massive antenna",
    "dy": -0.09
   },

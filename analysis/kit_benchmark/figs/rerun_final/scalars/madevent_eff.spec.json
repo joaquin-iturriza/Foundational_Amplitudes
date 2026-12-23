@@ -4,82 +4,82 @@
   {
    "arm": "final_ee_uug",
    "x": 0.010000000000000009,
-   "y": 0.9936227718278663
+   "y": 0.006377228172133709
   },
   {
    "arm": "final_ee_uug",
    "x": 0.0010000000000000009,
-   "y": 0.9868234672714234
+   "y": 0.013176532728576551
   },
   {
    "arm": "final_ee_uug",
    "x": 9.999999999998899e-05,
-   "y": 0.9826333080526852
+   "y": 0.017366691947314772
   },
   {
    "arm": "final_ee_uug",
    "x": 1e-05,
-   "y": 0.9778181960007281
+   "y": 0.022181803999271943
   },
   {
    "arm": "factor_ee_uug",
    "x": 0.010000000000000009,
-   "y": 0.9957080146229085
+   "y": 0.004291985377091523
   },
   {
    "arm": "factor_ee_uug",
    "x": 0.0010000000000000009,
-   "y": 0.9903040096560446
+   "y": 0.009695990343955407
   },
   {
    "arm": "factor_ee_uug",
    "x": 9.999999999998899e-05,
-   "y": 0.976558495225184
+   "y": 0.02344150477481599
   },
   {
    "arm": "factor_ee_uug",
    "x": 1e-05,
-   "y": 0.9427270084774405
+   "y": 0.05727299152255949
   },
   {
    "arm": "final_ee_uugg",
    "x": 0.010000000000000009,
-   "y": 0.9799877125849863
+   "y": 0.020012287415013708
   },
   {
    "arm": "final_ee_uugg",
    "x": 0.0010000000000000009,
-   "y": 0.9669697491463313
+   "y": 0.03303025085366873
   },
   {
    "arm": "final_ee_uugg",
    "x": 9.999999999998899e-05,
-   "y": 0.9570541807633599
+   "y": 0.04294581923664009
   },
   {
    "arm": "final_ee_uugg",
    "x": 1e-05,
-   "y": 0.947393551174963
+   "y": 0.052606448825036956
   },
   {
    "arm": "factor_ee_uugg",
    "x": 0.010000000000000009,
-   "y": 0.8766892529398356
+   "y": 0.12331074706016443
   },
   {
    "arm": "factor_ee_uugg",
    "x": 0.0010000000000000009,
-   "y": 0.7421163761167093
+   "y": 0.25788362388329067
   },
   {
    "arm": "factor_ee_uugg",
    "x": 9.999999999998899e-05,
-   "y": 0.5854805143296605
+   "y": 0.41451948567033947
   },
   {
    "arm": "factor_ee_uugg",
    "x": 1e-05,
-   "y": 0.3886086188065637
+   "y": 0.6113913811934363
   }
  ],
  "arms": {
@@ -87,35 +87,32 @@
    "color": "vermillion",
    "marker": "s",
    "label": "final setup, $u\\bar ug$",
-   "line": "--",
-   "open": true
+   "line": "--"
   },
   "factor_ee_uug": {
    "color": "orange",
    "marker": "D",
    "label": "LLoCa + Maitre factor, $u\\bar ug$",
-   "line": "--",
-   "open": true
+   "line": "--"
   },
   "final_ee_uugg": {
    "color": "vermillion",
    "marker": "s",
    "label": "final setup, $u\\bar ugg$",
-   "line": "-",
-   "open": false
+   "line": "-"
   },
   "factor_ee_uugg": {
    "color": "orange",
    "marker": "D",
    "label": "LLoCa + Maitre factor, $u\\bar ugg$",
-   "line": "-",
-   "open": false
+   "line": "-"
   }
  },
  "xscale": "log",
  "xlabel": "$1-q$",
- "ylabel": "$\\epsilon_2=\\langle r\\rangle/r_{\\max}$",
- "legend": "lower right",
+ "yscale": "log",
+ "ylabel": "$1-\\epsilon_2=1-\\langle r\\rangle/r_{\\max}$",
+ "legend": "upper right",
  "legend_pt": "min",
  "out": "analysis/kit_benchmark/figs/rerun_final/scalars/madevent_eff"
 }

@@ -1212,7 +1212,8 @@
    "label": null,
    "color": "grey",
    "marker": "o",
-   "line": ""
+   "line": "",
+   "open": true
   },
   "emission_t": {
    "label": "$F=1/q_\\perp^2$",
@@ -1223,7 +1224,8 @@
    "label": null,
    "color": "orange",
    "marker": "D",
-   "line": ""
+   "line": "",
+   "open": true
   },
   "antenna_t": {
    "label": "$F=s^2/(s_{tg}s_{\\bar tg})$",
@@ -1234,7 +1236,8 @@
    "label": null,
    "color": "vermillion",
    "marker": "s",
-   "line": ""
+   "line": "",
+   "open": true
   },
   "massive_t": {
    "label": "$F=2S_m+\\frac{s_{tg}}{s_{\\bar tg}}+\\frac{s_{\\bar tg}}{s_{tg}}$",
@@ -1244,8 +1247,9 @@
   "massive": {
    "label": null,
    "color": "green",
-   "marker": "^",
-   "line": ""
+   "marker": "v",
+   "line": "",
+   "open": true
   },
   "k": {
    "label": "markers: networks",
