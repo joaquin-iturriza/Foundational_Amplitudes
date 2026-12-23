@@ -234,7 +234,7 @@ def main():
             cst[a] = "failed"
     state = refused(cst)
     traj = {T: json.load(open(os.path.join(HERE, "data", f"step{SRC[T]}_traj.json"))) for T in READS}
-    from s21_fig import LAB
+    from s22b_traj_fig import LAB   # one name per network in every step-22 figure
     out, rec = {"R": r3(R), "check": cst, "check_rows": crows, "fidelity_failed": []}, []
     arms = {}
     for row, (T, ks) in enumerate(READS.items()):
@@ -297,7 +297,7 @@ def main():
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s22_probe{SUF}", "arms": arms, "records": rec,
             "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "yscale": "log",
             "panels": [{"label": f"$T={T}$", "ylabel": ylab, "xlabel": r"$k/T$, $k$ the step before the update",
-                        "hlines": [1, R], "ylim": [0.45, 60], "yticks": [1, 3, 10, 30],
+                        "hlines": [1, R], "ylim": [0.45, 100], "yticks": [1, 3, 10, 30],
                         "xticks": sorted({x["x"] for x in rec if x["panel"] == i}),
                         "xticklabels": [f"{x:.2f}" for x in sorted({x["x"] for x in rec if x["panel"] == i})]} for i, T in enumerate(READS)],
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}

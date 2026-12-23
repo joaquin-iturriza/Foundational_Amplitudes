@@ -33,6 +33,7 @@ def save():
 
 
 ARMS = ("S", "SPatS", "LP", "C")   # the batch-385 networks: the pair whose median and MSE disagree, and the two references
+NDRAW = (0, 1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40, 50)
 NOUT = (3, 5, 10, 25, 50, 100)              # the largest errors left out per network, and the cuts on |cos(theta)|: ladders set
 CUTS = (0.95, 0.97, 0.98, 0.99, 0.995, 0.999)   # after the data; every step is printed, the text gives where the order resolves
 QLOW = (0.01, 0.02, 0.03, 0.05, 0.1)        # the lowest share of sqrt(s), the same: a ladder set after the data
@@ -86,7 +87,7 @@ def main():
         xs = [float(np.median(x[b == i])) for i in range(len(ed) - 1)]
         tick = {"xticks": [400, 600, 900], "xticklabels": ["400", "600", "900"], "xscale": "log"} if j == 0 else {}
         for i, (key, (yl, f)) in enumerate(meds.items()):
-            P.append({"label": "", "ylabel": yl, "yscale": "log", "xlabel": xl, **tick})
+            P.append({"label": "", "ylabel": yl, "yscale": "log", "xlabel": xl, **tick, **({"ylim": [2e-12, 4e-3], "yticks": [1e-10, 1e-8, 1e-6, 1e-4]} if key == "mse" and j == 0 else {})})
             for a in ARMS:
                 per = np.array([[f(np.abs(r[b == n])) for n in range(len(xs))] for r in ev[a]])
                 for n, xx in enumerate(xs):
@@ -104,16 +105,11 @@ def main():
                 krec.append({"panel": len(K) - 2, "arm": a, "x": xx, "y": float(pr[:, n].mean())})
                 add(krec, len(K) - 1, a, xx, dev[:, n].tolist())
             cl.setdefault("dev_max", {}).setdefault("sqrts" if j == 0 else "cos", {})[a] = r3(dev.max())
-    ld = {a: [np.log10(np.maximum(np.abs(r), 1e-12)) for r in v] for a, v in ev.items() if a in ARMS}
-    allv = np.concatenate([x for v in ld.values() for x in v])
-    ed = np.linspace(-8, allv.max(), 41)   # below 1e-8: errors at the float's rounding, not drawn
-    P.append({"label": "", "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln r|$", "yscale": "linear", "xlabel": r"$\log_{10}|\ln r|$", "xscale": "linear"})
-    for a, v in ld.items():
-        d = np.array([np.histogram(x, ed)[0] / len(x) / np.diff(ed) for x in v])
-        for i, xx in enumerate(0.5 * (ed[1:] + ed[:-1])):
-            rec += [{"panel": 4, "arm": a + "l", "x": float(xx), "y": float(d[:, i].mean())},
-                    {"panel": 4, "arm": a + "b", "x": float(xx), "lo": float(d[:, i].min()), "hi": float(d[:, i].max())}]
-        arms[a + "l"] = {"label": None, "color": arms[a]["color"], "marker": None, "line": "-"}
+    # the squared error of each network without its n largest errors: how many events carry the reversal
+    P.append({"label": "", "ylabel": r"MSE$_{\rm val}(\ln V/B)$ without the" + "\n" + r"$n$ largest $|\ln r|$", "yscale": "log", "xlabel": "$n$ of 5000 events", "xscale": "linear"})
+    for a in ARMS:
+        for n in NDRAW:
+            add(rec, 4, a, n, [np.sort(r ** 2)[:len(r) - n].mean() for r in ev[a]])
     for a in ARMS:
         top = [np.sort(r ** 2)[::-1][:50].sum() / (r ** 2).sum() for r in ev[a]]
         thr = [(r[q < np.quantile(q, QE[1])] ** 2).sum() / (r ** 2).sum() for r in ev[a]]
@@ -124,6 +120,9 @@ def main():
     for i, m in enumerate(CUTS):
         k = np.abs(c) < m
         cl.setdefault("cos_cut", {})[f"c{i}"] = {"cut": m, "n_out": int((~k).sum()), **ratio(*(mse(a, lambda r: np.mean(r[k] ** 2)) for a in ("LP", "SPatS")))}
+    k = np.abs(c) < 0.99   # after that cut: the share of the summed squared error in the 2% of lowest sqrt(s), per seed
+    low = {a: [r3((r[k & (q < np.quantile(q, QLOW[1]))] ** 2).sum() / (r[k] ** 2).sum()) for r in ev[a]] for a in ("LP", "SPatS")}
+    cl["cut99_threshold"] = {**low, "n": sum(map(len, low.values())), "n_above_half": sum(v > 0.5 for x in low.values() for v in x)}
     edge = np.abs(c) > 0.99
     cl["edge_share"] = {a: r3(np.mean([(r[edge] ** 2).sum() / (r ** 2).sum() for r in ev[a]])) for a in ARMS}
     for a in ARMS:   # each seed's three largest errors, every network alike

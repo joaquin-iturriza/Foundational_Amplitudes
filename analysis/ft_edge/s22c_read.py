@@ -29,7 +29,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-from s21_fig import LAB  # noqa: E402
+from s22b_traj_fig import LAB  # noqa: E402   one name per network in every step-22 figure
 from s21_traj_fig import OUT, WTS, series  # noqa: E402
 from s22_probe_read import latest_conts  # noqa: E402
 
@@ -38,7 +38,7 @@ ARMS = ("S", "SPatS", "LP", "C")
 PAIR1 = (24389, 28661, 33001)   # the step after each pair's k (revision 4): drawn as their own open markers, off the lines
 RATIOS = (("SPatS", "S"), ("LP", "S"), ("LP", "SPatS"), ("C", "S"))
 SHORT = {"S": "scratch, own $\\mu$, $\\sigma$", "SPatS": "scratch, parent's $\\mu$, $\\sigma$",
-         "LP": "fine-tuned, fitted head", "C": "fine-tuned, parent's head"}
+         "LP": "fine-tuned, fitted head", "C": "fine-tuned, its head"}
 gm = lambda v: float(np.exp(np.mean(np.log(v))))
 r3 = lambda x: float("%.3g" % x)
 TRJ = os.path.join(HERE, "data", "step22c_traj.json")
@@ -195,7 +195,7 @@ def main():
         rec += [{"panel": 1, "arm": n + "p", "x": k / T, "y": ratio(tr, x, s, k)[0]} for k in PAIR1]
     xl, TL = r"$k/T$, $k$ the step", "$T=34000$"
     draw("ratio", rec, arms, [{"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": xl, "vlines": [K0 / T]},
-                              {"label": TL, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$ / first arm's", "yscale": "log", "xlabel": xl,
+                              {"label": TL, "ylabel": r"ratio of $\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "xlabel": xl,
                                "vlines": [K0 / T], "hlines": [1]}], 3, 1.2)
     # trajectory figure, fig. ft_edge_s21_traj's quantities on the joined grid
     arms, rec = {}, []

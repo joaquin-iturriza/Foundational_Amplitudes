@@ -3,7 +3,7 @@
  "out": "analysis/ft_edge/figs/ft_edge_s22_probe_r11",
  "arms": {
   "SPatS": {
-   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nthe first arm's HPs",
+   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "green",
    "marker": "D",
    "ms": 3,
@@ -15,7 +15,7 @@
    "band": true
   },
   "SP": {
-   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nits own HPs",
+   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nbatch 290, lr $2.8\\times10^{-3}$",
    "color": "vermillion",
    "marker": "s",
    "ms": 3,
@@ -27,7 +27,7 @@
    "band": true
   },
   "LP": {
-   "label": "fine-tuned, head fitted\non frozen parent",
+   "label": "fine-tuned, fitted head,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "sky",
    "marker": "v",
    "ms": 3,
@@ -39,15 +39,15 @@
    "band": true
   },
   "C": {
-   "label": "fine-tuned, parent's head",
-   "color": "grey",
+   "label": "fine-tuned, its head,\nbatch 385, lr $1.8\\times10^{-3}$",
+   "color": "#4d4d4d",
    "marker": "P",
    "ms": 3,
    "line": "-"
   },
   "Cb": {
    "label": null,
-   "color": "grey",
+   "color": "#4d4d4d",
    "band": true
   }
  },
@@ -433,7 +433,7 @@
    ],
    "ylim": [
     0.45,
-    60
+    100
    ],
    "yticks": [
     1,
@@ -464,7 +464,7 @@
    ],
    "ylim": [
     0.45,
-    60
+    100
    ],
    "yticks": [
     1,
