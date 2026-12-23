@@ -32,7 +32,9 @@ DESIGN
      with `tools/decided.py --run <config.yaml>`.
   2. analysis/ft_edge/submit_step2.py applies the whole table. The study launchers that submit sweep configs without
      reading it: fg_preproc/ft_rerun.py, loop_transfer_uudd/submit_edge.py and submit_why.py, ft_edge/s31_submit.py,
-     data_saving/submit_*.py, critical_batch/pilot.py, sweep/submit_fixed_batch.py, sweep/submit_ho2_u2fixed.py.
+     data_saving/submit_*.py, critical_batch/pilot.py, sweep/submit_fixed_batch.py, sweep/submit_ho2_u2fixed.py; and
+     preproc_settle/launch.py, kit_benchmark/fairnlo_arms.py and loop_transfer_uudd/submit_pt.py, which pass settings with no
+     sweep config of their own.
      What they start is stopped by the loop target's refusal at load, which the loop_r worker builds
      (step30_only_target.patch): it holds for every launcher, after the queue wait. Until it lands these are open.
   3. A study set from done or held to running whose section names a decided setting without its decision: a note at the
@@ -71,6 +73,7 @@ CASES
   a setting the config does not state and its base carries: PDG ids (129 configs on a PDG-id base), target_over_born ... not
                                                        seen at submission; refused at load once that lands (asked of the
                                                        loop_r worker for data.use_PIDs too; no landing date, 2026-12-23), open until then
+  R on a loop pool ................................... not seen at submission; the same refusal at load
   a sweep started before the rows .................... goes on (require_audit returns for an existing sweep)
   a departure he asks for ............................ decided_exempt {key: D<n>}
   a tree-level run ................................... the row does not apply
