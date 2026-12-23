@@ -1,5 +1,5 @@
 """Submit step 31's fixed-setting runs (step31_design.txt) on CC: the five arms on one-loop b b~ -> Z Z at the pick
-of the search ftedge_s31_scr_bbx_zz_nlo, and S, SP, LP on one-loop t t~ at other training sizes, through
+of the search ftedge_s31_scr_bbx_zz_nlo, once the gate passed (data/s31_gate.json, the pick's read by job_outputs.sh), and S, SP, LP on one-loop t t~ at other training sizes, through
 job_traj.sh (train, then the read of every checkpoint). Runs recorded in data/step31_runs.json.
     python3 analysis/ft_edge/s31_submit.py --part B|C [--dry] [--only REGEX] [--idx-add N] [--extra-seeds]
 """
@@ -12,18 +12,29 @@ OUT = f"{R}/analysis/ft_edge/data/step31_runs.json"
 SEEDS, T, LR0 = (43, 44, 45, 46), 8500, 0.007817   # source: the design; LR0: training.lr of the fine-tune configs
 SRCH = "ftedge_s31_scr_bbx_zz_nlo"
 RHO = 9.6   # source: the design, sigma_parent / sigma_own on one-loop b b~ -> Z Z
+GATE = 8.8e-5   # source: the design, 1e-5 x 21.4 / 2.4
 TT = {"training.batchsize": 385, "training.lr": 0.0018284819059873334}   # step 7's trial 1915, as steps 11 and 17
 
 
 def pick():
     tr = list(json.load(open(f"{R}/sweeps_local/{SRCH}/driver_state.json"))["trials"].values())
     assert len(tr) >= 8 and all(v["status"] in ("observed", "failed") for v in tr), "the search has not ended"
-    hp = min((v for v in tr if v["status"] == "observed"), key=lambda v: v["val_loss"])["hp"]
+    best = min((v for v in tr if v["status"] == "observed"), key=lambda v: v["val_loss"])
+    hp = best["hp"]
     for x in yaml.safe_load(open(f"{R}/sweep/sweep_config_{SRCH}.yaml"))["search_space"]:
         u = math.log(hp[x["name"]] / x["low"]) / math.log(x["high"] / x["low"])
         # source: the design, step 7's edge rule; the batch's top is the whole training sample, no window to extend
         assert u > 0.05 and (u < 0.95 or x["name"] == "training.batchsize") or len(tr) >= 11, f"{x['name']} at the window's edge ({u:.3f}): extend it by 3 trials first"
-    return hp
+    return hp, best["hp_idx"]
+
+
+def gate(hp_idx, path=f"{R}/analysis/ft_edge/data/s31_gate.json"):
+    """the design's gate, read once: E(S) of the pick at step 8500"""
+    g = json.load(open(path))
+    assert re.search(rf"{SRCH}/trial_0*{hp_idx}$", g["run_dir"].rstrip("/")), f"{path} reads {g['run_dir']}, not the pick {hp_idx}"
+    e = [x["med_r"] for x in g["steps"] if x["step"] == T]
+    assert len(e) == 1 and e[0] <= GATE, f"the gate is not passed: E(S) = {e} against {GATE}: no arm goes out on this process"
+    print(f"gate passed: E(S) = {e[0]:.3g} <= {GATE}")
 
 
 def ft(hp, **kw):
@@ -57,7 +68,10 @@ def main():
     ck = sorted({round(T ** (i / 24)) for i in range(25)})   # source: steps 2 to 17, 25 log-spaced points
     done = json.load(open(OUT)) if os.path.exists(OUT) else []
     taken = {r["run_dir"] for r in done if r["rid"]}
-    hp = pick() if a.part == "B" else TT
+    hp = TT
+    if a.part == "B":
+        hp, idx = pick()
+        gate(idx)
     for sweep, arm, over, i0 in jobs(a.part, hp):
         for i, s in enumerate(seeds):
             if not re.search(a.only, f"{arm} {s}"):

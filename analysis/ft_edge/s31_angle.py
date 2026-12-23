@@ -12,7 +12,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 NPZ, TAG = os.path.join(DATA, "s31_angle.npz"), "S31ANGLE "
-END, NMIN, NBOOT, QS = 0.99, 30, 1000, (362.0, 1000.0)   # source: the design, part D
+END, NMIN, NBOOT, QS = 0.98, 30, 1000, (362.0, 1000.0)   # source: the design, part D
 
 
 def kinematics(a):
@@ -38,7 +38,7 @@ def dump(path=None):
 
 
 def ends(c, r, seed=0):
-    """R = gm |ln r| at cos < -0.99 over cos > 0.99, its 95% bootstrap interval, each end over |cos| < 0.5"""
+    """R = gm |ln r| at cos < -END over cos > END, its 95% bootstrap interval, each end over |cos| < 0.5"""
     l, (b, f, m) = np.log(np.abs(r) + 1e-12), (c < -END, c > END, np.abs(c) < 0.5)
     out = {"n_back": int(b.sum()), "n_fwd": int(f.sum()), "n_mid": int(m.sum())}
     if not (b.any() and f.any() and m.any()):
@@ -84,7 +84,7 @@ def main():
 def self_test():
     g = np.random.default_rng(1)
     c = np.r_[np.full(200, -.995), np.full(200, .995), g.uniform(-.4, .4, 600)]; r = np.exp(g.normal(size=1000)) * 1e-3
-    assert "no asymmetry" in label(ends(c, r)) and "same end" in label(ends(c, np.where(c < -.99, 5 * r, r))) and "other end" in label(ends(c, np.where(c > .99, 5 * r, r)))
+    assert "no asymmetry" in label(ends(c, r)) and "same end" in label(ends(c, np.where(c < -END, 5 * r, r))) and "other end" in label(ends(c, np.where(c > END, 5 * r, r)))
     assert "no label" in label(ends(c[190:], r[190:]))
     E, k, x, m = 250., np.sqrt(250**2 - 173**2), .3, 173.; s = np.sqrt(1 - x * x)
     q, y = kinematics(np.array([[E, 0, 0, E, E, 0, 0, -E, E, k * s, 0, k * x, E, -k * s, 0, -k * x]]))

@@ -1,4 +1,6 @@
 """ft_edge step 31, parts B and C read by step31_design.txt's rules (written before any of their runs).
+Collect the test predictions first (`cells.py`, then `readout.py collect s31`). Not compared for LP and LPs: step 0 and the output layer's distance
+from it, since trajectory.py's rebuild fits that layer on the 3162 events where the run fitted it on 2000.
     python3 analysis/ft_edge/s31_read.py fetch       the runs' trajectory.json from CC -> data/step31_traj.json
     python3 analysis/ft_edge/s31_read.py             -> data/s31_read.json, the labels printed
     python3 analysis/ft_edge/s31_read.py self-test
@@ -17,6 +19,7 @@ SIZED, K = 2.4, (1e-5, 2e-5)      # source: the design: sqrt(5.89); k, final err
 S_PAR, S_WIDE = 5.474, 21.36      # source: the parent's data_stats.json; 37.5 x the own spread on one-loop b b~ -> Z Z
 C_H1 = (8.38 / 1.78, 8.38 * 1.78)  # source: the design, t t~ one loop at rho 37.5 and scratch's settings (step 11)
 C1_H1 = (1.1, 7.8)                # source: the design, t t~'s costs at rho 6.1 and 15 with their bands
+EXTRA = (47, 48, 49, 50)          # source: the design, w's second read
 OLD = {"S": ("step17", "S"), "SP": ("step11", "SP"), "LP": ("step17", "LP")}   # D_train = 3162, seeds 42-44
 
 
@@ -43,32 +46,45 @@ def closer(H):
 
 
 def load():
-    """{part_arm: {seed: trajectory steps}}; the latest run of an arm and seed"""
-    out = {}
+    """{part_arm: {seed: trajectory steps}}, the last step with the run's sigma and its test median at the lowest-val-loss checkpoint; the latest run
+    of an arm and seed; and the submitted runs without a trajectory"""
+    import readout as RO
+    out, none, test = {}, [], {}
+    for st in ("s11", "s17r", "s31"):
+        meta, x = RO.load(st)
+        test.update({meta[k]["run_dir"]: float(np.median(np.abs(v["r"].astype(float)))) for k, v in x.items()})
+
+    def add(arm, r, rec):
+        last = rec["steps"][-1]
+        last.update(sigma=rec["prepd_std"], test_med=test.get(r["run_dir"]))
+        out.setdefault(arm, {})[r["seed"]] = rec["steps"]
     if os.path.exists(TRAJ):
         t = json.load(open(TRAJ))
         for r in json.load(open(RUNS)):
-            if r["run_dir"] in t:
-                out.setdefault(r["arm"], {})[r["seed"]] = t[r["run_dir"]]["steps"]
+            if t.get(r["run_dir"], {}).get("steps"):
+                add(r["arm"], r, t[r["run_dir"]])
+            else:
+                none.append(f"{r['arm']} {r['seed']} {r['run_dir']}")
     for a, (f, arm) in OLD.items():
         n = "step17r" if f == "step17" else f
         t = json.load(open(f"{DATA}/{n}_traj.json"))
         for r in json.load(open(f"{DATA}/{n}_runs.json")):
             if r["arm"] == arm and r["target"] == "ee_ttbar_nlo" and t.get(r["run_dir"], {}).get("steps"):
-                out.setdefault(f"{a} d3p5", {})[r["seed"]] = t[r["run_dir"]]["steps"]
-    return out
+                add(f"{a} d3p5", r, t[r["run_dir"]])
+    return out, none
 
 
 def E(tr, a, get=lambda x: x["val"]["med_r"], T=8500):
-    """per seed at the last step; a run that did not reach it is listed, not read"""
-    v = {s: get(st[-1]) for s, st in sorted(tr.get(a, {}).items()) if st[-1]["step"] == T}
-    return np.array(list(v.values())) if len(v) >= 3 else None
+    """per seed at the last step; a run that did not reach it, or blew up, is listed, not read"""
+    v = [get(st[-1]) for s, st in sorted(tr.get(a, {}).items()) if st[-1]["step"] == T and "val" in st[-1]]
+    v = [x for x in v if x is not None]
+    return np.array(v) if len(v) >= 3 else None
 
 
 def pairs(tr, tag, extra=()):
     out = {}
     for name, x, y, *words in (("c", "SP", "S"), ("w", "LP", "S", "above", "below"), ("h", "LP", "SP", "above", "below"), *extra):
-        get = {"val_med": lambda s: s["val"]["med_r"], "val_mse": lambda s: s["val"]["mse"],
+        get = {"val_med": lambda s: s["val"]["med_r"], "test_med": lambda s: s.get("test_med"), "val_mse": lambda s: s["val"]["mse"],
                **{r: (lambda s, r=r: s["val"]["regions"][r]) for r in ("top10_M2", "bottom50_M2", "singular10_ymin", "rest")}}
         rec = {}
         for m, g in get.items():
@@ -82,8 +98,10 @@ def pairs(tr, tag, extra=()):
 
 def read(tr):
     gm = lambda v: float(np.exp(np.log(v).mean()))
-    out = {"not_at_8500": [f"{a} {s} stops at {st[-1]['step']}" for a, d in tr.items() for s, st in d.items() if st[-1]["step"] != 8500],
-           "E": {a: {"gmean": gm(v), "lo": float(v.min()), "hi": float(v.max()), "n": len(v)} for a in tr if (v := E(tr, a)) is not None}}
+    out = {"not_read": [f"{a} {s} at step {st[-1]['step']}" + ("" if "val" in st[-1] else ", no finite read") for a, d in tr.items() for s, st in d.items()
+                        if st[-1]["step"] != 8500 or "val" not in st[-1]],
+           "E": {a: {"gmean": gm(v), "lo": float(v.min()), "hi": float(v.max()), "n": len(v), "over_sigma": gm(E(tr, a, lambda x: x["val"]["med_r"] / x["sigma"]))}
+                 for a in tr if (v := E(tr, a)) is not None}}
     H = out["hypotheses"] = {}
     h2 = lambda w, arm: [max(1.0, k * w / out["E"][arm]["gmean"]) for k in K]
 
@@ -122,15 +140,28 @@ def fetch():
     print(len(out), "read; missing:", [d for d in ds if d not in out])
 
 
+def main():
+    tr, none = load()
+    four = {a: {s: st for s, st in d.items() if s not in EXTRA} for a, d in tr.items()}
+    out = {**read(four), "no_trajectory": none}
+    if any(s in EXTRA for d in tr.values() for s in d):   # w's second read (the design: c1 costs, w not resolved); every other ratio is the first read's
+        r = read(tr)
+        out["second_read_with_seeds_47_50"] = {"w": r["B"]["w"], "E": {a: r["E"][a] for a in ("S", "LP")}}
+    json.dump(out, open(os.path.join(DATA, "s31_read.json"), "w"), indent=1)
+    print(json.dumps(out, indent=1))
+
+
 def self_test():
     assert [label(*x) for x in ((3, 2), (.4, 2), (1.1, 2), (2.2, 2.3))] == ["costs", "helps", "no cost as large as 2.4x", "not resolved"]
     assert meets(1.0, 1.5, 4, 8) == "contradicted" and meets(3.0, 1.5, 4, 8) == "not contradicted"
-    st = lambda e: [{"step": 8500, "val": {"med_r": e, "mse": e, "regions": dict.fromkeys(("top10_M2", "bottom50_M2", "singular10_ymin", "rest"), e)}}]
+    st = lambda e, sigma=1.0: [{"step": 8500, "sigma": sigma, "val": {"med_r": e, "mse": e, "regions": dict.fromkeys(("top10_M2", "bottom50_M2", "singular10_ymin", "rest"), e)}}]
     # H2's world: an error of its own, or the floor 1.5e-5 x the width where that is larger
     j, tr = (1.0, 1.1, 0.95, 1.02), {}
     for a, own, w in (("S", 5e-5, .57), ("SP", 5e-5, S_PAR), ("SPw", 5e-5, S_WIDE), ("S d3", 4e-5, .15), ("SP d3", 4e-5, S_PAR), ("S d4", 5e-6, .15), ("SP d4", 5e-6, S_PAR)):
         tr[a] = {43 + i: st(x * max(own, 1.5e-5 * w)) for i, x in enumerate(j)}
+    tr["SP"][99] = [{"step": 8500, "nonfinite": True}]   # a run that blew up is listed, not read
     r = read(tr)
+    assert r["not_read"] == ["SP 99 at step 8500, no finite read"] and r["E"]["SP"]["n"] == 4 and "test_med" not in r["B"]["c"]
     assert r["hypotheses"]["c2"]["H2"][2] == "not contradicted" and r["g"]["label"].startswith("the cost grows")
     assert r["hypotheses"]["g"]["H1"][2] == "contradicted" and r["hypotheses"]["g"]["H2"][2] == "not contradicted" and r["closer"] == "H2"
     c, n = [1, 1, "contradicted"], [1, 1, "not contradicted"]
@@ -145,6 +176,4 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["self-test"]:
         self_test()
     else:
-        out = read(load())
-        json.dump(out, open(os.path.join(DATA, "s31_read.json"), "w"), indent=1)
-        print(json.dumps(out, indent=1))
+        main()

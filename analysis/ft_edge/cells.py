@@ -343,8 +343,17 @@ def s23():
                            site="ccin2p3", recorded={}, repro=None)
 
 
+def s31():
+    """step 31 (step31_design.txt): S, SP, LP on one-loop t t~ at 1000 and 10^4 events, and the five arms on one-loop b b~ -> Z Z; s31_read.py"""
+    p = os.path.join(HERE, "data", "step31_runs.json")
+    for r in json.load(open(p)) if os.path.exists(p) else []:
+        if r.get("rid"):
+            yield dict(set="s31", target="ee_ttbar_nlo" if r["part"] == "C" else "bbx_zz_nlo", D={"d3": 1000.0, "d4": 10000.0}.get(r["arm"].split()[-1], 3162.0),
+                       arm=f"{r['arm'].replace(' ', '_')}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch()) + list(s23srch()) + list(s23()) + list(s24()) + list(s27()) + list(s26())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch()) + list(s23srch()) + list(s23()) + list(s24()) + list(s27()) + list(s26()) + list(s31())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

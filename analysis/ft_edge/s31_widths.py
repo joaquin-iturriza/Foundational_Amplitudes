@@ -9,7 +9,7 @@ import collections, glob, json, os, re, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TARGET = ("target_over_born", "target_physics_factor", "target_physics_orders")   # what the target is
+WIDE = 1.5   # source: the review of 2026-12-23: the from-scratch runs of one recipe and target differ in width only by their training sample
 
 
 def collect():
@@ -25,7 +25,8 @@ def collect():
         # one line per run; the values of a per-process standardization are not one width
         print(json.dumps({"rd": rd, "n_std": len(s), "std": float(s[0]) if len(s) == 1 else None,
                           "recipe": os.path.basename(str(d.get("processes_file"))), "D": d.get("train_subsample"),
-                          "target": [str(d.get(k)) for k in TARGET], "trafo": str(d.get("amp_trafos")),
+                          "target": {k: str(v) for k, v in d.items() if k.startswith("target_") and k != "target_stats_from" and v not in (None, False)},
+                          "warm": c.get("warm_start_idx"), "trafo": str(d.get("amp_trafos")),
                           "stats_from": d.get("target_stats_from"), "switch": ft.get("target_switch"),
                           "parent": ft.get("pretrained_path"), "target_stats": ft.get("target_stats")}))
 
@@ -33,26 +34,34 @@ def collect():
 def read(path):
     rows = [json.loads(x) for x in open(path) if x.startswith("{")]
     # a sigma stage (<run>/sigma_stage) continues its own run: not a fine-tune, and no from-scratch run either
-    ok = [r for r in rows if r.get("std") and "sigma_stage" not in r["rd"]
-          and "zz_smoke" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
-    vb = lambda r: r["switch"] == "vb" or r["target"][0] == "True"
-    key = lambda r: (r["recipe"], "V/B" if vb(r) else "R" if r["target"][1] == "True" else "|M|^2")
+    # nor is a continuation of another run (warm_start_idx), whose config names no parent
+    ok = [r for r in rows if r.get("std") and "sigma_stage" not in r["rd"] and r["warm"] is None
+          and "zz_" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
+    vb = lambda r: r["switch"] == "vb" or r["target"].get("target_over_born") == "True"
+    kind = lambda r: "V/B" if vb(r) else "R" if r["target"].get("target_physics_factor") == "True" else "|M|^2"
+    # the flags that change the target's values for its kind (config/amplitudes.yaml); any other difference shows as an own_spread above WIDE
+    flags = {"V/B": ("loop_factor", "loop_line", "loop_subtract", "times_beta"), "R": ("physics_orders", "propagators", "times_beta"), "|M|^2": ("propagators", "times_beta")}
+    key = lambda r: (r["recipe"], kind(r) + "".join(f", {k}={r['target']['target_' + k]}" for k in flags[kind(r)] if "target_" + k in r["target"]))
     own = collections.defaultdict(list)
     for r in ok:
         if not r["parent"] and not r["stats_from"]:
             own[key(r)].append(r["std"])
-    out, alone = collections.defaultdict(list), 0
+    out, alone = collections.defaultdict(list), collections.Counter()
     for r in ok:
         if r["parent"] and r["target_stats"] in ("parent", "parent_shared") and "zz_smoke" not in r["parent"]:
-            if key(r) not in own:
-                alone += 1; continue
             par = re.sub(r"/models/.*", "", r["parent"]).split("runs/")[-1]
+            if key(r) not in own:
+                alone[(*key(r), par, round(r["std"], 3))] += 1; continue
             out[(*key(r), par)].append(r["std"])
     cells = [{"recipe": k[0], "target": k[1], "parent": k[2], "sigma_parent": float(np.median(v)), "n_ft": len(v),
               "sigma_own": float(np.median(own[k[:2]])), "floor": [float(k0 * np.median(v)) for k0 in (1e-5, 2e-5)], "own_spread": max(own[k[:2]]) / min(own[k[:2]]),
               "rho": float(np.median(v) / np.median(own[k[:2]]))} for k, v in out.items()]
     cells.sort(key=lambda c: -c["rho"])
-    json.dump({"n_runs": len(rows), "n_unreadable": sum("error" in r for r in rows), "n_ft": sum(c["n_ft"] for c in cells), "n_ft_without_scratch_twin": alone, "cells": cells},
+    for c in cells:
+        assert c["own_spread"] < WIDE, f"{c['recipe']} {c['target']}: from-scratch widths differ by x{c['own_spread']:.2f}, not one target"
+    lone = [dict(recipe=k[0], target=k[1], parent=k[2], sigma_parent=k[3], n_ft=n) for k, n in alone.most_common()]
+    json.dump({"n_runs": len(rows), "n_unreadable": sum("error" in r for r in rows), "n_ft": sum(c["n_ft"] for c in cells), "n_ft_without_scratch_twin": sum(alone.values()),
+               "n_continuations": sum(r.get("warm") is not None for r in rows), "cells": cells, "without_scratch_twin": lone},
               open(f"{HERE}/data/s31_widths.json", "w"), indent=1)
     for c in cells:
         print(f"{c['rho']:8.2f} {c['sigma_parent']:7.3f} {c['sigma_own']:7.3f} x{c['own_spread']:.2f} n{c['n_ft']:4d} {c['target']:6s} {c['recipe'][:48]:48s} {c['parent'][-60:]}")
