@@ -1,9 +1,8 @@
 """loop_r step 30: U of forward='published' (loop_factor) against the one-loop truth, every one-loop process.
 
     python3 analysis/loop_r/published_check.py placed   # 2 -> 2: the placed forward points of data/forward_synth_all.json
-    python analysis/loop_r/published_check.py pools recipes/catalog_v4_loops.yaml [--rows N]   # every pool's own events,
-                                                     # test role (else val), a CC CPU job; prints one JSON line per pool
-    python3 analysis/loop_r/published_check.py collect <job output>   # -> data/published_pools.json
+    python3 analysis/loop_r/published_check.py save [--rows N]   # every one-loop pool's own events -> given/step30_events/, a CC CPU job
+    python3 analysis/loop_r/published_check.py pools    # local, from those files -> data/published_pools.json
     python3 analysis/loop_r/published_check.py read     # k per limit, widths against the older U
 
 U: 'run' = every V/B - U run so far (forward=True, soft_x0 0.7), 'amp' = forward='amplitude', 'pub' = 'published';
@@ -25,7 +24,8 @@ from loop_factor import _dot, loop_factor  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 US = {"run": True, "amp": "amplitude", "pub": "published"}
-NEW = ("coll", "soft", "gap", "ff", "vp", "sud1")
+NEW = ("coll", "soft", "softq", "gap", "ff", "vp", "sud1", "yuk")
+EVENTS = os.path.join(HERE, "given", "step30_events")      # gitignored
 
 
 def us(p, pdg, cc, legs, mb=0.0):
@@ -113,6 +113,8 @@ def limit_class(pdg, name, i, j):
     t = lambda k: LF._massless_type(pdg[k]) or "a"
     if name == "gap":
         return "one gap" if len(i) < 3 else "two gaps"
+    if name == "softq":
+        return "soft q of q q~ g"
     if name == "soft":
         return f"soft g off {sum(LF._massless_type(x) is not None for x in pdg) - 1} coloured"
     a, b = t(i), t(j)
@@ -125,7 +127,7 @@ def slopes(p, pdg, s, col, M, vb, parts):
     T = [t for t in LF.limit_terms(p, pdg, s, col, M) if t[0] != "ff"]
     if not T:
         return []
-    base = vb - sum(v for k, v in parts.items() if k not in ("soft", "coll", "gap"))
+    base = vb - sum(v for k, v in parts.items() if k not in ("soft", "coll", "gap", "softq"))
     v = np.stack([t[3] / t[4] for t in T])
     near, out = v.argmin(0), []
     for a, t in enumerate(T):
@@ -139,36 +141,67 @@ def slopes(p, pdg, s, col, M, vb, parts):
     return out
 
 
-def pools(recipe, rows):
-    """per pool, on up to `rows` events after the first SKIP: interquartile range and 5-95 % width of V/B and of V/B - U ('run', 'amp',
-    'pub', and 'pub' without each of its parts), their medians in bins of sqrt(s_hat) and of the nearest limit's variable, and slopes()"""
-    import yaml
-    from analysis.loop_r.cat_loop_ready import iqr, pools_of
+def registry():
+    """every one-loop entry of the generator but the superseded v3_ ones, in the catalogue or made by hand"""
+    import mg5_pipeline_final as mg
+    return [n for n, c in mg.PROCESSES.items() if c.get("virt_base") and not n.startswith("v3_")]
+
+
+def save(rows):
+    """each one-loop pool's rows after the first SKIP (at most `rows`; test role, else val, else train) -> EVENTS/<name>.npz: momenta, V/B, colour
+    correlations, b mass. Every later read (pools, slopes, figures, a changed U) is made from these files, never from another job. One PUBSAVE line a
+    pool, errors included"""
+    from analysis.loop_r.cat_loop_ready import pools_of
     from experiment import AmplitudeExperiment as E
     from tools.pool_physics import b_mass_of_pool
-    procs = yaml.safe_load(open(recipe))["processes"]
-    names = list(procs) if isinstance(procs, dict) else [q["name"] for q in procs]
-    width = lambda v: [iqr(v), float(np.ptp(np.percentile(v, [5, 95])))]
-    for n in [n for n in names if re.search(r"_nlo", n)] + HAND:
+    os.makedirs(EVENTS, exist_ok=True)
+    for n in registry():
         f = sorted(pools_of(n), key=lambda q: ["_test" in q, "_val" in q].index(True) if "_test" in q or "_val" in q else 2)
-        rec = {"name": n}
+        if not f:
+            print("PUBSAVE " + json.dumps({"name": n, "none": "no pool here"}), flush=True)
+            continue
         try:
-            if not f:
-                raise FileNotFoundError("no pool")
             x = np.load(f[0], mmap_mode="r")
             m0 = SKIP if len(x) > 4 * SKIP else 0
-            m = min(m0 + rows, len(x))
-            P = (x.shape[1] - 1) // 5
+            m, P = min(m0 + rows, len(x)), (x.shape[1] - 1) // 5
             legs, cc = E._cc_born_of_pool(f[0], m)
-            cc = None if cc is None else np.asarray(cc)[m0:]
-            pdg = np.asarray(x[m0:m, 4 * P:-1]).astype(int)
-            p = np.asarray(x[m0:m, :4 * P], float)
-            vb = np.asarray(x[m0:m, -1], float) / E._born_of_pool(f[0], m)[m0:m, 0]
-            mb = b_mass_of_pool(f[0])      # None: the pool does not say; read as massless and recorded as null
+            pdg = np.unique(np.asarray(x[m0:m, 4 * P:-1]).astype(int), axis=0)
+            assert len(pdg) == 1, f"{len(pdg)} orders of particles in one pool"
+            mb = b_mass_of_pool(f[0])
+            d = dict(p=np.asarray(x[m0:m, :4 * P], float), pdg=pdg[0], vb=np.asarray(x[m0:m, -1], float) / E._born_of_pool(f[0], m)[m0:m, 0],
+                     mb=np.nan if mb is None else mb)
+            if cc is not None:
+                d.update(cc=np.asarray(cc)[m0:], legs=np.asarray(legs))
+            np.savez_compressed(os.path.join(EVENTS, n + ".npz"), **d)
+            rec = {"name": n, "pool": os.path.basename(f[0]), "first": m0, "n": m - m0, "mb": mb}
+        except Exception as ex:   # one pool that cannot be read is listed, the others go on
+            rec = {"name": n, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
+        print("PUBSAVE " + json.dumps(rec), flush=True)
+    print("PUBSAVE_DONE")
+
+
+def pools(rows=None):
+    """from the files of save(), local: per pool, on up to `rows` events after the first SKIP: interquartile range and 5-95 % width of V/B and of V/B - U ('run', 'amp',
+    'pub', and 'pub' without each of its parts), their medians in bins of sqrt(s_hat) and of the nearest limit's variable, and slopes()"""
+    from analysis.loop_r.cat_loop_ready import iqr
+    width = lambda v: [iqr(v), float(np.ptp(np.percentile(v, [5, 95])))]
+    recs = []
+    for f in sorted(os.listdir(EVENTS)):
+        n = f[:-4]
+        rec = {"name": n}
+        try:
+            d = np.load(os.path.join(EVENTS, f))
+            p, vb, mb = d["p"], d["vb"], float(d["mb"])
+            P, cc, legs = p.shape[1] // 4, d["cc"] if "cc" in d else None, [int(k) for k in d["legs"]] if "legs" in d else None
+            pdg = np.tile(d["pdg"], (len(p), 1))
+            if np.isnan(mb):       # the pool does not say: refused where U depends on it
+                a, b = (us(p[:200], pdg[:200], None if cc is None else cc[:200], legs, m)[0]["pub"] for m in (0.0, 4.7))
+                assert np.abs(a - b).max() < 1e-9, "U depends on the b's mass and the pool does not state it"
+                mb = 0.0
             q = p.reshape(len(p), P, 4)
             s = _dot(q[:, 0] + q[:, 1], q[:, 0] + q[:, 1])
-            U, parts = us(p, pdg, cc, legs, mb or 0.0)
-            rec.update(pool=os.path.basename(f[0]), pdg=[int(k) for k in pdg[0]], n=len(p), first=m0, mb=mb, vb=width(vb),
+            U, parts = us(p, pdg, cc, legs, mb)
+            rec.update(pdg=[int(k) for k in pdg[0]], n=len(p), mb=mb, vb=width(vb),
                        changed=float(np.abs(U["pub"] - U["run"]).max()) if "run" in U else None)
             eb = np.quantile(s, [0, 0.25, 0.5, 0.75, 1])
             if P == 4:        # the forward side's |s_X|/s_hat
@@ -188,19 +221,13 @@ def pools(recipe, rows):
                 rec["slopes"] = slopes(q, pd, s, col, M, vb, parts)
         except Exception as ex:   # one pool that cannot be read is listed, the others go on
             rec["error"] = f"{type(ex).__name__}: {str(ex)[:200]}"
-        print("PUBCHECK " + json.dumps(rec), flush=True)
-    print("PUBCHECK_DONE")
-
-
-def collect(log):
-    """the PUBCHECK lines of a job's output -> data/published_pools.json"""
-    out = [json.loads(l[l.index("{"):]) for l in open(log, errors="replace") if "PUBCHECK {" in l]
-    json.dump(out, open(os.path.join(DATA, "published_pools.json"), "w"))
-    print(len(out), "pools,", [(r["name"], r["error"]) for r in out if "error" in r])
+        recs.append(rec)
+    json.dump(recs, open(os.path.join(DATA, "published_pools.json"), "w"))
+    print(len(recs), "pools,", [(r["name"], r["error"]) for r in recs if "error" in r])
 
 
 def read():
-    """k per class of limit, and the two widths of V/B - U over the older U's, every pool with either wider named"""
+    """k per class of limit (named where |k - 1| > 0.5 beyond 2 sigma, either way), and the two widths of V/B - U over the older U's, every pool with either wider named"""
     R = [r for r in json.load(open(os.path.join(DATA, "published_pools.json"))) if "error" not in r]
     C = {}
     for r in R:
@@ -209,7 +236,7 @@ def read():
     for c, v in sorted(C.items()):
         k, w = np.array([x[3] for x in v]), np.array([1 / (x[4] ** 2 + 0.05 ** 2) for x in v])
         print(f"{c:22s} {len(v):3d} limits  k mean {(k * w).sum() / w.sum():.2f} median {np.median(k):.2f}  spread after/before "
-              f"{np.exp(np.mean(np.log([x[6] / x[5] for x in v]))):.2f}  k nearer 0: {[(x[0], round(x[3], 2), round(x[4], 2), x[2]) for x in v if x[3] + 2 * x[4] < 0.5]}")
+              f"{np.exp(np.mean(np.log([x[6] / x[5] for x in v]))):.2f}  off: {[(x[0], round(x[3], 2), round(x[4], 2), x[2]) for x in v if abs(x[3] - 1) - 2 * x[4] > 0.5]}")
     for L in (4, 5):
         q = [(r["name"], *(r["pub"]["w"][i] / max(r["run"]["w"][i], 1e-12) for i in (0, 1))) for r in R
              if len(r["pdg"]) == L and "run" in r and r["changed"] > 1e-9 and r["run"]["w"][0] > 1e-9]
@@ -222,11 +249,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd")
     ap.add_argument("recipe", nargs="?")
-    ap.add_argument("--rows", type=int, default=50000)
+    ap.add_argument("--rows", type=int, default=20000)
     a = ap.parse_args()
-    if a.cmd in ("pools", "sample"):
-        globals()[a.cmd](a.recipe, a.rows)
-    elif a.cmd == "collect":
-        collect(a.recipe)
+    if a.cmd == "sample":
+        sample(a.recipe, a.rows)
+    elif a.cmd == "save":
+        save(a.rows)
     else:
         globals()[a.cmd]()
