@@ -1,0 +1,13851 @@
+{
+ "s10|bbx_zz|test at the selected checkpoint|F/S": {
+  "all": [
+   0.552,
+   1.61
+  ],
+  "scratch_without_42": [
+   0.696,
+   1.13
+  ],
+  "both_without_42": [
+   0.668,
+   1.13
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 2.0
+ },
+ "s10|bbx_zz|val at the last step|F/S": {
+  "all": [
+   0.555,
+   1.59
+  ],
+  "scratch_without_42": [
+   0.695,
+   1.15
+  ],
+  "both_without_42": [
+   0.668,
+   1.14
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.96
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|F/S": {
+  "all": [
+   61.8,
+   5.84
+  ],
+  "scratch_without_42": [
+   61.0,
+   5.84
+  ],
+  "both_without_42": [
+   61.0,
+   5.84
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|F/SatF": {
+  "all": [
+   9.64,
+   5.89
+  ],
+  "scratch_without_42": [
+   10.0,
+   5.97
+  ],
+  "both_without_42": [
+   10.0,
+   5.97
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.13
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|F/SP": {
+  "all": [
+   8.08,
+   6.53
+  ],
+  "scratch_without_42": [
+   5.91,
+   5.9
+  ],
+  "both_without_42": [
+   5.91,
+   5.9
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.391
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|NatS/S": {
+  "all": [
+   6.99,
+   1.27
+  ],
+  "scratch_without_42": [
+   6.91,
+   1.27
+  ],
+  "both_without_42": [
+   7.76,
+   1.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|NatS/SatF": {
+  "all": [
+   1.09,
+   1.34
+  ],
+  "scratch_without_42": [
+   1.14,
+   1.43
+  ],
+  "both_without_42": [
+   1.27,
+   1.33
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.13
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP": {
+  "all": [
+   0.915,
+   1.97
+  ],
+  "scratch_without_42": [
+   0.669,
+   1.35
+  ],
+  "both_without_42": [
+   0.751,
+   1.22
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.391
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|FatS/S": {
+  "all": [
+   12.2,
+   2.7
+  ],
+  "scratch_without_42": [
+   12.0,
+   2.7
+  ],
+  "both_without_42": [
+   12.5,
+   5.54
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|FatS/SatF": {
+  "all": [
+   1.9,
+   2.74
+  ],
+  "scratch_without_42": [
+   1.97,
+   2.8
+  ],
+  "both_without_42": [
+   2.05,
+   5.66
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.13
+ },
+ "s11|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP": {
+  "all": [
+   1.59,
+   3.25
+  ],
+  "scratch_without_42": [
+   1.16,
+   2.74
+  ],
+  "both_without_42": [
+   1.21,
+   5.6
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.391
+ },
+ "s11|ee_ttbar_nlo|val at the last step|F/S": {
+  "all": [
+   531.0,
+   330.0
+  ],
+  "scratch_without_42": [
+   544.0,
+   331.0
+  ],
+  "both_without_42": [
+   30.0,
+   1.19
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s11|ee_ttbar_nlo|val at the last step|F/SatF": {
+  "all": [
+   74.6,
+   331.0
+  ],
+  "scratch_without_42": [
+   77.5,
+   332.0
+  ],
+  "both_without_42": [
+   4.27,
+   1.29
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 1.12
+ },
+ "s11|ee_ttbar_nlo|val at the last step|F/SP": {
+  "all": [
+   71.4,
+   339.0
+  ],
+  "scratch_without_42": [
+   53.7,
+   331.0
+  ],
+  "both_without_42": [
+   2.96,
+   1.19
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.427
+ },
+ "s11|ee_ttbar_nlo|val at the last step|NatS/S": {
+  "all": [
+   7.51,
+   1.31
+  ],
+  "scratch_without_42": [
+   7.69,
+   1.34
+  ],
+  "both_without_42": [
+   8.65,
+   1.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s11|ee_ttbar_nlo|val at the last step|NatS/SatF": {
+  "all": [
+   1.05,
+   1.35
+  ],
+  "scratch_without_42": [
+   1.1,
+   1.42
+  ],
+  "both_without_42": [
+   1.23,
+   1.33
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.12
+ },
+ "s11|ee_ttbar_nlo|val at the last step|NatS/SP": {
+  "all": [
+   1.01,
+   1.87
+  ],
+  "scratch_without_42": [
+   0.759,
+   1.35
+  ],
+  "both_without_42": [
+   0.854,
+   1.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.427
+ },
+ "s11|ee_ttbar_nlo|val at the last step|FatS/S": {
+  "all": [
+   4.66,
+   1.27
+  ],
+  "scratch_without_42": [
+   4.77,
+   1.31
+  ],
+  "both_without_42": [
+   5.01,
+   1.44
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s11|ee_ttbar_nlo|val at the last step|FatS/SatF": {
+  "all": [
+   0.654,
+   1.31
+  ],
+  "scratch_without_42": [
+   0.68,
+   1.39
+  ],
+  "both_without_42": [
+   0.714,
+   1.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 1.12
+ },
+ "s11|ee_ttbar_nlo|val at the last step|FatS/SP": {
+  "all": [
+   0.626,
+   1.85
+  ],
+  "scratch_without_42": [
+   0.471,
+   1.31
+  ],
+  "both_without_42": [
+   0.495,
+   1.45
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.427
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|F/S": {
+  "all": [
+   61.8,
+   5.84
+  ],
+  "scratch_without_42": [
+   61.0,
+   5.84
+  ],
+  "both_without_42": [
+   61.0,
+   5.84
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|F/SP": {
+  "all": [
+   9.99,
+   6.47
+  ],
+  "scratch_without_42": [
+   10.7,
+   7.71
+  ],
+  "both_without_42": [
+   10.7,
+   7.71
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|NatS/S": {
+  "all": [
+   6.99,
+   1.27
+  ],
+  "scratch_without_42": [
+   6.91,
+   1.27
+  ],
+  "both_without_42": [
+   7.76,
+   1.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP": {
+  "all": [
+   1.13,
+   1.92
+  ],
+  "scratch_without_42": [
+   1.21,
+   2.87
+  ],
+  "both_without_42": [
+   1.36,
+   2.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|FatS/S": {
+  "all": [
+   12.2,
+   2.7
+  ],
+  "scratch_without_42": [
+   12.0,
+   2.7
+  ],
+  "both_without_42": [
+   12.5,
+   5.54
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP": {
+  "all": [
+   1.97,
+   3.2
+  ],
+  "scratch_without_42": [
+   2.11,
+   4.17
+  ],
+  "both_without_42": [
+   2.19,
+   7.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|F655/S": {
+  "all": [
+   19.5,
+   7.02
+  ],
+  "scratch_without_42": [
+   19.2,
+   7.02
+  ],
+  "both_without_42": [
+   15.2,
+   26.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s15r|ee_ttbar_nlo|test at the selected checkpoint|F655/SP": {
+  "all": [
+   3.15,
+   7.7
+  ],
+  "scratch_without_42": [
+   3.37,
+   9.05
+  ],
+  "both_without_42": [
+   2.67,
+   31.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|F/S": {
+  "all": [
+   531.0,
+   330.0
+  ],
+  "scratch_without_42": [
+   544.0,
+   331.0
+  ],
+  "both_without_42": [
+   30.0,
+   1.19
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|F/SP": {
+  "all": [
+   77.7,
+   341.0
+  ],
+  "scratch_without_42": [
+   82.8,
+   362.0
+  ],
+  "both_without_42": [
+   4.56,
+   2.82
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|NatS/S": {
+  "all": [
+   7.51,
+   1.31
+  ],
+  "scratch_without_42": [
+   7.69,
+   1.34
+  ],
+  "both_without_42": [
+   8.65,
+   1.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|NatS/SP": {
+  "all": [
+   1.1,
+   1.93
+  ],
+  "scratch_without_42": [
+   1.17,
+   2.9
+  ],
+  "both_without_42": [
+   1.32,
+   2.84
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|FatS/S": {
+  "all": [
+   4.66,
+   1.27
+  ],
+  "scratch_without_42": [
+   4.77,
+   1.31
+  ],
+  "both_without_42": [
+   5.01,
+   1.44
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|FatS/SP": {
+  "all": [
+   0.681,
+   1.91
+  ],
+  "scratch_without_42": [
+   0.726,
+   2.88
+  ],
+  "both_without_42": [
+   0.763,
+   2.96
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|F655/S": {
+  "all": [
+   7.58,
+   4.55
+  ],
+  "scratch_without_42": [
+   7.76,
+   4.58
+  ],
+  "both_without_42": [
+   3.65,
+   1.29
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s15r|ee_ttbar_nlo|val at the last step|F655/SP": {
+  "all": [
+   1.11,
+   5.11
+  ],
+  "scratch_without_42": [
+   1.18,
+   6.25
+  ],
+  "both_without_42": [
+   0.556,
+   2.87
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|FatS/S": {
+  "all": [
+   12.2,
+   2.7
+  ],
+  "scratch_without_42": [
+   12.0,
+   2.7
+  ],
+  "both_without_42": [
+   12.5,
+   5.54
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP": {
+  "all": [
+   1.97,
+   3.2
+  ],
+  "scratch_without_42": [
+   2.11,
+   4.17
+  ],
+  "both_without_42": [
+   2.19,
+   7.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|FatS/SR": {
+  "all": [
+   3.49,
+   2.71
+  ],
+  "scratch_without_42": [
+   3.46,
+   2.74
+  ],
+  "both_without_42": [
+   3.6,
+   5.59
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 0.98
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   17.0,
+   3.89
+  ],
+  "scratch_without_42": [
+   16.8,
+   3.89
+  ],
+  "both_without_42": [
+   8.54,
+   1.23
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   2.75,
+   4.44
+  ],
+  "scratch_without_42": [
+   2.95,
+   5.5
+  ],
+  "both_without_42": [
+   1.5,
+   2.85
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|C/SR": {
+  "all": [
+   4.88,
+   3.91
+  ],
+  "scratch_without_42": [
+   4.85,
+   3.94
+  ],
+  "both_without_42": [
+   2.46,
+   1.31
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.98
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   9.87,
+   1.09
+  ],
+  "scratch_without_42": [
+   9.75,
+   1.09
+  ],
+  "both_without_42": [
+   9.66,
+   1.15
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   1.6,
+   1.85
+  ],
+  "scratch_without_42": [
+   1.71,
+   2.81
+  ],
+  "both_without_42": [
+   1.7,
+   2.82
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|LP/SR": {
+  "all": [
+   2.83,
+   1.14
+  ],
+  "scratch_without_42": [
+   2.81,
+   1.21
+  ],
+  "both_without_42": [
+   2.79,
+   1.25
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.98
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|HR/S": {
+  "all": [
+   9.02,
+   1.61
+  ],
+  "scratch_without_42": [
+   8.91,
+   1.61
+  ],
+  "both_without_42": [
+   9.43,
+   2.22
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|HR/SP": {
+  "all": [
+   1.46,
+   2.17
+  ],
+  "scratch_without_42": [
+   1.56,
+   3.1
+  ],
+  "both_without_42": [
+   1.65,
+   3.68
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|HR/SR": {
+  "all": [
+   2.59,
+   1.62
+  ],
+  "scratch_without_42": [
+   2.57,
+   1.66
+  ],
+  "both_without_42": [
+   2.72,
+   2.26
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.98
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|FZ/S": {
+  "all": [
+   62.2,
+   1.4
+  ],
+  "scratch_without_42": [
+   61.5,
+   1.4
+  ],
+  "both_without_42": [
+   69.7,
+   1.48
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.964
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|FZ/SP": {
+  "all": [
+   10.1,
+   2.01
+  ],
+  "scratch_without_42": [
+   10.8,
+   2.95
+  ],
+  "both_without_42": [
+   12.2,
+   3.01
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s16r|ee_ttbar_nlo|test at the selected checkpoint|FZ/SR": {
+  "all": [
+   17.8,
+   1.42
+  ],
+  "scratch_without_42": [
+   17.7,
+   1.46
+  ],
+  "both_without_42": [
+   20.1,
+   1.53
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.98
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|FatS/S": {
+  "all": [
+   4.66,
+   1.27
+  ],
+  "scratch_without_42": [
+   4.77,
+   1.31
+  ],
+  "both_without_42": [
+   5.01,
+   1.44
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|FatS/SP": {
+  "all": [
+   0.681,
+   1.91
+  ],
+  "scratch_without_42": [
+   0.726,
+   2.88
+  ],
+  "both_without_42": [
+   0.763,
+   2.96
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|FatS/SR": {
+  "all": [
+   1.22,
+   1.26
+  ],
+  "scratch_without_42": [
+   1.23,
+   1.31
+  ],
+  "both_without_42": [
+   1.29,
+   1.44
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   5.64,
+   1.16
+  ],
+  "scratch_without_42": [
+   5.78,
+   1.21
+  ],
+  "both_without_42": [
+   5.63,
+   1.26
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   0.825,
+   1.86
+  ],
+  "scratch_without_42": [
+   0.879,
+   2.83
+  ],
+  "both_without_42": [
+   0.857,
+   2.85
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|C/SR": {
+  "all": [
+   1.48,
+   1.15
+  ],
+  "scratch_without_42": [
+   1.49,
+   1.21
+  ],
+  "both_without_42": [
+   1.45,
+   1.26
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.7,
+   1.38
+  ],
+  "scratch_without_42": [
+   2.76,
+   1.41
+  ],
+  "both_without_42": [
+   2.38,
+   1.22
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.394,
+   1.98
+  ],
+  "scratch_without_42": [
+   0.421,
+   2.94
+  ],
+  "both_without_42": [
+   0.363,
+   2.83
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|LP/SR": {
+  "all": [
+   0.707,
+   1.37
+  ],
+  "scratch_without_42": [
+   0.711,
+   1.41
+  ],
+  "both_without_42": [
+   0.613,
+   1.22
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|HR/S": {
+  "all": [
+   9.85,
+   1.65
+  ],
+  "scratch_without_42": [
+   10.1,
+   1.67
+  ],
+  "both_without_42": [
+   10.6,
+   2.33
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|HR/SP": {
+  "all": [
+   1.44,
+   2.19
+  ],
+  "scratch_without_42": [
+   1.54,
+   3.14
+  ],
+  "both_without_42": [
+   1.62,
+   3.76
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|HR/SR": {
+  "all": [
+   2.58,
+   1.65
+  ],
+  "scratch_without_42": [
+   2.6,
+   1.67
+  ],
+  "both_without_42": [
+   2.73,
+   2.32
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|FZ/S": {
+  "all": [
+   68.4,
+   1.44
+  ],
+  "scratch_without_42": [
+   70.1,
+   1.47
+  ],
+  "both_without_42": [
+   80.0,
+   1.53
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.07
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|FZ/SP": {
+  "all": [
+   10.0,
+   2.02
+  ],
+  "scratch_without_42": [
+   10.7,
+   2.98
+  ],
+  "both_without_42": [
+   12.2,
+   3.02
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.21
+ },
+ "s16r|ee_ttbar_nlo|val at the last step|FZ/SR": {
+  "all": [
+   17.9,
+   1.43
+  ],
+  "scratch_without_42": [
+   18.0,
+   1.47
+  ],
+  "both_without_42": [
+   20.6,
+   1.53
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   2.9,
+   1.56
+  ],
+  "scratch_without_42": [
+   3.56,
+   1.21
+  ],
+  "both_without_42": [
+   3.32,
+   1.17
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   0.531,
+   1.52
+  ],
+  "scratch_without_42": [
+   0.466,
+   1.67
+  ],
+  "both_without_42": [
+   0.433,
+   1.65
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|LPH0/S": {
+  "all": [
+   6.39,
+   2.28
+  ],
+  "scratch_without_42": [
+   7.85,
+   2.05
+  ],
+  "both_without_42": [
+   8.87,
+   3.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|LPH0/SP": {
+  "all": [
+   1.17,
+   2.25
+  ],
+  "scratch_without_42": [
+   1.03,
+   2.37
+  ],
+  "both_without_42": [
+   1.16,
+   3.52
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|LPH01/S": {
+  "all": [
+   2.48,
+   2.15
+  ],
+  "scratch_without_42": [
+   3.05,
+   1.91
+  ],
+  "both_without_42": [
+   3.56,
+   2.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|LPH01/SP": {
+  "all": [
+   0.454,
+   2.11
+  ],
+  "scratch_without_42": [
+   0.398,
+   2.23
+  ],
+  "both_without_42": [
+   0.466,
+   2.95
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   9.88,
+   3.26
+  ],
+  "scratch_without_42": [
+   12.2,
+   3.04
+  ],
+  "both_without_42": [
+   7.31,
+   2.14
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s17r|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   1.81,
+   3.23
+  ],
+  "scratch_without_42": [
+   1.59,
+   3.35
+  ],
+  "both_without_42": [
+   0.955,
+   2.45
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   3.09,
+   1.26
+  ],
+  "scratch_without_42": [
+   3.03,
+   1.26
+  ],
+  "both_without_42": [
+   3.13,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.435,
+   1.56
+  ],
+  "scratch_without_42": [
+   0.382,
+   1.72
+  ],
+  "both_without_42": [
+   0.394,
+   1.86
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|LPH0/S": {
+  "all": [
+   5.26,
+   1.33
+  ],
+  "scratch_without_42": [
+   5.15,
+   1.34
+  ],
+  "both_without_42": [
+   4.62,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|LPH0/SP": {
+  "all": [
+   0.738,
+   1.61
+  ],
+  "scratch_without_42": [
+   0.649,
+   1.76
+  ],
+  "both_without_42": [
+   0.582,
+   1.79
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|LPH01/S": {
+  "all": [
+   2.33,
+   1.07
+  ],
+  "scratch_without_42": [
+   2.28,
+   1.07
+  ],
+  "both_without_42": [
+   2.26,
+   1.09
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|LPH01/SP": {
+  "all": [
+   0.327,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.288,
+   1.64
+  ],
+  "both_without_42": [
+   0.285,
+   1.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   6.01,
+   1.14
+  ],
+  "scratch_without_42": [
+   5.89,
+   1.15
+  ],
+  "both_without_42": [
+   5.79,
+   1.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s17r|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   0.844,
+   1.49
+  ],
+  "scratch_without_42": [
+   0.742,
+   1.66
+  ],
+  "both_without_42": [
+   0.729,
+   1.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LPmu/Smu": {
+  "all": [
+   9.89,
+   2.89
+  ],
+  "scratch_without_42": [
+   9.18,
+   3.15
+  ],
+  "both_without_42": [
+   12.1,
+   4.68
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.799
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LPmu/SPmu": {
+  "all": [
+   1.21,
+   2.77
+  ],
+  "scratch_without_42": [
+   1.18,
+   2.86
+  ],
+  "both_without_42": [
+   1.56,
+   4.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.938
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LPmu/S": {
+  "all": [
+   11.4,
+   2.95
+  ],
+  "scratch_without_42": [
+   14.0,
+   2.73
+  ],
+  "both_without_42": [
+   18.5,
+   4.22
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LPmu/SP": {
+  "all": [
+   2.09,
+   2.92
+  ],
+  "scratch_without_42": [
+   1.83,
+   3.04
+  ],
+  "both_without_42": [
+   2.42,
+   4.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|Cmu/Smu": {
+  "all": [
+   13.6,
+   1.46
+  ],
+  "scratch_without_42": [
+   12.6,
+   1.77
+  ],
+  "both_without_42": [
+   12.0,
+   1.76
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.799
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|Cmu/SPmu": {
+  "all": [
+   1.66,
+   1.26
+  ],
+  "scratch_without_42": [
+   1.63,
+   1.42
+  ],
+  "both_without_42": [
+   1.54,
+   1.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.938
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|Cmu/S": {
+  "all": [
+   15.7,
+   1.54
+  ],
+  "scratch_without_42": [
+   19.3,
+   1.16
+  ],
+  "both_without_42": [
+   18.3,
+   1.12
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|Cmu/SP": {
+  "all": [
+   2.88,
+   1.49
+  ],
+  "scratch_without_42": [
+   2.53,
+   1.65
+  ],
+  "both_without_42": [
+   2.39,
+   1.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LP/Smu": {
+  "all": [
+   2.51,
+   1.48
+  ],
+  "scratch_without_42": [
+   2.33,
+   1.79
+  ],
+  "both_without_42": [
+   2.17,
+   1.78
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.799
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LP/SPmu": {
+  "all": [
+   0.306,
+   1.29
+  ],
+  "scratch_without_42": [
+   0.3,
+   1.45
+  ],
+  "both_without_42": [
+   0.279,
+   1.43
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.938
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   2.9,
+   1.56
+  ],
+  "scratch_without_42": [
+   3.56,
+   1.21
+  ],
+  "both_without_42": [
+   3.32,
+   1.17
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   0.531,
+   1.52
+  ],
+  "scratch_without_42": [
+   0.466,
+   1.67
+  ],
+  "both_without_42": [
+   0.433,
+   1.65
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|C/Smu": {
+  "all": [
+   8.57,
+   3.2
+  ],
+  "scratch_without_42": [
+   7.95,
+   3.46
+  ],
+  "both_without_42": [
+   4.78,
+   2.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.799
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|C/SPmu": {
+  "all": [
+   1.04,
+   3.08
+  ],
+  "scratch_without_42": [
+   1.02,
+   3.17
+  ],
+  "both_without_42": [
+   0.615,
+   2.28
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.938
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   9.88,
+   3.26
+  ],
+  "scratch_without_42": [
+   12.2,
+   3.04
+  ],
+  "both_without_42": [
+   7.31,
+   2.14
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.86
+ },
+ "s18r|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   1.81,
+   3.23
+  ],
+  "scratch_without_42": [
+   1.59,
+   3.35
+  ],
+  "both_without_42": [
+   0.955,
+   2.45
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.673
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LPmu/Smu": {
+  "all": [
+   5.88,
+   1.39
+  ],
+  "scratch_without_42": [
+   5.54,
+   1.7
+  ],
+  "both_without_42": [
+   5.58,
+   1.71
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.838
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LPmu/SPmu": {
+  "all": [
+   0.726,
+   1.22
+  ],
+  "scratch_without_42": [
+   0.697,
+   1.35
+  ],
+  "both_without_42": [
+   0.702,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.886
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LPmu/S": {
+  "all": [
+   9.2,
+   1.08
+  ],
+  "scratch_without_42": [
+   9.02,
+   1.09
+  ],
+  "both_without_42": [
+   9.08,
+   1.12
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LPmu/SP": {
+  "all": [
+   1.29,
+   1.47
+  ],
+  "scratch_without_42": [
+   1.14,
+   1.64
+  ],
+  "both_without_42": [
+   1.14,
+   1.65
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|Cmu/Smu": {
+  "all": [
+   12.6,
+   1.42
+  ],
+  "scratch_without_42": [
+   11.9,
+   1.72
+  ],
+  "both_without_42": [
+   11.2,
+   1.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.838
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|Cmu/SPmu": {
+  "all": [
+   1.55,
+   1.25
+  ],
+  "scratch_without_42": [
+   1.49,
+   1.38
+  ],
+  "both_without_42": [
+   1.41,
+   1.35
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.886
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|Cmu/S": {
+  "all": [
+   19.7,
+   1.14
+  ],
+  "scratch_without_42": [
+   19.3,
+   1.14
+  ],
+  "both_without_42": [
+   18.2,
+   1.07
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|Cmu/SP": {
+  "all": [
+   2.77,
+   1.49
+  ],
+  "scratch_without_42": [
+   2.43,
+   1.66
+  ],
+  "both_without_42": [
+   2.29,
+   1.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LP/Smu": {
+  "all": [
+   1.98,
+   1.49
+  ],
+  "scratch_without_42": [
+   1.86,
+   1.78
+  ],
+  "both_without_42": [
+   1.92,
+   1.91
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.838
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LP/SPmu": {
+  "all": [
+   0.244,
+   1.34
+  ],
+  "scratch_without_42": [
+   0.234,
+   1.45
+  ],
+  "both_without_42": [
+   0.242,
+   1.62
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.886
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   3.09,
+   1.26
+  ],
+  "scratch_without_42": [
+   3.03,
+   1.26
+  ],
+  "both_without_42": [
+   3.13,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.435,
+   1.56
+  ],
+  "scratch_without_42": [
+   0.382,
+   1.72
+  ],
+  "both_without_42": [
+   0.394,
+   1.86
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|C/Smu": {
+  "all": [
+   3.84,
+   1.42
+  ],
+  "scratch_without_42": [
+   3.62,
+   1.72
+  ],
+  "both_without_42": [
+   3.56,
+   1.76
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.838
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|C/SPmu": {
+  "all": [
+   0.474,
+   1.25
+  ],
+  "scratch_without_42": [
+   0.455,
+   1.38
+  ],
+  "both_without_42": [
+   0.447,
+   1.43
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.886
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   6.01,
+   1.14
+  ],
+  "scratch_without_42": [
+   5.89,
+   1.15
+  ],
+  "both_without_42": [
+   5.79,
+   1.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.943
+ },
+ "s18r|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   0.844,
+   1.49
+  ],
+  "scratch_without_42": [
+   0.742,
+   1.66
+  ],
+  "both_without_42": [
+   0.729,
+   1.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.68
+ },
+ "s2|bbx_zz|test at the selected checkpoint|NatS/S": {
+  "all": [
+   1.02,
+   2.05
+  ],
+  "scratch_without_42": [
+   1.13,
+   2.84
+  ],
+  "both_without_42": [
+   1.23,
+   3.18
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.36
+ },
+ "s2|bbx_zz|test at the selected checkpoint|NatS/SatF": {
+  "all": [
+   0.0177,
+   7.76
+  ],
+  "scratch_without_42": [
+   0.0155,
+   32.2
+  ],
+  "both_without_42": [
+   0.0168,
+   33.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s2|bbx_zz|test at the selected checkpoint|FatS/S": {
+  "all": [
+   0.357,
+   1.82
+  ],
+  "scratch_without_42": [
+   0.396,
+   2.63
+  ],
+  "both_without_42": [
+   0.404,
+   2.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.36
+ },
+ "s2|bbx_zz|test at the selected checkpoint|FatS/SatF": {
+  "all": [
+   0.00619,
+   7.47
+  ],
+  "scratch_without_42": [
+   0.00542,
+   31.5
+  ],
+  "both_without_42": [
+   0.00553,
+   31.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s2|bbx_zz|val at the last step|NatS/S": {
+  "all": [
+   0.788,
+   2.52
+  ],
+  "scratch_without_42": [
+   0.888,
+   3.27
+  ],
+  "both_without_42": [
+   1.12,
+   3.74
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.43
+ },
+ "s2|bbx_zz|val at the last step|NatS/SatF": {
+  "all": [
+   0.0207,
+   4.35
+  ],
+  "scratch_without_42": [
+   0.0223,
+   10.3
+  ],
+  "both_without_42": [
+   0.0282,
+   11.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.24
+ },
+ "s2|bbx_zz|val at the last step|FatS/S": {
+  "all": [
+   0.358,
+   1.82
+  ],
+  "scratch_without_42": [
+   0.403,
+   2.59
+  ],
+  "both_without_42": [
+   0.407,
+   2.6
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.43
+ },
+ "s2|bbx_zz|val at the last step|FatS/SatF": {
+  "all": [
+   0.00941,
+   3.63
+  ],
+  "scratch_without_42": [
+   0.0101,
+   9.19
+  ],
+  "both_without_42": [
+   0.0102,
+   9.19
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.24
+ },
+ "s2|bbx_zz|val at the last step|F/S": {
+  "all": [
+   148.0,
+   3.19
+  ],
+  "scratch_without_42": [
+   167.0,
+   3.96
+  ],
+  "both_without_42": [
+   189.0,
+   6.81
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.43
+ },
+ "s2|bbx_zz|val at the last step|F/SatF": {
+  "all": [
+   3.9,
+   5.09
+  ],
+  "scratch_without_42": [
+   4.19,
+   11.4
+  ],
+  "both_without_42": [
+   4.75,
+   16.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.24
+ },
+ "s2|ee_ttbar_nlo|test at the selected checkpoint|F/S": {
+  "all": [
+   0.768,
+   1.93
+  ],
+  "scratch_without_42": [
+   0.958,
+   1.99
+  ],
+  "both_without_42": [
+   0.923,
+   2.31
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.94
+ },
+ "s2|ee_ttbar_nlo|test at the selected checkpoint|F/SatF": {
+  "all": [
+   1.03,
+   1.63
+  ],
+  "scratch_without_42": [
+   0.911,
+   1.71
+  ],
+  "both_without_42": [
+   0.878,
+   2.05
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.692
+ },
+ "s2|ee_ttbar_nlo|test at the selected checkpoint|NatS/S": {
+  "all": [
+   2.21,
+   8.67
+  ],
+  "scratch_without_42": [
+   2.76,
+   8.75
+  ],
+  "both_without_42": [
+   1.42,
+   17.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.94
+ },
+ "s2|ee_ttbar_nlo|test at the selected checkpoint|NatS/SatF": {
+  "all": [
+   2.97,
+   8.28
+  ],
+  "scratch_without_42": [
+   2.63,
+   8.37
+  ],
+  "both_without_42": [
+   1.35,
+   16.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.692
+ },
+ "s2|ee_ttbar_nlo|test at the selected checkpoint|FatS/S": {
+  "all": [
+   2.7,
+   10.8
+  ],
+  "scratch_without_42": [
+   3.37,
+   10.9
+  ],
+  "both_without_42": [
+   1.85,
+   32.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.94
+ },
+ "s2|ee_ttbar_nlo|test at the selected checkpoint|FatS/SatF": {
+  "all": [
+   3.62,
+   10.3
+  ],
+  "scratch_without_42": [
+   3.2,
+   10.5
+  ],
+  "both_without_42": [
+   1.76,
+   31.6
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.692
+ },
+ "s2|ee_ttbar_nlo|val at the last step|F/S": {
+  "all": [
+   2.59,
+   2.31
+  ],
+  "scratch_without_42": [
+   1.99,
+   2.92
+  ],
+  "both_without_42": [
+   1.92,
+   3.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.457
+ },
+ "s2|ee_ttbar_nlo|val at the last step|F/SatF": {
+  "all": [
+   0.994,
+   1.52
+  ],
+  "scratch_without_42": [
+   0.88,
+   1.61
+  ],
+  "both_without_42": [
+   0.849,
+   1.79
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.693
+ },
+ "s2|ee_ttbar_nlo|val at the last step|NatS/S": {
+  "all": [
+   0.816,
+   2.3
+  ],
+  "scratch_without_42": [
+   0.629,
+   2.92
+  ],
+  "both_without_42": [
+   0.618,
+   3.09
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.457
+ },
+ "s2|ee_ttbar_nlo|val at the last step|NatS/SatF": {
+  "all": [
+   0.314,
+   1.52
+  ],
+  "scratch_without_42": [
+   0.277,
+   1.6
+  ],
+  "both_without_42": [
+   0.273,
+   1.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.693
+ },
+ "s2|ee_ttbar_nlo|val at the last step|FatS/S": {
+  "all": [
+   1.05,
+   2.22
+  ],
+  "scratch_without_42": [
+   0.806,
+   2.84
+  ],
+  "both_without_42": [
+   0.805,
+   2.84
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.457
+ },
+ "s2|ee_ttbar_nlo|val at the last step|FatS/SatF": {
+  "all": [
+   0.402,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.356,
+   1.5
+  ],
+  "both_without_42": [
+   0.355,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.693
+ },
+ "s21|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   6.0,
+   9.85
+  ],
+  "scratch_without_42": [
+   5.96,
+   9.94
+  ],
+  "both_without_42": [
+   1.93,
+   1.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s21|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS": {
+  "all": [
+   1.21,
+   9.74
+  ],
+  "scratch_without_42": [
+   1.13,
+   9.72
+  ],
+  "both_without_42": [
+   0.364,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s21|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   1.68,
+   9.77
+  ],
+  "scratch_without_42": [
+   1.59,
+   9.9
+  ],
+  "both_without_42": [
+   0.513,
+   1.61
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s21|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   10.3,
+   10.4
+  ],
+  "scratch_without_42": [
+   10.2,
+   10.5
+  ],
+  "both_without_42": [
+   19.4,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s21|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS": {
+  "all": [
+   2.07,
+   10.3
+  ],
+  "scratch_without_42": [
+   1.93,
+   10.3
+  ],
+  "both_without_42": [
+   3.66,
+   28.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s21|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   2.88,
+   10.3
+  ],
+  "scratch_without_42": [
+   2.72,
+   10.4
+  ],
+  "both_without_42": [
+   5.16,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s21|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.02,
+   1.37
+  ],
+  "scratch_without_42": [
+   2.04,
+   1.4
+  ],
+  "both_without_42": [
+   2.22,
+   1.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s21|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.37,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.347,
+   1.39
+  ],
+  "both_without_42": [
+   0.377,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s21|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.504,
+   1.44
+  ],
+  "scratch_without_42": [
+   0.474,
+   1.57
+  ],
+  "both_without_42": [
+   0.516,
+   1.67
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s21|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.06,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.11,
+   1.43
+  ],
+  "both_without_42": [
+   4.67,
+   1.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s21|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.746,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.699,
+   1.42
+  ],
+  "both_without_42": [
+   0.794,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s21|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   1.02,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.955,
+   1.6
+  ],
+  "both_without_42": [
+   1.09,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LPs/SPc": {
+  "all": [
+   3.69,
+   1.41
+  ],
+  "scratch_without_42": [
+   3.38,
+   1.4
+  ],
+  "both_without_42": [
+   3.56,
+   1.47
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.588
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LPs/SPs": {
+  "all": [
+   1.38,
+   1.49
+  ],
+  "scratch_without_42": [
+   1.38,
+   1.6
+  ],
+  "both_without_42": [
+   1.45,
+   1.66
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LPs/S": {
+  "all": [
+   23.4,
+   1.42
+  ],
+  "scratch_without_42": [
+   23.3,
+   1.5
+  ],
+  "both_without_42": [
+   24.5,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LPs/SPatS": {
+  "all": [
+   4.71,
+   1.31
+  ],
+  "scratch_without_42": [
+   4.39,
+   1.28
+  ],
+  "both_without_42": [
+   4.63,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LPs/SP": {
+  "all": [
+   6.56,
+   1.34
+  ],
+  "scratch_without_42": [
+   6.19,
+   1.47
+  ],
+  "both_without_42": [
+   6.52,
+   1.53
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LP/SPc": {
+  "all": [
+   0.946,
+   9.85
+  ],
+  "scratch_without_42": [
+   0.866,
+   9.84
+  ],
+  "both_without_42": [
+   0.28,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.588
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LP/SPs": {
+  "all": [
+   0.353,
+   9.93
+  ],
+  "scratch_without_42": [
+   0.354,
+   10.1
+  ],
+  "both_without_42": [
+   0.114,
+   1.74
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   6.0,
+   9.85
+  ],
+  "scratch_without_42": [
+   5.96,
+   9.94
+  ],
+  "both_without_42": [
+   1.93,
+   1.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS": {
+  "all": [
+   1.21,
+   9.74
+  ],
+  "scratch_without_42": [
+   1.13,
+   9.72
+  ],
+  "both_without_42": [
+   0.364,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   1.68,
+   9.77
+  ],
+  "scratch_without_42": [
+   1.59,
+   9.9
+  ],
+  "both_without_42": [
+   0.513,
+   1.61
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|C/SPc": {
+  "all": [
+   1.62,
+   10.4
+  ],
+  "scratch_without_42": [
+   1.48,
+   10.4
+  ],
+  "both_without_42": [
+   2.81,
+   29.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.588
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|C/SPs": {
+  "all": [
+   0.604,
+   10.5
+  ],
+  "scratch_without_42": [
+   0.606,
+   10.6
+  ],
+  "both_without_42": [
+   1.15,
+   29.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   10.3,
+   10.4
+  ],
+  "scratch_without_42": [
+   10.2,
+   10.5
+  ],
+  "both_without_42": [
+   19.4,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS": {
+  "all": [
+   2.07,
+   10.3
+  ],
+  "scratch_without_42": [
+   1.93,
+   10.3
+  ],
+  "both_without_42": [
+   3.66,
+   28.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s22b|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   2.88,
+   10.3
+  ],
+  "scratch_without_42": [
+   2.72,
+   10.4
+  ],
+  "both_without_42": [
+   5.16,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LPs/SPc": {
+  "all": [
+   3.41,
+   1.47
+  ],
+  "scratch_without_42": [
+   3.15,
+   1.47
+  ],
+  "both_without_42": [
+   3.14,
+   1.72
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.622
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LPs/SPs": {
+  "all": [
+   1.28,
+   1.57
+  ],
+  "scratch_without_42": [
+   1.29,
+   1.68
+  ],
+  "both_without_42": [
+   1.28,
+   1.9
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LPs/S": {
+  "all": [
+   23.9,
+   1.37
+  ],
+  "scratch_without_42": [
+   24.2,
+   1.4
+  ],
+  "both_without_42": [
+   24.1,
+   1.66
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LPs/SPatS": {
+  "all": [
+   4.38,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.1,
+   1.39
+  ],
+  "both_without_42": [
+   4.09,
+   1.65
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LPs/SP": {
+  "all": [
+   5.97,
+   1.44
+  ],
+  "scratch_without_42": [
+   5.61,
+   1.58
+  ],
+  "both_without_42": [
+   5.6,
+   1.81
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LP/SPc": {
+  "all": [
+   0.288,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.266,
+   1.47
+  ],
+  "both_without_42": [
+   0.289,
+   1.57
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.622
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LP/SPs": {
+  "all": [
+   0.108,
+   1.57
+  ],
+  "scratch_without_42": [
+   0.109,
+   1.68
+  ],
+  "both_without_42": [
+   0.118,
+   1.77
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.02,
+   1.37
+  ],
+  "scratch_without_42": [
+   2.04,
+   1.4
+  ],
+  "both_without_42": [
+   2.22,
+   1.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.37,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.347,
+   1.39
+  ],
+  "both_without_42": [
+   0.377,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.504,
+   1.44
+  ],
+  "scratch_without_42": [
+   0.474,
+   1.57
+  ],
+  "both_without_42": [
+   0.516,
+   1.67
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|C/SPc": {
+  "all": [
+   0.58,
+   1.5
+  ],
+  "scratch_without_42": [
+   0.535,
+   1.5
+  ],
+  "both_without_42": [
+   0.608,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.622
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|C/SPs": {
+  "all": [
+   0.218,
+   1.6
+  ],
+  "scratch_without_42": [
+   0.219,
+   1.7
+  ],
+  "both_without_42": [
+   0.249,
+   1.67
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.02
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.06,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.11,
+   1.43
+  ],
+  "both_without_42": [
+   4.67,
+   1.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.746,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.699,
+   1.42
+  ],
+  "both_without_42": [
+   0.794,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s22b|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   1.02,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.955,
+   1.6
+  ],
+  "both_without_42": [
+   1.09,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s22c|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   7.14,
+   14.5
+  ],
+  "scratch_without_42": [
+   6.56,
+   15.1
+  ],
+  "both_without_42": [
+   13.2,
+   46.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.603
+ },
+ "s22c|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS": {
+  "all": [
+   1.87,
+   13.9
+  ],
+  "scratch_without_42": [
+   1.69,
+   14.1
+  ],
+  "both_without_42": [
+   3.39,
+   44.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.538
+ },
+ "s22c|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   10.7,
+   8.44
+  ],
+  "scratch_without_42": [
+   9.88,
+   8.87
+  ],
+  "both_without_42": [
+   5.68,
+   20.6
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 0.603
+ },
+ "s22c|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS": {
+  "all": [
+   2.82,
+   8.01
+  ],
+  "scratch_without_42": [
+   2.54,
+   8.18
+  ],
+  "both_without_42": [
+   1.46,
+   19.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.538
+ },
+ "s22c|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.38,
+   1.49
+  ],
+  "scratch_without_42": [
+   4.49,
+   1.51
+  ],
+  "both_without_42": [
+   5.16,
+   1.54
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.15
+ },
+ "s22c|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.744,
+   1.48
+  ],
+  "scratch_without_42": [
+   0.7,
+   1.47
+  ],
+  "both_without_42": [
+   0.804,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.691
+ },
+ "s22c|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.18,
+   1.35
+  ],
+  "scratch_without_42": [
+   2.23,
+   1.38
+  ],
+  "both_without_42": [
+   2.41,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.15
+ },
+ "s22c|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.371,
+   1.34
+  ],
+  "scratch_without_42": [
+   0.348,
+   1.33
+  ],
+  "both_without_42": [
+   0.376,
+   1.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.691
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|LPh/SP": {
+  "all": [
+   1.32,
+   6.9
+  ],
+  "scratch_without_42": [
+   1.12,
+   7.48
+  ],
+  "both_without_42": [
+   1.12,
+   7.48
+  ],
+  "seeds": [
+   [
+    43,
+    44,
+    45
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.384
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|LPh/S": {
+  "all": [
+   9.31,
+   5.44
+  ],
+  "scratch_without_42": [
+   9.25,
+   5.51
+  ],
+  "both_without_42": [
+   9.25,
+   5.51
+  ],
+  "seeds": [
+   [
+    43,
+    44,
+    45
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|LPh/SPatS": {
+  "all": [
+   1.87,
+   5.36
+  ],
+  "scratch_without_42": [
+   1.75,
+   5.34
+  ],
+  "both_without_42": [
+   1.75,
+   5.34
+  ],
+  "seeds": [
+   [
+    43,
+    44,
+    45
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   0.85,
+   11.8
+  ],
+  "scratch_without_42": [
+   0.725,
+   12.6
+  ],
+  "both_without_42": [
+   0.234,
+   3.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.384
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   6.0,
+   9.85
+  ],
+  "scratch_without_42": [
+   5.96,
+   9.94
+  ],
+  "both_without_42": [
+   1.93,
+   1.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS": {
+  "all": [
+   1.21,
+   9.74
+  ],
+  "scratch_without_42": [
+   1.13,
+   9.72
+  ],
+  "both_without_42": [
+   0.364,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   1.46,
+   12.4
+  ],
+  "scratch_without_42": [
+   1.24,
+   13.2
+  ],
+  "both_without_42": [
+   2.36,
+   34.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.384
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   10.3,
+   10.4
+  ],
+  "scratch_without_42": [
+   10.2,
+   10.5
+  ],
+  "both_without_42": [
+   19.4,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s23|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS": {
+  "all": [
+   2.07,
+   10.3
+  ],
+  "scratch_without_42": [
+   1.93,
+   10.3
+  ],
+  "both_without_42": [
+   3.66,
+   28.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s23|ee_ttbar_nlo|val at the last step|LPh/SP": {
+  "all": [
+   0.392,
+   1.62
+  ],
+  "scratch_without_42": [
+   0.353,
+   1.68
+  ],
+  "both_without_42": [
+   0.353,
+   1.68
+  ],
+  "seeds": [
+   [
+    43,
+    44,
+    45
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.533
+ },
+ "s23|ee_ttbar_nlo|val at the last step|LPh/S": {
+  "all": [
+   2.34,
+   1.28
+  ],
+  "scratch_without_42": [
+   2.37,
+   1.31
+  ],
+  "both_without_42": [
+   2.37,
+   1.31
+  ],
+  "seeds": [
+   [
+    43,
+    44,
+    45
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s23|ee_ttbar_nlo|val at the last step|LPh/SPatS": {
+  "all": [
+   0.43,
+   1.31
+  ],
+  "scratch_without_42": [
+   0.403,
+   1.3
+  ],
+  "both_without_42": [
+   0.403,
+   1.3
+  ],
+  "seeds": [
+   [
+    43,
+    44,
+    45
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s23|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.337,
+   1.69
+  ],
+  "scratch_without_42": [
+   0.304,
+   1.74
+  ],
+  "both_without_42": [
+   0.33,
+   1.83
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.533
+ },
+ "s23|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.02,
+   1.37
+  ],
+  "scratch_without_42": [
+   2.04,
+   1.4
+  ],
+  "both_without_42": [
+   2.22,
+   1.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s23|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.37,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.347,
+   1.39
+  ],
+  "both_without_42": [
+   0.377,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s23|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   0.68,
+   1.71
+  ],
+  "scratch_without_42": [
+   0.612,
+   1.77
+  ],
+  "both_without_42": [
+   0.695,
+   1.73
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.533
+ },
+ "s23|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.06,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.11,
+   1.43
+  ],
+  "both_without_42": [
+   4.67,
+   1.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s23|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.746,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.699,
+   1.42
+  ],
+  "both_without_42": [
+   0.794,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/S_up": {
+  "all": [
+   5.1,
+   11.7
+  ],
+  "scratch_without_42": [
+   4.86,
+   11.7
+  ],
+  "both_without_42": [
+   1.44,
+   1.68
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.867
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/SPatS_down": {
+  "all": [
+   2.11,
+   11.6
+  ],
+  "scratch_without_42": [
+   2.14,
+   11.6
+  ],
+  "both_without_42": [
+   0.632,
+   1.59
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.05
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/S_head": {
+  "all": [
+   3.15,
+   11.7
+  ],
+  "scratch_without_42": [
+   3.06,
+   11.8
+  ],
+  "both_without_42": [
+   0.904,
+   1.74
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.916
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/SPatS_head": {
+  "all": [
+   2.8,
+   11.7
+  ],
+  "scratch_without_42": [
+   2.57,
+   11.6
+  ],
+  "both_without_42": [
+   0.76,
+   1.59
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.778
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/SPatS_f64": {
+  "all": [
+   1.91,
+   11.8
+  ],
+  "scratch_without_42": [
+   1.68,
+   11.8
+  ],
+  "both_without_42": [
+   0.496,
+   1.74
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/S": {
+  "all": [
+   8.75,
+   11.8
+  ],
+  "scratch_without_42": [
+   8.69,
+   11.9
+  ],
+  "both_without_42": [
+   2.57,
+   1.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/SPatS": {
+  "all": [
+   1.76,
+   11.7
+  ],
+  "scratch_without_42": [
+   1.64,
+   11.7
+  ],
+  "both_without_42": [
+   0.485,
+   1.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_down/SP": {
+  "all": [
+   2.45,
+   11.7
+  ],
+  "scratch_without_42": [
+   2.31,
+   11.9
+  ],
+  "both_without_42": [
+   0.684,
+   1.77
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/S_up": {
+  "all": [
+   1.3,
+   3.3
+  ],
+  "scratch_without_42": [
+   1.24,
+   3.34
+  ],
+  "both_without_42": [
+   1.82,
+   4.87
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.867
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/SPatS_down": {
+  "all": [
+   0.539,
+   3.26
+  ],
+  "scratch_without_42": [
+   0.547,
+   3.26
+  ],
+  "both_without_42": [
+   0.801,
+   4.78
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.05
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/S_head": {
+  "all": [
+   0.806,
+   3.31
+  ],
+  "scratch_without_42": [
+   0.783,
+   3.39
+  ],
+  "both_without_42": [
+   1.15,
+   4.92
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.916
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/SPatS_head": {
+  "all": [
+   0.716,
+   3.3
+  ],
+  "scratch_without_42": [
+   0.658,
+   3.26
+  ],
+  "both_without_42": [
+   0.964,
+   4.79
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.778
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/SPatS_f64": {
+  "all": [
+   0.49,
+   3.4
+  ],
+  "scratch_without_42": [
+   0.429,
+   3.39
+  ],
+  "both_without_42": [
+   0.628,
+   4.93
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/S": {
+  "all": [
+   2.24,
+   3.38
+  ],
+  "scratch_without_42": [
+   2.23,
+   3.44
+  ],
+  "both_without_42": [
+   3.26,
+   4.98
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/SPatS": {
+  "all": [
+   0.451,
+   3.31
+  ],
+  "scratch_without_42": [
+   0.42,
+   3.3
+  ],
+  "both_without_42": [
+   0.615,
+   4.82
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_head/SP": {
+  "all": [
+   0.628,
+   3.33
+  ],
+  "scratch_without_42": [
+   0.593,
+   3.42
+  ],
+  "both_without_42": [
+   0.867,
+   4.96
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/S_up": {
+  "all": [
+   8.72,
+   6.99
+  ],
+  "scratch_without_42": [
+   8.32,
+   7.04
+  ],
+  "both_without_42": [
+   4.25,
+   11.3
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 0.867
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/SPatS_down": {
+  "all": [
+   3.61,
+   6.94
+  ],
+  "scratch_without_42": [
+   3.66,
+   6.94
+  ],
+  "both_without_42": [
+   1.87,
+   11.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.05
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/S_head": {
+  "all": [
+   5.39,
+   7.0
+  ],
+  "scratch_without_42": [
+   5.23,
+   7.1
+  ],
+  "both_without_42": [
+   2.67,
+   11.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.916
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/SPatS_head": {
+  "all": [
+   4.79,
+   6.99
+  ],
+  "scratch_without_42": [
+   4.4,
+   6.94
+  ],
+  "both_without_42": [
+   2.25,
+   11.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.778
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/SPatS_f64": {
+  "all": [
+   3.28,
+   7.12
+  ],
+  "scratch_without_42": [
+   2.87,
+   7.11
+  ],
+  "both_without_42": [
+   1.47,
+   11.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/S": {
+  "all": [
+   15.0,
+   7.09
+  ],
+  "scratch_without_42": [
+   14.9,
+   7.17
+  ],
+  "both_without_42": [
+   7.6,
+   11.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/SPatS": {
+  "all": [
+   3.01,
+   7.0
+  ],
+  "scratch_without_42": [
+   2.81,
+   6.98
+  ],
+  "both_without_42": [
+   1.43,
+   11.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP_f64/SP": {
+  "all": [
+   4.2,
+   7.03
+  ],
+  "scratch_without_42": [
+   3.96,
+   7.14
+  ],
+  "both_without_42": [
+   2.02,
+   11.4
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/S_up": {
+  "all": [
+   3.49,
+   9.72
+  ],
+  "scratch_without_42": [
+   3.33,
+   9.79
+  ],
+  "both_without_42": [
+   1.08,
+   1.52
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.867
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS_down": {
+  "all": [
+   1.44,
+   9.67
+  ],
+  "scratch_without_42": [
+   1.47,
+   9.66
+  ],
+  "both_without_42": [
+   0.474,
+   1.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 1.05
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/S_head": {
+  "all": [
+   2.16,
+   9.73
+  ],
+  "scratch_without_42": [
+   2.1,
+   9.86
+  ],
+  "both_without_42": [
+   0.677,
+   1.58
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.916
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS_head": {
+  "all": [
+   1.92,
+   9.72
+  ],
+  "scratch_without_42": [
+   1.76,
+   9.67
+  ],
+  "both_without_42": [
+   0.57,
+   1.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.778
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS_f64": {
+  "all": [
+   1.31,
+   9.88
+  ],
+  "scratch_without_42": [
+   1.15,
+   9.87
+  ],
+  "both_without_42": [
+   0.372,
+   1.58
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   6.0,
+   9.85
+  ],
+  "scratch_without_42": [
+   5.96,
+   9.94
+  ],
+  "both_without_42": [
+   1.93,
+   1.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS": {
+  "all": [
+   1.21,
+   9.74
+  ],
+  "scratch_without_42": [
+   1.13,
+   9.72
+  ],
+  "both_without_42": [
+   0.364,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   1.68,
+   9.77
+  ],
+  "scratch_without_42": [
+   1.59,
+   9.9
+  ],
+  "both_without_42": [
+   0.513,
+   1.61
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/S_up": {
+  "all": [
+   5.99,
+   10.3
+  ],
+  "scratch_without_42": [
+   5.71,
+   10.3
+  ],
+  "both_without_42": [
+   10.8,
+   28.9
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.867
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS_down": {
+  "all": [
+   2.47,
+   10.2
+  ],
+  "scratch_without_42": [
+   2.51,
+   10.2
+  ],
+  "both_without_42": [
+   4.76,
+   28.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.05
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/S_head": {
+  "all": [
+   3.7,
+   10.3
+  ],
+  "scratch_without_42": [
+   3.59,
+   10.4
+  ],
+  "both_without_42": [
+   6.81,
+   29.1
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.916
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS_head": {
+  "all": [
+   3.28,
+   10.3
+  ],
+  "scratch_without_42": [
+   3.02,
+   10.2
+  ],
+  "both_without_42": [
+   5.73,
+   28.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.778
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS_f64": {
+  "all": [
+   2.25,
+   10.4
+  ],
+  "scratch_without_42": [
+   1.97,
+   10.4
+  ],
+  "both_without_42": [
+   3.74,
+   29.1
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.672
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   10.3,
+   10.4
+  ],
+  "scratch_without_42": [
+   10.2,
+   10.5
+  ],
+  "both_without_42": [
+   19.4,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS": {
+  "all": [
+   2.07,
+   10.3
+  ],
+  "scratch_without_42": [
+   1.93,
+   10.3
+  ],
+  "both_without_42": [
+   3.66,
+   28.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s24|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   2.88,
+   10.3
+  ],
+  "scratch_without_42": [
+   2.72,
+   10.4
+  ],
+  "both_without_42": [
+   5.16,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/S_up": {
+  "all": [
+   1.38,
+   1.49
+  ],
+  "scratch_without_42": [
+   1.36,
+   1.51
+  ],
+  "both_without_42": [
+   1.57,
+   1.62
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.955
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/SPatS_down": {
+  "all": [
+   0.59,
+   1.51
+  ],
+  "scratch_without_42": [
+   0.621,
+   1.51
+  ],
+  "both_without_42": [
+   0.716,
+   1.62
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 1.17
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/S_head": {
+  "all": [
+   0.805,
+   1.51
+  ],
+  "scratch_without_42": [
+   0.79,
+   1.57
+  ],
+  "both_without_42": [
+   0.911,
+   1.68
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.945
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/SPatS_head": {
+  "all": [
+   0.695,
+   1.55
+  ],
+  "scratch_without_42": [
+   0.63,
+   1.48
+  ],
+  "both_without_42": [
+   0.726,
+   1.59
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.746
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/SPatS_f64": {
+  "all": [
+   0.524,
+   1.53
+  ],
+  "scratch_without_42": [
+   0.484,
+   1.49
+  ],
+  "both_without_42": [
+   0.558,
+   1.6
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.787
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/S": {
+  "all": [
+   2.44,
+   1.53
+  ],
+  "scratch_without_42": [
+   2.47,
+   1.55
+  ],
+  "both_without_42": [
+   2.84,
+   1.66
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/SPatS": {
+  "all": [
+   0.447,
+   1.55
+  ],
+  "scratch_without_42": [
+   0.419,
+   1.54
+  ],
+  "both_without_42": [
+   0.483,
+   1.65
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_down/SP": {
+  "all": [
+   0.609,
+   1.58
+  ],
+  "scratch_without_42": [
+   0.573,
+   1.71
+  ],
+  "both_without_42": [
+   0.66,
+   1.81
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/S_up": {
+  "all": [
+   0.728,
+   1.36
+  ],
+  "scratch_without_42": [
+   0.717,
+   1.38
+  ],
+  "both_without_42": [
+   0.748,
+   1.66
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.955
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/SPatS_down": {
+  "all": [
+   0.31,
+   1.38
+  ],
+  "scratch_without_42": [
+   0.327,
+   1.38
+  ],
+  "both_without_42": [
+   0.341,
+   1.65
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.17
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/S_head": {
+  "all": [
+   0.424,
+   1.38
+  ],
+  "scratch_without_42": [
+   0.416,
+   1.45
+  ],
+  "both_without_42": [
+   0.434,
+   1.71
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.945
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/SPatS_head": {
+  "all": [
+   0.366,
+   1.42
+  ],
+  "scratch_without_42": [
+   0.332,
+   1.34
+  ],
+  "both_without_42": [
+   0.346,
+   1.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.746
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/SPatS_f64": {
+  "all": [
+   0.276,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.255,
+   1.36
+  ],
+  "both_without_42": [
+   0.265,
+   1.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.787
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/S": {
+  "all": [
+   1.28,
+   1.4
+  ],
+  "scratch_without_42": [
+   1.3,
+   1.43
+  ],
+  "both_without_42": [
+   1.35,
+   1.69
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/SPatS": {
+  "all": [
+   0.235,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.221,
+   1.42
+  ],
+  "both_without_42": [
+   0.23,
+   1.68
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_head/SP": {
+  "all": [
+   0.32,
+   1.46
+  ],
+  "scratch_without_42": [
+   0.301,
+   1.6
+  ],
+  "both_without_42": [
+   0.314,
+   1.84
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/S_up": {
+  "all": [
+   1.14,
+   1.3
+  ],
+  "scratch_without_42": [
+   1.12,
+   1.33
+  ],
+  "both_without_42": [
+   1.19,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.955
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/SPatS_down": {
+  "all": [
+   0.486,
+   1.32
+  ],
+  "scratch_without_42": [
+   0.512,
+   1.32
+  ],
+  "both_without_42": [
+   0.542,
+   1.49
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.17
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/S_head": {
+  "all": [
+   0.665,
+   1.33
+  ],
+  "scratch_without_42": [
+   0.652,
+   1.4
+  ],
+  "both_without_42": [
+   0.69,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.945
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/SPatS_head": {
+  "all": [
+   0.573,
+   1.37
+  ],
+  "scratch_without_42": [
+   0.52,
+   1.28
+  ],
+  "both_without_42": [
+   0.55,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.746
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/SPatS_f64": {
+  "all": [
+   0.433,
+   1.35
+  ],
+  "scratch_without_42": [
+   0.399,
+   1.3
+  ],
+  "both_without_42": [
+   0.422,
+   1.47
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.787
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/S": {
+  "all": [
+   2.01,
+   1.34
+  ],
+  "scratch_without_42": [
+   2.04,
+   1.37
+  ],
+  "both_without_42": [
+   2.15,
+   1.53
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/SPatS": {
+  "all": [
+   0.369,
+   1.37
+  ],
+  "scratch_without_42": [
+   0.346,
+   1.36
+  ],
+  "both_without_42": [
+   0.366,
+   1.52
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP_f64/SP": {
+  "all": [
+   0.503,
+   1.41
+  ],
+  "scratch_without_42": [
+   0.473,
+   1.56
+  ],
+  "both_without_42": [
+   0.5,
+   1.69
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/S_up": {
+  "all": [
+   1.15,
+   1.32
+  ],
+  "scratch_without_42": [
+   1.13,
+   1.35
+  ],
+  "both_without_42": [
+   1.23,
+   1.47
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.955
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/SPatS_down": {
+  "all": [
+   0.488,
+   1.34
+  ],
+  "scratch_without_42": [
+   0.514,
+   1.35
+  ],
+  "both_without_42": [
+   0.559,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.17
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/S_head": {
+  "all": [
+   0.666,
+   1.35
+  ],
+  "scratch_without_42": [
+   0.654,
+   1.42
+  ],
+  "both_without_42": [
+   0.711,
+   1.53
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.945
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/SPatS_head": {
+  "all": [
+   0.575,
+   1.39
+  ],
+  "scratch_without_42": [
+   0.522,
+   1.31
+  ],
+  "both_without_42": [
+   0.567,
+   1.43
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.746
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/SPatS_f64": {
+  "all": [
+   0.434,
+   1.37
+  ],
+  "scratch_without_42": [
+   0.4,
+   1.33
+  ],
+  "both_without_42": [
+   0.436,
+   1.45
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.787
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.02,
+   1.37
+  ],
+  "scratch_without_42": [
+   2.04,
+   1.4
+  ],
+  "both_without_42": [
+   2.22,
+   1.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.37,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.347,
+   1.39
+  ],
+  "both_without_42": [
+   0.377,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s24|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.504,
+   1.44
+  ],
+  "scratch_without_42": [
+   0.474,
+   1.57
+  ],
+  "both_without_42": [
+   0.516,
+   1.67
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/S_up": {
+  "all": [
+   2.31,
+   1.36
+  ],
+  "scratch_without_42": [
+   2.27,
+   1.39
+  ],
+  "both_without_42": [
+   2.58,
+   1.34
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.955
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/SPatS_down": {
+  "all": [
+   0.983,
+   1.38
+  ],
+  "scratch_without_42": [
+   1.04,
+   1.38
+  ],
+  "both_without_42": [
+   1.18,
+   1.33
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.17
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/S_head": {
+  "all": [
+   1.34,
+   1.39
+  ],
+  "scratch_without_42": [
+   1.32,
+   1.46
+  ],
+  "both_without_42": [
+   1.5,
+   1.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 0.945
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/SPatS_head": {
+  "all": [
+   1.16,
+   1.43
+  ],
+  "scratch_without_42": [
+   1.05,
+   1.35
+  ],
+  "both_without_42": [
+   1.19,
+   1.29
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.746
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/SPatS_f64": {
+  "all": [
+   0.874,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.807,
+   1.36
+  ],
+  "both_without_42": [
+   0.917,
+   1.31
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.787
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.06,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.11,
+   1.43
+  ],
+  "both_without_42": [
+   4.67,
+   1.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.746,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.699,
+   1.42
+  ],
+  "both_without_42": [
+   0.794,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s24|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   1.02,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.955,
+   1.6
+  ],
+  "both_without_42": [
+   1.09,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP_fill/SPatS_fill": {
+  "all": [
+   0.261,
+   1.56
+  ],
+  "scratch_without_42": [
+   0.234,
+   1.55
+  ],
+  "both_without_42": [
+   0.253,
+   1.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.513
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP_fill/S": {
+  "all": [
+   1.85,
+   1.35
+  ],
+  "scratch_without_42": [
+   1.87,
+   1.38
+  ],
+  "both_without_42": [
+   2.03,
+   1.47
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP_fill/SPatS": {
+  "all": [
+   0.34,
+   1.38
+  ],
+  "scratch_without_42": [
+   0.318,
+   1.37
+  ],
+  "both_without_42": [
+   0.345,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP_fill/SP": {
+  "all": [
+   0.462,
+   1.42
+  ],
+  "scratch_without_42": [
+   0.435,
+   1.56
+  ],
+  "both_without_42": [
+   0.471,
+   1.63
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP/SPatS_fill": {
+  "all": [
+   0.285,
+   1.58
+  ],
+  "scratch_without_42": [
+   0.255,
+   1.57
+  ],
+  "both_without_42": [
+   0.277,
+   1.67
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.513
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.02,
+   1.37
+  ],
+  "scratch_without_42": [
+   2.04,
+   1.4
+  ],
+  "both_without_42": [
+   2.22,
+   1.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.37,
+   1.4
+  ],
+  "scratch_without_42": [
+   0.347,
+   1.39
+  ],
+  "both_without_42": [
+   0.377,
+   1.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s26|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.504,
+   1.44
+  ],
+  "scratch_without_42": [
+   0.474,
+   1.57
+  ],
+  "both_without_42": [
+   0.516,
+   1.67
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s26|ee_ttbar_nlo|val at the last step|C/SPatS_fill": {
+  "all": [
+   0.573,
+   1.61
+  ],
+  "scratch_without_42": [
+   0.513,
+   1.6
+  ],
+  "both_without_42": [
+   0.583,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.513
+ },
+ "s26|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.06,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.11,
+   1.43
+  ],
+  "both_without_42": [
+   4.67,
+   1.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s26|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.746,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.699,
+   1.42
+  ],
+  "both_without_42": [
+   0.794,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s26|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   1.02,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.955,
+   1.6
+  ],
+  "both_without_42": [
+   1.09,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/S_up3540": {
+  "all": [
+   2.16,
+   2.21
+  ],
+  "scratch_without_42": [
+   2.67,
+   1.98
+  ],
+  "both_without_42": [
+   1.93,
+   1.23
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.91
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/SPatS_down3540": {
+  "all": [
+   0.45,
+   1.95
+  ],
+  "scratch_without_42": [
+   0.479,
+   1.92
+  ],
+  "both_without_42": [
+   0.346,
+   1.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.2
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/S_down3540": {
+  "all": [
+   2.3,
+   2.13
+  ],
+  "scratch_without_42": [
+   2.29,
+   2.52
+  ],
+  "both_without_42": [
+   1.65,
+   1.93
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.986
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/SPatS_head0": {
+  "all": [
+   0.182,
+   5.78
+  ],
+  "scratch_without_42": [
+   0.145,
+   7.58
+  ],
+  "both_without_42": [
+   0.105,
+   6.81
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.262
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/S": {
+  "all": [
+   4.11,
+   2.05
+  ],
+  "scratch_without_42": [
+   4.09,
+   2.11
+  ],
+  "both_without_42": [
+   2.95,
+   1.45
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/SPatS": {
+  "all": [
+   0.828,
+   1.98
+  ],
+  "scratch_without_42": [
+   0.772,
+   1.96
+  ],
+  "both_without_42": [
+   0.557,
+   1.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   -1
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_down3540/SP": {
+  "all": [
+   1.15,
+   2.0
+  ],
+  "scratch_without_42": [
+   1.09,
+   2.09
+  ],
+  "both_without_42": [
+   0.785,
+   1.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/S_up3540": {
+  "all": [
+   1.37,
+   4.29
+  ],
+  "scratch_without_42": [
+   1.7,
+   4.05
+  ],
+  "both_without_42": [
+   1.98,
+   5.31
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.91
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/SPatS_down3540": {
+  "all": [
+   0.287,
+   4.02
+  ],
+  "scratch_without_42": [
+   0.305,
+   4.0
+  ],
+  "both_without_42": [
+   0.354,
+   5.25
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.2
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/S_down3540": {
+  "all": [
+   1.47,
+   4.21
+  ],
+  "scratch_without_42": [
+   1.46,
+   4.63
+  ],
+  "both_without_42": [
+   1.7,
+   5.94
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.986
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/SPatS_head0": {
+  "all": [
+   0.116,
+   8.48
+  ],
+  "scratch_without_42": [
+   0.0927,
+   10.7
+  ],
+  "both_without_42": [
+   0.108,
+   12.6
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.262
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/S": {
+  "all": [
+   2.62,
+   4.13
+  ],
+  "scratch_without_42": [
+   2.61,
+   4.19
+  ],
+  "both_without_42": [
+   3.02,
+   5.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/SPatS": {
+  "all": [
+   0.528,
+   4.05
+  ],
+  "scratch_without_42": [
+   0.492,
+   4.04
+  ],
+  "both_without_42": [
+   0.571,
+   5.29
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP_head0/SP": {
+  "all": [
+   0.735,
+   4.07
+  ],
+  "scratch_without_42": [
+   0.694,
+   4.16
+  ],
+  "both_without_42": [
+   0.805,
+   5.43
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/S_up3540": {
+  "all": [
+   4.08,
+   6.22
+  ],
+  "scratch_without_42": [
+   5.06,
+   5.95
+  ],
+  "both_without_42": [
+   3.39,
+   7.01
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.91
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS_down3540": {
+  "all": [
+   0.852,
+   5.91
+  ],
+  "scratch_without_42": [
+   0.907,
+   5.89
+  ],
+  "both_without_42": [
+   0.608,
+   6.94
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.2
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/S_down3540": {
+  "all": [
+   4.36,
+   6.12
+  ],
+  "scratch_without_42": [
+   4.34,
+   6.61
+  ],
+  "both_without_42": [
+   2.91,
+   7.73
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.986
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS_head0": {
+  "all": [
+   0.344,
+   11.1
+  ],
+  "scratch_without_42": [
+   0.275,
+   13.6
+  ],
+  "both_without_42": [
+   0.185,
+   15.3
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.262
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/S": {
+  "all": [
+   7.79,
+   6.03
+  ],
+  "scratch_without_42": [
+   7.74,
+   6.1
+  ],
+  "both_without_42": [
+   5.19,
+   7.18
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/SPatS": {
+  "all": [
+   1.57,
+   5.95
+  ],
+  "scratch_without_42": [
+   1.46,
+   5.93
+  ],
+  "both_without_42": [
+   0.98,
+   6.99
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|LP/SP": {
+  "all": [
+   2.18,
+   5.97
+  ],
+  "scratch_without_42": [
+   2.06,
+   6.07
+  ],
+  "both_without_42": [
+   1.38,
+   7.14
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/S_up3540": {
+  "all": [
+   5.39,
+   10.6
+  ],
+  "scratch_without_42": [
+   6.68,
+   10.3
+  ],
+  "both_without_42": [
+   12.7,
+   28.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.91
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS_down3540": {
+  "all": [
+   1.12,
+   10.2
+  ],
+  "scratch_without_42": [
+   1.2,
+   10.2
+  ],
+  "both_without_42": [
+   2.27,
+   28.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.2
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/S_down3540": {
+  "all": [
+   5.75,
+   10.5
+  ],
+  "scratch_without_42": [
+   5.73,
+   11.2
+  ],
+  "both_without_42": [
+   10.9,
+   30.5
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.986
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS_head0": {
+  "all": [
+   0.454,
+   17.0
+  ],
+  "scratch_without_42": [
+   0.363,
+   20.3
+  ],
+  "both_without_42": [
+   0.689,
+   47.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.262
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/S": {
+  "all": [
+   10.3,
+   10.4
+  ],
+  "scratch_without_42": [
+   10.2,
+   10.5
+  ],
+  "both_without_42": [
+   19.4,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.962
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/SPatS": {
+  "all": [
+   2.07,
+   10.3
+  ],
+  "scratch_without_42": [
+   1.93,
+   10.3
+  ],
+  "both_without_42": [
+   3.66,
+   28.8
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.658
+ },
+ "s27|ee_ttbar_nlo|test at the selected checkpoint|C/SP": {
+  "all": [
+   2.88,
+   10.3
+  ],
+  "scratch_without_42": [
+   2.72,
+   10.4
+  ],
+  "both_without_42": [
+   5.16,
+   29.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.84
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/S_up3540": {
+  "all": [
+   1.68,
+   1.58
+  ],
+  "scratch_without_42": [
+   2.1,
+   1.12
+  ],
+  "both_without_42": [
+   2.0,
+   1.09
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.95
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/SPatS_down3540": {
+  "all": [
+   0.343,
+   1.19
+  ],
+  "scratch_without_42": [
+   0.367,
+   1.12
+  ],
+  "both_without_42": [
+   0.349,
+   1.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/S_down3540": {
+  "all": [
+   1.75,
+   1.48
+  ],
+  "scratch_without_42": [
+   1.75,
+   1.94
+  ],
+  "both_without_42": [
+   1.67,
+   1.93
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/SPatS_head0": {
+  "all": [
+   0.642,
+   1.6
+  ],
+  "scratch_without_42": [
+   0.693,
+   1.71
+  ],
+  "both_without_42": [
+   0.66,
+   1.7
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.58
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/S": {
+  "all": [
+   3.44,
+   1.22
+  ],
+  "scratch_without_42": [
+   3.48,
+   1.26
+  ],
+  "both_without_42": [
+   3.31,
+   1.24
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/SPatS": {
+  "all": [
+   0.632,
+   1.26
+  ],
+  "scratch_without_42": [
+   0.592,
+   1.24
+  ],
+  "both_without_42": [
+   0.563,
+   1.23
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_down3540/SP": {
+  "all": [
+   0.86,
+   1.31
+  ],
+  "scratch_without_42": [
+   0.809,
+   1.47
+  ],
+  "both_without_42": [
+   0.77,
+   1.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/S_up3540": {
+  "all": [
+   0.668,
+   1.62
+  ],
+  "scratch_without_42": [
+   0.835,
+   1.21
+  ],
+  "both_without_42": [
+   0.843,
+   1.27
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.95
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/SPatS_down3540": {
+  "all": [
+   0.136,
+   1.27
+  ],
+  "scratch_without_42": [
+   0.146,
+   1.21
+  ],
+  "both_without_42": [
+   0.147,
+   1.26
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/S_down3540": {
+  "all": [
+   0.696,
+   1.53
+  ],
+  "scratch_without_42": [
+   0.697,
+   1.98
+  ],
+  "both_without_42": [
+   0.703,
+   2.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/SPatS_head0": {
+  "all": [
+   0.255,
+   1.64
+  ],
+  "scratch_without_42": [
+   0.276,
+   1.75
+  ],
+  "both_without_42": [
+   0.278,
+   1.77
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.58
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/S": {
+  "all": [
+   1.37,
+   1.29
+  ],
+  "scratch_without_42": [
+   1.39,
+   1.32
+  ],
+  "both_without_42": [
+   1.4,
+   1.36
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/SPatS": {
+  "all": [
+   0.251,
+   1.32
+  ],
+  "scratch_without_42": [
+   0.235,
+   1.31
+  ],
+  "both_without_42": [
+   0.237,
+   1.35
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP_head0/SP": {
+  "all": [
+   0.342,
+   1.36
+  ],
+  "scratch_without_42": [
+   0.322,
+   1.51
+  ],
+  "both_without_42": [
+   0.324,
+   1.54
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/S_up3540": {
+  "all": [
+   1.04,
+   1.59
+  ],
+  "scratch_without_42": [
+   1.29,
+   1.15
+  ],
+  "both_without_42": [
+   1.35,
+   1.13
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.95
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/SPatS_down3540": {
+  "all": [
+   0.211,
+   1.21
+  ],
+  "scratch_without_42": [
+   0.226,
+   1.14
+  ],
+  "both_without_42": [
+   0.236,
+   1.13
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/S_down3540": {
+  "all": [
+   1.08,
+   1.49
+  ],
+  "scratch_without_42": [
+   1.08,
+   1.95
+  ],
+  "both_without_42": [
+   1.13,
+   1.95
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/SPatS_head0": {
+  "all": [
+   0.395,
+   1.6
+  ],
+  "scratch_without_42": [
+   0.427,
+   1.72
+  ],
+  "both_without_42": [
+   0.446,
+   1.71
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.58
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/S": {
+  "all": [
+   2.12,
+   1.24
+  ],
+  "scratch_without_42": [
+   2.14,
+   1.27
+  ],
+  "both_without_42": [
+   2.24,
+   1.26
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/SPatS": {
+  "all": [
+   0.389,
+   1.27
+  ],
+  "scratch_without_42": [
+   0.364,
+   1.26
+  ],
+  "both_without_42": [
+   0.381,
+   1.25
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s27|ee_ttbar_nlo|val at the last step|LP/SP": {
+  "all": [
+   0.53,
+   1.32
+  ],
+  "scratch_without_42": [
+   0.498,
+   1.48
+  ],
+  "both_without_42": [
+   0.52,
+   1.47
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/S_up3540": {
+  "all": [
+   1.98,
+   1.71
+  ],
+  "scratch_without_42": [
+   2.48,
+   1.35
+  ],
+  "both_without_42": [
+   2.82,
+   1.29
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.95
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/SPatS_down3540": {
+  "all": [
+   0.404,
+   1.39
+  ],
+  "scratch_without_42": [
+   0.433,
+   1.34
+  ],
+  "both_without_42": [
+   0.493,
+   1.29
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 1.23
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/S_down3540": {
+  "all": [
+   2.07,
+   1.62
+  ],
+  "scratch_without_42": [
+   2.07,
+   2.05
+  ],
+  "both_without_42": [
+   2.35,
+   2.02
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/SPatS_head0": {
+  "all": [
+   0.758,
+   1.72
+  ],
+  "scratch_without_42": [
+   0.818,
+   1.82
+  ],
+  "both_without_42": [
+   0.93,
+   1.79
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.58
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/S": {
+  "all": [
+   4.06,
+   1.4
+  ],
+  "scratch_without_42": [
+   4.11,
+   1.43
+  ],
+  "both_without_42": [
+   4.67,
+   1.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.08
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/SPatS": {
+  "all": [
+   0.746,
+   1.43
+  ],
+  "scratch_without_42": [
+   0.699,
+   1.42
+  ],
+  "both_without_42": [
+   0.794,
+   1.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ]
+  ],
+  "side": [
+   0,
+   -1,
+   0
+  ],
+  "scratch_42_over_others": 0.676
+ },
+ "s27|ee_ttbar_nlo|val at the last step|C/SP": {
+  "all": [
+   1.02,
+   1.47
+  ],
+  "scratch_without_42": [
+   0.955,
+   1.6
+  ],
+  "both_without_42": [
+   1.09,
+   1.56
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.832
+ },
+ "s6|bbx_zz|test at the selected checkpoint|F/S": {
+  "all": [
+   61.8,
+   7.35
+  ],
+  "scratch_without_42": [
+   67.3,
+   7.62
+  ],
+  "both_without_42": [
+   157.0,
+   6.01
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.29
+ },
+ "s6|bbx_zz|test at the selected checkpoint|F/SatF": {
+  "all": [
+   2.8,
+   10.7
+  ],
+  "scratch_without_42": [
+   4.54,
+   12.3
+  ],
+  "both_without_42": [
+   10.6,
+   10.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "scratch_42_over_others": 4.27
+ },
+ "s6|bbx_zz|test at the selected checkpoint|F/SP": {
+  "all": [
+   77.5,
+   7.44
+  ],
+  "scratch_without_42": [
+   63.3,
+   7.14
+  ],
+  "both_without_42": [
+   148.0,
+   5.58
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.544
+ },
+ "s6|bbx_zz|test at the selected checkpoint|NatS/S": {
+  "all": [
+   1.23,
+   1.65
+  ],
+  "scratch_without_42": [
+   1.34,
+   1.87
+  ],
+  "both_without_42": [
+   1.12,
+   1.71
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.29
+ },
+ "s6|bbx_zz|test at the selected checkpoint|NatS/SatF": {
+  "all": [
+   0.0557,
+   3.95
+  ],
+  "scratch_without_42": [
+   0.0903,
+   4.99
+  ],
+  "both_without_42": [
+   0.0757,
+   4.83
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 4.27
+ },
+ "s6|bbx_zz|test at the selected checkpoint|NatS/SP": {
+  "all": [
+   1.54,
+   1.73
+  ],
+  "scratch_without_42": [
+   1.26,
+   1.44
+  ],
+  "both_without_42": [
+   1.05,
+   1.19
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.544
+ },
+ "s6|bbx_zz|test at the selected checkpoint|FatS/S": {
+  "all": [
+   0.941,
+   1.72
+  ],
+  "scratch_without_42": [
+   1.02,
+   1.93
+  ],
+  "both_without_42": [
+   0.946,
+   2.32
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.29
+ },
+ "s6|bbx_zz|test at the selected checkpoint|FatS/SatF": {
+  "all": [
+   0.0426,
+   4.01
+  ],
+  "scratch_without_42": [
+   0.0691,
+   5.05
+  ],
+  "both_without_42": [
+   0.0639,
+   5.49
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 4.27
+ },
+ "s6|bbx_zz|test at the selected checkpoint|FatS/SP": {
+  "all": [
+   1.18,
+   1.79
+  ],
+  "scratch_without_42": [
+   0.963,
+   1.52
+  ],
+  "both_without_42": [
+   0.889,
+   1.96
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.544
+ },
+ "s6|bbx_zz|val at the last step|F/S": {
+  "all": [
+   457.0,
+   41.6
+  ],
+  "scratch_without_42": [
+   497.0,
+   42.5
+  ],
+  "both_without_42": [
+   3150.0,
+   2.38
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.29
+ },
+ "s6|bbx_zz|val at the last step|F/SatF": {
+  "all": [
+   27.1,
+   52.3
+  ],
+  "scratch_without_42": [
+   51.3,
+   45.3
+  ],
+  "both_without_42": [
+   324.0,
+   3.03
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 6.79
+ },
+ "s6|bbx_zz|val at the last step|F/SP": {
+  "all": [
+   556.0,
+   41.8
+  ],
+  "scratch_without_42": [
+   456.0,
+   40.9
+  ],
+  "both_without_42": [
+   2880.0,
+   1.99
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.549
+ },
+ "s6|bbx_zz|val at the last step|NatS/S": {
+  "all": [
+   1.09,
+   1.67
+  ],
+  "scratch_without_42": [
+   1.19,
+   1.91
+  ],
+  "both_without_42": [
+   0.991,
+   1.72
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.29
+ },
+ "s6|bbx_zz|val at the last step|NatS/SatF": {
+  "all": [
+   0.0649,
+   4.15
+  ],
+  "scratch_without_42": [
+   0.123,
+   2.58
+  ],
+  "both_without_42": [
+   0.102,
+   2.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 6.79
+ },
+ "s6|bbx_zz|val at the last step|NatS/SP": {
+  "all": [
+   1.33,
+   1.73
+  ],
+  "scratch_without_42": [
+   1.09,
+   1.46
+  ],
+  "both_without_42": [
+   0.909,
+   1.14
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.549
+ },
+ "s6|bbx_zz|val at the last step|FatS/S": {
+  "all": [
+   0.775,
+   1.73
+  ],
+  "scratch_without_42": [
+   0.844,
+   1.96
+  ],
+  "both_without_42": [
+   0.926,
+   2.32
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.29
+ },
+ "s6|bbx_zz|val at the last step|FatS/SatF": {
+  "all": [
+   0.046,
+   4.2
+  ],
+  "scratch_without_42": [
+   0.087,
+   2.63
+  ],
+  "both_without_42": [
+   0.0955,
+   2.97
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 6.79
+ },
+ "s6|bbx_zz|val at the last step|FatS/SP": {
+  "all": [
+   0.945,
+   1.79
+  ],
+  "scratch_without_42": [
+   0.774,
+   1.53
+  ],
+  "both_without_42": [
+   0.849,
+   1.93
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.549
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/S": {
+  "all": [
+   13.7,
+   1.95
+  ],
+  "scratch_without_42": [
+   17.2,
+   1.74
+  ],
+  "both_without_42": [
+   15.9,
+   2.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 2.0
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP": {
+  "all": [
+   2.84,
+   1.85
+  ],
+  "scratch_without_42": [
+   2.32,
+   1.61
+  ],
+  "both_without_42": [
+   2.13,
+   2.09
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.542
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP+tok": {
+  "all": [
+   1.77,
+   2.4
+  ],
+  "scratch_without_42": [
+   1.22,
+   1.64
+  ],
+  "both_without_42": [
+   1.13,
+   2.11
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.327
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP+mom": {
+  "all": [
+   2.13,
+   1.73
+  ],
+  "scratch_without_42": [
+   2.18,
+   2.02
+  ],
+  "both_without_42": [
+   2.0,
+   2.46
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 1.06
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP+mass": {
+  "all": [
+   1.31,
+   1.59
+  ],
+  "scratch_without_42": [
+   1.24,
+   1.58
+  ],
+  "both_without_42": [
+   1.14,
+   2.06
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.844
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP+osh": {
+  "all": [
+   2.81,
+   1.65
+  ],
+  "scratch_without_42": [
+   2.6,
+   1.7
+  ],
+  "both_without_42": [
+   2.39,
+   2.16
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.791
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|NatS/SP+all": {
+  "all": [
+   1.9,
+   1.95
+  ],
+  "scratch_without_42": [
+   2.25,
+   2.13
+  ],
+  "both_without_42": [
+   2.07,
+   2.57
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 1.68
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/S": {
+  "all": [
+   7.04,
+   2.96
+  ],
+  "scratch_without_42": [
+   8.86,
+   2.77
+  ],
+  "both_without_42": [
+   10.0,
+   5.21
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 2.0
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP": {
+  "all": [
+   1.46,
+   2.86
+  ],
+  "scratch_without_42": [
+   1.19,
+   2.66
+  ],
+  "both_without_42": [
+   1.34,
+   5.09
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.542
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP+tok": {
+  "all": [
+   0.911,
+   3.4
+  ],
+  "scratch_without_42": [
+   0.628,
+   2.68
+  ],
+  "both_without_42": [
+   0.709,
+   5.11
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.327
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP+mom": {
+  "all": [
+   1.1,
+   2.76
+  ],
+  "scratch_without_42": [
+   1.12,
+   3.02
+  ],
+  "both_without_42": [
+   1.26,
+   5.51
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.06
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP+mass": {
+  "all": [
+   0.675,
+   2.65
+  ],
+  "scratch_without_42": [
+   0.638,
+   2.64
+  ],
+  "both_without_42": [
+   0.719,
+   5.06
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.844
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP+osh": {
+  "all": [
+   1.44,
+   2.69
+  ],
+  "scratch_without_42": [
+   1.33,
+   2.73
+  ],
+  "both_without_42": [
+   1.51,
+   5.17
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.791
+ },
+ "s6|ee_ttbar_nlo|test at the selected checkpoint|FatS/SP+all": {
+  "all": [
+   0.974,
+   2.96
+  ],
+  "scratch_without_42": [
+   1.16,
+   3.13
+  ],
+  "both_without_42": [
+   1.31,
+   5.64
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.68
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/S": {
+  "all": [
+   880.0,
+   252.0
+  ],
+  "scratch_without_42": [
+   939.0,
+   256.0
+  ],
+  "both_without_42": [
+   4470.0,
+   2700.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.22
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SatF": {
+  "all": [
+   0.417,
+   1980.0
+  ],
+  "scratch_without_42": [
+   2.23,
+   6940.0
+  ],
+  "both_without_42": [
+   10.6,
+   35800.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 153.0
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SP": {
+  "all": [
+   139.0,
+   254.0
+  ],
+  "scratch_without_42": [
+   114.0,
+   250.0
+  ],
+  "both_without_42": [
+   541.0,
+   2660.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.539
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SP+tok": {
+  "all": [
+   88.2,
+   262.0
+  ],
+  "scratch_without_42": [
+   61.2,
+   250.0
+  ],
+  "both_without_42": [
+   291.0,
+   2660.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.333
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SP+mom": {
+  "all": [
+   102.0,
+   252.0
+  ],
+  "scratch_without_42": [
+   102.0,
+   256.0
+  ],
+  "both_without_42": [
+   488.0,
+   2710.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SP+mass": {
+  "all": [
+   65.5,
+   250.0
+  ],
+  "scratch_without_42": [
+   62.1,
+   250.0
+  ],
+  "both_without_42": [
+   296.0,
+   2660.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.851
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SP+osh": {
+  "all": [
+   138.0,
+   251.0
+  ],
+  "scratch_without_42": [
+   126.0,
+   252.0
+  ],
+  "both_without_42": [
+   602.0,
+   2670.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.762
+ },
+ "s6|ee_ttbar_nlo|val at the last step|F/SP+all": {
+  "all": [
+   90.6,
+   255.0
+  ],
+  "scratch_without_42": [
+   107.0,
+   257.0
+  ],
+  "both_without_42": [
+   512.0,
+   2710.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.67
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/S": {
+  "all": [
+   17.0,
+   1.71
+  ],
+  "scratch_without_42": [
+   18.2,
+   1.96
+  ],
+  "both_without_42": [
+   16.9,
+   2.37
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.22
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SatF": {
+  "all": [
+   0.00808,
+   187.0
+  ],
+  "scratch_without_42": [
+   0.0432,
+   1020.0
+  ],
+  "both_without_42": [
+   0.0402,
+   1040.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 153.0
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SP": {
+  "all": [
+   2.7,
+   1.82
+  ],
+  "scratch_without_42": [
+   2.2,
+   1.57
+  ],
+  "both_without_42": [
+   2.04,
+   2.03
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.539
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SP+tok": {
+  "all": [
+   1.71,
+   2.35
+  ],
+  "scratch_without_42": [
+   1.18,
+   1.59
+  ],
+  "both_without_42": [
+   1.1,
+   2.04
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.333
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SP+mom": {
+  "all": [
+   1.98,
+   1.7
+  ],
+  "scratch_without_42": [
+   1.99,
+   2.0
+  ],
+  "both_without_42": [
+   1.85,
+   2.41
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SP+mass": {
+  "all": [
+   1.27,
+   1.57
+  ],
+  "scratch_without_42": [
+   1.2,
+   1.59
+  ],
+  "both_without_42": [
+   1.12,
+   2.04
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.851
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SP+osh": {
+  "all": [
+   2.68,
+   1.63
+  ],
+  "scratch_without_42": [
+   2.45,
+   1.68
+  ],
+  "both_without_42": [
+   2.28,
+   2.11
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.762
+ },
+ "s6|ee_ttbar_nlo|val at the last step|NatS/SP+all": {
+  "all": [
+   1.76,
+   1.9
+  ],
+  "scratch_without_42": [
+   2.08,
+   2.06
+  ],
+  "both_without_42": [
+   1.94,
+   2.47
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   1,
+   0
+  ],
+  "scratch_42_over_others": 1.67
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/S": {
+  "all": [
+   9.57,
+   2.7
+  ],
+  "scratch_without_42": [
+   10.2,
+   2.93
+  ],
+  "both_without_42": [
+   11.5,
+   5.27
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 1.22
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SatF": {
+  "all": [
+   0.00454,
+   200.0
+  ],
+  "scratch_without_42": [
+   0.0243,
+   1070.0
+  ],
+  "both_without_42": [
+   0.0272,
+   1200.0
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 153.0
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SP": {
+  "all": [
+   1.52,
+   2.8
+  ],
+  "scratch_without_42": [
+   1.24,
+   2.59
+  ],
+  "both_without_42": [
+   1.38,
+   4.89
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.539
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SP+tok": {
+  "all": [
+   0.96,
+   3.31
+  ],
+  "scratch_without_42": [
+   0.665,
+   2.61
+  ],
+  "both_without_42": [
+   0.746,
+   4.9
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.333
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SP+mom": {
+  "all": [
+   1.11,
+   2.69
+  ],
+  "scratch_without_42": [
+   1.12,
+   2.97
+  ],
+  "both_without_42": [
+   1.25,
+   5.32
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.01
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SP+mass": {
+  "all": [
+   0.713,
+   2.59
+  ],
+  "scratch_without_42": [
+   0.675,
+   2.61
+  ],
+  "both_without_42": [
+   0.757,
+   4.91
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.851
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SP+osh": {
+  "all": [
+   1.51,
+   2.64
+  ],
+  "scratch_without_42": [
+   1.38,
+   2.68
+  ],
+  "both_without_42": [
+   1.54,
+   4.98
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.762
+ },
+ "s6|ee_ttbar_nlo|val at the last step|FatS/SP+all": {
+  "all": [
+   0.986,
+   2.87
+  ],
+  "scratch_without_42": [
+   1.17,
+   3.03
+  ],
+  "both_without_42": [
+   1.31,
+   5.39
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 1.67
+ },
+ "zng4g|zgggg|test at the selected checkpoint|F_b2048/Sf_b2048": {
+  "all": [
+   0.784,
+   1.08
+  ],
+  "scratch_without_42": [
+   0.758,
+   1.06
+  ],
+  "both_without_42": [
+   0.758,
+   1.06
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.904
+ },
+ "zng4g|zgggg|test at the selected checkpoint|F_b2048/S_b2048": {
+  "all": [
+   1.22,
+   1.06
+  ],
+  "scratch_without_42": [
+   1.19,
+   1.02
+  ],
+  "both_without_42": [
+   1.19,
+   1.02
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.922
+ },
+ "zng4g|zgggg|test at the selected checkpoint|F_b2048/Sf_b128": {
+  "all": [
+   1.92,
+   1.02
+  ],
+  "scratch_without_42": [
+   1.9,
+   1.03
+  ],
+  "both_without_42": [
+   1.9,
+   1.03
+  ],
+  "seeds": [
+   [
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   1,
+   1,
+   1
+  ],
+  "scratch_42_over_others": 0.974
+ },
+ "zng4g|zgggg|test at the selected checkpoint|Fn_b2048/Sf_b2048": {
+  "all": [
+   0.327,
+   1.08
+  ],
+  "scratch_without_42": [
+   0.316,
+   1.07
+  ],
+  "both_without_42": [
+   0.317,
+   1.07
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.904
+ },
+ "zng4g|zgggg|test at the selected checkpoint|Fn_b2048/S_b2048": {
+  "all": [
+   0.509,
+   1.06
+  ],
+  "scratch_without_42": [
+   0.495,
+   1.02
+  ],
+  "both_without_42": [
+   0.496,
+   1.03
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.922
+ },
+ "zng4g|zgggg|test at the selected checkpoint|Fn_b2048/Sf_b128": {
+  "all": [
+   0.798,
+   1.03
+  ],
+  "scratch_without_42": [
+   0.791,
+   1.03
+  ],
+  "both_without_42": [
+   0.793,
+   1.04
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.974
+ },
+ "zng4g|zgggg|test at the selected checkpoint|F_b128/Sf_b2048": {
+  "all": [
+   0.427,
+   1.13
+  ],
+  "scratch_without_42": [
+   0.413,
+   1.12
+  ],
+  "both_without_42": [
+   0.43,
+   1.1
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.904
+ },
+ "zng4g|zgggg|test at the selected checkpoint|F_b128/S_b2048": {
+  "all": [
+   0.665,
+   1.11
+  ],
+  "scratch_without_42": [
+   0.647,
+   1.1
+  ],
+  "both_without_42": [
+   0.675,
+   1.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.922
+ },
+ "zng4g|zgggg|test at the selected checkpoint|F_b128/Sf_b128": {
+  "all": [
+   1.04,
+   1.1
+  ],
+  "scratch_without_42": [
+   1.03,
+   1.1
+  ],
+  "both_without_42": [
+   1.08,
+   1.08
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   0,
+   0,
+   0
+  ],
+  "scratch_42_over_others": 0.974
+ },
+ "zng4g|zgggg|test at the selected checkpoint|Fn_b128/Sf_b2048": {
+  "all": [
+   0.266,
+   1.23
+  ],
+  "scratch_without_42": [
+   0.257,
+   1.22
+  ],
+  "both_without_42": [
+   0.279,
+   1.21
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.904
+ },
+ "zng4g|zgggg|test at the selected checkpoint|Fn_b128/S_b2048": {
+  "all": [
+   0.415,
+   1.22
+  ],
+  "scratch_without_42": [
+   0.404,
+   1.21
+  ],
+  "both_without_42": [
+   0.438,
+   1.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.922
+ },
+ "zng4g|zgggg|test at the selected checkpoint|Fn_b128/Sf_b128": {
+  "all": [
+   0.651,
+   1.21
+  ],
+  "scratch_without_42": [
+   0.645,
+   1.22
+  ],
+  "both_without_42": [
+   0.699,
+   1.2
+  ],
+  "seeds": [
+   [
+    42,
+    43,
+    44
+   ],
+   [
+    42,
+    43,
+    44
+   ]
+  ],
+  "side": [
+   -1,
+   -1,
+   -1
+  ],
+  "scratch_42_over_others": 0.974
+ }
+}
