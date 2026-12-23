@@ -16899,8 +16899,7 @@ so that margin is not resolved. Fine-tuned, the two losses agree within the band
 $0.913$ (seed 42 alone $0.910$, $1.12$, $0.897$) against $1.16$, $1.26$, $1.17$ (Fig.~\ref{fig:uuddg_mse}). The outcome
 is the design's ``MSE better'' branch for scratch at all three sizes, unresolved at $10^3$, and ``within'' for the
 fine-tune; with MSE, scratch falls below the fine-tune at $10^2$ ($0.364$ against $0.582$) and $10^{2.5}$ ($0.159$
-against $0.235$), at $10^{2.5}$ no longer beyond the band if from-scratch seed 42 or 43 is left out
-(p.~\pageref{par:uuddg-seed}). Not run: the MSE search at $10^{3.5}$ and $10^4$. There the D831 reruns (each NLL search's best
+against $0.235$). Not run: the MSE search at $10^{3.5}$ and $10^4$. There the D831 reruns (each NLL search's best
 settings trained on MSE without a search, seed 42) were worse than the NLL cells' seed median: NLL over MSE $0.573$
 and $0.317$ from scratch, $0.569$ and $0.236$ fine-tuned.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @db03176e3
@@ -17012,19 +17011,19 @@ with run seed $s_p$.}
 \end{figure}
 
 \paragraph{No pretraining transfers to one-loop $u\bar u\to d\bar dg$ (2026-12-14).}\label{par:uuddg-none}
-Across $D_{\rm train}=10^2$ to $10^4$ no pretraining lowers the one-loop $u\bar u\to d\bar dg$ error below training
+Across $D_{\rm train}=10^2$ to $10^{3.5}$ no pretraining lowers the one-loop $u\bar u\to d\bar dg$ error below training
 from scratch in a way that holds from one training size to the next (Fig.~\ref{fig:uuddg_none}, which draws the
-$2\to2$ arm and the two 10.5k arms). Eight pretrained
+$2\to2$ arm and the two 10.5k arms); at $10^4$ this is open. Eight pretrained
 arms are compared: the one-loop $2\to2$ pretraining (three trainings of one setup), and the same pools plus one-loop
 $e^+e^-\to d\bar dg$ events (all 50k, 30k random, 30k with $y\geq0.05$, 10.5k with $y<0.05$, 10.5k random). At
 $10^2$ every arm is at or above from scratch (scratch over arm $0.692$ to $0.991$), at $10^3$ at most $1.25$
 against a seed band of $1.25$, at $10^{3.5}$ within its band except the 10.5k random parent ($1.36$, band $1.26$). At
 $10^4$ every pretrained arm lies at $0.0063$ to $0.0080$, at the best of the three from-scratch runs ($0.0070$); the
 other two from-scratch runs end at $0.0144$ and $0.0152$, which sets the from-scratch median and its band ($2.16$).
-The reading at $10^4$ rests on that best run: without it all eight arms are below from scratch there, and five of them
-at three of the five sizes, so whether the statement above holds is open until from scratch has more seeds
-(p.~\pageref{par:uuddg-seed}).
-The one exception is $D_{\rm train}=10^{2.5}$, where the parents with $e^+e^-\to d\bar dg$ events sit
+The 10.5k random parent alone is beyond that band ($2.28$), so with $10^{2.5}$ and $10^{3.5}$ it gains at three sizes.
+The reading at $10^4$ rests on the best from-scratch run: without it all eight arms are below from scratch there, and
+five of them at three of the five sizes (p.~\pageref{par:uuddg-seed}).
+Most arms gain at $D_{\rm train}=10^{2.5}$, where the parents with $e^+e^-\to d\bar dg$ events sit
 $1.67\times$ to $2.18\times$ below from scratch (bands $1.11$ to $1.42$) and the $2\to2$ parents $1.12\times$ to
 $1.25\times$. A gain at one training size that the sizes on either side do not show is a dip, not a transfer. The
 paragraphs below follow that dip and do not say why nothing transfers at the other sizes.
@@ -17035,6 +17034,7 @@ paragraphs below follow that dip and do not say why nothing transfers at the oth
 % claim: vs_scr_d6.scr_over_ddg_band=1.25
 % claim: vs_scr_d7.scr_over_r10k=1.36
 % claim: vs_scr_d7.scr_over_r10k_band=1.26
+% claim: vs_scr_d8.scr_over_r10k=2.28
 % claim: vs_scr_d8.r10k=0.0063
 % claim: vs_scr_d8.soft=0.0080
 % claim: vs_scr_d8.scr_min=0.0070
@@ -17418,16 +17418,18 @@ cosine between their block matrices and those of the trained $2\to2$ parent is $
 in size at the others. For the other runs the shared start is taken from the seed and the configuration. We read the
 comparisons above again without the from-scratch seed that shares its parent's start (seed 43 for the parent retrained
 at $s_p=43$) and, as a control, without each of the other two seeds instead. This read was set after the data were seen,
-with no outcome rule stated beforehand.
-Of the $176$ comparisons with a from-scratch cell on this target, over arms, sizes, regions and measures, $25$ move
-between resolved and unresolved without the shared seed, and none reverses; without one of the other two seeds $34$ and
-$20$ move. Of the $62$ on the one-loop $2\to2$ targets $6$ move, and $6$ and $6$ without the others. The fine-tune over
+with no outcome rule stated beforehand. A ratio is resolved when it lies outside its band, the larger of the two arms'
+largest over smallest seed, which narrows when a seed is left out, whichever it is.
+Of the $176$ comparisons with from scratch on this target, over arms, sizes, regions and measures, $25$ move
+between resolved and unresolved without the shared seed; without one of the other two seeds $34$ and
+$20$ move. Of the $62$ on the one-loop $2\to2$ targets $6$ move, and $6$ and $6$ without the others. None of either
+group reverses without the shared seed. The fine-tune over
 from scratch at the searched batch (p.~\pageref{par:uuddg-edge}) is level with all seeds ($0.894$ at $10^2$, $0.956$ at
 $10^3$) and without the shared one ($0.972$ and $1.03$, bands $1.43$ and $1.45$). Leaving out one of the other seeds
 moves it further at each size, to $1.02$ at $10^2$ without seed 43 and to $1.09$ at $10^3$ without seed 44
 (Fig.~\ref{fig:uuddg_seed_overlap}).
-At $10^4$ the reading of the eight pretrained arms of p.~\pageref{par:uuddg-none} rests on one from-scratch run, seed 42
-(Fig.~\ref{fig:uuddg_seed_overlap_parents}), which ends at $0.0070$ against $0.0152$ and $0.0144$ at seeds 43 and 44.
+At $10^4$ the median error of the eight pretrained arms of p.~\pageref{par:uuddg-none} against from scratch (their MSE
+was not read) rests on one from-scratch run, seed 42 (Fig.~\ref{fig:uuddg_seed_overlap_parents}), which ends at $0.0070$ against $0.0152$ and $0.0144$ at seeds 43 and 44.
 With all seeds one arm lies below from scratch beyond its band. Without seed 42 all eight do, from scratch lying $1.85$
 to $2.34$ times above them (bands at most $1.36$), and without seed 43 or 44 none does. The arm whose parent trained at
 seed 43 follows the others: it is resolved without seed 42 ($2.02$, band $1.23$), whose start it does not share, and not
@@ -17436,15 +17438,14 @@ two its reruns, and three seeds do not say why that run ends low. Over the five 
 are below from scratch at three sizes without seed 42, against one arm with all seeds and none without seed 43 or 44.
 Whether pretraining gains at $10^4$ at the searched batch is therefore open. At the fixed batch the $2\to2$ parent shows
 no gain there: the fine-tune over from scratch is $1.02$ with all seeds and $0.980$ without seed 42 (bands $1.51$,
-$1.31$). The parents with $e^+e^-\to d\bar dg$ events were not run at the fixed batch.
-With the MSE loss at $10^{2.5}$ (p.~\pageref{sec:uuddg-mse}), from scratch over the fine-tune goes from $0.689$ (band
-$1.42$) to $0.823$ without seed 42 and to $0.814$ without seed 43 (bands $1.39$, $1.42$), no longer resolved.
+$1.31$). Without seed 42 that fine-tune ends above from scratch at $10^{2.5}$ and $10^3$ ($1.51$ and $1.57$, bands
+$1.38$ and $1.51$), where all seeds left it level; without seed 44 it does as well. The parents with
+$e^+e^-\to d\bar dg$ events were not run at the fixed batch.
 % src: python3 analysis/loop_transfer_uudd/seed_overlap.py claims @d2dfae366
-% claim: d5.mse_all=0.689
-% claim: d5.mse_all_band=1.42
-% claim: d5.scrvbmsesrch/ftLvbmsesrch=0.823
-% claim: d5.scrvbmsesrch/ftLvbmsesrch_band=1.39
-% claim: d5.mse_no43=0.814
+% claim: d5.Fb2/Sb2=1.51
+% claim: d6.Fb2/Sb2=1.57
+% claim: d5.Fb2/Sb2_band=1.38
+% claim: d6.Fb2/Sb2_band=1.51
 % claim: two_to_two.n=62
 % claim: two_to_two.changed=6
 % claim: d8.scr_s42=0.0070
