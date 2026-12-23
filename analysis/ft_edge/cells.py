@@ -352,8 +352,16 @@ def s31():
                        arm=f"{r['arm'].replace(' ', '_')}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
 
 
+def s32():
+    """step 32 (step32_design.txt): every arm on one-loop b b~ -> Z Z; s32_read.py"""
+    p = os.path.join(HERE, "data", "step32_runs.json")
+    for r in json.load(open(p)) if os.path.exists(p) else []:
+        if r.get("rid"):
+            yield dict(set="s32", target="bbx_zz_nlo", D=3162.0, arm=f"{r['arm']}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch()) + list(s23srch()) + list(s23()) + list(s24()) + list(s27()) + list(s26()) + list(s31())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch()) + list(s23srch()) + list(s23()) + list(s24()) + list(s27()) + list(s26()) + list(s31()) + list(s32())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))

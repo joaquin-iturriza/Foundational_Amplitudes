@@ -158,9 +158,9 @@ def similarity(tr):
     return out
 
 
-def fetch():
-    ds = [r["run_dir"] for r in json.load(open(RUNS)) if r["rid"]]
-    out = json.load(open(TRAJ)) if os.path.exists(TRAJ) else {}
+def fetch(runs=RUNS, traj=TRAJ):
+    ds = [r["run_dir"] for r in json.load(open(runs)) if r["rid"]]
+    out = json.load(open(traj)) if os.path.exists(traj) else {}
     ds_new = [d for d in ds if d not in out]
     for i in range(0, len(ds_new), 5):   # five a call: one call with twenty came back cut
         p = subprocess.run(["site", "run", "ccin2p3", "FA", "--item", "ft_edge", "--",
@@ -172,7 +172,7 @@ def fetch():
                     out[d.strip()] = json.loads(body.strip())
                 except json.JSONDecodeError as e:
                     print("cut:", d.strip(), e, repr(body[-120:]))
-    json.dump(out, open(TRAJ, "w"))
+    json.dump(out, open(traj, "w"))
     print(len(out), "read; missing:", [d for d in ds if d not in out])
 
 
