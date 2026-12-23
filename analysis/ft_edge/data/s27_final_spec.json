@@ -1,0 +1,225 @@
+{
+ "kind": "ranked",
+ "order": "given",
+ "out": "analysis/ft_edge/figs/ft_edge_s27_final",
+ "records": [
+  {
+   "arm": "test",
+   "row": "S",
+   "label": "unchanged",
+   "x": 2.757740850390079e-06,
+   "xerr": [
+    9.239687473352808e-07,
+    2.3896296794220995e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "S",
+   "label": "unchanged",
+   "x": 2.489997405091583e-06,
+   "xerr": [
+    6.658347192376119e-07,
+    8.525819466883973e-07
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "S_up3540",
+   "label": "every lr $\\times7.65$ from step 3540",
+   "x": 5.263606547627632e-06,
+   "xerr": [
+    1.4122834756148852e-06,
+    2.8374478432356507e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "S_up3540",
+   "label": "every lr $\\times7.65$ from step 3540",
+   "x": 5.094565857177958e-06,
+   "xerr": [
+    1.0996891390669414e-06,
+    2.8601800549421327e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "S_down3540",
+   "label": "every lr $/7.65$ from step 3540",
+   "x": 4.925953388876886e-06,
+   "xerr": [
+    1.35550967929951e-06,
+    1.9336514206290958e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "S_down3540",
+   "label": "every lr $/7.65$ from step 3540",
+   "x": 4.894966489640995e-06,
+   "xerr": [
+    1.372741311922368e-06,
+    1.884232563562508e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPatS",
+   "label": "unchanged",
+   "x": 1.3704510608118915e-05,
+   "xerr": [
+    4.03931723358827e-06,
+    6.17178760275575e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPatS",
+   "label": "unchanged",
+   "x": 1.3557698930016294e-05,
+   "xerr": [
+    3.7699459069010673e-06,
+    6.99658241852568e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPatS_head0",
+   "label": "output row's lr $/37.5$ from step 0",
+   "x": 6.240303889135641e-05,
+   "xerr": [
+    5.420405511322708e-05,
+    0.0013936939623184986
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPatS_head0",
+   "label": "output row's lr $/37.5$ from step 0",
+   "x": 1.3341590205433613e-05,
+   "xerr": [
+    7.142679957460636e-06,
+    1.2759084522873658e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPatS_down3540",
+   "label": "every lr $/7.65$ from step 3540",
+   "x": 2.520433432181707e-05,
+   "xerr": [
+    1.7181816085136172e-06,
+    3.3175186607044514e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPatS_down3540",
+   "label": "every lr $/7.65$ from step 3540",
+   "x": 2.4998824434895556e-05,
+   "xerr": [
+    1.8344756135228526e-06,
+    3.711917766242444e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP",
+   "label": "unchanged",
+   "x": 2.14781137319614e-05,
+   "xerr": [
+    1.6969569779564096e-05,
+    0.0006679595864707272
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP",
+   "label": "unchanged",
+   "x": 5.27293251254609e-06,
+   "xerr": [
+    1.0315728691961586e-06,
+    1.2522361695307278e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP_head0",
+   "label": "output row's lr $/37.5$ from step 0",
+   "x": 7.232275860087896e-06,
+   "xerr": [
+    4.778760879571849e-06,
+    0.00020697425915982393
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP_head0",
+   "label": "output row's lr $/37.5$ from step 0",
+   "x": 3.4056113292771555e-06,
+   "xerr": [
+    1.121802290550269e-06,
+    1.1620067481766174e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP_down3540",
+   "label": "every lr $/4.55$ from step 3540",
+   "x": 1.1347265814454923e-05,
+   "xerr": [
+    3.456412929570698e-06,
+    1.045161597498164e-05
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP_down3540",
+   "label": "every lr $/4.55$ from step 3540",
+   "x": 8.565563584028115e-06,
+   "xerr": [
+    7.353611655359332e-07,
+    8.959310049832718e-07
+   ]
+  }
+ ],
+ "headings": [
+  [
+   "S",
+   "from scratch, target's own $\\mu$, $\\sigma$"
+  ],
+  [
+   "SPatS",
+   "from scratch, parent's $\\mu$, $\\sigma$"
+  ],
+  [
+   "LP",
+   "fine-tuned, parent's $\\mu$, $\\sigma$, fitted head"
+  ]
+ ],
+ "legend": "upper right",
+ "xscale": "log",
+ "xlim": [
+  1e-06,
+  0.002
+ ],
+ "legend_pt": "min",
+ "h_mult": 2.4,
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "lower right",
+ "xlabel": "med $|\\ln[(V/B)_{\\rm pred}/(V/B)_{\\rm true}]|$",
+ "arms": {
+  "test": {
+   "label": "test, lowest-loss checkpoint",
+   "color": "black",
+   "marker": "o"
+  },
+  "val": {
+   "label": "validation, last step",
+   "color": "black",
+   "marker": "o",
+   "open": true
+  }
+ }
+}

@@ -4,7 +4,9 @@
   start   the same two over the first 3540 steps, the slowed row alone: where the fitted start is lost
   ratios  q of the pairs a, b, c at both reads, the step exchanged from 3540 beside from 23320 (step 24)
   groups  the distance from the start per block and head at k = T, traj's columns
-    python3 analysis/ft_edge/s27_fig.py            figs/ft_edge_s27_{traj,lastblock,start,ratios,groups}.{png,pdf}
+  final, final_mse   every run of the step beside its unchanged runs: test at the lowest-loss checkpoint, validation at the last step
+  response   after the data (no pair's step is matched): the change of the output per optimizer step over the unchanged run's, after the lr is changed at 3540 and at 23320
+    python3 analysis/ft_edge/s27_fig.py [--claims]   data/s27_fig.json, figs/ft_edge_s27_{traj,lastblock,start,ratios,groups,final,final_mse,response}.{png,pdf}
 """
 import json, os, subprocess, sys
 
@@ -119,10 +121,61 @@ def fig_groups(cols):
     plot("groups", {"arms": legend(cols), "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
 
 
+FINAL = [(r"from scratch, target's own $\mu$, $\sigma$", [("S", "unchanged"), ("S_up3540", "every lr $\\times7.65$ from step 3540"), ("S_down3540", "every lr $/7.65$ from step 3540")]),
+         (r"from scratch, parent's $\mu$, $\sigma$", [("SPatS", "unchanged"), ("SPatS_head0", "output row's lr $/37.5$ from step 0"), ("SPatS_down3540", "every lr $/7.65$ from step 3540")]),
+         (r"fine-tuned, parent's $\mu$, $\sigma$, fitted head", [("LP", "unchanged"), ("LP_head0", "output row's lr $/37.5$ from step 0"), ("LP_down3540", "every lr $/4.55$ from step 3540")])]
+
+
+def fig_final(tr, un):
+    """all unchanged runs unbroken, seeds 42-47"""
+    import readout as RO
+    import s22b_fig as F
+    test, d = {}, {}
+    for st in ("s21", "s27"):
+        for t, x in RO.load(st)[1].items():
+            test[t.split("|")[-2].rsplit("_t", 1)[0], int(t.rsplit("|s", 1)[1])] = RO.measures(x["r"].astype(float))
+    for a in (a for _, rows in FINAL for a, _ in rows):
+        v = un[a] if a in un else tr[a]
+        d[a] = {"val": [x[T]["val"]["med_r"] for x in v.values()], "val_mse": [x[T]["val"]["mse"] for x in v.values()],
+                "test": [test[a, s]["med_r"] for s in v], "test_mse": [test[a, s]["mse"] for s in v]}
+        assert len(d[a]["val"]) == (3 if a in A else 6), a
+    F.draw(d, ("test", "val"), "final", r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$", [1e-6, 2e-3], FINAL, "s27", 2.4)
+    F.draw(d, ("test_mse", "val_mse"), "final_mse", r"MSE$(\ln V/B)$", [1e-11, 1e-3], FINAL, "s27", 2.4)
+
+
+def fig_response(tr, probe):
+    arms = {a: {**style(own(a)), "label": l, "line": ":" if "up" in a else "--" if a == "S_down" else "-", "open": a == "S_down"} for a, l in
+            (("S_up", "scratch, own $\\mu$, $\\sigma$, lr $\\times7.65$"), ("S_down", "scratch, own $\\mu$, $\\sigma$, lr $/7.65$"),
+             ("SPatS_down", "scratch, parent's $\\mu$, $\\sigma$, lr $/7.65$"), ("LP_down", "fine-tuned, fitted head, lr $/4.55$"))}
+    rec, out = [], {}
+    for i, end in enumerate(("3540", "")):
+        for a in arms:
+            x, c = a + end, own(a)
+            if x not in tr:
+                continue
+            y = {k + 1: [tr[x][s][k + 1]["D"] / tr[c][s][k + 1]["D"] for s in SEEDS] for k in A24.PAIRS}
+            if end:
+                y |= {k: [probe[x][s][k] / probe[c][s][k] for s in SEEDS] for k in R.PROBE}
+            for k, v in sorted(y.items()):
+                rec.append({"panel": i, "arm": a, "x": k / T, "y": gm(v), "yerr": bars(v)})
+                out.setdefault(x, {})[str(k)] = R.r3(gm(v))
+    plot("response", {"arms": arms, "records": rec, "xscale": "linear", "ncols": 3, "process_loc": "lower left",
+                      "panels": [{"label": l, "loc": "upper left", "ylabel": "RMS$(\\Delta f)$ per step,\nchanged / unchanged", "yscale": "log", "xlabel": "$k/T$", "xlim": x, "ylim": [0.03, 60], "hlines": [7.65, 1, 1 / 4.55, 1 / 7.65]}
+                                 for l, x in (("lr changed at $k=3540$", [0.1, 1.02]), ("lr changed at $k=23320$", [0.1, 1.02]))]})
+    return out
+
+
 def main():
-    tr, _, un = R.load()
+    tr, probe, un = R.load()
     tr = A24.ended(tr)[0]
     un = {a: {s: x for s, x in v.items() if np.isfinite(x.get(T, {}).get("val", {}).get("med_r") or np.nan)} for a, v in un.items()}
+    q = lambda f, x, y: dict(zip(("ratio", "band"), map(R.r3, R.paired([f(un[x][s][T]) for s in R.SIX], [f(un[y][s][T]) for s in R.SIX]))))
+    out = {"response": fig_response(tr, probe),   # after the data, no label: the last block and the head's distance with the slowed row, at k = T
+           "head0": {a: {"last_block": q(R.last, a, own(a)), "dist_head": q(lambda x: x["dist_rel"]["head"], a, own(a))} for a in B}}
+    json.dump(out, open(os.path.join(DATA, "s27_fig.json"), "w"), indent=1)
+    if "--claims" in sys.argv:
+        return print(json.dumps(out))
+    fig_final(tr, un)
     cols = curves(tr, un)
     fig_traj(cols), fig_start(cols[1]), fig_groups(cols)
     fig_ratios(json.load(open(os.path.join(DATA, "s27_read.json")))["A"]["pairs"], json.load(open(os.path.join(DATA, "s24_read.json")))["pairs"])
