@@ -15973,11 +15973,12 @@ the blocks were not read at $T=8500$.}
 \paragraph{The size of the optimizer's step exchanged between the two standardizations on one-loop $e^+e^-\to t\bar t$ (2026-12-23).}\label{par:ftedge_stepswap}
 At the parent's standardization one step moves the prediction further in units of the target, and the error is larger. To test whether the first causes the second, we exchange the size of
 the step between the networks. From the checkpoint at step $23320$ of $34000$ we continue the network from scratch at the target's own standardization with $7.65$ times its learning rate, the one from
-scratch at the parent's with $1/7.65$ and the fine-tune with the fitted head with $1/4.55$ of it. These factors are the measured ratios of the output's change per step, and with them the changes agree within a factor $1.44$. If
+scratch at the parent's with $1/7.65$ and the fine-tune with the fitted head with $1/4.55$ of it. These factors are the measured ratios of the output's change per step, and with them the changes agree within a factor $1.44$ on the geometric mean over the three steps read, and within $1.67$ at each of them. If
 the step sets the error, the errors must agree as well. The factors are fixed by this ratio beforehand and are not a search for a better learning rate. The test starts after the warmup, where the fine-tune has already lost most of its lead, and covers
-only the fine-tune whose head was first fitted.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+only the fine-tune whose head was first fitted. All ratios of this paragraph are over the same three seeds of every network, so those of the unchanged runs differ from the ones of Sec.~\ref{par:ftedge_onestep}, which use six seeds from scratch.
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: pairs.b.mid.D_ratio=1.44
+% claim: pairs.b.mid.D_ratio_lo_hi.1=1.67
 % allow: 23320 34000 1 7.65 4.55 because the steps and the factors of the design
 
 While the learning rate decays, the step sets a large part of the error (Fig.~\ref{fig:ftedge_s24_traj}, top left). With the larger step the median at the target's own standardization rises $5.88$ times, and what is left of the gap to the
@@ -15985,7 +15986,7 @@ unchanged network at the parent's is $1.71$ (band $1.20$) of $10.1$. With the sm
 one at the target's own to between $1.01$ and $4.45$ times over the next checkpoints, and to $2.46$ times (band $1.41$) on the mean over the six steps where the rule reads it. At the last step this is lost: the network at the target's own standardization keeps improving, the one at the parent's with the small step does not follow and ends $4.68$ times
 above it (band $1.22$), against $5.26$ unchanged. The larger step in turn makes the final error at the target's own standardization $1.99$ times larger, which is part of the gap. The smaller step after $k/T=0.686$ therefore does not
 repair the final error at the parent's standardization (Fig.~\ref{fig:ftedge_s24_ratios}).
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: own.S_up.mid.ratio=5.88
 % claim: pairs.a.mid.q=1.71
 % claim: pairs.a.mid.b=1.20
@@ -16001,10 +16002,10 @@ repair the final error at the parent's standardization (Fig.~\ref{fig:ftedge_s24
 % claim: pairs.b.mid.b=1.41
 % allow: 0.686 because where the runs are continued
 
-The fine-tune shows the same. With the small step its median stays $2.52$ times (band $1.17$) above the network from scratch at the target's own standardization, against $5.90$ unchanged, and at the last step it
+The fine-tune shows the same. With the small step its median stays during the decay $2.52$ times (band $1.17$) above the network from scratch at the target's own standardization, against $5.90$ unchanged, and at the last step it
 is $1.23$ times (band $1.17$) its unchanged value, so the smaller step does not help it. At equal small steps we resolve no lead of the fine-tune over the network from scratch at the parent's standardization during the decay
-($1.02$, band $1.44$, against $0.587$ at the large steps). At the last step the ratio is $0.590$ (band $1.51$), against $0.427$ at the large steps; the rule gives this read no label.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+($1.02$, band $1.44$, against $0.587$ at the large steps). At the last step the ratio is $0.590$ (band $1.51$), against $0.427$ at the large steps: a lead beyond the band, though the rule gives this read no label.
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: pairs.c.mid.q=2.52
 % claim: pairs.c.mid.b=1.17
 % claim: pairs.c.mid.q0=5.90
@@ -16018,9 +16019,9 @@ is $1.23$ times (band $1.17$) its unchanged value, so the smaller step does not 
 % claim: edge.end.control=0.427
 
 By the outcome rule fixed before the data, the share of the gap that is left, on a log scale, is at most $0.25$ (closed), at least $0.75$ (open) or between (part). During the decay it is $0.232$ for the larger step at the target's own standardization,
-closed but not resolved within its band, $0.391$ for the smaller step at the parent's, part and not resolved, and $0.520$ for the fine-tune, part. At the last step it is $0.584$, part, and $0.930$, open. The rule's
-two clean statements, that the step sets the error and that it does not, both do not apply.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+closed but not resolved within its band, $0.391$ for the smaller step at the parent's, part and not resolved, and $0.520$ for the fine-tune, part. At the last step it is $0.584$, part, and $0.930$, open. None of the rule's combined
+statements for the networks from scratch applies: that the step sets the error, that it does not, or that a large step is enough to raise it while a small one does not repair it.
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: pairs.a.mid.s=0.232
 % claim: pairs.b.mid.s=0.391
 % claim: pairs.c.mid.s=0.520
@@ -16029,10 +16030,15 @@ two clean statements, that the step sets the error and that it does not, both do
 % allow: 0.25 0.75 because the rule's limits
 
 One layer alone does not act symmetrically. We scale the learning rate of the output layer's row for the mean by the ratio of the two widths, $37.5$. The larger rate at the target's own standardization brings that network to
-the error at the parent's during the decay ($1.14$, band $1.20$), so a large step in this layer is enough to raise the error. The smaller rate at the parent's does not repair it: $7.17$ of $10.1$ is left. At the last step it lowers both networks at the parent's standardization: the one from scratch to $0.755$ times its unchanged median (band $1.07$), the fine-tune to $0.647$ times (band $1.13$; $0.571$ to $0.692$ over the seeds). The fine-tune is then $1.45$ times (band $1.39$) that of the network from scratch at the target's own standardization, against $2.24$ unchanged.
+the error at the parent's during the decay ($1.14$, band $1.20$), so a large step in this layer is enough to raise the error. It does so with an output change per step $2.24$ times smaller than that of the network at the parent's, so the size of this change alone does not set the error. The smaller rate at the parent's does not repair it: $7.17$ of $10.1$ is left. By the same rule the first closes the gap during the decay ($0.0549$), the second leaves it open ($0.854$), and for the fine-tune it is part and not resolved ($0.744$). The rule's statement that the step acts through the output layer needs the first two closed, and does not hold. At the last step it lowers both networks at the parent's standardization: the one from scratch to $0.755$ times its unchanged median (band $1.07$), the fine-tune to $0.647$ times (band $1.13$; $0.571$ to $0.692$ over the seeds). The fine-tune is then $1.45$ times (band $1.39$) that of the network from scratch at the target's own standardization, against $2.24$ unchanged.
 On the validation squared error it ends at $9.82\times10^{-8}$ instead of $2.56\times10^{-7}$, still above the network from scratch at the same standardization with the same change ($3.43\times10^{-8}$). This is the only change tried here that lowers the fine-tune's final median, and it keeps the parent's standardization. We
-looked at the fine-tune against its own unchanged run after the data, and it stands on three seeds and one learning rate.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+looked at the fine-tune against its own unchanged run after the data, and it stands on three seeds and one learning rate. On the test median at the checkpoint of lowest validation loss the
+same change gives $0.729$ times the unchanged value from scratch at the parent's standardization (band $1.08$), and for the fine-tune $0.133$ times with a band of $7.55$, which does not resolve it: one checkpoint selected there can lie early in training.
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
+% claim: pairs.f.mid.D_ratio=2.24
+% claim: pairs.f.mid.s=0.0549
+% claim: pairs.d.mid.s=0.854
+% claim: pairs.e.mid.s=0.744
 % claim: pairs.f.mid.q=1.14
 % claim: pairs.f.mid.b=1.20
 % claim: pairs.d.mid.q=7.17
@@ -16041,6 +16047,10 @@ looked at the fine-tune against its own unchanged run after the data, and it sta
 % claim: own.SPatS_head.end.b=1.07
 % claim: own.LP_head.end.ratio=0.647
 % claim: own.LP_head.end.b=1.13
+% claim: test_med.SPatS_head.over_unchanged.ratio=0.729
+% claim: test_med.SPatS_head.over_unchanged.b=1.08
+% claim: test_med.LP_head.over_unchanged.ratio=0.133
+% claim: test_med.LP_head.over_unchanged.b=7.55
 % claim: own.LP_head.end.lo=0.571
 % claim: own.LP_head.end.hi=0.692
 % claim: pairs.e.end.q=1.45
@@ -16051,10 +16061,10 @@ looked at the fine-tune against its own unchanged run after the data, and it sta
 % claim: beside.SPatS_head.val_mse_34000=3.43e-8
 % allow: 37.5 because the ratio of the two widths
 
-Rounding plays no part. The output is computed in single precision, whose rounding is $37.5$ times larger in units of the target at the parent's standardization. The same continuations in double precision end at $1.00$ (from scratch, band $1.01$) and
+We resolve no cost from the rounding of the forward and backward pass. The output is computed in single precision, whose rounding is $37.5$ times larger in units of the target at the parent's standardization. The same continuations in double precision end at $1.00$ (from scratch, band $1.01$) and
 $1.01$ times (fine-tuned, band $1.06$) the median in single precision (Fig.~\ref{fig:ftedge_s24_traj}, bottom), and the final weights read in both precisions give outputs that differ by at most $0.0552$ of the median error. In the double-precision runs the targets, and the
 gradient and orthogonalization inside Muon, stay in single precision.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: f64.SPatS.g=1.00
 % claim: f64.SPatS.b=1.01
 % claim: f64.LP.g=1.01
@@ -16062,22 +16072,23 @@ gradient and orthogonalization inside Muon, stay in single precision.
 % claim: rounding.Q_over_E.S.1=0.0552
 % allow: 37.5 because the ratio of the two widths
 
-The last block separates the networks before the exchange, and the exchange does not change this (Fig.~\ref{fig:ftedge_s24_along}, top). A linear fit on its output has at step $23320$ a median error of $2.54\times10^{-5}$ at the target's own standardization, against
-$6.66\times10^{-5}$ from scratch at the parent's and $7.72\times10^{-5}$ for the fine-tune. At the last step it is $5.33\times10^{-5}$ and $6.65\times10^{-5}$ with the small step, and $1.54\times10^{-5}$ at the target's own standardization with the large one. This agrees with
+The last block separates the networks before the exchange and again at the last step (Fig.~\ref{fig:ftedge_s24_along}, top). A linear fit on its output has at step $23320$ a median error of $2.54\times10^{-5}$ at the target's own standardization, against
+$6.66\times10^{-5}$ from scratch at the parent's and $7.72\times10^{-5}$ for the fine-tune. At the last step it is $5.33\times10^{-5}$ and $6.65\times10^{-5}$ with the small step, and $1.54\times10^{-5}$ at the target's own standardization with the large one, after a rise to $1.36\times10^{-4}$ just after the change. This agrees with
 the network at the parent's standardization having reached a worse place before the learning rate decays, and is no proof of it, since the final output error lies below that of this fit in every run.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: along.last_block.S.23320=2.54e-5
 % claim: along.last_block.SPatS.23320=6.66e-5
 % claim: along.last_block.LP.23320=7.72e-5
 % claim: along.last_block.SPatS_down.34000=5.33e-5
 % claim: along.last_block.LP_down.34000=6.65e-5
 % claim: along.last_block.S_up.34000=1.54e-5
+% claim: along.last_block.S_up.24388=1.36e-4
 % allow: 23320 because the step where the runs are continued
 
 As for the weights, the change per step of every block follows the learning rate, while at the target's own standardization with the large step the embedding and the head hardly follow it (Fig.~\ref{fig:ftedge_s24_groups}, bottom). The blocks' distance from the start grows only for that
 run, from $0.768$ to $1.05$, and stays within $0.659$ to $0.773$ in the others. The momentum's rise at the last step appears in every run, to between $1.82$ and $8.47$ (Fig.~\ref{fig:ftedge_s24_along}, bottom), so neither the size of the step nor the
 precision makes it. The gradient is clipped at every step of every run, changed or not.
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: along.blocks_dist.S_up.23320=0.768
 % claim: along.blocks_dist.S_up.34000=1.05
 % claim: along.blocks_dist.LP_down.34000=0.659
@@ -16087,57 +16098,57 @@ precision makes it. The gradient is clipped at every step of every run, changed 
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s24_traj.pdf}}
-\caption{The size of the optimizer's step changes the error while the learning rate (lr) decays, and changes the last value at the parent's standardization little. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps.
-Median of $|\ln r|$, $r$ the predicted over the true $V/B$, on the validation events against the step $k$. Solid: the unchanged runs, from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or by the pretrained parent's, whose $\sigma$ is $37.5$
-times wider, and fine-tuned from the parent at the parent's $\mu$, $\sigma$, the output layer first fitted. Dashed: continued from step $23320$ (first point) with one change. Top left: the lr of all weights, $\times7.65$ at the own $\mu$, $\sigma$, $/7.65$ from scratch at the parent's and
-$/4.55$ for the fine-tune, which gives each the other standardization's output change per step. Top right: only the lr of the output layer's row for the mean, $\times37.5$ at the own $\mu$, $\sigma$ and $/37.5$ at the parent's. Bottom: double instead of single precision; the dashed curves
+\caption{The size of the step of all weights changes the error while the learning rate (lr) decays, and changes the last value at the parent's standardization little. The fine-tuned network ends below the one from scratch at the same standardization and above the one from scratch at its own. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps.
+Median of $|\ln r|$, $r$ the predicted over the true $V/B$, on the validation events at step $k$. Solid: the unchanged runs, from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or by the pretrained parent's, whose $\sigma$ is $37.5$
+times wider, and fine-tuned from the parent at the parent's $\mu$, $\sigma$, the output layer first fitted. Dashed: continued from step $23320$ (first point, $k/T=0.686$) with one change. Top left: the lr of all weights, $\times7.65$ at the own $\mu$, $\sigma$, $/7.65$ from scratch at the parent's and
+$/4.55$ for the fine-tune, which gives each the other standardization's output change per step. Top right: only the lr of the output layer's row for the mean (``output row''), $\times37.5$ at the own $\mu$, $\sigma$ and $/37.5$ at the parent's. The two points near $k/T=0.97$ are steps $32932$ and $33000$. Bottom: double instead of single precision; the dashed curves
 lie on the solid ones, and the network at its own $\mu$, $\sigma$ was not rerun. Points: geometric mean over three seeds, bars the lowest and highest seed.}
 \label{fig:ftedge_s24_traj}
-% allow: 3162 385 34000 37.5 23320 7.65 4.55 1 0 because the setting and the factors of the design
-% figure: analysis/ft_edge/data/s24_traj_spec.json (s24_read.py @470a315f1) drawn by tools/plot.py
+% allow: 3162 385 34000 37.5 23320 7.65 4.55 1 0 0.97 0.686 32932 33000 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s24_traj_spec.json (s24_read.py @81f512ff5) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s24_ratios.pdf}}
-\caption{At equal steps most of the gap between the two standardizations closes during the decay, and at the last step it does not. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $34000$ steps. $E$: median of $|\ln r|$ on the validation events, $r$ the
+\caption{During the decay an equal step of all weights closes most of the gap between the two standardizations from scratch and about half of the fine-tune's; at the last step a smaller step at the parent's leaves it open. No change brings a ratio below one. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $34000$ steps. $E$: median of $|\ln r|$ on the validation events, $r$ the
 predicted over the true $V/B$. Each point is the $E$ of a network with the target standardized by the parent's mean and width over that of one from scratch with its own. The legend names the network
 whose learning rate (lr) is changed from step $23320$ on and by how much; the other one is unchanged: for a change at the own standardization the partner is from scratch at the parent's, for any other it is from scratch at its own. ``Head's lr'': only the output layer's row for the mean. Dashes: the same ratio with both networks unchanged. Dotted line: equal errors.
 Left: geometric mean of $E$ over the six steps $24388$, $24389$, $28660$, $28661$, $33000$ and $33001$; right: step $34000$. Ratios of geometric means over three seeds, bars two standard errors of the log ratio.}
 \label{fig:ftedge_s24_ratios}
 % allow: 3162 385 34000 23320 24388 24389 28660 28661 33000 33001 because the setting and the steps read
-% figure: analysis/ft_edge/data/s24_ratios_spec.json (s24_read.py @470a315f1) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s24_ratios_spec.json (s24_read.py @81f512ff5) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s24_step.pdf}}
-\caption{The error follows the size of the last step taken over most of the decay, and leaves this line at the small steps of its end. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $34000$ steps. Horizontal: root-mean-square change of the
-predicted $\ln(V/B)$ over the validation events in the single step from $k$ to $k+1$, for $k=24388$, $28660$ and $33000$ (right to left in each network). Vertical: median of $|\ln r|$ on the same events, $r$ the predicted over the true $V/B$, at $k$ (top) and $k+1$ (bottom). Filled: unchanged runs,
-from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or the pretrained parent's, and fine-tuned at the parent's with the output layer first fitted. Open: the same networks continued from step $23320$ with the learning rate (lr) of all weights (left; $\times7.65$ own, $/7.65$ parent's, $/4.55$ fine-tuned) or of
+\caption{The error rises in proportion to how far one step moves the prediction, on nearly one line for the three unchanged networks. With the larger rate in the output layer the network at its own $\mu$, $\sigma$ lies above this line, and with smaller steps the two at the parent's lie above it after the step. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $34000$ steps. Horizontal: root-mean-square change $\Delta f$ of the
+predicted $\ln(V/B)$ over the validation events in the single step from $k$ to $k+1$, for $k=24388$, $28660$ and $33000$ (right to left on each line, which joins the three). Vertical: median of $|\ln r|$ on the same events, $r$ the predicted over the true $V/B$, at $k$ (top) and $k+1$ (bottom). Filled, solid: unchanged runs,
+from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or the pretrained parent's, and fine-tuned at the parent's with the output layer first fitted. Open, dashed: the same networks continued from step $23320$ with the learning rate (lr) of all weights (left; $\times7.65$ own, $/7.65$ parent's, $/4.55$ fine-tuned) or of
 the output layer's row for the mean (right; $\times37.5$ own, $/37.5$ parent's and fine-tuned) changed. Points: geometric mean over three seeds, bars the lowest and highest seed.}
 \label{fig:ftedge_s24_step}
 % allow: 3162 385 34000 24388 28660 33000 23320 7.65 4.55 37.5 1 0 because the setting and the factors of the design
-% figure: analysis/ft_edge/data/s24_step_spec.json (s24_read.py @470a315f1) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s24_step_spec.json (s24_read.py @81f512ff5) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s24_groups.pdf}}
-\caption{The changed learning rate (lr) shows in how far each block moves per step, and not in how far it ends from its start, except where the step was made larger. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps. Top: $\Delta_g(T,0)$, the distance of the weights of
+\caption{The blocks end about equally far from their start at both standardizations, while the head travels several times its starting norm at the parent's and about once at the target's own. A changed learning rate (lr) of all weights shows in how far each block moves per step; only the larger one also takes the blocks further. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps. Top: $\Delta_g(T,0)$, the distance of the weights of
 group $g$ from the start of the training over their norm at the start. Bottom: $\Delta_g(k+1,k)$, their change over one step at $k=33000$ over their norm at $k$. Groups in the order the input passes them. Solid: unchanged runs, from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or the pretrained parent's,
 and fine-tuned at the parent's with the output layer first fitted. Dashed: continued from step $23320$ with the lr of all weights (left; $\times7.65$ own, $/7.65$ parent's, $/4.55$ fine-tuned) or of the output layer's row for the mean (right; $\times37.5$ own, $/37.5$ parent's and fine-tuned) changed. Points: geometric mean over three seeds, bars the lowest and highest seed.}
 \label{fig:ftedge_s24_groups}
 % allow: 3162 385 34000 33000 23320 7.65 4.55 37.5 1 0 because the setting and the factors of the design
-% figure: analysis/ft_edge/data/s24_groups_spec.json (s24_read.py @470a315f1) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s24_groups_spec.json (s24_read.py @81f512ff5) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s24_along.pdf}}
-\caption{The last block separates the two standardizations before the size of the step is changed, and still does after it. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps, against the step $k$. First row: median of $|\ln r|$ on the validation events, $r$ the predicted over the true $V/B$,
-of a linear fit of the target on the output of the last block, fitted on the training events. Second row: median over the blocks $g$ of $\Delta_g(k,0)$, the distance of the weights from the start of the training over their norm at the start. Third row: the same for the output layer. Fourth row: norm of the
-optimizer's momentum. Solid: unchanged runs, from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or the pretrained parent's, and fine-tuned at the parent's with the output layer first fitted. Dashed: continued from step $23320$ (first point) with the learning rate (lr) of all weights (left; $\times7.65$ own, $/7.65$
+\caption{The last block separates the two standardizations before the size of the step is changed, and again at the last step. The momentum rises at the last step in every run. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, batch $385$, $T=34000$ steps, against the step $k$. First row: median of $|\ln r|$ on the validation events, $r$ the predicted over the true $V/B$,
+of a linear fit of the target on the output of the last block (block $7$), fitted on the training events. Second row: median over the blocks $g$ of $\Delta_g(k,0)$, the distance of the weights from the start of the training over their norm at the start. Third row: the same for the output layer (head). Fourth row: norm of the
+optimizer's (Muon's) momentum. Solid: unchanged runs, from scratch with the target standardized by its own mean $\mu$ and width $\sigma$ or the pretrained parent's, and fine-tuned at the parent's with the output layer first fitted. Dashed: continued from step $23320$ (first point) with the learning rate (lr) of all weights (left; $\times7.65$ own, $/7.65$
 parent's, $/4.55$ fine-tuned) or of the output layer's row for the mean (right; $\times37.5$ own, $/37.5$ parent's and fine-tuned) changed. Points: geometric mean over three seeds, bars the lowest and highest seed.}
 \label{fig:ftedge_s24_along}
-% allow: 3162 385 34000 23320 7.65 4.55 37.5 1 0 because the setting and the factors of the design
-% figure: analysis/ft_edge/data/s24_along_spec.json (s24_read.py @470a315f1) drawn by tools/plot.py
+% allow: 3162 385 34000 23320 7.65 4.55 37.5 1 0 7 because the setting and the factors of the design
+% figure: analysis/ft_edge/data/s24_along_spec.json (s24_read.py @81f512ff5) drawn by tools/plot.py
 \end{figure}
 
 \paragraph{Where the pretraining's edge goes on one-loop $e^+e^-\to t\bar t$ (2026-12-23).}\label{par:ftedge_why}
@@ -16175,14 +16186,14 @@ The distance the blocks travel does not explain the end. The blocks of the fine-
 start (Fig.~\ref{fig:ftedge_s22b_groups}). In the last $1000$ steps, where the gap to the network at the target's own standardization narrows most, neither the blocks nor the heads
 move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). What does separate the network at the target's own standardization from the others is its last block: a linear fit on the block's output has a median error of $1.57\times10^{-5}$, against
 $4.91\times10^{-5}$ to $6.62\times10^{-5}$ for the networks at the parent's standardization (Fig.~\ref{fig:ftedge_s22_blocks}). Why the parent's standardization raises the final error is only partly established. A step that is larger in
-units of the target makes most of the gap from scratch and about half of the fine-tune's while the learning rate decays, but at equal small steps from $k/T=0.686$ on the gap is back at the last step (Sec.~\ref{par:ftedge_stepswap}). Rounding does not make it. A large step in the output layer alone is enough to raise
-the error during the decay, and a smaller one there lowers the fine-tune's final median to $0.647$ times. What the network at the parent's standardization lacks by $k/T=0.686$, or cannot do in the last part of the decay, is open; its last block is already worse there.
+units of the target makes, on a log scale, most of the gap from scratch and about half of the fine-tune's while the learning rate decays, but at equal small steps from $k/T=0.686$ on the gap is back at the last step (Sec.~\ref{par:ftedge_stepswap}). We resolve no cost from rounding. A large step in the output layer alone is enough to raise
+the error during the decay, and a smaller one there lowers the fine-tune's final validation median to $0.647$ times. What the network at the parent's standardization lacks by $k/T=0.686$, or cannot do in the last part of the decay, is open; its last block is already worse there.
 % src: python3 analysis/ft_edge/s22_read.py --claims @7cdb15af2
 % claim: blocks.refit|34000|1.S.7=1.57e-5
 % claim: blocks.refit|34000|1.C.7=4.91e-5
 % claim: blocks.refit|34000|1.LP.7=6.62e-5
 % allow: 1000 0.686 because the last steps of the horizon and the step where the runs are continued
-% src: python3 analysis/ft_edge/s24_read.py --claims @470a315f1
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: own.LP_head.end.ratio=0.647
 
 \subsection{One-loop $u\bar u\to d\bar dg$ at small $D$: the mean trained on MSE against the Gaussian NLL (2026-12-05)}\label{sec:uuddg-mse}
