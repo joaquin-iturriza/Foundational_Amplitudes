@@ -3,6 +3,7 @@
 median predicted log10|M|^2 against the truth's, along the stratum family's singular variable.
 
     python tools/kit_figures.py collect <run dir>[=<KIT run name>] ... > out.txt     (on the site: reads the runs and the KIT files)
+    python tools/kit_figures.py scores <run dir> ... --commit <sha> | sed -n 's/^KITSCORES //p' > analysis/kit_benchmark/data/rerun_final/kit_result_seeds34.json   (on the site: the benchmark's own scores)
     python tools/kit_figures.py plot <collected.json> [--out analysis/kit_benchmark/figs]
     python tools/kit_figures.py protocolB <collected.json> --out <base>   (protocol B vs bulk-only, slide-8 layout)
 
@@ -142,6 +143,16 @@ def truth(g, ds, target):
     if ds in g:
         return np.asarray(g[ds][:], np.float64)
     return np.log10(np.abs(np.asarray(g[target][:], np.float64)))
+
+
+def scores(run_dirs, commit):
+    """the benchmark's own scores of every run as its evaluate.py wrote them (kit_result.json: strata and slopes), one
+    'KITSCORES <json>' line; analysis/kit_benchmark/final_scalars.py reads it"""
+    runs = {}
+    for rd in run_dirs:
+        res = json.load(open(os.path.join(rd, "kit_benchmark", "kit_result.json")))
+        runs[os.path.basename(rd.rstrip("/"))] = {k: res[k] for k in ("strata", "slopes")}
+    print("KITSCORES " + json.dumps({"command": f"python tools/kit_figures.py scores {' '.join(run_dirs)} @{commit}", "runs": runs}))
 
 
 def collect(run_dirs):
@@ -624,6 +635,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect")
     c.add_argument("run_dirs", nargs="+")
+    k = sub.add_parser("scores", help="kit_result.json's strata and slopes of every run, one json line (on the site)")
+    k.add_argument("run_dirs", nargs="+"); k.add_argument("--commit", required=True, help="this checkout's commit, written into the output")
     p = sub.add_parser("plot")
     p.add_argument("data")
     p.add_argument("--out", default=os.path.join(ROOT, "analysis", "kit_benchmark", "figs"))
@@ -649,6 +662,8 @@ def main():
         slide10_fig(a.data, a.out, a.arms)
     elif a.cmd == "protocolB":
         protocol_b(a.data, a.out)
+    elif a.cmd == "scores":
+        scores(a.run_dirs, a.commit)
     elif a.cmd == "collect":
         collect(a.run_dirs)
     elif a.cmd == "summary":
