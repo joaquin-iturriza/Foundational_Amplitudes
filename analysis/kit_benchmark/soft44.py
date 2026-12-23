@@ -27,7 +27,7 @@ import json, sys
 import numpy as np, h5py
 sys.path.insert(0, ".")
 from tools import kit_hardps as kh
-RUNS, LN, M2 = json.loads(sys.argv[1]), np.log(10), 172.5 ** 2
+RUNS, LN = json.loads(sys.argv[1]), np.log(10)
 dot = lambda a, b: a[:, 0] * b[:, 0] - (a[:, 1:] * b[:, 1:]).sum(-1)
 cat = lambda f, k: np.concatenate([f["hard_test"][s][k][:] for s in STS])
 with h5py.File(kh.h5_path("fa_ee_ttg"), "r") as T:
@@ -35,7 +35,8 @@ with h5py.File(kh.h5_path("fa_ee_ttg"), "r") as T:
     p, x, t = cat(T, "momenta").astype(float), cat(T, "singular_var"), LN * cat(T, "log10_me2")
 q, b, g = p[:, 2], p[:, 3], p[:, 4]
 s, tg, bg, tb = dot(p[:, 0] + p[:, 1], p[:, 0] + p[:, 1]), 2 * dot(q, g), 2 * dot(b, g), 2 * dot(q, b)
-S = s * (tb / (tg * bg) - M2 / tg ** 2 - M2 / bg ** 2)
+M2q, M2b = dot(q, q), dot(b, b)   # each event's own masses, as experiment.massive_antenna_log takes them
+S = s * (tb / (tg * bg) - M2q / tg ** 2 - M2b / bg ** 2)
 F = {"final": np.log(s ** 2 / (tg * bg)), "mantenna": np.log(S + (tg / bg + bg / tg) / 2)}
 E = {a: [] for a in RUNS}
 for a, ds in RUNS.items():
@@ -44,7 +45,7 @@ for a, ds in RUNS.items():
             E[a].append(LN * cat(f, "log10_me2") - t)
 TR, D, md = t - F["final"], F["mantenna"] - F["final"], np.median
 i = np.digitize(np.log10(x), np.arange(-7, 0.01, 0.2)) - 1
-out = {"x": [], "n": [], "S_min": float((S * tg * bg / s ** 2).min()), **{a: {k: [] for k in ("spread", "err", "offset", "angle", "slope", "curve", "angle_D", "slope_D", "curve_D")} for a in E}}
+out = {"x": [], "n": [], "m_t": float(np.sqrt(md(M2q))), "S_min": float((S * tg * bg / s ** 2).min()), **{a: {k: [] for k in ("spread", "err", "offset", "angle", "slope", "curve", "angle_D", "slope_D", "curve_D")} for a in E}}
 for k in np.unique(i):
     m = i == k
     if m.sum() < 200:
@@ -78,6 +79,9 @@ def main():
         json.dump(site_python(SITE, [shlex.quote(json.dumps(runs))], "SOFT44"), open(RF + "soft44.json", "w"))
         return
     d, out = json.load(open(RF + "soft44.json")), {}
+    from kit41_figs import ARMS, PROC, draw, rec
+    from kit_ttg import M_TOP
+    assert abs(d["m_t"] - M_TOP) < 1e-2 and d["S_min"] > -1e-6 and d["S_min"] < 1e-3, (d["m_t"], d["S_min"])   # a wrong mass lifts S_m's zero at theta = 0
     z = {a: json.load(open(RF + f"kit_zoom_kit{n}.json"))[P]["fams"]["soft_x"]["all"]["arms"][a] for a, n in (("final", 41), ("mantenna", 44))}
     for a in z:
         for b in (0, len(d["x"]) // 2, -1):
@@ -90,7 +94,6 @@ def main():
     for n, k in (("label", "angle"), ("label_D", "angle_D")):
         out[n] = "a loss of the direction" if r[k] <= r["err"] / 2 < r["offset"] else "a common shift" if r["offset"] <= r["err"] / 2 else "open"
     out["dspread"] = d["dspread"][0]
-    from kit41_figs import ARMS, PROC, draw, rec
     D, C = np.array(d["D"][0]), {k: np.array(d[k]["curve_D"][0]) for k in z}
     recs = [rec(C[k][:, j], arm=k, x=float(x)) for k in C for j, x in enumerate(D)]
     y0 = float(np.median(C["final"], 0) @ np.ones(len(D)) / len(D) + D.mean())   # the blind prediction: slope -1 through the R networks' mean point

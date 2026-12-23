@@ -46,6 +46,7 @@ PROPS = {-11: dict(Q=1, spin=0.5, T3=0.5, B=0, L=-1, color=1, C2=0), 11: dict(Q=
          21: dict(Q=0, spin=1.0, T3=0, B=0, L=0, color=8, C2=3)}
 NAMES = ["e+", "e-", "t", "t~", "g"]
 YCUT = 0.01
+M_TOP = 173.0   # the top mass of KIT's ee_tt file, which build reads: every read of the t t~ g file uses this one
 FAMS = {"soft_x": [(10.0 ** k, 10.0 ** (k + 1)) for k in range(-7, -2)],
         "coll_tg": [(10.0 ** k, 10.0 ** (k + 1)) for k in range(-7, -1)],
         "threshold_beta": [(10.0 ** k, 10.0 ** (k + 1)) for k in range(-4, -1)]}
@@ -185,7 +186,7 @@ def check(ev, m, tol=1e-6):
         assert np.abs(np.sqrt(np.abs(dot(ev[:, k], ev[:, k]))) - mm).max() < 1e-3, (k, mm)
 
 
-def selftest(m=172.5):
+def selftest(m=M_TOP):
     rng = np.random.default_rng(0)
     b = bulk(2000, m, rng)
     check(b, m)

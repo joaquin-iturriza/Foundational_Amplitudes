@@ -642,7 +642,7 @@ def jumps(data, runs):
     for run in runs:
         v = np.asarray(d[run]["val"], float)
         b = blowup(v, d[run].get("train"))
-        out[run] = {"val_jump": b["val_jump"], "val_over": int(np.sum(v / np.fmin.accumulate(v) > JUMP)), "best_step": d[run]["steps"][int(np.nanargmin(v))] if d[run].get("steps") else None}
+        out[run] = {"val_jump": b["val_jump"], "val_over": int(np.sum(v / np.fmin.accumulate(v) > JUMP)), "best_mse_step": d[run]["steps"][int(np.nanargmin(v))] if d[run].get("steps") else None}
         print(f"{run}: largest val jump {b['val_jump']:.2f}x over its running min at eval {b['val_jump_at']}/{len(v)}, "
               f"best {np.nanmin(v):.3g} at eval {int(np.nanargmin(v))}/{len(v)}, val and train both > {JUMP:g}x at "
               f"evals {b['joint']}, recovered {b['recovered']}: {b['verdict'].upper()}; first and last val {v[0]:.3g} {v[-1]:.3g}")

@@ -8,9 +8,9 @@ import json, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
-from kit_ttg import SQRTS, YCUT, dot, from_top_angle  # noqa: E402
+from kit_ttg import M_TOP, SQRTS, YCUT, dot, from_top_angle  # noqa: E402
 
-M, N = 172.5, 20000
+M, N = M_TOP, 20000
 
 
 def main():

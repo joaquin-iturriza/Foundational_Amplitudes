@@ -24,11 +24,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from kit41_figs import K44, LIM, PROC, TTG, draw, ttg  # noqa: E402
-from kit_ttg import SQRTS, cut, dot, from_top_angle  # noqa: E402
+from kit_ttg import M_TOP, SQRTS, cut, dot, from_top_angle  # noqa: E402
 from physics_scales import qperp_logs  # noqa: E402
 from seed_bars import load  # noqa: E402
 
-M, LN = 172.5, np.log(10)
+M, LN = M_TOP, np.log(10)
 
 
 def factors(ev):

@@ -17,10 +17,10 @@ import numpy as np
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [H, os.path.join(H, "..", ".."), os.path.join(H, "..", "..", "tools")]
 from experiment import massive_antenna_log  # noqa: E402
-from kit_ttg import PDGS, SQRTS, bulk, dot, from_pair_frame, from_top_angle  # noqa: E402
+from kit_ttg import M_TOP, PDGS, SQRTS, bulk, dot, from_pair_frame, from_top_angle  # noqa: E402
 from seed_bars import load  # noqa: E402
 
-M, S, N = 172.5, SQRTS ** 2, 20000
+M, S, N = M_TOP, SQRTS ** 2, 20000
 
 
 def logs(ev):
