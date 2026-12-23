@@ -34,7 +34,7 @@
 # not config keys, read for their words only
 - {key: momentum_rescale, value: only where it helps and not where it hurts, decision: D561, words: [rescale]}
 # only where the batch was searched; a search may still search it, and the catalogue pretraining's batch is D649, D698, D699
-- {key: batch_after_its_search, value: 'one fixed batch, the second smallest of the searched range, at the learning rate found', decision: D969, words: ['batch(?:[- ]?size)? search(?:es)?', 'search(?:es|ed|ing)? (?:over )?(?:the|its) batch(?:[- ]?size)?', 'searched batch(?:es|[- ]?sizes?)?']}
+- {key: batch_after_its_search, value: 'one fixed batch, the second smallest of the searched range, at the learning rate found', decision: D969, words: ['(?:batch(?:[- ]?size)?|BS) search(?:es)?', 'search(?:es|ed|ing)? (?:over )?(?:the|its) batch(?:[- ]?size)?', 'searched batch(?:es|[- ]?sizes?)?']}
 # CLAUDE.md "checkpoint selection and the HPO objective stay on val_loss_no_reg [D613, D614, D636]"; the
 # row is here because ft_edge asked to pick searches by the validation median on 2026-12-13; Joaquin: "I
 # believe we already decided this a while ago, why are you asking again?"

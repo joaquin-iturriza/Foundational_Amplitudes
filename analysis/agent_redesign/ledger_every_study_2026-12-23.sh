@@ -1,5 +1,8 @@
-# Decisions of Joaquin's whose words name no study, recorded for one: the same words again, for every study, in place of
-# the old record (agent_redesign [63]). For the main session; nothing here has been run on the ledger.
+# Record of what ran on the ledger on 2026-12-23, never to be run again (site decide would record nine duplicates): decisions of
+# Joaquin's whose words name no study, recorded for one, the same words again for every study in place of the old record
+# (agent_redesign [63]). It gave D969 to D977 in this order; D969's covers were narrowed afterwards to the runs whose batch size was
+# searched. The lines below are as they ran.
+echo "already run 2026-12-23 (D969 to D977); not run again" >&2; exit 1
 set -e
 site decide FA --kind prefer --sets training.batchsize --supersedes D904 --covers "every study: a search uses one fixed batch, the second smallest of the searched range, and the learning rate found" --quote "Okay, looking at those BS searches, it seems reasonable to stay towards the lower end of those ranges, perhaps not the smallest but the second smallest. Maybe we run with a fixed batch size, and the lr found, and we settle it like that, to be consistent."
 site decide FA --kind prefer --sets data.train_draw --supersedes D907 --covers "every study: the seed defines the shuffle too" --quote "Okay, then change that, from now on seeds define the shuffle too."
