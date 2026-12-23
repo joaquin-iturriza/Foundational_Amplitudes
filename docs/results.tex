@@ -17023,10 +17023,11 @@ other two from-scratch runs end at $0.0144$ and $0.0152$, which sets the from-sc
 The 10.5k random parent alone is beyond that band ($2.28$), so with $10^{2.5}$ and $10^{3.5}$ it gains at three sizes.
 The reading at $10^4$ rests on the best from-scratch run: without it all eight arms are below from scratch there, and
 five of them at three of the five sizes (p.~\pageref{par:uuddg-seed}).
-Most arms gain at $D_{\rm train}=10^{2.5}$, where the parents with $e^+e^-\to d\bar dg$ events sit
-$1.67\times$ to $2.18\times$ below from scratch (bands $1.11$ to $1.42$) and the $2\to2$ parents $1.12\times$ to
-$1.25\times$. A gain at one training size that the sizes on either side do not show is a dip, not a transfer. The
-paragraphs below follow that dip and do not say why nothing transfers at the other sizes.
+Five of the eight arms gain beyond their band at $D_{\rm train}=10^{2.5}$: four of the parents with
+$e^+e^-\to d\bar dg$ events sit $1.67\times$ to $2.18\times$ below from scratch (bands $1.11$ to $1.42$), the one with
+$y\geq0.05$ only $1.21\times$ (band $1.44$), and the $2\to2$ parents $1.12\times$ to $1.25\times$, of which one is
+resolved ($1.17$, band $1.11$). A gain at one training size that the sizes on either side do not show is a dip, not a
+transfer. The paragraphs below follow that dip and do not address the other sizes.
 % src: python3 analysis/loop_transfer_uudd/uuddg_read.py claims @73c765c6f
 % claim: vs_scr_d4.scr_over_min=0.692
 % claim: vs_scr_d4.scr_over_max=0.991
@@ -17046,6 +17047,10 @@ paragraphs below follow that dip and do not say why nothing transfers at the oth
 % claim: vs_scr_d5.scr_over_ddg_band=1.11
 % claim: vs_scr_d5.scr_over_r10k_band=1.42
 % claim: vs_scr_d5.scr_over_l22=1.12
+% claim: vs_scr_d5.scr_over_hard=1.21
+% claim: vs_scr_d5.scr_over_hard_band=1.44
+% claim: vs_scr_d5.scr_over_off42=1.17
+% claim: vs_scr_d5.scr_over_off42_band=1.11
 % claim: vs_scr_d5.scr_over_off43=1.25
 % allow: 10^2 10^{2.5} 10^3 10^{3.5} 10^4 50k 30k 10.5k 0.05 2 because they are the training sizes, pool sizes and the cut
 
@@ -17419,7 +17424,8 @@ in size at the others. For the other runs the shared start is taken from the see
 comparisons above again without the from-scratch seed that shares its parent's start (seed 43 for the parent retrained
 at $s_p=43$) and, as a control, without each of the other two seeds instead. This read was set after the data were seen,
 with no outcome rule stated beforehand. A ratio is resolved when it lies outside its band, the larger of the two arms'
-largest over smallest seed, which can only narrow when a seed is left out, whichever it is.
+largest over smallest seed, with the lower limit each comparison was stated with; it can only narrow when a seed is left
+out, whichever it is.
 Of the $176$ comparisons with from scratch on this target, over arms, sizes, regions and measures, $25$ move
 between resolved and unresolved without the shared seed; without one of the other two seeds $34$ and
 $20$ move. Of the $62$ on the one-loop $2\to2$ targets $6$ move, and $6$ and $6$ without the others. None of either
@@ -17440,7 +17446,7 @@ are below from scratch at three sizes without seed 42, against one arm with all 
 Whether pretraining gains at $10^4$ at the searched batch is therefore open. At the fixed batch the $2\to2$ parent shows
 no gain there: the fine-tune over from scratch is $1.02$ with all seeds and $0.980$ without seed 42 (bands $1.51$,
 $1.31$). Without seed 42 that fine-tune ends above from scratch at $10^{2.5}$ and $10^3$ ($1.51$ and $1.57$, bands
-$1.38$ and $1.51$), where all seeds left it level; without seed 44 it does as well. The parents with
+$1.38$ and $1.51$), where all seeds left it level; without seed 44 it does as well, and at $10^{2.5}$ also without seed 43. The parents with
 $e^+e^-\to d\bar dg$ events were not run at the fixed batch.
 % src: python3 analysis/loop_transfer_uudd/seed_overlap.py claims @d2dfae366
 % claim: d5.Fb2/Sb2=1.51
