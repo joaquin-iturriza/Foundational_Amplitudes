@@ -17444,13 +17444,14 @@ seed 43 follows the others: it is resolved without seed 42 ($2.02$, band $1.23$)
 without seed 43 ($1.46$, band $2.06$), whose start it does. Seed 42 is also the search's own best trial and the other
 two its reruns; this read does not say why that run ends low. Over the five training sizes, five of the eight arms
 are below from scratch at three sizes without seed 42, against one arm with all seeds and none without seed 43 or 44.
-At both $10^{2.5}$ and $10^3$ one arm is with all seeds (the 50k parent, $1.247$ at $10^3$, band $1.246$), and three are
-without any one of the seeds, so that reading too turns on the from-scratch seeds, though not on the shared one.
 Whether pretraining gains at $10^4$ at the searched batch is therefore open. At the fixed batch the $2\to2$ parent shows
 no gain there: the fine-tune over from scratch is $1.02$ with all seeds and $0.980$ without seed 42 (bands $1.51$,
 $1.31$). Without seed 42 that fine-tune ends above from scratch at $10^{2.5}$ and $10^3$ ($1.51$ and $1.57$, bands
 $1.38$ and $1.51$), where all seeds left it level; without seed 44 it does as well, and at $10^{2.5}$ also without seed 43. The parents with
 $e^+e^-\to d\bar dg$ events were not run at the fixed batch.
+Back at the searched batch, one arm is below from scratch at both $10^{2.5}$ and $10^3$ with all seeds (the 50k parent,
+$1.247$ at $10^3$, band $1.246$), and three are, not always the same three, when any one seed is left out: that reading
+too turns on the from-scratch seeds, though not on the shared one.
 % src: python3 analysis/loop_transfer_uudd/seed_overlap.py claims @1aba18d50
 % claim: d6.ddg50k_all=1.247
 % claim: d6.ddg50k_all_band=1.246
