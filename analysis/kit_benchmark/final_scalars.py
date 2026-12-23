@@ -9,6 +9,7 @@
     python3 analysis/kit_benchmark/final_scalars.py bench  # the benchmark's own scores (its evaluate.py): bias, 99th percentile, weighted error, exponents, azimuth
     python3 analysis/kit_benchmark/final_scalars.py ft     # the tree fine-tunes beside the earlier LLoCa + Maitre fine-tunes
     python3 analysis/kit_benchmark/final_scalars.py eff    # the efficiency of the second unweighting, per process and y_cut
+    python3 analysis/kit_benchmark/final_scalars.py madevent  # MadEvent on the network as the integrand: cross section and second unweighting
 
 Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
@@ -160,6 +161,32 @@ def eff():
     names = [f"{a}_{b}" for a, b in ((UUG, "bulk"), (TT, "bulk"), (UUGG, "bulk"), (UUGG, "y2"), (UUGG, "y3"), (UUGG, "y4"))]
     order = list(dict.fromkeys(d["row"] for d in recs))
     print(json.dumps({f"{names[order.index(k.rsplit('.', 1)[0])]}.{k.rsplit('.', 1)[1]}": v for k, v in out.items()}))
+
+
+def madevent():
+    """MadEvent on the network as the integrand (kit41_design.txt READ c), the final setup's seed 42 beside the earlier LLoCa + Maitre
+    network, one network each. madevent_bias: sigma_hat/sigma - 1 of MadEvent's 1e5 events (filled, its Monte Carlo error) and of the exact
+    events reweighted (open). madevent_eff: the second unweighting's efficiency <r>/r_max against 1 - q, r_max the q quantile of r
+    (the last point the maximum). JSON: "sep" the two bias estimates' distance in combined errors."""
+    recs, eff, out = [], [], {}
+    for p in (UUG, UUGG):
+        s = p.removesuffix("_me2")
+        for a, f, tag in (("final", RF + f"kit_mc_madgraph_{s}_surr.json", "final_slim_seeds_seed42"), ("factor", f"kit_mc_madgraph_{s}.json", "hpo_asym_cont")):
+            J = load(f); run = f"kit_A_{p}_n100000_t1831_{tag}"
+            m, x = J[run + "/surrogate_sample"], J[run]
+            recs += [{"panel": 0, "row": SHORT[p], "arm": a, "x": m["bias"], "xerr": [m["bias_err"]] * 2},
+                     {"panel": 0, "row": SHORT[p], "arm": a + "_x", "x": x["bias"], "xerr": [x["bias_stat"]] * 2}]
+            eff += [{"arm": f"{a}_{s}", "x": 1 - float(q) if q != "max" else 1 / m["n"], "y": m["eps2"][q]} for q in ("0.99", "0.999", "0.9999", "max")]
+            out[f"{s}.{a}"] = {"bias": m["bias"], "err": m["bias_err"], "n": m["n"], "reweighted": x["bias"], "sep": abs(m["bias"] - x["bias"]) / float(np.hypot(m["bias_err"], x["bias_stat"])),
+                               **{"eps2_" + q.replace("0.", "q"): v for q, v in m["eps2"].items()}}
+    N = {"final": ("final setup", ARMS["R"]), "factor": (ARMS["factor"]["label"], ARMS["factor"])}
+    st = lambda a, **k: {**{q: N[a][1][q] for q in ("color", "marker")}, **k}
+    draw({"kind": "rows", "records": recs, "arms": {**{a + s: st(a, label=N[a][0] if not s else None, open=bool(s), dy=d) for a, s, d in (("final", "", -0.25), ("final", "_x", -0.1), ("factor", "", 0.1), ("factor", "_x", 0.25))},
+                                                    "k": {"label": "open: reweighted", "color": "black", "marker": "o", "open": True, "key": True}},
+          "panels": [{"label": "", "vlines": [0]}], "xscale": "linear", "xlabel": r"$\hat\sigma/\sigma-1$", "row_in": 0.45, "join": False, "legend": "upper left", "legend_pt": "min", "band": 1.5}, "madevent_bias")
+    draw({"kind": "metric", "records": eff, "arms": {f"{a}_{s}": st(a, label=f"{N[a][0]}, {SHORT[p]}", line=l, open=l == "--") for p, s, l in ((UUG, "ee_uug", "--"), (UUGG, "ee_uugg", "-")) for a in N},
+          "xscale": "log", "xlabel": r"$1-q$", "ylabel": r"$\epsilon_2=\langle r\rangle/r_{\max}$", "legend": "lower right", "legend_pt": "min"}, "madevent_eff")
+    print(json.dumps(out))
 
 
 def curves():
@@ -392,4 +419,4 @@ def ft():
 
 
 if __name__ == "__main__":
-    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "ydelta": ydelta, "bench": bench, "ft": ft, "eff": eff}[sys.argv[1]]()
+    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "ydelta": ydelta, "bench": bench, "ft": ft, "eff": eff, "madevent": madevent}[sys.argv[1]]()

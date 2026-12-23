@@ -1,0 +1,121 @@
+{
+ "kind": "metric",
+ "records": [
+  {
+   "arm": "final_ee_uug",
+   "x": 0.010000000000000009,
+   "y": 0.9936227718278663
+  },
+  {
+   "arm": "final_ee_uug",
+   "x": 0.0010000000000000009,
+   "y": 0.9868234672714234
+  },
+  {
+   "arm": "final_ee_uug",
+   "x": 9.999999999998899e-05,
+   "y": 0.9826333080526852
+  },
+  {
+   "arm": "final_ee_uug",
+   "x": 1e-05,
+   "y": 0.9778181960007281
+  },
+  {
+   "arm": "factor_ee_uug",
+   "x": 0.010000000000000009,
+   "y": 0.9957080146229085
+  },
+  {
+   "arm": "factor_ee_uug",
+   "x": 0.0010000000000000009,
+   "y": 0.9903040096560446
+  },
+  {
+   "arm": "factor_ee_uug",
+   "x": 9.999999999998899e-05,
+   "y": 0.976558495225184
+  },
+  {
+   "arm": "factor_ee_uug",
+   "x": 1e-05,
+   "y": 0.9427270084774405
+  },
+  {
+   "arm": "final_ee_uugg",
+   "x": 0.010000000000000009,
+   "y": 0.9799877125849863
+  },
+  {
+   "arm": "final_ee_uugg",
+   "x": 0.0010000000000000009,
+   "y": 0.9669697491463313
+  },
+  {
+   "arm": "final_ee_uugg",
+   "x": 9.999999999998899e-05,
+   "y": 0.9570541807633599
+  },
+  {
+   "arm": "final_ee_uugg",
+   "x": 1e-05,
+   "y": 0.947393551174963
+  },
+  {
+   "arm": "factor_ee_uugg",
+   "x": 0.010000000000000009,
+   "y": 0.8766892529398356
+  },
+  {
+   "arm": "factor_ee_uugg",
+   "x": 0.0010000000000000009,
+   "y": 0.7421163761167093
+  },
+  {
+   "arm": "factor_ee_uugg",
+   "x": 9.999999999998899e-05,
+   "y": 0.5854805143296605
+  },
+  {
+   "arm": "factor_ee_uugg",
+   "x": 1e-05,
+   "y": 0.3886086188065637
+  }
+ ],
+ "arms": {
+  "final_ee_uug": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "final setup, $u\\bar ug$",
+   "line": "--",
+   "open": true
+  },
+  "factor_ee_uug": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre factor, $u\\bar ug$",
+   "line": "--",
+   "open": true
+  },
+  "final_ee_uugg": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "final setup, $u\\bar ugg$",
+   "line": "-",
+   "open": false
+  },
+  "factor_ee_uugg": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre factor, $u\\bar ugg$",
+   "line": "-",
+   "open": false
+  }
+ },
+ "xscale": "log",
+ "xlabel": "$1-q$",
+ "ylabel": "$\\epsilon_2=\\langle r\\rangle/r_{\\max}$",
+ "legend": "lower right",
+ "legend_pt": "min",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/madevent_eff"
+}
