@@ -56,3 +56,30 @@ five-leg pools). Causes found, both the term acting outside its published limit:
 line has no gluon parent (e+e- -> c c~ g, u g -> l l u): no term there now; (2) on a beam-final pair l ln(1/x) holds only
 for |s_ij| << x s_hat; now the published interpolation (l^2 - ln^2(1 + x s/|s_ij|))/2 (hep-ph/9803250's form). Same rule,
 read again on the same pools. If coll still fails for a class (final-final pairs; beam-final pairs), that class is left out.
+
+== Draft 3, its rule, written 2026-12-23 before any pool is read with it ==
+What U is for: taking out the general behaviours, the logarithms and the power-like enhancements V/B has in each limit
+("U such that it removes general behaviours known for 1 and 2 loop", 2026-12-23; "add the factor when it matters and not
+when it doesn't", 2026-12-05).
+(R1) Content. A term holds the logarithms (and powers such as 1/beta) of a published result, written with |invariants|, as
+  U_dl is. A constant that holds only inside a limit is not in U. The one exception is a constant that belongs to a function
+  going from zero to its logarithm, needed to join the two (the heavy-quark loop P(q^2/m^2); ln(1 + M^2/|t|)). Dropped
+  under this rule: every pi^2, the functions of z beyond their logs (Li_2(1 - 1/z) -> -ln^2(z)/2), the constant of
+  g -> q q~, the -8 C_F of the quark form factor. Draft 2 left one of these constants out (C_SOFT, four or more coloured
+  legs) after looking at the pools; under (R1) all go, for every process, so that choice no longer exists.
+(R2) A term is kept when it is published, general, and used inside its range. It is checked by the slope left in its own
+  log: on the events where the term's limit is the nearest one and its variable is below a tenth of its fade-out scale
+  (soft: x_g < 0.07... pairs |s_ij|/s < 0.02), k = the least-squares coefficient of the term in V/B - (U without it), with
+  a free constant; k = 1: the truth has the term as written, 1 - k is the part of the slope left, k = 0: it has none of it.
+  A term whose k is nearer 0 than 1 beyond 2 sigma (bootstrap) on a class of limits has a wrong form or acts outside its
+  range there: the cause is found, then it is corrected or left out for that class, never for one pool.
+(R3) The widths of V/B - U over all events (interquartile and 5-95 %, together) are reported for every pool, wider ones
+  named with where the events lie. They decide nothing. "No process gets worse" (the rule of point 2 above) is dropped:
+  it was ours, not his.
+(R4) The fade-out scales are not tuned: SW_Y = 0.2 and x0 = 0.7 are the ones in use since steps 4 and 14.
+The b quark. The hand-made one-loop pools (uubar_ddbar_qcdborn_nlo, uubar_ddbarg_qcdborn_nlo, ...) were labelled with
+  MadGraph's loop_sm, whose internal b is massive (4.7 GeV) and decoupled; the catalogue's with loop_sm-no_b_mass. Their
+  c0 differ by 4 [P(s/m_b^2) + 5/18], checked to 1e-9 at 1, 10 and 100 TeV (u u~ -> d d~ against b b~ -> c c~,
+  data/forward_synth_all.json): this is the "twice the expected top loop". So the heavy-quark-loop term sums over the
+  decoupled quarks of the pool's own model: the top always; the b, on those pools, as 4 P(q^2/m_b^2) less the massless b's
+  own (2/3) ln(|q^2|/s) that the five-flavour single logs already hold.
