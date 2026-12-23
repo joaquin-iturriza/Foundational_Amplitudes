@@ -729,7 +729,7 @@ class AmplitudeExperiment(BaseExperiment):
             assert len(self.cfg.data.dataset) == 1, "data.train_rows_add names rows of one pool"
             with open(add) as f:
                 add = np.unique(json.load(f))
-            assert add.min() >= 0 and add.max() < N and len(add) < n, f"{len(add)} rows to add, {n} kept of a pool of {N}"
+            assert add.min() >= 0 and add.max() < N and len(add) <= n, f"{len(add)} rows to add, {n} kept of a pool of {N}"
             new = np.setdiff1d(add, rows)
             if len(new):
                 rows = np.concatenate([np.delete(rows, np.where(~np.isin(rows, add))[0][-len(new):]), new])

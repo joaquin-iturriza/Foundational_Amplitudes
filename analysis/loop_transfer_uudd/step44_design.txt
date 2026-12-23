@@ -1,0 +1,66 @@
+loop_transfer_uudd step 44: why no parent gives one-loop u u~ -> d d~ g a head start, on V/B - U (2026-12-23)
+
+HIS WORDS
+"fig 5. Okay, but this is not an answer or an explanation." (2026-12-23, on figs_uuddg/pt_transfer.png)
+"We need to understand why nothing is transfering here in this example, this is how we continue with that" (D844, 2026-12-06)
+"4. the preprocessing is V/B-U now, not V/B" (D946, 2026-12-14)
+"we pretrain once and that's it" (D922); "1. 3 seeds please" (D818)
+
+WHAT THE RUNS IN HAND SAY (no new run; reader analysis/loop_transfer_uudd/why_read.py, numbers to be claimed from it)
+Data: loop_r step 9's 75 runs (matched_step9.json @4f8eaf362, per-event test predictions in data/transfer_read_loopr.npz)
+and the truth of the six pools (data/stu_corner.npz). U = the closed-form double logs of loop_factor.
+ (a) On V/B the target is mostly U: a line in U holds 0.913 of the variance of V/B over the 5000 test events. The parents'
+     pools hold U between about -6 and 19 (5 to 95 %), the target between -38 and -4: no parent process ever shows logs that large.
+ (b) At D_train = 10^2 the fine-tune on V/B misses exactly that: 0.84 of the variance of (predicted - true) V/B lies on a
+     line in U (0.82 for the parent of seed 43, 0.51 from scratch), i.e. it predicts almost no dependence on U.
+ (c) With U taken out of the target of parent and fine-tune, the same fine-tune's error falls from 0.747 to 0.237 (10^2)
+     and from 0.354 to 0.176 (10^2.5), and only 0.11 of its error is left on U.
+ (d) What is left is shared only a little: a Gaussian process on the target's invariants, no network, given as one more
+     input the exact one-loop V/B of u u~ -> d d~ at the reduced kinematics, gains nothing at 100 events and about 1.2 at 316;
+     given that of u u~ -> Z Z instead it gains nothing.
+ (e) The V/B - U fine-tune lies below the V/B - U from-scratch runs (0.685, 0.63, 0.78, 0.87, 1.06 of them at 10^2 .. 10^4),
+     but those from-scratch runs read an input table without six properties (data.drop_properties' default changed
+     2026-12-14, e5f25c1fb; the fine-tunes carry the parent's full table), so this ratio changes two things.
+
+EXPLANATIONS NOT YET EXCLUDED, AND WHAT DECIDES EACH
+ 1. The target asks at small D for double logs no parent has: (a)-(c). Open: does pretraining gain on V/B - U against a
+    from-scratch control with the same inputs. -> arm S against L22.
+ 2. The setup cannot carry a start (learning rate, layer decay, the first updates; par:ftedge_why), so no parent could
+    show a gain. -> arm self, the positive control, and its zero-shot.
+ 3. What V/B - U leaves (the 5-leg finite part, soft and collinear single logs of the gluon) is not in the 2 -> 2 parents,
+    and a parent with one-loop gluon emission would have part of it. -> arm L22ddg.
+ 4. The parents are too small or trained too briefly: they reach 1e-4 on their own test events, against 7e-3 for the
+    fine-tune's best cell; self, of the same size, steps and lr, tests it on the target itself.
+Excluded before, on V/B: the parent's mu, sigma, its inputs, its lr (par:uuddg-edge, par:uuddg-pt), the tree level (par:uuddg-pt).
+
+RUNS (all on CC, V/B - U with forward true, soft_x0 0.7, seeds 42-44, D_train 10^2, 10^2.5, 10^3, 10^3.5, 10^4)
+ S       from scratch: loop_r step 9's V/B - U config (the V/B scratch search's best lr and batch), data.drop_properties=[]. 15 runs.
+ L22     fine-tuned from the five 2 -> 2 processes on V/B - U (loop_r step 9's parent, copied from Jean Zay): the CC twin
+         of its 15 runs, so that every ratio is on one site.
+ L22ddg  fine-tuned from the same five plus one-loop e+e- -> d d~ g (recipes/ltu_mk_L22ddg.yaml): 1 pretraining + 15.
+ self    fine-tuned from u u~ -> d d~ g itself, trained on the 25587 rows of the train pool that no fine-tune seed draws at
+         any D_train (data/why_self_rows.json; checked disjoint; val and test events are the pool's own, never trained on): 1 + 15.
+Both pretrainings: the L22 V/B - U parent's own config (lr 1.33e-3, batch 16384, 64000 steps, seed 42), pools changed only.
+All fine-tunes: the V/B fine-tune search's best lr and batch per D_train (ftLvbpropsrch), as loop_r step 9; S and the
+fine-tunes thus have their own searched values, both searched on V/B. The fine-tunes draw the same rows as S at each seed.
+Zero-shot of each parent on the 5000 test events: tools/eval_delta.py --zero-shot on the 10^2, seed-42 fine-tune.
+Launcher analysis/loop_transfer_uudd/submit_why.py; code change: data.train_rows_add may name the whole sample (<= n), tested.
+Cost 23.6 GPU-h (2 x 3.4 h, 60 runs at step 9's estimates, 16.8). Disk about 6 GB (0.1 GB a run) of 34 GB free, stop at 16.
+
+READ (test med|ln(|V_pred|/|V_true|)|, beside MSE(ln|V|), delta plots, true against predicted, hard / collinear / soft)
+r_A(D) = median over seeds of arm A over that of S; band = the larger of the two cells' max/min over seeds, at least 1.12.
+Pooled g_A = the mean of ln(A/S) over the 15 (D, seed) pairs, SE from their spread; "gains" if g_A < -2 SE, "loses" if > 2 SE.
+Checked in this order:
+ 0. self zero-shot against S: if it is not below S/2 at 10^2 and 10^3, the positive control is no parent and says nothing: its
+    training curve is read first.
+ 1. SETUP: self at most S/2 at both 10^2 and 10^3, beyond the band -> the setup carries a start that is there; go to 2.
+    Otherwise -> the setup destroys it: the content readings below are void and the next step is the fine-tune's schedule
+    (no layer decay, a lower lr) from the self parent.
+ 1b. self fine-tuned above its own zero-shot beyond the band at some D: the setup loses part of the start; said, with the D.
+ 2. L22 gains / level / loses against S: with "gains", the earlier "nothing transfers" was the target V/B, and V/B - U is what
+    lets the 2 -> 2 parents help; with "level", what 2 -> 2 shares with this target is below what three seeds resolve.
+ 3. L22ddg against L22, pooled the same way (pairs L22ddg/L22): below -> one-loop gluon emission is what the parents lack,
+    next: a parent of cheap one-loop 2 -> 3 processes; level or above -> the missing part is the four-quark-plus-gluon amplitude
+    itself, and data can only be saved by more closed form in U, not by cheaper parents.
+ Size of each gain as a share of the possible one: ln(S/A) / ln(S/self) at each D.
+Not tested: a hyperparameter search on V/B - U (all searched on V/B); a parent-retrain spread (D922).

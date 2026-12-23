@@ -38,3 +38,10 @@ def test_rows_added(tmp_path):
     assert len(gone) == 23 and set(gone) == set([x for x in order if x not in add][-23:])
     import s26_edge
     assert np.array_equal(np.sort(s26_edge.filled(42, np.array(add))), r)
+
+
+def test_rows_are_the_whole_sample(tmp_path):
+    """as many named rows as kept: the sample is exactly those rows (loop_transfer_uudd step 44's own-process parent)"""
+    add = np.arange(40, 90)
+    f = tmp_path / "rows.json"; f.write_text(json.dumps(add.tolist()))
+    assert np.array_equal(_rows(str(f), N=100, n=50), add)
