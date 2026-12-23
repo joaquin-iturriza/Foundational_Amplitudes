@@ -119,8 +119,10 @@ def latest(runs_file, dedup=True):
 
 def s2(runs_file="step2_runs.json", name="s2"):
     rec = {(c["target"], c["arm"]): c["recorded"] for c in dsave() if round(c["D"]) == 3162}
+    f = os.path.join(HERE, "data", "cells.json")   # an ended run's own best does not change: its log is read once
+    prev = {c["run_dir"]: c["recorded"].get("val_mse_std") for c in json.load(open(f)) if c["set"] == name} if os.path.exists(f) else {}
     for r in latest(runs_file, dedup=name in ("s6", "s10", "s11", "s13r", "s14r", "s15r", "s16r", "s17r", "s18r", "s21")):
-        v = own_val(r["rid"], r["idx"])
+        v = prev.get(r["run_dir"]) or own_val(r["rid"], r["idx"])
         src = {"S": "scr", "F": "ft"}.get(r["arm"])
         # the design's reproduction check (b b~ -> Z Z seed 42 of S and F, reruns included; t t~'s are new cells):
         # compared and reported by readout.py, never a reason to drop the cell

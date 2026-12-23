@@ -7522,5 +7522,365 @@
 "recorded": {
 "val_mse_std": 1.7917584638205142e-08
 }
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t1630",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_1630",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 8.924402994381353e-09
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t639",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_0639",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 2.2655901460444383e-10
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t949",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_0949",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 2.6234439065575543e-09
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t136",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_0136",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 1.7355345598157879e-09
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t1032",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_1032",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 1.4295623712579086e-10
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t8",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_0008",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 1.4928316360851568e-09
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t887",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_0887",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 5.715524650784509e-10
+}
+},
+{
+"set": "s23srch",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "sp_t1911",
+"seed": 42,
+"run_dir": "runs/ftedge_s23_spsrchmid34k_ee_ttbar_nlo/trial_1911",
+"site": "ccin2p3",
+"recorded": {
+"val_mse_std": 2.5048876167721446e-10
+}
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "S_up_t12400",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_S_up_ee_ttbar_nlo/trial_12400",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "S_up_t12401",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_S_up_ee_ttbar_nlo/trial_12401",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "S_up_t12402",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_S_up_ee_ttbar_nlo/trial_12402",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_down_t12410",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_SPatS_down_ee_ttbar_nlo/trial_12410",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_down_t12411",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_SPatS_down_ee_ttbar_nlo/trial_12411",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_down_t12412",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_SPatS_down_ee_ttbar_nlo/trial_12412",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_down_t12420",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_LP_down_ee_ttbar_nlo/trial_12420",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_down_t12421",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_LP_down_ee_ttbar_nlo/trial_12421",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_down_t12422",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_LP_down_ee_ttbar_nlo/trial_12422",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "S_head_t12430",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_S_head_ee_ttbar_nlo/trial_12430",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "S_head_t12431",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_S_head_ee_ttbar_nlo/trial_12431",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "S_head_t12432",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_S_head_ee_ttbar_nlo/trial_12432",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_head_t12440",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_SPatS_head_ee_ttbar_nlo/trial_12440",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_head_t12441",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_SPatS_head_ee_ttbar_nlo/trial_12441",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_head_t12442",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_SPatS_head_ee_ttbar_nlo/trial_12442",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_head_t12450",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_LP_head_ee_ttbar_nlo/trial_12450",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_head_t12451",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_LP_head_ee_ttbar_nlo/trial_12451",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_head_t12452",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_LP_head_ee_ttbar_nlo/trial_12452",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_f64_t12470",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_SPatS_f64_ee_ttbar_nlo/trial_12470",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_f64_t12471",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_SPatS_f64_ee_ttbar_nlo/trial_12471",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "SPatS_f64_t12472",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_SPatS_f64_ee_ttbar_nlo/trial_12472",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_f64_t12480",
+"seed": 42,
+"run_dir": "runs/ftedge_s24_cont_LP_f64_ee_ttbar_nlo/trial_12480",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_f64_t12481",
+"seed": 43,
+"run_dir": "runs/ftedge_s24_cont_LP_f64_ee_ttbar_nlo/trial_12481",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
+},
+{
+"set": "s24",
+"target": "ee_ttbar_nlo",
+"D": 3162.0,
+"arm": "LP_f64_t12482",
+"seed": 44,
+"run_dir": "runs/ftedge_s24_cont_LP_f64_ee_ttbar_nlo/trial_12482",
+"site": "ccin2p3",
+"recorded": {},
+"repro": null
 }
 ]
