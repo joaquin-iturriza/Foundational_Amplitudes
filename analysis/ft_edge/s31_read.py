@@ -23,6 +23,11 @@ EXTRA = (47, 48, 49, 50)          # source: the design, w's second read
 OLD = {"S": ("step17", "S"), "SP": ("step11", "SP"), "LP": ("step17", "LP")}   # D_train = 3162, seeds 42-44
 
 
+BLOCKS = [f"block{j}" for j in range(8)]
+UPD = lambda s: float(np.median([s["step_rel"][g] for g in BLOCKS]))   # ||theta_k - theta_k'|| / ||theta_k'||, k' the read before, median over the blocks
+CKA = lambda s: float(np.mean(list(s["cka"].values())))   # mean over the blocks; to the parent for a fine-tune, to the own random start from scratch
+
+
 def label(q, b, up="costs", down="helps"):
     if q > b:
         return up
@@ -127,11 +132,11 @@ def read(tr):
 
 
 def along(tr):
-    """ratios along the kept reads, of the val median, of a new linear fit on the last block and of every block's distance from its start (descriptive, written after the labels)"""
+    """ratios along the kept reads, of the val median, of a new linear fit on the last block of every block's distance from its start and of the blocks' change since the read before (descriptive, written after the labels)"""
     out = {}
     for tag in ("", " d3", " d4"):
         n = [st["step"] for st in tr["LP" + tag][43]]
-        for m, f in (("val_med", lambda s: s["val"]["med_r"]), ("last_block", lambda s: s["refit_blocks"]["b7"]),
+        for m, f in (("val_med", lambda s: s["val"]["med_r"]), ("last_block", lambda s: s["refit_blocks"]["b7"]), ("update", UPD),
                      *((g, lambda s, g=g: s["dist_rel"][g]) for g in ("embedding_frames", *(f"block{j}" for j in range(8))))):
             for x, y in (("LP", "SP"), ("LP", "S"), ("SP", "S")):
                 for i, k in enumerate(n):
@@ -139,6 +144,17 @@ def along(tr):
                         continue   # every distance is 0 at the start and after the first step
                     q, b = ratio(*(np.array([f(st[i]) for st in tr[a + tag].values()]) for a in (x, y)))
                     out.setdefault(tag.strip() or "zz", {}).setdefault(m, {}).setdefault(f"{x}/{y}", {})[k] = {"q": q, "b": b}
+    return out
+
+
+def similarity(tr):
+    """per arm the mean over seeds of CKA at each read, with the lowest and highest seed (descriptive, written after the labels)"""
+    out = {}
+    for tag in ("", " d3", " d4"):
+        for a in ("S", "SP", "LP"):
+            for i, s0 in enumerate(tr[a + tag][43]):
+                v = [CKA(st[i]) for st in tr[a + tag].values()]
+                out.setdefault(tag.strip() or "zz", {}).setdefault(a, {})[s0["step"]] = {"mean": float(np.mean(v)), "lo": min(v), "hi": max(v)}
     return out
 
 
@@ -163,7 +179,7 @@ def fetch():
 def main():
     tr, none = load()
     four = {a: {s: st for s, st in d.items() if s not in EXTRA} for a, d in tr.items()}
-    out = {**read(four), "no_trajectory": none, "along": along(four)}
+    out = {**read(four), "no_trajectory": none, "along": along(four), "cka": similarity(four)}
     if any(s in EXTRA for d in tr.values() for s in d):   # w's second read (the design: c1 costs, w not resolved); every other ratio is the first read's
         r = read(tr)
         out["second_read_with_seeds_47_50"] = {"w": r["B"]["w"], "E": {a: r["E"][a] for a in ("S", "LP")}}

@@ -3,13 +3,14 @@
   regions  the last step's val median in readout.REG's four regions: one-loop t t~ at three sizes, one-loop b b~ -> Z Z
   traj     one-loop t t~ at D_train = 1000 and 10^4 along k/T: the val median, and that of a new linear fit on the last block's output
   distance every block's distance from its start along k/T, the fine-tune's over that from scratch at the same standardization (LP/SP): one-loop t t~ at two sizes, one-loop b b~ -> Z Z
+  similar  along k/T, the three arms: the similarity (CKA, mean over blocks) of the representations to those at the start, and the blocks' change per step between two reads
   blocks   the distance of the embedding and of all eight blocks from the start, after the warmup and at the last step: both sizes, and one-loop b b~ -> Z Z
            (the output layer is left out: the rebuilt step 0 of a fine-tune has another output layer than the run's, step31_design.txt)
   second   one-loop b b~ -> Z Z, five arms: the last step's val median and MSE of ln r, and the test median at the lowest validation loss
   btraj    the same runs along k/T: the val median, that of a new linear fit on the last block's output, the distance of three groups from the start
   width    from scratch at a width sigma over from scratch at the target's own, against sigma / sigma_own and against 1e-5 sigma over scratch's error; all processes
   angle    part D: |ln r| against 1 - |cos theta_t|, the parent on tree-level e+e- -> t t~ and its fine-tune on V/B
-    python3 analysis/ft_edge/s31_fig.py [sizes|regions|traj|distance|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
+    python3 analysis/ft_edge/s31_fig.py [sizes|regions|traj|distance|similar|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
 """
 import json, os, subprocess, sys
 
@@ -101,6 +102,23 @@ def distance(tr):
                 add(rec, p, c, k / T, [v["q"] / v["b"], v["q"] * v["b"]])
     plot("distance", arms={c: {"label": l, "color": h, "marker": m, "ms": 3.5, "line": "-"} for c, (l, h, m) in CASE.items()} | {c + "b": {"label": None, "color": h, "band": True} for c, (_, h, _) in CASE.items()},
          records=rec, ncols=3, process="one loop", process_loc="lower right", panels=[{**KX, "label": f"block {p}", "loc": "upper left", "vlines": [0.1], "hlines": [1.0], "ylim": [0.1, 5], "yticks": [0.2, 0.5, 1, 2], "yticklabels": ["0.2", "0.5", "1", "2"], "ylabel": r"$d_{\rm ft}/d_{\rm scratch}$"} for p in range(8)])
+
+
+def similar(tr):
+    rec, pan = [], []
+    for t, l in ((" d3", r"$e^+e^-\to t\bar t$, $10^3$ events"), (" d4", r"$e^+e^-\to t\bar t$, $10^4$ events"), ("", r"$b\bar b\to ZZ$, $3162$ events")):
+        for a in ARM:
+            net, p = tr[a + t], len(pan)
+            for i, s0 in enumerate(net[43]):
+                k = s0["step"]
+                if k:
+                    v = [R.CKA(st[i]) for st in net.values()]
+                    rec += [{"panel": p, "arm": a, "x": k / T, "y": float(np.mean(v))}, {"panel": p, "arm": a + "b", "x": k / T, "lo": min(v), "hi": max(v)}]
+                if k > 1:   # the first step's change is 0: the warmup starts at a learning rate of 0
+                    add(rec, p + 1, a, k / T, [R.UPD(st[i]) / (k - net[43][i - 1]["step"]) for st in net.values()])
+        pan += [{**KX, "yscale": "linear", "label": l, "loc": "lower left", "ylim": [0.3, 1.05], "vlines": [0.1], "ylabel": "mean CKA to the start"},
+                {**KX, "label": l, "loc": "upper left", "ylim": [3e-7, 1e-3], "vlines": [0.1], "ylabel": r"$\|\theta_k-\theta_{k'}\|/[(k-k')\,\|\theta_{k'}\|]$"}]
+    plot("similar", arms=arms(), records=rec, process="one loop", process_loc="lower right", panels=pan)
 
 
 B = {"S": ARM["S"], "SP": ARM["SP"], "SPw": ("from scratch, own $\\mu$, $37.5\\,\\sigma$", "orange", "s"), "LP": ARM["LP"], "LPs": ("fine-tuned, output row at lr$/9.6$", "purple", "^")}
@@ -210,7 +228,7 @@ def angle(tr):
 
 if __name__ == "__main__":
     tr, _ = R.load()
-    F = {f.__name__: f for f in (sizes, regions, traj, distance, blocks, second, btraj, width, angle)}
+    F = {f.__name__: f for f in (sizes, regions, traj, distance, similar, blocks, second, btraj, width, angle)}
     if sys.argv[1:] == ["--claims"]:
         sys.exit(width(tr, draw=False))
     for n in sys.argv[1:] or F:
