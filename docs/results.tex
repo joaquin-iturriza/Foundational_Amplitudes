@@ -16706,7 +16706,7 @@ From scratch the same events hold at most $0.505$. Training on the $25$ events l
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s29_events.pdf}}
-\caption{A few events hold the fine-tune's squared error, and without the $200$ largest errors the fine-tune is the more accurate network; without the ten largest it is not yet. Top: share of the summed $(\ln r)^2$, $r$ the predicted over the true $V/B$, in the $n$ events where a network's own errors are largest; bottom: the mean of $(\ln r)^2$ over the other events. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, last of $34000$ steps, on the
+\caption{A few events hold the fine-tune's squared error, and without the $200$ largest errors of each network, a cut set after the data, the fine-tune is the more accurate network; without the ten largest it is not yet. Top: share of the summed $(\ln r)^2$, $r$ the predicted over the true $V/B$, in the $n$ events where a network's own errors are largest; bottom: the mean of $(\ln r)^2$ over the other events. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, last of $34000$ steps, on the
 $46813$ to $46815$ events of the generated sample outside the seed's training sample and the $25$ events that span the ends of its range. Both networks standardize the target by the mean $\mu$ and width $\sigma$ of the pretrained parent's: fine-tuned from the parent after a fit of the output layer alone (``fitted head''), and from scratch. Left: batch $385$; middle: batch $385$, the $25$ events in the training sample; right: batch $177$.
 Lines: geometric mean over seeds (fine-tuned six, three, three; from scratch six), bands the lowest and highest seed.}
 \label{fig:ftedge_s29_events}
