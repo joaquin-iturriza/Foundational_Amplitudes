@@ -1269,11 +1269,22 @@
     "6",
     "7",
     "h"
+   ],
+   "yticks": [
+    0.2,
+    0.5,
+    1,
+    2,
+    5
+   ],
+   "ylim": [
+    0.12,
+    7
    ]
   },
   {
    "label": "",
-   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, fit on block $g$, $k=T$",
+   "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$, fit on $g$",
    "yscale": "log",
    "xlabel": "block $g$",
    "xticks": [

@@ -3790,7 +3790,7 @@
  "ncols": 3,
  "legend_spare": true,
  "xscale": "log",
- "process_loc": "lower right",
+ "process_loc": "upper left",
  "panels": [
   {
    "label": "",

@@ -4,10 +4,11 @@
   edge                     along k/T, after the data (words-check 2026-12-23): fitted-head fine-tune over scratch at the parent's standardization, same batch and lr, at the
                            three settings that have both: val median, val and train MSE(ln V/B), the linear fit on the last block's output; bands 2 se of the log ratio
   weights                  after the data: each group's distance from the start and the linear fit on each block's output at k = T
+  groups                   after the data: the distance from the start of the embedding, three blocks and the head along k/T
   traj                     along k/T: val median, val and train MSE(ln V/B), the blocks' distance from the start, the change per step, the momentum, the linear fit on
                            the last block's output
 The test events' distributions, true against predicted, and errors per region: s8_dist.py s23.
-    python3 analysis/ft_edge/s23_fig.py [--claims]   -> figs/ft_edge_s23_{settings,settings_mse,lr,traj,edge,weights}.{png,pdf}, data/s23_{...}_spec.json, data/s23_fig.json
+    python3 analysis/ft_edge/s23_fig.py [--claims]   -> figs/ft_edge_s23_{settings,settings_mse,lr,traj,edge,weights,groups}.{png,pdf}, data/s23_{...}_spec.json, data/s23_fig.json
 """
 import json, os, subprocess, sys
 
@@ -104,7 +105,7 @@ def edge():
                     cl.setdefault(key, {}).setdefault(n, {})[f"{k / TF.T:.3g}"] = {"ratio": R.r3(q), "band": R.r3(b)}
     arms = {n: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": "-"} for n, (_, _, l, c, m) in SETT.items()}
     arms |= {n + "b": {"label": None, "color": v[3], "band": True} for n, v in SETT.items()}
-    plot("edge", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "process_loc": "lower right",
+    plot("edge", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "process_loc": "upper left",
                   "panels": [{"label": "", "ylabel": "fine-tuned / scratch,\n" + y, "yscale": "log", "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1], "hlines": [1], "ylim": yl}
                              for (_, y, _), yl in zip(EDGE, ([1e-4, 50], [1e-7, 1e4], [1e-7, 1e4], [.05, 100]))]})
     # at k = T: the lead per region and on the training median, the head's and the blocks' distance
@@ -132,8 +133,29 @@ def weights():
     for a, (l, c, m) in LAB.items():
         arms |= {a: {"label": l, "color": c, "marker": m, "ms": 3, "line": "-"}, a + "b": {"label": None, "color": c, "band": True}}
     plot("weights", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "process_loc": "upper left", "panels": [
-        {"label": "", "ylabel": r"$\Delta_g(T,0)$", "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)", "xticks": list(range(10)), "xticklabels": ["e", *map(str, range(8)), "h"]},
-        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$, fit on block $g$, $k=T$", "yscale": "log", "xlabel": "block $g$", "xticks": list(range(8)), "xticklabels": list(map(str, range(8)))}]})
+        {"label": "", "ylabel": r"$\Delta_g(T,0)$", "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)", "xticks": list(range(10)), "xticklabels": ["e", *map(str, range(8)), "h"],
+         "yticks": [.2, .5, 1, 2, 5], "ylim": [.12, 7]},
+        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$, fit on $g$", "yscale": "log", "xlabel": "block $g$", "xticks": list(range(8)), "xticklabels": list(map(str, range(8)))}]})
+    return cl
+
+
+def groups():
+    """the fine-tune's head starts from the fitted output layer, its distance is from the parent's own: the fit is in it from the first step.
+    After the data (cold read 2026-12-23: the blocks were one median along training): the distance from the start of single groups of weights along k/T"""
+    tr, rec, cl = trajs(), [], {}
+    g = (("embedding_frames", "embedding"), ("block0", "block 0"), ("block4", "block 4"), ("block7", "block 7"), ("head", "head"))
+    for p, (k, _) in enumerate(g):
+        for a in LAB:
+            for q in sorted(tr[a][43]):
+                if q:
+                    v = [s[q]["dist_rel"][k] for s in tr[a].values()]
+                    TF.add(rec, p, a, q / TF.T, v)
+                    cl.setdefault(k, {}).setdefault(a, {})[f"{q / TF.T:.3g}"] = R.r3(R.gm(v))
+    arms = {}
+    for a, (l, c, m) in LAB.items():
+        arms |= {a: {"label": l, "color": c, "marker": m, "ms": 2.5, "line": "-"}, a + "b": {"label": None, "color": c, "band": True}}
+    plot("groups", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "process_loc": "lower left", "panel_loc": "upper left",
+                    "panels": [{"label": n, "ylabel": r"$\Delta_g(k,0)$", "yscale": "log", "ylim": [3e-8, 20], "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]} for _, n in g]})
     return cl
 
 
@@ -142,7 +164,7 @@ def main():
     F.draw(d, ("test", "val"), "settings", r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$", [1e-6, 2e-3], GROUPS, "s23", 2.4)
     F.draw(d, ("test_mse", "val_mse"), "settings_mse", r"MSE$(\ln V/B)$", [1e-10, 1e-3], GROUPS, "s23", 2.4)
     lr()
-    out = {"traj": traj(), "edge": edge(), "weights": weights()}
+    out = {"traj": traj(), "edge": edge(), "weights": weights(), "groups": groups()}
     json.dump(out, open(os.path.join(R.DATA, "s23_fig.json"), "w"), indent=1)
     if "--claims" in sys.argv:
         print(json.dumps(out))
