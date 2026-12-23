@@ -81,3 +81,13 @@ def test_history_variable_named_as_data_passes(two):
     assert why("grep -n 'FA_HISTORY_REWRITE=<reason>' notes.txt", r, "b1", tmp) is None
     assert "FA_HISTORY_REWRITE" in why("env FA_HISTORY_REWRITE=x git branch -f trunk HEAD~1", r, "b1", tmp)
     assert "FA_HISTORY_REWRITE" in why("export FA_HISTORY_REWRITE=x", r, "b1", tmp)
+
+
+def test_staged_binary_does_not_turn_the_check_off(two):
+    """a staged PNG made the guard's text-mode `git show :path` raise, and the check was skipped"""
+    r, g, tmp = two
+    g("add", "docs/results.tex")
+    (r / "f.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\xff\r")
+    g("add", "f.png")
+    w = why('git commit -m "kit_benchmark: x"', r, "b1", tmp)
+    assert w and "loop_r" in w

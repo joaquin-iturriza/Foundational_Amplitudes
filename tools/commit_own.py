@@ -21,7 +21,7 @@ is built in a temporary index and made with commit-tree + a compare-and-swap ref
 hook passes it), after the pre-commit and commit-msg hooks ran on that index; a HEAD that moved meanwhile rebuilds
 once. The real index entry of a committed path moves to the new blob only where it held the old HEAD blob.
 Known limit: a line two studies changed belongs to the last one to change it."""
-import fcntl, glob, json, os, re, subprocess, sys, tempfile, time
+import fcntl, glob, json, os, re, stat, subprocess, sys, tempfile, time
 from difflib import SequenceMatcher
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,7 +60,7 @@ def read_text(p):
     try:
         with open(p, encoding="utf-8", errors="surrogateescape", newline="") as f:   # newline="": CR bytes survive
             return f.read()
-    except OSError:
+    except (FileNotFoundError, NotADirectoryError):      # absent = None; any other error (permissions, I/O) must stop a commit
         return None
 
 
@@ -305,7 +305,11 @@ def take_file(path, study, extra, names, root=None, content=None):
         return new, ["section %s changed (not yours)" % n for n in left], new != head
     if c is None:
         return None, [], h is not None
-    if "\0" in cur_s(c) or "\0" in cur_s(h):        # a binary file has no lines to split: committed whole
+    if "\0" in cur_s(c) or "\0" in cur_s(h):        # a binary file has no lines to split: whole, or nothing when recorded to others
+        rec = view(path, cur, root)
+        oth = (set().union(*[b[6] for b in blocks(head, cur, rec, names, root)]) - take - {"?"}) if rec else set()
+        if oth:
+            return head, ["binary file recorded to %s" % ", ".join(sorted(oth))], False
         return cur, [], cur != head
     rec = view(path, cur, root)
     tex = path == "docs/results.tex"       # shared by every study: a block is also attributed by what it names
@@ -365,7 +369,8 @@ def expand(path, root=None):
         return [path]
     pre = "" if path in (".", "") else path.rstrip("/") + "/"
     got = [st[0] for st in status(root) if st[0].startswith(pre)]
-    changed = git("ls-files", "-m", "-d", "-o", "--exclude-standard", "--", path, root=root).stdout.decode().split("\n")
+    changed = git("ls-files", "-z", "-m", "-d", "-o", "--exclude-standard", "--", path, root=root).stdout.decode(
+        errors="surrogateescape").split("\0")
     return list(dict.fromkeys(got + [c for c in changed if c] + (["STUDIES.md"] if pre == "" else [])))
 
 
@@ -382,7 +387,10 @@ def status(root=None):
             continue
         if git("check-ignore", "-q", "--", st["path"], root=root).returncode == 0:
             continue                    # gitignored (and untracked): nothing to commit
-        cur = lines(read_text(os.path.join(root, st["path"])))
+        try:
+            cur = lines(read_text(os.path.join(root, st["path"])))
+        except OSError:
+            continue                    # unreadable: no count (a commit of it stops, read_text raises)
         rec = view(st["path"], cur, root)
         cnt = {}
         for b in blocks(lines(head_text(st["path"], root)), cur, rec, names, root):
@@ -396,10 +404,19 @@ def status(root=None):
 # ---- the commit --------------------------------------------------------------------------------------------------
 
 def mode_of(path, root):
+    """a regular file's mode from disk (git tracks only the owner's x bit); else HEAD's (a deletion), else 100644"""
+    try:
+        m = os.lstat(os.path.join(root, path)).st_mode
+        if stat.S_ISREG(m):
+            return "100755" if m & 0o100 else "100644"
+    except OSError:
+        pass
+    return head_mode(path, root) or "100644"
+
+
+def head_mode(path, root):
     r = git("ls-tree", "HEAD", "--", path, root=root).stdout.decode().split()
-    if r:
-        return r[0]
-    return "100755" if os.access(os.path.join(root, path), os.X_OK) else "100644"
+    return r[0] if r else None
 
 
 def run_hook(name, args, env, root):
@@ -428,7 +445,11 @@ def commit(study, extra, msg, paths, root=None, tries=2):
         git("read-tree", old, root=root, env=env, check=True)
         report, changed, blobs = [], [], {}
         for p in [e for q in paths for e in expand(q, root)]:
+            if os.path.islink(os.path.join(root, p)):
+                return 2, "%s is a symlink: commit_own does not take symlinks" % p
             new, left, ch = take_file(p, study, extra, names, root)
+            if new is not None and not ch:
+                ch = head_mode(p, root) not in (None, mode_of(p, root))     # a mode change alone is a change
             report += ["%s: left out %s" % (p, l) for l in left]
             if not ch:
                 continue

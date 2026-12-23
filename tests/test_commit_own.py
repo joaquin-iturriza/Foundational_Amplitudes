@@ -187,12 +187,12 @@ def test_study_commits_reads_trailer_list_and_studies_subject(repo, monkeypatch)
     monkeypatch.setattr(outbox, "GIT", str(r))
     monkeypatch.setattr(outbox, "ROOT", ROOT)
     base = g("rev-parse", "HEAD").strip()
-    (r / "a").write_text("1")
-    g("add", "a")
+    (r / "a.py").write_text("1")
+    g("add", "a.py")
     g("commit", "-qm", "STUDIES kit_benchmark: words-check recorded")
-    (r / "a").write_text("2")
+    (r / "a.py").write_text("2")
     g("commit", "-qam", "loop_r: x", "-m", "Studies: kit_benchmark")
-    (r / "a").write_text("3")
+    (r / "a.py").write_text("3")
     g("commit", "-qam", "hp_defaults: y")
     other = g("rev-parse", "--short=9", "HEAD").strip()
     (r / "plan").mkdir()
@@ -360,3 +360,72 @@ def test_staged_and_changed_on_disk_commits_disk_content(repo):
     rc, out = co.commit("loop_r", [], "loop_r: s", ["s.bin"], root=str(r))
     assert rc == 0, out
     assert _blob(r, "s.bin") == b"v2\r\x00\r"
+
+
+def test_binary_recorded_to_another_study_is_left_out_without_with(repo):
+    r, g, agent = repo
+    b = agent("b1", "kit_benchmark: worker")
+    (r / "d.bin").write_bytes(b"x\r\n\x00y\r\n")
+    g("add", "d.bin")
+    g("commit", "-qm", "bin")
+    (r / "d.bin").write_bytes(b"x\r\n\x00y\r\nz\r\n")
+    co.record("d.bin", "b1", {2}, root=str(r), agent_meta=b)
+    names = co.study_names(str(r))
+    assert co.foreign("d.bin", "loop_r", names, str(r))
+    rc, out = co.commit("loop_r", [], "loop_r: bin", ["d.bin"], root=str(r))
+    assert rc == 1 and "kit_benchmark" in out
+    assert _blob(r, "d.bin") == b"x\r\n\x00y\r\n"
+
+
+def test_unreadable_file_is_not_a_deletion(repo):
+    r, g, agent = repo
+    if os.geteuid() == 0:
+        pytest.skip("root reads mode 000")
+    (r / "u.py").write_text("x = 1\n")
+    g("add", "u.py")
+    g("commit", "-qm", "u")
+    (r / "u.py").chmod(0)
+    try:
+        with pytest.raises(PermissionError):
+            co.commit("loop_r", [], "loop_r: u", ["u.py"], root=str(r))
+    finally:
+        (r / "u.py").chmod(0o644)
+    assert _blob(r, "u.py") == b"x = 1\n"
+    assert co.read_text(str(r / "absent")) is None
+
+
+def test_mode_change_is_committed_alone_and_with_content(repo):
+    r, g, agent = repo
+    (r / "m.sh").write_text("echo 1\n")
+    g("add", "m.sh")
+    g("commit", "-qm", "m")
+    (r / "m.sh").chmod(0o755)
+    rc, out = co.commit("loop_r", [], "loop_r: mode", ["m.sh"], root=str(r))
+    assert rc == 0, out
+    assert g("ls-tree", "HEAD", "m.sh").split()[0] == "100755"
+    (r / "m.sh").chmod(0o644)
+    (r / "m.sh").write_text("echo 2\n")
+    rc, out = co.commit("loop_r", [], "loop_r: mode2", ["m.sh"], root=str(r))
+    assert rc == 0, out
+    assert g("ls-tree", "HEAD", "m.sh").split()[0] == "100644" and _blob(r, "m.sh") == b"echo 2\n"
+    (r / "n.sh").write_text("echo\n")                                # a new executable
+    (r / "n.sh").chmod(0o755)
+    assert co.commit("loop_r", [], "loop_r: new", ["n.sh"], root=str(r))[0] == 0
+    assert g("ls-tree", "HEAD", "n.sh").split()[0] == "100755"
+
+
+def test_symlink_refused(repo):
+    r, g, agent = repo
+    os.symlink("STUDIES.md", r / "link")
+    head = g("rev-parse", "HEAD")
+    rc, out = co.commit("loop_r", [], "loop_r: l", ["link"], root=str(r))
+    assert rc == 2 and "symlink" in out and g("rev-parse", "HEAD") == head
+
+
+def test_directory_commit_takes_non_ascii_names(repo):
+    r, g, agent = repo
+    (r / "analysis" / "loop_r").mkdir(parents=True)
+    (r / "analysis" / "loop_r" / "été.py").write_text("x = 1\n")
+    rc, out = co.commit("loop_r", [], "loop_r: x", ["analysis/loop_r"], root=str(r))
+    assert rc == 0, out
+    assert "x = 1" in g("-c", "core.quotepath=off", "show", "HEAD:analysis/loop_r/été.py")

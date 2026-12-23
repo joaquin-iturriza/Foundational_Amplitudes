@@ -517,7 +517,7 @@ def ownership(segs, cwd, inp):
             own = study or (me if me in names else None)
             bad = []
             for rel in [e for p in paths for e in co.expand(os.path.relpath(os.path.join(repo, p), top), top)]:
-                content = git(top, "show", ":" + rel).stdout if mode == "index" else None
+                content = (co.head_text(rel, top, rev="") or "") if mode == "index" else None   # bytes as the commit takes them; "" = staged deletion
                 if own is None:      # no study named: refused only when two or more owners' lines ride together
                     ow = co.owners(rel, names, top, content) - {"?"}
                     left = ["has lines of %s" % ", ".join(sorted(ow))] if len(ow) >= 2 else []
