@@ -1,0 +1,78 @@
+kit_twoloop_data step 42: e+e- -> u u~ g g at two loops, fine-tunes on V_2/B - U_2 at every D_train
+==================================================================================================
+The numbers read from KIT's data (measured spread, expected outcome) and the launch commands are in the gitignored
+backups/studies_kit.txt, "step 42".
+
+His words (2026-12-23)
+  On the figure of the two-loop u u~ g g fine-tunes (V_2/B): "Fig 6. Okay, but we had seen improvements on 2 loops from
+  fine tune, why not here, what's happening? We did see improvement in this case if I'm not misremembering, so what's
+  going on? And again? why so few cells? I already asked this."
+  On the V_2/B against V_2/B - U_2 comparison: "Fig 7 okay, but we already settled that we use V/B-U for two loop, why is
+  this still going?" (D963)
+  Earlier: D904 "it seems reasonable to stay towards the lower end of those ranges, perhaps not the smallest but the
+  second smallest. Maybe we run with a fixed batch size, and the lr found, and we settle it like that, to be consistent.";
+  D862 takes the tree + one-loop parent out of the two-loop figures; D907 the seed defines the training draw; D914 the
+  extra seeds (42, 43, 44); D920 "Search then" (fine-tunes on V_2/B - U_2 with their own search, g g -> t t~); D922 one
+  pretraining per parent.
+
+Question
+  On the target he settled, does a fine-tune beat training from scratch on u u~ g g, and at which D_train, with no
+  D_train missing for any model.
+
+Data in hand (no run needed)
+  From scratch on V_2/B - U_2: ho2_scrU2_uugg_n<D> at all six D_train (100, 316, 1000, 3162, 10000, 90000): an 8-trial
+  search of learning rate and batch, seeds 42-44 at the kept batch and at B2, the second-smallest offered batch, all scored
+  on the whole bulk_test with U_2 added back. Nothing from scratch is missing. Every one of these searches kept one of the
+  two smallest batches, and spent at least 7 of its 8 trials on those two.
+  Fine-tunes on this target exist only for g g -> t t~ (D920). For u u~ g g they exist on V_2/B only.
+
+Runs
+  12 searches, ho2_ftTU2srch_uugg_n<D> and ho2_ftTLLU2srch_uugg_n<D> at the six D_train (sweep/gen_ho2.py ftu2uugg): the
+  V_2/B fine-tune's own config (ho2_ftT_uugg_n<D>, ho2_ftTLL_uugg_n<D>: parent, steps, optimiser, inputs, learning-rate
+  window) with
+    data.target_loop_subtract=U2, fine_tune.target_switch=vbsu, data.eval_subsample=null, as D920 on g g -> t t~;
+    the batch choices cut to the two smallest (D904): the V_2/B searches of the tree parent never tried the smallest batch
+      at D_train 316, 3162 and 10000, and at 3162 and 10000 the re-search over the two smallest removed the gap to from
+      scratch (steps 35 and 39);
+    a fresh DyHPO seed, and a time limit from the measured walls.
+  8 trials each (waves 3, 3, 2), then the kept trial at seeds 42-44 (arm K) and, where the search kept the smallest batch,
+  at B2 with the learning rate found (arm F): sweep/submit_fixed_batch.py, as every other two-loop search.
+  Parents: ho2_pre_T (22 tree-level datasets, target R) and ho2_pre_TLL_uugg_perm (those, 7 one-loop datasets and the other
+  three two-loop sets on V/B, u u~ g g's own two-loop set held out). One pretraining each.
+
+Can the parents start on V_2/B - U_2
+  Yes, with nothing else. Neither parent subtracts U_2 (its data_stats.json: target_loop_subtract null);
+  target_switch=vbsu declares the change (experiment.check_frozen_target_over_born; tests/test_parent_target_stats.py
+  covers the R and the V/B parent onto U2), the same two kinds of parent and the same switch as D920 on g g -> t t~. The
+  target takes the parent's pooled mean and sigma (parent_shared, D746), as D920. On CC-IN2P3 both checkpoints are present,
+  the three u u~ g g pools are cached and pass the audit, and their U_2 sidecars match the pools and the current U_2
+  formula (checked 2026-12-23).
+
+What differs between the arms
+  Fine-tune against from scratch: the start; the target's standardisation (the parent's against its own); the learning-rate
+  window (each setting's law, a tenth of the centre to ten times it); layer decay (a fine-tune setting only); the batch
+  choices offered (two, against two to four of which from scratch spent at least 7 of 8 trials on the two smallest).
+  Same: training draw per seed, steps, optimiser, schedule, loss, test events, checkpoint rule.
+
+Measure and outcome rule
+  med|ln(|M|^2_pred/|M|^2_true)| first, MSE(ln|M|^2) beside it, on bulk_test; both batches always shown side by side.
+  Per D_train and parent: "beats" when all three seeds lie below from scratch's three, "loses" when all three lie above,
+  else "level" (fixed_batch_read.verdict; by chance one cell in 20 each way).
+  Per parent over the six D_train: x = ln(fine-tune / from scratch) per (D_train, seed), "yes" when its mean lies more than
+  2 standard errors below zero, "worse" when above, else "level" (u2_read.verdict, D920's rule).
+  Read at B2 (D904), the kept batch beside it. Labels per parent, checked in this order:
+  (1) "yes" at B2: fine-tuning helps on this target; the D_train that beat are named. Next: q q~ -> t t~, the last target
+      without fine-tunes on V_2/B - U_2, is proposed to him.
+  (2) not "yes" at B2, "yes" at the kept batch: the gain holds only where the learning rate was searched at the batch it is
+      used at. Next: a search at the fixed batch is proposed to him (his yes, D241).
+  (3) "yes" at neither: no gain on the settled target. Next: the V_2/B gain at 100 and 316 events is reported as from
+      scratch being poor there on V_2/B, and two-loop transfer is not extended to q q~ -> t t~.
+  A "worse" at either batch is said beside the label.
+
+Cost and time
+  96 search trials, 36 kept-batch runs, up to 36 at B2. Walls of the V_2/B fine-tune trials, same GPU
+  model (V100), network, data and steps (python3 analysis/kit_twoloop/fttb_fig.py cost42): 6 min (D_train 100) to 34 min
+  (90000) a run. 53 GPU-h in all, 42 if every search keeps B2, the searches alone 31.
+  Disk: about 9 MB a run (measured on CC-IN2P3), under 2 GB in all, against 34 GB free. No new cache.
+  Time limits 21 to 66 min.
+  Sites: CC-IN2P3 (inputs present, checked); lxplus when it is up again and holds the parents and pools. Not Jean Zay.
