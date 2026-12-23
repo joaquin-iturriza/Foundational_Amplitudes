@@ -15900,9 +15900,9 @@ to the truth. From left to right: the spread of $f$ over the target's; the root 
 $k'$, per step; that change over the error left at $k'$; its cosine with the direction that would remove that error; the norm of the head's row that gives the mean. First arm: from scratch with the
 target's own mean $\mu$ and width $\sigma$; HPs: hyperparameters; fine-tunes use the parent's $\mu$, $\sigma$, their head first fitted with the other weights fixed, or kept. Lines:
 geometric mean over seeds (arithmetic for the cosine), bands the lowest and highest seed. From scratch at the first arm's hyperparameters no checkpoints were kept at $T=8500$. Dotted
-vertical line: the end of the warmup.}
+vertical line: the end of the warmup. Five of the drawn points, each in one seed, miss the median stored during the run by $0.1$ to $0.4\%$, more than the check allows.}
 \label{fig:ftedge_s22_outputs}
-% allow: 3162 8500 34000 because the training size and the horizons
+% allow: 3162 8500 34000 0.1 0.4 because the training size, the horizons and the rounded range of the five misses (proxy_failed in s22_read.json)
 % figure: analysis/ft_edge/data/s22_outputs_spec.json (s22_read.py @abe16336b) drawn by tools/plot.py
 \end{figure}
 
