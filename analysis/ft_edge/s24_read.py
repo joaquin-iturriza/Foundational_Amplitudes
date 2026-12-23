@@ -241,6 +241,9 @@ def test_med():
         if a in CHANGE:   # over its own unchanged run, paired by seed
             l = np.log([out[a][q] / out[base(a)][q] for q in SEEDS])
             res[a]["over_unchanged"] = {"ratio": r3(np.exp(l.mean())), "b": r3(np.exp(2 * l.std(ddof=1) / np.sqrt(len(l))))}
+    for j in json.load(open(os.path.join(DATA, "s22c_read.json")))["join"]:   # the unchanged runs' selected step
+        if j["arm"] in CTL and j["seed"] in SEEDS:
+            res[j["arm"]].setdefault("best_step", {})[str(j["seed"])] = j["cont_best_step_abs"]
     return res
 
 
