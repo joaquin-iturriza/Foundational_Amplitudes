@@ -7,6 +7,7 @@
     python3 analysis/kit_benchmark/final_scalars.py ycut   # sigma_hat/sigma against y_cut and per limit class, seed medians
     python3 analysis/kit_benchmark/final_scalars.py bench  # the benchmark's own scores (its evaluate.py): bias, 99th percentile, weighted error, exponents, azimuth
     python3 analysis/kit_benchmark/final_scalars.py ft     # the tree fine-tunes beside the earlier LLoCa + Maitre fine-tunes
+    python3 analysis/kit_benchmark/final_scalars.py eff    # the efficiency of the second unweighting, per process and y_cut
 
 Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
@@ -88,10 +89,17 @@ def mse():
                     if k:
                         v = deep(V[p][k][reg], reg); m = float(np.median(v))
                         recs.append({"panel": i, "row": f"{P[p]} {name}", "arm": a, "x": m, "xerr": [m - min(v), max(v) - m]})
+                if i == 0:   # the MLP is trained from scratch only
+                    v = deep(rows(load("kit_zoom.json")[p], "MLP thr" if p == TT else "MLP log", "mse")[reg], reg); m = float(np.median(v))
+                    assert len(v) == 3, (p, v)
+                    recs.append({"panel": i, "row": f"{P[p]} {name}", "arm": "mlp", "x": m, "xerr": [m - min(v), max(v) - m]})
+                if i < 2 and p == TT:   # V/B, one seed
+                    f, k = (("kit_zoom_final_ttvirt_vb.json", "final_vb_lr"), ("kit_zoom_final_ttvirt_vb_B.json", "B_vb"))[i]
+                    recs.append({"panel": i, "row": f"{P[p]} {name}", "arm": "VB", "x": deep(rows(load(RF + f)[p], k, "mse")[reg], reg)[0], "xerr": [0, 0]})
                 if i == 1 and p == TT:
                     recs.append({"panel": i, "row": f"{P[p]} {name}", "arm": "factor42", "x": deep(V[p]["factor_B"][reg], reg)[0], "xerr": [0, 0]})
     draw({"kind": "rows", "records": recs,
-          "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "factor42": ARMS["factor42"],
+          "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "factor42": ARMS["factor42"], "VB": ARMS["VB"], "mlp": ARMS["mlp"],
                    "ft": {"label": "fine-tuned", "color": "green", "marker": "^", "dy": 0.22}},
           "panels": [{"label": q[0]} for q in panels], "xscale": "log", "xlabel": r"$\langle\log^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$",
           "row_in": 0.2, "join": False, "ticks_every": True, "legend": "upper left", "legend_panel": 1, "panel_loc": "upper right"}, "mse_seeds")
@@ -121,6 +129,34 @@ def mc():
           "row_in": 0.26, "band": 4, "join": False}, "mc_bias_seeds")
     q = {v: k for k, v in ROWS.items()}
     print(json.dumps({f"{q[d['row']]}.{d['arm']}": d["x"] for d in recs}))
+
+
+def eff():
+    """The efficiency of the second unweighting (the benchmark's end-user test): eps2 = <r>/r_max, r = |M|^2/|M_hat|^2 on the network's
+    events (reweighted exact ones), r_max its 0.999 quantile; three seeds. Bulk test events, then u u~ g g down to y_cut."""
+    recs, out = [], {}
+    def add(row, arm, v):
+        assert len(v) == 3, (row, arm, v)
+        m = float(np.median(v)); recs.append({"panel": 0, "row": row, "arm": arm, "x": m, "xerr": [m - min(v), max(v) - m]})
+        out[f"{row}.{arm}"] = {"med": m, "lo": min(v), "hi": max(v)}
+    G, J = {}, load(RF + "kit_mc_test_seeds34.json")
+    for run, r in J.items():
+        p = next(p for p in ROWS if run.startswith(f"kit_A_{p}_"))
+        G.setdefault((p, "factor" if "hpo_asym_cont" in run else "VBU" if "vbsu" in run else "R"), []).append(r["eff_x_q"])
+    for p in ROWS:
+        for (q, a), v in G.items():
+            if q == p:
+                add(SHORT[p] + ", bulk", a, v)
+    for k in (2, 3, 4):
+        J = load(f"{RF}kit_mc_ycut1e-{k}_seeds34.json")
+        for a, tag in (("R", "final_slim_seeds"), ("factor", "hpo_asym_cont_seeds")):
+            v = [J[f"kit_A_ee_uugg_me2_n100000_t1831_{tag}_seed{s}"]["eps2"] for s in (42, 43, 44)]
+            add(rf"{SHORT[UUGG]}, $y_{{\rm cut}}=10^{{-{k}}}$", a, [e["0.999"] if isinstance(e, dict) else e for e in v])
+    draw({"kind": "rows", "records": recs, "arms": {k: ARMS[k] for k in ("R", "VBU", "factor")}, "panels": [{"label": ""}], "xscale": "linear",
+          "xlabel": r"$\epsilon_2=\langle r\rangle/r_{\max}$", "row_in": 0.26, "join": False}, "mc_eff_seeds")
+    names = [f"{a}_{b}" for a, b in ((UUG, "bulk"), (UUGG, "bulk"), (TT, "bulk"), (UUGG, "y2"), (UUGG, "y3"), (UUGG, "y4"))]
+    order = list(dict.fromkeys(d["row"] for d in recs))
+    print(json.dumps({f"{names[order.index(k.rsplit('.', 1)[0])]}.{k.rsplit('.', 1)[1]}": v for k, v in out.items()}))
 
 
 def curves():
@@ -241,6 +277,35 @@ def bench():
     for m in "AB":   # the calls over the four scores' rows
         cs = [v["call"] for k, v in out.items() if f".{m}." in k and ".vs." in k]
         out[f"calls.{m}"] = {k: cs.count(c) for k, c in (("better", "better"), ("inside", "inside the bar"), ("worse", "worse"))}
+    # the same rule on every stratum of the limits, and the two scores that turn worse drawn per stratum
+    for m, i in (("A", 0), ("B", 1)):
+        n = out[f"strata.{m}"] = {"better": 0, "inside": 0, "worse": 0}
+        for p in DEEP:
+            for st in sorted({x.split("/")[1] for x in SETS[i, p, "final"][0]["strata"]} - {"bulk"}):
+                if st.startswith("azimuth"):
+                    continue
+                for name in ("bias", "p99", "weighted"):
+                    c = call(*(stat([FIG[name][0](r, st) for r in SETS[i, p, a]]) for a in ("final", "factor")))
+                    n["inside" if c["call"].startswith("inside") else c["call"]] += 1
+                    if c["call"] == "worse":
+                        print(f"WORSE {name}.{m}.{p}.{st}  R {c['R']:.3g}  bar {c['bar']:.3g}")
+    lab = {"final": ("a0", "a1"), "factor": ("a2", "a3"), "mlp": (None, "a4")}
+    for name in ("bias", "p99"):
+        recs = []
+        for a, keys in lab.items():
+            for i, k in ((1, keys[0]), (0, keys[1])):
+                for st in sorted({x.split("/")[1] for x in SETS[0, UUGG, "final"][0]["strata"]}) if k else ():
+                    if st.startswith("coll_qg_y"):
+                        v = [FIG[name][0](r, st) for r in SETS[i, UUGG, a]]; z = stat(v); lo, hi = map(float, st.split("_")[-2:])
+                        recs.append({"arm": k, "x": (lo * hi) ** 0.5, "y": z["med"], "yerr": [z["med"] - min(v), max(v) - z["med"]]})
+        R, F, L = ({k: ARMS[a][k] for k in ("color", "marker", "label")} for a in ("R", "factor", "mlp"))
+        nl, bk = lambda d: {k: v for k, v in d.items() if k != "label"}, {"line": "--", "open": True}
+        draw({"kind": "metric", "records": recs, "arms": {
+                "k0": {**R, "label": "final setup", "line": "", "key": True}, "k1": {**F, "line": "", "key": True}, "k2": {**L, "open": True, "line": "", "key": True},
+                "k_hard": {"label": "+hard", "color": "black", "marker": None, "key": True}, "k_bulk": {"label": "from scratch", "color": "black", "marker": None, "line": "--", "key": True},
+                "a0": nl(R), "a1": {**nl(R), **bk}, "a2": nl(F), "a3": {**nl(F), **bk}, "a4": {**nl(L), **bk}},
+              "xscale": "log", "yscale": "log", "xlabel": r"$y=s_{qg}/s$", "ylabel": FIG[name][1], "process": ROWS[UUGG], "process_loc": "lower left",
+              "legend": "upper left", "legend_pt": "min", "h_mult": 1.5, "fit_top": True, "fit_pad": 0.06}, f"bench_{name}_qg_strata")
     # the azimuth of g -> g g: rms over events of h = 2 <log10|M|^2 cos 2phi>_phi, truth's, and that of h_pred - h_true
     recs, ys = [], ("0.001", "1e-05", "1e-07")
     for y in ys:
@@ -292,4 +357,4 @@ def ft():
 
 
 if __name__ == "__main__":
-    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "bench": bench, "ft": ft}[sys.argv[1]]()
+    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "bench": bench, "ft": ft, "eff": eff}[sys.argv[1]]()
