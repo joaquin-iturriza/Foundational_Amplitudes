@@ -1,4 +1,5 @@
-agent_redesign [60]: every report waits for the batch, and a finding waits for its checks (design draft 2, 2026-12-23; draft 1 FIX, 8 items: 3, 5, 6 and 7 applied, 1, 2 and 4 met another way, said at the end)
+agent_redesign [60]: every report waits for the batch, and a finding waits for its checks (design draft 3, 2026-12-23; draft 1 FIX, 8 items: 3, 5, 6 and 7 applied, 1, 2 and 4 met another way, said at the end;
+draft 3 adds point 7, the iterating case in point 4, and cases 1b, 17, 20)
 
 HIS WORDS
 - "Updates should be batched, unless I ask for something to be done quickly or I'm actively iterating on it, then the
@@ -54,11 +55,27 @@ DESIGN
 4. At once: only the `- at once: "<his words>" (<date>)` line. It lets the study's next CHECKED report through, once (the
    entry stores the line's hash); an unchecked or ROUTINE one is held and leaves the line standing. His next words
    make a new line. A forgotten line therefore passes one report, not every one.
+   His words name two cases, and the line serves both. "I ask for something to be done quickly": the line quotes that.
+   "I'm actively iterating on it": the line quotes his comment on the thing (each comment is a new line, so each round's
+   checked result comes at once, for as long as he keeps commenting). Which study he is iterating on, and that ten comments
+   on ten figures are not it, is a reading of his words: the main session makes it, no code does (cause 1 was code doing
+   it). If it forgets the line, the result comes with the window, at most 10 minutes later, or in the reply to his next
+   typed message, which takes what is held (point 5).
 5. The hook runs no check on his typed message: held reports stay held, and it says "N held: run take before you
    answer". It runs one check for a report that has an at-once line or goes straight through (no holder, broken
    holder), after the report is stored; that one's note says what is missing.
 6. The holder wakes as before, except for a reviewer's report whose worker has ended (its meta says another agent
    launched it): that waits for the next take. ft_edge's check takes 2 s (was 25 to 30 s: it scanned git per reviewed commit).
+
+7. Two facts read that draft 2 left out:
+   - review_checks() also counts as an open review a reviewer (repo-reviewer, notes-editor, words-check, claudemd-keeper, or
+     a "cold read") that the reporting worker launched and that has not finished, read from the harness's own record beside
+     each agent's transcript (agentType, parentAgentId, finished) and a transcript written to in the last 30 minutes
+     (a dead one holds nothing for longer). So a worker that hands back while its reviewer runs is caught without the line.
+     On 237 hand-backs of 12-20 to 12-23 about 20 had such a reviewer, tonight's f2fcb9c2a8 (21:33) among them.
+   - a report that reaches the main session in mid-turn is stored and judged at the main session's next tool call
+     (context_note.py's PostToolUse, already registered for every call; main session only), and what is missing is put
+     beside it then. 12 such reports since 12-20: 10 were followed by a tool call in the same turn.
 
 EVIDENCE (the built code on copies; scratchpad rep3.py, replay.py; sections and HEAD of each moment from git)
 - 12-21 to 12-23, 264 reports of studies at their real take times: 112 not held back, 71 of them with the code line (their
@@ -74,6 +91,8 @@ EVIDENCE (the built code on copies; scratchpad rep3.py, replay.py; sections and 
 CASES (what handles it; piece touched)
  1. He iterates on one figure: his words in the line; the figure passes the moment its words-check is in, not at the next
     window. If he asks for the draft itself: `outbox.py show <id>`, in that turn. [at_once, prompt]
+1b. His one comment starts two workers of the study: the first checked result goes at once, the second with the window, or
+    at once on his next comment. [at_once]
  2. He asks a broad question about ten figures: no line is written; all is held; one message per 10 minutes, of finished
     results. [is_live and live_pre removed]
  3. He is away: as this afternoon. [unchanged]
@@ -95,12 +114,14 @@ CASES (what handles it; piece touched)
 14. A report with no finding (a submission, a handover): one line; what of it goes to him is said there.
 15. He asks directly for an unchecked number: `show <id>` prints it with what is missing on top. [show]
 16. He types while reports are held: take in that turn, one reply. If the main session skips it, the window comes. [prompt]
-17. A report arrives while the main session is mid-turn (8 from 12-20 to 12-23, none tonight): the harness puts it into
-    the turn with no hook. NOT FIXED: read in full, judged only at the next take. It costs no message of its own.
+17. A report arrives while the main session is mid-turn: the harness puts it into the turn with no prompt hook. Judged at the
+    next tool call (point 7). NOT COVERED: when no tool call follows (2 of 12), it is read in full and judged only at the
+    next take. It costs no message of its own. [context_note, queued_note]
 18. The checks cannot be read (git fails, section gone): held back, saying so.
 19. A worker records no words-check for a finished finding: its line shows it at once, the main session resumes it.
-20. A worker hands back an unchecked finding without the `- open review:` line and with a words-check recorded since the last
-    hand-back (its draft's): NOT CAUGHT. The rules text below asks for the line; tonight's workers wrote it.
+20. A worker hands back an unchecked finding without the `- open review:` line: caught when its reviewer still runs (point
+    7) or no words-check was recorded since the last hand-back. NOT COVERED: a review that ended in FIX, or one never started,
+    with the line forgotten and a words-check of the draft recorded. The rules text asks for the line. [review_checks]
 21. The main session states a number it read in a section or the notes: NOT FIXED; no hook sees where a sentence came from.
 22. The switch: hooks run the files on disk at each call; the running holder keeps the old module until its next restart
     (it reads only state "held", unchanged). An old registration calling `live` gets exit 0, nothing done.
@@ -115,6 +136,7 @@ WHERE THIS DEPARTS FROM THE REVIEW OF DRAFT 1
 - The holder still wakes for a worker's message (item 6): "do not tell Joaquin the count 6 of 29" (2d4959f52e) was one.
 
 TESTS (tests/test_words_outbox.py, 76 pass): the live tests go with the code; cases 1, 2, 4 to 8, 10 to 16, 18, 22, and a
+case 17 and 20's running reviewer, and a
 replay of tonight's 12 reports by study, time and what the sections and commits held.
 
 RULES TEXT (prepared as a diff through claudemd-keeper, not applied: it goes to him first)
