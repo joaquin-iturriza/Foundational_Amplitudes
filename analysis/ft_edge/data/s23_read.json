@@ -189,6 +189,114 @@
     "band": 17.9
    }
   },
+  "SP/S": {
+   "test": {
+    "ratio": 7.06,
+    "band": 2.76
+   },
+   "val": {
+    "ratio": 5.97,
+    "band": 1.62
+   },
+   "test_mse": {
+    "ratio": 2.22,
+    "band": 10.6
+   },
+   "val_mse": {
+    "ratio": 2.08,
+    "band": 13.3
+   }
+  },
+  "LPh/H": {
+   "test": {
+    "ratio": 1.52,
+    "band": 5.37
+   },
+   "val": {
+    "ratio": 0.364,
+    "band": 1.3
+   },
+   "test_mse": {
+    "ratio": 2.03,
+    "band": 4.25
+   },
+   "val_mse": {
+    "ratio": 25.6,
+    "band": 5.39
+   }
+  },
+  "LPh/S": {
+   "test": {
+    "ratio": 9.31,
+    "band": 5.44
+   },
+   "val": {
+    "ratio": 2.34,
+    "band": 1.28
+   },
+   "test_mse": {
+    "ratio": 1.62,
+    "band": 8.93
+   },
+   "val_mse": {
+    "ratio": 46.8,
+    "band": 13.7
+   }
+  },
+  "LPh/LP": {
+   "test": {
+    "ratio": 1.55,
+    "band": 16.7
+   },
+   "val": {
+    "ratio": 1.16,
+    "band": 1.38
+   },
+   "test_mse": {
+    "ratio": 0.364,
+    "band": 3.55
+   },
+   "val_mse": {
+    "ratio": 2.94,
+    "band": 3.3
+   }
+  },
+  "LP/SPatS": {
+   "test": {
+    "ratio": 1.21,
+    "band": 9.74
+   },
+   "val": {
+    "ratio": 0.37,
+    "band": 1.4
+   },
+   "test_mse": {
+    "ratio": 3.95,
+    "band": 5.05
+   },
+   "val_mse": {
+    "ratio": 5.25,
+    "band": 2.24
+   }
+  },
+  "LP/S": {
+   "test": {
+    "ratio": 6.0,
+    "band": 9.85
+   },
+   "val": {
+    "ratio": 2.02,
+    "band": 1.37
+   },
+   "test_mse": {
+    "ratio": 4.44,
+    "band": 10.9
+   },
+   "val_mse": {
+    "ratio": 15.9,
+    "band": 10.5
+   }
+  },
   "SPatS/S": {
    "test": {
     "ratio": 4.97,
@@ -314,114 +422,6 @@
     "ratio": 0.139,
     "band": 1.6
    }
-  },
-  "SP/S": {
-   "test": {
-    "ratio": 7.06,
-    "band": 2.76
-   },
-   "val": {
-    "ratio": 5.97,
-    "band": 1.62
-   },
-   "test_mse": {
-    "ratio": 2.22,
-    "band": 10.6
-   },
-   "val_mse": {
-    "ratio": 2.08,
-    "band": 13.3
-   }
-  },
-  "LPh/H": {
-   "test": {
-    "ratio": 1.52,
-    "band": 5.37
-   },
-   "val": {
-    "ratio": 0.364,
-    "band": 1.3
-   },
-   "test_mse": {
-    "ratio": 2.03,
-    "band": 4.25
-   },
-   "val_mse": {
-    "ratio": 25.6,
-    "band": 5.39
-   }
-  },
-  "LPh/S": {
-   "test": {
-    "ratio": 9.31,
-    "band": 5.44
-   },
-   "val": {
-    "ratio": 2.34,
-    "band": 1.28
-   },
-   "test_mse": {
-    "ratio": 1.62,
-    "band": 8.93
-   },
-   "val_mse": {
-    "ratio": 46.8,
-    "band": 13.7
-   }
-  },
-  "LPh/LP": {
-   "test": {
-    "ratio": 1.55,
-    "band": 16.7
-   },
-   "val": {
-    "ratio": 1.16,
-    "band": 1.38
-   },
-   "test_mse": {
-    "ratio": 0.364,
-    "band": 3.55
-   },
-   "val_mse": {
-    "ratio": 2.94,
-    "band": 3.3
-   }
-  },
-  "LP/SPatS": {
-   "test": {
-    "ratio": 1.21,
-    "band": 9.74
-   },
-   "val": {
-    "ratio": 0.37,
-    "band": 1.4
-   },
-   "test_mse": {
-    "ratio": 3.95,
-    "band": 5.05
-   },
-   "val_mse": {
-    "ratio": 5.25,
-    "band": 2.24
-   }
-  },
-  "LP/S": {
-   "test": {
-    "ratio": 6.0,
-    "band": 9.85
-   },
-   "val": {
-    "ratio": 2.02,
-    "band": 1.37
-   },
-   "test_mse": {
-    "ratio": 4.44,
-    "band": 10.9
-   },
-   "val_mse": {
-    "ratio": 15.9,
-    "band": 10.5
-   }
   }
  },
  "labels": {
@@ -436,6 +436,17 @@
    "followed": "unresolved"
   }
  },
+ "after_the_data_no_label": [
+  "ratios.SPatS/S",
+  "ratios.SPc/S",
+  "ratios.SP*/S",
+  "ratios.SP*/SP",
+  "ratios.SP*/SPatS",
+  "ratios.LP*/SP*",
+  "ratios.LP*/LP",
+  "selected_early",
+  "horizon6"
+ ],
  "outcome": "unresolved",
  "trend": {
   "new": {
@@ -446,7 +457,8 @@
   "all": {
    "rho": -0.408,
    "p": null,
-   "n": 21
+   "n": 21,
+   "note": "partly seen before the rule"
   },
   "supports": false
  },

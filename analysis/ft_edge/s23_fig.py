@@ -1,9 +1,13 @@
 """ft_edge step 23's figures (step23_design.txt), from s23_read.py's reads:
   settings, settings_mse   every 34000-step setting: test at the lowest-loss checkpoint, validation at the last step, one row per setting
   lr                       seed 42, the selected checkpoint: val median and MSE(ln V/B) against lr for every setting from scratch at the parent's standardization
-  traj                     along k/T: val median, val and train MSE(ln V/B), the blocks' distance from the start, the change per step, the momentum
+  edge                     along k/T, after the data (words-check 2026-12-23): fitted-head fine-tune over scratch at the parent's standardization, same batch and lr, at the
+                           three settings that have both: val median, val and train MSE(ln V/B), the linear fit on the last block's output; bands 2 se of the log ratio
+  weights                  after the data: each group's distance from the start and the linear fit on each block's output at k = T
+  traj                     along k/T: val median, val and train MSE(ln V/B), the blocks' distance from the start, the change per step, the momentum, the linear fit on
+                           the last block's output
 The test events' distributions, true against predicted, and errors per region: s8_dist.py s23.
-    python3 analysis/ft_edge/s23_fig.py [--claims]   -> figs/ft_edge_s23_{settings,settings_mse,lr,traj}.{png,pdf}, data/s23_{...}_spec.json, data/s23_fig.json
+    python3 analysis/ft_edge/s23_fig.py [--claims]   -> figs/ft_edge_s23_{settings,settings_mse,lr,traj,edge,weights}.{png,pdf}, data/s23_{...}_spec.json, data/s23_fig.json
 """
 import json, os, subprocess, sys
 
@@ -61,7 +65,7 @@ def trajs():
 
 
 def traj():
-    tr, rec, cl, qty = trajs(), [], {}, (*TF.OUT, *(w for w in WTS if w[0] != "dist_head"))
+    tr, rec, cl, qty = trajs(), [], {}, (*TF.OUT, *(w for w in WTS if w[0] != "dist_head"), ("fit_last", FIT, lambda s, k, kp: s["refit_blocks"]["b7"]))
     for p, (key, _, f) in enumerate(qty):
         for a in LAB:
             for x, v in series(tr[a], f, TF.T).items():
@@ -76,12 +80,69 @@ def traj():
     return cl
 
 
+FIT = r"$\mathrm{med}_{\rm val}|\ln r|$, fit on block 7"
+EDGE = (("val", r"$\mathrm{med}_{\rm val}|\ln r|$", lambda s: s["val"]["med_r"]), ("val_mse", r"MSE$_{\rm val}(\ln V/B)$", lambda s: s["val"]["mse"]),
+        ("train_mse", r"MSE$_{\rm train}(\ln V/B)$", lambda s: s["train"]["mse"]), ("last_block", FIT, lambda s: s["refit_blocks"]["b7"]))
+SETT = {"177": ("LPh", "H", "batch 177, lr $9.2\\times10^{-4}$", "purple", "X"), "385": ("LP", "SPatS", "batch 385, lr $1.8\\times10^{-3}$", "green", "D"),
+        "710": ("LP*", "SP*", "batch 710, lr $2.9\\times10^{-2}$", "#8c510a", "<")}
+
+
+def ratio(tr, x, y, k, f):
+    a, b = ([f(s[k]) for s in tr[z].values()] for z in (x, y))
+    return R.gm(a) / R.gm(b), R.band(a, b)
+
+
+def edge():
+    tr = {**TF.trajs(), **trajs()}
+    rec, cl = [], {}
+    for p, (key, _, f) in enumerate(EDGE):
+        for n, (x, y, *_) in SETT.items():
+            for k in sorted(tr[x][43]):
+                if k:
+                    q, b = ratio(tr, x, y, k, f)
+                    rec += [{"panel": p, "arm": n, "x": k / TF.T, "y": q}, {"panel": p, "arm": n + "b", "x": k / TF.T, "lo": q / b, "hi": q * b}]
+                    cl.setdefault(key, {}).setdefault(n, {})[f"{k / TF.T:.3g}"] = {"ratio": R.r3(q), "band": R.r3(b)}
+    arms = {n: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": "-"} for n, (_, _, l, c, m) in SETT.items()}
+    arms |= {n + "b": {"label": None, "color": v[3], "band": True} for n, v in SETT.items()}
+    plot("edge", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "process_loc": "lower right",
+                  "panels": [{"label": "", "ylabel": "fine-tuned / scratch,\n" + y, "yscale": "log", "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1], "hlines": [1], "ylim": yl}
+                             for (_, y, _), yl in zip(EDGE, ([1e-4, 50], [1e-7, 1e4], [1e-7, 1e4], [.05, 100]))]})
+    # at k = T: the lead per region and on the training median, the head's and the blocks' distance
+    e = {r: lambda s, r=r: s["val"]["regions"][r] for r in ("top10_M2", "bottom50_M2", "singular10_ymin", "rest")}
+    e |= {"train": lambda s: s["train"]["med_r"], "dist_head": lambda s: s["dist_rel"]["head"]}
+    cl["T"] = {n: {r: dict(zip(("ratio", "band"), map(R.r3, ratio(tr, x, y, TF.T, f)))) for r, f in e.items()} for n, (x, y, *_) in SETT.items()}
+    # each network's fall over the last interval of the checkpoints
+    cl["last_fall"] = {a: R.r3(R.gm([s[23320]["val"]["med_r"] / s[TF.T]["val"]["med_r"] for s in tr[a].values()])) for a in tr}
+    return cl
+
+
+def weights():
+    tr, rec, cl = trajs(), [], {}
+    g = ["embedding_frames", *(f"block{i}" for i in range(8)), "head"]
+    for a in LAB:
+        def put(p, x, v, key):
+            TF.add(rec, p, a, x, v)
+            cl.setdefault(key[0], {}).setdefault(a, {})[key[1]] = R.r3(R.gm(v))
+        end = [s[TF.T] for s in tr[a].values()]
+        for x, k in enumerate(g):
+            put(0, x, [s["dist_rel"][k] for s in end], ("dist_T", k))
+        for x in range(8):
+            put(1, x, [s["refit_blocks"][f"b{x}"] for s in end], ("fit_T", f"b{x}"))
+    arms = {}
+    for a, (l, c, m) in LAB.items():
+        arms |= {a: {"label": l, "color": c, "marker": m, "ms": 3, "line": "-"}, a + "b": {"label": None, "color": c, "band": True}}
+    plot("weights", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "process_loc": "upper left", "panels": [
+        {"label": "", "ylabel": r"$\Delta_g(T,0)$", "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)", "xticks": list(range(10)), "xticklabels": ["e", *map(str, range(8)), "h"]},
+        {"label": "", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$, fit on block $g$, $k=T$", "yscale": "log", "xlabel": "block $g$", "xticks": list(range(8)), "xticklabels": list(map(str, range(8)))}]})
+    return cl
+
+
 def main():
     d = R.seeds()
     F.draw(d, ("test", "val"), "settings", r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$", [1e-6, 2e-3], GROUPS, "s23", 2.4)
     F.draw(d, ("test_mse", "val_mse"), "settings_mse", r"MSE$(\ln V/B)$", [1e-10, 1e-3], GROUPS, "s23", 2.4)
     lr()
-    out = {"traj": traj()}
+    out = {"traj": traj(), "edge": edge(), "weights": weights()}
     json.dump(out, open(os.path.join(R.DATA, "s23_fig.json"), "w"), indent=1)
     if "--claims" in sys.argv:
         print(json.dumps(out))

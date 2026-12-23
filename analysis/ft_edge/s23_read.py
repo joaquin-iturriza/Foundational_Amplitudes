@@ -100,9 +100,11 @@ def settings():
 def main():
     d = seeds()
     q = lambda x, s: {m: {"ratio": r3(gm(d[x][m]) / gm(d[s][m])), "band": r3(band(d[x][m], d[s][m]))} for m in ("test", "val", "test_mse", "val_mse")}
-    pairs = [(x, s) for x in ("H", "M") for s in ("S", "SP", "SPatS")] + [("SPatS", "S"), ("SPc", "S"), ("SP*", "S"), ("SP*", "SP"), ("SP*", "SPatS"), ("LP*", "SP*"), ("LP*", "LP"), ("SP", "S"), ("LPh", "H"), ("LPh", "S"), ("LPh", "LP"), ("LP", "SPatS"), ("LP", "S")]
+    pairs = [(x, s) for x in ("H", "M") for s in ("S", "SP", "SPatS")] + [("SP", "S"), ("LPh", "H"), ("LPh", "S"), ("LPh", "LP"), ("LP", "SPatS"), ("LP", "S")]
+    after = [("SPatS", "S"), ("SPc", "S"), ("SP*", "S"), ("SP*", "SP"), ("SP*", "SPatS"), ("LP*", "SP*"), ("LP*", "LP")]   # step 22's pairs, not in step 23's design: no label
     out = {"n_seeds": {a: len(v["test"]) for a, v in d.items()}, "gm": {a: {m: r3(gm(v[m])) for m in ("test", "val", "test_mse", "val_mse")} for a, v in d.items()},
-           "ratios": {f"{x}/{s}": q(x, s) for x, s in pairs}, "labels": {}}
+           "ratios": {f"{x}/{s}": q(x, s) for x, s in pairs + after}, "labels": {},
+           "after_the_data_no_label": ["ratios." + "/".join(p) for p in after] + ["selected_early", "horizon6"]}
     for x in ("H", "M"):
         for m in ("test", "val"):
             rb = [f(d[x][m], d[s][m]) for s in ("SP", "S") for f in (lambda u, v: gm(u) / gm(v), band)]   # unrounded
@@ -114,7 +116,7 @@ def main():
     out["outcome"] = (f"hyperparameters were part of the cost ({', '.join(good)})" if good else "unresolved" if "unresolved" in f else "no better setting found")
     s = settings()
     lo, hi = LR_TREND
-    out["trend"] = {"new": trend([r for r in s if r["src"] == "second search" and lo <= r["lr"] <= hi]), "all": trend(s)}   # all: partly seen before the rule
+    out["trend"] = {"new": trend([r for r in s if r["src"] == "second search" and lo <= r["lr"] <= hi]), "all": {**trend(s), "note": "partly seen before the rule"}}
     out["trend"]["supports"] = out["trend"]["new"]["rho"] > 0 and out["trend"]["new"]["p"] < 0.05
     out["settings"] = s
     # descriptive, after the data: the runs of step 23 whose lowest validation loss is not at the last step

@@ -74,6 +74,8 @@ def per_arm(s):
         a = NAME.get(a, a) if s in JOIN else a
         if a not in INVALID.get(s, ()):
             by.setdefault(a, []).append(v)
+    n = {a: len(v) for a, v in by.items()}
+    assert s != "s23" or all(n.get(a) == k for a, k in {"S": 6, "SP": 6, "H": 6, "M": 6, "LPh": 3}.items()), n   # the captions' seeds
     return by
 
 
