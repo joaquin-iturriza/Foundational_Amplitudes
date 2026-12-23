@@ -28,6 +28,9 @@ done
 [ "$1" = "--" ] && shift
 # run_trial.py would train in <run dir>_r1 while this script writes its steps and trajectory into <run dir> (a requeued or duplicate job)
 [ -e "$RUN_DIR" ] && { echo "job_traj.sh: $RUN_DIR exists: a rerun takes a new trial index"; exit 4; }
+# two starts within seconds both pass the line above: mkdir is atomic, one of them gets the claim (beside run_trial.py's own)
+CLAIM="$(dirname "$RUN_DIR")/.claims/$(basename "$RUN_DIR").job"
+mkdir -p "$(dirname "$CLAIM")" && mkdir "$CLAIM" || { echo "job_traj.sh: $CLAIM not claimed (taken by another start of this run): a rerun takes a new trial index"; exit 4; }
 # Jean Zay's TMPDIR is the node's shared /tmp, which filled up under 19 of 21 step-9/10 runs (2026-12-14, "file write
 # failed" at the per-step checkpoints): there the per-job Lustre JOBSCRATCH (removed with the job) holds them
 STEPDIR="${JOBSCRATCH:-${TMPDIR:-$SCRATCH}}/ft_edge_steps_${SLURM_JOB_ID:-$$}"
