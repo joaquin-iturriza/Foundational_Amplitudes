@@ -1,0 +1,112 @@
+{
+ "sp42_val_med": 8.730290119274287e-06,
+ "rows": [
+  {
+   "trial": 1630,
+   "hp": {
+    "training.batchsize": 1108,
+    "training.lr": 0.0002207104367486907
+   },
+   "loss": 8.924402994381353e-09,
+   "best_step": 34000,
+   "val_med": 0.00016615698405075818
+  },
+  {
+   "trial": 639,
+   "hp": {
+    "training.batchsize": 236,
+    "training.lr": 0.009823734822256307
+   },
+   "loss": 2.2655901460444383e-10,
+   "best_step": 34000,
+   "val_med": 3.258981632825453e-05
+  },
+  {
+   "trial": 949,
+   "hp": {
+    "training.batchsize": 2148,
+    "training.lr": 0.004414047841044664
+   },
+   "loss": 2.6234439065575543e-09,
+   "best_step": 34000,
+   "val_med": 7.417260121656e-06
+  },
+  {
+   "trial": 136,
+   "hp": {
+    "training.batchsize": 177,
+    "training.lr": 0.0014293311421315488
+   },
+   "loss": 1.7355345598157879e-09,
+   "best_step": 33320,
+   "val_med": 2.104279883496929e-05
+  },
+  {
+   "trial": 1032,
+   "hp": {
+    "training.batchsize": 177,
+    "training.lr": 0.0009158972426104524
+   },
+   "loss": 1.4295623712579086e-10,
+   "best_step": 34000,
+   "val_med": 1.0975454188155709e-05
+  },
+  {
+   "trial": 8,
+   "hp": {
+    "training.batchsize": 177,
+    "training.lr": 0.000280089431881734
+   },
+   "loss": 1.4928316360851568e-09,
+   "best_step": 34000,
+   "val_med": 6.244484757189639e-05
+  },
+  {
+   "trial": 887,
+   "hp": {
+    "training.batchsize": 178,
+    "training.lr": 0.015603530165103673
+   },
+   "loss": 5.715524650784509e-10,
+   "best_step": 34000,
+   "val_med": 3.0408242309931666e-05
+  },
+  {
+   "trial": 1911,
+   "hp": {
+    "training.batchsize": 178,
+    "training.lr": 0.004525580930643002
+   },
+   "loss": 2.5048876167721446e-10,
+   "best_step": 33320,
+   "val_med": 1.7927633962244727e-05
+  }
+ ],
+ "H": {
+  "trial": 1032,
+  "hp": {
+   "training.batchsize": 177,
+   "training.lr": 0.0009158972426104524
+  },
+  "loss": 1.4295623712579086e-10,
+  "best_step": 34000,
+  "val_med": 1.0975454188155709e-05,
+  "over_sp42": 1.2571694683919683,
+  "gate_applies": true,
+  "gated": false
+ },
+ "M": {
+  "trial": 949,
+  "hp": {
+   "training.batchsize": 2148,
+   "training.lr": 0.004414047841044664
+  },
+  "loss": 2.6234439065575543e-09,
+  "best_step": 34000,
+  "val_med": 7.417260121656e-06,
+  "over_sp42": 0.8496006456051848,
+  "gate_applies": true,
+  "gated": false
+ },
+ "failed": []
+}
