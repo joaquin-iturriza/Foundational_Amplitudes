@@ -59,7 +59,7 @@ def gluon_flags(path, card):
                if not any(abs(e["pdg"]) in T.UNPHYSICAL or abs(e["pdg"]) >= 9000000 for e in d["edges"])]
     out = []
     for d in dgs:
-        at = [[e["pdg"] for e in d["edges"] if i in (e["u"], e["v"])] for i in range(len(d["nodes"]))]
+        at = [[abs(e["pdg"]) for e in d["edges"] if i in (e["u"], e["v"])] for i in range(len(d["nodes"]))]
         if any(T.vertex_log_c2(at[i], cd)[0] == float("-inf") for i, nd in enumerate(d["nodes"]) if nd["kind"] == "vertex"):
             continue
         out.append([21 in at[e["u"]] + at[e["v"]] for e in d["edges"] if not (e["external"] or e.get("in_loop"))])
@@ -291,6 +291,15 @@ def selftest():
         assert abs(F[f][0] - want) < 1e-9, (f, F[f], want)
     assert held(1, False, True, True) and not held(1, False, True, False) and not held(6, True, True, True)
     assert held(23, False, True, False) and not held(24, False, False, False)
+    import tempfile         # an incoming gluon is stored as -21: q g~ -> q g's quark line still has its gluon
+    ed = lambda u, v, q, x: {"u": u, "v": v, "pdg": q, "external": x}
+    nd = [{"kind": "external"}] * 4 + [{"kind": "vertex"}] * 2
+    doc = {"subprocesses": [{"diagrams": [{"nodes": nd, "edges": [ed(0, 4, 2, True), ed(1, 4, -21, True), ed(4, 5, 2, False),
+                                                                  ed(5, 2, 2, True), ed(5, 3, 23, True)]}]}]}
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
+        json.dump(doc, f)
+        f.flush()
+        assert gluon_flags(f.name, None) == [[True]]
     print("selftest ok")
 
 
