@@ -1,0 +1,19 @@
+# producer: /home/joaquin/work/FA/tools/plot.py 649db197930b110f3a00ee61f99055e423e3e17f
+# data: 320ee6f34ea125cc85c082f8885f1f11e09f3df4
+ylabel: $(q_{84}-q_{16})/2$
+ylabel: $\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$
+ylabel: $\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$
+ylabel: MSE$(\ln|\mathcal{M}|^2)$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+xlabel: $(q_{84}-q_{16})/2$ of $\ln(C/I)$,\n$C=|\Sigma_d A_d|^2$, $I=\Sigma_d|A_d|^2$
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$(q_{84}-q_{16})/2$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$\\mathrm{med}\\,|\\Delta|,\\ \\Delta=\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "$\\mathrm{med}\\,|\\Delta_{F_g}|\\,/\\,\\mathrm{med}\\,|\\Delta_{F_R}|$"}
+axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$", "y": "MSE$(\\ln|\\mathcal{M}|^2)$"}
+interference $\ln(C/I)$
+target $\ln(|\mathcal{M}|^2/F_g)$
+network trained with $F_R$
+network trained with $F_g$
+$F_g$ over $F_R$; dotted: equal errors

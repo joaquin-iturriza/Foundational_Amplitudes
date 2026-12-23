@@ -14,7 +14,7 @@ predictions (per_event.py, data/per_event.json); Delta = ln(|M|^2_pred/|M|^2_tru
 
     python analysis/fg_preproc/pair_why.py level      figs/fgpair_level_size, figs/fgpair_level_why; prints numbers
     python analysis/fg_preproc/pair_why.py rest       what the account leaves: the worst three refitted, the loop probes; prints
-    python analysis/fg_preproc/pair_why.py interf     figs/fgpair_interf_spread, figs/fgpair_interf_error; prints numbers
+    python analysis/fg_preproc/pair_why.py interf     figs/fgpair_interf_bins, figs/fgpair_interf_error; prints numbers
     python analysis/fg_preproc/pair_why.py claims     the numbers of docs/results.tex, one JSON line
     python analysis/fg_preproc/pair_why.py selftest
 """
@@ -233,7 +233,7 @@ def level():
                 d[f"{fk}_{k}_med_abs"] = round(float(np.median([abs(M[(fk, k, n)]) for n in ns])), 2)
             o = [off[n]["g"]["bias"] for n in ns]
             d[f"{fk}_rho_offg"] = round(float(spearmanr(o, [M[(fk, "T_g", n)] for n in ns]).statistic), 2)
-        # the F_g network's level against the count fit's guess T_hat - med T : its slope
+        # the F_g network's level against the count fit's guess T_hat - med T: its slope
         d["add_slope_offg"] = round(float(np.polyfit([-M[("add", "T_g", n)] for n in ns],
                                                      [off[n]["g"]["bias"] for n in ns], 1)[0]), 2)
         d["add_slope_offR"] = round(float(np.polyfit([-M[("add", "T_R", n)] for n in ns],
@@ -453,40 +453,35 @@ def interf():
                       "n_ngraphs_eq_ndiag": sum(x["ngraphs"] == x["n_diag"] for x in per),
                       "ngraphs_ne_ndiag": [[x["proc"], x["ngraphs"], x["n_diag"]] for x in per if x["ngraphs"] != x["n_diag"]],
                       "gauges": sorted({D[p]["gauge"] for p in D}, key=str)}))
-    # figure B1, per probe: the spread over events of T_g against that of ln(C/I) (T_g is the interference on y = x),
-    # then each run's med|Delta| and MSE against the spread of ln(C/I) (which probes become harder)
-    recs = []
-    for x in per:
-        recs.append({"panel": 0, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"], "y": x["sd_Tg"]})
-        recs.append({"panel": 2, "arm": "lose" if x["lr"] > LOSE else "probe", "x": x["sd_CI"],
-                     "y": x["m_g"] / x["m_R"]})
-        if x["proc"] == "dc_ddx_zzz":   # the process that raised the question, marked where it sits
-            recs += [{"panel": 0, "arm": "zzz", "x": x["sd_CI"], "y": x["sd_Tg"]},
-                     {"panel": 2, "arm": "zzz", "x": x["sd_CI"], "y": x["m_g"] / x["m_R"]}]
-        for a in "gR":
-            recs += [{"panel": 1, "arm": a, "x": x["sd_CI"], "y": x["m_" + a]},
-                     {"panel": 3, "arm": a, "x": x["sd_CI"], "y": x["mse_" + a]}]
-    hi = max(max(x["sd_CI"], x["sd_Tg"]) for x in per) * 1.1
-    recs += [{"panel": 0, "arm": "diag", "x": 0, "y": 0}, {"panel": 0, "arm": "diag", "x": hi, "y": hi},
-             {"panel": 2, "arm": "one", "x": 0, "y": 1}, {"panel": 2, "arm": "one", "x": hi, "y": 1}]
-    ytop = 1.6 * max(x["sd_Tg"] for x in per)   # the data's range, with room for the legend
-    sp = "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$"
-    draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_spread"), "records": recs, "ncols": 2,
-          "sharey": False, "legend": "upper left", "panel_loc": "lower right", "xlabel": sp, "legend_each": True,
-          "xlim": [-0.3, hi],
-          "panels": [{"label": "", "ylabel": r"$(q_{84}-q_{16})/2$ of $\ln(|\mathcal{M}|^2/F_g)$", "ylim": [0, ytop]},
-                     {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$", "yscale": "log"},
-                     {"label": "", "ylabel": r"$\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$", "yscale": "log"},
-                     {"label": "", "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"}],
-          "arms": {"probe": {"label": "held-out process", "color": "black", "marker": "o", "line": "", "ms": 3},
-                   "lose": {"label": "process where the $F_g$ network\nis worse beyond seed spread", "color": "black", "marker": "o",
-                            "line": "", "ms": 6, "open": True},
-                   "g": {"label": r"network trained on $\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "ms": 3},
-                   "R": {"label": r"network trained on $\ln(|\mathcal{M}|^2/F_R)$", "color": "C1", "marker": "s", "line": "",
-                         "ms": 3, "open": True},
-                   "zzz": {"label": r"$d\bar d\to ZZZ$", "color": "C3", "marker": "*", "line": "", "ms": 9},
-                   "one": {"label": "equal errors", "color": "grey", "marker": None, "line": ":"},
-                   "diag": {"label": "$y=x$", "color": "grey", "marker": None, "line": "--"}}})
+    # figure B1, medians with error bars over the probes in four ranges of the spread of ln(C/I) (in place of one marker
+    # per probe): the spread of T_g beside that of ln(C/I), each run's med|Delta| and MSE, and the runs' error ratio
+    s0 = lambda x: x["sd_CI"]
+    bins = [("none", [x for x in per if x["corr_CI_rest"] is None]), ("below 1", [x for x in wi if s0(x) < 1]),
+            ("1 to 2", [x for x in wi if 1 <= s0(x) <= 2]), ("above 2", [x for x in wi if s0(x) > 2])]
+    assert sum(len(b) for _, b in bins) == len(per)
+    recs, ib = [], {"interf_bins": [len(b) for _, b in bins]}
+    for i, (_, b) in enumerate(bins):
+        for panel, arm, dx, f in ((0, "CI", -0.08, s0), (0, "Tg", 0.08, lambda x: x["sd_Tg"]),
+                                  (1, "R", -0.08, lambda x: x["m_R"]), (1, "g", 0.08, lambda x: x["m_g"]),
+                                  (2, "ratio", 0, lambda x: x["m_g"] / x["m_R"]),
+                                  (3, "R", -0.08, lambda x: x["mse_R"]), (3, "g", 0.08, lambda x: x["mse_g"])):
+            m, e = med_err([f(x) for x in b])
+            recs.append({"panel": panel, "arm": arm, "x": i + dx, "y": m, "yerr": e})
+            ib.setdefault(f"p{panel}_{arm}", []).append(round(m, 3))
+    print(json.dumps(ib))
+    tick = {"xticks": [0, 1, 2, 3], "xticklabels": [k for k, _ in bins], "label": ""}
+    draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_bins"), "records": recs, "ncols": 2, "sharey": False,
+          "legend": "upper left", "legend_each": True, "xlim": [-0.5, 3.5],
+          "xlabel": "$(q_{84}-q_{16})/2$ of $\\ln(C/I)$,\n$C=|\\Sigma_d A_d|^2$, $I=\\Sigma_d|A_d|^2$",
+          "panels": [{**tick, "ylabel": "$(q_{84}-q_{16})/2$"},
+                     {**tick, "ylabel": r"$\mathrm{med}\,|\Delta|,\ \Delta=\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})$", "yscale": "log"},
+                     {**tick, "ylabel": r"$\mathrm{med}\,|\Delta_{F_g}|\,/\,\mathrm{med}\,|\Delta_{F_R}|$", "yscale": "log", "hlines": [1], "yticks": [0.1, 0.2, 0.5, 1]},
+                     {**tick, "ylabel": r"MSE$(\ln|\mathcal{M}|^2)$", "yscale": "log"}],
+          "arms": {"CI": {"label": r"interference $\ln(C/I)$", "color": "black", "marker": "D", "line": ""},
+                   "Tg": {"label": r"target $\ln(|\mathcal{M}|^2/F_g)$", "color": "C0", "marker": "o", "line": "", "open": True},
+                   "R": {"label": "network trained with $F_R$", "color": "C1", "marker": "s", "line": ""},
+                   "g": {"label": "network trained with $F_g$", "color": "C0", "marker": "o", "line": ""},
+                   "ratio": {"label": "$F_g$ over $F_R$; dotted: equal errors", "color": "black", "marker": "o", "line": ""}}})
     # figure B2: per sqrt(s_hat) quintile (the digit, 1 the lowest), med|Delta| of each run against the spread of
     # ln(C/I) there; the three probes where the F_g target loses, then d d~ -> ZZZ for contrast
     show = [x["proc"] for x in lose] + ["dc_ddx_zzz"]
@@ -545,6 +540,8 @@ def claims():
                 out.setdefault("probe", {})[d["probe"]] = d
             elif "parts_group" in d:
                 out.setdefault("parts", {})[str(d["parts_group"])] = d
+            elif "interf_bins" in d:
+                out["interf_bins"] = d
             elif "proc" in d:
                 out.setdefault("proc", {})[d["proc"]] = d
             else:

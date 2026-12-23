@@ -3,10 +3,12 @@ explain why?"): where the catalog_v4 F_g / F_R pair's F_g arm loses, and the tar
 
     python analysis/fg_preproc/fails.py offsets    figs/fails_offset, figs/fails_shape: per group, each probe's level
                                                    offset |med Delta| and spread med|Delta - med Delta|, both arms
-    python analysis/fg_preproc/fails.py pairs      figs/fails_offset_pairs: per held-out probe, F_g's |med Delta| against F_R's
+    python analysis/fg_preproc/fails.py pairs      per held-out group: probes where F_g's |med Delta| is smaller than F_R's; prints
+    python analysis/fg_preproc/fails.py level      figs/fails_level: per held-out group, the median |med Delta| of
+                                                   both runs, and how far the content fit misses med T
     python analysis/fg_preproc/fails.py summary    per group: m_g, m_R, log10(m_g/m_R), probes worse/better, offset-dominated
-    python analysis/fg_preproc/fails.py content    figs/fails_content: each held-out probe's (tree, one loop) level offset med Delta
-                                                   against its med T minus the level a linear fit of the trained
+    python analysis/fg_preproc/fails.py content    prints each held-out group's (tree, one loop) rank correlation of its level offset med Delta
+                                                   with its med T minus the level a linear fit of the trained
                                                    processes' med T on particle content (species counts) gives it
     python analysis/fg_preproc/fails.py parts      figs/fails_parts: per group, the coupling and propagator parts of
                                                    ln F_R - ln F_g (data/fg_factors.json)
@@ -73,9 +75,6 @@ def group(x, pdgs):
     return 6 if g else 5
 
 
-# held-out groups 0-4 drawn as points (fails_offset_pairs, fails_content): one colour and marker each, none of them
-# the arms' blue (F_g) or vermillion (F_R)
-GSTYLE = {0: ("green", "s"), 1: ("purple", "o"), 2: ("black", "^"), 3: ("grey", "D"), 4: ("yellow", "*")}
 GROUPS = ["held out, no external gluon", "held out, external gluons", "held out, no trained neighbour",
           "held out, one loop", r"held out, loop-induced $gg\to ZH$", "trained, no external gluon",
           "trained, external gluons", "trained, loop-induced"]
@@ -121,8 +120,7 @@ def offsets():
 
 
 def pairs():
-    """figs/fails_offset_pairs: per held-out probe, |med Delta| of the F_g run against the F_R run's (y = x dashed),
-    one panel per held-out group of figs/fails_offset (gg->ZH with the one-loop probes, its own marker)"""
+    """per held-out group, |med Delta| of the F_g run beside the F_R run's, probe by probe"""
     pair, S, L = load()
     rows = [x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]]
     recs = []
@@ -133,12 +131,6 @@ def pairs():
     lo = min(v for d in recs for v in (d["x"], d["y"]) if v > 0)
     for d in recs:   # shortcut: an exact zero offset (none in the pair's reads) would vanish on log axes
         assert d["x"] > 0 and d["y"] > 0, (d, lo)
-    arms = {str(gi): {"label": None, "color": c, "marker": m, "ms": 6 if m == "*" else 3} for gi, (c, m) in GSTYLE.items()}
-    draw({"kind": "diag", "out": os.path.join(FIGS, "fails_offset_pairs"), "arms": arms, "records": recs,
-          "panels": [{"label": GROUPS[i]} for i in range(5)], "ncols": 5, "legend_panel": 4, "same_y": True,
-          "diag_label": "$y=x$", "xscale": "log", "yscale": "log", "legend": "lower right",
-          "xlabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_R$",
-          "ylabel": r"$|\mathrm{med}\,\Delta|$, $\ln|\mathcal{M}|^2-\ln F_g$"})
     for i in range(5):   # per panel: probes, how many F_g's offset is smaller, median log10 of the offsets' ratio g/R
         r = [d for d in recs if d["panel"] == i]
         print(json.dumps({"panel": i, "n": len(r), "g_smaller": sum(d["y"] < d["x"] for d in r),
@@ -186,9 +178,9 @@ def content_fit(L, k):
 
 
 def content():
-    """figs/fails_content: per held-out probe of groups 0-3 (tree probes and one-loop probes), the arm's level offset
-    med Delta against how far its med T lies from the particle-content fit of the trained processes' levels, one
-    panel per target"""
+    """per held-out probe of groups 0-3 (tree probes and one-loop probes), the arm's level offset med Delta and how far
+    its med T lies from the particle-content fit of the trained processes' levels: per group and target, the median
+    distance and the two's rank correlation; returns the records {panel (0 F_g, 1 F_R), arm (the group), x, y}"""
     pair, S, L = load()
     rows = [x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]
             and group(x, L[x["name"]]["pdgs"]) in (0, 1, 2, 3, 4)]
@@ -204,17 +196,37 @@ def content():
             out[(k, gi)] = {"target": k, "group": GROUPS[gi], "n": len(r), "fit_rms_trained": round(rms, 3), "n_fit": n_fit,
                             "med_abs_x": round(float(np.median([abs(d["x"]) for d in r])), 3),
                             "rho_x_offset": round(float(spearmanr([d["x"] for d in r], [d["y"] for d in r]).statistic), 3)}
-    arms = {str(gi): {"label": GROUPS[gi], "color": c, "marker": m, "line": "", "ms": 6 if m == "*" else 3}
-            for gi, (c, m) in GSTYLE.items()}
-    xs, ys = [d["x"] for d in recs], [d["y"] for d in recs]
-    pad = lambda v: [min(v) - 0.04 * (max(v) - min(v)), max(v) + 0.04 * (max(v) - min(v))]
-    draw({"kind": "panels", "out": os.path.join(FIGS, "fails_content"), "arms": arms, "records": recs,
-          "panels": [{"label": ARMS["g"]["label"]}, {"label": ARMS["R"]["label"]}], "legend_panel": 1,
-          "xlim": pad(xs), "ylim": pad(ys),
-          "xlabel": r"$\mathrm{med}\,T-\hat T(n_{\rm species})$", "ylabel": rf"$\mathrm{{med}}\,\Delta$,  ${DELTA}$",
-          "panel_loc": "upper right", "legend": "lower left"})
     for v in out.values():
         print(json.dumps(v))
+    return recs
+
+
+def level():
+    """figs/fails_level, medians with error bars (Joaquin 2026-12-23 on such a scatter: "It's not clear at all what's going
+    on here") in place of the one-marker-per-process fails_offset_pairs and fails_content. Left: per held-out group, the
+    median |med Delta| of each run. Right: the median distance of med T from the content fit, tree and one-loop probes:
+    the fit holds no loop-induced process, so gg -> ZH has none."""
+    from pair_why import med_err
+    pair, S, L = load()
+    rows = [x for x in S["rows"] if x["lr"] is not None and x["axis"] in S["design_sets"]]
+    of = {gi: [x for x in rows if group(x, L[x["name"]]["pdgs"]) == gi] for gi in range(5)}
+    fit = content()
+    recs = []
+    for gi, xs in of.items():
+        for i, (a, dy) in enumerate((("g", 0.13), ("R", -0.13))):
+            sets = [(0, [abs(read(pair, x)[a]["bias"]) for x in xs])]
+            if gi < 4:
+                sets.append((1, [abs(d["x"]) for d in fit if d["panel"] == i and d["arm"] == str(gi)]))
+            for panel, v in sets:
+                m, e = med_err(v)
+                recs.append({"panel": panel, "arm": a, "x": m, "y": gi + dy, "xerr": e, "yerr": 0})
+    lab = [f"{t.replace('held out, ', '')} ({len(of[i])})" for i, t in enumerate(GROUPS[:5])]
+    ax = {"label": "", "ylabel": "", "ylim": [4.5, -1.7], "yticks": list(range(5))}
+    draw({"kind": "panels", "out": os.path.join(FIGS, "fails_level"), "records": recs, "sharey": False, "fixed_y": True,
+          "arms": {a: {"label": f"$F_{a}$", "color": c, "marker": m, "line": ""} for a, c, m in (("R", "C1", "s"), ("g", "C0", "o"))},
+          "legend": "upper right",
+          "panels": [{**ax, "yticklabels": lab, "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\,\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$"},
+                     {**ax, "yticks": list(range(4)), "yticklabels": lab[:4], "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"}]})
 
 
 def group_box(out, arms, value, xlabel, **kw):
@@ -407,4 +419,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"offsets": offsets, "pairs": pairs, "claims": claims, "summary": summary, "content": content, "parts": parts, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
+    {"offsets": offsets, "pairs": pairs, "level": level, "claims": claims, "summary": summary, "content": content, "parts": parts, "spread": spread, "diagrams": diagrams, "factors": factors, "selftest": selftest}[sys.argv[1]]()
