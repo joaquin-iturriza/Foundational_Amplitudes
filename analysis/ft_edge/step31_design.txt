@@ -8,10 +8,12 @@ ledger's covers text: fine-tunes never standardize the target with its own stati
 Question. On one-loop e+e- -> t t~ (3162 events) the fine-tune loses to a network from scratch at the target's own normalization because it keeps its parent's: that normalization alone costs a network
 from scratch 5.89x (34000 steps), more than the pretraining gains (0.371x). Is that so on a second process and at other training sizes, and what tells before a launch whether a fine-tune is exposed to it?
 
-Two hypotheses for the cost, both written before any run (the second is the design-reviewer's, 2026-12-23, from data on disk).
+Two approximate forms for the cost, both written before any run (the second is the design-reviewer's, 2026-12-23, from data on disk). The runs say which is closer; neither stands before them:
+ under the "contradicted" rule below, data on disk already contradict both. H1: at almost the same rho, t t~ (2.5) costs 1.96 (range 1.63 to 2.35), b b~ -> Z Z tree (2.4) 0.82 (0.48 to 1.40). H2: t t~ at width 0.361 has
+ k x sigma = 3.6e-6 to 7.2e-6, below E(S) = 8.2e-6, so 1 is predicted, 1.63 to 2.35 measured. (Each of these arms ran at its own search's settings, not at S's.)
  H1: the ratio rho = sigma_parent / sigma_own sets it. H2: a normalization of width sigma sets a floor of about k x sigma on the final error, and a cost appears only where scratch's own error E(S) lies below it.
  k from the from-scratch runs at 8500 steps, E / sigma: t t~ one loop 1.4e-5 (width 0.894), 2.0e-5 (2.21), 0.96e-5 (5.47); b b~ -> Z Z tree 1.1e-5 (5.48): k = 1e-5 to 2e-5.
- H2 accounts for the processes without a cost (E(S) = 7.5e-5 on b b~ -> Z Z tree, 0.08 to 0.7 on u u~ -> d d~ g, floor 5e-5 and 1e-5 to 2e-5), as H1 does through their small rho. What they say of the next fine-tune differs:
+ H2 gives no cost where none was resolved (E(S) = 7.5e-5 on b b~ -> Z Z tree, 0.08 to 0.7 on u u~ -> d d~ g, floor 5e-5 and 1e-5 to 2e-5), and so does H1 through their small rho. What they say of the next fine-tune differs:
  under H1 rho alone is known before launch; under H2 the cost matters only where the target can be learned to better than k x sigma_parent, so mostly at large D_train and on easy targets.
 
 The five open points of step [31], in the order in which they would change what we do next. All stay open in STUDIES.md until read.
@@ -37,9 +39,9 @@ A. rho of every fine-tune on CC (s31_widths.py, a CPU job, no training): sigma_p
 B. Second process: one-loop b b~ -> Z Z, target V/B, D_train = 3162, 8500 steps, the same parent (dsave_parent_treesin_r4, which trained on the tree-level process as it did for t t~). Own sigma 0.570
    (50000-event pool), rho = 5.474/0.570 = 9.6. The pools are the corrected ones (unshift_pools.py, 2026-11-29); no V/B is negative.
    First the search: from scratch at the target's own normalization, batch [128, 3162] and lr [5.2e-4, 7.4e-2], 8 trials, 8500 steps, seed 52 (step 7's config with the recipe changed). 2.8 GPU-h.
-   Gate, read on the pick (lowest val_loss_no_reg): its val median from the stored predictions at the selected checkpoint (reread.py); if that is above the gate, the last step's
-   from the kept final weights (one short read) decides. If E(S) <= 8.8e-5 = k x 21.4 / 2.4 at k = 1e-5, the arms below go out. If not, H2 predicts no
-   resolvable cost here whatever the truth of H1, and the arms do not go out on this process: another is taken from A's list, with a large rho and an E(S) below k x sigma_parent / 2.4, and that change goes back to review.
+   Gate, read once, on the pick (lowest val_loss_no_reg): E(S) = its val median at step 8500 from its kept step-8500 weights, with trajectory.py --outputs-only (job_outputs.sh on the pick, one short read, 0.1 GPU-h; the same first 5000 validation events as every arm's E). If E(S) <= 8.8e-5 = k x 21.4 / 2.4 at k = 1e-5, the arms
+   below go out; the value goes into STUDIES.md first. If not, H2 predicts no resolvable cost here whatever the truth of H1, and the arms do not go out on this process: another is taken from A's list, with a large rho and an
+   E(S) below k x sigma_parent / 2.4, and that change goes back to review.
    All arms run at the pick, as SP and the fine-tunes did on t t~: this favours scratch at the target's own.
      S      from scratch, target's own mu, sigma                                  rho 1
      SP     from scratch, parent's mu, sigma (data.target_stats_from)             rho 9.6
@@ -51,12 +53,14 @@ B. Second process: one-loop b b~ -> Z Z, target V/B, D_train = 3162, 8500 steps,
 
 C. Other training sizes: one-loop t t~ at D_train = 1000 and 10^4, 8500 steps, S, SP (called SPatS in the earlier steps), LP at step 7's settings (batch 385, lr 1.83e-3), seeds 43-46: 24 runs. At D_train = 3162 the same
    three arms exist at seeds 42-44 (steps 11 and 17): LP/S 3.09 (1.26), SP/S 8.38 (1.78), LP/SP 0.369 (1.86). At D_train = 316 the batch would be capped at 158, so that size is not run.
-   rho is 37.5 at every size: C cannot test rho. It tests H2's other half, whether the cost follows E(S) at fixed width.
+   rho is 37.5 at both sizes, so H1 predicts the same cost at both and H2 a cost that follows 1/E(S): C is the part that best tells the two apart.
 
-D. The parent's own error along the angle: dsave_parent_treesin_r4 on the 10^4 validation events of tree-level e+e- -> t t~, a process of its training (tools/zero_shot_parent.py, one short GPU job), ln r against cos(theta_t).
-   R = the geometric mean of |ln r| at cos < -0.99 over that at cos > 0.99, band from 1000 bootstraps of the events. R above its band: "the parent is worse at the same end as the fine-tune"; below: "at the other end";
-   else "no asymmetry of the parent resolved". Told beside: the same for V/B's fine-tunes from data/step26 (pool read), and both ends against |cos| < 0.5. One network, one seed.
-   Worse at the same end: the end is inherited, and the next parent's sampling of the angle's ends is the place to act (own design). Else: it arises in the fine-tune, and the fitted output layer's step-0 error along the angle is the next read.
+D. The parent's own error along the angle: dsave_parent_treesin_r4 on the 10^4 test events of tree-level e+e- -> t t~, a process of its training (test, since its checkpoint was selected on the validation pool). One short GPU job,
+   scripts/job_zero_shot_parent.sh with ZS_ARGS="--split test --eval-subsample 10000", PROBE_RECIPES=recipes/catalog_v4_datasaving_epem_ttx.yaml, ZS_SAVE=ftedge_s31_angle; ln r against cos(theta_t) from the pool's momenta.
+   R = the geometric mean of |ln r| at cos < -0.99 over that at cos > 0.99, on 362 < sqrt(s) < 1000 GeV, the target's range (the parent's process spans 345 to 6000: the full range is told beside, without a label).
+   95% interval from 1000 bootstraps of the events. Fewer than 30 events at either end: no label. The interval above 1: "the parent is worse at the same end as the fine-tune: consistent with an inherited end"; below 1: "at the other
+   end"; else "no asymmetry of the parent resolved". Told beside: the same for V/B's fine-tunes from data/step26 (pool read), and both ends against |cos| < 0.5. One network, one seed, |M|^2 and not V/B.
+   In every outcome the next read is the fitted output layer's step-0 error along the angle; no parent is redesigned on D alone.
 
 Read of B and C. E: val median |ln r| at the last step (as in steps 21 to 27); q(x, y) = E(x)/E(y), ratio of geometric means over seeds, band b = exp(2 se). Beside each, told in the same sentence when it disagrees beyond
  its band: the test median at the lowest-val-loss checkpoint, MSE(ln r) on val, and the per-region medians. E / sigma is told for every arm. E, the last block's linear fit and the distance per block along k/T are drawn for all of B's and C's arms.
@@ -64,29 +68,30 @@ Labels. Every ratio by itself, by one rule: q > b "costs" (for LP or LPs in the 
  q/b to q x b. 2.4 = sqrt(5.89). Never told as equal.
  B: c1 = q(SP, S), c2 = q(SPw, S), w = q(LP, S), h = q(LP, SP), r = q(LPs, LP).
  C, at each D: c = q(SP, S), w = q(LP, S), h = q(LP, SP); and g = c(10^4)/c(1000), band in quadrature: g > b "the cost grows with the data at fixed width", g < 1/b "it shrinks", else "not resolved" with the range.
- The hypotheses, predicted before the runs, from the measured E(S) (geometric mean over seeds):
-   H1: c2 = 8.38 (band 1.78, t t~ at S's settings, whose mean is the parent's: a 1.05x effect); c1 between 1.5 and 5.4 (t t~'s at rho 6.1 and 15); g = 1.
-   H2: c1 = max(1, k 5.474 / E(S)), c2 = max(1, k 21.4 / E(S)); c(D) = max(1, k 5.474 / E(S, D)); each a range over k = 1e-5 to 2e-5.
-   A hypothesis is "contradicted" by a ratio when the measured range q/b to q x b does not meet its predicted range (H1's c2 range: 8.38 / 1.78 to 8.38 x 1.78); otherwise "not contradicted". Both may survive: then said so.
+ The two forms, predicted before the runs, from the measured E(S) (geometric mean over seeds); k = 1e-5 to 2e-5, the same k at both sizes in g:
+   H1: g = 1; c(1000) = c(10^4) = c2 = 8.38 (band 1.78, so 4.7 to 14.9; t t~ at S's settings, whose mean is the parent's: a 1.05x effect); c1 between 1.1 and 7.8 (t t~'s at rho 6.1 and 15 with their bands: c1 hardly tests H1).
+   H2: g = c(10^4)/c(1000) as predicted next; c(D) = max(1, k 5.474 / E(S, D)); c1 = max(1, k 5.474 / E(S)); c2 = max(1, k 21.4 / E(S)).
+   A form is "contradicted" by a ratio when the measured range q/b to q x b does not meet its predicted range; otherwise "not contradicted". Every ratio's verdict is told for both forms.
+   Which is closer: the one g does not contradict, when g contradicts only the other; else the one that fewer of c(1000), c(10^4), c1, c2 contradict; a tie: "not told apart". Without B (gate not passed) c1 and c2 drop out.
 
 What each outcome changes. No outcome withdraws the D746 question.
  c1 costs, w above: the fine-tune at its parent's normalization loses to scratch on a second process; A's list goes to him with it, added to his open question; fine-tunes on such targets are reported beside from scratch at the parent's
    normalization until he answers.
  c1 costs, w below: the pretraining can pay for the normalization; next, what makes h larger here than on t t~ (the early loss, point 3, first).
- c1 costs, w not resolved: seeds 47-50 for S and LP (3.2 GPU-h), once; then told as not resolved.
- c1 no cost as large as 2.4x, or helps: the question on D746 is narrowed to targets whose scratch error lies below k x sigma_parent (H2) or to larger rho (H1), whichever is not contradicted.
+ c1 costs, w not resolved: seeds 47-50 for S and LP (3.2 GPU-h, s31_submit.py --extra-seeds), once; the report says w was read twice, with the four-seed value beside; then told as not resolved.
+ c1 no cost as large as 2.4x, or helps: the question on D746 is narrowed to targets whose scratch error lies below k x sigma_parent (H2) or to larger rho (H1), whichever is closer.
  c1 not resolved: nothing is concluded from c1; c2 and C stand by themselves.
- c2: contradicting H1 with H2 standing: the exposure list is ordered by k x sigma_parent over scratch's error, not by rho; the reverse: by rho. Both standing or both contradicted: the list is told with both columns and no rule.
- g grows: small-data fine-tunes need no change of normalization, and the question to him is about the large sizes. Shrinks: the reverse. Not resolved: said so, c and w at each size told; next, D = 3 x 10^4 if H2 stands by B.
+ The exposure list (A): H2 closer: ordered by k x sigma_parent over scratch's error; H1 closer: by rho; not told apart: told with both columns and no order.
+ g grows: small-data fine-tunes need no change of normalization, and the question to him is about the large sizes. Shrinks: the reverse. Not resolved: said so, c and w at each size told; next, D = 3 x 10^4 if H2 is contradicted by neither B nor C.
  w at each size: kept at 1000 and lost at 10^4, or lost at 1000 and kept at 10^4: the size at which fine-tuning pays is told. Lost at all three: told for t t~ only. Not resolved at a size: told with its range.
  r below, as on t t~ (0.646x at 34000 steps): the slowed output row is proposed to him as the default for fine-tunes at a wide normalization, since it leaves the normalization the parent's. Not below: kept as a t t~ read.
 
 Confounds. One horizon, 8500 steps (on t t~ the cost was 8.37 there and 5.44 at 34000, same settings). Batch and lr are scratch's at its own normalization; on t t~ SP's own searches gave no better. b b~ -> Z Z's ln(V/B) is skewed (median 0.86,
  maximum 4.6), t t~'s is not: a different c2 can come from the target's shape. In C the settings are those of D = 3162. SPw has the target's own mean, SP the parent's; on t t~ the mean changed the error by 1.05x.
- LP's output layer is fitted on the first evaluation.train_subsample events of the sample: 2000 of 3162 (as in steps 17 to 27, so also in B), all 1000, and all 10^4 (raised for that size). H2 was formed on the t t~ and tree-level data
- that support it: only B and C test it.
+ LP's output layer is fitted on the first evaluation.train_subsample events of the sample: 2000 of 3162 (as in steps 17 to 27, so also in B), all 1000, and all 10^4 (raised for that size). H2 was formed on the t t~ and tree-level data:
+ only B and C test it.
 Cases. A diverged run is listed with its step; below 3 seeds an arm has no label. The search's pick at an edge of its window: the window is extended once, 3 trials (step 7's rule). A build failure is read, fixed and rerun under a new trial index.
-Cost on CC. B: search 8 x 0.35 = 2.8, 20 x 0.4 = 8.0; C: 24 x 0.4 = 9.6; D: 0.2: 20.6 GPU-h (steps 11 and 17 ran 846 to 1464 s a run). A window extension adds 1.1, the four further seeds 3.2. Wall 0:50.
+Cost on CC. B: search 8 x 0.35 = 2.8, 20 x 0.4 = 8.0; C: 24 x 0.4 = 9.6; the gate's read 0.1; D: 0.2: 20.7 GPU-h (steps 11 and 17 ran 846 to 1464 s a run). A window extension adds 1.1, the four further seeds 3.2. Wall 0:50.
  Disk: 52 x 0.05 GB kept = 2.6 GB, 0.25 GB transient a running job; 37 GB free on CC 2026-12-23. No Jean Zay.
 Prior work searched: docs/results.tex par:ftedge_width, _s14traj, _horizon, _hps34k, _events, _why, par:uuddg-edge, par:ftm_zng4g_ps; STUDIES.md; plan/joaquin_log.txt; site decisions (D631, D737, D746, D762). The one-loop b b~ -> Z Z
  fine-tunes of pretrain_data_saving (2026-11) standardized the target with its own statistics and are not used.

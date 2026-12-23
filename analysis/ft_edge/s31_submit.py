@@ -1,7 +1,7 @@
 """Submit step 31's fixed-setting runs (step31_design.txt) on CC: the five arms on one-loop b b~ -> Z Z at the pick
 of the search ftedge_s31_scr_bbx_zz_nlo, and S, SP, LP on one-loop t t~ at other training sizes, through
 job_traj.sh (train, then the read of every checkpoint). Runs recorded in data/step31_runs.json.
-    python3 analysis/ft_edge/s31_submit.py --part B|C [--dry] [--only REGEX] [--idx-add N]
+    python3 analysis/ft_edge/s31_submit.py --part B|C [--dry] [--only REGEX] [--idx-add N] [--extra-seeds]
 """
 import argparse, json, math, os, re, subprocess
 
@@ -48,13 +48,18 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--idx-add", type=int, default=0, choices=(0, 4), help="4: a rerun under new trial indices")
+    ap.add_argument("--extra-seeds", action="store_true", help="S and LP of part B at seeds 47-50 (the design: c1 costs, w not resolved), trial indices from +50")
     a = ap.parse_args()
+    if a.extra_seeds:
+        assert a.part == "B" and not a.only, "the extra seeds are S and LP of part B"
+        a.only, a.idx_add = "^(S|LP) ", a.idx_add + 50
+    seeds = (47, 48, 49, 50) if a.extra_seeds else SEEDS
     ck = sorted({round(T ** (i / 24)) for i in range(25)})   # source: steps 2 to 17, 25 log-spaced points
     done = json.load(open(OUT)) if os.path.exists(OUT) else []
     taken = {r["run_dir"] for r in done if r["rid"]}
     hp = pick() if a.part == "B" else TT
     for sweep, arm, over, i0 in jobs(a.part, hp):
-        for i, s in enumerate(SEEDS):
+        for i, s in enumerate(seeds):
             if not re.search(a.only, f"{arm} {s}"):
                 continue
             idx = i0 + i + a.idx_add

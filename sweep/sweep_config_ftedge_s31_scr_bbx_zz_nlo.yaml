@@ -45,6 +45,7 @@ fixed_params:
   training.regularization_lambda: 1e-08
   training.cosanneal_warmup_frac: 0.1
   ema: 'false'
+  training.save_model_at_steps: '[8500]'
 range_extension:
   enabled: false
 search_space:

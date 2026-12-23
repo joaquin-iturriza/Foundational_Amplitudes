@@ -15,8 +15,8 @@ DATA = os.path.join(HERE, "data")
 RUNS, TRAJ = os.path.join(DATA, "step31_runs.json"), os.path.join(DATA, "step31_traj.json")
 SIZED, K = 2.4, (1e-5, 2e-5)      # source: the design: sqrt(5.89); k, final error over the width
 S_PAR, S_WIDE = 5.474, 21.36      # source: the parent's data_stats.json; 37.5 x the own spread on one-loop b b~ -> Z Z
-C2_TT = (8.38, 1.78)              # source: the design, t t~ one loop at rho 37.5 and scratch's settings (step 11)
-C1_H1 = (1.5, 5.4)                # source: the design, t t~'s costs at rho 6.1 and 15
+C_H1 = (8.38 / 1.78, 8.38 * 1.78)  # source: the design, t t~ one loop at rho 37.5 and scratch's settings (step 11)
+C1_H1 = (1.1, 7.8)                # source: the design, t t~'s costs at rho 6.1 and 15 with their bands
 OLD = {"S": ("step17", "S"), "SP": ("step11", "SP"), "LP": ("step17", "LP")}   # D_train = 3162, seeds 42-44
 
 
@@ -30,6 +30,15 @@ def label(q, b, up="costs", down="helps"):
 
 def meets(q, b, lo, hi):
     return "not contradicted" if q / b <= hi and q * b >= lo else "contradicted"
+
+
+def closer(H):
+    """the design's rule: g when it contradicts only one form, else the form fewer of the c's contradict"""
+    bad = lambda n, h: H[n][h][2] == "contradicted"
+    if "g" in H and bad("g", "H1") != bad("g", "H2"):
+        return "H2" if bad("g", "H1") else "H1"
+    n1, n2 = (sum(bad(n, h) for n in H if n != "g") for h in ("H1", "H2"))
+    return "H1" if n1 < n2 else "H2" if n2 < n1 else "not told apart"
 
 
 def load():
@@ -74,26 +83,27 @@ def read(tr):
     gm = lambda v: float(np.exp(np.log(v).mean()))
     out = {"not_at_8500": [f"{a} {s} stops at {st[-1]['step']}" for a, d in tr.items() for s, st in d.items() if st[-1]["step"] != 8500],
            "E": {a: {"gmean": gm(v), "lo": float(v.min()), "hi": float(v.max()), "n": len(v)} for a in tr if (v := E(tr, a)) is not None}}
+    H = out["hypotheses"] = {}
+    h2 = lambda w, arm: [max(1.0, k * w / out["E"][arm]["gmean"]) for k in K]
+
+    def test(name, x, r1, r2):
+        H[name] = {"H1": [*r1, meets(x["q"], x["b"], *r1)], "H2": [*r2, meets(x["q"], x["b"], *r2)]}
     if "S" in out["E"]:
-        B = pairs(tr, "", (("c2", "SPw", "S"), ("r", "LPs", "LP", "above", "below")))
-        es, H = out["E"]["S"]["gmean"], {}
-        for n, w, h1 in (("c", S_PAR, C1_H1), ("c2", S_WIDE, (C2_TT[0] / C2_TT[1], C2_TT[0] * C2_TT[1]))):
+        B = out["B"] = pairs(tr, "", (("c2", "SPw", "S"), ("r", "LPs", "LP", "above", "below")))
+        for n, w, r1 in (("c", S_PAR, C1_H1), ("c2", S_WIDE, C_H1)):
             if B[n]:
-                q, b, h2 = B[n]["val_med"]["q"], B[n]["val_med"]["b"], [max(1.0, k * w / es) for k in K]
-                H[n] = {"H1": [*h1, meets(q, b, *h1)], "H2": [*h2, meets(q, b, *h2)]}
-        out["B"], out["hypotheses"] = B, H
-    C = {d: pairs(tr, " " + d) for d in ("d3", "d3p5", "d4") if f"S {d}" in out["E"]}
-    for d, p in C.items():
-        if p["c"]:
-            es, x = out["E"][f"S {d}"]["gmean"], p["c"]["val_med"]
-            h2 = [max(1.0, k * S_PAR / es) for k in K]
-            p["H2"] = [*h2, meets(x["q"], x["b"], *h2)]
-    if C.get("d3", {}).get("c") and C.get("d4", {}).get("c"):
+                test("c1" if n == "c" else n, B[n]["val_med"], r1, h2(w, "S"))
+    C = out["C"] = {d: pairs(tr, " " + d) for d in ("d3", "d3p5", "d4") if f"S {d}" in out["E"]}
+    for d in ("d3", "d4"):          # d3p5 is the size both forms were made on: no test
+        if C.get(d, {}).get("c"):
+            test(f"c {d}", C[d]["c"]["val_med"], C_H1, h2(S_PAR, f"S {d}"))
+    if "c d3" in H and "c d4" in H:
         a, b = C["d4"]["c"]["val_med"], C["d3"]["c"]["val_med"]
-        g, bg = a["q"] / b["q"], float(np.exp(np.hypot(np.log(a["b"]), np.log(b["b"]))))
-        out["g"] = {"q": g, "b": bg, "label": "the cost grows with the data at fixed width" if g > bg else
-                    "it shrinks" if g < 1 / bg else "not resolved"}
-    out["C"] = C
+        g = {"q": a["q"] / b["q"], "b": float(np.exp(np.hypot(np.log(a["b"]), np.log(b["b"]))))}
+        g["label"] = ("the cost grows with the data at fixed width" if g["q"] > g["b"] else "it shrinks" if g["q"] < 1 / g["b"] else "not resolved")
+        test("g", g, (1, 1), sorted(y / x for x, y in zip(h2(S_PAR, "S d3"), h2(S_PAR, "S d4"))))
+        out["g"] = g
+    out["closer"] = closer(H) if H else None
     return out
 
 
@@ -121,6 +131,9 @@ def self_test():
         tr[a] = {43 + i: st(x * max(own, 1.5e-5 * w)) for i, x in enumerate(j)}
     r = read(tr)
     assert r["hypotheses"]["c2"]["H2"][2] == "not contradicted" and r["g"]["label"].startswith("the cost grows")
+    assert r["hypotheses"]["g"]["H1"][2] == "contradicted" and r["hypotheses"]["g"]["H2"][2] == "not contradicted" and r["closer"] == "H2"
+    c, n = [1, 1, "contradicted"], [1, 1, "not contradicted"]
+    assert closer({"g": {"H1": n, "H2": n}, "c1": {"H1": n, "H2": c}}) == "H1" and closer({"g": {"H1": c, "H2": c}}) == "not told apart"
     assert r["B"]["c2"]["val_med"]["label"] == "costs" and r["B"]["w"] == {}
     print("self-test ok")
 
