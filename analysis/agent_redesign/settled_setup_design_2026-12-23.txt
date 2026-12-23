@@ -1,6 +1,7 @@
 A decided setup stays in force for every study, and the three causes behind it (agent_redesign steps [62] and [63]):
 design, draft 6 (2026-12-23). Drafts 1 to 5: 2bdf990d3, 65fb3d6c2, bcfc883fe, b9307fca6, ff768714d. This one is mostly
-removals, from the design-reviewer's third FIX. PASS at 82939ddb2, its two wording fixes applied after. Built in worktrees/settled62, not live.
+removals, from the design-reviewer's third FIX. PASS at 82939ddb2, its two wording fixes applied after. Live since 2026-12-23: points 1 to 4 at
+f34035487, 5 at d72e0f681 with the exemption by decision only. Not live: point 6, and the refusal at load.
 
 HIS WORDS (plan/joaquin_log.txt, 2026-12-23T21:32 and the last entry)
 "You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without
@@ -45,7 +46,7 @@ DESIGN
      It is stored in the decision's note. tools/studies_index.py lists at each session start the decisions in force that set a key and
      whose number config/decided.yaml does not hold.
      Also: `site decisions` printed "releases ..." beside approvals and scopes; it does so for releases only.
-  5. The outbox check of step [60] (review_checks), added after [60] is live. The record of a words-check reads
+  5. The outbox check of step [60] (review_checks). The record of a words-check reads
        words-check <date> on <what> (<agent id>), open [31] (1 4) [32] (7)      or      ..., nothing open
      the numbers in brackets being the items of that agent's list. Held back: an item labelled PARTLY, NOT DONE or
      CONTRADICTED that is in no bracket, or an [n] that is no step of the section (at the commit that recorded it). Printed, not
@@ -93,7 +94,7 @@ WOULD IT HAVE STOPPED THEM, with nobody remembering a rule?
   (i)   Yes for the sweeps. For ft_edge's launches by point 2 and the refusal at load. For the scope: refused for loop_r unless
         the recorder writes that "the preprocessing is V/B-U now" sets nothing.
   (ii)  The note says it at the commit; it is read, not enforced.
-  (iii) The list, once point 5 and its rule are live: every item has a step before a finding passes. That the step does the work and not
+  (iii) The list: once a record has its ending (asked for by point 6), every item has a step before a finding passes. That the step does the work and not
         a question is printed and in the reviewer's rule: read, not enforced.
 
 Decisions recorded for one study whose words name none (nothing changed in the ledger; D968 already holds D946's words for
@@ -101,6 +102,6 @@ every study): D904, D907, D919, D860, D656, D645, D634, D802, D710, D821 (D561 h
 D730 (one-loop targets with a top pair on R), D748, D757, D762 (fine-tunes on V/B).
 
 TESTS: tests/test_decided_defaults.py (the 32 configs, null spellings, a saved config, f37619089), test_commit_own.py,
-test_studies_index.py, test_site_decide_part.py (D946, an approval, a hold, no ledger). To come with point 5: the list of
+test_studies_index.py, test_site_decide_part.py (D946, an approval, a hold, no ledger). test_words_outbox.py: the list of
 2026-12-20T23:48 (agent a6dce5215d355a3a2) recorded as "open [28]" is held.
 COST: no run, no GPU.
