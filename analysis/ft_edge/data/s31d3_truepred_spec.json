@@ -659,7 +659,7 @@
    "color": "sky"
   }
  },
- "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process": "$e^+e^-\\to t\\bar t$, $10^3$ events",
  "xlabel": "$\\ln(V/B)$",
  "legend_cell": true,
  "ratio_lim": [
@@ -667,7 +667,6 @@
   5.5
  ],
  "ratio_ticks": [
-  0.0,
   1,
   5.5
  ],

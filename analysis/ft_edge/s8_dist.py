@@ -61,7 +61,7 @@ PANEL_NAMES = {"s27": [_OWN27[pn[0]][0] for pn in PANELS["s27"]]}
 import s31_fig as S31  # noqa: E402   step 31: one-loop b b~ -> Z Z, the set of its own process
 SETS["s31zz"] = {a: (lab, c) for a, (lab, c, _) in S31.B.items()}
 SETS.update({f"s31{d}": {f"{a}_{d}": (lab, c) for a, (lab, c, _) in S31.ARM.items()} for d in ("d3", "d4")})   # step 31: one-loop t t~ at 1000 and 10^4 events
-PROC = {"s31zz": ("bbx_zz_nlo", S31.BBZZ), **{f"s31{d}": ("ee_ttbar_nlo", r"$e^{+}e^{-}\to t\bar t$, one loop") for d in ("d3", "d4")}}   # (target of the runs' tags, label); the others are one-loop t t~
+PROC = {"s31zz": ("bbx_zz_nlo", S31.BBZZ), **{f"s31{d}": ("ee_ttbar_nlo", S31.CASE[d][0]) for d in ("d3", "d4")}}   # stacked in one figure: the label tells the two sizes apart   # (target of the runs' tags, label); the others are one-loop t t~
 JOIN = {"s31zz": ("s31",), "s31d3": ("s31",), "s31d4": ("s31",), "s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
 NAME = {**S22B.NEW, "SPh": "H", "SPm": "M"}
 # the true-against-predicted figure's arms, where a set has more than one ratio panel shows: the fine-tune and the
@@ -138,7 +138,7 @@ def spec(s):
     truep = {"kind": "truepred", "out": f"analysis/ft_edge/figs/ft_edge_{s}_truepred", "records": tp,
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
-             **({"ratio_ticks": [0.5, 1, 2]} if s == "s16r" else {"ratio_lim": [lo, hi], "ratio_ticks": [lo, 1, hi]}),   # s16r: the asinh ratio axis, linear over the bulk (cold read 2026-12-21: 0-4 flattened it)
+             **({"ratio_ticks": [0.5, 1, 2]} if s == "s16r" else {"ratio_lim": [lo, hi], "ratio_ticks": [1, hi] if s == "s31d3" else [lo, 1, hi]}),   # s16r: the asinh ratio axis, linear over the bulk (cold read 2026-12-21: 0-4 flattened it)
              "truth_band": r"ratio $1\pm1/\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
     if s in TP_ARMS:
         truep["records"] = [d for d in tp if d["arm"] in TP_ARMS[s]]

@@ -1597,7 +1597,7 @@
  ],
  "ncols": 2,
  "legend_spare": true,
- "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process": "$e^+e^-\\to t\\bar t$, $10^4$ events",
  "process_loc": "upper right",
  "xlabel": "$\\log_{10}|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
  "ylabel": "$\\frac{1}{N}\\,dN/d\\log_{10}|\\ln((V/B)_{\\rm pred}/(V/B)_{\\rm true})|$",
