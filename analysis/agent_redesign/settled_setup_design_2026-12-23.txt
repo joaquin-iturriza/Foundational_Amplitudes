@@ -120,7 +120,7 @@ Design
        of "<phrase>"".
      - it prints what the project's tools/decided.py finds in the quote: "names data.target_loop_subtract, decided by
        D748: update its row now; a row holds for every study whatever the covers say".
-     A refusal and not a note, because the narrowing was written silently 359 times under a rule that forbids it. An agent
+     A refusal and not a note, because D946 and D904 were narrowed silently although a written rule forbids it. An agent
      can still quote a phrase that does not narrow; the line he reads shows it.
      approve, hold and release are unchanged: they are about named work.
   6. A decision for every study is carried or listed. tools/studies_index.py lists each decision
