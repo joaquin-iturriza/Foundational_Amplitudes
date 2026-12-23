@@ -68,6 +68,9 @@ DROPPED from draft 5 (none is what stops one of the three cases)
 CASES
   a new V/B sweep, any base, U unset or 'null' ....... refused at submission
   the same through a study's own launcher ............ refused at load, once that lands
+  a setting the config does not state and its base carries: PDG ids (129 configs on a PDG-id base), target_over_born ... not
+                                                       seen at submission; refused at load once that lands (asked of the
+                                                       loop_r worker for data.use_PIDs too), open until then
   a sweep started before the rows .................... goes on (require_audit returns for an existing sweep)
   a departure he asks for ............................ decided_exempt {key: D<n>}
   a tree-level run ................................... the row does not apply
