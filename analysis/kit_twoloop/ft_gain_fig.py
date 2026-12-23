@@ -3,7 +3,7 @@ improvements on 2 loops from fine tune, why not here, what's happening?"): from 
 tree + 1- + 2-loop-parent fine-tune against D_train, each at the batch its own search kept (left) and all at the
 fixed batch B2 of D904 (right). Target V_2/B - U_2 where both arms exist on it (g g -> t t~; g g -> H H has U_2 = 0),
 else V_2/B, with from scratch on V_2/B - U_2 (the settled target, D963) drawn beside it: a gain over from scratch on V_2/B
-alone may be the target's, not the fine-tune's. Median over seeds 42-44, bar smallest to largest, so an arm beats the other where the bars do not overlap
+alone may be the target's, not the fine-tune's. Median over seeds 42-44, bar smallest to largest, and a fine-tune wins where it lies wholly below every from-scratch arm drawn
 (fixed_batch_read.verdict). No new run.
 
     python3 analysis/kit_twoloop/ft_gain_fig.py [med_abs_ln|mse_ln]   # figure under OUT/fixed_batch; KIT values, gitignored
@@ -75,28 +75,39 @@ def draw(key):
 
     def count(col):
         ks = [k for k in out if k[3] == col]
-        n = [sum(out[k] == v for k in ks) for v in ("LOWER", "HIGHER")]
         w = sum(out[k] == "LOWER" and beats(*k, "LOWER", "scrU2") for k in ks)
-        return f"{w} of {len(ks)} points win, {n[0] - w} more beat grey but not orange, and {n[1]} lose to grey"
-    def mean(col):   # over all D_train and seeds, beyond two standard errors: lower than every from-scratch arm drawn
+        o = [k for k in ks if (k[0], "scrU2", k[2], col) in vals]
+        return (f"{w} of {len(ks)} points win; {sum(out[k] == 'HIGHER' for k in ks)} of {len(ks)} lie wholly above the grey band, "
+                f"{sum(beats(*k, 'HIGHER', 'scrU2') for k in o)} of the {len(o)} with an orange band wholly above that")
+
+    def mean(col, v, refs):   # over all D_train and seeds, beyond two standard errors, against every (yes) or orange alone (worse)
         q = [f"{nm} in {s.PLAIN[p].replace(' (leading colour)', '')}" for p in PROC for a, nm in (("T", "blue"), ("TLL", "green"))
-             if all(pair[p, a, c, col][2] == "yes" for c in ("scr", "scrU2") if (p, a, c, col) in pair)]
-        return ", ".join(q) or "nowhere"
-    ks = [k for k in out if k[3] == 0]
+             if any((p, a, c, col) in pair for c in refs) and all(pair[p, a, c, col][2] == v for c in refs if (p, a, c, col) in pair)]
+        return ", ".join(q) or "none"
+
+    def side(col):
+        return (f"{count(col)}. The wins, with how far the median lies below the lower from-scratch one: {cells(col, True)}. Below the grey "
+                f"band but not the orange, against grey: {cells(col, False)}. Averaged over all D_train and seeds, beyond two standard "
+                f"errors: better than every from-scratch model, {mean(col, 'yes', ('scr', 'scrU2'))}; worse than grey, "
+                f"{mean(col, 'worse', ('scr',))}; worse than orange, {mean(col, 'worse', ('scrU2',))}.\n")
+    low = {a: round(100 * (1 - vals["uugg", a, 100, 0][1] / vals["uugg", "scr", 100, 0][1])) for a in ("scrU2", "T", "TLL")}
+    n = sum(k[3] == 0 for k in out)
     s._draw(spec, base, (
         "Does fine-tuning (blue, green) beat training from scratch (grey, orange) at two loops? A fine-tune wins where its "
-        "whole bar lies below the from-scratch band: below both bands where two are drawn.\n"
-        f"Batch size chosen for each model (left): {count(0)}. Wins: {cells(0, True)}. Beats grey but not orange: {cells(0, False)}. Averaged over all D_train, better than every from-scratch model: {mean(0)}.\n"
-        f"One batch size for every model (right): {count(1)}. Wins: {cells(1, True)}. Beats grey but not orange: {cells(1, False)}. Averaged over all D_train: {mean(1)}.\n"
-        f"By chance about {round(len(ks) * fb.P_CHANCE)} of {len(ks)} points would win over grey and as many lose. Everywhere "
-        "else the seeds overlap.\n"
+        "whole bar lies below every from-scratch band in its panel. For e+e- -> u u~ g g at 100 events with the batch size "
+        f"chosen for each model, blue is {low['T']}% and green {low['TLL']}% below grey, but so is orange, by {low['scrU2']}%, with no "
+        "pretraining: it learns V_2/B - U_2 instead of V_2/B.\n"
+        f"Batch size chosen for each model (left): {side(0)}"
+        f"One batch size for every model (right): {side(1)}"
+        f"By chance about {round(n * fb.P_CHANCE)} of {n} points would lie wholly below grey and as many above.\n"
         f"Vertical axis: {MEAS[key]} on held-out two-loop events, lower is better{TAIL[key]}. Horizontal axis: D_train, the "
         "number of two-loop training events. Grey: trained on those events only, learning what the fine-tunes learn, named in "
-        "the panel. Orange: the same but learning V_2/B - U_2, where the fine-tunes learn V_2/B. Blue: first pretrained on 22 "
+        "the panel. Orange: the same but learning V_2/B - U_2; not drawn for g g -> t t~, where grey already learns it, nor for "
+        "g g -> H H, where U_2 is zero. No fine-tune learning V_2/B - U_2 has been run for the two processes with orange. Blue: first pretrained on 22 "
         "tree-level datasets. Green: first pretrained on those, 7 one-loop datasets (the panel's own process among them, except for g g -> H H) and the three two-loop processes other "
         "than the panel's own. Marker: median of three seeds, each with its own training draw; bar or band: lowest to highest "
-        "seed, because the winning rule is read from them. V_2/B is the two-loop finite part over the Born; U_2 its known "
-        "threshold logarithms, subtracted before training and added back for scoring (zero for g g -> H H). LC: leading "
+        "seed. V_2/B is the two-loop finite part over the Born; U_2 its known "
+        "threshold logarithms, subtracted before training and added back for scoring. LC: leading "
         "colour. Left: learning rate and batch size both from that model's own search of 8 trials. Right: the same learning "
         "rate, but one batch size per D_train for all models, the second smallest searched, so a model whose search chose "
         "another batch runs there with a learning rate not searched for it. Dotted, g g -> H H only: the error a perfect "
