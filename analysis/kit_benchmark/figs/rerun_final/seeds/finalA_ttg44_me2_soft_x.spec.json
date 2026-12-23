@@ -4,8 +4,8 @@
  "xlabel": "$x=2E_g/\\sqrt{s}$",
  "process": "$e^+e^-\\to t\\bar t g$",
  "xspan": {
-  "lo": 0.022127661461784784,
-  "hi": 0.880942030275536,
+  "lo": 0.022093878772530162,
+  "hi": 0.8799775008297632,
   "label": "bulk events' range"
  },
  "fit_top": true,

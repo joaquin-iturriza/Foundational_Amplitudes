@@ -4,8 +4,8 @@
  "xlabel": "$1-\\cos\\theta_{tg}$",
  "process": "$e^+e^-\\to t\\bar t g$",
  "xspan": {
-  "lo": 5.117515620467472e-05,
-  "hi": 1.9999993036592587,
+  "lo": 4.867145187947841e-05,
+  "hi": 1.999989332531551,
   "label": "bulk events' range"
  },
  "fit_top": true,

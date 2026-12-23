@@ -4,8 +4,8 @@
  "xlabel": "$\\beta$",
  "process": "$e^+e^-\\to t\\bar t g$",
  "xspan": {
-  "lo": 0.016640961761803134,
-  "hi": 0.937166824918876,
+  "lo": 0.05053395842848064,
+  "hi": 0.936791999756676,
   "label": "bulk events' range"
  },
  "fit_top": true,
