@@ -233,8 +233,15 @@ def test_med():
         meta, runs = RO.load(st)
         for t, m in meta.items():
             if m["run_dir"] in want and t in runs:
-                out.setdefault(want[m["run_dir"]][0], []).append(float(np.median(np.abs(runs[t]["r"].astype(float)))))
-    return {a: {"gm": r3(gm(v)), "lo": r3(min(v)), "hi": r3(max(v)), "n": len(v)} for a, v in out.items()}
+                a, sd = want[m["run_dir"]]
+                out.setdefault(a, {})[sd] = float(np.median(np.abs(runs[t]["r"].astype(float))))
+    assert all(set(v) == set(SEEDS) for v in out.values()), out
+    res = {a: {"gm": r3(gm(list(v.values()))), "lo": r3(min(v.values())), "hi": r3(max(v.values()))} for a, v in out.items()}
+    for a in out:
+        if a in CHANGE:   # over its own unchanged run, paired by seed
+            l = np.log([out[a][q] / out[base(a)][q] for q in SEEDS])
+            res[a]["over_unchanged"] = {"ratio": r3(np.exp(l.mean())), "b": r3(np.exp(2 * l.std(ddof=1) / np.sqrt(len(l))))}
+    return res
 
 
 def plot(name, spec):
