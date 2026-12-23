@@ -495,6 +495,7 @@ only points to them. Full pre-rebuild history: `git show 89a51067d:plan/plan.yam
 - status: running
 - question: Which universal one-loop structure survives in V/B (soft/collinear I-operator logs, massive Coulomb 1/beta, Sudakov logs), and does dividing it out of V/B, a la R, beat plain V/B on the bulk and in the limits?
 - his words:
+  - "It can't be that I ask very specifically and more than once to build U such that it removes general behaviours known for 1 and 2 loop, you telle it's done, then you find new ones? How, why, why would you not just fix your mistake then? How did you randomly find new ones? What is even going on?" (2026-12-23, late evening)
   - "10 okay but are you trying to wastey time or something? I asked you to build U out of known general results for 1 loop and 2 loop. And now you come and tell me that you found more and that if you use them it improves?? Duh Obviously" (2026-12-23T21:32, D966; his 10 = forward_amp_rows)
   - "You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without U? I really don't get why you keep doing this, or why you keep working and running things for studies that are not using the setup we agreed on" (2026-12-23T21:32, D964)
   - "Fig 10. What do you mean by "published formulas"? What are you talking about?" (2026-12-23, on forward_amp_rows)
