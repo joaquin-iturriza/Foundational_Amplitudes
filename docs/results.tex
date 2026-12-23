@@ -15989,8 +15989,9 @@ and on the test median at the checkpoint of lowest validation loss the order of 
 
 Most of the lead is lost during the warmup. At step $4$ the fine-tune's median is $2.65\times10^{-4}$ times that from scratch at the same standardization, and at the end of the warmup $0.352$ times. It is
 $0.650$ times at $k/T=0.686$ before it returns to its last value. A possible cause of the early loss was read at $8500$ steps on the same fine-tune trained on the squared error: its first update is $152$ to $274$ times longer than the best step along
-the steepest descent (Sec.~\ref{par:ftedge_firststep}), since the learning rate sets its length, however close the start lies to a minimum. On the likelihood, on which the networks here train, the first update raises the squared error less, and a second cause was read
-at $8500$ steps: at the start the full-batch gradient of the predicted width is $30.5$ times that of the mean, so the first updates shrink the width and move the mean off its fit (Sec.~\ref{par:ftedge_fittedhead}). At batch $710$ and learning rate $2.9\times10^{-2}$, where the blocks move
+the steepest descent (Sec.~\ref{par:ftedge_firststep}), since the learning rate sets its length, however close the start lies to a minimum. On the likelihood, on which the networks here train, the first update raises the squared error less, and the predicted width acts as well. At
+$8500$ steps the part of the full-batch loss gradient that comes from the width is at the start $30.5$ times the part that comes from the mean: the first updates shrink the width and move the mean off its fit (Sec.~\ref{par:ftedge_fittedhead}). This is not the only
+cause, since without a gradient on the width the fitted start is lost sooner (Sec.~\ref{par:ftedge_mse}). At batch $710$ and learning rate $2.9\times10^{-2}$, where the blocks move
 several times their starting norm, no lead is left (Sec.~\ref{par:ftedge_tail}).
 % src: python3 analysis/ft_edge/s22c_read.py --test --claims @abe16336b
 % claim: ratios.LP/SPatS.per_k.4.ratio=2.65e-4
@@ -16002,7 +16003,7 @@ several times their starting norm, no lead is left (Sec.~\ref{par:ftedge_tail}).
 
 The distance the blocks travel does not explain the end. The blocks of the fine-tune and of the network from scratch at the same standardization end about equally far from their
 start (Fig.~\ref{fig:ftedge_s22b_groups}). In the last $1000$ steps, where the gap to the network at the target's own standardization narrows most, neither the blocks nor the heads
-move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). What does separate that network from the others is its last block: a linear fit on the block's output has a median error of $1.57\times10^{-5}$ there, against
+move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). What does separate the network at the target's own standardization from the others is its last block: a linear fit on the block's output has a median error of $1.57\times10^{-5}$, against
 $4.91\times10^{-5}$ to $6.62\times10^{-5}$ for the networks at the parent's standardization (Fig.~\ref{fig:ftedge_s22_blocks}). Why the parent's standardization raises the error is not established. A step that is larger in
 units of the target is consistent with the reads of Sec.~\ref{par:ftedge_onestep}, but we have not tested it.
 % src: python3 analysis/ft_edge/s22_read.py --claims @7cdb15af2
