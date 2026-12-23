@@ -1,0 +1,71 @@
+kit_benchmark step [41]: the benchmark tests not yet run at the final setup
+(design v1, 2026-12-23; tree and one-loop numbers only)
+
+HIS WORDS (verbatim, dated)
+- "We can investigate that, but first we need to rerun the kit tests with our final setup instead of maitre, to make sure we are still doing good there" (2026-12-04)
+- "Basically all the extrapolation and divergencies study, which is the most incomprehensible section in the draft, gets superceded by what they are asking, with a clear procedure to follow and clear benchmarks." (2026-11-10)
+- "If they are not there, please train them quickly, also do ee to ttg, which should have one divergence suppressed, and let's see what asymptotic factors vs emission scales do there. Please plot all relevant limits, not necessarily only the ones we show to bakar, we really want to understand what's going on with this." (2026-11-27, D600)
+- "Also please do 2, not make them do it, we run it." (2026-11-26, D571: the Monte Carlo test, cross section and unweighting)
+- "For the finetunes just show V/B-U from scratch and finetune" (2026-12-07, D859)
+- "No, no one loop fair comparison from kit for now" (2026-12-04, D790): nothing here is a one-loop fair-protocol run.
+
+QUESTION
+Does the final setup do as well as LLoCa + Maitre factor on the three KIT tests that sec:kit-final still lists as not
+rerun: e+e- -> t t~ g, the held-out fine-tune of u u~ g g, and the network as MadEvent's integrand?
+
+PRIOR WORK (docs/results.tex, STUDIES.md, plan/plan.yaml, site decisions)
+- sec:kit-ttg (2026-11-27): LLoCa with the massive eikonal factor, eikonal-factor target, plain; from scratch, one seed,
+  no hard points. Deepest soft bin MSE of ln|M|^2: 1.19 / 21.5 / 402.
+- sec:kit-final (2026-12-23): slim and LLoCa + Maitre factor at three seeds, protocols A and B, on u u~ g, u u~ g g, one-loop
+  t t~. LLoCa + Maitre's old seed-42 runs do not all reproduce at today's code, so old t t~ g numbers are not mixed with new ones.
+- u u~ g g fine-tune of the final setup: one run, seed 42 (FA-jeanzay-bc28e710; data/rerun_final/kit_zoom_final_ft_qqg.json):
+  core 4.05e-3 against 1.3e-3 from scratch. LLoCa + Maitre's fine-tune (best trial of its search): core 1.01e-2.
+- sec:kit-mc-madevent (2026-11-27): LLoCa + Maitre factor as MadEvent's integrand, 1e5 events per process, one network each:
+  sigma_hat/sigma-1 = -0.0015 +- 0.0014 (u u~ g), -0.0033 +- 0.0016 (u u~ g g); second unweighting efficiency at the 0.999
+  quantile 0.990 and 0.742. Its exact MadGraph samples are on CC (runs/kit/mc_madgraph) and are reused.
+
+RUNS
+ a t t~ g (scripts/job_kit_chain.sh: protocol A, 1831 steps on 1e5 bulk events, then 3000 steps with the hard strata added),
+   seeds 42, 43, 44 of each network, 6 chains:
+   - final setup, target R: the config of the u u~ g final-setup run pinned (as step [34] pinned it for the trees), lr 0.0461 (the lr
+     law at this size and step count, the same as u u~ g and u u~ g g).
+   - LLoCa + Maitre factor: today's code, the settings of step [34]'s tree runs, at the best clean trial of the 16-trial search on
+     t t~ g (trial 1668, the HPs of the earlier factor run).
+   No MLP: the benchmark's reference MLP was never run on t t~ g.
+ b u u~ g g fine-tune of the final setup from the pretraining without q q~ g processes, seeds 43, 44 (seed 42 exists), the
+   launch of the u u~ g fine-tune seeds of step [34]. t t~'s three seeds exist. LLoCa + Maitre's fine-tunes stay the single earlier runs.
+ c MadEvent on the final setup, u u~ g and u u~ g g, one network each (seed 42 from scratch, protocol A): job_kit_mc_madgraph.sh
+   surr_part, 50 parts x 2000 events, seeds 1001-1050, then surr_combine. CPU only. One network: the three seeds' bias is already
+   measured by reweighting exact events (|sigma_hat/sigma-1| 1.3e-4 and 6.6e-5 at the median, seeds drawn), and MadEvent's error is
+   ~1.5e-3, so further seeds cannot separate; what it adds is the integration and the second-stage efficiency on the network's own
+   events.
+
+READ (set before the runs)
+ Measures: median |ln(pred/true)| and <ln^2(pred/true)>, the bulk core, the whole bulk, every bin of each limit (t t~ g: soft x, the
+ gluon-top angle, the pair's beta), and the benchmark's scores (bias, 99th percentile, weighted error, exponents).
+ Rule, that of step [34]: r = ratio of the seed medians, bar = the larger max/min over seeds of the two networks; better r < 1/bar,
+ worse r > bar, otherwise not separated by the seeds. Checked in the order: blown-up runs apart (tools/kit_curves.py jumps: listed
+ apart, the call given with and without), then core and bulk, then the deepest bins, then the counts over bins.
+ a "still good on t t~ g" when no region or bin is worse; every worse one is listed. The soft limit is the one divergence left.
+ b fine-tune against scratch at three seeds, by the rule; against LLoCa + Maitre's single fine-tune as a ratio only, no call (one seed).
+ c sigma_hat/sigma - 1 with its Monte Carlo error: within 2 errors of 0 = the wiring and network hold; outside = a bias, reported. Agreement
+   with the reweighted estimate within 2 errors. Efficiency at the 0.99, 0.999, 0.9999 quantiles and the maximum beside the earlier
+   network's; one network each, so a ratio, no better/worse call.
+ What each outcome changes: worse on t t~ g or in MadEvent => the "still doing good" answer of sec:kit-final names it, and the next step
+ looks at the massive-emitter soft limit or at the tail of u u~ g g (already larger with hard points). Not worse => the sentence "are
+ not rerun" of sec:kit-final goes.
+
+COMMANDS (site pick: CC; none to Jean Zay). For s in 42 43 44:
+ site submit ccin2p3 FA scripts/job_kit_chain.sh --allow-dirty --disk-gb 1 --item kit_benchmark --hdr=--time=01:10:00 --env KIT_PARENT=runs/kit/kit_A_ee_uug_me2_n100000_t1831_final_slim --env KIT_SELECT=config -- kit_fa_ee_ttg__me2 100000 1831 3000 final_slimB_seeds training.lr=0.0461 tag=final_slim_seeds seed=$s
+ site submit ccin2p3 FA scripts/job_kit_chain.sh --allow-dirty --disk-gb 1 --item kit_benchmark --hdr=--time=01:56:00 -- kit_fa_ee_ttg__me2 100000 1831 3000 a2B_seeds data.target_physics_factor=false data.target_physics_orders=false training.scheduler=WSD ++training.wsd_cooldown_frac=0.125 training.batchsize=16384 ++model.input_asym_factor=true ++model.net.frames_gamma_max=4 training.lr=0.002340413 training.muon_weight_decay=0.09135442 training.regularization_lambda=2.71971e-08 training.cosanneal_warmup_frac=0.1236169 training.cosanneal_eta_min=2.513015e-10 ema=true training.ema_decay=0.9007749 tag=hpo_asym_cont_seeds seed=$s
+ For s in 43 44:
+ site submit ccin2p3 FA scripts/job_kit.sh --allow-dirty --disk-gb 1 --item kit_benchmark --hdr=--time=00:26:00 --env KIT_PARENT=runs/data_saving/dsave_parent_finale_kitqqg_final2 --env KIT_SELECT=config -- kit_ee_uugg__me2 100000 1831 A_ft training.lr=1.114e-2 tag=final_slim_heldoutqqg seed=$s
+ For P in ee_uug (4 CPUs, 8G, limit 04:00:00) and ee_uugg (8 CPUs, 16G, 06:00:00), RUN = runs/kit/kit_A_<P>_me2_n100000_t1831_final_slim_seeds_seed42:
+ site submit ccin2p3 FA scripts/job_kit_mc_madgraph.sh --item kit_benchmark --hdr=--array=0-49 --hdr=--time=... --env KIT_MC_VEC=0 -- surr_part $P runs/kit/mc_madgraph_surrparts_final 2000 $RUN 1001
+ then surr_combine $P into runs/kit/mc_madgraph_final (a new directory: the exact samples linked in, the earlier network's files untouched).
+
+COST
+ GPU: slim chain 0.43-0.49 h measured (FA-ccin2p3-cd88adf4, 5e0d2a9b, ad3a060f), LLoCa t t~ chain 0.98 h (f12cde84) taken for t t~ g; u u~ g
+ fine-tune ~0.2 h. Expected 3 x 0.47 + 3 x 0.98 + 2 x 0.2 = 4.8 GPU-h; at the limits 3 x 1.17 + 3 x 1.93 + 2 x 0.43 = 10.2 GPU-h. Under 30.
+ CPU: the earlier network took 102 (u u~ g) and 90 (u u~ g g) core-hours inside the serve steps (45 and 55 ms a call); the final setup's ms a
+ call is being measured (bench, FA-ccin2p3-81909fd8) and scales it. Disk ~1 GB.
