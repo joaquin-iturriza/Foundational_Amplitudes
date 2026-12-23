@@ -1,0 +1,652 @@
+{
+ "n_runs": 5879,
+ "n_unreadable": 24,
+ "n_ft": 569,
+ "n_ft_without_scratch_twin": 481,
+ "cells": [
+  {
+   "recipe": "catalog_v4_datasaving_ee_ttbar_nlo.yaml",
+   "target": "V/B",
+   "parent": "data_saving/dsave_parent_treesin_r4",
+   "sigma_parent": 5.473708220781905,
+   "n_ft": 92,
+   "sigma_own": 0.14585627365328502,
+   "floor": [
+    5.473708220781905e-05,
+    0.0001094741644156381
+   ],
+   "own_spread": 37.948611545291584,
+   "rho": 37.52809586918049
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 3,
+   "sigma_own": 0.35976767433078854,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 16.674834551673833
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 0.35976767433078854,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 16.674834551673833
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
+   "target": "R",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 0.35976767433078854,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 16.674834551673833
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 0.35976767433078854,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 16.674834551673833
+  },
+  {
+   "recipe": "catalog_v4_datasaving_dc_ssx_zhh.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 0.35976767433078854,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 16.674834551673833
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "|M|^2",
+   "parent": "ltu_pre_maitre_T/trial_0000",
+   "sigma_parent": 4.269184089062358,
+   "n_ft": 2,
+   "sigma_own": 0.3823432573041633,
+   "floor": [
+    4.269184089062358e-05,
+    8.538368178124716e-05
+   ],
+   "own_spread": 1.0800180414428653,
+   "rho": 11.165841184603703
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "|M|^2",
+   "parent": "ltu_pre_maitre_TL3/trial_0000",
+   "sigma_parent": 4.188673710090437,
+   "n_ft": 3,
+   "sigma_own": 0.3823432573041633,
+   "floor": [
+    4.188673710090437e-05,
+    8.377347420180875e-05
+   ],
+   "own_spread": 1.0800180414428653,
+   "rho": 10.955270244920902
+  },
+  {
+   "recipe": "kit_A_ee_tt_virt_finite_n100000_t8000_softpairthr.recipe.yaml",
+   "target": "R",
+   "parent": "data_saving/dsave_parent_heldout_kittt_final4",
+   "sigma_parent": 5.474226948528646,
+   "n_ft": 1,
+   "sigma_own": 0.7435725732258445,
+   "floor": [
+    5.474226948528646e-05,
+    0.00010948453897057292
+   ],
+   "own_spread": 1.0,
+   "rho": 7.362061412216672
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_shstd_T/trial_0000_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 8,
+   "sigma_own": 0.565940628165235,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.278826365050365,
+   "rho": 5.712323797170932
+  },
+  {
+   "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_shstd_T/trial_0000_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 11,
+   "sigma_own": 0.5742964847926805,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.439053717715372,
+   "rho": 5.629211049796315
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_vb_TL3/trial_0000",
+   "sigma_parent": 3.1303107032596,
+   "n_ft": 2,
+   "sigma_own": 0.565940628165235,
+   "floor": [
+    3.1303107032596004e-05,
+    6.260621406519201e-05
+   ],
+   "own_spread": 1.278826365050365,
+   "rho": 5.531164485235822
+  },
+  {
+   "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_vb_TL2/trial_0000",
+   "sigma_parent": 3.1634729287308887,
+   "n_ft": 2,
+   "sigma_own": 0.5742964847926805,
+   "floor": [
+    3.163472928730889e-05,
+    6.326945857461778e-05
+   ],
+   "own_spread": 1.439053717715372,
+   "rho": 5.5084316420165695
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_T/trial_0000_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 48,
+   "sigma_own": 0.7682261018930245,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.313764091393565,
+   "rho": 4.2081831248481985
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_T/trial_0001_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 2,
+   "sigma_own": 0.7682261018930245,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.313764091393565,
+   "rho": 4.2081831248481985
+  },
+  {
+   "recipe": "transfer_probe_gg_ttbar_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_TL3/trial_0000_r1",
+   "sigma_parent": 3.172000389002804,
+   "n_ft": 40,
+   "sigma_own": 0.7682261018930245,
+   "floor": [
+    3.1720003890028044e-05,
+    6.344000778005609e-05
+   ],
+   "own_spread": 1.313764091393565,
+   "rho": 4.128993249756183
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 1.700160497250156,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 3.5285294866039276
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 1.700160497250156,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 3.5285294866039276
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
+   "target": "R",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 3,
+   "sigma_own": 1.700160497250156,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 3.5285294866039276
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_hhwpwm.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 1.700160497250156,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 3.5285294866039276
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_httx.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 1.7243178385341194,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 3.4790955080568615
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_ddx_httx.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 1.7243178385341194,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0,
+   "rho": 3.4790955080568615
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_vb_L22uuddgtree/trial_0000",
+   "sigma_parent": 3.688209776814408,
+   "n_ft": 15,
+   "sigma_own": 1.1535006183629077,
+   "floor": [
+    3.688209776814408e-05,
+    7.376419553628816e-05
+   ],
+   "own_spread": 1.328598709549773,
+   "rho": 3.197405981497311
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 3,
+   "sigma_own": 1.9518189916000206,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.1092773904946402,
+   "rho": 3.0735772488762314
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 1.9518189916000206,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.1092773904946402,
+   "rho": 3.0735772488762314
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
+   "target": "R",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 1.9518189916000206,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.1092773904946402,
+   "rho": 3.0735772488762314
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
+   "target": "R",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 1.9518189916000206,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.1092773904946402,
+   "rho": 3.0735772488762314
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_gg_httx.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 1.9518189916000206,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.1092773904946402,
+   "rho": 3.0735772488762314
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_shstd_T/trial_0000_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 15,
+   "sigma_own": 1.0957649365344795,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.078027594932296,
+   "rho": 2.9503007536255597
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_vb_TL1/trial_0000",
+   "sigma_parent": 3.1632376874996555,
+   "n_ft": 1,
+   "sigma_own": 1.0957649365344795,
+   "floor": [
+    3.163237687499656e-05,
+    6.326475374999312e-05
+   ],
+   "own_spread": 1.078027594932296,
+   "rho": 2.886784913472289
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_T/trial_0000_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 39,
+   "sigma_own": 1.230626173060912,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.0931622079356142,
+   "rho": 2.6269846918769564
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_T/trial_0001_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 2,
+   "sigma_own": 1.230626173060912,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.0931622079356142,
+   "rho": 2.6269846918769564
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbar_qcdborn_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_TL1/trial_0000_r1",
+   "sigma_parent": 3.194564932215794,
+   "n_ft": 40,
+   "sigma_own": 1.230626173060912,
+   "floor": [
+    3.1945649322157945e-05,
+    6.389129864431589e-05
+   ],
+   "own_spread": 1.0931622079356142,
+   "rho": 2.5958857386155016
+  },
+  {
+   "recipe": "catalog_v4_datasaving_bbx_zz.yaml",
+   "target": "R",
+   "parent": "data_saving/dsave_parent_heldoutbbzz",
+   "sigma_parent": 5.479842902965245,
+   "n_ft": 20,
+   "sigma_own": 2.3024813614390656,
+   "floor": [
+    5.4798429029652455e-05,
+    0.00010959685805930491
+   ],
+   "own_spread": 1.0123189857624701,
+   "rho": 2.3799727523267804
+  },
+  {
+   "recipe": "kit_A_uq_zgggg_me2_n500000_t12500.yaml",
+   "target": "R",
+   "parent": "data_saving/dsave_parent_finale_zng_uq_w_noset_lr1p89e-3",
+   "sigma_parent": 2.497144386131842,
+   "n_ft": 31,
+   "sigma_own": 1.1217477137978462,
+   "floor": [
+    2.4971443861318423e-05,
+    4.9942887722636845e-05
+   ],
+   "own_spread": 1.049250489689815,
+   "rho": 2.226119434357823
+  },
+  {
+   "recipe": "kit_A_uq_zgggg_me2_n500000_t12500.yaml",
+   "target": "R",
+   "parent": "data_saving/dsave_parent_finale_zng_uq_w_lr1p89e-3_cc",
+   "sigma_parent": 2.497144386131842,
+   "n_ft": 6,
+   "sigma_own": 1.1217477137978462,
+   "floor": [
+    2.4971443861318423e-05,
+    4.9942887722636845e-05
+   ],
+   "own_spread": 1.049250489689815,
+   "rho": 2.226119434357823
+  },
+  {
+   "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_T/trial_0000_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 47,
+   "sigma_own": 1.4576204881567867,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.1274701625049992,
+   "rho": 2.217886030225999
+  },
+  {
+   "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_T/trial_0001_r1",
+   "sigma_parent": 3.2328361180541383,
+   "n_ft": 2,
+   "sigma_own": 1.4576204881567867,
+   "floor": [
+    3.232836118054139e-05,
+    6.465672236108277e-05
+   ],
+   "own_spread": 1.1274701625049992,
+   "rho": 2.217886030225999
+  },
+  {
+   "recipe": "kit_A_uq_zgggg_me2_n500000_t12500.yaml",
+   "target": "R",
+   "parent": "data_saving/dsave_parent_finale_zng_uq_w_noset_glu_lr1p89e-3",
+   "sigma_parent": 2.4423798067852918,
+   "n_ft": 14,
+   "sigma_own": 1.1217477137978462,
+   "floor": [
+    2.442379806785292e-05,
+    4.884759613570584e-05
+   ],
+   "own_spread": 1.049250489689815,
+   "rho": 2.1772986712994906
+  },
+  {
+   "recipe": "transfer_probe_uubar_ZZ_nlo.yaml",
+   "target": "R",
+   "parent": "ltu_pre_shstd_TL2/trial_0000_r1",
+   "sigma_parent": 3.1536748886343644,
+   "n_ft": 40,
+   "sigma_own": 1.4576204881567867,
+   "floor": [
+    3.153674888634365e-05,
+    6.30734977726873e-05
+   ],
+   "own_spread": 1.1274701625049992,
+   "rho": 2.1635774978865037
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_spin_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 3.38812052747533,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0213679829822548,
+   "rho": 1.7706177799337608
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_no_BL_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 3.38812052747533,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0213679829822548,
+   "rho": 1.7706177799337608
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
+   "target": "R",
+   "parent": "catcase_v4_pid_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 3.38812052747533,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0213679829822548,
+   "rho": 1.7706177799337608
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
+   "target": "R",
+   "parent": "catcase_v4_qn_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 2,
+   "sigma_own": 3.38812052747533,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0213679829822548,
+   "rho": 1.7706177799337608
+  },
+  {
+   "recipe": "catalog_v4_datasaving_v4_epem_hhvevex.yaml",
+   "target": "R",
+   "parent": "qnabl_v4_species_mass_large_s42",
+   "sigma_parent": 5.999066446506371,
+   "n_ft": 1,
+   "sigma_own": 3.38812052747533,
+   "floor": [
+    5.999066446506372e-05,
+    0.00011998132893012744
+   ],
+   "own_spread": 1.0213679829822548,
+   "rho": 1.7706177799337608
+  },
+  {
+   "recipe": "transfer_probe_uubar_ddbarg_qcdborn_nlo.yaml",
+   "target": "V/B",
+   "parent": "ltu_pre_vb_L22/trial_0000",
+   "sigma_parent": 1.2033611235268775,
+   "n_ft": 51,
+   "sigma_own": 1.1535006183629077,
+   "floor": [
+    1.2033611235268776e-05,
+    2.4067222470537552e-05
+   ],
+   "own_spread": 1.328598709549773,
+   "rho": 1.0432253822583413
+  }
+ ]
+}

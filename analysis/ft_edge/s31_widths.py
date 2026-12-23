@@ -32,23 +32,27 @@ def collect():
 
 def read(path):
     rows = [json.loads(x) for x in open(path) if x.startswith("{")]
-    ok = [r for r in rows if r.get("std")]
+    # a sigma stage (<run>/sigma_stage) continues its own run: not a fine-tune, and no from-scratch run either
+    ok = [r for r in rows if r.get("std") and "sigma_stage" not in r["rd"]
+          and "zz_smoke" not in r["rd"] and not r["recipe"].startswith("ho2_")]   # ho2: KIT two-loop values stay out of the repo (D901, D903)
     vb = lambda r: r["switch"] == "vb" or r["target"][0] == "True"
     key = lambda r: (r["recipe"], "V/B" if vb(r) else "R" if r["target"][1] == "True" else "|M|^2")
     own = collections.defaultdict(list)
     for r in ok:
         if not r["parent"] and not r["stats_from"]:
             own[key(r)].append(r["std"])
-    out = collections.defaultdict(list)
+    out, alone = collections.defaultdict(list), 0
     for r in ok:
-        if r["parent"] and r["target_stats"] in ("parent", "parent_shared") and key(r) in own:
+        if r["parent"] and r["target_stats"] in ("parent", "parent_shared") and "zz_smoke" not in r["parent"]:
+            if key(r) not in own:
+                alone += 1; continue
             par = re.sub(r"/models/.*", "", r["parent"]).split("runs/")[-1]
             out[(*key(r), par)].append(r["std"])
     cells = [{"recipe": k[0], "target": k[1], "parent": k[2], "sigma_parent": float(np.median(v)), "n_ft": len(v),
-              "sigma_own": float(np.median(own[k[:2]])), "own_spread": max(own[k[:2]]) / min(own[k[:2]]),
+              "sigma_own": float(np.median(own[k[:2]])), "floor": [float(k0 * np.median(v)) for k0 in (1e-5, 2e-5)], "own_spread": max(own[k[:2]]) / min(own[k[:2]]),
               "rho": float(np.median(v) / np.median(own[k[:2]]))} for k, v in out.items()]
     cells.sort(key=lambda c: -c["rho"])
-    json.dump({"n_runs": len(rows), "n_unreadable": sum("error" in r for r in rows), "cells": cells},
+    json.dump({"n_runs": len(rows), "n_unreadable": sum("error" in r for r in rows), "n_ft": sum(c["n_ft"] for c in cells), "n_ft_without_scratch_twin": alone, "cells": cells},
               open(f"{HERE}/data/s31_widths.json", "w"), indent=1)
     for c in cells:
         print(f"{c['rho']:8.2f} {c['sigma_parent']:7.3f} {c['sigma_own']:7.3f} x{c['own_spread']:.2f} n{c['n_ft']:4d} {c['target']:6s} {c['recipe'][:48]:48s} {c['parent'][-60:]}")
