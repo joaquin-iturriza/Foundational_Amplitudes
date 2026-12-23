@@ -1,6 +1,6 @@
 """ft_edge step 26's outcome (step26_design.txt, the rules of A, B and C), written before any pool, start or momentum file was read.
     python3 analysis/ft_edge/s26_read.py --fetch     runs/ftedge_s26_start on CC -> the same directory here
-    python3 analysis/ft_edge/s26_read.py             data/s26_read.json; a part whose files are missing is named, not read
+    python3 analysis/ft_edge/s26_read.py             data/s26_read.json (--claims: printed as one line); a part whose files are missing is named, not read
     python3 analysis/ft_edge/s26_read.py --self-test
 """
 import base64, hashlib, itertools, json, os, re, subprocess, sys
@@ -122,7 +122,7 @@ def part_a():
     for a, ss in (("LP", few), ("SPatS", ls)):
         for m in ("O_ang", "O_end", "mid"):
             f = ratio(v, a + "_fill", a, m, ss)
-            out["A1"][f"{a} {m}"] = {**(f or {}), "label": a1(f)}
+            out["A1"][f"{a}_{m}"] = {**(f or {}), "label": a1(f)}
         out.setdefault("m2_O", {})[a] = ratio(v, a + "_fill", a, "m2_O", ss)
     have = {a: [s for s in ss if (a + "_fill", s) not in LOST] for a, ss in FILL.items()}
     whole = all(T in v.get(a + "_fill", {}).get(s, {}) for a, ss in have.items() for s in ss)
@@ -227,6 +227,8 @@ def main():
                             ("_start.json", a in ("SPs", "LPs", "SPatS") or (a == "LP" and s < 45)), ("_momentum.json", s < 45 and a in ("S", "SPatS", "LP", "SPs", "LPs"))) if on and name(rd) + e not in have)
     out["lost"] = {f"{a} {s}": w for (a, s), w in LOST.items()}
     json.dump(out, open(os.path.join(DATA, "s26_read.json"), "w"), indent=1)
+    if "--claims" in sys.argv:
+        return print(json.dumps(out, default=str))
     print(json.dumps({"A0": {m: x["label"] for m, x in out["A"]["A0"].items()}, "A1": out["A"]["A1"], "A2": out["A"]["A2"], "beside": out["A"]["beside"], "lost": out["lost"], "B": {k: out["B"].get(k) for k in ("B0", "B1", "k_l", "p_values")},
                       "C": {a: {k: x for k, x in o.items() if k != "values"} for a, o in out["C"].items()}, "missing": out["missing"]}, indent=1))
 

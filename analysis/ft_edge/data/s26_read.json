@@ -1387,7 +1387,7 @@
    }
   },
   "A1": {
-   "LP O_ang": {
+   "LP_O_ang": {
     "ratio": 0.4998146384223997,
     "band": 1.2396801851612904,
     "seeds": [
@@ -1397,7 +1397,7 @@
     ],
     "label": "extrapolation: the error falls when the sample reaches the ends"
    },
-   "LP O_end": {
+   "LP_O_end": {
     "ratio": 0.3690424897642106,
     "band": 1.4363271903340187,
     "seeds": [
@@ -1407,7 +1407,7 @@
     ],
     "label": "extrapolation: the error falls when the sample reaches the ends"
    },
-   "LP mid": {
+   "LP_mid": {
     "ratio": 0.907680195557609,
     "band": 1.521574019342661,
     "seeds": [
@@ -1417,7 +1417,7 @@
     ],
     "label": "not resolved"
    },
-   "SPatS O_ang": {
+   "SPatS_O_ang": {
     "ratio": 0.4960873687460292,
     "band": 1.9691153024711625,
     "seeds": [
@@ -1430,7 +1430,7 @@
     ],
     "label": "extrapolation: the error falls when the sample reaches the ends"
    },
-   "SPatS O_end": {
+   "SPatS_O_end": {
     "ratio": 0.6019252501237384,
     "band": 1.5691156817816203,
     "seeds": [
@@ -1443,7 +1443,7 @@
     ],
     "label": "extrapolation: the error falls when the sample reaches the ends"
    },
-   "SPatS mid": {
+   "SPatS_mid": {
     "ratio": 1.3186683627981282,
     "band": 1.2595333350487257,
     "seeds": [

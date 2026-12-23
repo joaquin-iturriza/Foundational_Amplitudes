@@ -34,7 +34,8 @@ GROUP = (("embedding_frames", "embedding"), ("block0", "block 0"), ("block4", "b
 def plot(name, spec):
     p = os.path.join(DATA, f"s29_{name}_spec.json")
     json.dump({"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s29_{name}", **F.PROC, "sharey": False, "legend_spare": True, "process_loc": "lower left", **spec}, open(p, "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
+    if "--claims" not in sys.argv:
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot.py"), p], check=True)
 
 
 def band_arms(arms, ms=2.5):
@@ -85,7 +86,7 @@ def groups(tr, fit):
     return cl
 
 
-EVENTS = (("385", "LP", "SPatS", "batch 385"), ("385 filled", "LP_fill", "SPatS_fill", "batch 385,\n25 extreme events added"), ("177", "LPh", "SPh", "batch 177"))
+EVENTS = (("385", "LP", "SPatS", "batch 385"), ("385_with25", "LP_fill", "SPatS_fill", "batch 385,\n25 extreme events added"), ("177", "LPh", "SPh", "batch 177"))
 N = (0, 1, 2, 5, 10, 20, 47, 100, 200, 468, 1000, 2000, 4681)   # 47, 468, 4681: 0.1%, 1%, 10% of the events
 
 
