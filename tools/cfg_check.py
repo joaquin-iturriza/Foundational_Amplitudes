@@ -201,8 +201,8 @@ def origin(path, cfg, load):
 
 def shared_start(run, oa, ref, ob):
     """the note on a compared pair (origins oa, ob) when the one that draws its own first weights draws those the other
-    descends from; else None (two own draws at one seed are paired by design, two fine-tunes have no fresh side)"""
-    if not oa or not ob or oa[1] != ob[1] or (oa[0] == run) == (ob[0] == ref):
+    descends from; else None (the parent itself, two own draws at one seed are paired by design, two fine-tunes have no fresh side)"""
+    if not oa or not ob or oa[1] != ob[1] or oa[0] == ob[0] or (oa[0] == run) == (ob[0] == ref):
         return None
     (fresh, x), (tuned, o) = ((run, oa), (ref, ob)) if oa[0] == run else ((ref, ob), (run, oa))
     a, b = x[2], o[2]
@@ -344,7 +344,8 @@ def item_check(pairs, fetcher=fetch):
                 got[s].update({**dict.fromkeys(ps), **fetcher(s, sorted(ps))})
 
     def org(site, path):
-        return origin(path, got[site].get(f"{path}/config.yaml"), lambda cp: got[site].get(rel(cp)))
+        o = origin(path, got[site].get(f"{path}/config.yaml"), lambda cp: got[site].get(rel(cp)))
+        return o and (rel(o[0]), *o[1:])
 
     def sk(site, d):
         st = got[site].get(f"{d}/data_stats.json")

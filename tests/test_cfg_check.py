@@ -379,7 +379,7 @@ def test_shared_start_is_noted_both_ways_and_through_a_chain():
 
 def test_shared_start_not_noted_without_a_tie():
     f = _chain()
-    for a, b in (("runs/F", "runs/S43"), ("runs/S42", "runs/P"), ("runs/F", "runs/G"), ("runs/N", "runs/F"), ("runs/N", "runs/S42")):
+    for a, b in (("runs/F", "runs/S43"), ("runs/S42", "runs/P"), ("runs/F", "runs/P"), ("runs/F", "runs/G"), ("runs/N", "runs/F"), ("runs/N", "runs/S42")):
         assert _notes(f, a, b)[0] == [], (a, b)
     tied = dict(f["runs/N/config.yaml"], seed=41)   # fresh weights at seed + 1 = 42, the parent's
     assert len(_notes(_chain(**{"runs/N": tied}), "runs/N", "runs/F")[0]) == 1
