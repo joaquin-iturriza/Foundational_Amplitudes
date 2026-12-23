@@ -99,10 +99,11 @@ def read_a(tr, probe, un):
                 continue
             q, b = ratio(E(tr, x, rd), E(tr, y, rd))
             q0, b0 = ratio(E(tr, z, rd), E(tr, "S", rd))
-            m = {"D_ratio": A24.div(D(tr, x), D(tr, y)), "D_ratio_33000": A24.div(D(tr, x, (33000,)), D(tr, y, (33000,))), "probe_ratio": A24.div(pr(x, y), 1)}
+            quot = lambda u, v: None if u is None or v is None else u / v
+            m = {"D_ratio": quot(D(tr, x), D(tr, y)), "D_ratio_33000": quot(D(tr, x, (33000,)), D(tr, y, (33000,))), "probe_ratio": pr(x, y)}
             need = [m[k] for k in (("D_ratio", "probe_ratio") if rd == "mid" else ("D_ratio", "D_ratio_33000", "probe_ratio"))]
             matched[p, rd] = all(map(OK, need))
-            r = {"q": r3(q), "b": r3(b), "q0": r3(q0), "b0": r3(b0), **m}
+            r = {"q": r3(q), "b": r3(b), "q0": r3(q0), "b0": r3(b0), **{k: v and r3(v) for k, v in m.items()}}
             if None in need or not matched[p, rd]:
                 r["label"] = "no label: step not read" if None in need else "step not matched"
             elif p == "c" and rd == "end":
@@ -124,35 +125,42 @@ def read_a(tr, probe, un):
             t = {"SPatS_down3540": {-1: "the large step makes part of the last block's deficit", 1: "the small step makes it worse"},
                  "S_up3540": {1: "the large step makes part of the last block's deficit", -1: "the large step makes it better"}}.get(a)
             out["last_block"][a] = {**rb(l, b), "label": t and t.get(side(l, b), "not resolved")}
-    out["combined"] = combined(tr, un, out["pairs"], matched) if full(*A, "SPatS_down") else {"label": "no label: runs missing"}
+    out["combined"] = combined(tr, un, out["pairs"], matched, full)
     return out
 
 
-def combined(tr, un, P, matched):
-    """the design's (i)-(iv), at k = T"""
+def combined(tr, un, P, matched, full):
+    """the design's (i)-(iv), at k = T; each rule needs only the runs it reads"""
     e = lambda a: E(tr, a, "end")
+    if not full("SPatS_down3540", "SPatS_down") or not matched["b", "end"]:
+        return {"label": None, "why": "pair b missing or its step not matched"}
     S0 = np.array([un["S"][s][T]["val"]["med_r"] for s in SEEDS])   # S unbroken; e("S") is resumed at 23320
     u, bu = paired(e("SPatS_down3540"), e("SPatS_down"))
-    qs, bqs = ratio(e("SPatS_down3540"), e("S_down3540"))
-    q0, b0 = ratio(e("SPatS"), e("S"))
-    kap, up = (paired(e(a), e("S")) for a in ("S_down3540", "S_up3540"))
-    kap0, up0 = (paired(e(a), S0) for a in ("S_down3540", "S_up3540"))
-    out = {"u": rb(u, bu), "q_s": rb(qs, bqs), "q0": rb(q0, b0), "kappa": rb(*kap), "kappa_unbroken": rb(*kap0), "S_up": rb(*up), "S_up_unbroken": rb(*up0)}
-    if not matched["b", "end"]:
-        return {**out, "label": None}
-    under = np.log(q0 / qs) > np.hypot(np.log(bqs), np.log(b0))
+    out = {"u": rb(u, bu)}
+    if full("S_down3540"):
+        qs, bqs = ratio(e("SPatS_down3540"), e("S_down3540"))
+        q0, b0 = ratio(e("SPatS"), e("S"))
+        kap, kap0 = paired(e("S_down3540"), e("S")), paired(e("S_down3540"), S0)
+        out.update(q_s=rb(qs, bqs), q0=rb(q0, b0), kappa=rb(*kap), kappa_unbroken=rb(*kap0))
+    if full("S_up3540"):
+        up, up0 = paired(e("S_up3540"), e("S")), paired(e("S_up3540"), S0)
+        out.update(S_up=rb(*up), S_up_unbroken=rb(*up0))
+    a_ok = full("S_up3540") and matched["a", "end"]
     if u < 1 / bu:
         return {**out, "label": "(i) the large step between 3540 and 23320 makes part of the final gap", "share": r3(0.930 - P["b"]["end"]["s"])}
-    if under and side(*kap) != side(*kap0):
-        return {**out, "label": "(ii) unresolved: the two controls disagree on kappa"}
-    if under and side(*kap) == 1:
-        return {**out, "label": "(ii) the small step undertrains, and this hides what it repairs"}
-    if matched["a", "end"] and side(*up) != side(*up0):
-        return {**out, "label": "(iii) unresolved: the two controls disagree on the large step"}
-    if matched["a", "end"] and side(*up) == 1:
-        return {**out, "label": "(iii) a large step after the warmup is enough to raise the final error, a small one does not repair it"}
+    if not full("S_down3540"):
+        return {**out, "label": None, "why": "the small step on scratch at the target's own standardization is missing: undertraining not excluded"}
+    above = [side(*x) == 1 for x in (kap, kap0)]   # (ii) and (iii) ask only whether the ratio lies above its band
+    if np.log(q0 / qs) > np.hypot(np.log(bqs), np.log(b0)) and any(above):
+        return {**out, "label": "(ii) the small step undertrains, and this hides what it repairs" if all(above) else "(ii) unresolved: the two controls disagree on kappa"}
+    if a_ok:
+        above = [side(*x) == 1 for x in (up, up0)]
+        if any(above):
+            return {**out, "label": "(iii) a large step after the warmup is enough to raise the final error, a small one does not repair it" if all(above)
+                    else "(iii) unresolved: the two controls disagree on the large step"}
     # what the bands exclude: a repair (fall of E) stronger than u / b_u, a harm (rise of E) beyond up x b_up
-    return {**out, "label": "(iv) no effect of the step after the warmup on the final gap is resolved", "excluded_beyond": {"u_below": r3(u / bu), "S_up_above": r3(up[0] * up[1])}}
+    return {**out, "label": "(iv) no effect of the step after the warmup on the final gap is resolved" + ("" if a_ok else "; the large step was not read"),
+            "excluded_beyond": {"u_below": r3(u / bu), **({"S_up_above": r3(up[0] * up[1])} if a_ok else {})}}
 
 
 def read_b(un):
@@ -164,6 +172,7 @@ def read_b(un):
                 good.setdefault(a, {})[s] = x
             else:
                 lost.append({"arm": a, "seed": s, "first_step_not_finite": next((k for k in sorted(x) if k > 0 and not np.isfinite(x[k].get("val", {}).get("med_r") or np.nan)), None)})
+    lost += [{"arm": a, "seed": s, "no_trajectory": True} for a in ("SPatS_head0", "LP_head0", "LP") for s in SIX if s not in un.get(a, {})]
     T3 = {"LP_head0/LP": ("the slower output row lowers the fine-tune's final error", "raises it", "not resolved", True),
           "SPatS_head0/SPatS": ("the slower output row lowers the final error from scratch", "raises it", "not resolved", True),
           "LP_head0/SPatS_head0": ("the fine-tune keeps a lead with the change", "reversed", "no lead resolved", False),
@@ -172,22 +181,23 @@ def read_b(un):
     out = {"lost": lost, "ratios": {}}
     for n, (lo, hi, mid, pair) in T3.items():
         x, y = n.split("/")
+        n_arm = [len(good.get(a, {})) for a in (x, y)]
         sd = sorted(set(good.get(x, {})) & set(good.get(y, {})))   # the same seeds on both sides
         if len(sd) < 2:
-            out["ratios"][n] = {"n": len(sd), "label": "no label: runs missing"}
+            out["ratios"][n] = {"n": len(sd), "n_arm": n_arm, "label": "no label: runs missing"}
             continue
         f = paired if pair else ratio
         v = {q: f([good[x][s][T]["val"][q] for s in sd], [good[y][s][T]["val"][q] for s in sd]) for q in ("med_r", "mse")}
-        r = {"n": len(sd), **rb(*v["med_r"]), "mse": rb(*v["mse"])}
+        r = {"n": len(sd), "n_arm": n_arm, **rb(*v["med_r"]), "mse": rb(*v["mse"])}
         if lo:
-            r["label"] = {-1: lo, 1: hi, 0: mid}[side(*v["med_r"])] if len(sd) >= MIN_B else "no label: fewer than 5 seeds"
+            r["label"] = {-1: lo, 1: hi, 0: mid}[side(*v["med_r"])] if min(n_arm) >= MIN_B else "no label: fewer than 5 seeds"
         out["ratios"][n] = r
     out["E"] = {a: {str(k): r3(gm([x[k]["val"]["med_r"] for x in v.values()])) for k in (4, 120, 3540, 5164, T)} for a, v in good.items()}
     return out
 
 
 def test_med():
-    """test median at the lowest-val-loss checkpoint, over the own unchanged run (paired): said beside a label it contradicts"""
+    """test median at the lowest-val-loss checkpoint, each ratio with its label's band: said beside a label it contradicts"""
     import readout as RO
     v = {}
     for st in ("s21", "s22c", "s27"):
@@ -196,9 +206,10 @@ def test_med():
             a, s = t.split("|")[-2].rsplit("_t", 1)[0], int(t.rsplit("|s", 1)[1])
             v[("resumed " if st == "s22c" else "") + a, s] = float(np.median(np.abs(x[t]["r"].astype(float))))
     out = {}
-    for a, own, sd in (*((a, "resumed " + o, SEEDS) for a, o in A.items()), ("LP_head0", "LP", SIX), ("SPatS_head0", "SPatS", SIX), ("LP_head0", "S", SIX)):
+    for a, own, sd, f in (*((a, "resumed " + o, SEEDS, paired) for a, o in A.items()), ("LP_head0", "LP", SIX, paired), ("SPatS_head0", "SPatS", SIX, paired),
+                          ("LP_head0", "SPatS_head0", SIX, ratio), ("LP_head0", "S", SIX, ratio), ("LP_down3540", "SPatS_down3540", SEEDS, ratio)):
         sd = [s for s in sd if (a, s) in v and (own, s) in v]
-        out[f"{a}/{own}"] = {"n": len(sd), **rb(*paired([v[a, s] for s in sd], [v[own, s] for s in sd]))} if len(sd) > 1 else {"n": len(sd)}
+        out[f"{a}/{own}"] = {"n": len(sd), **rb(*f([v[a, s] for s in sd], [v[own, s] for s in sd]))} if len(sd) > 1 else {"n": len(sd)}
     return out
 
 
@@ -207,10 +218,12 @@ def self_test():
     rng = np.random.default_rng(1)
     d = {"S": 1., "SPatS": 7.65, "LP": 4.55, "S_up3540": 7.65, "SPatS_down3540": 1., "LP_down3540": 1., "S_down3540": 1 / 7.65, "SPatS_down": 1.}
 
-    def world(err, **k):
+    def world(err, drop=(), **k):
         row = lambda e, x: {"val": {"med_r": e, "mse": e * e}, "refit_blocks": {"b7": e}, "D": x}
         # seed noise of zero mean per arm: equal errors give a ratio of exactly 1
         tr = {a: {s: {q: row(err[a] * np.exp(.02 * z), x) for q in (*A24.MID, T)} for s, z in zip(SEEDS, rng.permutation([-1, 0, 1]))} for a, x in {**d, **k}.items()}
+        for a in drop:
+            del tr[a][44]
         probe = {a: {s: {q: x for q in PROBE} for s in SEEDS} for a, x in {**d, **k}.items()}
         return read_a(tr, probe, {"S": {s: {T: tr["S"][s][T]} for s in SEEDS}})
     base = {"S": 1., "SPatS": 5.3, "LP": 2.2, "S_up3540": 1., "SPatS_down3540": 4.7, "LP_down3540": 2.2, "S_down3540": 1., "SPatS_down": 4.7}
@@ -220,13 +233,22 @@ def self_test():
     w = world(base)
     assert w["edge"]["end"]["label"] == "survives" and w["pairs"]["b"]["end"]["label"] == "open" and w["pairs"]["c"]["end"]["label"] is None
     assert world({**base, "SPatS_down3540": 1.2}, SPatS_down3540=3.)["combined"]["label"] is None   # step not matched: no verdict
+    rep, nos = {**base, "SPatS_down3540": 1.2}, {**base, "S_up3540": 3.}
+    assert world(rep, drop=("S_up3540", "LP_down3540", "S_down3540"))["combined"]["label"].startswith("(i) ")   # (i) reads pair b only
+    assert world(base, drop=("S_down3540",))["combined"]["label"] is None
+    x = world(nos, S_up3540=30.)["combined"]
+    assert x["label"].endswith("the large step was not read") and "S_up_above" not in x["excluded_beyond"]
+    assert world(rep, SPatS_down3540=1.504)["pairs"]["b"]["end"]["label"] == "step not matched"   # 1.504 is 1.5 at three digits
     f = lambda e: {s: {k: {"val": {"med_r": e * np.exp(.02 * rng.normal()), "mse": 1.}} for k in (4, 120, 3540, 5164, T)} for s in SIX}
     un = {"S": f(1.), "SPatS": f(5.), "LP": f(2.), "LP_head0": f(1.4), "SPatS_head0": f(4.)}
     b = read_b(un)["ratios"]
     assert b["LP_head0/LP"]["label"].startswith("the slower") and b["LP_head0/S"]["label"] == "the edge is still lost" and b["LP_head0/SPatS_head0"]["label"].startswith("the fine-tune keeps")
-    un["LP_head0"][42][T]["val"]["med_r"] = un["LP_head0"][43][T]["val"]["med_r"] = float("nan")
+    del un["LP_head0"][42], un["SPatS_head0"][43]
     b = read_b(un)
-    assert b["ratios"]["LP_head0/LP"]["label"] == "no label: fewer than 5 seeds" and len(b["lost"]) == 2
+    assert b["ratios"]["LP_head0/SPatS_head0"]["n_arm"] == [5, 5] and b["ratios"]["LP_head0/SPatS_head0"]["label"].startswith("the fine-tune keeps") and len(b["lost"]) == 2
+    un["LP_head0"][44][T]["val"]["med_r"] = un["LP_head0"][43][T]["val"]["med_r"] = float("nan")
+    b = read_b(un)
+    assert b["ratios"]["LP_head0/LP"]["label"] == "no label: fewer than 5 seeds" and len(b["lost"]) == 4
     print("ok")
 
 
