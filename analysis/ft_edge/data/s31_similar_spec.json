@@ -1,7 +1,7 @@
 {
  "kind": "panels",
  "out": "analysis/ft_edge/figs/ft_edge_s31_similar",
- "process": "one loop",
+ "process": "",
  "sharey": false,
  "legend_spare": true,
  "xscale": "log",
@@ -5545,7 +5545,7 @@
    "hi": 1.6932411058630432e-06
   }
  ],
- "process_loc": "lower right",
+ "spare_h_mult": 0.5,
  "panels": [
   {
    "xlabel": "$k/T$, $k$ the step",
@@ -5559,7 +5559,7 @@
    "vlines": [
     0.1
    ],
-   "ylabel": "mean CKA to the start"
+   "ylabel": "$\\frac{1}{8}\\sum_b\\,\\mathrm{CKA}(h_b^{(k)},h_b^{(0)})$"
   },
   {
    "xlabel": "$k/T$, $k$ the step",
@@ -5587,7 +5587,7 @@
    "vlines": [
     0.1
    ],
-   "ylabel": "mean CKA to the start"
+   "ylabel": "$\\frac{1}{8}\\sum_b\\,\\mathrm{CKA}(h_b^{(k)},h_b^{(0)})$"
   },
   {
    "xlabel": "$k/T$, $k$ the step",
@@ -5615,7 +5615,7 @@
    "vlines": [
     0.1
    ],
-   "ylabel": "mean CKA to the start"
+   "ylabel": "$\\frac{1}{8}\\sum_b\\,\\mathrm{CKA}(h_b^{(k)},h_b^{(0)})$"
   },
   {
    "xlabel": "$k/T$, $k$ the step",

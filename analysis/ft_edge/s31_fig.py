@@ -116,9 +116,9 @@ def similar(tr):
                     rec += [{"panel": p, "arm": a, "x": k / T, "y": float(np.mean(v))}, {"panel": p, "arm": a + "b", "x": k / T, "lo": min(v), "hi": max(v)}]
                 if k > 1:   # the first step's change is 0: the warmup starts at a learning rate of 0
                     add(rec, p + 1, a, k / T, [R.UPD(st[i]) / (k - net[43][i - 1]["step"]) for st in net.values()])
-        pan += [{**KX, "yscale": "linear", "label": l, "loc": "lower left", "ylim": [0.3, 1.05], "vlines": [0.1], "ylabel": "mean CKA to the start"},
+        pan += [{**KX, "yscale": "linear", "label": l, "loc": "lower left", "ylim": [0.3, 1.05], "vlines": [0.1], "ylabel": r"$\frac{1}{8}\sum_b\,\mathrm{CKA}(h_b^{(k)},h_b^{(0)})$"},
                 {**KX, "label": l, "loc": "upper left", "ylim": [3e-7, 1e-3], "vlines": [0.1], "ylabel": r"$\|\theta_k-\theta_{k'}\|/[(k-k')\,\|\theta_{k'}\|]$"}]
-    plot("similar", arms=arms(), records=rec, process="one loop", process_loc="lower right", panels=pan)
+    plot("similar", arms=arms(), records=rec, process="", spare_h_mult=0.5, panels=pan)
 
 
 B = {"S": ARM["S"], "SP": ARM["SP"], "SPw": ("from scratch, own $\\mu$, $37.5\\,\\sigma$", "orange", "s"), "LP": ARM["LP"], "LPs": ("fine-tuned, output row at lr$/9.6$", "purple", "^")}
