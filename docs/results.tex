@@ -1192,8 +1192,8 @@ propagator part of $0$, $0$ and $-1.12$. Two losses remain unexplained. The coup
 one loop, $10.19$ and $10.15$ on its two pools, carries the loop factor and lies between the $10\%$ and $90\%$
 quantiles of the trained loop-induced processes, $8.06$ and $12.30$, yet the $T_g$ run places its level $6.85$ and
 $6.36$ too low. The held-out one-loop probes lose in level offset, $3.34$ under $T_g$ against $2.65$ under $T_R$,
-although neither target's level is harder to predict from content there ($1.63$ against $1.60$) and the $T_g$
-offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
+although neither target's level is harder to predict from content there ($1.63$ against $1.60$; Fig.~\ref{fig:fg_fails}) and the $T_g$
+offsets do not follow that miss (Spearman $-0.092$).
 % src: python3 analysis/fg_preproc/fails.py claims @a05ee9622
 % claim: summary.nog.n=208
 % claim: summary.glu.n=116
@@ -1274,10 +1274,20 @@ offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fails_level.pdf}}\\
 \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_spread.pdf}
 \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_parts.pdf}
-\caption{Where the network trained with $F_g$ loses against the one trained with $F_R$ in the catalog\_v4 pair: on the
-overall level of the processes without a trained neighbour, at one loop and on $gg\to ZH$. Top left: the median over
-the held-out processes of each group, their number in brackets, of the level offset $|\mathrm{med}\,\Delta|$ of each
-network. Top right: no network, the median distance of a process's level $T$ from a linear fit $\hat T$ of the trained processes'
+\caption{Where the network trained with $F_g$ loses against the one trained with $F_R$: on the
+overall level of the processes without a trained neighbour and on $gg\to ZH$. At one loop its level offset is the larger at the
+median but within the error bars, with external gluons and a trained neighbour the two are not distinguishable, and without an
+external gluon it is the closer one.
+The two networks are pretrained on catalog\_v4, one seed each, identical but for the factor $F$ of their target
+$\ln(|\mathcal M|^2/F)$: $F_R$, coupling powers times the colour antenna, or $F_g$, a sum over diagrams of couplings and
+propagators that with an external gluon becomes the antenna times a diagram average of the remaining propagators.
+Top left: the median over
+the held-out probes of each group, their number in brackets, of the zero-shot level offset $|\mathrm{med}\,\Delta|$ of each
+network, $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, the inner median over a process's events. A process read
+at two energy windows or cuts, or in two sets, is two probes: the groups hold $187$, $107$, $29$, $15$ and $1$ processes. The first
+three groups are tree level; a trained neighbour is a training process with the same number of final-state particles of each
+kind, which the first two groups have. Top right: no network, for the same probes the median distance of a process's
+level $T=\mathrm{med}\ln(|\mathcal M|^2/F)$ from a linear fit $\hat T$ of the trained processes'
 levels on their particle content; the fit holds no loop-induced process, so $gg\to ZH$ is not shown. Error bars are the $16$ to
 $84\%$ range of the median over bootstrap resamples of the processes, and join the two values for $gg\to ZH$.
 Bottom left: by group, trained and held out, box plots over the processes of $(q_{84}-q_{16})/2$ of each target over a process's events.
@@ -1285,24 +1295,34 @@ Bottom right: by group, box plots over the processes of the medians over events 
 $\ln F_R-\ln F_g$.}
 \label{fig:fg_fails}
 \end{figure}
+% src: python3 analysis/fg_preproc/fails.py claims @b85ec6711
+% claim: pairs.p0.n_processes=187
+% claim: pairs.p1.n_processes=107
+% claim: pairs.p2.n_processes=29
+% claim: pairs.p3.n_processes=15
+% claim: pairs.p4.n_processes=1
 % allow: 16 because a quantile level
 % allow: 84 because a quantile level
 % allow: 2 because half the 16-84% range
 
 \paragraph{Why the overall level breaks for the network trained with $F_g$ where that of $F_R$ stays close (2026-12-21).}
 The question (2026-12-14): ``It's not clear to me why F\_R's guess would be close but break on F\_g.''
-The network trained with $F_g$ is not worse in general. It gets the overall level of $|\mathcal M|^2$ wrong mainly on
-processes that have an external gluon and a final state training never had. Without an external gluon $F_g$ divides the
-propagators out of $|\mathcal M|^2$; with one it divides out only those the colour antenna does not describe, and the
-rest stay in the target. Adding a gluon to a process therefore raises the level the network has to produce, by $6.14$
+The network trained with $F_g$ is not worse in general. At tree level its overall level of $|\mathcal M|^2$ is the closer one
+without an external gluon, no closer and no further with one where training holds the final-state particle counts, and wrong mainly on
+processes that have an external gluon and a final state with particle counts training never had. It also loses on $gg\to ZH$, and at
+the median, within the error bars, at one loop, for reasons this account does not give. Without an external gluon $F_g$ divides the
+propagators out of $|\mathcal M|^2$; with one it divides out the colour antenna and only those propagators the antenna does not
+describe. The antenna makes up for only part of the propagators left in the target, so adding a gluon to a process raises the
+level the network has to produce, by $6.14$
 in the logarithm at the median over the $9$ held-out processes that are a trained process plus one gluon, and the network
 supplies $2.08$ of it. $F_R$ has the same form with and without a gluon: the level rises by $1.12$ and the network trained
-with $F_R$ supplies $0.80$ (Fig.~\ref{fig:fgpair_level}, first row, right). This means that $F_g$ is a sound factor only where
-training holds a process with the same final-state particles and the same gluon case. A catalogue for it would need both
+with $F_R$ supplies $0.80$ (Fig.~\ref{fig:fgpair_level}, first row, right). This means that at tree level the level of the
+network trained with $F_g$ can be relied on only where training holds a process with the same final-state particle counts (in the
+classes given below) and the same gluon case. A catalogue for it would need both
 gluon cases at every final state it is to reach, which no run has tested.
 Three things stay open. The jump explains only part of the miss on the three worst processes. It gives no reason for the
 processes where the network trained with $F_g$ is too high, nor for its losses on $gg\to ZH$ and at one loop. And why the network
-trained with $F_R$ stays as close as it does is shown only in part. The numbers behind each statement follow.
+trained with $F_R$ stays as close as it does is shown only in part.
 \par
 \emph{The two networks, group by group.} The level error is the network's
 zero-shot level on a held-out tree probe, the median over its events of
@@ -1312,8 +1332,9 @@ closer one on the $208$ probes without an external gluon and with a trained proc
 (counted in classes: gluons, quarks other than the top, tops, charged leptons, neutrinos, photons, and $W$, $Z$ and $H$
 together; such a process is a trained neighbour below),
 median $|\mathrm{med}\,\Delta|$ of $0.15$ against $0.34$, and on the $2$ without an external gluon and without such a
-trained process, $0.693$ against $1.787$, and
-on the $116$ with external gluons and a trained process of the same final-state particle counts, $0.205$ against $0.259$. It
+trained process, $0.693$ against $1.787$. On
+the $116$ with external gluons and a trained process of the same final-state particle counts neither is closer: the medians are
+$0.205$ against $0.259$, and the $T_g$ run is the closer one on $58$. It
 breaks on the $27$ with external gluons and no such trained process: $1.218$ against $0.428$, worse on $21$ of them
 (Fig.~\ref{fig:fgpair_level}, first row, left). The break shows directly on the $9$ of the $27$ that are a trained
 process without an external gluon plus one gluon (first row, right). Adding the gluon raises $\mathrm{med}\,T_g$ by a
@@ -1412,6 +1433,7 @@ median $|\mathrm{med}\,\Delta|$ of $3.34$ for $T_g$ and $2.65$ for $T_R$, $T_g$ 
 % claim: net.glu.n=116
 % claim: net.glu.g_med_abs_bias=0.205
 % claim: net.glu.R_med_abs_bias=0.259
+% allow: 58 because pairs.p1.g_smaller of fails.py claims at b85ec6711, the probes of the 116 where the T_g offset is the smaller
 % claim: net.glu_none.n=27
 % claim: net.glu_none.g_med_abs_bias=1.218
 % claim: net.glu_none.R_med_abs_bias=0.428
@@ -1519,7 +1541,7 @@ $F_g$ the diagram factor, an incoherent sum over tree diagrams of couplings squa
 one seed each. The held-out tree processes are processes outside the pretraining catalogue or pretraining processes read at an energy window or cut they were not
 trained at, predicted zero-shot. First row, left: the median over the processes of each group of the absolute level
 error $|\mathrm{med}\,\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$, the inner median over a process's
-events, with the number of processes in brackets; ``gluon'' is an external gluon, and a final state is new when no
+events, with the number of probes in brackets (a process read at two energy windows or cuts is two probes); ``gluon'' is an external gluon, and a final state is new when no
 pretraining process has the same final-state particle counts, counted in classes: gluons, quarks other than the top,
 tops, charged leptons, neutrinos, photons, and $W$, $Z$ and $H$ together. Error bars are the $16$ to $84\%$ range of the median
 over bootstrap resamples of the processes, and join the two values in the group of $2$. First row, right: the change
@@ -1568,10 +1590,10 @@ I$, the diagrams' own squares, numerators and polarisations included, exceed wha
 give, and the two deviations cancel in $T_g$. Per process the reading holds in a weaker form: interference removes the
 $T_g$ target's gain rather than making it lose. With $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal
 M|^2_\text{true})$, the ratio $\mathrm{med}|\Delta|_{F_g}/\mathrm{med}|\Delta|_{F_R}$ of the run trained on $T_g$ to the run trained on $T_R$ has a median of
-$0.17$ on the $24$ probes with a spread of $\ln(C/I)$ below $1$ and of $0.89$ on the $30$ above $2$, Spearman $0.74$
-between its logarithm and the spread over all $69$, and $0.75$ for the ratio of the two runs' MSE$(\ln|\mathcal
+$0.17$ on the $24$ probes with a spread of $\ln(C/I)$ below $1$ (the first two groups of the figure together) and of $0.89$ on the $31$ above $2$, Spearman $0.74$
+between its logarithm and the spread over all $69$, and $0.74$ for the ratio of the two runs' MSE$(\ln|\mathcal
 M|^2)$; with one probe per process, the $64$, both are $0.76$ (Fig.~\ref{fig:fgpair_interf}, top right and bottom left and right). The $T_g$ run loses beyond the seed spread
-on $3$ probes and wins on $31$; on the MSE it is the worse on $11$, counted without a seed threshold. The three losses, $d\bar d\to\gamma\gamma HZ$,
+on $3$ probes and wins on $31$; on the MSE it is the worse on $12$, counted without a seed threshold. The three losses, $d\bar d\to\gamma\gamma HZ$,
 $d\bar u\to W^+W^-W^-$ and $u\bar u\to W^+W^-$, have spreads $4.89$, $1.92$ and $6.04$, but $30$ probes with a
 larger spread than $1.92$ do not lose, $d\bar d\to W^+W^-ZZ$ with $9.6$, $\mathrm{med}|\Delta|$ of $0.317$ against $0.296$, among them.
 Within a process the reading does not hold consistently. From the lowest to the highest $\sqrt{\hat s}$ quintile the
@@ -1585,7 +1607,7 @@ $0.226$, and the $T_g$ run wins, $0.215$ against $0.624$; the loss on $u\bar u\t
 not occur in this pair beyond the single-probe seed spread, $0.027$ against $0.020$. This means that the gain of
 $F_g$ comes from the processes whose diagrams barely interfere; on the others a factor built from squared diagrams
 cannot follow the cancellations, and its gain over $F_R$ vanishes.
-% src: python3 analysis/fg_preproc/pair_why.py claims @81b7ce9f6
+% src: python3 analysis/fg_preproc/pair_why.py claims @b85ec6711
 % claim: interf.procs=69
 % claim: interf.n_ngraphs_eq_ndiag=69
 % claim: interf.ans_check_max=0.0
@@ -1600,12 +1622,12 @@ cannot follow the cancellations, and its gain over $F_R$ vanishes.
 % claim: interf.rho_lr_sdCI_distinct=0.76
 % claim: interf.rho_lmse_sdCI_distinct=0.76
 % claim: interf.med_ratio_gt2=0.89
-% claim: interf.n_gt2=30
+% claim: interf.n_gt2=31
 % claim: interf.rho_lr_sdCI=0.74
-% claim: interf.rho_lmse_sdCI=0.75
+% claim: interf.rho_lmse_sdCI=0.74
 % claim: interf.n_lose=3
 % claim: interf.n_win=31
-% claim: interf.n_mse_lose=11
+% claim: interf.n_mse_lose=12
 % claim: proc.v4_ddx_aahz.sd_CI=4.89
 % claim: proc.dc_dux_wpwmwm.sd_CI=1.92
 % claim: proc.v4_uux_wpwm.sd_CI=6.04
@@ -1647,8 +1669,8 @@ cannot follow the cancellations, and its gain over $F_R$ vanishes.
 \begin{figure}[t]
 \centering
 \widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_bins.pdf}}
-\caption{Whether the target $\ln(|\mathcal M|^2/F_g)$ is the interference between diagrams: it is not, its spread is
-below the interference's where the diagrams interfere, but the more the interference varies within a process, the less
+\caption{Whether the target $\ln(|\mathcal M|^2/F_g)$ is the interference between diagrams: it is not, at the median of
+each group whose diagrams interfere its spread is below the interference's, but the more the interference varies within a process, the less
 $F_g$ gains over $F_R$. On the $69$ held-out tree
 probes with quark or antiquark beams and only colourless final states (one colour flow, no external gluon; $64$
 processes, $5$ of them at two energy windows or cuts, counted separately), every event of the zero-shot read
@@ -1661,9 +1683,9 @@ process's events, half the width that holds its central $68\%$, so it measures h
 between events, not its size.
 The probes, processes outside the pretraining catalogue or pretraining processes read at an energy window or cut they were not
 trained at, predicted zero-shot, are grouped by the spread of
-$\ln(C/I)$: none, the $11$ whose diagrams never interfere, $C=I$; below $1$ ($13$); $1$ to $2$ ($15$); above $2$ ($30$). Each
+$\ln(C/I)$: none, the $11$ whose diagrams never interfere, $C=I$; below $1$ ($13$); $1$ to $2$ ($14$); above $2$ ($31$). Each
 point is the median over the probes of a group, with the $16$ to $84\%$ range of that median over bootstrap resamples of
-the probes. Top left: the spread of $\ln(C/I)$ and of the target
+the processes. Top left: the spread of $\ln(C/I)$ and of the target
 $\ln(|\mathcal M|^2/F_g)$, equal if the target were the interference. Top right: each network's median $|\Delta|$, $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal
 M|^2_\text{true})$, blue circles for the network trained on $\ln(|\mathcal M|^2/F_g)$, orange squares for that trained
 on $\ln(|\mathcal M|^2/F_R)$. Bottom left: the ratio of the two networks' median $|\Delta|$ probe by probe, $F_g$ over $F_R$; the
@@ -1673,9 +1695,9 @@ dotted line marks equal errors. Bottom right: each network's MSE$(\ln|\mathcal M
 % allow: 69 because the probe count claimed in the paragraph above
 % allow: 64 because the process count claimed in the paragraph above
 % allow: 11 because the no-interference probes claimed in the paragraph above
-% allow: 13 because pair_why.py interf_bins at 60b331b11, the probes with a spread below 1
-% allow: 15 because pair_why.py interf_bins at 60b331b11, the probes with a spread of 1 to 2
-% allow: 30 because the probes with a spread above 2 claimed in the paragraph above
+% allow: 13 because pair_why.py interf_bins at b85ec6711, the probes with a spread below 1
+% allow: 14 because pair_why.py interf_bins at b85ec6711, the probes with a spread of 1 to 2
+% allow: 31 because the probes with a spread above 2 claimed in the paragraph above
 % allow: 1 because a boundary of the groups
 % allow: 68 because a quantile level
 % allow: 10 because the base of the logarithm
