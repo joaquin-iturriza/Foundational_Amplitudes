@@ -62,6 +62,7 @@ Reads: step 24's. mid: geometric mean of E over the six steps of the pairs at 24
 
 Outcome rule, fixed now, in this order.
  0. Fewer than 3 seeds ended or passed the gate: no label. A run that blew up is listed with its step.
+   B: labels need at least 5 of the 6 seeds in both arms of the ratio. A paired ratio uses the seeds both arms have, and the number is told.
  A, each pair and read: step 24's rule word for word (step matched within 1.5 or no label, and here also the geometric mean of the probe's ratio over its four steps
    within [1/1.5, 1.5], else "step not matched" and no label; s <= 0.25 closed, < -0.25 overshoots, >= 0.75 open, else part; unresolved when s passes its
    limit within b; c at mid only).
@@ -71,8 +72,9 @@ Outcome rule, fixed now, in this order.
    In this order:
    (i) u < 1/b_u (b closed, part or overshooting alike): "the large step between 3540 and 23320 makes part of the final gap", share 0.930 - s_b.
    (ii) else, kappa > b_kappa and q_s below E(SPatS)/E(S) by more than their bands in quadrature: "the small step undertrains, and this hides what it repairs": no verdict on the step.
-   (iii) else, E(S-up3540)/E(S) > its paired band: "a large step after the warmup is enough to raise the final error, a small one does not repair it".
+   (iii) else, E(S-up3540)/E(S) > its paired band: "a large step after the warmup is enough to raise the final error, a small one does not repair it". (iii) also needs pair a's step matched.
    (iv) else "no effect of the step after the warmup on the final gap is resolved", with the smallest effect the bands exclude.
+   kappa and E(S-up3540)/E(S) are also told against the unbroken S. If the two controls put either on different sides of its band, (ii) or (iii) is told as unresolved.
  A, the last block (question 1): l(SPatS-down3540) < 1/b_l: "the large step makes part of the last block's deficit"; > b_l: "the small step makes it worse"; else "not resolved". The same for
    S-up3540 with the signs exchanged. l never acquits or convicts the step for E: in step 24 SPatS-head's last block got 1.30x worse (b 1.07) while its E fell to 0.755.
  A, the lead: at each read, h < 1/b "survives", h > b "reversed", else "no lead resolved"; at mid only with b and c matched; at the end likewise. (Step 24 gave the end no label; here it is
@@ -103,7 +105,8 @@ Confounds. The small step from 3540 also trains less (the sum of the lr falls 7.
 Cost on CC. A 12 x 0.8 = 9.6 GPU-h (34000-step jobs ran 46 to 55 min; 30460 steps and the read of 20 checkpoints), B 15 x 0.85 = 12.75, probe and D reads about 0.5 (estimate): 22.9 GPU-h, walls 1:30.
  Disk 12 x 0.25 + 15 x 0.5 = 10.5 GB of 55 GB free. A retry of S-up3540 at m = 4.55 adds 2.4.
 Cases. Gate refusal: exit 3, nothing trained, read and fixed, new trial index. S-up3540 trains at a peak lr of 1.40e-2 (the search trained to 2.90e-2 at batch 710): if 2 of 3 seeds diverge, a has no
- label and m = 4.55 is the one retry. Wall kill: cause from its log, resubmitted with the measured time. Step not matched: m corrected once by the measured ratio, that pair rerun.
+ label and m = 4.55 is the one retry. Wall kill: cause from its log, resubmitted with the measured time. Step not matched: m corrected once by the measured ratio, that pair rerun; for pair b
+ S-down3540 is rerun at the same new m, because q_s compares the two at one equal lr (6 runs, 4.8 GPU-h; not both this and the S-up retry in full within 30 GPU-h).
 Prior work searched: docs/results.tex par:ftedge_stepswap, _onestep, _fittedhead, _why, _hps34k; STUDIES.md; plan/joaquin_log.txt; site decisions.
 Figures. (i) E along k/T, columns: exchanged from 3540, output row slowed from step 0; unchanged runs in both. (ii) the last block's fit along k/T, the same columns. (iii) q at both reads for a, b, c, from 3540 beside from 23320.
  (iv) distance from the start per block and head.
