@@ -289,7 +289,7 @@ def s24():
     the selected checkpoint, shown without a label (s24_read.py --test)"""
     for r in json.load(open(os.path.join(HERE, "data", "step24_runs.json"))):
         if r.get("rid"):
-            yield dict(set="s24", target="ee_ttbar_nlo", D=3162.0, arm=f"{r['arm']}_t{r['run_dir'].rsplit('_', 1)[1]}", seed=r["seed"],
+            yield dict(set="s24", target="ee_ttbar_nlo", D=3162.0, arm=f"{r['arm']}_t{re.search(r'trial_([0-9]+)', r['run_dir']).group(1)}", seed=r["seed"],
                        run_dir=r["run_dir"], site="ccin2p3", recorded={}, repro=None)
 
 
