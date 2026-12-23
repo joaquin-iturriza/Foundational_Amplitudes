@@ -20,7 +20,7 @@ SEEDS = E.SEEDS
 EEDDG = "$2\\to2$ + $e^+e^-\\to d\\bar dg$,\n"
 ARMS8 = {"ftLvbpropsrch": "$2\\to2$", "ftLoff42vbfix": "$2\\to2$, retrained\nat seed 42", "ftLoff43vbfix": "$2\\to2$, retrained\nat seed 43",
          "ftLddgvbfix": EEDDG + "50k", "ftLddgrandvbfix": EEDDG + "30k random", "ftLddghardvbfix": EEDDG + "30k, $y\\geq0.05$",
-         "ftLddgsoftvbfix": EEDDG + "10.5k, $y<0.05$", "ftLddgrand10kvbfix": EEDDG + "10.5k random"}   # par:uuddg-none's pretrained arms: their parents' data, the panel labels
+         "ftLddgrand10kvbfix": EEDDG + "10.5k random", "ftLddgsoftvbfix": EEDDG + "10.5k, $y<0.05$"}   # par:uuddg-none's pretrained arms: their parents' data, the panel labels
 FRESH = ("S", "SP", "SatF", "Sinp", "SPT", "Sb2")   # arms that build their network from the run's own seed (NatS: seed + 1, _shrink_perturb)
 PARENT_SEED = 42   # source: the parents' config.yaml (probe reads it); retrained at 43: the parents of ftLoff43vbfix and of the ftT_T43 control
 PRE = "runs/ltu_pre_"
@@ -203,7 +203,7 @@ def claims():
         D, ab = n.split(" ")
         o = out.setdefault(D, {})
         o[ab], o[ab + "_band"] = f(v["without"]["ratio"]), f(v["without"]["band"])
-    for grp in ("edge", "b2", "earlier"):
+    for grp in ("edge", "b2", "earlier", "two_to_two"):
         out[grp] = {"n": len(J[grp]), "changed": moved(J[grp], lambda v: v["without"]), "control": [moved(J[grp], lambda v: v["control"][i]) for i in (0, 1)]}
     m, b = J["earlier"]["d5 scrvbmsesrch/ftLvbmsesrch"]["all"], J["b2"]["d8 Fb2/Sb2 all"]["all"]   # two readings as stated, with all seeds
     out["d5"].update(mse_all=f(m["ratio"]), mse_all_band=f(m["band"]))
@@ -216,6 +216,10 @@ def claims():
     n3 = {n: sum(x >= 3 for x in below(w)) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]), ("ctl0", lambda v: v["control"][0]), ("ctl1", lambda v: v["control"][1]))}
     out["arms_at_3_sizes"] = {**n3, "ctl_max": max(n3["ctl0"], n3["ctl1"])}
     out["arms_d8"] = {n: sum(w(J["earlier"][f"d8 scr/{a}"])["verdict"] == "above" for a in ARMS8) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]))}
+    v = J["earlier"]["d8 scr/ftLoff43vbfix"]["control"][0]   # its parent trained at 43: seed 42, not its shared one, left out
+    out["d8"].update(off43_no42=f(v["ratio"]), off43_no42_band=f(v["band"]), **{f"scr_s{s}": f(J["scratch_cells"]["earlier d8 scrvbpropsrch"][str(s)]) for s in SEEDS})
+    v = J["earlier"]["d5 scrvbmsesrch/ftLvbmsesrch"]["control"][0]
+    out["d5"].update(mse_no43=f(v["ratio"]), mse_no43_band=f(v["band"]))
     t = {k: sum(out[g][k] for g in ("edge", "b2", "earlier")) for k in ("n", "changed")}
     c = [sum(out[g]["control"][i] for g in ("edge", "b2", "earlier")) for i in (0, 1)]
     out["total"] = {**t, "control_min": min(c), "control_max": max(c)}
@@ -251,12 +255,14 @@ def draw(name, ncols, P):
                 assert g == "edge", n.format(k)
                 continue
             v = J[g][n.format(k)]
-            for a, x, dx in [("all", v["all"], -0.06), ("without", v["without"], 0.06)] + [("control", c, 0.0) for c in v["control"]]:
+            drop = 43 if "ftLoff43vbfix" in n else PARENT_SEED
+            cut = {drop: v["without"], **dict(zip((s for s in SEEDS if s != drop), v["control"]))}
+            for a, x, dx in [("all", v["all"], -0.1)] + [(f"no{s}", cut[s], -0.1 + 0.066 * (m + 1)) for m, s in enumerate(SEEDS)]:
                 q = 1 / x["ratio"] if g == "earlier" else x["ratio"]   # "earlier" holds from scratch over the arm
-                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + dx), "y": q, **({} if a == "control" else {"yerr": [q - q / x["band"], q * x["band"] - q]})})
-    arms = {"all": {"label": "from scratch: all three seeds", "color": "blue", "marker": "o", "ms": 5, "line": None},
-            "control": {"label": "without one of the two other seeds", "color": "grey", "marker": "D", "ms": 3, "line": None},
-            "without": {"label": "without the seed that starts from\nthe parent's first weights", "color": "vermillion", "marker": "s", "ms": 5, "line": None}}
+                recs.append({"panel": i, "arm": a, "x": 10 ** (k / 2 + dx), "y": q, "yerr": [q - q / x["band"], q * x["band"] - q]})
+    arms = {a: {"label": t, "color": c, "marker": m, "ms": 4, "line": None} for a, t, c, m in (
+        ("all", "from-scratch median\nover seeds 42, 43, 44", "blue", "o"), ("no42", "without seed 42", "vermillion", "s"),
+        ("no43", "without seed 43", "grey", "D"), ("no44", "without seed 44", "green", "^"))}
     spec = {"kind": "panels", "out": os.path.join(E.FIG, name), "records": recs, "arms": arms, "panels": [{"label": x[2], "hlines": [1.0]} for x in P],
             "xscale": "log", "yscale": "log", "xlabel": r"$D_{\rm train}$", "ylabel": r"$\epsilon_{\rm FT}/\epsilon_{\rm scratch}$", "xlim": [60, 17000],
             "yticks": [0.3, 0.5, 1, 2, 3], "yticklabels": ["0.3", "0.5", "1", "2", "3"], "process": E.LAB, "legend_spare": True, "ncols": ncols, "panel_loc": "upper left", "process_loc": "lower left", "ylim": [0.15, 6]}
