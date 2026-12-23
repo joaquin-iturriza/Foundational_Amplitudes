@@ -206,7 +206,7 @@ def ycut():
     cls += [{"arm": "kf", "x": j, "y": BAKAR_CLASS[c][0], "yerr": BAKAR_CLASS[c][1]} for j, c in enumerate(cl) if c in BAKAR_CLASS]
     # rows: every value at its own x, the networks apart only vertically (D866); KIT's factor numbers are its test of our earlier from-scratch run
     arms = {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "mlp": ARMS["mlp"],
-            "kf": {"label": "LLoCa + factor, KIT's test", "color": "black", "marker": "*", "dy": 0.22}, "km": {"label": "MLP, KIT's test", "color": "blue", "marker": "*"}}
+            "kf": {"label": "LLoCa, KIT's test", "color": "black", "marker": "*", "dy": 0.22}, "km": {"label": "MLP, KIT's test", "color": "blue", "marker": "*"}}
     def rowfig(recs, row, xl, name):
         recs = [{"panel": int(d["arm"].endswith("_hard")), "row": row(d["x"]), "arm": d["arm"].replace("_hard", ""), "x": d["y"], "xerr": [float(v) for v in np.broadcast_to(d.get("yerr", 0), 2)]} for d in recs]
         draw({"kind": "rows", "records": recs, "arms": {a: v for a, v in arms.items() if a in {d["arm"] for d in recs}}, "panels": [{"label": "from scratch"}, {"label": "+hard"}], "xscale": "linear", "xlabel": xl,
