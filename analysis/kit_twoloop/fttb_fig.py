@@ -158,7 +158,7 @@ def cost42():
     import statistics
     W = fb.json.load(open(WALL))
     S = {x["sweep"]: x for x in fb.json.load(open(os.path.join(fb.ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
-    hi = lo = search = 0
+    hi = lo = search = scr = 0
     for D in (100, 316, 1000, 3162, 10000, 90000):
         h = []
         for sw in (f"ho2_ftT_uugg_n{D}", f"ho2_ftTLL_uugg_n{D}"):
@@ -168,7 +168,9 @@ def cost42():
         m = statistics.median(h)
         print(f"COST42 D={D}: {len(h)} trials, median {60 * m:.0f} min, longest {60 * max(h):.0f} min; both arms, 28 runs {28 * m:.1f} GPU-h")
         hi, lo, search = hi + 28 * m, lo + 22 * m, search + 16 * m
+        scr += 11 * m * (D != 3162)   # from scratch searched again at B2 but where its search kept it; the fine-tunes' walls assumed
     print(f"COST42 total {hi:.1f} GPU-h ({lo:.1f} if every search keeps B2; the 96 search trials alone {search:.1f})")
+    print(f"COST42 at the fixed batch: fine-tunes {lo:.1f}, from scratch at five D_train {scr:.1f}, total {lo + scr:.1f} GPU-h, 187 runs")
 
 
 if __name__ == "__main__":

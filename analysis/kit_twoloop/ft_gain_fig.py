@@ -79,7 +79,7 @@ def draw(key):
         w = sum(out[k] == "LOWER" and beats(*k, "LOWER", "scrU2") for k in ks)
         o = [k for k in ks if (k[0], "scrU2", k[2], col) in vals]
         return (f"{w} of {len(ks)} points win; {sum(out[k] == 'HIGHER' for k in ks)} of {len(ks)} lie wholly above the grey band, "
-                f"{sum(beats(*k, 'HIGHER', 'scrU2') for k in o)} of the {len(o)} with an pink band wholly above that")
+                f"{sum(beats(*k, 'HIGHER', 'scrU2') for k in o)} of the {len(o)} with a pink band wholly above that")
 
     def mean(col, v, refs):   # over all D_train and seeds, beyond two standard errors, against every (yes) or pink alone (worse)
         q = [f"{nm} in {s.PLAIN[p].replace(' (leading colour)', '')}" for p in PROC for a, nm in (("T", "blue"), ("TLL", "green"))

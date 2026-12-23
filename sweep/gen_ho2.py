@@ -25,6 +25,7 @@ Parents and fine-tunes see only bulk_train rows of any two-loop file.
     python sweep/gen_ho2.py ftu2p43    # those of the tree arm from the seed-43 tree parent (step 20, D896)
     python sweep/gen_ho2.py ftu2srch   # the D920 searches of the tree and tree+1L+2L arms on V2/B - U2 (step 34)
     python sweep/gen_ho2.py ftu2uugg   # those of e+e- -> u u~ g g on V2/B - U2, at every D (step 42)
+    python sweep/gen_ho2.py u2b2uugg   # the same fine-tunes and from scratch, lr searched at the fixed batch (step 42)
 """
 import os
 import zlib
@@ -263,6 +264,33 @@ def ft_u2_uugg_cells():
                   f"fine_tune.target_switch=vbsu, its whole test and the batch choices cut to {b['choices']}")
 
 
+def u2_uugg_b2_cells():
+    """Step 42 with the lr searched at the batch it is used at (design review 2026-12-23; a one-HP search, D241: needs
+    Joaquin's yes): u u~ g g on V2/B - U2 at B2, the second-smallest batch offered (D904), 8 lr trials. The fine-tunes of
+    ft_u2_uugg_cells at every D; from scratch (ho2_scrU2_uugg_n<D>) where its search did not keep B2 (all but D = 3162),
+    on its law's window at B2, with the inputs its earlier searches had (data.drop_properties; its default changed since)."""
+    import sys
+    sys.path.insert(0, HERE)
+    from lr_law import lr_centre
+    ds, _, Ds = TARGETS["uugg"]
+    for D in Ds:
+        for arm, src in (("ftT", f"ho2_ftTU2srch_uugg_n{D}"), ("ftTLL", f"ho2_ftTLLU2srch_uugg_n{D}"), ("scr", f"ho2_scrU2_uugg_n{D}")):
+            if arm == "scr" and D == 3162:
+                continue
+            c, name = load(src), f"ho2_{arm}U2b2_uugg_n{D}"
+            lr, b = (next(x for x in c["search_space"] if x["name"] == n) for n in ("training.lr", "training.batchsize"))
+            B2 = sorted(b["choices"], key=int)[1]
+            c["fixed_params"]["training.batchsize"] = int(B2)
+            c["search_space"] = [lr]
+            if arm == "scr":
+                m = lr_centre("scratch", c["fidelity_schedule"]["t_steps"][0], D, batchsize=int(B2), n_processes=1)
+                lr.update(low=float(f"{m / 10:.4g}"), high=float(f"{10 * m:.4g}"))
+                c["fixed_params"]["data.drop_properties"] = "[]"
+                c["cluster"]["time"] = load(f"ho2_ftTU2srch_uugg_n{D}")["cluster"]["time"]
+            c["dyhpo"]["seed"] = zlib.crc32(name.encode()) & 0x7fffffff
+            write(name, c, f"kit_twoloop_data {arm}U2b2 on {ds} - U2, D = {D}: {src} at the fixed batch {B2}, lr alone searched")
+
+
 def ft_batch_cells():
     """Tree-parent u u~ g g fine-tune searched again at D = 3162 and 10000 with the batch choices cut to the two
     smallest (seed_read.py @97f7c7398: its first search never tried B_min there; plan kit_twoloop_data, Joaquin
@@ -296,6 +324,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1:] == ["ftu2uugg"]:
         ft_u2_uugg_cells()
+        sys.exit()
+    if sys.argv[1:] == ["u2b2uugg"]:
+        u2_uugg_b2_cells()
         sys.exit()
     if sys.argv[1:] == ["ftu2"]:
         ft_u2_cells()

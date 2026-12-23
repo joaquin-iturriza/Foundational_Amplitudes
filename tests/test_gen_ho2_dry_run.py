@@ -35,3 +35,27 @@ def test_ftu2uugg_changes_only_target_and_batch(monkeypatch):
             c.pop("sweep_name"), c["cluster"].pop("time")
         assert new == old, p
     assert len(seeds) == 12
+
+
+def test_u2b2uugg_searches_lr_alone_at_the_fixed_batch(monkeypatch):
+    """The fixed-batch configs: as committed, one batch per D for all three arms, only the lr searched, and nothing else
+    changed from the config each comes from."""
+    sys.path.insert(0, str(ROOT / "sweep"))
+    import gen_ho2 as g
+    import yaml
+    out = {}
+    monkeypatch.setattr(g, "_w", lambda p, t: out.update({pathlib.Path(p): t}))
+    g.u2_uugg_b2_cells()
+    assert len(out) == 17
+    batch = {}
+    for p, t in out.items():
+        assert p.read_text() == t, p
+        c, name = yaml.safe_load(t), p.stem.replace("sweep_config_", "")
+        old = g.load(name.replace("ho2_scrU2b2", "ho2_scrU2").replace("U2b2", "U2srch"))
+        assert [x["name"] for x in c["search_space"]] == ["training.lr"]
+        f, f0 = c["fixed_params"], old["fixed_params"]
+        diff = {k: f.get(k) for k in f.keys() | f0.keys() if f.get(k) != f0.get(k)}
+        batch.setdefault(name.split("_n")[1], set()).add(diff.pop("training.batchsize"))
+        assert diff == ({"data.drop_properties": "[]"} if "scr" in name else {})
+        assert c["fidelity_schedule"] == old["fidelity_schedule"] and c["n_trials"] == old["n_trials"]
+    assert len(batch) == 6 and all(len(b) == 1 for b in batch.values())

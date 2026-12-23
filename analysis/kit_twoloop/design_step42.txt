@@ -22,23 +22,47 @@ Question
 Data in hand (no run needed)
   From scratch on V_2/B - U_2: ho2_scrU2_uugg_n<D> at all six D_train (100, 316, 1000, 3162, 10000, 90000): an 8-trial
   search of learning rate and batch, seeds 42-44 at the kept batch and at B2, the second-smallest offered batch, all scored
-  on the whole bulk_test with U_2 added back. Nothing from scratch is missing. Every one of these searches kept one of the
+  on the whole bulk_test with U_2 added back. Every one of these searches kept one of the
   two smallest batches, and spent at least 7 of its 8 trials on those two.
-  Fine-tunes on this target exist only for g g -> t t~ (D920). For u u~ g g they exist on V_2/B only.
+  Fine-tunes on this target exist only for g g -> t t~ (D920). For u u~ g g they exist
+  on V_2/B only.
 
-Runs
-  12 searches, ho2_ftTU2srch_uugg_n<D> and ho2_ftTLLU2srch_uugg_n<D> at the six D_train (sweep/gen_ho2.py ftu2uugg): the
-  V_2/B fine-tune's own config (ho2_ftT_uugg_n<D>, ho2_ftTLL_uugg_n<D>: parent, steps, optimiser, inputs, learning-rate
-  window) with
-    data.target_loop_subtract=U2, fine_tune.target_switch=vbsu, data.eval_subsample=null, as D920 on g g -> t t~;
-    the batch choices cut to the two smallest (D904): the V_2/B searches of the tree parent never tried the smallest batch
-      at D_train 316, 3162 and 10000, and at 3162 and 10000 the re-search over the two smallest removed the gap to from
-      scratch (steps 35 and 39);
-    a fresh DyHPO seed, and a time limit from the measured walls.
-  8 trials each (waves 3, 3, 2), then the kept trial at seeds 42-44 (arm K) and, where the search kept the smallest batch,
-  at B2 with the learning rate found (arm F): sweep/submit_fixed_batch.py, as every other two-loop search.
-  Parents: ho2_pre_T (22 tree-level datasets, target R) and ho2_pre_TLL_uugg_perm (those, 7 one-loop datasets and the other
-  three two-loop sets on V/B, u u~ g g's own two-loop set held out). One pretraining each.
+Why the learning rate is searched at the fixed batch
+  Joaquin's rule is one fixed batch per D_train "and the lr found" (D904). Until now each search chose batch and learning
+  rate together and the kept learning rate was carried to B2. A search that kept another batch then runs at B2 with a
+  learning rate found for that other batch, and the verdict follows the move: on V_2/B, the tree + 1- + 2-loop fine-tune
+  goes from level to worse at D_train 1000 and 3162, and on g g -> t t~ the D920 gain disappears. From scratch on
+  V_2/B - U_2 kept the smallest batch in 5 of 6 searches and hardly tried B2, so its kept runs cannot stand in either.
+  Searching the learning rate at B2, for the fine-tunes and from scratch alike, removes this.
+  It is a search of one hyperparameter: it needs Joaquin's explicit yes (D241).
+
+Runs, main plan (17 searches, 187 runs; sweep/gen_ho2.py u2b2uugg)
+  ho2_ftTU2b2_uugg_n<D> and ho2_ftTLLU2b2_uugg_n<D> at the six D_train; ho2_scrU2b2_uugg_n<D> at 100, 316, 1000, 10000 and
+  90000. At 3162 from scratch's search kept B2, with 7 of its 8 trials there, so ho2_scrU2_uugg_n3162 is used as it is.
+  Each: training.batchsize = B2, 8 trials of training.lr (waves 3, 3, 2), then the kept trial at seeds 42, 43, 44.
+  Fine-tunes: the V_2/B fine-tune's own config (parent, steps, optimiser, inputs, learning-rate window) with
+    data.target_loop_subtract=U2, fine_tune.target_switch=vbsu, data.eval_subsample=null, as D920 on g g -> t t~.
+  From scratch: ho2_scrU2_uugg_n<D>'s own config with the window of the from-scratch law at B2 (a tenth of the centre to ten
+    times it, as the fine-tunes') and data.drop_properties=[], the inputs its first searches and both parents have (the
+    default changed on 2026-12-14). Comparing the composed defaults at 8a8c62c41, where those searches ran, with today's,
+    this and the training draw (now by seed, D907) are the only changed ones; the others are new keys at their neutral value.
+  Seeds: sweep/submit_fixed_batch.py reads searches that list the batch among the searched ones; it is taught these
+    before the seeds go out (step [45]).
+
+Runs, fallback (12 searches; sweep/gen_ho2.py ftu2uugg), if he prefers learning rate and batch searched
+together: ho2_ftTU2srch_uugg_n<D>, ho2_ftTLLU2srch_uugg_n<D>, batch among the two smallest, against the existing from-scratch
+searches; seeds at the kept batch and at B2. Then a D_train counts as won or lost only when both batches agree, else it is
+"depends on the batch the learning rate was found at"; seeds 43 and 44 are shown alone beside (the from-scratch searches ran on
+the pool's first rows, before the draw followed the seed, the new ones on seed 42's draw); and the text says that from
+scratch at D_train 10000 tried no learning rate in the upper part of its window at a small batch, so its error there may be the
+search's.
+
+Parents
+  ho2_pre_T: 22 tree-level datasets, target R. ho2_pre_TLL_uugg_perm: those, 7 one-loop datasets and the other three
+  two-loop sets. One pretraining each (D922).
+  Departure from D963: the second parent learned its two-loop sets on V_2/B, and U_2 is not zero for two of the three. It
+  is used as it is, as in D920, because D922 forbids a further pretraining unless he asks; he is told this with the question.
+  It also saw u u~ g g itself at one loop (kit_ho_ee_uugg__vb1); only the two-loop set is held out. The figure's caption says so.
 
 Can the parents start on V_2/B - U_2
   Yes, with nothing else. Neither parent subtracts U_2 (its data_stats.json: target_loop_subtract null);
@@ -48,31 +72,37 @@ Can the parents start on V_2/B - U_2
   the three u u~ g g pools are cached and pass the audit, and their U_2 sidecars match the pools and the current U_2
   formula (checked 2026-12-23).
 
-What differs between the arms
-  Fine-tune against from scratch: the start; the target's standardisation (the parent's against its own); the learning-rate
-  window (each setting's law, a tenth of the centre to ten times it); layer decay (a fine-tune setting only); the batch
-  choices offered (two, against two to four of which from scratch spent at least 7 of 8 trials on the two smallest).
-  Same: training draw per seed, steps, optimiser, schedule, loss, test events, checkpoint rule.
+What differs between the arms (main plan)
+  The start; the target's standardisation (the parent's against its own); layer decay (a fine-tune setting only); the centre of
+  the learning-rate window (each setting's law), its width the same. At 3162 from scratch's window spans its four batches
+  and its search ran on the pool's first rows.
+  Keys that differ but do nothing on one V/B pool: data.target_physics_{factor,orders,antenna,dim_only,iden} and
+  data.target_over_born_tree_r, true in the fine-tunes, false or absent from scratch (no R factor is applied there).
+  Same: batch, training draw per seed, steps, optimiser, schedule, loss, test events, inputs, checkpoint rule.
 
 Measure and outcome rule
-  med|ln(|M|^2_pred/|M|^2_true)| first, MSE(ln|M|^2) beside it, on bulk_test; both batches always shown side by side.
+  med|ln(|M|^2_pred/|M|^2_true)| first, MSE(ln|M|^2) beside it, on the whole bulk_test.
   Per D_train and parent: "beats" when all three seeds lie below from scratch's three, "loses" when all three lie above,
-  else "level" (fixed_batch_read.verdict; by chance one cell in 20 each way).
-  Per parent over the six D_train: x = ln(fine-tune / from scratch) per (D_train, seed), "yes" when its mean lies more than
-  2 standard errors below zero, "worse" when above, else "level" (u2_read.verdict, D920's rule).
-  Read at B2 (D904), the kept batch beside it. Labels per parent, checked in this order:
-  (1) "yes" at B2: fine-tuning helps on this target; the D_train that beat are named. Next: q q~ -> t t~, the last target
-      without fine-tunes on V_2/B - U_2, is proposed to him.
-  (2) not "yes" at B2, "yes" at the kept batch: the gain holds only where the learning rate was searched at the batch it is
-      used at. Next: a search at the fixed batch is proposed to him (his yes, D241).
-  (3) "yes" at neither: no gain on the settled target. Next: the V_2/B gain at 100 and 316 events is reported as from
-      scratch being poor there on V_2/B, and two-loop transfer is not extended to q q~ -> t t~.
-  A "worse" at either batch is said beside the label.
+  else "level" (fixed_batch_read.verdict; by chance one cell in 20 each way). Each verdict rests on one 8-trial search a
+  side, and search luck can exceed the seed spread: the text says so.
+  Per parent, both checked, both can hold:
+  (1) "helps" when it beats at two or more of the six D_train, those D_train named; (2) "hurts" when it loses at two or more,
+  named (by chance about 3% each; fixed_batch_read.q95(6) = 1); neither: "no effect seen".
+  Beside it, secondary: the mean of ln(fine-tune / from scratch), its error taken over the six D_train means.
+  Next, whatever the label: q q~ -> t t~ is the last target whose fine-tunes were never run on V_2/B - U_2. "Helps": proposed
+  to him at the D_train that won. Otherwise: the figure goes to him with the question whether q q~ -> t t~ is run.
+  No cause is claimed for a missing gain; none is tested here.
 
-Cost and time
-  96 search trials, 36 kept-batch runs, up to 36 at B2. Walls of the V_2/B fine-tune trials, same GPU
-  model (V100), network, data and steps (python3 analysis/kit_twoloop/fttb_fig.py cost42): 6 min (D_train 100) to 34 min
-  (90000) a run. 53 GPU-h in all, 42 if every search keeps B2, the searches alone 31.
-  Disk: about 9 MB a run (measured on CC-IN2P3), under 2 GB in all, against 34 GB free. No new cache.
-  Time limits 21 to 66 min.
+Cases
+  A trial fails or times out: the driver reports it to the sampler; a time limit is above the longest wall of the same runs and
+    drive.py adds its own margin. A search with fewer than 6 observed trials is topped up before its seeds go.
+  The driver dies: run again, it continues from driver_state.json; it runs under tools/detach.py.
+  A cell without its three seeds is not drawn and not labelled.
+  The best learning rate sits at a window edge: said beside the cell, and the search is widened before its seeds go.
+
+Cost and time (python3 analysis/kit_twoloop/fttb_fig.py cost42; walls of the V_2/B fine-tune trials, same GPU model (V100),
+network, data and steps, assumed for from scratch too)
+  Main plan 58 GPU-h: fine-tunes 42, from scratch the rest. Fallback 53 GPU-h, 42 if every search keeps B2.
+  A run takes 6 min (D_train 100) to 34 min (90000). Three waves then the seeds, one after the other: under three hours, plus the queue.
+  Disk: about 9 MB a run, under 2 GB in all, against 34 GB free. No new cache.
   Sites: CC-IN2P3 (inputs present, checked); lxplus when it is up again and holds the parents and pools. Not Jean Zay.
