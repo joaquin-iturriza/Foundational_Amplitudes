@@ -3,6 +3,7 @@
     python3 analysis/kit_benchmark/final_scalars.py core   # median |ln| on the bulk core and the whole bulk, per network: seed median, lowest to highest seed
     python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| per network, seed median, against the MC error
     python3 analysis/kit_benchmark/final_scalars.py curves # training curves of the t t~ factor runs with hard points
+    python3 analysis/kit_benchmark/final_scalars.py ycut   # sigma_hat/sigma against y_cut and per limit class, seed medians
 
 Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
@@ -21,16 +22,18 @@ ARMS = {"R": {"label": r"slim $R$", "color": "vermillion", "marker": "s", "dy": 
         "VBU": {"label": r"slim $V/B-U$", "color": "vermillion", "marker": "P", "dy": -0.12},
         "VB": {"label": r"slim $V/B$", "color": "blue", "marker": "o"},
         "factor": {"label": "LLoCa + Maitre factor", "color": "orange", "marker": "D", "dy": 0.22},   # dodged: it sat on slim R at u u~ g +hard core (cold read)
-        "mlp": {"label": "MLP, log invariants", "color": "grey", "marker": "v"}}
+        "factor42": {"label": "LLoCa, blown-up seed", "color": "orange", "marker": "X", "dy": 0.22},
+        "mlp": {"label": "MLP", "color": "grey", "marker": "v"}}   # its inputs differ on t t~ (also log(s - 4 m_t^2)): the captions say so
 S34, Z = RF + "kit_zoom_seeds34.json", "kit_zoom.json"
-# (process, [(collection, its arm key, arm)]) per protocol; arm names are ARMS keys. Three seeds per arm, V/B one.
+# (process, [(collection, its arm key, arm)]) per protocol; arm names are ARMS keys. Three seeds per arm, V/B one;
+# the t t~ factor network with hard points: seeds 43 and 44, its seed 42 (blown up, step 34a) an arm of its own.
 A = [("ee_uug_me2", [(S34, "slimR_A", "R"), (S34, "factor_A", "factor"), (Z, "MLP log", "mlp")]),
      ("ee_uugg_me2", [(S34, "slimR_A", "R"), (S34, "factor_A", "factor"), (Z, "MLP log", "mlp")]),
      ("ee_tt_virt_finite", [(S34, "VBU_A", "VBU"), (RF + "kit_zoom_final_ttvirt_vb.json", "final_vb_lr", "VB"), (S34, "factor_A", "factor"),
                             (Z, "MLP thr", "mlp")])]
 B = [("ee_uug_me2", [(S34, "slimR_B", "R"), (S34, "factor_B", "factor")]),
      ("ee_uugg_me2", [(S34, "slimR_B", "R"), (S34, "factor_B", "factor")]),
-     ("ee_tt_virt_finite", [(S34, "VBU_B", "VBU"), (RF + "kit_zoom_final_ttvirt_vb_B.json", "B_vb", "VB"), (S34, "factor_B", "factor")])]
+     ("ee_tt_virt_finite", [(S34, "VBU_B", "VBU"), (RF + "kit_zoom_final_ttvirt_vb_B.json", "B_vb", "VB"), (S34, "factor_B", "factor"), (S34, "factor_B", "factor42")])]
 
 
 def draw(spec, name):
@@ -49,7 +52,9 @@ def core():
         for proc, arms in prot:
             for f, k, a in arms:
                 v = np.array(rows(load(f)[proc], k)[reg], float)
-                assert len(v) == (1 if a == "VB" else 3) and np.isfinite(v).all(), (proc, a, v)
+                if (proc, k) == ("ee_tt_virt_finite", "factor_B"):
+                    v = v[:1] if a == "factor42" else v[1:]
+                assert len(v) == {"VB": 1, "factor42": 1}.get(a, 2 if (proc, k) == ("ee_tt_virt_finite", "factor_B") else 3) and np.isfinite(v).all(), (proc, a, v)
                 m = float(np.median(v))
                 recs.append({"panel": i, "row": ROWS[proc], "arm": a, "x": m, "xerr": [m - float(v.min()), float(v.max()) - m]})
                 summ[f"p{i}.{proc}.{a}"] = m
@@ -57,7 +62,7 @@ def core():
     draw({"kind": "rows", "records": recs, "arms": {k: v for k, v in ARMS.items() if k in used},
           "panels": [{"label": p[0]} for p in panels], "xscale": "log",
           "xlabel": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
-          "row_in": 0.26, "join": False, "ticks_every": True, "legend": "upper left", "panel_loc": "upper right"}, "core_bulk_seeds")
+          "row_in": 0.26, "join": False, "ticks_every": True, "legend": "upper left", "legend_panel": 2, "panel_loc": "upper right"}, "core_bulk_seeds")
     print(json.dumps(summ))
 
 
@@ -101,5 +106,51 @@ def curves():
           "h_mult": 1.5, "fit_top": True, "fit_pad": 0.06}, "tt_factor_hard_curves")
 
 
+def ycut():
+    """u u~ g g: sigma_hat/sigma - 1 against y_cut, and sigma_hat/sigma per limit class at y_cut = 1e-4. From scratch: the
+    three seeds' median, lowest to highest; +hard: one run (seed 42); the MLP's three seeds; KIT's own numbers beside.
+    Prints every median, lowest and highest seed keyed <arm>.<y_cut>[.<class>] for % claim lines."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from kit_mc_madgraph import BAKAR_BIAS, BAKAR_CLASS, CLASS_SYM, YCUT_CLASSES
+    G = "kit_{}_ee_uugg_me2_n100000_t{}_{}"
+    R, F, M = ({k: ARMS[a][k] for k in ("color", "marker", "label")} for a in ("R", "factor", "mlp"))
+    BULK = {"line": "--", "open": True}
+    # arm: (run names, style, x offset in the class figure)
+    runs = {"R_hard": ([G.format("B", 3000, "final_slimB")], R, -0.24), "R": ([G.format("A", 1831, f"final_slim_seeds_seed{s}") for s in (42, 43, 44)], {**R, **BULK}, -0.12),
+            "factor_hard": ([G.format("B", 3000, "a2B")], F, 0), "factor": ([G.format("A", 1831, f"hpo_asym_cont_seeds_seed{s}") for s in (42, 43, 44)], {**F, **BULK}, 0.12),
+            "mlp": ([G.format("A", 14400, f"mlpmlp_s{s}") for s in (0, 1, 2)], {**M, **BULK}, 0.24)}
+    ys, out, bias, cls = (1e-4, 1e-3, 1e-2), {}, [], []
+    J = {y: {**load(f"mc_ycut/kit_mc_ycut1e-{k}.json"), **load(f"{RF}kit_mc_ycut1e-{k}_seeds34.json")} for y, k in zip(ys, (4, 3, 2))}
+
+    def rec(recs, arm, x, v, name):
+        m = float(np.median(v))
+        recs.append({"arm": arm, "x": x, "y": m, "yerr": [m - min(v), max(v) - m]})
+        out[name] = {"med": m, "lo": min(v), "hi": max(v), "n": len(v)}
+
+    cl = [c for c in YCUT_CLASSES if c in J[1e-4][runs["R"][0][0]]["classes"]]
+    for a, (names, _, dx) in runs.items():
+        for y in ys:
+            assert all(J[y][k]["ycut"] == y for k in names)
+            rec(bias, a, y, [J[y][k]["bias"] for k in names], f"{a}.{y:g}")
+        for j, c in enumerate(cl):
+            rec(cls, a, j + dx, [J[1e-4][k]["classes"][c]["ratio"] for k in names], f"{a}.0.0001." + c.replace(" + ", "_").replace(" ", "_"))
+    kit = {"kf": {"color": "orange", "marker": "*", "line": "", "ms": 9, "zorder": 4}, "km": {"color": "grey", "marker": "*", "line": "", "ms": 9, "zorder": 4}}
+    for y, f, m in zip((1e-2, 1e-3, 1e-4), BAKAR_BIAS["surr"], BAKAR_BIAS["mlp"]):
+        bias += [{"arm": "kf", "x": y * 1.35, "y": f}, {"arm": "km", "x": y * 1.35, "y": m}]
+    cls += [{"arm": "kf", "x": j + 0.36, "y": BAKAR_CLASS[c][0], "yerr": BAKAR_CLASS[c][1]} for j, c in enumerate(cl) if c in BAKAR_CLASS]
+    keys = {f"k{i}": {**st, "line": "", "key": True} for i, st in enumerate((R, F, {**M, "open": True}))}
+    keys["k_kit"] = {"label": "KIT's own numbers", "color": "black", "marker": "*", "line": "", "ms": 9, "key": True}
+    tr = lambda line: {"k_hard": {"label": "+hard", "color": "black", "marker": None if line else "s", "line": "-" if line else "", "key": True},
+                       "k_bulk": {"label": "bulk only", "color": "black", "marker": None if line else "s", "line": "--" if line else "", "open": not line, "key": True}}
+    st = {a: {k: v for k, v in s.items() if k != "label"} for a, (_, s, _) in runs.items()}
+    com = {"kind": "metric", "yscale": "linear", "process": ROWS["ee_uugg_me2"], "legend_pt": "min", "h_mult": 1.5}
+    draw({**com, "records": bias, "arms": {**keys, **tr(True), **st, **kit}, "xscale": "log", "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$",
+          "process_loc": "upper right", "legend": "lower right", "hline": {"y": 0, "label": None}, "xlim": [5e-5, 2e-2], "ylim": [-1.0, 0.15]}, "ycut_bias_seeds")
+    draw({**com, "records": cls, "arms": {**keys, **tr(False), **{a: {**s, "line": ""} for a, s in st.items()}, "kf": kit["kf"]}, "xscale": "linear", "xticks": list(range(len(cl))),
+          "xticklabels": [CLASS_SYM[c] for c in cl], "xlabel": r"unresolved pairs ($s_{ij}/s<0.01$)", "ylabel": r"$\hat\sigma/\sigma$ in the class",
+          "process_loc": "upper left", "legend": "lower left", "hline": {"y": 1, "label": None}, "xlim": [-0.6, len(cl) - 0.4], "ylim": [-1.0, 1.45]}, "ycut_classes_seeds")
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
-    {"core": core, "mc": mc, "curves": curves}[sys.argv[1]]()
+    {"core": core, "mc": mc, "curves": curves, "ycut": ycut}[sys.argv[1]]()

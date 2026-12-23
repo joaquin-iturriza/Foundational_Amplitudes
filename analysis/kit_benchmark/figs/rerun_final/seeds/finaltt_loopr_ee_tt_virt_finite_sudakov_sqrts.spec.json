@@ -438,7 +438,7 @@
   "a3": {
    "color": "grey",
    "marker": "v",
-   "label": "MLP, log invariants"
+   "label": "MLP, $+\\log(s-4m_t^2)$"
   }
  },
  "xscale": "log",

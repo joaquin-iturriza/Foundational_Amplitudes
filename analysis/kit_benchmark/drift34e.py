@@ -12,23 +12,25 @@ from seed_bars import RF, TT, UUG, UUGG, load
 CUR = {UUG: "kit_curves_hpo_arms.json", UUGG: "kit_curves_hpo_uugg.json", TT: "kit_curves_hpo_arms.json"}
 
 
-def offset(tag, r):
+def offset(tag, r, S):
     m = r["med"] * math.log(10)
     v = r["mse"] * math.log(10) ** 2 - m * m
     print(f"OFFSET {tag:32s} median|ln| {r['lnmed']:.3g}  signed median {m:+.3g} ({abs(m) / r['lnmed']:.2f} of it)  rms about it {math.sqrt(v):.3g}")
+    S[tag] = {"offset": m, "rms": math.sqrt(v), "med": r["lnmed"]}
 
 
 def main():
     old, new = load("kit_zoom.json"), load(RF + "kit_zoom_seeds34.json")
     extra = load(sys.argv[1]) if len(sys.argv) > 1 else {}
     C = load(RF + "kit_curves_seeds34.json")
+    S = {}
     for p in (TT, UUG, UUGG):
-        offset(f"{p} old 42", old[p]["core"]["arms"]["factor"][0])
+        offset(f"{p} old 42", old[p]["core"]["arms"]["factor"][0], S)
         for s, r in zip((42, 43, 44), new[p]["core"]["arms"]["factor_A"]):
-            offset(f"{p} new {s}", r)
+            offset(f"{p} new {s}", r, S)
         for a, rs in extra.get(p, {}).get("core", {}).get("arms", {}).items():
             for r in rs:
-                offset(f"{p} {a}", r)
+                offset(f"{p} {a}", r, S)
         o = load(CUR[p])[f"kit_A_{p}_n100000_t1831_hpo_asym_cont"]["val"]
         n = C[f"kit_A_{p}_n100000_t1831_hpo_asym_cont_seeds_seed42"]["val"]
         print(f"START  {p:32s} new/old - 1 of the seed-42 validation MSE at steps 36, 72, 108, 1800: "
@@ -37,6 +39,8 @@ def main():
         o = load(CUR[TT])[f"kit_A_{TT}_n100000_t1831_hpo_asym_cont"]["val"]
         (name, c), = load(sys.argv[2]).items()
         print(f"START  {name} over old seed 42, - 1, at steps 36, 72: " + ", ".join(f"{c['val'][i] / o[i] - 1:+.3g}" for i in (0, 1)))
+
+    print(json.dumps({k.replace(" ", "_"): v for k, v in S.items()}))   # for % claim lines
 
 
 if __name__ == "__main__":

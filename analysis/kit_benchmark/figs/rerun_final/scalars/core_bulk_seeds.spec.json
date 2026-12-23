@@ -265,10 +265,20 @@
    "panel": 2,
    "row": "$e^+e^-\\to t\\bar t$, one loop",
    "arm": "factor",
-   "x": 6.898936738301695e-05,
+   "x": 6.651854032085973e-05,
    "xerr": [
-    4.9416541243144395e-06,
-    0.0007370062630441807
+    2.470827062157213e-06,
+    2.4708270621572265e-06
+   ]
+  },
+  {
+   "panel": 2,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor42",
+   "x": 0.0008059956304271976,
+   "xerr": [
+    0.0,
+    0.0
    ]
   },
   {
@@ -335,10 +345,20 @@
    "panel": 3,
    "row": "$e^+e^-\\to t\\bar t$, one loop",
    "arm": "factor",
-   "x": 7.036743215033743e-05,
+   "x": 6.782662523640515e-05,
    "xerr": [
-    5.0816138278645556e-06,
-    0.0007370923920913394
+    2.5408069139322778e-06,
+    2.5408069139322778e-06
+   ]
+  },
+  {
+   "panel": 3,
+   "row": "$e^+e^-\\to t\\bar t$, one loop",
+   "arm": "factor42",
+   "x": 0.0008074598242416768,
+   "xerr": [
+    0.0,
+    0.0
    ]
   }
  ],
@@ -366,8 +386,14 @@
    "marker": "D",
    "dy": 0.22
   },
+  "factor42": {
+   "label": "LLoCa, blown-up seed",
+   "color": "orange",
+   "marker": "X",
+   "dy": 0.22
+  },
   "mlp": {
-   "label": "MLP, log invariants",
+   "label": "MLP",
    "color": "grey",
    "marker": "v"
   }
@@ -392,6 +418,7 @@
  "join": false,
  "ticks_every": true,
  "legend": "upper left",
+ "legend_panel": 2,
  "panel_loc": "upper right",
  "out": "analysis/kit_benchmark/figs/rerun_final/scalars/core_bulk_seeds"
 }

@@ -4,7 +4,8 @@
 
 Each figure keeps the axes of its one-seed version's reviewed spec and takes new records and the arm styles of STYLE: per bin the
 median over an arm's seeds, its error bar from the lowest to the highest seed. Arms with one run (V/B; the bulk-only
-continuations, kept at seed 42 by the design) keep their one point per bin. Specs and figures under
+continuations, kept at seed 42 by the design) keep their one point per bin. The t t~ factor network with hard points is
+the median of seeds 43 and 44; its seed 42, which blew up (step 34a), is an arm of its own. Specs and figures under
 figs/rerun_final/seeds/."""
 import json, os, subprocess, sys
 import numpy as np
@@ -18,7 +19,9 @@ VAR = {"coll_y": "y", "soft_x": "x", "coll_qg_y": "yqg", "coll_gg_y": "ygg", "th
 A = {"a0": [(S34, "slimR_A")], "a2": [(S34, "factor_A")], "a6": [(Z, "MLP log")]}
 B = {"a0": [(S34, "slimR_B")], "a2": [(S34, "factor_B")], "a4": [(Z, "MLP log")]}
 LA = {"a0": [(S34, "VBU_A")], "a2": [(S34, "factor_A")], "a3": [(Z, "MLP thr")]}
-LB = {"a0": [(S34, "VBU_B")], "a4": [(S34, "factor_B")], "a6": [(Z, "MLP thr")]}
+# a source is (collection, its arm key[, its runs by position: all three when absent])
+LB = {"a0": [(S34, "VBU_B")], "a4": [(S34, "factor_B", (1, 2))], "a6": [(Z, "MLP thr")], "a7": [(S34, "factor_B", (0,))]}
+ADDED = {"a7"}   # arms the one-seed figure does not have
 FT = {"a0": [(RF + "kit_zoom_final_ft_qqg.json", "ft_heldout_final"), (S34, "slim_ft")], "a2": [(S34, "slimR_A")]}
 FTT = {"a0": [(S34, "VBU_ft")], "a4": [(S34, "VBU_A")]}
 FIGS = [("all/finalA_all", UUG, "coll_y", A), ("all/finalA_all", UUG, "soft_x", A), ("all/finalA_all", UUGG, "coll_qg_y", A),
@@ -44,13 +47,14 @@ def key(label, st):
 
 
 FACTOR_L, MLP_L = "LLoCa + Maitre factor", "MLP, log invariants"
+MLP_TT = r"MLP, $+\log(s-4m_t^2)$"   # the t t~ MLP also takes the distance to threshold (tools/kit_mlp_ladder.py)
 STYLE = {"finalA_all": {"a0": {**FINAL, "label": "slim $R$"}, "a2": {**FACTOR, "label": FACTOR_L}, "a6": {**MLP, "label": MLP_L}},
          "finaltt_loopr": {"a0": {**FINAL, "label": "slim $V/B-U$"}, "a1": {**VB, "label": "slim $V/B$"},
-                           "a2": {**FACTOR, "label": FACTOR_L}, "a3": {**MLP, "label": MLP_L}},
+                           "a2": {**FACTOR, "label": FACTOR_L}, "a3": {**MLP, "label": MLP_TT}},
          "finalB": {"k0": key("slim $R$", FINAL), "k1": key(FACTOR_L, FACTOR), "k2": key(MLP_L, {**MLP, "open": True}), **KEYS,
                     "a0": FINAL, "a1": {**FINAL, **BULK}, "a2": FACTOR, "a3": {**FACTOR, **BULK}, "a4": {**MLP, **BULK}},
          "finaltt_looprB": {"k0": key("slim $V/B-U$", FINAL), "k1": key("slim $V/B$", VB), "k2": key(FACTOR_L, FACTOR),
-                            "k3": key(MLP_L, {**MLP, "open": True}), **KEYS, "a0": FINAL, "a1": {**FINAL, **BULK}, "a2": VB, "a3": {**VB, **BULK},
+                            "k3": key(MLP_TT, {**MLP, "open": True}), "a7": {"color": "orange", "marker": "X", "line": ":", "label": "+hard, blown-up seed"}, **KEYS, "a0": FINAL, "a1": {**FINAL, **BULK}, "a2": VB, "a3": {**VB, **BULK},
                             "a4": FACTOR, "a5": {**FACTOR, **BULK}, "a6": {**MLP, **BULK}},
          "finalft_qqg": {"a0": {"color": "green", "marker": "^", "label": "slim $R$, fine-tuned"}, "a2": {**FINAL, "label": "slim $R$, from scratch"}},
          "finalft_tt_vbsu": {"a0": {"color": "green", "marker": "^", "label": "slim $V/B-U$, fine-tuned"},
@@ -62,13 +66,14 @@ def points(arm, src, p, fam):
     out = []
     for block in ("fams", "bulk"):
         xs, ys = [], []
-        for f, k in src:
+        for f, k, *which in src:
             C = load(f)[p]
             b = C["fams"][fam]["all"] if block == "fams" else C["bulk_bins"][VAR[fam]]
-            xs.append(np.asarray(b["x"], float)); ys += [r["lnmed"] for r in b["arms"][k]]
+            xs.append(np.asarray(b["x"], float)); rs = b["arms"][k]
+            ys += [r["lnmed"] for r in ([rs[i] for i in which[0]] if which else rs)]
         assert all(np.allclose(x, xs[0], rtol=1e-3) for x in xs), (p, fam, src)
         v = np.array(ys, float); m = np.median(v, axis=0)
-        assert len(v) == 3, (p, fam, src, len(v))
+        assert len(v) == (len(src[0][2]) if len(src[0]) > 2 else 3), (p, fam, src, len(v))
         sx = 1e-3 if fam == "sudakov_sqrts" else 1.0
         out += [{"arm": arm, "x": float(x * sx), "y": float(c), "yerr": [float(c - l), float(h - c)]}
                 for x, c, l, h in zip(xs[0], m, v.min(0), v.max(0))]
@@ -79,10 +84,10 @@ def main():
     os.makedirs(os.path.join(ROOT, F, "seeds"), exist_ok=True)
     for stem, p, fam, arms in FIGS:
         spec = json.load(open(os.path.join(ROOT, f"{F}{stem}_{p}_{fam}.spec.json")))
-        assert set(arms) <= set(spec["arms"]), (stem, set(spec["arms"]))
-        old = {a: sorted(d["x"] for d in spec["records"] if d["arm"] == a) for a in arms}
+        assert set(arms) - ADDED <= set(spec["arms"]), (stem, set(spec["arms"]))
+        old = {a: sorted(d["x"] for d in spec["records"] if d["arm"] == a) for a in set(arms) - ADDED}
         new = {a: points(a, s, p, fam) for a, s in arms.items()}
-        for a in arms:   # the same bins as the one-seed figure
+        for a in old:   # the same bins as the one-seed figure
             assert np.allclose(old[a], sorted(d["x"] for d in new[a]), rtol=1e-3), (stem, a)
         spec["records"] = [d for d in spec["records"] if d["arm"] not in arms] + [d for v in new.values() for d in v]
         if (stem, p, fam) == ("protB/finalB", UUGG, "soft_x"):   # new to the notes: the layout of its reviewed neighbour
