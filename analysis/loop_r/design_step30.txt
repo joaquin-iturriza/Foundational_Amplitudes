@@ -39,7 +39,9 @@ to trust you?".
   u2v2_hh     the heavy-top constant and -8 ln(s/m_t^2) (arXiv:2003.03227, 1703.09252), joined as -8 ln(1 + s/m_t^2)
  Ours, not published, for the reviewer to judge: the beta^4 weight (the first even power that leaves every singular
  threshold term intact) and the H H join. ln(1 + s/m_t^2) goes to 0 for s << m_t^2 and to the log for s >> m_t^2 without a scale to choose;
- it moves the value at m_HH = 250 GeV by -9, a slow function of m_HH there.
+ it moves the value at m_HH = 250 GeV by -9, a slow function of m_HH there. How far the two-loop file itself
+ confirms each term, and what is open there, is read from KIT's data, so it stands in backups/studies_kit.txt (gitignored; the
+ reviewer opens it there).
  U2v2 is judged as at one loop: a published term used in its range stays; where a median of |V_2/B - U_2| grows, it is said, with the
  spread beside it. No KIT-derived number is in this file or any committed one (D901, D903).
 
@@ -124,3 +126,20 @@ Changed after the slopes (R2) were read, none by the widths:
 (d) 'ff': a singlet quark pair of a four-quark + Higgs Born is one current's vertex; its form factor is exact, never faded.
 R1 to R3 stand. The full rerun (50 000 test events a pool, other events than the sample's) reads R2 again.
 Not in U, and why: loop_known.py, the one list of every known result (loops, source, state), tested against the code.
+
+== Draft 4 after its placed points (published_points.py, MadLoop truth, job at a514f0146, read 2026-12-24), told as such ==
+Read with the rule of point 2 (k = 1 within 0.05 over |s_ij|/s_hat < 1e-4):
+(a) Outgoing pairs, 54 series on 7 processes (g -> b b~, c c~, g g; q -> q g, q gamma): 26 of the 38 series whose term has a slope
+  above 0.5 per unit of ln pass; 12 do not (0.94 and 1.06 to 1.14), and where the term's own slope is 0.13 to 0.18 (z = 0.15) k says nothing. So
+  the stated test FAILS as written. After the read, a second reading, ours: the slope of V/B - U step by step in |s_ij|. Its median falls from 0.33 at
+  1e-4 to 0.018 at 1e-8, as sqrt(|s_ij|) does: the logs are as published, the approach to the limit is slow.
+(b) Two gaps, 4 processes, spacing 2 to 7 in rapidity: V/B - U_dl changes by 39 to 394, V/B - U from spacing 3 on by at most 4.0.
+  Where |t_1| is a hundredth of |t_2| a slope of up to 0.96 per unit of rapidity is left: there a collinear pair and the gaps are ordered at
+  once, U takes the pair's term, and that term's corrections are of order sqrt(|t_1|/|t_2|). Not in this: b g -> gamma b g in the orders
+  324, 342 and 432:even, whose Born has no exchange at leading power; its logs stay.
+(c) q q~, g g -> t t~, 0.5 to 300 TeV: V/B - U_dl changes by 308 to 373, V/B - U by 1.1 to 6.3, by 1.0 at most above 30 TeV. e+e- -> t t~ g: 291 to 317, and 1.7 to 6.6.
+Changed AFTER that read, none by a width:
+ (i) the test that a quark's exchange leaves a colour triplet across the gap was exact (1e-6) and threw out valid gaps of Borns with four
+  coloured legs; it now fades with the distance from C_F, half-width 0.1. A gluon that turns into a photon is no exchange; two gluons meet on a gluon only.
+ (ii) every massive quark leg has its C_F/2 (ln^2 + ln)(s/m^2), so the b of u d~ -> t b~ (m_b = 4.7 GeV in that model) too. The 49 points of
+  u d~ -> t b~ had been placed with a massless b and are void; read again below.

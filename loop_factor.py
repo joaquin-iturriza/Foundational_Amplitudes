@@ -623,6 +623,23 @@ def amp_version(forward="amplitude"):
             loop_factor(p5.reshape(5, -1), np.tile(pdg, (5, 1)), soft_x0=0.7, forward=forward, parts=parts, cc=cc, cc_legs=legs, mb=mb)
             for n in sorted(parts):
                 vals += [n] + [f"{v:.8g}" for v in np.broadcast_to(np.asarray(parts[n], np.float64), (5,))]
+        # two gaps (finals ordered in rapidity, a quark across each), a t t~ pair with a gluon, a single top with a massive b
+        y, kt = np.array([3.0, 0, -3]), np.array([[50.0, 0], [-20, 40], [-30, -40]])
+        pt = np.linalg.norm(kt, axis=1)
+        f = np.stack([pt * np.cosh(y), kt[:, 0], kt[:, 1], pt * np.sinh(y)], 1)
+        a, b = (f[:, 0] + f[:, 3]).sum() / 2, (f[:, 0] - f[:, 3]).sum() / 2
+        rows = [([2, -2, 22, 22, 21], np.r_[[[a, 0, 0, a], [b, 0, 0, -b]], f[[0, 1, 2]]])]
+        E, d = 2000.0, np.array([[0.6, 0, 0.8], [-0.5, 0.3, -0.7], [-0.1, -0.3, -0.1]])
+        for pdg, m, q in (([-11, 11, 6, -6, 21], (172.5, 172.5, 0.0), E * d), ([2, -1, 6, -5], (172.5, 4.7), E * np.array([d[0], -d[0]]))):
+            k = np.c_[np.sqrt((q ** 2).sum(1) + np.square(m)), q]
+            h = k[:, 0].sum() / 2
+            rows.append((pdg, np.r_[[[h, 0, 0, h], [h, 0, 0, -h]], k]))
+        for pdg, p in rows:
+            sing = dict(cc=np.kron(np.eye(2), [[CF, -CF], [-CF, CF]])[None], cc_legs=[0, 1, 2, 3]) if len(pdg) == 4 else {}
+            parts = {}
+            loop_factor(p.reshape(1, -1), [pdg], soft_x0=0.7, forward=forward, parts=parts, mb=4.7 if sing else 0.0, **sing)
+            for n in sorted(parts):
+                vals += [n, f"{float(np.ravel(parts[n])[0]):.8g}"]
     # shortcut: 8 significant digits absorb CPU float noise; a value sitting on a rounding edge would flip the id
     return hashlib.sha1(" ".join(vals).encode()).hexdigest()[:12]
 

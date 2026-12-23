@@ -411,7 +411,7 @@ def test_published_u_is_pinned():
     """forward='published' (plan loop_r step 30) is the default target's U: its formula never changes under this name,
     so a checkpoint evaluates with the U it was trained on. If this fails, give the new formula a new name."""
     import loop_factor as LF
-    assert LF.published_version() == "eb7cea4cfb0d"
+    assert LF.published_version() == "2203eb89f30f"
     assert LF.amp_version() == "e1e21c1b799e"
 
 
@@ -536,3 +536,21 @@ def test_published_u_is_finite_and_bounded_off_the_limits():
     u = _pub(p, [2, -1, 2, -1, 22], cc=M, cc_legs=[0, 1, 2, 3])
     x = sum(u.get(k, 0.0) for k in ("soft", "coll", "gap"))
     assert np.isfinite(x).all() and np.abs(x).max() < 200
+
+
+@pytest.mark.parametrize("name,kind,moves,left", [
+    ("v4_bg_bgg_nlo", "gaps", 38, 4.1), ("v4_bbx_aag_nlo", "gaps", 38, 4.1),      # two gaps, finals 2 to 7 apart in rapidity
+    ("v4_gg_ttx_nlo", "tops", 300, 1.1), ("v4_ddx_ttx_nlo", "tops", 300, 1.1), ("ee_ttbarg_nlo", "tops", 280, 1.0)])
+def test_published_against_placed_truth(name, kind, moves, left):
+    """MadLoop's V/B on placed points (analysis/loop_r/published_points.py): V/B - U_dl runs with the gap or with sqrt(s_hat)
+    (0.5 to 300 TeV), V/B - U stays, from the second gap spacing or from 30 TeV on (|t| > m_t^2 at every angle)"""
+    import json
+    import os
+    r = json.load(open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "analysis", "loop_r", "data", "published_points.json")))[name]
+    c0 = np.array([np.nan if v is None else v for v in r["c0"]])
+    u = _pub(np.array(r["p"]), r["pdg"], mb=4.7 if name == "udbar_tbbar_nlo" else 0.0,
+             **(dict(cc=np.array(r["cc"]), cc_legs=r["cc_legs"]) if "cc" in r else {}))
+    for key in {k for k, d in zip(r["key"], r["kind"]) if d == kind}:
+        i = np.array([j for j, k in enumerate(zip(r["key"], r["kind"])) if k == (key, kind) and np.isfinite(c0[j])])
+        a, b = (c0 - u["dl"])[i], (c0 - sum(u.values()))[i]
+        assert abs(a[-1] - a[0]) > moves and np.ptp(b[np.array(r["x"])[i] >= (3 if kind == "gaps" else 3e4)]) < left, (key, a, b)

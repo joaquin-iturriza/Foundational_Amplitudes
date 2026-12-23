@@ -37,7 +37,8 @@ KNOWN = [
     (1, "the loop of a heavy quark in an exchanged gluon: (2/3) ln(q^2/m^2) above its mass, 0 below",
      "the one-loop vacuum polarisation; per external gluon hep-ph/0011222", "vp"),
     (1, "a t t~ pair near threshold: pi^2/beta", "Sommerfeld; arXiv:1312.6279", "coul"),
-    (1, "each top far above its mass, in a pair or alone: C_F/2 (ln^2(s/m_t^2) + ln(s/m_t^2))", "Mitov-Moch hep-ph/0612149", "sud, sud1"),
+    (1, "each massive quark leg far above its mass, a top in a pair or alone, a b where the model gives it one: "
+     "C_F/2 (ln^2(s/m^2) + ln(s/m^2))", "Mitov-Moch hep-ph/0612149", "sud, sud1"),
     (1, "a top with any other coloured leg: the massless logs of 2 p_t.p_j (double logs, small angle, soft gluon)",
      "Catani-Dittmaier-Trocsanyi hep-ph/0011222, Mitov-Moch hep-ph/0612149", "dl, fwd, soft"),
     (1, "constants of these limits (pi^2, Li_2 of the momentum fractions, the form factor's -8 C_F)", "the same papers",
@@ -45,7 +46,7 @@ KNOWN = [
     (1, "2 -> 3 with two gaps: logs of the ratio of the two momentum transfers", "Del Duca-Schmidt hep-ph/9810215",
      "not in: published with a gluon across both gaps only; U holds the logs that grow with the gaps"),
     (1, "a gap that also holds a collinear or soft pair, both strongly ordered", "no paper gives the joint form",
-     "not in: U takes the term of the stronger limit; the other's log is left"),
+     "not in: U takes the term of the stronger limit; the other's log is left (placed points: up to 0.9 per unit of rapidity)"),
     (1, "2 -> 3 at small angle with a W, or a quark pair, exchanged", "2 -> 2 forms only",
      "not in: no published form with a third final particle"),
     (1, "a top quark exchanged at small angle (b b~ -> W+ W-)", "none found",
