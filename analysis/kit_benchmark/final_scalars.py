@@ -166,7 +166,7 @@ def eff():
 def madevent():
     """MadEvent on the network as the integrand (kit41_design.txt READ c), the final setup's seed 42 beside the earlier LLoCa + Maitre
     network, one network each. madevent_bias: sigma_hat/sigma - 1 of MadEvent's 1e5 events (filled, its Monte Carlo error) and of the exact
-    events reweighted (open). madevent_eff: the second unweighting's efficiency <r>/r_max against 1 - q, r_max the q quantile of r
+    events reweighted (open). madevent_eff: 1 - the second unweighting's efficiency <r>/r_max against 1 - q, r_max the q quantile of r
     (the last point the maximum). JSON: "sep" the two bias estimates' distance in combined errors."""
     recs, eff, out = [], [], {}
     for p in (UUG, UUGG):
@@ -176,7 +176,7 @@ def madevent():
             m, x = J[run + "/surrogate_sample"], J[run]
             recs += [{"panel": 0, "row": SHORT[p], "arm": a, "x": m["bias"], "xerr": [m["bias_err"]] * 2},
                      {"panel": 0, "row": SHORT[p], "arm": a + "_x", "x": x["bias"], "xerr": [x["bias_stat"]] * 2}]
-            eff += [{"arm": f"{a}_{s}", "x": 1 - float(q) if q != "max" else 1 / m["n"], "y": m["eps2"][q]} for q in ("0.99", "0.999", "0.9999", "max")]
+            eff += [{"arm": f"{a}_{s}", "x": 1 - float(q) if q != "max" else 1 / m["n"], "y": 1 - m["eps2"][q]} for q in ("0.99", "0.999", "0.9999", "max")]
             out[f"{s}.{a}"] = {"bias": m["bias"], "err": m["bias_err"], "n": m["n"], "reweighted": x["bias"], "sep": abs(m["bias"] - x["bias"]) / float(np.hypot(m["bias_err"], x["bias_stat"])),
                                **{"eps2_" + q.replace("0.", "q"): v for q, v in m["eps2"].items()}}
     N = {"final": ("final setup", ARMS["R"]), "factor": (ARMS["factor"]["label"], ARMS["factor"])}
@@ -184,8 +184,8 @@ def madevent():
     draw({"kind": "rows", "records": recs, "arms": {**{a + s: st(a, label=N[a][0] if not s else None, open=bool(s), dy=d) for a, s, d in (("final", "", -0.25), ("final", "_x", -0.1), ("factor", "", 0.1), ("factor", "_x", 0.25))},
                                                     "k": {"label": "open: reweighted", "color": "black", "marker": "o", "open": True, "key": True}},
           "panels": [{"label": "", "vlines": [0]}], "xscale": "linear", "xlabel": r"$\hat\sigma/\sigma-1$", "row_in": 0.45, "join": False, "legend": "upper left", "legend_pt": "min", "band": 1.5}, "madevent_bias")
-    draw({"kind": "metric", "records": eff, "arms": {f"{a}_{s}": st(a, label=f"{N[a][0]}, {SHORT[p]}", line=l, open=l == "--") for p, s, l in ((UUG, "ee_uug", "--"), (UUGG, "ee_uugg", "-")) for a in N},
-          "xscale": "log", "xlabel": r"$1-q$", "ylabel": r"$\epsilon_2=\langle r\rangle/r_{\max}$", "legend": "lower right", "legend_pt": "min"}, "madevent_eff")
+    draw({"kind": "metric", "records": eff, "arms": {f"{a}_{s}": st(a, label=f"{N[a][0]}, {SHORT[p]}", line=l) for p, s, l in ((UUG, "ee_uug", "--"), (UUGG, "ee_uugg", "-")) for a in N},
+          "xscale": "log", "xlabel": r"$1-q$", "yscale": "log", "ylabel": r"$1-\epsilon_2=1-\langle r\rangle/r_{\max}$", "legend": "upper right", "legend_pt": "min"}, "madevent_eff")
     print(json.dumps(out))
 
 
