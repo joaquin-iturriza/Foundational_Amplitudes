@@ -1,7 +1,7 @@
 """ft_edge step 26's figures (step26_design.txt, "Figures"), from s26_read.py's reads; written before the full pool, start and momentum reads.
-  angle     |ln r| at k = T over the pool events in neither the seed's draw nor the 25 added, one panel per network and sign of cos theta_t, trained on the seed's own
+  angle     |ln r| at k = T over the pool events in neither the seed's draw nor the 25 added, one panel per sign of cos theta_t, trained on the seed's own
             draw and on the draw with the 25 events that span the pool's range (binned geometric means). Against 1 - |cos| on a log axis, not cos as the design has it:
-            the 25 events and the errors sit within 0.01 of the ends
+            15 of the 25 events and the errors sit within 0.01 of the ends
   sets      g = the geometric mean of |ln r| on the design's sets O_ang, O_end and mid along k/T, every network trained on its own draw
   start     B: t_k, the mean over the blocks of CKA with the parent, fine-tune and scratch at each setting, with d(k), the share of the start the weight decay leaves
   momentum  C: |buf|, s and R over the 100 optimizer steps, from 23320 and 34000 as scheduled and from 23320 with the weights held still
@@ -53,14 +53,15 @@ def angle():
         rd = R.runs()[a, s]
         z = np.load(os.path.join(R.OUT, R.name(rd) + "_pool.npz")); r = np.abs(z["lnr"][list(z["steps"]).index(R.T)].astype(float)) + 1e-12
         new = np.ones(E.N_POOL, bool); new[E.draw(s)] = new[hull] = False
-        for p, side in enumerate((c < 0, c > 0), 2 * a.startswith("LP")):
+        for p, side in enumerate((c < 0, c > 0)):
             for i, (lo, hi) in enumerate(zip(BINS, BINS[1:])):
                 m = new & side & (y >= lo) & (y < hi)
                 if m.sum() >= 3:   # an emptier bin is one event's error
                     val.setdefault((p, a, i), []).append((float(np.exp(np.log(y[m]).mean())), float(np.exp(np.log(r[m]).mean()))))
     for (p, a, i), v in val.items():
         add(rec, p, a, R.gm([x for x, _ in v]), [q for _, q in v])
-    plot("angle", arms=arms(MIX), records=rec, ncols=3, xscale="log", panels=[{"label": l, "ylabel": r"$|\ln r|$, geometric mean", "yscale": "log", "loc": "lower left", "xlabel": r"$1-|\cos\theta_t|$"} for n in ("scratch", "fine-tuned") for l in (n + r", $\cos\theta_t<0$", n + r", $\cos\theta_t>0$")])
+    plot("angle", process_loc="upper right", arms=arms(MIX), records=rec, ncols=3, xscale="log", panels=[
+        {"label": l, "ylabel": r"$|\ln r|$, geometric mean", "yscale": "log", "ylim": [1e-6, 3e-2], "loc": "lower left", "xlabel": r"$1-|\cos\theta_t|$"} for l in (r"$\cos\theta_t<0$", r"$\cos\theta_t>0$")])
 
 
 def sets():
@@ -70,7 +71,7 @@ def sets():
         for a in LAB:
             assert set(seeds("sets", a)) <= set(v[a]), (a, sorted(v[a]))
             for k in sorted({k for d in v[a].values() for k in d if k}):
-                add(rec, p, a, k / R.T, [d[k][m] for d in v[a].values() if k in d])
+                add(rec, p, a, k / R.T, [v[a][s][k][m] for s in seeds("sets", a)])   # a missing checkpoint stops here
     plot("sets", arms=arms(LAB), records=rec, ncols=4, xscale="log", panels=[{"label": "", "ylabel": "$g$, " + l, "yscale": "log", "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]} for _, l in q])
 
 
@@ -81,14 +82,13 @@ def start():
         for z, a in zip(("ft", "sc"), pair):
             for k, x in sorted(b["t"][a].items()):
                 if k:   # the arithmetic mean over seeds, the quantity the rule tests
-                    assert sorted(x) == seeds("start", a) or k != R.K_B, (a, k, sorted(x))
-                    q = list(x.values())
+                    q = [x[s] for s in seeds("start", a)]
                     rec += [{"panel": p, "arm": z, "x": k / R.T, "y": float(np.mean(q))}, {"panel": p, "arm": z + "b", "x": k / R.T, "lo": min(q), "hi": max(q)}]
         for k, x in sorted(b["d"][pair[0]].items()):
             if k:
                 rec.append({"panel": p, "arm": "d", "x": k / R.T, "y": float(np.mean(list(x.values())))})
-    plot("start", arms={**arms(lab), "d": {"label": "share of the start left by the weight decay", "color": "grey", "line": "--", "marker": ""}}, records=rec, ncols=3, xscale="log", panels=[
-        {"label": l, "ylabel": "CKA with the parent, mean over blocks", "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]} for l in (r"batch 385, lr $1.8\times10^{-3}$", r"batch 710, lr $2.9\times10^{-2}$")])
+    plot("start", process_loc="upper right", arms={**arms(lab), "d": {"label": "share of the start left by the weight decay", "color": "grey", "line": "--", "marker": ""}}, records=rec, ncols=3, xscale="log", panels=[
+        {"label": l, "ylabel": "mean CKA with parent", "loc": "lower left", "ylim": [0, 1.1], "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]} for l in (r"batch 385, lr $1.8\times10^{-3}$", r"batch 710, lr $2.9\times10^{-2}$")])
 
 
 def momentum():
