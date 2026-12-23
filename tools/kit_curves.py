@@ -292,7 +292,7 @@ def raw_read(data):
 
 def raw_fig(data, runs, base):
     """one panel per run (two columns): the training loss as logged at every step, the validation loss and the
-    training-event loss at the validation's weights at each validation, against step, raw, on a symlog y axis"""
+    training-event loss at the validation's weights at each validation, against step, raw, on a symlog y axis when a value passes 30"""
     import plot_style as ps
     d = json.load(open(data))
     fig, axes = ps.figure(min(2, len(runs)), (len(runs) + 1) // 2, squeeze=False)
@@ -309,8 +309,8 @@ def raw_fig(data, runs, base):
         t, src = train_pair({**e, "reg": 0})   # an L2 term stays in the per-batch loss, as raw_jumps keeps it
         ax.plot(es, t, color=ps.C.green, marker="s", ms=2, ls="--",
                 label="training, as validation" if src == "train_eval" else "training, interval median")
-        # linear within 10 nats of zero, where the curves end; logarithmic above, where the first steps sit
         if max(np.nanmax(e["loss"]), np.nanmax(e["log_val"] or [0])) > 30:   # a curve within 30 reads on a plain axis
+            # linear within 10 of zero, where the curves end; logarithmic above, where the first steps sit
             ax.set_yscale("symlog", linthresh=10.0, linscale=3.0)
         ax.set_xlabel("training step"); ax.set_ylabel(r"$\langle r^2/2\sigma^2+\log\sigma\rangle$")
         if lab:

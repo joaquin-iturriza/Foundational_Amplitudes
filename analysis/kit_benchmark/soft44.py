@@ -2,13 +2,12 @@
 from the predictions of step 41's R runs and step 44's F_m runs (no training). For a soft gluon |M|^2/F_m depends on the gluon's direction
 no more, only on the tops' angle to the beam; |M|^2/F_R (F_R = s^2/(s_tg s_t~g)) keeps D = ln(F_m/2) - ln F_R, a function of the gluon's direction. Per bin of x = 2 E_g/sqrt s, target T = ln(|M|^2/F), error e = ln(pred/true), a seed at a time:
 
-  spread    median |T - median T| over the bin's events: what the direction leaves in the target
+  spread    median |T - median T| over the bin's events: mostly the tops' angle to the beam (the Born), under both factors
   err       median |e|
   offset    median |e - median e|: the error left when the bin's common shift is taken out
-  angle     median |e - g(T_R)|, g the median of e in 20 equal-count bins of T_R (the direction): the error left when any function of the
-            direction is taken out
-  slope     least-squares slope of e on T_R within the bin: -1 a prediction blind to the direction, 0 one that follows it
-  *_D       angle, slope and the curve g with D in T_R's place; dspread: median |D - median D|
+  angle     median |e - g(T_R)|, g the median of e in 20 equal-count bins of T_R: the error left when any function of T_R is taken out
+  slope     least-squares slope of e on T_R within the bin (about -0.2 for a prediction blind to the gluon's direction, the Born diluting it)
+  *_D       angle, slope and the curve g with D, the gluon's direction, in T_R's place (slope_D: -1 a prediction blind to the direction, 0 one that follows it); dspread: median |D - median D|
 
 Rule, written before the read: in the deepest bin the error on R is called a loss of the direction when angle <= err/2 and offset > err/2 for
 the median seed (a shift common to all directions when offset <= err/2; neither: open).
