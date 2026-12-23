@@ -1,0 +1,187 @@
+"""loop_r step 30: one-loop truth on points placed in the limits the pools hold few or no events of, against U of
+forward='published'.
+
+    SITE_PYTHON_ITEM=loop_r python3 analysis/loop_r/published_points.py label   # CC CPU job: MadLoop c0 and colour, PUBPT lines
+    python3 analysis/loop_r/published_points.py collect <log>                   # -> data/published_points.json
+    python3 analysis/loop_r/published_points.py read                            # the coefficients (data/published_points_read.json)
+
+pair: legs a, b of a 2 -> 3 collinear at fixed momentum fraction z, |s_ab|/s_hat from 1e-2 to 1e-8, the rest fixed: k = the
+slope of V/B - U_dl - (what U adds outside the pair's term) against the pair's term over the last decades; 1 = as published.
+gaps: a, c, b ordered in rapidity, spacing Y between neighbours, transverse momenta fixed: change of V/B - U_dl and of V/B - U
+from Y = 2 to Y = 9. tops: a top as a leg, fixed angles, sqrt(s_hat) from 0.5 to 300 TeV: the same change. mb of the entry's
+model is irrelevant to these changes only where no gluon joins two quark lines; it is recorded."""
+import json
+import os
+import re
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+OUT = os.path.join(HERE, "data", "published_points.json")
+MT = 172.5
+PAIRS = [("v4_gg_bbxg_nlo", 2, 3), ("v4_gg_bbxg_nlo", 2, 4), ("v4_bg_bgg_nlo", 3, 4), ("v4_bg_bgg_nlo", 2, 3),
+         ("v4_bg_abg_nlo", 2, 3), ("v4_bg_abg_nlo", 3, 4), ("v4_epem_ccxg_nlo", 3, 4), ("v4_dg_dgz_nlo", 2, 3), ("v4_bg_bccx_nlo", 3, 4)]
+GAPS = ["v4_bg_bgg_nlo", "v4_gg_bbxg_nlo", "v4_bbx_aag_nlo", "v4_bg_abg_nlo"]
+TOPS = ["v4_ddx_ttx_nlo", "v4_gg_ttx_nlo", "udbar_tbbar_nlo", "ee_ttbarg_nlo"]
+LAMS = 10.0 ** -np.arange(2.0, 8.01, 0.75)
+
+
+def boost(k, v):
+    """k (4,) boosted by velocity v"""
+    g, b = 1 / np.sqrt(1 - v @ v), k[1:] @ v
+    return np.r_[g * (k[0] + b), k[1:] + ((g - 1) * b / (v @ v) + g * k[0]) * v]
+
+
+def pair_point(lam, z, c, phi, m5, rs=1000.0):
+    """p1 p2 -> (a b) + r, s_ab = lam s, a's light-cone fraction z, r of mass m5, the pair at polar cosine c"""
+    m = np.sqrt(lam) * rs
+    E = (rs ** 2 + m ** 2 - m5 ** 2) / (2 * rs)
+    k = np.sqrt(E ** 2 - m ** 2)
+    n = np.array([np.sqrt(1 - c * c), 0, c])
+    e1, e2 = np.array([c, 0, -n[0]]), np.array([0, 1.0, 0])
+    ct = 2 * z - 1
+    st = np.sqrt(1 - ct * ct)
+    d = ct * n + st * (np.cos(phi) * e1 + np.sin(phi) * e2)
+    v = k / E * n
+    a, b = boost(m / 2 * np.r_[1, d], v), boost(m / 2 * np.r_[1, -d], v)
+    beams = rs / 2 * np.array([[1, 0, 0, 1.0], [1, 0, 0, -1.0]])
+    return beams, a, b, np.r_[rs - E, -k * n]
+
+
+def gap_point(Y, kt, order):
+    """2 -> 3 massless, rapidities Y, 0, -Y, transverse momenta kt (3, 2) summing to 0; row k is final order[k]"""
+    y = np.array([Y, 0, -Y])
+    pt = np.linalg.norm(kt, axis=1)
+    f = np.stack([pt * np.cosh(y), kt[:, 0], kt[:, 1], pt * np.sinh(y)], 1)
+    P = f.sum(0)
+    ep, em = (P[0] + P[3]) / 2, (P[0] - P[3]) / 2
+    p = np.zeros((5, 4))
+    p[0], p[1] = ep * np.array([1, 0, 0, 1.0]), em * np.array([1, 0, 0, -1.0])
+    for k, o in enumerate(order):
+        p[o] = f[k]
+    bz = -P[3] / P[0]                          # to the centre of mass
+    return np.stack([boost(q, np.array([0, 0, bz])) if abs(bz) > 1e-15 else q for q in p])
+
+
+def plan():
+    """[(kind, name, series key, x, momenta)]"""
+    import mg5_pipeline_final as mg
+    out, mass = [], {23: 91.188, 6: MT, 24: 80.419, 25: 125.0}
+    for name, a, b in PAIRS:
+        pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+        r = [k for k in (2, 3, 4) if k not in (a, b)][0]
+        for z in (0.15, 0.5, 0.8):
+            for c in (0.3, -0.7):
+                for lam in LAMS:
+                    beams, ka, kb, kr = pair_point(lam, z, c, 0.7, mass.get(abs(pdg[r]), 0.0))
+                    p = np.zeros((5, 4))
+                    p[:2], p[a], p[b], p[r] = beams, ka, kb, kr
+                    out.append(("pair", name, f"{a}{b}:z{z}:c{c}", float(lam), p))
+    import itertools
+    kts = {"even": np.array([[50.0, 0], [-20, 40], [-30, -40]]), "t1<t2": np.array([[5.0, 0], [40, 30], [-45, -30]])}
+    for name in GAPS:
+        for order in itertools.permutations((2, 3, 4)):
+            for tag, kt in kts.items():
+                for Y in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
+                    out.append(("gaps", name, "".join(map(str, order)) + ":" + tag, Y, gap_point(Y, kt, order)))
+    for name in TOPS:
+        pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+        m = np.array([mass.get(abs(x), 0.0) for x in pdg[2:]])
+        rng = np.random.default_rng(0)
+        for rs in (500.0, 1e3, 3e3, 1e4, 3e4, 1e5, 3e5):
+            if len(pdg) == 4:
+                for c in (0.0, 0.6, -0.6, 0.95, -0.95, 0.999, -0.999):
+                    k = np.sqrt((rs ** 2 - (m[0] + m[1]) ** 2) * (rs ** 2 - (m[0] - m[1]) ** 2)) / (2 * rs)
+                    d = k * np.array([np.sqrt(1 - c * c), 0, c])
+                    p = np.array([[rs / 2, 0, 0, rs / 2], [rs / 2, 0, 0, -rs / 2], np.r_[np.hypot(k, m[0]), d], np.r_[np.hypot(k, m[1]), -d]])
+                    out.append(("tops", name, f"c{c}", rs, p))
+            else:
+                rng = np.random.default_rng(0)
+                for j in range(6):             # the same directions at every energy: massless shape scaled, energies solved
+                    d = rng.normal(size=(3, 3))
+                    d[2] *= (0.05 if j > 2 else 1.0)        # j > 2: a soft gluon
+                    d[1] = -d[0] - d[2]
+                    lo, hi = 0.0, rs
+                    for _ in range(200):
+                        t = (lo + hi) / 2
+                        lo, hi = (t, hi) if np.sqrt((t * d) ** 2 @ np.ones(3) + m ** 2).sum() < rs else (lo, t)
+                    q = t * d
+                    p = np.concatenate([[[rs / 2, 0, 0, rs / 2], [rs / 2, 0, 0, -rs / 2]], np.c_[np.sqrt((q ** 2).sum(1) + m ** 2), q]])
+                    out.append(("tops", name, f"r{j}", rs, p))
+    for kind, name, key, x, p in out:
+        assert np.allclose(p[0] + p[1], p[2:].sum(0), atol=1e-7 * p[0, 0]), (kind, name, key, x)
+    return out
+
+
+def label():
+    import datagen
+    import mg5_pipeline_final as mg
+    import colour_born as CB
+    by = {}
+    for k in plan():
+        by.setdefault(k[1], []).append(k)
+    for name, ks in by.items():
+        try:
+            if not datagen.virt_backend_ready(name)[0]:
+                assert not os.path.exists(datagen._virt_standalone_dir(name)), f"a standalone that is not ready: {datagen.virt_backend_ready(name)[1]}"
+                datagen.ensure_virt_backend(name)            # built only where none exists
+            P = np.stack([k[4] for k in ks])
+            pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
+            val, ok, born, _ = mg.lhe_label_virt(name, P)
+            rec = {"pdg": pdg, "model": str(mg.PROCESSES[name].get("model")), "kind": [k[0] for k in ks], "key": [k[2] for k in ks],
+                   "x": [k[3] for k in ks], "p": P.tolist(), "c0": [float(v / b) if o else None for v, b, o in zip(val, born, ok)]}
+            if sum(abs(x) in (1, 2, 3, 4, 5, 6, 21) for x in pdg) > 3:
+                b, C0, CC, legs, _ = CB.setup(name)
+                rec["cc"] = np.round([CB.colour_correlations(b, C0, CC, q)[0] for q in P], 11).tolist()
+                rec["cc_legs"] = [int(x) for x in legs]
+        except Exception as ex:   # one process that cannot be labelled is listed, the others go on
+            rec = {"error": f"{type(ex).__name__}: {str(ex)[:300]}"}
+        print("PUBPT " + json.dumps({name: rec}), flush=True)
+    print("PUBPT_DONE", flush=True)
+
+
+def collect(*logs):
+    out = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    for f in logs:
+        for l in open(f, errors="replace"):
+            if "PUBPT {" in l:
+                out.update(json.loads(l[l.index("{"):]))
+    json.dump(out, open(OUT, "w"))
+    print({k: v.get("error", f"{len(v.get('c0', []))} points, {sum(c is None for c in v.get('c0', []))} unstable") for k, v in out.items()})
+
+
+def read():
+    from loop_factor import loop_factor
+    res = {}
+    for name, r in json.load(open(OUT)).items():
+        if "error" in r:
+            continue
+        p, c0 = np.array(r["p"]), np.array([np.nan if v is None else v for v in r["c0"]])
+        parts = {}
+        loop_factor(p.reshape(len(p), -1), np.tile(r["pdg"], (len(p), 1)), soft_x0=0.7, forward="published", parts=parts,
+                    cc=np.array(r["cc"]) if "cc" in r else None, cc_legs=r.get("cc_legs"))
+        parts = {k: np.broadcast_to(np.asarray(v, float), (len(p),)) for k, v in parts.items()}
+        U, dl = sum(parts.values()), parts.get("dl", np.zeros(len(p)))
+        for kk in sorted(set(zip(r["kind"], r["key"]))):
+            i = np.array([j for j, z in enumerate(zip(r["kind"], r["key"])) if z == kk and np.isfinite(c0[j])])
+            if len(i) < 3:
+                continue
+            x = np.array(r["x"])[i]
+            o = dict(x=x.tolist(), left_dl=(c0 - dl)[i].tolist(), left=(c0 - U)[i].tolist())
+            if kk[0] == "pair":
+                l = np.log(1 / x)
+                j = x < 1e-4
+                o["slope_dl"], o["slope_U"] = (float(np.polyfit(l[j], (c0 - w)[i][j], 1)[0]) for w in (dl, U))
+                o["k"] = (o["slope_dl"] - o["slope_U"]) and 1 + o["slope_U"] / (o["slope_dl"] - o["slope_U"])
+            res[f"{name}:{kk[0]}:{kk[1]}"] = o
+    json.dump(res, open(OUT.replace(".json", "_read.json"), "w"))
+    for k, o in res.items():
+        print(k, *(f"{a} {o[a]:.3f}" for a in ("slope_dl", "slope_U", "k") if a in o), "| V/B-U_dl", np.round([o["left_dl"][0], o["left_dl"][-1]], 1),
+              "V/B-U", np.round([o["left"][0], o["left"][-1]], 2))
+
+
+if __name__ == "__main__":
+    globals()[sys.argv[1]](*sys.argv[2:])
