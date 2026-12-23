@@ -15779,7 +15779,7 @@ the network at the target's own mean $\mu$ and width $\sigma$. ``Fitted head'': 
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_measures.pdf}}
-\caption{Among the networks from scratch at the parent's standardization the order of the medians, not of the squared error, is the same in every region: batch $290$ at learning rate (lr)
+\caption{Among the networks from scratch at the parent's standardization the order of the medians is the same in every region, that of the squared error over all events is not: batch $290$ at learning rate (lr)
 $2.8\times10^{-3}$ lowest, batch $710$ highest. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps, the test events at
 the checkpoint of lowest validation loss. First panel: the median of $|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$ over all events; second: the
 mean of its square; the others: the median in the region named in the panel, $s_{ij}=(p_i+p_j)^2$. $\mu$, $\sigma$: the mean and width that
@@ -15949,7 +15949,7 @@ $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. $\mu$, $\sigma$: the mean and width that 
 \caption{Head and body both change during training: exchanging either for its version at the first checkpoint $k_1$ raises the final error by orders of magnitude in every network. One-loop
 $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$; the two left panels $T=8500$ steps, the two right $T=34000$. Median $|\ln r|$ on the validation events,
 $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, of the network with the head (h) of $k_1$ on the body (b) of step $k$, and with the head of step $k$ on the body of $k_1$, each over that of the network at step
-$k$. $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both fine-tunes); lr: learning rate; ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds, bands the lowest and highest seed. Dotted vertical line: the end of the warmup. For the fitted head on the body of $k_1$ the ratio falls below $1$ during part of the warmup: there the starting body gives the lower error. From scratch at the parent's standardization and batch $385$ no checkpoints were kept at $T=8500$.}
+$k$. $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both fine-tunes); lr: learning rate; ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds, bands the lowest and highest seed. Dotted vertical line: the end of the warmup. For the fitted head on the body of $k_1$ the ratio falls below $1$ during part of the warmup: there the body of $k_1$ gives the lower error. From scratch at the parent's standardization and batch $385$ no checkpoints were kept at $T=8500$.}
 \label{fig:ftedge_s22_swap}
 % allow: 3162 385 8500 34000 1 because the training size, the batch size, the horizons and the ratio of no change
 % figure: analysis/ft_edge/data/s22_swap_spec.json (s22_read.py @19a2cc1c8) drawn by tools/plot.py
@@ -15960,7 +15960,7 @@ $k$. $\mu$, $\sigma$: the mean and width that standardize the target (the parent
 \caption{At the end of training the network at the target's own standardization separates from the others in the error of the linear fit on its last block. One-loop $e^+e^-\to t\bar t$, target $V/B$,
 $D_{\rm train}=3162$. Rows: $T=8500$ steps at the end of the warmup ($k/T=0.104$) and at the last step, then $T=34000$ at the same two points. Left: median $|\ln r|$ on the validation events,
 $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, of a linear (ridge) fit on the output of block $\ell$. Middle: the similarity (CKA) of that output to the one at the start, $1$ for
-no change. Right: the distance of the block's weights from the start, over their norm. $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both fine-tunes); lr: learning rate; ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds, bands the lowest and highest seed. From scratch at the parent's standardization and batch $385$
+no change. Right: the distance of the block's weights from the start, over their starting norm. $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both fine-tunes); lr: learning rate; ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds, bands the lowest and highest seed. From scratch at the parent's standardization and batch $385$
 the blocks were not read at $T=8500$.}
 \label{fig:ftedge_s22_blocks}
 % allow: 3162 385 8500 34000 0.104 1 because the training size, the horizons, the checkpoint's position and the CKA of no change
@@ -15986,9 +15986,9 @@ several times their starting norm, no lead is left (Sec.~\ref{par:ftedge_tail}).
 % claim: ratios.LP/SPatS.per_k.3540.ratio=0.352
 % allow: 4 8500 152 274 710 2.9 10 because the step, the horizon, the two values of par:ftedge_firststep with their own claims there, and the setting
 
-The distance the weights travel does not explain the end. The blocks of the fine-tune and of the network from scratch at the same standardization end equally far from their
+The distance the weights travel does not explain the end. The blocks of the fine-tune and of the network from scratch at the same standardization end about equally far from their
 start (Fig.~\ref{fig:ftedge_s22b_groups}). In the last $1000$ steps, where the gap to the network at the target's own standardization narrows most, neither the blocks nor the heads
-move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). Why the parent's standardization costs accuracy is not established. A step that is larger in
+move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). Why the parent's standardization raises the error is not established. A step that is larger in
 units of the target is consistent with the reads of Sec.~\ref{par:ftedge_onestep}, but we have not tested it.
 % allow: 1000 because the last steps of the horizon
 
