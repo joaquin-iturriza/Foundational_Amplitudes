@@ -117,8 +117,8 @@ def test_vb_needs_its_u_and_r_factor_off_refused():
 
 def test_vb_sweeps_since_d946_refused():
     # the V/B sweep configs written after "the preprocessing is V/B-U now, not V/B" (2026-12-14, D946, recorded for
-    # loop_r alone): about 349 GPU-h in four studies
-    names = subprocess.run("git -C %s log 6e96ed514 --since=2026-12-14 --diff-filter=AM --name-only --format= -- "
+    # loop_r alone)
+    names = subprocess.run("git -C %s log 6e96ed514 --since=2026-12-14T17:53:00+0100 --diff-filter=AM --name-only --format= -- "
                            "'sweep/*.yaml' | sort -u" % ROOT, shell=True, capture_output=True, text=True).stdout.split()
     n = 0
     for f in names:
@@ -131,7 +131,7 @@ def test_vb_sweeps_since_d946_refused():
         assert any("D964" in x for x in decided.sweep_departures(cfg)), f
         fp["data.target_loop_subtract"] = "U"
         assert not any("D964" in x for x in decided.sweep_departures(cfg)), f
-    assert n == 32
+    assert n == 42      # a bare date in --since takes the clock time of the call: this read 32 at 23:30, 55 at midnight
 
 
 def test_searched_when_key():

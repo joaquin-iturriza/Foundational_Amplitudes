@@ -3,6 +3,9 @@ design, draft 6 (2026-12-23). Drafts 1 to 5: 2bdf990d3, 65fb3d6c2, bcfc883fe, b9
 removals, from the design-reviewer's third FIX. PASS at 82939ddb2, its two wording fixes applied after. Live since 2026-12-23: points 1 to 4 at
 f34035487, 5 at d72e0f681 with the exemption by decision only. Not live: point 6, and the refusal at load.
 
+COUNT CORRECTED 2026-12-24: the V/B configs without U written after D946's words (2026-12-14T17:53) are 42, all refused; the 32
+below were counted by a `git log --since` that began at the clock time of the call (~23:30). The 349 GPU-h was not recounted.
+
 HIS WORDS (plan/joaquin_log.txt, 2026-12-23T21:32 and the last entry)
 "You keep showing me results that use things that are already outdated, why do I care about results trained on V/B without
 U? I really don't get why you keep doing this, or why you keep working and running things for studies that are not using
