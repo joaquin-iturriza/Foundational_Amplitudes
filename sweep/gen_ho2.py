@@ -24,6 +24,7 @@ Parents and fine-tunes see only bulk_train rows of any two-loop file.
     python sweep/gen_ho2.py ftu2       # writes only the g g -> t t~ fine-tune configs on V2/B - U2 (step 16)
     python sweep/gen_ho2.py ftu2p43    # those of the tree arm from the seed-43 tree parent (step 20, D896)
     python sweep/gen_ho2.py ftu2srch   # the D920 searches of the tree and tree+1L+2L arms on V2/B - U2 (step 34)
+    python sweep/gen_ho2.py ftu2uugg   # those of e+e- -> u u~ g g on V2/B - U2, at every D (step 42)
 """
 import os
 import zlib
@@ -240,6 +241,28 @@ def ft_u2_search_cells():
                   f"D = {D}: the {src} search (D920)")
 
 
+def ft_u2_uugg_cells():
+    """Step 42 (D963, Joaquin 2026-12-23 'we already settled that we use V/B-U for two loop', 'why so few cells?'): the
+    e+e- -> u u~ g g fine-tunes from the tree and the tree + 1L + 2L parent (tree + 1L is out, D862) on V2/B - U2 at
+    every D, each searched over lr and batch: the V2/B cell's own config with the target keys of ft_u2_cells, the batch
+    choices cut to the two smallest (D904; as ft_batch_cells, whose first search missed them) and a fresh DyHPO seed."""
+    ds, _, Ds = TARGETS["uugg"]
+    for D in Ds:
+        for arm in ("ftT", "ftTLL"):
+            src, name = f"ho2_{arm}_uugg_n{D}", f"ho2_{arm}U2srch_uugg_n{D}"
+            c = load(src)
+            c["fixed_params"].update({"data.target_loop_subtract": "U2", "data.eval_subsample": "null",
+                                      "fine_tune.target_switch": "vbsu"})
+            b = next(x for x in c["search_space"] if x["name"] == "training.batchsize")
+            b["choices"] = sorted(b["choices"], key=int)[:2]
+            c["dyhpo"]["seed"] = zlib.crc32(name.encode()) & 0x7fffffff
+            # minutes per trial: above the V2/B searches' longest V100 trial at a batch up to twice these choices
+            # (6-34 min, analysis/kit_twoloop/fttb_fig.py cost42); drive.py's wall limit is 1.5x this + 6 min
+            c["cluster"]["time"] = "00:%02d:00" % {100: 10, 316: 15, 1000: 20, 3162: 35, 10000: 35, 90000: 40}[D]
+            write(name, c, f"kit_twoloop_data {arm}U2srch on {ds} - U2, D = {D}: {src} with data.target_loop_subtract=U2, "
+                  f"fine_tune.target_switch=vbsu, its whole test and the batch choices cut to {b['choices']}")
+
+
 def ft_batch_cells():
     """Tree-parent u u~ g g fine-tune searched again at D = 3162 and 10000 with the batch choices cut to the two
     smallest (seed_read.py @97f7c7398: its first search never tried B_min there; plan kit_twoloop_data, Joaquin
@@ -270,6 +293,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[1:] == ["ftu2srch"]:
         ft_u2_search_cells()
+        sys.exit()
+    if sys.argv[1:] == ["ftu2uugg"]:
+        ft_u2_uugg_cells()
         sys.exit()
     if sys.argv[1:] == ["ftu2"]:
         ft_u2_cells()

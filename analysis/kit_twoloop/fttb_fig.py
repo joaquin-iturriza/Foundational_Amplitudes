@@ -9,6 +9,7 @@ Same runs as step34fig.
     python3 analysis/kit_twoloop/fttb_fig.py [med_abs_ln|mse_ln]   # figure under OUT/fixed_batch; KIT values, gitignored
     python3 analysis/kit_twoloop/fttb_fig.py wall <ids.txt> <log dir>   # the fine-tune searches' trial walls from their logs
     python3 analysis/kit_twoloop/fttb_fig.py cost   # GPU-h of re-tuning every fine-tune, from those walls
+    python3 analysis/kit_twoloop/fttb_fig.py cost42   # GPU-h of step 42 (u u~ g g fine-tunes on V2/B - U2), from the same walls
 """
 import os, sys
 
@@ -148,9 +149,33 @@ def cost(runs_per_cell=14):
           f"total {tot:.1f} GPU-h over {n} cells ({lo:.1f} if every new search kept B2)")
 
 
+def cost42():
+    """GPU-h of step 42: the u u~ g g fine-tunes of the tree and the tree + 1L + 2L parent on V2/B - U2 at every
+    D_train, each 8 trials + 3 seeds at the kept batch + 3 at B2 (none where the search keeps B2: the lower total), from
+    the V2/B searches' job walls (WALL, V100). Per D_train the median and the longest (what a time limit must hold) of
+    both arms' trials at a batch up to twice B2 (the new trials' batches are at most B2), pooled: the arms share network, data and steps,
+    and the tree arm's walls at 3162 and 10000 were never fetched."""
+    import statistics
+    W = fb.json.load(open(WALL))
+    S = {x["sweep"]: x for x in fb.json.load(open(os.path.join(fb.ROOT, "analysis", "hp_defaults", "data", "batch_choice.json")))["searches"]}
+    hi = lo = search = 0
+    for D in (100, 316, 1000, 3162, 10000, 90000):
+        h = []
+        for sw in (f"ho2_ftT_uugg_n{D}", f"ho2_ftTLL_uugg_n{D}"):
+            st = fb.json.load(open(os.path.join(fb.ROOT, "sweeps_local", sw, "driver_state.json")))["trials"].values()
+            h += [W[t["rid"]]["total_s"] / 3600 for t in st if t["rid"] in W
+                  and int(t["hp"]["training.batchsize"]) <= 2 * S[sw]["choices"][1]]
+        m = statistics.median(h)
+        print(f"COST42 D={D}: {len(h)} trials, median {60 * m:.0f} min, longest {60 * max(h):.0f} min; both arms, 28 runs {28 * m:.1f} GPU-h")
+        hi, lo, search = hi + 28 * m, lo + 22 * m, search + 16 * m
+    print(f"COST42 total {hi:.1f} GPU-h ({lo:.1f} if every search keeps B2; the 96 search trials alone {search:.1f})")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["cost"]:
         cost()
+    elif sys.argv[1:2] == ["cost42"]:
+        cost42()
     elif sys.argv[1:2] == ["wall"]:
         wall(*sys.argv[2:4])
     else:
