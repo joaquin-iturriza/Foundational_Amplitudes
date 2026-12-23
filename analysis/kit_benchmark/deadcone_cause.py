@@ -10,7 +10,8 @@ networks that exist (no training). ln(|M|^2/F) against 1 - cos theta_tg, each cu
              massive   2 S + s_tg/s_t~g + s_t~g/s_tg, positive everywhere; at m = 0 the full q q~ g antenna
 
 |M|^2 and the predictions are kit_zoom.py's medians per bin; ln F is the median over events drawn as the stratum is
-(tools/kit_ttg.py, x in [0.2, 0.4]), so ln(|M|^2/F) is a difference of medians. "missed": the share of the target's fall
+(tools/kit_ttg.py, x in [0.25, 0.35], kit_zoom's "band", where every event passes the training cut),
+so ln(|M|^2/F) is a difference of medians; "median_vs_event" is what the fall would change by, event by event, with F_m in |M|^2's place. "missed": the share of the target's fall
 the network does not follow, (prediction - truth in the deepest bin)/(fall of ln(|M|^2/F) from 0.08 to the deepest bin).
 
     python3 analysis/kit_benchmark/deadcone_cause.py   # figure scalars/ttg_deadcone_target, JSON last line"""
@@ -21,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from kit41_figs import LIM, PROC, TTG, Z41, draw  # noqa: E402
-from kit_ttg import SQRTS, bulk, dot, stratum  # noqa: E402
+from kit_ttg import SQRTS, cut, dot, from_top_angle  # noqa: E402
 from physics_scales import qperp_logs  # noqa: E402
 from seed_bars import load  # noqa: E402
 
@@ -40,18 +41,22 @@ def factors(ev):
 
 
 def main():
-    z = {"new": load(Z41)[TTG]["fams"]["coll_tg"]["all"], "old": load("kit_zoom.json")[TTG]["fams"]["coll_tg"]["all"]}
+    z = {"new": load(Z41)[TTG]["fams"]["coll_tg"]["band"], "old": load("kit_zoom.json")[TTG]["fams"]["coll_tg"]["band"]}
     x = np.array(z["new"]["x"]); truth = LN * np.array(z["new"]["truth"]); n = len(x) - 1
     assert np.allclose(z["old"]["truth"], z["new"]["truth"])
-    rng = np.random.default_rng(0); lF = {k: [] for k in factors(bulk(10, M, rng))}
+    rng = np.random.default_rng(0); lF, pp = {}, []
     for c in x:   # events at the bin's own 1 - cos theta
-        for k, v in factors(stratum("coll_tg", c * 0.999, c * 1.001, 20000, M, rng)[0]).items():
-            lF[k].append(np.median(v))
+        ev = from_top_angle(rng.uniform(0.25, 0.35, 20000), np.full(20000, 1 - c), rng.uniform(0, 2 * np.pi, 20000), M, rng)
+        assert cut(ev).all()   # every event of the read passes the training cut
+        q = factors(ev); pp.append({k: (np.median(q["massive"]) - np.median(v), np.median(q["massive"] - v)) for k, v in q.items()})
+        for k, v in q.items():
+            lF.setdefault(k, []).append(np.median(v))
     recs, out = [], {}
     NET = {"none": ("old", "scratch"), "emission": ("old", "emis_m"), "antenna": ("new", "final")}
     for k, f in lF.items():
         T = truth - np.array(f); T0 = T[n]; fall = float(T0 - T[0])
-        out[k] = {"fall": fall, "range": float(T.max() - T.min())}
+        prox = [(pp[n][k][j] - pp[0][k][j]) for j in (0, 1)]   # the fall with F_m for |M|^2: difference of medians, median of differences
+        out[k] = {"fall": fall, "median_vs_event": float(prox[1] - prox[0]), "range": float(T.max() - T.min())}
         if k == "eikonal":   # rises by 11: numbers only, it would flatten every other curve
             continue
         recs += [{"arm": k + "_t", "x": float(a), "y": float(b - T0)} for a, b in zip(x, T)]

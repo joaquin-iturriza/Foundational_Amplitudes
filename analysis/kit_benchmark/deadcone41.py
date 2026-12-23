@@ -15,7 +15,7 @@ M, N = 172.5, 20000
 
 def main():
     rng, out = np.random.default_rng(0), {}
-    for c in (1e-6, 1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1):
+    for c in (1e-6, 1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1):   # x in the band; over the scored [0.2, 0.4] 0.78 pass the cut (kit41_figs.py along)
         ev = from_top_angle(rng.uniform(0.25, 0.35, N), np.full(N, 1 - c), rng.uniform(0, 2 * np.pi, N), M, rng)
         t, tb, g = ev[:, 2], ev[:, 3], ev[:, 4]
         assert np.allclose(dot(t, t) / M ** 2, 1, atol=1e-6) and np.abs(dot(g, g)).max() < 1e-2

@@ -56,11 +56,15 @@ def span():
 def along():
     """what the text quotes of the gluon close to a top: exp of the median ln|M|^2 of the prediction less the truth's, per bin of 1 - cos theta_tg,
     and the share of 2e5 bulk events with 1 - cos theta below 0.01 to either top"""
-    from kit_ttg import _cos, bulk
+    from kit_ttg import _cos, bulk, cut, stratum
     b, out = load(Z41)[TTG]["fams"]["coll_tg"]["all"], {}
     for a in ARMS:
         v = np.exp(LN * (np.array([r["pred"] for r in b["arms"][a]]) - b["truth"]))   # [seeds x bins]
         out[a] = {"deepest": float(np.median(v[:, 0])), "deepest_seeds": v[:, 0].tolist(), "x": b["x"], "ratio": np.median(v, axis=0).tolist()}
+    q = load(Z41)[TTG]["fams"]["coll_tg"]["band"]   # x in [0.25, 0.35]: every event passes the training cut
+    out["band"] = {a: {"ratio": stat(np.exp(LN * (np.array([r["pred"][0] for r in q["arms"][a]]) - q["truth"][0]))), "lnmed": stat([r["lnmed"][0] for r in q["arms"][a]])} for a in ARMS}
+    rng = np.random.default_rng(2)
+    out["share_in_cut_x_0.2_0.4"] = float(np.mean(cut(stratum("coll_tg", 1e-7, 1e-6, 100000, 172.5, rng)[0])))   # the deepest stratum as scored
     ev = bulk(200000, 172.5, np.random.default_rng(1))
     out["share_1-cos_below_0.01"] = float(np.mean(np.minimum(1 - _cos(ev[:, 2], ev[:, 4]), 1 - _cos(ev[:, 3], ev[:, 4])) < 0.01))
     print(json.dumps(out))
