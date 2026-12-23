@@ -16033,7 +16033,7 @@ One layer alone does not act symmetrically. We scale the learning rate of the ou
 the error at the parent's during the decay ($1.14$, band $1.20$), so a large step in this layer is enough to raise the error. It does so with an output change per step $2.24$ times smaller than that of the network at the parent's, so the size of this change alone does not set the error. The smaller rate at the parent's does not repair it: $7.17$ of $10.1$ is left. By the same rule the first closes the gap during the decay ($0.0549$), the second leaves it open ($0.854$), and for the fine-tune it is part and not resolved ($0.744$). The rule's statement that the step acts through the output layer needs the first two closed, and does not hold. At the last step it lowers both networks at the parent's standardization: the one from scratch to $0.755$ times its unchanged median (band $1.07$), the fine-tune to $0.647$ times (band $1.13$; $0.571$ to $0.692$ over the seeds). The fine-tune is then $1.45$ times (band $1.39$) that of the network from scratch at the target's own standardization, against $2.24$ unchanged.
 On the validation squared error it ends at $9.82\times10^{-8}$ instead of $2.56\times10^{-7}$, still above the network from scratch at the same standardization with the same change ($3.43\times10^{-8}$). This is the only change tried here that lowers the fine-tune's final median, and it keeps the parent's standardization. We
 looked at the fine-tune against its own unchanged run after the data, and it stands on three seeds and one learning rate. On the test median at the checkpoint of lowest validation loss the
-same change gives $0.729$ times the unchanged value from scratch at the parent's standardization (band $1.08$), and for the fine-tune $0.133$ times with a band of $7.55$, which does not resolve it: one checkpoint selected there can lie early in training.
+same change gives $0.729$ times the unchanged value from scratch at the parent's standardization (band $1.08$), and for the fine-tune $0.133$ times with a band of $7.55$, which does not resolve it: for two of the three unchanged fine-tunes that checkpoint is at step $31480$, where the learning rate has not yet reached its end.
 % src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: pairs.f.mid.D_ratio=2.24
 % claim: pairs.f.mid.s=0.0549
@@ -16059,7 +16059,7 @@ same change gives $0.729$ times the unchanged value from scratch at the parent's
 % claim: beside.LP_head.val_mse_34000=9.82e-8
 % claim: beside.LP.val_mse_34000=2.56e-7
 % claim: beside.SPatS_head.val_mse_34000=3.43e-8
-% allow: 37.5 because the ratio of the two widths
+% allow: 37.5 31480 because the ratio of the two widths and 23320 plus the best_step 8160 of the two runs' result.json
 
 We resolve no cost from the rounding of the forward and backward pass. The output is computed in single precision, whose rounding is $37.5$ times larger in units of the target at the parent's standardization. The same continuations in double precision end at $1.00$ (from scratch, band $1.01$) and
 $1.01$ times (fine-tuned, band $1.06$) the median in single precision (Fig.~\ref{fig:ftedge_s24_traj}, bottom), and the final weights read in both precisions give outputs that differ by at most $0.0552$ of the median error. In the double-precision runs the targets, and the
