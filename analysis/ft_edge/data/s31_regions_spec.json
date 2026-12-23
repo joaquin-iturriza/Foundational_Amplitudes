@@ -514,7 +514,7 @@
  "process_loc": "lower right",
  "panels": [
   {
-   "label": "$10\\%$ largest $|V/B|$",
+   "label": "$10\\%$ largest $V/B$",
    "loc": "upper left",
    "yscale": "log",
    "ylim": [
@@ -537,7 +537,7 @@
    "ylabel": "$\\mathrm{med}_{\\rm val}|\\ln r|$"
   },
   {
-   "label": "$50\\%$ smallest $|V/B|$",
+   "label": "$50\\%$ smallest $V/B$",
    "loc": "upper left",
    "yscale": "log",
    "ylim": [

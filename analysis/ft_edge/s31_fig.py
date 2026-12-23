@@ -53,7 +53,7 @@ def ends(tr, name, cells, panel, **spec):
         r"$\mathrm{med}_{\rm val}|\ln r|$, step $8500$", r"$\mathrm{MSE}_{\rm val}(\ln r)$, step $8500$", r"$\mathrm{med}_{\rm test}|\ln r|$, lowest loss")], **spec)
 
 
-REG = {"top10_M2": r"$10\%$ largest $|V/B|$", "bottom50_M2": r"$50\%$ smallest $|V/B|$", "singular10_ymin": r"$10\%$ smallest $y_{\min}$", "rest": "other events"}
+REG = {"top10_M2": r"$10\%$ largest $V/B$", "bottom50_M2": r"$50\%$ smallest $V/B$", "singular10_ymin": r"$10\%$ smallest $y_{\min}$", "rest": "other events"}
 
 
 def regions(tr):
@@ -196,7 +196,7 @@ def angle(tr):
     lab = {"par": ("pretrained network, $|\\mathcal{M}|^2$ at tree level", "black", "o"), "ft": ("fine-tuned from it, one-loop $V/B$", "sky", "v"), "sc": ("from scratch at its $\\mu$, $\\sigma$, one-loop $V/B$", "green", "D")}
     plot("angle", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": "-"} for a, (l, c, m) in lab.items()} | {a + "b": {"label": None, "color": c, "band": True} for a, (_, c, _) in lab.items()},
          records=rec, process=r"$e^+e^-\to t\bar t$", process_loc="upper right", panels=[
-             {"label": l, "loc": "lower left", "yscale": "log", "ylim": [1e-6, 3e-2], "yticks": [1e-6, 1e-5, 1e-4, 1e-3, 1e-2], "yticklabels": [f"$10^{{{i}}}$" for i in range(-6, -1)], "ylabel": r"$|\ln r|$, geometric mean", "xlabel": r"$1-|\cos\theta_t|$"} for l in (r"$\cos\theta_t<0$", r"$\cos\theta_t>0$")])
+             {"label": l, "loc": "lower left", "yscale": "log", "ylim": [1e-6, 1e-1], "yticks": [1e-6, 1e-5, 1e-4, 1e-3, 1e-2], "yticklabels": [f"$10^{{{i}}}$" for i in range(-6, -1)], "ylabel": r"$|\ln r|$, geometric mean", "xlabel": r"$1-|\cos\theta_t|$"} for l in (r"$\cos\theta_t<0$", r"$\cos\theta_t>0$")])
 
 
 if __name__ == "__main__":
