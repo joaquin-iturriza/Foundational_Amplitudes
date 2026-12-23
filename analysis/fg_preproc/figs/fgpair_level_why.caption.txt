@@ -1,0 +1,9 @@
+Why the overall level of |M|^2 is hard to guess with F_g when a process has an external gluon: the propagators that F_g divides out without a gluon stay in |M|^2/F_g once there is one.
+
+F is the factor |M|^2 is divided by before the logarithm is learned. F_R (orange squares) is coupling powers times the colour antenna. F_g (blue circles) is, without an external gluon, a sum over Feynman diagrams of couplings and propagators; with one, it is the colour antenna times a diagram average that keeps only the propagators the antenna does not describe. The level T (or L) of a process is the median over its events of ln(|M|^2/F). No network enters this figure.
+
+Left: how far a linear fit of the training processes' levels on their particle counts misses the level of a held-out tree-level process, the median of the absolute miss over the processes of each row, their number in brackets. Filled: one fit for all processes; open: separate coefficients for processes with an external gluon. "New final state": no training process has the same number of final-state particles of each kind (gluons, quarks other than the top, tops, charged leptons, neutrinos, photons, and W, Z and H together). Separate coefficients bring F_g's miss down on processes with a gluon and do not help F_R.
+
+Right: the change of the level when a gluon is added to a training process, for the 9 held-out processes that are such a process plus one gluon and have a new final state. The change for F_g (bottom) is the one for F_R (top) plus the changes of the propagator, antenna and coupling parts that differ between F_R and F_g. Each point is a median over the 9, so they add up only approximately.
+
+Error bars: 68% range of the median when the processes are resampled; for the row of 2 processes they join the two values.
