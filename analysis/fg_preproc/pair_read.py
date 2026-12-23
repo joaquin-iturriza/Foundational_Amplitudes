@@ -20,8 +20,8 @@ when |median signed log10(m_g/m_R)| > 0.05 (the design's rounding of the largest
 Spearman rho of log10(m_g/m_R) against d_g over d_g > 0 is set against the largest |rho| the seed pairs' log10 m
 ratios give against the same d_g over the same population (design sets, d_g > 0, not loop-induced; catalog_v4 seed
 runs' saved reads, seed_noise.RUNS). Verdict as the design's
-outcome. Writes data/pair_<T>_summary.json and figures figs/pair_<T>_m (m_g against m_R per group, log axes) and
-figs/pair_<T>_ratio_dg (log10(m_g/m_R) against d_g, the seed band drawn).
+outcome. Writes data/pair_<T>_summary.json and the figure figs/pair_<T>_error (per group, the medians over processes of m
+and of the MSE, both runs).
 """
 import argparse
 import json
@@ -210,49 +210,51 @@ def summarise(rows, probe_th, null_rho):
     return S, {"rho": rho, "n": len(out), "null_rho": null_rho}, verdict
 
 
-def figures(rows, tag):
-    out = os.path.join(FIGS, f"pair_{tag}")
-    lab = r"\mathrm{med}\,|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|"
-    # four panels: held out inside / outside the trained span / with no trained neighbour, and the trained processes;
-    # the loop-induced and BSM processes marked inside their panel
-    pan = {"held_in": 0, "held_loop": 0, "held_out": 1, "held_none": 2}
-    pts = [x for x in rows if x["m_g"] > 0 and x["m_R"] > 0]
-    # Joaquin's example (2026-12-08, "ZZZ in daniel's heldout") marked apart
-    named = {("DAN", "dc_ddx_zzz"): "ddzzz", ("DAN", "dc_uux_zzz"): "uuzzz"}
-    arm = lambda x: named.get((x["axis"], x["name"])) or ("loop" if x["name"].endswith("_loop") else
-                                                          "bsm" if x["group"] in ("train_zp", "train_thdm") else "proc")
-    recs = [{"panel": pan.get(x["group"], 3), "arm": arm(x), "x": x["m_R"], "y": x["m_g"]} for x in pts]
-    # kind diag: one x = y range on every panel from the data, opened until no label or legend covers a point
-    spec = {"kind": "diag", "out": out + "_m", "records": recs,
-            "panels": [{"label": r"held out, $d_g=0$"}, {"label": r"held out, $d_g>0$"},
-                       {"label": "held out, no trained neighbour"}, {"label": "trained"}],
-            "arms": {"proc": {"label": "process", "color": "C0", "marker": "o"},
-                     "loop": {"label": "loop-induced", "color": "C2", "marker": "*", "ms": 9},
-                     "bsm": {"label": r"$Z'$ or 2HDM", "color": "C3", "marker": "s", "key": True},
-                     "ddzzz": {"label": r"$d\bar d\to ZZZ$", "color": "C1", "marker": "D", "ms": 7},
-                     "uuzzz": {"label": r"$u\bar u\to ZZZ$", "color": "C4", "marker": "v", "ms": 8}},
-            "diag_label": r"$y=x$", "xlabel": f"${lab}$, $T_R$", "ylabel": f"${lab}$, $T_g$",
-            "xscale": "log", "yscale": "log", "legend": "lower right", "ncol": 2, "legend_pt": "min"}
-    held = [x for x in rows if x["group"].startswith("held_") and x["lr"] is not None and x["d_g"] is not None]
-    arms = {"held_out": {"label": r"held out, $d_g>0$", "color": "C1", "marker": "s", "line": ""},
-            "held_in": {"label": r"held out, $d_g=0$", "color": "C0", "marker": "o", "line": "", "open": True},
-            "held_loop": {"label": "held out, loop-induced", "color": "C2", "marker": "*", "line": "", "ms": 9},
-            "band": {"label": r"seed spread, $\pm0.21$", "color": "grey", "marker": None, "line": "--"},
-            "band_lo": {"label": None, "color": "grey", "marker": None, "line": "--"}}
-    # the d_g = 0 points spread over x in [-0.3, -0.05] (seeded), left of the d_g > 0 ones: one column is unreadable
-    jit = np.random.default_rng(0).uniform(-0.3, -0.05, len(held))
-    r2 = [{"arm": x["group"], "x": float(j) if x["d_g"] == 0 else x["d_g"], "y": x["lr"]} for x, j in zip(held, jit)]
-    if held:
-        lo, hi = -0.3, max(x["d_g"] for x in held)
-        r2 += [{"arm": b, "x": v, "y": s * PROBE_TH} for b, s in (("band", 1), ("band_lo", -1)) for v in (lo, hi)]
-    spec2 = {"kind": "metric", "out": out + "_ratio_dg", "records": r2,
-             "arms": {k: v for k, v in arms.items() if any(r["arm"] == k for r in r2)},
-             "xlabel": r"$d_g=\max(\min_{\rm nb}\bar T_g-\bar T_g,\,\bar T_g-\max_{\rm nb}\bar T_g,\,0)$",
-             "ylabel": r"$\log_{10}(\mathrm{med}\,|\Delta|_{T_g}/\mathrm{med}\,|\Delta|_{T_R})$", "legend": "upper left", "room": True}
-    for s in (spec, spec2):
-        p = s["out"] + ".spec.json"
-        json.dump(s, open(p, "w"), indent=1)
+def error_groups(rows):
+    """[(row label, rows)]: trained, then held out by how far the median T_g lies outside its trained neighbours' range
+    (d_g: 0, up to 1, above 1), without a trained neighbour, and loop-induced"""
+    r = [x for x in rows if x["lr"] is not None]
+    out = [x for x in r if x["group"] == "held_out"]
+    g = [("training processes", [x for x in r if x["group"].startswith("train_")]),
+         ("level inside trained range", [x for x in r if x["group"] == "held_in"]),
+         ("level outside, by up to 1", [x for x in out if x["d_g"] <= 1]),
+         ("level outside, by more than 1", [x for x in out if x["d_g"] > 1]),
+         ("no trained neighbour", [x for x in r if x["group"] == "held_none"]),
+         (r"loop-induced $gg\to ZH$", [x for x in r if x["group"] == "held_loop"])]
+    assert sum(len(xs) for _, xs in g) == len(r)
+    return g
+
+
+def figures(rows, tag, draw=True):
+    """figs/pair_<T>_error, medians with error bars (Joaquin 2026-12-23 on such a scatter: "It's not clear at all what's
+    going on here") in place of the one-marker-per-process pair_<T>_m and pair_<T>_ratio_dg: per group the median over
+    processes of med|Delta| (left) and of MSE(ln|M|^2) (right) of each run. Prints the points."""
+    from fails import process
+    from pair_why import med_err
+    pd = {n: v["pdgs"] for n, v in json.load(open(os.path.join(DATA, "fg_levels.json")))["processes"].items()}
+    recs, ticks, pts = [], [], []
+    for i, (lab, xs) in enumerate(error_groups(rows)):
+        ticks.append(f"{lab} ({len(xs)})")
+        proc = [process(pd[x["name"]]) for x in xs]
+        pt = {"n": len(xs), "n_processes": len(set(proc))}
+        for a, dy in (("R", -0.13), ("g", 0.13)):
+            for panel, k in enumerate(("m", "mse")):
+                m, e = med_err([x[f"{k}_{a}"] for x in xs], proc)
+                recs.append({"panel": panel, "arm": a, "x": m, "y": i + dy, "xerr": e, "yerr": 0})
+                pt[f"{k}_{a}"] = [round(v, 3) for v in (m, m - e[0], m + e[1])]
+        pts.append(pt)
+    if draw:
+        ax = {"label": "", "ylabel": "", "ylim": [5.5, -1.7], "yticks": list(range(6)), "yticklabels": ticks, "xscale": "log"}
+        spec = {"kind": "panels", "out": os.path.join(FIGS, f"pair_{tag}_error"), "records": recs, "sharey": False, "fixed_y": True,
+                "arms": {a: {"label": f"$F_{a}$", "color": c, "marker": m, "line": ""} for a, c, m in (("R", "C1", "s"), ("g", "C0", "o"))},
+                "legend": "upper right",
+                "panels": [{**ax, "xlabel": r"$\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$",
+                            "xticks": [0.3, 1, 3], "xticklabels": ["0.3", "1", "3"]},
+                           {**ax, "xticks": [0.3, 1, 10], "xticklabels": ["0.3", "1", "10"], "xlabel": r"MSE$(\ln|\mathcal{M}|^2)$"}]}
+        p = spec["out"] + ".spec.json"
+        json.dump(spec, open(p, "w"), indent=1)
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/plot.py"), p], check=True)
+    return dict(zip(("trained", "inside", "upto1", "above1", "none", "loop"), pts))
 
 
 def analyse(a, pair=None, levels=None, noise=None, null=None, draw=True):
@@ -289,14 +291,14 @@ def analyse(a, pair=None, levels=None, noise=None, null=None, draw=True):
             "groups": S, "rho": rho, "null_pairs": null_pairs if null is None else None, "verdict": verdict,
             "missing": missing, "rows": rows}
     if draw:   # the last {...} line: the numbers docs/results.tex quotes (tools/verify_claims.py)
+        json.dump(summ, open(os.path.join(DATA, f"pair_{a.tag}_summary.json"), "w"), indent=1)
+        points = figures(rows, a.tag)
         probe = {x["name"]: {"m_g": x["m_g"], "m_R": x["m_R"], "d_g": x["d_g"]} for x in rows if x["axis"] in ("DAN", "H5", "HD5")}
         print(json.dumps({"groups": {g: {k: s[k] for k in ("n", "med_lr", "med_m_g", "med_m_R")} for g, s in S.items()},
-                          "rho": rho["rho"], "rho_n": rho["n"], "null_rho": null_rho, "verdict": verdict,
+                          "rho": rho["rho"], "rho_n": rho["n"], "null_rho": null_rho, "verdict": verdict, "figure": points,
                           "n_probes": len([x for x in rows if x["axis"] != "val"]), "extra_sets": extra,
                           "probe": {k: probe[k] for k in ("dc_ddx_zzz", "dc_uux_zzz", "v4_gg_zh_loop", "hd_gg_zh_loop")
                                     if k in probe}}))
-        json.dump(summ, open(os.path.join(DATA, f"pair_{a.tag}_summary.json"), "w"), indent=1)
-        figures(rows, a.tag)
     return summ
 
 
@@ -387,6 +389,7 @@ def selftest():
     assert s["verdict"] == "yes (coverage)", s["verdict"]
     assert s["missing"] == {"neither": 1, "expected": 6, "g_only": [], "R_only": []}, s["missing"]
     assert s["extra_sets"] == {"H3": 1} and all(x["axis"] != "H3" for x in s["rows"])   # H3 not in the design
+    assert [len(x) for _, x in error_groups(s["rows"])] == [2, 1, 0, 3, 0, 1]   # B 2, C 4, L 8 above 1; hd ZH loop
     r["val"]["t1"] = rd(.01)   # F_R ten times better on a trained process: the target itself
     assert analyse(None, pair, lv, noise, null=(0.5, None), draw=False)["verdict"] == "no (the target itself)"
     print("selftest OK")

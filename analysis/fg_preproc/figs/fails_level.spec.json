@@ -234,8 +234,8 @@
     4
    ],
    "yticklabels": [
-    "no external gluon (208)",
-    "external gluons (116)",
+    "no gluon, trained neighbour (208)",
+    "gluon, trained neighbour (116)",
     "no trained neighbour (29)",
     "one loop (30)",
     "loop-induced $gg\\to ZH$ (2)"
@@ -256,12 +256,12 @@
     3
    ],
    "yticklabels": [
-    "no external gluon (208)",
-    "external gluons (116)",
+    "no gluon, trained neighbour (208)",
+    "gluon, trained neighbour (116)",
     "no trained neighbour (29)",
     "one loop (30)"
    ],
-   "xlabel": "$\\mathrm{med}\\,|\\hat T-T|$, $T=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$"
+   "xlabel": "$\\mathrm{med}\\,|\\hat L-L|$, $L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$"
   }
  ]
 }

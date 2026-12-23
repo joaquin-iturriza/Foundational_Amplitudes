@@ -219,7 +219,7 @@ def level_why(grp, M, L, gl, pairs):
                       for k, fk in dy for lab in [{"add": "one fit", "glu": "separate fit with gluons"}[fk]]},
                    "part": {"label": None, "color": "black", "marker": "D", "line": ""}},
           "panels": [{"label": "", "ylabel": "", "ylim": [3.5, -3.7], "yticks": [0, 1, 2, 3], "yticklabels": ticks,
-                      "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"},
+                      "xlabel": r"$\mathrm{med}_\mathrm{processes}\,|\hat L-L|$, $L=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"},
                      {"label": "", "ylabel": "", "ylim": [4.5, -0.5], "yticks": [0, 1, 2, 3, 4], "yticklabels": list(names.values()),
                       "xlabel": r"$L_\mathrm{with\,gluon}-L_\mathrm{without}$", "vlines": [0]}],
           "fixed_y": True, "legend": "upper left"})
@@ -406,6 +406,12 @@ def rounded(x):
             round(v, 3 if k in ("lr", "m_g", "m_R", "mse_g", "mse_R") else 4 if k == "ans_check" else 2) for k, v in x.items()}
 
 
+def quintile(v):
+    """each event's quintile (0 to 4) of v, here sqrt(s_hat), among these events"""
+    q = np.quantile(v, [0, .2, .4, .6, .8, 1])
+    return np.clip(np.searchsorted(q, v, side="right") - 1, 0, 4)
+
+
 def interf():
     from scipy.stats import spearmanr
     D = interf_data()
@@ -425,8 +431,7 @@ def interf():
         x["rho_absdg_absCI"] = float(spearmanr(ad, ci).statistic) if has else None
         x["rho_absdR_absCI"] = float(spearmanr(np.abs(d["dR"] - np.median(d["dR"])), ci).statistic) \
             if has else None
-        q = np.quantile(d["shat"], [0, .2, .4, .6, .8, 1])   # sqrt(s_hat) quintiles of these events
-        b = np.clip(np.searchsorted(q, d["shat"], side="right") - 1, 0, 4)
+        b = quintile(d["shat"])
         x["region"] = [{"sd_CI": sig(d["CI"][b == i]), "m_g": float(np.median(np.abs(d["dg"][b == i]))),
                         "m_R": float(np.median(np.abs(d["dR"][b == i]))),
                         "mse_g": float(np.mean(d["dg"][b == i] ** 2)),
@@ -499,22 +504,21 @@ def interf():
                    "R": {"label": "network trained with $F_R$", "color": "C1", "marker": "s", "line": ""},
                    "g": {"label": "network trained with $F_g$", "color": "C0", "marker": "o", "line": ""},
                    "ratio": {"label": "$F_g$ over $F_R$; dotted: equal errors", "color": "black", "marker": "o", "line": ""}}})
-    # figure B2: per sqrt(s_hat) quintile (the digit, 1 the lowest), med|Delta| of each run against the spread of
-    # ln(C/I) there; the three probes where the F_g target loses, then d d~ -> ZZZ for contrast
+    # figure B2: per sqrt(s_hat) quintile, med|Delta| of each run against the spread of
+    # ln(C/I) there, with error bars over the events; the three probes where the F_g target loses, then d d~ -> ZZZ for contrast
     show = [x["proc"] for x in lose] + ["dc_ddx_zzz"]
     recs, arms = [], {}
     for a, c, lab in (("g", "C0", r"network trained on $\ln(|\mathcal{M}|^2/F_g)$"), ("R", "C1", r"network trained on $\ln(|\mathcal{M}|^2/F_R)$")):
-        arms[a] = {"label": lab, "color": c, "marker": None, "line": "-" if a == "g" else "--"}
-        for k in range(5):
-            arms[f"{a}{k}"] = {"color": c, "marker": f"${k + 1}$", "line": "", "ms": 7}
-    arms["key"] = {"label": r"$\sqrt{\hat s}$ quintile, 1 the lowest", "color": "grey", "marker": "$1$", "line": "",
-                   "ms": 7, "key": True}
+        arms[a] = {"label": lab, "color": c, "marker": "o" if a == "g" else "s", "line": "-" if a == "g" else "--"}
     for i, p in enumerate(show):
         x = next(r for r in per if r["proc"] == p)
+        print(json.dumps({"interf_order": p, "quintiles_by_spread": [int(k) + 1 for k in np.argsort([r["sd_CI"] for r in x["region"]])]}))
+        b = quintile(D[p]["shat"])
         for a in "gR":
             for k, r in enumerate(x["region"]):
-                recs += [{"panel": i, "arm": a, "x": r["sd_CI"], "y": r["m_" + a]},
-                         {"panel": i, "arm": f"{a}{k}", "x": r["sd_CI"], "y": r["m_" + a]}]
+                # its error bar: the 16-84% range of the median over resampled events of the quintile
+                e = med_err(np.abs(D[p][f"d{a}"][b == k]), n_boot=1000)[1] if DRAW else None
+                recs.append({"panel": i, "arm": a, "x": r["sd_CI"], "y": r["m_" + a], "yerr": e})
     draw({"kind": "panels", "out": os.path.join(FIGS, "fgpair_interf_error"), "records": recs, "ncols": 2,
           "sharey": False, "arms": arms, "legend": "lower right", "legend_panel": 3, "panel_loc": "upper left",
           "panels": [{"label": D[p]["label"] + ("" if p == "dc_ddx_zzz" else r", $F_g$ worse")} for p in show],
@@ -557,6 +561,8 @@ def claims():
                 out.setdefault("probe", {})[d["probe"]] = d
             elif "parts_group" in d:
                 out.setdefault("parts", {})[str(d["parts_group"])] = d
+            elif "interf_order" in d:
+                out.setdefault("interf_order", {})[d["interf_order"]] = d
             elif "interf_bins" in d:
                 out["interf_bins"] = d
             elif "proc" in d:

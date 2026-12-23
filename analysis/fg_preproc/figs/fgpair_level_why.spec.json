@@ -291,7 +291,7 @@
     "gluon, new final state (27)",
     "no gluon, new final state (2)"
    ],
-   "xlabel": "$\\mathrm{med}_\\mathrm{processes}\\,|\\hat T-T|$, $T=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$"
+   "xlabel": "$\\mathrm{med}_\\mathrm{processes}\\,|\\hat L-L|$, $L=\\mathrm{med}_\\mathrm{events}\\ln(|\\mathcal{M}|^2/F)$"
   },
   {
    "label": "",

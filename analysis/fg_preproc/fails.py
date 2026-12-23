@@ -225,13 +225,14 @@ def level():
             for panel, v in sets:
                 m, e = med_err(v, [process(L[x["name"]]["pdgs"]) for x in xs])
                 recs.append({"panel": panel, "arm": a, "x": m, "y": gi + dy, "xerr": e, "yerr": 0})
-    lab = [f"{t.replace('held out, ', '')} ({len(of[i])})" for i, t in enumerate(GROUPS[:5])]
+    row = ["no gluon, trained neighbour", "gluon, trained neighbour", "no trained neighbour", "one loop", r"loop-induced $gg\to ZH$"]
+    lab = [f"{t} ({len(of[i])})" for i, t in enumerate(row)]
     ax = {"label": "", "ylabel": "", "ylim": [4.5, -1.7], "yticks": list(range(5))}
     draw({"kind": "panels", "out": os.path.join(FIGS, "fails_level"), "records": recs, "sharey": False, "fixed_y": True,
           "arms": {a: {"label": f"$F_{a}$", "color": c, "marker": m, "line": ""} for a, c, m in (("R", "C1", "s"), ("g", "C0", "o"))},
           "legend": "upper right",
           "panels": [{**ax, "yticklabels": lab, "xlabel": r"$\mathrm{med}\,|\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$"},
-                     {**ax, "yticks": list(range(4)), "yticklabels": lab[:4], "xlabel": r"$\mathrm{med}\,|\hat T-T|$, $T=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"}]})
+                     {**ax, "yticks": list(range(4)), "yticklabels": lab[:4], "xlabel": r"$\mathrm{med}\,|\hat L-L|$, $L=\mathrm{med}_\mathrm{events}\ln(|\mathcal{M}|^2/F)$"}]})
 
 
 def group_box(out, arms, value, xlabel, **kw):

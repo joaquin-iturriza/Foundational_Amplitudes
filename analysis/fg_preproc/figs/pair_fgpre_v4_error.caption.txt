@@ -1,0 +1,9 @@
+Which of two factors gives the better network, F_R or F_g, on processes it was trained on and on processes it was not. F_g has the smaller error on the training processes and on held-out processes that look like them, neither is better on held-out processes whose level lies far outside the trained ones, and F_g is worse where no training process has the same final-state particles, and much worse on the loop-induced g g -> Z H.
+
+The two networks are pretrained identically on our catalogue, once each, except for the factor F that |M|^2 is divided by before its logarithm is learned: F_R (orange squares), coupling powers times the colour antenna, or F_g (blue circles), a sum over Feynman diagrams of couplings and propagators. No fine-tuning.
+
+Left: each point is the median over the processes of a group of the median error |ln(|M|^2_pred/|M|^2_true)| over a process's events. Right: the same with the mean squared error of ln|M|^2. In brackets, the number of samples in the group; a process sampled at two energy windows or cuts, or in two sets, counts twice.
+
+First row: the training processes, on validation events. All other rows are held-out processes. The level of a process is the median over its events of ln(|M|^2/F_g). Rows two to four compare it with the levels of the training processes that have the same number of final-state particles of each kind (W, Z and H counted together): inside their range, outside it by up to 1, outside it by more than 1. "No trained neighbour": no training process has those particle counts.
+
+Error bars: 68% range of the median when the processes are resampled, which does not include the spread between pretraining seeds; for g g -> Z H they join the two values. Bars smaller than the marker are hidden by it.

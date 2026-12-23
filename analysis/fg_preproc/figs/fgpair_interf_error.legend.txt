@@ -1,5 +1,5 @@
-# producer: /home/joaquin/work/FA/tools/plot.py 649db197930b110f3a00ee61f99055e423e3e17f
-# data: e7b425170275e1fca6b8ed6585bc79ea463403f9
+# producer: /home/joaquin/work/FA/tools/plot.py 4efcb7a36b689b2f0f92454e6653b91db71bbe19
+# data: 70c814c31a25e09f48e4f0e3106954fd8c71e83c
 ylabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
 ylabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
 xlabel: $(q_{84}-q_{16})/2$ of $\ln(|\Sigma_d A_d|^2/\Sigma_d|A_d|^2)$ in the quintile
@@ -12,4 +12,3 @@ axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(|\\Sigma_d A_d|^2/\\Sigma_d|A_d|^2)$ i
 axes: {"x": "$(q_{84}-q_{16})/2$ of $\\ln(|\\Sigma_d A_d|^2/\\Sigma_d|A_d|^2)$ in the quintile", "y": ""}
 network trained on $\ln(|\mathcal{M}|^2/F_g)$
 network trained on $\ln(|\mathcal{M}|^2/F_R)$
-$\sqrt{\hat s}$ quintile, 1 the lowest

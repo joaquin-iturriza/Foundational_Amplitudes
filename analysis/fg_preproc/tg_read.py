@@ -2,6 +2,7 @@
 
     python analysis/fg_preproc/tg_read.py fetch [--procs a,b,...]   CPU job on CC (call again once it has ended)
     python analysis/fg_preproc/tg_read.py fig                        the T_g / T_R distributions figure
+    python analysis/fg_preproc/tg_read.py zzz                        u u~ -> ZZZ in Suprio's table: the claims of docs/results.tex
     python analysis/fg_preproc/tg_read.py selftest
 
 Per process (test pool, every event): ln|M|^2, ln F_R and ln F_g of tools/target_fg.py (Suprio's file, unchanged), and
@@ -209,7 +210,50 @@ def levels(a):
         print("  %-22s neighbours %2d  distance F_R %.2f  F_g %.2f" % x)
 
 
+def answer_mse(t, c):
+    """MSE(ln|M|^2) of a network that answers the constant target c on events of target t"""
+    return float(np.mean((np.asarray(t) - c) ** 2))
+
+
+def zzz(a):
+    """why F_g does poorly on u u~ -> ZZZ in Suprio's table (suprio_table.py; trained on Daniel's catalogue): the level med T of
+    ZZZ against its trained neighbours' (same species counts) under both factors, the table's misses sqrt(MSE), the MSE
+    of answering with the farthest neighbour's level, and the same levels in catalog_v4, which our pair was trained on.
+    One JSON line for tools/verify_claims.py."""
+    from suprio_table import ROWS
+    load = lambda f: json.load(open(os.path.join(DATA, f)))
+    d = {k: v for k, v in load("tg_all.json").items() if "error" not in v}
+
+    def nbs(n):
+        return [m for m in d if species(d[m]["pdgs"]) == species(d[n]["pdgs"]) and d[m]["split"] != "heldout"]
+    z = [n for n in d if n.endswith("_zzz")]
+    nb = nbs("dc_uux_zzz")
+    out = {"n_zzz": len(z), "n_zzz_trained": sum(d[n]["split"] != "heldout" for n in z), "n_neighbours": len(nb)}
+    for k in ("T_g", "T_R"):
+        v = [d[m][k]["med"] for m in nb]
+        zs = [d[n][k]["med"] for n in z]
+        out[k] = {"uuzzz": d["dc_uux_zzz"][k]["med"], "zzz_min": min(zs), "zzz_max": max(zs), "nb_min": min(v), "nb_max": max(v),
+                  "outside": outside(d["dc_uux_zzz"][k]["med"], min(v), max(v))}
+    ev = load("tg_dc_uux_zzz.json")["events"]["T_g"]
+    out["mse_farthest"] = answer_mse(ev, out["T_g"]["nb_min"])
+    r = ROWS["uux_zzz"]
+    out["table"] = {k: {"mse": x, "rms": x ** 0.5} for k, x in zip(("slim_R", "slim_g", "lloca_R", "lloca_g"), r[2:])}
+    out["slim_R_above3"] = sum(x[2] ** 0.5 > 3 for x in ROWS.values())
+    out["slim_g_above3"] = sum(x[3] ** 0.5 > 3 for x in ROWS.values())
+    h = [d[m]["T_g"]["med"] for m in nbs("dc_bbx_hh")]
+    out["bbhh"] = {"outside_g": outside(d["dc_bbx_hh"]["T_g"]["med"], min(h), max(h)), "slim_g_rms": ROWS["bbx_hh"][3] ** 0.5}
+    L = load("fg_levels.json")["processes"]
+    c = species(L["dc_uux_zzz"]["pdgs"])
+    tr = {n: v["T_g"][2] for n, v in L.items() if "train" in v["sets"] and "T_g" in v   # tree level, as ZZZ
+          and not n.endswith(("_loop", "_nlo")) and species(v["pdgs"]) == c}
+    p = {x["name"]: x for x in load("pair_fgpre_v4_summary.json")["rows"] if x["axis"] == "DAN"}["dc_uux_zzz"]
+    out["ours"] = {"uuzzz_trained": tr["v4_uux_zzz"], "uuzzz": L["dc_uux_zzz"]["T_g"][2], "nb_min": min(tr.values()),
+                   "nb_max": max(tr.values()), "m_g": p["m_g"], "m_R": p["m_R"]}
+    print(json.dumps(out))
+
+
 def selftest():
+    assert answer_mse([1.0, 3.0], 0.0) == 5.0
     e = np.linspace(-1, 1, 5)
     h = hist(np.array([-.9, -.1, .1, .9]), e)
     assert np.isclose((h * np.diff(e)).sum(), 1.0)
@@ -221,7 +265,7 @@ def selftest():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "fig", "family", "levels", "selftest"])
+    ap.add_argument("cmd", choices=["fetch", "fig", "family", "levels", "zzz", "selftest"])
     ap.add_argument("--procs", default="dc_ddx_zzz,dc_uux_zzz,dc_ddx_zz,dc_ddx_zh,dc_ddx_zzh,dc_ddx_wpwmz")
     a = ap.parse_args()
-    {"fetch": fetch, "fig": fig, "family": fig_family, "levels": levels, "selftest": lambda a: selftest()}[a.cmd](a)
+    {"fetch": fetch, "fig": fig, "family": fig_family, "levels": levels, "zzz": zzz, "selftest": lambda a: selftest()}[a.cmd](a)

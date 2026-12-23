@@ -1,0 +1,8 @@
+# producer: /home/joaquin/work/FA/tools/plot.py 4efcb7a36b689b2f0f92454e6653b91db71bbe19
+# data: b964bf87e92f461cbb3009bbffcb841f8a801ef6
+xlabel: $\mathrm{med}\,|\ln(|\mathcal{M}|^2_\mathrm{pred}/|\mathcal{M}|^2_\mathrm{true})|$
+xlabel: MSE$(\ln|\mathcal{M}|^2)$
+axes: {"x": "$\\mathrm{med}\\,|\\ln(|\\mathcal{M}|^2_\\mathrm{pred}/|\\mathcal{M}|^2_\\mathrm{true})|$", "y": ""}
+axes: {"x": "MSE$(\\ln|\\mathcal{M}|^2)$", "y": ""}
+$F_R$
+$F_g$
