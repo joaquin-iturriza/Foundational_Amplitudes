@@ -15072,8 +15072,10 @@ the first arm), so we read both the test median at $\theta_{\rm sel}$ and the va
 (Fig.~\ref{fig:ftedge_s21_horizon}; the validation median along the run is Fig.~\ref{fig:ftedge_s21_traj}). At $k=T$ every arm improves: the median falls to $0.342$ of its $8500$-step value
 for the first arm and $0.192$ to $0.231$ for the four at the parent's standardization; at $\theta_{\rm sel}$ the two
 fine-tunes stay within their bands, as each has one early-selected seed. The standardization's cost does not close at
-four times the steps; it shrinks beyond noise only for the arm at its own pick, on the validation median at $k=T$. Its
-point estimates fall: at the first arm's hyperparameters from $7.02$ to
+four times the steps, and no change of it is resolved. On three seeds it shrinks beyond noise for the arm at its own pick, on the
+validation median at $k=T$; three further seeds of that arm at $34000$ steps (Sec.~\ref{par:ftedge_hps34k}) raise its cost there from $3.57$ to $7.06$ on the
+test median and from $4.00$ to $5.97$ at $k=T$, so that its ratio of costs at the two horizons becomes $1.29$ (band $3.20$) and $0.839$ (band $1.85$). On the
+three seeds the point estimates fall: at the first arm's hyperparameters from $7.02$ to
 $4.97$ on the test median and from $8.37$ to $5.44$ at $k=T$, a ratio of ratios $q_2=0.708$ and $0.650$ against noise
 bands of $2.31$ and $1.88$ (two standard errors of $\ln q_2$ from the seeds); at the arm's own pick $q_2=0.654$ (band
 $1.97$) and $0.562$ (band $1.63$), only the last beyond its band. The two pairs shrink alike: $q_2$ of the first over $q_2$ of the second is $1.08$ (band
@@ -15081,7 +15083,7 @@ $2.23$) on the test median and $1.16$ (band $2.14$) at $k=T$. The design's label
 $q_2<1/1.5$, written after the read, falls between $0.654$ and $0.708$; the ``hyperparameter confound'' it reported is
 that rule's, not the data's. With the first arm's $8500$-step runs taken from step 11's batch, the one that gave the second arm's $8500$-step runs (the same code and launch), the first pair's $q_2$ is $0.650$ (band $2.07$) and $0.731$ (band $1.90$). Were the cost to keep shrinking at the measured pace,
 $\mathrm{cost}(T)=\mathrm{cost}(34000)\,(T/34000)^{\ln q_2/\ln 4}$, it would reach $1$ only at $28.1$ to $625$ times
-$34000$ steps, and at $4.95$ to $9.12$ times at the two-standard-error end of $q_2$. The cost stays above $3.5$ on both reads of the median. On MSE$(\ln)$ the seeds spread too widely to
+$34000$ steps, and at $4.95$ to $9.12$ times at the two-standard-error end of $q_2$; on six seeds that pace is not resolved. The cost stays above $3.5$ on both reads of the median. On MSE$(\ln)$ the seeds spread too widely to
 resolve any of this (the bands of $q_2$ are $24$ and $29$). The fitted-head fine-tune's edge over scratch at the same
 hyperparameters and standardization depends on the read. At $k=T$ it stays at $0.370$ at both horizons, beyond the
 band, and against the target's own standardization it moves from $3.09$ to $2.02$, within the band at $34000$; the
@@ -15091,7 +15093,16 @@ early-selected seed reads $1.59\times10^{-4}$ against $4.51\times10^{-6}$ and $6
 On the final weights the fitted-head fine-tune keeps its edge over scratch at the same standardization,
 while the fine-tune with the parent's head has none ($0.718$ and $0.746$, within the band); what is lost against the
 target's own standardization is the standardization.
+% src: python3 analysis/ft_edge/s23_read.py --claims @7fcc158cc
+% claim: horizon6.test.ratio_34k=7.06
+% claim: horizon6.val.ratio_34k=5.97
+% claim: horizon6.test.q2=1.29
+% claim: horizon6.test.band=3.20
+% claim: horizon6.val.q2=0.839
+% claim: horizon6.val.band=1.85
 % src: python3 analysis/ft_edge/s21_read.py --claims @dcfee7d3a
+% claim: R2.SP.all.ratio_34k=3.57
+% claim: R2.SP.val_T.ratio_34k=4.00
 % claim: early_sel.11730=37.2
 % claim: early_sel.11741=22.2
 % claim: early_sel.11701=1.90
@@ -15154,9 +15165,15 @@ $0.0826$ at $k/T=0.034$ ($T=34000$). The weights move about twice as far in four
 of the blocks' norm to $0.621$--$0.918$, the fine-tunes' blocks, measured from the parent, at the low end ($0.285$ and
 $0.339$, then $0.621$ and $0.665$). Per region (Fig.~\ref{fig:ftedge_s21_regions}) the cost's shrink resolves only for
 the arm from scratch at its own pick, in the half of smallest $V/B$ ($q_2=0.544$, band $1.48$) and in the remaining
-$30\%$ ($q_2=0.521$, band $1.83$); at the
+$30\%$ ($q_2=0.521$, band $1.83$), and with that arm's three further seeds (Sec.~\ref{par:ftedge_hps34k}) in neither ($0.843$, band $1.83$, and
+$0.723$, band $1.86$); at the
 first arm's hyperparameters every region is within its band, the tenth of largest $V/B$ at $q_2=1.05$ (band $2.54$),
 the other three at $0.617$ to $0.733$.
+% src: python3 analysis/ft_edge/s23_read.py --claims @7fcc158cc
+% claim: horizon6.bottom50_M2.q2=0.843
+% claim: horizon6.bottom50_M2.band=1.83
+% claim: horizon6.rest.q2=0.723
+% claim: horizon6.rest.band=1.86
 % src: python3 analysis/ft_edge/s21_traj_fig.py --claims @08dba1c19
 % claim: summary.SP.8500.val_train_max_before_T=1.05
 % claim: summary.S.34000.val_train_T=1.12
@@ -15192,7 +15209,7 @@ fitted-head one, band $9.72$; $0.294$ for the one with the parent's head, band $
 log of the ratio from the seeds). The cost does not close: from $7.0$
 and $5.5$ to $5.0$ and $3.6$ on the test median (second panel), from $8.4$ and $7.1$ to $5.4$ and $4.0$ on the
 validation median (right), the change beyond its noise (two standard errors of the log of the ratio of ratios) only for
-the arm at its own search's pick on the validation median; on the final weights the fitted-head fine-tune keeps its
+the arm at its own search's pick on the validation median, and for none once that arm has six seeds (Sec.~\ref{par:ftedge_hps34k}); on the final weights the fitted-head fine-tune keeps its
 edge over scratch at the same standardization, while both fine-tunes' point estimates stay above the first arm's.
 One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, the median $|\ln r|$,
 $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; each arm trained for $T=34000$ steps (filled markers) and $T=8500$ (open), the
