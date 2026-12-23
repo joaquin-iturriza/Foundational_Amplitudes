@@ -19969,7 +19969,7 @@ limit of the three processes. With the benchmark's hard
 points added, in the median error, it is better in the soft limit of $u\bar ug$, in the quark-gluon collinear limit of $u\bar ugg$ and at
 the $t\bar t$ threshold, not separated in the collinear limit of $u\bar ug$ and at the highest $t\bar t$ energy, and worse
 in the soft limit of $u\bar ugg$ and in part of its gluon-pair limit. In the mean squared error neither of those two is worse in
-any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree: from scratch none is worse, and with the hard points three are, all on $u\bar ugg$: the bias and the
+any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree with the mean squared error, not with the median: from scratch none is worse, and with the hard points three are, all on $u\bar ugg$: the log-ratio bias and the
 $99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair. $e^+e^-\to t\bar tg$ and the
 network inside MadEvent are not rerun.
 % allow: 99 because it is the percentile the benchmark scores
@@ -20136,8 +20136,8 @@ better, $r=0.0144$ with a bar of $31.2$, and so is the whole $u\bar ug$ bulk fro
 \begin{figure}[H]
 \centering
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/mse_seeds.pdf}
-\caption{Mean of $\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$ ($|V|$ for the one-loop $t\bar t$) in the bulk
-core and in the deepest bin of each limit, one row per process and region ($e^+e^-\to$ omitted). $q\,g$ and $g\,g$
+\caption{Mean of $\ln^2(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$ ($|V|$ for the one-loop $t\bar t$; the axis writes $\ln$ as $\log$) in the bulk
+core (the events outside every limit, Fig.~\ref{fig:kit-final-core}) and in the deepest bin of each limit, one row per process and region ($e^+e^-\to$ omitted). $q\,g$ and $g\,g$
 collinear: the smallest $s_{ij}/s$ of the pair; soft: the smallest $2E_g/\sqrt s$; threshold: the smallest $\beta$; $44.7$~TeV: the highest $\sqrt s$. Points:
 the median over three seeds; error bars: the lowest to the highest seed. from scratch: on $10^5$ bulk events, 1831 steps;
 +hard: 3000 steps more with the benchmark's hard training strata added; fine-tuned: the final setup from a pretraining with the target's
@@ -20149,7 +20149,7 @@ slim $V/B$: L-GATr slim on the virtual over its exact Born, one seed, $t\bar t$ 
 logarithms of the invariants, for $t\bar t$ also of $s-4m_t^2$, from scratch only, 14400 steps.}
 % allow: 2040 2 4m 10^5 1831 14400 3000 44.7 because they are the scored step of the blown-up seed and exponents and factors of the formulas, the training size, the step counts and the last bin's sqrt(s) in TeV
 \label{fig:kit-final-mse}
-% src: python3 analysis/kit_benchmark/final_scalars.py mse @8d7f056a6
+% src: python3 analysis/kit_benchmark/final_scalars.py mse @61d4934c7
 \end{figure}
 
 \begin{figure}[H]
@@ -20162,32 +20162,36 @@ $y=s_{qg}/s$ of the quark-gluon pair, $y=s_{gg}/s$ of the gluon pair and the sof
 Fig.~\ref{fig:kit-final-B}. slim $R$: L-GATr slim on the target $R$, the final setup; LLoCa + Maitre factor: LLoCa with the
 asymptotic factor in its output; MLP, log invariants: the benchmark's reference network from scratch. +hard (solid,
 filled): continued for 3000 steps with the benchmark's hard training strata added, the median of three seeds, error bars
-from the lowest to the highest. bulk only (dashed, open): continued on bulk events only, one seed, for the MLP the median and
-range of three. bulk events' range: the span of the variable over the training bulk.}
-% allow: 1 2 2E 3000 because they are exponents and factors of the formulas and the continuation's steps
+from the lowest to the highest. bulk only (dashed, open): continued on bulk events only, one seed, for LLoCa + Maitre factor an earlier
+run whose code differs from the +hard runs'; the MLP is not continued, 14400 steps, the median and range of three seeds. The axis's $\log$ is the natural logarithm. bulk events' range: the span of the variable over the training bulk.}
+% allow: 1 2 2E 3000 14400 because they are exponents and factors of the formulas, the continuation's steps and the MLP's steps
 \label{fig:kit-final-mse-bins}
 % src: python3 analysis/kit_benchmark/seed_figs.py @9d944720c
 \end{figure}
 
-The benchmark scores each network by its bias $\langle\log_{10}(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})\rangle$,
+The benchmark scores each network by its log-ratio bias $\langle\log_{10}(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})\rangle$,
 the $99$th percentile of the absolute logarithm, the error weighted by $|\mathcal M|^2$ and the power law fitted to each
 limit. We take these scores from its own program, on the bulk test set and on the deepest stratum of each limit, and
 compare the networks by the rule above, again after the data were seen. From scratch the final setup is better in $28$ of
 the $36$ scores and not separated in the other $8$ (Fig.~\ref{fig:kit-final-bench}). In the quark-gluon limit of
-$u\bar ugg$ its bias is $0.0134$ against $0.138$ and its fitted power is off by $0.0029$ against $0.0233$. With the hard
+$u\bar ugg$ its log-ratio bias is $0.0134$ against $0.138$ and its fitted power is off by $0.0029$ against $0.0233$. With the hard
 points it is better in $14$ of $36$, not separated in $20$ and worse in $2$. Both of these are in that
-quark-gluon limit, where its bias is $3.43\times10^{-3}$ against $4.94\times10^{-4}$ ($r=6.95$, bar $1.55$) and its $99$th percentile
-$0.121$ against $0.0695$ ($r=1.75$, bar $1.27$). The weighted error there is smaller, $0.0116$ against $0.0443$. This is
-the larger tail that the mean squared error shows in Fig.~\ref{fig:kit-final-mse-bins}. Over every stratum of every limit, in the bias,
+quark-gluon limit, where its log-ratio bias is $3.43\times10^{-3}$ against $4.94\times10^{-4}$ ($r=6.95$, bar $1.55$) and its $99$th percentile
+$0.121$ against $0.0695$ ($r=1.75$, bar $1.27$). The weighted error there is smaller, $0.0116$ against $0.0443$. The larger percentile is
+the tail that the mean squared error shows in Fig.~\ref{fig:kit-final-mse-bins}. Over every stratum of every limit, in the log-ratio bias,
 the $99$th percentile and the weighted error, the final setup is better in $62$ of $96$ from scratch and worse in none; with the hard points
-it is better in $40$, not separated in $51$ and worse in $5$. Those five are the bias in the two deepest quark-gluon strata and the $99$th percentile in the
-three deepest (Fig.~\ref{fig:kit-final-bench-qg}).
-% src: python3 analysis/kit_benchmark/final_scalars.py bench @8d7f056a6
+it is better in $40$, not separated in $51$ and worse in $5$. Those five are the log-ratio bias in the two deepest quark-gluon strata and the $99$th percentile in the
+three deepest (Fig.~\ref{fig:kit-final-bench-qg}). These counts leave out the $t\bar t$ seed of the factor network that blows up; with it they are $38$, $53$ and $5$, and the $36$
+scores above do not change.
+% src: python3 analysis/kit_benchmark/final_scalars.py bench @61d4934c7
 % claim: strata.A.better=62
 % claim: strata.A.worse=0
 % claim: strata.B.better=40
 % claim: strata.B.inside=51
 % claim: strata.B.worse=5
+% claim: strata.B_with42.better=38
+% claim: strata.B_with42.inside=53
+% claim: strata.B_with42.worse=5
 % claim: bias.A.ee_uugg_me2.final.coll_qg_y_1e-07_1e-06.med=0.0134
 % claim: bias.A.ee_uugg_me2.factor.coll_qg_y_1e-07_1e-06.med=0.138
 % claim: exponent.A.ee_uugg_me2.final.coll_qg_y.med=0.0029
@@ -20217,19 +20221,19 @@ three deepest (Fig.~\ref{fig:kit-final-bench-qg}).
 \includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/bench_exponent_seeds.pdf}
 \caption{The benchmark's own scores, one row per process and region ($e^+e^-\to$ omitted): the absolute mean of
 $\log_{10}(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$, the $99$th percentile of its absolute value, the summed
-absolute error over the summed $|\mathcal M|^2$, and the absolute difference between the powers fitted to the prediction and to
-the truth in each limit. For the one-loop $t\bar t$, $|V|$ in place of $|\mathcal M|^2$. bulk: the bulk test set; $q\,g$ and $g\,g$ collinear, soft: the
-stratum at $10^{-7}$ to $10^{-6}$ in $s_{ij}/s$ or $2E_g/\sqrt s$; threshold: $\beta$ from $10^{-4}$ to $10^{-3}$; in the
+absolute error over the summed $|\mathcal M|^2$, and the absolute difference between the powers $p$ fitted to the prediction and to
+the truth in each limit. The first is an absolute mean, so it is also small where errors of both signs cancel. For the one-loop $t\bar t$, $|V|$ in place of $|\mathcal M|^2$. bulk: the bulk test set; $q\,g$ and $g\,g$ collinear, soft: the
+stratum at $10^{-7}$ to $10^{-6}$ in $s_{ij}/s$ or $2E_g/\sqrt s$; threshold: $\beta$ from $10^{-4}$ to $10^{-3}$; $15$-$50$~TeV: the highest stratum of $\sqrt s$; in the
 last panel each limit's fit runs over all its strata, and the benchmark fits none in $\sqrt s$. Points: the median over
 three seeds; error bars: the lowest to the highest seed. from scratch: on $10^5$ bulk events, 1831 steps, the MLP 14400; +hard: 3000
 steps more with the benchmark's hard training strata added. final setup: L-GATr slim on the target $R$ ($u\bar ug$, $u\bar ugg$) and on
 the virtual over its exact Born less the closed-form one-loop logarithms ($t\bar t$); LLoCa + Maitre factor: LLoCa with the
 asymptotic factor in its output, on the +hard $t\bar t$ rows its two seeds that did not blow up; LLoCa, blown-up seed: its
 third seed there, scored at step 2040, before it blows up; MLP: the benchmark's reference network on the logarithms of the invariants, for
-$t\bar t$ also of $s-4m_t^2$.}
-% allow: 10 2 99 1 2E 4m 10^{-7} 10^{-6} 10^{-4} 10^{-3} 10^5 1831 14400 3000 2040 because they are the logarithm's base, exponents and factors of the formulas, the percentile, the strata's edges, the training size and the step counts
+$t\bar t$ also of $s-4m_t^2$, trained from scratch only.}
+% allow: 15 50 10 2 99 1 2E 4m 10^{-7} 10^{-6} 10^{-4} 10^{-3} 10^5 1831 14400 3000 2040 because they are the logarithm's base, exponents and factors of the formulas, the percentile, the strata's edges, the training size and the step counts
 \label{fig:kit-final-bench}
-% src: python3 analysis/kit_benchmark/final_scalars.py bench @8d7f056a6
+% src: python3 analysis/kit_benchmark/final_scalars.py bench @61d4934c7
 \end{figure}
 
 \begin{figure}[H]
@@ -20244,16 +20248,17 @@ asymptotic factor in its output; MLP: the benchmark's reference network on the l
 (dashed, open): on $10^5$ bulk events, 1831 steps, the MLP 14400; +hard (solid, filled): 3000 steps more with the benchmark's hard training strata added.}
 % allow: 10 2 99 3\times10^{-4} 10^5 1831 14400 3000 because they are the logarithm's base, exponents of the formulas, the percentile, the centre of the stratum 1e-4 to 1e-3, the training size and the step counts
 \label{fig:kit-final-bench-qg}
-% src: python3 analysis/kit_benchmark/final_scalars.py bench @8d7f056a6
+% src: python3 analysis/kit_benchmark/final_scalars.py bench @61d4934c7
 \end{figure}
 
 The benchmark's last score is the azimuthal modulation of $g\to gg$ in $u\bar ugg$, the amplitude
 $h=2\langle\log_{10}|\mathcal M|^2\cos2\varphi\rangle_\varphi$ of the gluon pair turned about its axis. No network
 follows it deep in the limit: at $y=10^{-7}$ the error on $h$ equals the size of $h$, $0.0246$, for every network
 (Fig.~\ref{fig:kit-final-azimuth}). At $y=10^{-3}$, where the true amplitude is $0.063$, the final setup's error is
-$0.0205$ from scratch, against $0.028$ for the factor network. With the hard points the order turns, $0.0187$ against
-$0.0118$ ($r=1.59$, bar $1.53$), and at $y=10^{-5}$ it is marginally worse too ($r=1.122$, bar $1.119$).
-% src: python3 analysis/kit_benchmark/final_scalars.py bench @8d7f056a6
+$0.0205$ from scratch, against $0.028$ for the factor network ($r=0.731$, bar $1.10$). With the hard points the order turns, $0.0187$ against
+$0.0118$ ($r=1.59$, bar $1.53$), and at $y=10^{-5}$ it is marginally worse too ($r=1.122$, bar $1.119$). The rule also returns worse at
+$y=10^{-7}$ ($r=1.0019$, bar $1.0018$), where the two differ by $0.2\%$ and neither follows the modulation.
+% src: python3 analysis/kit_benchmark/final_scalars.py bench @61d4934c7
 % claim: azimuth.truth.1e-07=0.0246
 % claim: azimuth.truth.0.001=0.063
 % claim: azimuth.A.final.0.001.med=0.0205
@@ -20263,8 +20268,12 @@ $0.0118$ ($r=1.59$, bar $1.53$), and at $y=10^{-5}$ it is marginally worse too (
 % claim: azimuth.B.vs.0.001.R=1.59
 % claim: azimuth.B.vs.0.001.bar=1.53
 % claim: azimuth.B.vs.1e-05.R=1.122
+% claim: azimuth.B.vs.1e-07.R=1.0019
+% claim: azimuth.B.vs.1e-07.bar=1.0018
+% claim: azimuth.A.vs.0.001.R=0.731
+% claim: azimuth.A.vs.0.001.bar=1.10
 % claim: azimuth.B.vs.1e-05.bar=1.119
-% allow: 2 10 10^{-7} 10^{-5} 10^{-3} because they are factors of the formula, the logarithm's base and the values of y
+% allow: 0.2 2 10 10^{-7} 10^{-5} 10^{-3} because they are 1.0019 less one in percent, factors of the formula, the logarithm's base and the values of y
 
 \begin{figure}[H]
 \centering
@@ -20274,15 +20283,15 @@ the rms over events of $h_{\rm pred}-h_{\rm true}$, with $h=2\langle\log_{10}|\m
 $\varphi$ the azimuth of the gluon pair about its axis. Dotted: the rms of $h_{\rm true}$; a network on that line gets none of the
 modulation right. Points: the median over three seeds; error bars: the lowest to the highest seed. final setup: L-GATr slim on
 the target $R$; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output; MLP: the benchmark's reference
-network on the logarithms of the invariants, from scratch only. from scratch: on $10^5$ bulk events; +hard: 3000 steps
+network on the logarithms of the invariants, from scratch only. from scratch (dashed, open): on $10^5$ bulk events, 1831 steps, the MLP 14400; +hard (solid, filled): 3000 steps
 more with the benchmark's hard training strata added.}
-% allow: 2 10 10^{-7} 10^{-5} 10^{-3} 10^5 3000 because they are factors of the formula, the logarithm's base, the values of y, the training size and the continuation's steps
+% allow: 2 10 10^{-7} 10^{-5} 10^{-3} 10^5 1831 14400 3000 because they are factors of the formula, the logarithm's base, the values of y, the training size and the continuation's steps
 \label{fig:kit-final-azimuth}
-% src: python3 analysis/kit_benchmark/final_scalars.py bench @8d7f056a6
+% src: python3 analysis/kit_benchmark/final_scalars.py bench @61d4934c7
 \end{figure}
 
-In a Monte Carlo integration the bias of both networks from scratch lies below the Monte Carlo error on all three
-processes. Over $2\times10^5$ events of the exact distribution the final setup's $|\hat\sigma/\sigma-1|$, the surrogate's
+In a Monte Carlo integration the cross-section bias $|\hat\sigma/\sigma-1|$ of both networks from scratch lies below the Monte Carlo error on all three
+processes. Over $2\times10^5$ events of the exact distribution the final setup's, the surrogate's
 cross section over the exact one, is $1.3\times10^{-4}$ ($u\bar ug$), $6.6\times10^{-5}$ ($u\bar ugg$) and
 $2.4\times10^{-6}$ (one-loop $t\bar t$ on $V/B-U$) at the seed median, against Monte Carlo errors of $0.0121$, $0.0112$ and
 $0.0019$ (Fig.~\ref{fig:kit-final-mcbias}). The factor network's is $4.1\times10^{-4}$, $7.8\times10^{-3}$ and
@@ -20359,14 +20368,19 @@ $ss$ and other.}
 
 The benchmark also asks how many events survive a second unweighting, from the network's $|\hat{\mathcal M}|^2$ to the exact $|\mathcal M|^2$: the efficiency
 $\epsilon_2=\langle r\rangle/r_{\max}$ with $r=|\mathcal M|^2/|\hat{\mathcal M}|^2$ and $r_{\max}$ its $0.999$ quantile. From scratch
-it is $0.960$ for the final setup against $0.671$ for the factor network on the $u\bar ugg$ bulk. Lowering $y_{\rm cut}$ to $10^{-4}$ leaves
-$0.755$ against $0.037$ (Fig.~\ref{fig:kit-final-eff}). On $u\bar ug$ and the one-loop $t\bar t$ both networks stay above $0.97$.
-% src: python3 analysis/kit_benchmark/final_scalars.py eff @712560852
+it is $0.960$ for the final setup against $0.671$ for the factor network ($0.625$ to $0.812$ over its seeds) on the $u\bar ugg$ bulk. Lowering $y_{\rm cut}$ to $10^{-4}$ leaves
+$0.755$ against $0.037$ (Fig.~\ref{fig:kit-final-eff}). The benchmark's reference MLP lies between the two, at $0.864$ and $0.495$. On $u\bar ug$ and the one-loop $t\bar t$ both
+networks stay above $0.97$.
+% src: python3 analysis/kit_benchmark/final_scalars.py eff @61d4934c7
 % claim: ee_uugg_me2_bulk.final.med=0.960
 % claim: ee_uugg_me2_bulk.factor.med=0.671
+% claim: ee_uugg_me2_bulk.factor.lo=0.625
+% claim: ee_uugg_me2_bulk.factor.hi=0.812
 % claim: ee_uugg_me2_y4.final.med=0.755
 % claim: ee_uugg_me2_y4.factor.med=0.037
 % claim: ee_uug_me2_bulk.factor.med=0.97
+% claim: ee_uugg_me2_bulk.mlp.med=0.864
+% claim: ee_uugg_me2_y4.mlp.med=0.495
 % allow: 2 10^{-4} 0.999 because they are the square of |M|^2, the lowest cut and the quantile
 
 \begin{figure}[H]
@@ -20374,14 +20388,15 @@ $0.755$ against $0.037$ (Fig.~\ref{fig:kit-final-eff}). On $u\bar ug$ and the on
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/mc_eff_seeds.pdf}
 \caption{Efficiency of the second unweighting, $\epsilon_2=\langle r\rangle/r_{\max}$ with $r=|\mathcal M|^2/|\hat{\mathcal M}|^2$, the exact
 squared amplitude over the network's, on events distributed as the network's $|\hat{\mathcal M}|^2$ (exact events, reweighted), and $r_{\max}$
-the $0.999$ quantile of $r$; one is a perfect network. For the one-loop $t\bar t$ the weights are the ones of the Monte Carlo test of Fig.~\ref{fig:kit-final-mcbias}.
-Rows ($e^+e^-\to$ omitted): bulk, the events of that test; $y_{\rm cut}$: $u\bar ugg$ events down to that jet resolution. Every
-network from scratch on $10^5$ bulk events for 1831 steps. Points: the median over three seeds; error bars: the lowest to the highest seed. final
+the $0.999$ quantile of $r$; one is a perfect network. For the one-loop $t\bar t$, $V$ in place of $|\mathcal M|^2$.
+Rows ($e^+e^-\to$ omitted): bulk, $2\times10^5$ events of the exact distribution; $y_{\rm cut}$: $u\bar ugg$ events whose every pair with a gluon has $s_{ij}/s>y_{\rm cut}$. The +hard networks are not drawn. Every
+network from scratch on $10^5$ bulk events for 1831 steps, the MLP 14400. Points: the median over three seeds; error bars: the lowest to the highest seed. final
 setup: L-GATr slim on the target $R$ ($u\bar ug$, $u\bar ugg$) and on the virtual over its exact Born less the closed-form one-loop
-logarithms ($t\bar t$); LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output.}
-% allow: 2 0.999 10^5 1831 because they are the square of |M|^2, the quantile, the training size and the steps
+logarithms ($t\bar t$); LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output; MLP: the benchmark's reference network on the
+logarithms of the invariants, for $t\bar t$ also of $s-4m_t^2$.}
+% allow: 1 2 4m 2\times10^5 0.999 10^5 1831 14400 because they are the square of |M|^2, the quantile, the training size and the steps
 \label{fig:kit-final-eff}
-% src: python3 analysis/kit_benchmark/final_scalars.py eff @712560852
+% src: python3 analysis/kit_benchmark/final_scalars.py eff @61d4934c7
 \end{figure}
 
 The one-loop $e^+e^-\to t\bar t$ needs its own target. On the virtual over its Born, $V/B$, with one seed, the core error is $1.08\times10^{-4}$ against the factor
@@ -20558,14 +20573,16 @@ variable over the training bulk.}
 % src: python3 analysis/kit_benchmark/seed_figs.py @4d8d0ba88
 \end{figure}
 
-Against the earlier LLoCa + Maitre fine-tunes the final setup's are better on the tree processes. In the core its fine-tune is at
+On the tree processes the final setup's fine-tunes have the lower median error than the earlier LLoCa + Maitre ones. In the core its fine-tune is at
 $1.66\times10^{-3}$ on $u\bar ug$ and $4.05\times10^{-3}$ on $u\bar ugg$, against $3.25\times10^{-3}$ and $0.0101$. In the
 deepest quark-gluon collinear bin it is at $2.33\times10^{-3}$ and $0.0306$ against $1.77$ and $0.228$
 (Fig.~\ref{fig:kit-final-ft-maitre}). The LLoCa fine-tunes are the best trial of a search, one run each, and so is
-the final setup's on $u\bar ugg$ one run, so we give no call. On $u\bar ugg$ too that run does not improve on the final setup from scratch in the core.
+the final setup's on $u\bar ugg$ one run, so we give no call. On $u\bar ugg$ too fine-tuning is no gain: from scratch the final setup's core error is
+$1.33\times10^{-3}$, three times lower than that run's.
 % src: python3 analysis/kit_benchmark/final_scalars.py ft @8d7f056a6
 % claim: ft.ee_uug_me2.final.core.med=1.66e-3
 % claim: ft.ee_uugg_me2.final.core.med=4.05e-3
+% claim: scratch.ee_uugg_me2.final.core.med=1.33e-3
 % claim: ft.ee_uug_me2.factor.core.med=3.25e-3
 % claim: ft.ee_uugg_me2.factor.core.med=0.0101
 % claim: ft.ee_uug_me2.final.coll_y.med=2.33e-3
@@ -20578,8 +20595,8 @@ the final setup's on $u\bar ugg$ one run, so we give no call. On $u\bar ugg$ too
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/ft_maitre_seeds.pdf}
 \caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ in the bulk core and in the deepest bin of each
 limit, one row per process and region ($e^+e^-\to$ omitted). fine-tuned: on $10^5$ bulk events from a pretraining without $q\bar qg$ processes,
-each network from its own; from scratch: on the same events. final setup: L-GATr slim on the target $R$; LLoCa + Maitre
-factor: LLoCa with the asymptotic factor in its output, its fine-tunes the best trial of a search. Points: the median over
+each network from its own (one of the final setup's three on $u\bar ug$ is an earlier run); from scratch: on the same events. final setup: L-GATr slim on the target $R$; LLoCa + Maitre
+factor: LLoCa with the asymptotic factor in its output, its fine-tunes the best trial of an earlier search. Points: the median over
 three seeds, error bars from the lowest to the highest; without an error bar one run (the LLoCa fine-tunes, and the final
 setup's on $u\bar ugg$).}
 % allow: 2 10^5 because they are the square of |M| and the training size
@@ -20593,11 +20610,12 @@ $u\bar ugg$ regions and there by at most ten percent. The factor network does no
 $0.43$ of the earlier one on the one-loop $t\bar t$, and on $u\bar ugg$ its deepest gluon-pair error is $0.27$ of it. On
 $t\bar t$ the earlier excess is a constant offset, $+5.5\times10^{-4}$ in $\ln|V|$; the scatter about it,
 $4.2\times10^{-4}$, is the one of the new seeds, $4.2\times10^{-4}$ to $6.6\times10^{-4}$. The cause is not identified. On $t\bar t$ we
-retrained seed $42$ with loop propagators put back into the network's inputs, as the earlier code had them, and it does not reproduce
-the earlier run: the validation mean squared error is $0.24\%$ off at step 36, where we had asked for $0.1\%$, and a factor $5.66$
-above it at step 72. The scored step alone moves the error by as much as the drift. At step 1800, where the earlier run was scored, the retrained network has a core error of
-$5.29\times10^{-4}$, close to the earlier $5.53\times10^{-4}$, and at the final step 1831 it has $1.67\times10^{-4}$. This is one
-training, and the new seeds have no checkpoint at step 1800 to compare. Every comparison above
+retrained seed $42$ with loop propagators put back into the network's inputs, as the earlier code had them. This brings the validation mean squared error at
+step 36 from $10\%$ off the earlier run to $0.24\%$ off, still outside the $0.1\%$ we take as reproduction, and at step 72 it is a factor $5.66$
+above the earlier run's. The scored step moves the core error by more than the drift. At step 1800, where the earlier run was scored, the retrained network is at
+$5.29\times10^{-4}$, close to the earlier $5.53\times10^{-4}$, with the same constant offset, $+5.2\times10^{-4}$. At the final step 1831 it is at
+$1.67\times10^{-4}$ with an offset of $+8.7\times10^{-5}$. This is one
+training, the new seeds have no checkpoint at step 1800 to compare, and the $u\bar ugg$ drift is not tested. Every comparison above
 uses the new seeds, except the runs the captions name as earlier or as one seed.
 % src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
 % claim: ee_uug_me2.repro.slimR_A.coll_y.ratio=0.85
@@ -20609,13 +20627,16 @@ uses the new seeds, except the runs the captions name as earlier or as one seed.
 % claim: ee_tt_virt_finite_old_42.rms=4.2e-4
 % claim: ee_tt_virt_finite_new_43.rms=4.2e-4
 % claim: ee_tt_virt_finite_new_44.rms=6.6e-4
-% src: python3 analysis/kit_benchmark/drift34e.py rerun_final/kit_zoom_looplines.json rerun_final/kit_curves_looplines.json @d8e80f2fe
+% src: python3 analysis/kit_benchmark/drift34e.py rerun_final/kit_zoom_looplines.json rerun_final/kit_curves_looplines.json @61d4934c7
 % claim: ee_tt_virt_finite_looplines_1800.med=5.29e-4
 % claim: ee_tt_virt_finite_looplines_1831.med=1.67e-4
 % claim: ee_tt_virt_finite_old_42.med=5.53e-4
 % claim: start.off_36_percent=0.24
+% claim: start_ee_tt_virt_finite_new_42.off_36_percent=10
+% claim: ee_tt_virt_finite_looplines_1800.offset=5.2e-4
+% claim: ee_tt_virt_finite_looplines_1831.offset=8.7e-5
 % claim: start.ratio_72=5.66
-% allow: 0.1 36 72 1800 1831 42 because they are the match we asked for in percent, steps and the seed
+% allow: 0.1 36 72 1800 1831 42 because they are the match we take as reproduction in percent, steps and the seed
 
 \section{catalog\_v2, first pretraining: the census and what it exposes}\label{sec:catv2-census}
 % ==========================================================================
