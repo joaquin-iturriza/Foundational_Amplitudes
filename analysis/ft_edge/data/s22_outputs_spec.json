@@ -14030,7 +14030,7 @@
  "sharey": false,
  "ncols": 5,
  "legend_spare": true,
- "spare_h_mult": 0.7,
+ "spare_h_mult": 0.9,
  "xscale": "log",
  "panels": [
   {

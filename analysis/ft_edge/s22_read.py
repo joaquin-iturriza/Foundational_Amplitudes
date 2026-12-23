@@ -56,7 +56,7 @@ def arms_spec():
     return arms
 
 
-def plot(name, panels, rec, xscale, ncols, h=0.7):
+def plot(name, panels, rec, xscale, ncols, h=0.9):
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s22_{name}", "arms": arms_spec(), "records": rec,
             "sharey": False, "ncols": ncols, "legend_spare": True, "spare_h_mult": h, "xscale": xscale,
             "panels": panels, "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
