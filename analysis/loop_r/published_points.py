@@ -89,7 +89,8 @@ def plan():
                     out.append(("gaps", name, "".join(map(str, order)) + ":" + tag, Y, gap_point(Y, kt, order)))
     for name in TOPS:
         pdg = [int(x) for x in mg.PROCESSES[name]["pdg_ids"]]
-        m = np.array([mass.get(abs(x), 0.0) for x in pdg[2:]])
+        # the hand-made entries' model gives the external b its mass (their pools hold p^2 = 4.7^2), the catalogue's does not
+        m = np.array([4.7 if abs(x) == 5 and not name.startswith("v4_") else mass.get(abs(x), 0.0) for x in pdg[2:]])
         rng = np.random.default_rng(0)
         for rs in (500.0, 1e3, 3e3, 1e4, 3e4, 1e5, 3e5):
             if len(pdg) == 4:

@@ -481,10 +481,14 @@ def _gap_limits(p, pdg, s, col, M, inv):
         net = sum(abs(num([f])) for f in fl)
         if any(num(f) for f in ((11, 12), (13, 14), (15, 16))):
             return None
+        if not any(_massless_type(pdg[k]) == "q" for k in side) and any(_massless_type(pdg[k]) is None for k in side):
+            return None      # a gluon turns into a colourless particle only through a quark
         if quark == 0 and ch == 0 and (net == 0 or net == 2 and any(abs(int(pdg[k])) in (24, 12, 14, 16) for k in side)):
             return 0, 0
         # a massless quark does not end on a Higgs alone
         return (quark, ch) if abs(quark) == net == 1 and abs(ch) in (1, 2) and any(pdg[k] != 25 for k in side[1:]) else None
+    # a quark's exchange leaves the colour across the gap a triplet, up to a power of the gap: where the Born's is not, no limit
+    triplet = lambda quark, C: 1 + ((C - CF) / 0.1) ** 2 if quark else 1.0
     for r in range(1, n - 2):
         for A in itertools.combinations(range(2, n), r):
             sides = (0,) + A, (1,) + tuple(k for k in range(2, n) if k not in A)
@@ -495,14 +499,13 @@ def _gap_limits(p, pdg, s, col, M, inv):
             cross = [(i, j) for i in sides[0] for j in sides[1]]
             c = [(i, j) for i, j in cross if i in col and j in col]
             C = -sum(M[:, col.index(i), col.index(j)] for i, j in c)
-            if quark and np.abs(C - CF).max() > 1e-6:
-                continue
             P = p[:, 0] - p[:, list(A)].sum(1)
             m2 = P[:, 0] * 0 + (max(_dot(p[:, k], p[:, k]).max() for k in range(2, n) if abs(int(pdg[k])) == HEAVY)
                                 if quark and HEAVY in np.abs([pdg[k] for k in A]) else 0.0)
             t = np.maximum(np.abs(_dot(P, P) - m2) / s, 1e-300)
             y = np.max([t] + [np.abs(_dot(p[:, k], p[:, k])) / s for k in range(2, n)]
                        + [of(i, j) for side in sides for i, j in itertools.combinations(side, 2)], 0) / np.min([of(i, j) for i, j in cross], 0)
+            y = y * triplet(quark, C)
             n_g = len(col) - 2 - (0 if quark else 2 * (1 - np.clip(C / CA, 0, 1)))
             term = -sum(M[:, col.index(i), col.index(j)] * np.log(t / of(i, j)) ** 2 for i, j in c)
             out.append((A, y, term - (n_g * GAM["g"] - gam) * np.log(t)))
@@ -520,9 +523,8 @@ def _gap_limits(p, pdg, s, col, M, inv):
         t = [np.maximum(np.abs(_dot(q, q)) / s, 1e-300) for q in (p[:, 0] - p[:, a], p[:, 1] - p[:, b])]
         far = [list(itertools.product(x, z)) for x, z in (((0, a), (c, b, 1)), ((0, a, c), (b, 1)))]
         C = [-sum(T(i, j) for i, j in f) for f in far]
-        if any(q[0] and np.abs(k - CF).max() > 1e-6 for q, k in zip(ex, C)):
-            continue
         y = np.max(t + [mt2] + [np.abs(_dot(p[:, k], p[:, k])) / s for k in (2, 3, 4)], 0) / np.minimum(of(a, c), of(b, c))
+        y = y * triplet(ex[0][0], C[0]) * triplet(ex[1][0], C[1])
         n_g = len(col) - 2 - sum(0 if q[0] else 2 * (1 - np.clip(k / CA, 0, 1)) for q, k in zip(ex, C))
         term = -sum(T(i, j) * np.log(mt2 / of(i, j)) ** 2 for i, j in {*far[0], *far[1]})
         for k, v, w in zip(C, t, (of(a, c), of(b, c))):
@@ -763,7 +765,9 @@ def loop_factor(particles, pdg_ids, soft_x0=None, forward=False, cc=None, cc_leg
         assert ini is not None, f"data.target_loop_factor: no threshold colour fraction for the beams {list(pdg[:2])}"
         U += _part(parts, "coul", COULOMB[ini] * np.pi ** 2 / beta * W(beta, SW_BETA, "coul"))   # COULOMB holds -<T_t.T_tbar>
         U += _part(parts, "sud", CF * np.log(s / m2) ** 2 * W(4 * m2 / shat, SW_SUD, "sud"))
-    for i in heavy:   # half of Z^(1) = C_F (L^2 + L + ...), L = ln(s_hat/m^2), per heavy leg (hep-ph/0612149)
+    # half of Z^(1) = C_F (L^2 + L + ...), L = ln(s_hat/m^2), per massive quark (hep-ph/0612149): a top, or a b generated with its mass
+    # (p^2 of a massless leg is float32 noise, far below 1 GeV^2)
+    for i in [k for k in col if pub and _massless_type(pdg[k]) == "q" and np.median(_dot(p[:, k], p[:, k])) > 1.0]:
         L_ = np.log(s / _dot(p[:, i], p[:, i]))
         U += _part(parts, "sud", CF / 2 * L_ ** 2)
         U += _part(parts, "sud1", CF / 2 * L_)

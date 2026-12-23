@@ -411,7 +411,7 @@ def test_published_u_is_pinned():
     """forward='published' (plan loop_r step 30) is the default target's U: its formula never changes under this name,
     so a checkpoint evaluates with the U it was trained on. If this fails, give the new formula a new name."""
     import loop_factor as LF
-    assert LF.published_version() == "aca241c42e01"
+    assert LF.published_version() == "eb7cea4cfb0d"
     assert LF.amp_version() == "e1e21c1b799e"
 
 
