@@ -172,8 +172,11 @@ def fig_weights(cols):
     """along the training, for the runs changed and unchanged: the distance from the start of the output layer and of the eight blocks, and the last block's CKA with the start"""
     Q = ((r"$\Delta_{\rm head}(k,0)$", lambda x: x["dist_rel"]["head"], "log"), (r"$\Delta_{\rm blocks}(k,0)$", lambda x: gm([x["dist_rel"][f"block{b}"] for b in range(8)]), "log"),
          ("CKA of block 7 with the start", lambda x: x["cka"]["b7"], "linear"))
-    rec, P = [], []
+    rec, P, out = [], [], {}
     for r, (y, f, sc) in enumerate(Q):
+        for c, d in zip(("all_lr", "row"), cols):
+            for a, v in d.items():
+                out.setdefault(c, {}).setdefault(a, {})[("head", "blocks", "cka7")[r]] = {str(k): R.r3(gm([f(x[k]) for x in v.values()])) for k in (K0, 23320, T)}
         for i, d in enumerate(cols):
             rec += points(d, 2 * r + i, f, lambda k: k >= K0)
             P.append({"label": PANEL[i] if r == 0 else "", "loc": "lower right", "ylabel": y, "yscale": sc, "xlabel": "$k/T$"})
@@ -181,6 +184,7 @@ def fig_weights(cols):
     for i in (4, 5):
         P[i]["ylim"] = [0, 1.05]
     plot("weights", {"arms": legend(cols), "records": rec, "xscale": "linear", "ncols": 2, "panels": P, "process_loc": "upper left"})
+    return out
 
 
 def fig_swap(d):
@@ -190,7 +194,7 @@ def fig_swap(d):
     for i, (_, q) in enumerate(Q):
         f = lambda x: x["swap"][q] / x["val"]["med_r"] if "swap" in x else np.nan
         rec += points(d, i, f, lambda k: k > 4)
-        out[q] = {a: {str(k): R.r3(gm([f(x[k]) for x in v.values()])) for k in (120, K0, T)} for a, v in d.items()}
+        out[q] = {a: {str(k): R.r3(gm([f(x[k]) for x in v.values()])) for k in (120, 784, K0, T)} for a, v in d.items()}
     P = [{"label": l, "loc": "upper left", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$, exchanged / own", "yscale": "log", "xlabel": "$k/T$", "hlines": [1]} for l, _ in Q]
     same_y(rec, P, ((0, 1),))
     plot("swap", {"arms": legend([d]), "records": rec, "xscale": "log", "ncols": 3, "panels": P, "process_loc": "lower right"})
@@ -205,12 +209,12 @@ def main():
     out = {"response": fig_response(tr, probe, un),   # after the data, no label: the last block and the head's distance with the slowed row, at k = T
            "head0": {a: {"last_block": q(R.last, a, own(a)), "dist_head": q(lambda x: x["dist_rel"]["head"], a, own(a))} for a in B}}
     cols = curves(tr, un)
-    out["swap"] = fig_swap(cols[1])
+    out["swap"], out["weights"] = fig_swap(cols[1]), fig_weights(cols)
     json.dump(out, open(os.path.join(DATA, "s27_fig.json"), "w"), indent=1)
     if "--claims" in sys.argv:
         return print(json.dumps(out))
     fig_final(tr, un)
-    fig_weights(cols), fig_traj(cols), fig_start(cols[1]), fig_groups(cols)
+    fig_traj(cols), fig_start(cols[1]), fig_groups(cols)
     fig_ratios(json.load(open(os.path.join(DATA, "s27_read.json")))["A"]["pairs"], json.load(open(os.path.join(DATA, "s24_read.json")))["pairs"])
 
 
