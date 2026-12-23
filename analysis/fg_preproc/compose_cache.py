@@ -8,7 +8,8 @@ with data_mmap's two builders replaced: a process of the parent cache is copied 
 pools by data_mmap's own builder. Keys, locks, canaries and the pools' identities stay data_mmap's. Refused unless the
 parent holds every old process's pools by identity, and its derived inputs under the very key this configuration gives
 the old processes (target, orders, sidecars, masses, F_g cards).
-The cache goes to the run's data.memmap_dir (the chunk sets /dev/shm, so nothing is added to the shared disk).
+The cache goes to the run's data.memmap_dir (the chunk sets /dev/shm, so nothing is added to the shared disk). A chunk
+without one is prebuilt as it is into the shared cache (job_prebuild.sh: the parent's derived inputs under a new target).
 """
 import json
 import os
@@ -133,7 +134,8 @@ def main(chunk):
     cfg["sweep_name"] = "zz_mmap_prebuild"
     cmd = build_command(cfg, {k: _val(v) for k, v in (x.split("=", 1) for x in hp)}, "null", 0, "null", int(steps),
                         increment_steps=int(steps))
-    install(os.path.join(os.environ["SCRATCH"], "amp_mmap_cache"))
+    if any(x.startswith("++data.memmap_dir=") for x in hp):      # none: a plain prebuild into the shared cache
+        install(os.path.join(os.environ["SCRATCH"], "amp_mmap_cache"))
     # as scripts/job_mmap_prebuild.sh: the run's own overrides as a prebuild, in a run dir of its own
     sys.argv = [cmd[1], *cmd[2:], "++data.memmap_prebuild=true", f"run_name=compose_{os.environ.get('SLURM_JOB_ID', os.getpid())}",
                 "training.num_workers=0"]
