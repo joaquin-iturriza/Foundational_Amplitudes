@@ -1,0 +1,28 @@
+{
+ "run_dir": "/sps/lpnhe/jiturrizaramirez01/Foundational_Amplitudes/runs/ftedge_s31_scr_bbx_zz_nlo/trial_1699",
+ "prepd_std": 0.5612870441897205,
+ "n_val": 5000,
+ "device": "cuda",
+ "steps": [
+  {
+   "step": 0,
+   "out_std": 0.23743954765410943,
+   "target_std": 0.5681860423037992,
+   "med_r": 0.397357381280269,
+   "mu_row_norm": 1.0564684734869054
+  },
+  {
+   "step": 8500,
+   "out_std": 0.5676764251120969,
+   "target_std": 0.5681860423037992,
+   "med_r": 5.265448371613601e-05,
+   "d_out_rms": 0.5201881331758144,
+   "d_out_med": 0.39736188520203547,
+   "d_out_rms_per_step": 6.119860390303699e-05,
+   "d_out_over_r_prev": 0.9994839634144771,
+   "cos_d_out_neg_r_prev": 0.9999698980731878,
+   "mu_row_norm": 0.8695586591743726
+  }
+ ],
+ "cpu_gpu_rel_max": null
+}
