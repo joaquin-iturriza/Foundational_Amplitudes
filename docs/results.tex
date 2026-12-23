@@ -15630,8 +15630,8 @@ $0.471$ of the statistical error of the true counts in every bin (Fig.~\ref{fig:
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_traj.pdf}
-\caption{At batch $385$ the fine-tune with the fitted head ends below the network from scratch in the squared error of the training events and
-in the median, but above it in the squared error of the validation events. One-loop $e^+e^-\to t\bar t$, target
+\caption{At batch $385$ the fine-tune with the fitted head loses most of its head start during the warmup. It ends below the network from scratch at the parent's standardization in the squared error of the training events and
+in the median, and above it in the squared error of the validation events; the last step is read in Figs.~\ref{fig:ftedge_s22b_settings} and~\ref{fig:ftedge_s22b_settings_mse}. The network at the target's own standardization ends with the lowest median. One-loop $e^+e^-\to t\bar t$, target
 $V/B$, $D_{\rm train}=3162$, $T=34000$ steps, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Top: median $|\ln r|$ on the validation events.
 Middle: mean of $\ln^2 r$ on the validation events. Bottom: the same on the training events. Left column: the networks trained at batch $385$; right:
 batch $290$ and the setting selected by a search, batch $710$. The two columns of a row share the vertical range. The
@@ -15641,23 +15641,23 @@ parent's other weights fixed; ``its head'': the parent's output layer is kept. L
 $2.8\times10^{-3}$ and for every fine-tune, six for the others), bands the lowest and highest seed. Dotted line: the end of the warmup.}
 \label{fig:ftedge_s22b_traj}
 % allow: 34000 3162 385 290 710 2.8 10 2 because the horizon, the training size, the settings and the square
-% figure: analysis/ft_edge/data/s22b_traj_spec.json (s22b_traj_fig.py @abe16336b) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s22b_traj_spec.json (s22b_traj_fig.py @bed3bff5f) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_weights.pdf}
-\caption{At batch $710$ and learning rate (lr) $2.9\times10^{-2}$ the weights move several times their own norm away from the start and
-come partly back; at the other settings they stay within about one norm. One-loop $e^+e^-\to t\bar t$, target $V/B$,
+\caption{At batch $710$ and learning rate (lr) $2.9\times10^{-2}$ the blocks' weights move several times their own norm away from the start and
+come partly back; at the other settings they stay within about one norm. The head moves further, up to several norms, at every setting. One-loop $e^+e^-\to t\bar t$, target $V/B$,
 $D_{\rm train}=3162$, $T=34000$ steps. With $\theta_g(k)$ the weights of group $g$ (each block, the embedding, the head) at step $k$ and
 $\Delta_g(k,k')=|\theta_g(k)-\theta_g(k')|/|\theta_g(k')|$, from top to bottom: the median over the eight blocks of the distance from the
 start, the head's distance from the start, the median over groups of the change per step since the previous checkpoint $k'$, and the norm of the
 optimizer's momentum. For the fine-tunes with the fitted head, the first distance of the head includes that fit. Columns, legend, lines
 and bands: left the networks at batch $385$, right batch $290$ and batch $710$; $\mu$, $\sigma$ the mean and width that standardize the target
 (the parent's for every fine-tune); ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the
-parent's output layer kept; geometric mean over seeds, band the lowest and highest seed. Dotted line: the end of the warmup.}
+parent's output layer kept; geometric mean over seeds, band the lowest and highest seed. Dotted line: the end of the warmup; the third row starts one checkpoint later.}
 \label{fig:ftedge_s22b_weights}
 % allow: 34000 3162 385 290 710 2.9 10 because the horizon, the training size and the settings
-% figure: analysis/ft_edge/data/s22b_weights_spec.json (s22b_traj_fig.py @abe16336b) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s22b_weights_spec.json (s22b_traj_fig.py @bed3bff5f) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
@@ -15708,7 +15708,7 @@ mean over seeds, bands the lowest and highest seed. In each fine-tune at batch $
 loss falls early in training.}
 \label{fig:ftedge_s22b_tail}
 % allow: 34000 3162 385 290 710 2 because the horizon, the training size, the settings' batch sizes and the square
-% figure: analysis/ft_edge/data/s22b_tail_spec.json (s22b_traj_fig.py @abe16336b) drawn by tools/plot.py
+% figure: analysis/ft_edge/data/s22b_tail_spec.json (s22b_traj_fig.py @bed3bff5f) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
@@ -15882,11 +15882,11 @@ one step after another one.}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s22c_traj.pdf}}
-\caption{While the gap narrows at the end of training the blocks' weights hardly move. The runs of Fig.~\ref{fig:ftedge_s22c_ratio}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. In reading order: median
+\caption{While the median error of the networks at the parent's standardization comes closer to that of the network at the target's own, at the end of training, the blocks' weights hardly move; the heads still do. The runs of Fig.~\ref{fig:ftedge_s22c_ratio}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. In reading order: median
 $|\ln r|$ on the validation events, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; the same over that on the training events; the same over that of a linear fit on the last
 representation; the median over blocks of $\Delta_g(k,0)$, the distance $|\theta_g(k)-\theta_g(0)|/|\theta_g(0)|$ of the weights from the start; the head's distance; the median over
 weight groups of the change per step since the previous checkpoint $k'$; the norm of the optimizer's momentum. $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both fine-tunes); all networks train at batch $385$ and learning rate (lr) $1.8\times10^{-3}$; ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds, bands the lowest and
-highest seed. Vertical line: from here on the runs are continued with a checkpoint every $1068$ steps. Open markers: checkpoints one step after another one.}
+highest seed. Vertical line: from here on the runs are continued with a checkpoint every $1068$ steps. Open markers: checkpoints one step after another one, whose change per step is that of a single step and not the mean over many. Horizontal lines: a ratio of one.}
 \label{fig:ftedge_s22c_traj}
 % allow: 3162 34000 1068 0 385 1.8 10 because the training size, the setting, the horizon, the checkpoint spacing and the start's step
 % figure: analysis/ft_edge/data/s22c_traj_spec.json (s22c_read.py @51e20f96a) drawn by tools/plot.py
