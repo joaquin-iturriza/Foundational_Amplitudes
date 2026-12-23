@@ -20166,7 +20166,7 @@ the $t\bar t$ threshold, not separated in the collinear limit of $u\bar ug$ and 
 in the soft limit of $u\bar ugg$ and in part of its gluon-pair limit. In the mean squared error neither of those two is worse in
 any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree with the mean squared error, not with the median: from scratch only scores on $t\bar tg$ are worse, and with the hard points, which we do not add to $t\bar tg$, three are, all on $u\bar ugg$: the log-ratio bias and the
 $99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair.
-% src: python3 analysis/kit_benchmark/kit41_figs.py along @6b8706cb5
+% src: python3 analysis/kit_benchmark/kit41_figs.py along @013227443
 % claim: final.deepest=1.76
 % claim: factor_1668.deepest=0.999
 % claim: factor_0353.deepest=1.006
@@ -20493,15 +20493,25 @@ gluon off the tops falls to zero (the dead cone) and $|\mathcal M|^2$ falls with
 carries the massive eikonal, at two points of the search of Sec.~\ref{sec:kit-ttg}, $\eta=0.0023$ (ranked 11th of its 16 trials by validation loss, the one used there) and $0.012$, three
 seeds each. For $1-\cos\theta_{tg}<0.01$ the final setup stops following the fall (Fig.~\ref{fig:kit-final-ttg-me2}). Its prediction settles at $1.76$
 times the truth in the deepest bin, $1.76$, $1.76$ and $2.24$ for the three seeds, and its median error there is $0.508$ against $0.0181$ and $0.0122$. It is
-worse in $29$ and $30$ of the $30$ bins of this limit (Fig.~\ref{fig:kit-final-ttg}). The error starts inside the training range, where such events are rare: a share $0.0028$ of the bulk events has
+worse in $29$ and $30$ of the $30$ bins of this limit (Fig.~\ref{fig:kit-final-ttg}). The benchmark draws $x$ between $0.2$ and $0.4$ in this limit, and a share $0.78$ of the
+events in the deepest stratum passes the training cut $s_{ig}/s>0.01$; the rest lies outside the training region. Leaving those out does not remove the error: for $x$ between $0.25$ and $0.35$, where every event passes, the prediction is $1.61$, $1.50$ and $2.01$ times the truth and the median error
+$0.505$ against $0.0184$ and $0.00947$. Events this close to a top are rare in training: a share $0.0028$ of the bulk events has
 $1-\cos\theta<0.01$ to either top. Below about $5\times10^{-5}$ there are none, and the bins there are an extrapolation in which both the truth and the prediction stay flat.
 The search was run for the LLoCa network without the factor, so the factor network may not be at its best here.
-% src: python3 analysis/kit_benchmark/kit41_figs.py along @6b8706cb5
+% src: python3 analysis/kit_benchmark/kit41_figs.py along @013227443
 % claim: final.deepest=1.76
 % claim: final.deepest_seeds.0=1.76
 % claim: final.deepest_seeds.1=1.76
 % claim: final.deepest_seeds.2=2.24
 % claim: share_1-cos_below_0.01=0.0028
+% claim: share_in_cut_x_0.2_0.4=0.78
+% claim: band.final.ratio.seeds.0=1.61
+% claim: band.final.ratio.seeds.1=1.50
+% claim: band.final.ratio.seeds.2=2.01
+% claim: band.final.lnmed.med=0.505
+% claim: band.factor_1668.lnmed.med=0.0184
+% claim: band.factor_0353.lnmed.med=0.00947
+% allow: 0.2 0.4 0.25 0.35 because they are the edges in x of the benchmark's stratum and of the part inside the training cut
 % src: python3 analysis/kit_benchmark/kit41_read.py @6b8706cb5
 % claim: final.coll_tg.med=0.508
 % claim: factor_1668.coll_tg.med=0.0181
@@ -20525,36 +20535,39 @@ median of three seeds; error bars: the lowest to the highest seed. bulk events' 
 
 Networks trained earlier suggest that the massless antenna in $R$ is not the only cause. Fig.~\ref{fig:kit-final-ttg-cause} draws $\ln(|\mathcal M|^2/F)$, the target after the factor $F$ is divided out, for the final setup and
 for the two earlier LLoCa networks of Sec.~\ref{sec:kit-ttg} without the massive eikonal, one seed each: one trained on $\ln|\mathcal M|^2$ itself, one with the emission scales divided out (the eikonal factor of that section). From
-$1-\cos\theta_{tg}=0.08$ to the deepest bin $\ln|\mathcal M|^2$ falls by $1.57$, and dividing by a massless factor makes the fall steeper, $1.84$ with the emission scales and
-$1.98$ with the antenna of $R$, since neither factor has the dead cone. Each network follows its target down to $1-\cos\theta_{tg}$ of about $0.01$ and then flattens too early. It misses a share $0.240$, $0.384$ and $0.285$ of the
-fall. Without any factor the error is still $0.376$ in $\ln|\mathcal M|^2$, two thirds of the $0.564$ on $R$. Networks and hyperparameters differ too between these runs, so this is an indication, not a measurement of the antenna's share. The massive eikonal
-$S_m=s\,[s_{t\bar t}/(s_{tg}s_{\bar tg})-m_t^2/s_{tg}^2-m_t^2/s_{\bar tg}^2]$, with $s_{ij}=2p_i\cdot p_j$, cannot simply be divided out: it goes to zero along the top while $|\mathcal M|^2$ does not, and the target would rise by $10.9$. The factor network
+$1-\cos\theta_{tg}=0.08$ to the deepest bin the median of $\ln|\mathcal M|^2$ falls by $1.51$, and dividing by a massless factor makes the fall steeper, $1.80$ with the emission scales and
+$1.92$ with the antenna of $R$, since neither factor has the dead cone. Each network follows its target down to $1-\cos\theta_{tg}$ of about $0.01$ and then flattens too early. It misses a share $0.217$, $0.308$ and $0.249$ of the
+fall. Without any factor the error is still $0.329$ in $\ln|\mathcal M|^2$, against $0.478$ on $R$. The two LLoCa runs differ from the final setup in code, network and hyperparameters too, so this is an indication, not a measurement of the antenna's share. The massive eikonal
+$S_m=s\,[s_{t\bar t}/(s_{tg}s_{\bar tg})-m_t^2/s_{tg}^2-m_t^2/s_{\bar tg}^2]$, with $s_{ij}=2p_i\cdot p_j$, cannot simply be divided out: it goes to zero along the top while $|\mathcal M|^2$ does not, and the target would rise by $11.0$. The factor network
 avoids this because its output is a sum, a coefficient times $S_m$ plus a regular part, and the regular part takes over where $S_m$ vanishes. With the
-hard-emission terms of the massless antenna added, $F_m=2S_m+s_{tg}/s_{\bar tg}+s_{\bar tg}/s_{tg}$ is positive everywhere, and the target changes by $0.107$ over the
-whole limit. No network has been trained on $F_m$, so whether it removes the error is not shown.
-% src: python3 analysis/kit_benchmark/deadcone_cause.py @1306a7108
-% claim: none.fall=1.57
-% claim: emission.fall=1.84
-% claim: antenna.fall=1.98
-% claim: none.missed=0.240
-% claim: emission.missed=0.384
-% claim: antenna.missed=0.285
-% claim: none.error=0.376
-% claim: antenna.error=0.564
-% claim: eikonal.range=10.9
-% claim: massive.range=0.107
+hard-emission terms of the massless antenna added, $F_m=2S_m+s_{tg}/s_{\bar tg}+s_{\bar tg}/s_{tg}$ is positive everywhere, and the target changes by $0.0598$ over the
+whole limit. No network has been trained on $F_m$, so whether it removes the error is not shown. All these numbers are for $x$ between $0.25$ and $0.35$, inside the training cut, and are differences of medians over the bin; event by event the
+emission-scale fall would be larger by about $0.0704$, estimated with $F_m$ in place of $|\mathcal M|^2$, and the others the same.
+% src: python3 analysis/kit_benchmark/deadcone_cause.py @013227443
+% claim: none.fall=1.51
+% claim: emission.fall=1.80
+% claim: antenna.fall=1.92
+% claim: none.missed=0.217
+% claim: emission.missed=0.308
+% claim: antenna.missed=0.249
+% claim: none.error=0.329
+% claim: antenna.error=0.478
+% claim: eikonal.range=11.0
+% claim: massive.range=0.0598
+% claim: emission.median_vs_event=0.0704
+% allow: 0.25 0.35 because they are the edges in x of the events read
 % allow: 1 2 0.08 0.01 because they are factors and exponents of the formulas, the last bin's 1-cos and the place where the curves part, read off the figure
 
 \begin{figure}[H]
 \centering
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_deadcone_target.pdf}
-\caption{The regression target on $e^+e^-\to t\bar tg$ towards the direction of the top: median $\ln(|\mathcal M|^2/F)$ against $1-\cos\theta_{tg}$ between gluon and top, less its value at $1-\cos\theta_{tg}=0.08$, at $x=2E_g/\sqrt s$
-between $0.2$ and $0.4$. Lines: the exact $|\mathcal M|^2$; markers (network): the prediction of a network trained with the factor of the same colour divided out. $F=1$ and $F=1/q_\perp^2$ (the emission scales): LLoCa, one seed each; $F=s^2/(s_{tg}s_{\bar tg})$ (the massless
+\caption{The regression target on $e^+e^-\to t\bar tg$ towards the direction of the top: median $\ln|\mathcal M|^2$ less median $\ln F$ against $1-\cos\theta_{tg}$ between gluon and top, less the value of the exact one at $1-\cos\theta_{tg}=0.08$ (also for the markers), at $x=2E_g/\sqrt s$
+between $0.25$ and $0.35$. Lines: the exact $|\mathcal M|^2$; markers (network): the prediction of a network trained with the factor of the same colour divided out. $F=1$ and $F=1/q_\perp^2$ (the emission scales): LLoCa, one seed each; $F=s^2/(s_{tg}s_{\bar tg})$ (the massless
 antenna of $R$): L-GATr slim, the final setup, the median of three seeds. $F=2S_m+\dots$: the massive antenna of the text, with which no network is trained. All
 from scratch on $10^5$ bulk events. The axis writes $\ln$ as $\log$.}
-% allow: 1 2 2E 2S 0.08 0.2 0.4 10^5 because they are factors and exponents of the formulas, the reference bin, the stratum's range of x and the training size
+% allow: 1 2 2E 2S 0.08 0.25 0.35 10^5 because they are factors and exponents of the formulas, the reference bin, the stratum's range of x and the training size
 \label{fig:kit-final-ttg-cause}
-% src: python3 analysis/kit_benchmark/deadcone_cause.py @1306a7108
+% src: python3 analysis/kit_benchmark/deadcone_cause.py @013227443
 \end{figure}
 
 In the other regions of $t\bar tg$ no median error is worse. Against the factor network at $\eta=0.0023$ the final setup is better in the core, $7.54\times10^{-4}$ against $1.02\times10^{-3}$, in the deepest
