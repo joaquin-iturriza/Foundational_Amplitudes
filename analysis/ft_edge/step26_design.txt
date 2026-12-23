@@ -1,4 +1,4 @@
-ft_edge step 26 (2026-12-23, before any run): three causes par:ftedge_why leaves untested. A: why the errors are large at |cos theta_t| > 0.99.
+ft_edge step 26 (2026-12-23, before any run; revised after the design-reviewer's FIX at 6c8288b96): three causes par:ftedge_why leaves untested. A: why the errors are large at |cos theta_t| > 0.99.
 B: whether training at the searched learning rate erases the start. C: why the momentum's norm rises at the last step.
 One-loop e+e- -> t t~, target V/B, D_train = 3162, T = 34000 steps, one GPU per job, CC.
 
@@ -8,65 +8,60 @@ think of that can explain what's happening, don't run a few tests varying the lr
 call it a day." D746 fixes the parent's standardization for every fine-tune. D613, D614, D636: the median |ln r| is the measure shown. D907: the seed draws the training events.
 
 Names, as step27_design.txt. S: scratch at the target's own mu, sigma. SPatS: scratch at the parent's. LP: fine-tuned at the parent's, output layer first
-fitted. All batch 385, lr 1.83e-3. SP*, LP*: the same two at the 34000-step search's setting (batch 710, lr 2.90e-2). SPatS and SP* are from scratch, never called a fine-tune.
+fitted. All batch 385, lr 1.83e-3. C: as LP with the parent's own output layer. SP*, LP*: SPatS and LP at the 34000-step search's setting (batch 710, lr 2.90e-2). SPatS and SP* are from scratch, never called a fine-tune.
 
-A. THE ERRORS AT THE END OF THE ANGULAR RANGE (numbers below: s26_edge.py, data/s26_edge_prior.json)
-Why it matters: at k = T LP is 0.37x SPatS on the val median and 6.90x above it on the val squared error (seeds 42-44, band 1.65; 5.25 with SPatS's six seeds, par:ftedge_tail), and the test median at the lowest-val-loss
-checkpoint does not resolve their order (2.82, band 8.01). A few val events near |cos| = 1 carry that.
-Seen already, on the val events, after the data (kept outputs of step 21, no run; the training pool's 50000 events read from CC):
- - The process has two variables, sqrt(s) and cos theta_t. Each seed trains on its own 3162 of the 50000 (|cos| reaches 0.9993 to 0.9998). 34, 35 and 49 of the 5000 val events (seeds 42, 43, 44)
-   lie outside the convex hull of the seed's training events in the two variables: the network extrapolates there.
- - These 0.7 to 1% of the events hold 0.71 to 0.99 of LP's summed squared error; outside the hull LP/SPatS is 9.8 (band 2.4) on the squared error, inside no order is resolved (6.3, band 33).
- - Without a network: a polynomial in the two variables (Chebyshev, degree 12 x 12) fitted to the same 3162 events has its largest errors on the same events (2545, 3646, 2597, 4571, 1770), up to 3.0e-2.
-   With the pool's own hull points (25 events) in the sample, in place of 23 or 24 others, 3 val events are left outside and its squared error falls 4x, 740x and 7x (seeds 42, 43, 44).
- - Not all of it: at |cos| > 0.99 INSIDE the hull the networks' median is 3 to 18 times that at |cos| < 0.5, while the polynomial's does not rise (0.5 to 0.8 of its median over all events).
-Question. Are the large errors extrapolation past the training events, and does the fine-tune lead on the squared error too once the training events reach the ends?
-Runs: step 21's configs and seeds 42-44 for S, SPatS, LP, with the pool's 25 hull events in the seed's draw, each in place of the draw's last-drawn event that is not one of them; D_train stays 3162.
- New key data.train_rows_add (a json of pool rows); the pool's statistics (momentum scale, propagators) come from the whole pool and do not change; S's own mu, sigma are refitted on the changed sample
- (24 of 3162 events). Fine-tunes keep the parent's. 9 runs, controls done (step 21, same seeds; seeds paired).
- Not run: 24 random interior events swapped (another draw of the interior; seeds 42 to 47 are six such draws and the errors outside the hull stay in all); more events at |cos| > 0.99 in number (that
- would mix density with reach; the hull events add reach at the smallest change of the sample).
-Reads. O_s: the val events outside the hull of seed s's unchanged draw. val at k = T, and test at the lowest-val-loss checkpoint, whose events have not been read against the hull yet. m2 = mean ln^2 r.
- f(X) = m2 over O_s of X-filled / X, paired by seed, b = exp(2 se of the mean log). R2 = m2(LP-filled)/m2(SPatS-filled) on all val events, unpaired b. e = the same ratio on the test median at the lowest-val-loss
- checkpoint. rho(X) = median |ln r| at |cos| > 0.99 inside the unchanged hull over that at |cos| < 0.5, geometric mean over seeds with its b.
-Rule, in this order; fewer than 3 seeds ended: no label.
- A1, per network: f < 1/b "the errors outside the training events are extrapolation: they fall when the sample reaches the ends"; f > b "they rise"; else "not resolved".
- A2: R2 < 1/b "the fine-tune leads on the squared error too"; > b "the reversal stays"; else "no order resolved, the reversal is not there" only if the unchanged 6.90 lies above b x R2, else "not resolved".
- A3: rho(X-filled) > b_rho: "a rise inside the training range is left, which the polynomial does not have: the network's own"; else "no rise left resolved".
- A4: e < 1/b "the test median at the selected checkpoint shows the lead"; > b "reversed"; else "not resolved".
- Shown beside, no label: the val median of filled over unchanged (expected 1), m2 inside the hull, the three largest errors per run, the selected step.
-What it changes. A1 holds for LP and A2 leads: the fine-tune's loss on the squared error is a gap in its training sample. Next: the same read on a second process, then the proposal to Joaquin that small
- training sets contain the pool's extreme events (his: it changes the training data). A1 holds and the reversal stays: extrapolation is only part; next the function on a dense grid along cos at fixed sqrt(s).
- A1 fails for LP: extrapolation is dropped as the cause, and the next read is the frames and inputs at p_T -> 0. A3 with a rise: the same grid read, whatever A2.
+A. THE ERRORS AT THE END OF THE ANGULAR RANGE (numbers: s26_edge.py, data/s26_edge_prior.json; all seen before the rule was written)
+Why it matters: at k = T LP is 0.37x SPatS on the val median and 6.90x above it on the val squared error (seeds 42-44, band 1.65; 5.25 with SPatS's six seeds, par:ftedge_tail). A few val events near |cos| = 1 carry that.
+ - The process has two variables, sqrt(s) and cos theta_t. Each seed trains on its own 3162 of the pool's 50000. 34, 35 and 49 of the 5000 val events (seeds 42, 43, 44) lie outside the convex hull of the
+   seed's training events: the network extrapolates there, at the ends of cos and, for about half of them, at the ends of sqrt(s). They hold 0.71 to 0.99 of LP's summed squared error.
+ - Without a network: a polynomial (Chebyshev, 12 x 12) fitted to the same 3162 events has its largest errors outside too (up to 3.0e-2), on the events where the networks from scratch have theirs (2545, 3646, 2597). LP's largest are
+   mostly others (3087, 2215, 2479, 535), at cos near -1, the same in all three seeds, where SPatS, S and C are 5 to 100 times better; 2215 lies inside seed 43's hull and LP still errs by 0.020.
+ - Along training, geometric mean of |ln r| outside at |cos| > 0.99 over that at |cos| < 0.5: LP starts with 8.8 at step 4 (its head is fitted on the 3162
+   events) and loses it by step 120. From 368 to 23320 the ratio is 0.6 to 1.2 in every network. At k = T it is 141 (LP), 21 (SPatS), 28 (C), 26 (S): in the last part of the decay the error inside falls and the one outside does not follow, least in LP.
+Two causes to separate: (1) extrapolation past the training events, in every network; (2) something of the fitted-head fine-tune's own, which leaves it 2.8 times above SPatS outside while it is 0.41 times it inside.
+Reads without training (GPU, kept checkpoints 4, 3540, 23320, 34000): S, SPatS (42-47), LP, C (42-44) on ALL 50000 pool events, of which 46838 are not in the seed's draw. Truth is exact there. The pool holds 61 to 169 events per seed in O_ang below, where val has 10 to 21.
+Runs: SPatS at seeds 42-47 and LP at 42-44 through step 21's configs, with the pool's 25 hull events in the seed's draw, each in place of the draw's last-drawn event that is not one of them (data.train_rows_add); D_train stays 3162, the pool's
+ statistics do not change, both keep the parent's standardization. 9 runs; controls done (step 21, same seeds). Not run: S (no outcome reads it; its scatter outside is 140x on the squared error); 24 random interior events swapped (the six
+ seeds are six such draws, and the errors outside stay in all); more events near |cos| = 1 in number (it mixes density with reach).
+Sets, per seed s, among the pool events in neither the draw nor the 25: O = outside the unchanged hull and inside the filled one; O_ang = O at |cos| > 0.99; O_end = the rest of O (the ends of sqrt(s)); mid = |cos| < 0.5 inside. Val events outside
+ the pool's own hull (535, 2545, 2712) are reached by no arm and are listed apart. g_X(set) = geometric mean of |ln r| at k = T; every ratio is paired by seed (seeds 42-44 where LP or C enter), b = exp(2 se).
+Rule, fixed now, before the pool is read and before any run; fewer than 3 seeds: no label.
+ A0 (no training), on O_ang: j_X = g_X/g_SPatS for X = LP, C. j_LP > b and j_C <= b: "the fitted head's own"; both > b: "the pretraining's"; else "no excess of the fine-tune resolved". The same on O_end, told apart.
+ A1, per network and per set: f = g(X filled)/g(X). f < 1/b "extrapolation: the error falls when the sample reaches the ends"; > b "rises"; else "not resolved".
+ A2: R2 = mean ln^2 r of LP filled over SPatS filled on all pool events in neither draw nor the 25: < 1/b "the fine-tune leads on the squared error too"; > b "the reversal stays"; else "not resolved". The same on val beside it, no label.
+ Beside, no label: mean ln^2 r on O; the rise inside the hull at |cos| > 0.99 (3 to 18 times on val, not in the polynomial); the test median at the lowest-val-loss checkpoint; the val median filled over unchanged (expected 1).
+What it changes.
+ A1 falls for LP and A2 leads: the loss on the squared error is a gap in the training sample. Next the same read on a second process, then a question to Joaquin (small training sets that hold the pool's extreme events).
+ A0 "the fitted head's own" (whatever A1): next whether its head or its body carries it, on kept checkpoints and without training (a head refitted on the frozen last block with
+ the pool's events in the fit, read on O_ang; the same for C and SPatS); then a run that changes that part.
+ A0 "the pretraining's": next the parent's own error along cos on its training processes.
+ A1 not falling for either: extrapolation is dropped, and the next read is the network's inputs as p_T -> 0.
 
 B. DOES THE SEARCHED LEARNING RATE ERASE THE START
-Seen: LP* and SP* differ by less than the band at k = T; the blocks move 5x their starting norm. The matrices trained by Muon have decoupled weight decay 0.01, w <- w (1 - lr x 0.01): over a run the start's
- own share is multiplied by d = prod(1 - lr_k x 0.01), about 0.004 at SP*'s lr against about 0.7 at batch 385's (estimate, from the peak lr; the read uses the run's stored lr).
-Reads, no training (kept checkpoints 0, 120, 784, 3540, 10972, 23320, 34000; one GPU job): (i) p(k) = <w_k, w_0>/<w_0, w_0> over Muon's matrices, beside d(k); (ii) linear CKA of each block's pooled output on 2000 val events with the
- parent's, for the fine-tunes AND for the networks from scratch, which give the value two unrelated trainings have. LP* (3 seeds), SP* (6), LP (3), SPatS (6), and LP at H's setting (batch 177, lr 9.2e-4; 3) with
- H (6) when step 23 has ended.
-Rule. t = the mean over the 8 blocks of CKA with the parent at k = T. One-sided exact permutation test of t(fine-tune) > t(scratch), 3 against 6 (smallest p 1/84).
- B0, the positive control: LP against SPatS must have p < 0.05, else the read cannot see a start: no label.
- B1: LP* against SP* p < 0.05: "a trace of the start remains, though it gives no lead"; else "no trace of the start is resolved".
- B2: |ln(p(T)/d(T))| <= ln 1.5 for all three LP* seeds: "the start's share of the weights decays as the weight decay alone says"; else p and d are told, no cause named.
- "The searched learning rate erases the start" needs B1 without a trace; with B2 also: "through the weight decay". The step k where t(LP*) - t(SP*) first loses p < 0.05 is told, no label.
-What it changes. Erased through the weight decay: a fine-tune's search must not trade the start away; the next design has the decay pull towards the starting weights, or none, at the searched lr (own design). Erased, not
- through the decay: the lead at a high lr cannot be kept by the decay; the fine-tune keeps lr below the value where the trace is lost. A trace remains: the start is not what is lost, and LP* = SP* is a matter of the end of training.
+Seen (step21_traj.json, step22_traj.json): CKA with the parent, mean of 8 blocks. LP 0.99 at step 784, 0.96 at 1664, 0.78 to 0.81 at 3540, 0.54 to 0.63 at T. LP* 0.77 to 0.83, 0.32 to 0.68, 0.30 to 0.58, 0.56 to 0.58. At T the two agree, and LP* rises
+ again after 3540, as networks converging on one task do: the read is at the warmup, not at T. Muon's matrices decay as w <- w (1 - lr x 0.01): the start's own share d(k) = prod(1 - lr_i x 0.01) is 0.97, 0.89, 0.59 at 784, 1664, 3540 and 0.0072 at T for LP*;
+ two LP* seeds are at 0.32 and 0.39 at 1664, so the decay is already unlikely to be what erases it.
+Reads, no training (kept checkpoints 0, 120, 784, 1144, 1664, 2428, 3540, 10972, 23320, 34000): CKA of each block with the parent for SPatS (6) and SP* (6), which is missing and gives the value unrelated trainings have, beside LP and LP*; p(k) = <w_k, w_P>/<w_P, w_P>, w_P the
+ parent's Muon matrices, for LP* and, as the null, for the SP* runs, which never saw w_P; the cosine between the weights of two LP* seeds (one start) and of two SP* seeds (none) at 3540 and T.
+Rule. t_k = the mean over blocks. One-sided exact permutation test of t_k(fine-tune) > t_k(scratch), 3 against 6 (smallest p 1/84).
+ B0: LP against SPatS at 3540 has p < 0.05, else the read cannot see a start: no label.
+ B1, at 3540: LP* against SP* p < 0.05 "a trace of the start is left at the end of the warmup"; else "no trace is resolved", and k_l = the first kept step from which p stays >= 0.05 up to 3540:
+   d(k_l) > 0.5 "the updates erase it, not the weight decay"; d(k_l) < 0.1 "the decay is enough to erase it"; between: both possible.
+ Described, no label: t_T; p(k) of LP*, called resolved only outside the range of the six nulls; the two cosines.
+What it changes. Erased by the updates: the lead at a high lr can only be kept by a smaller step early; the fine-tune's search then needs the warmup's length and the lr together (own design). By the decay: a decay towards the start.
+ A trace left: the start is not what is lost, and LP* = SP* is made after the warmup.
 
-C. THE MOMENTUM'S RISE AT THE LAST STEP
+C. THE MOMENTUM'S RISE AT THE LAST STEP (a short close of the item in par:ftedge_why: it is in every network and cannot separate them)
 Seen: every step's gradient is above the clip (5) in every run, so each step adds a gradient of norm 5 over all parameters; the buffer is buf <- 0.95 buf + g. Its norm over Muon's matrices goes 0.337 (k/T = 0.686) ->
  4.88 (T) for LP. Uncorrelated gradients all on these matrices would give 16, aligned ones 100. So either more of the clipped gradient falls on these matrices, or successive gradients stop cancelling because the weights stop moving.
-Read, same job: from the kept checkpoints 23320 and 34000 of S, SPatS, LP, SP*, LP* (seeds 42-44), 100 optimizer steps (five times the buffer's memory) (1) as the run's schedule has them, (2) with the learning rate set to 0, so the weights stay. Per step:
- s = the norm of the clipped gradient on Muon's matrices, and |buf|. R = |buf| sqrt(1 - 0.95^2) / rms s over the last 60 steps: 1 uncorrelated, below 1 cancelling, 6.2 aligned.
-Rule, per network, geometric means over 3 seeds. ln(|buf|_T / |buf|_23320) = ln(s ratio) + ln(R ratio) in mode 1. Share of R >= 0.75: "the gradients stop cancelling"; <= 0.25: "more of the clipped gradient falls on the blocks"; else "both".
- And: |buf| at 23320 with the learning rate 0 over mode 1 there: >= sqrt of the whole rise: "holding the weights still is enough for it", else "not enough".
-What it changes: it is in every network and cannot separate them; a named cause closes the item in par:ftedge_why, and says whether the last steps of the schedule still carry a systematic gradient (R > 1 at T: the
- networks stop before the end of what they could learn), which would make the schedule's end a cause to test. R <= 1 at T: nothing further.
+Read: from kept checkpoints of S, SPatS, LP, SP*, LP* (seeds 42-44), 100 optimizer steps (five times the buffer's memory): from 23320 and 34000 as the schedule has them, and from 23320 with every update multiplied by 0. s = the norm of the clipped gradient on Muon's matrices.
+ R = |buf| sqrt(1 - 0.95^2) / rms s over the last 60 steps: 1 uncorrelated, below 1 cancelling, 6.2 aligned.
+Rule, per network, geometric means over 3 seeds: the share of ln(|buf|_T/|buf|_23320) that is ln(R_T/R_23320): >= 0.75 "the gradients stop cancelling"; <= 0.25 "more of the clipped gradient falls on the blocks"; else "both".
+ |buf| at 23320 with the weights still over |buf| there as scheduled >= the square root of the whole rise: "holding the weights still is enough"; else "not enough". Nothing is concluded about what is left to learn. It changes no next step.
 
-Cost on CC. A 9 x 0.85 = 7.7 GPU-h, wall 1:30, disk 9 x 0.5 = 4.5 GB. B and C one GPU job, about 1 GPU-h (estimate: 27 builds and 60 x 100 steps at 12 a second), wall 3:00. No Jean Zay.
-Confounds. A: 24 events are also taken out of the interior (0.8%). Three seeds: only a large change is resolved, and the change expected is large (the polynomial's 4x to 740x). The hull is in (sqrt s, cos), not in the network's
- inputs. The val-side numbers above were seen first; the test side and every filled run are not. B: CKA of two trainings on one task is high by itself, hence the comparison with scratch and B0. C: 100 steps from a restored state
- use another batch order than the run did.
-Cases. A diverged run is listed with its step. A gate or build failure: read, fixed, new trial index. A checkpoint missing: that run is left out of B or C and named; below 3 seeds no label.
-Prior work searched: docs/results.tex par:ftedge_tail, _why, _onestep, _stepswap, _firststep, _curv; STUDIES.md; plan/joaquin_log.txt; site decisions.
-Figures. A: m2 along k/T outside and inside the hull, unchanged and filled; |ln r| against 1 - |cos| at k = T. B: CKA with the parent along k/T, fine-tune and scratch, at each setting, with p(k) and d(k). C: |buf|, s and R per step, both modes.
+Cost on CC. A 9 x 0.85 = 7.7 GPU-h, wall 1:30, disk 9 x 0.5 = 4.5 GB of 51 GB free (read 2026-12-23). The reads one GPU job, about 1.3 GPU-h (estimate: 51 builds at 1 minute, 45 x 100 steps, 72 passes over 50000 events), wall 2:00. The filled runs' pool read after they end, 0.2. No Jean Zay.
+Confounds. A: 24 events are taken out of the interior (0.8%). LP has three seeds. The hull is in (sqrt s, cos), not in the network's inputs. A0's direction was seen on the val events; the pool events are new. B: CKA of two trainings on one task is high by itself, hence scratch and B0.
+ C: 100 steps from a restored state use another batch order than the run did.
+Cases. A diverged run is listed with its step. A build failure: read, fixed, new trial index. A checkpoint missing: that run is left out of the read and named; below 3 seeds no label. The pool's events are matched to the loader's by (beta, cos), one to one, else the read stops.
+Prior work searched: docs/results.tex par:ftedge_tail, _why, _onestep, _stepswap, _firststep, _curv, _fittedhead; STUDIES.md; plan/joaquin_log.txt; site decisions.
+Figures. A: |ln r| against cos over the pool's unseen events at k = T, unchanged and filled, one panel per network; g on O_ang, O_end and mid along k/T. B: t_k along k, fine-tune and scratch, at each setting, with d(k). C: |buf|, s and R per step.

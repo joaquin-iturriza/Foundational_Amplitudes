@@ -68,13 +68,18 @@ def config_diff(run_dir, source):
     return {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
 
 
-def build(run_dir, work, dtype=None):
-    """dtype: float32 or float64 in place of the run's own (rounding_read.py)"""
+def build(run_dir, work, dtype=None, whole_pool=False):
+    """dtype: float32 or float64 in place of the run's own (rounding_read.py). whole_pool: every event of the training pool in the
+    train loaders, for reads of loaded weights only (s26_start.py): S's own mu, sigma are then the pool's, and no head is fitted"""
     from omegaconf import OmegaConf
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
     OmegaConf.set_struct(cfg, False)
     if dtype:
         cfg.training.dtype = dtype
+    if whole_pool:
+        cfg.data.train_subsample = 50000   # the pool's size (s26_edge.N_POOL)
+        if cfg.get("fine_tune", None) is not None:
+            cfg.fine_tune.linear_probe = False
     D = int(cfg.data.train_subsample)
     cfg.run_dir = work    # the rebuild writes nothing into the run itself; removed at the end
     cfg.warm_start_idx = None

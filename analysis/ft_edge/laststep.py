@@ -15,12 +15,14 @@ NPZ = os.path.join(HERE, "data", "s21_laststep.npz")
 T, TAG = 34000, "LASTSTEP "
 
 
-def dump():
+def dump(*ks):
+    """ks: the kept steps to read, r then one row per step (s26_edge.py); none: k = T"""
     out = {}
     for f in sorted(glob.glob(os.path.join(ROOT, "runs/ftedge_s22_outputs/ftedge_s21_*.json.npz"))):
         z, std = np.load(f), json.load(open(f[:-4]))["prepd_std"]
         n = "trial_" + f.rsplit("_trial_", 1)[1].split(".")[0]
-        out[n + "/r"] = ((z[f"z_{T}"].astype(float) - z["y"]) * std).ravel().astype(np.float32)
+        r = np.stack([((z[f"z_{k}"].astype(float) - z["y"]) * std).ravel() for k in ks or (T,)]).astype(np.float32)
+        out[n + "/r"] = r if ks else r[0]
         out[n + "/y"] = (z["y"].astype(float) * std).ravel().astype(np.float32)   # ln(V/B) up to the run's mean
     b = io.BytesIO()
     np.savez_compressed(b, **out)
@@ -171,4 +173,4 @@ def main():
 
 if __name__ == "__main__":
     sys.path.insert(0, HERE)
-    {"dump": dump, "save": save}.get((sys.argv[1:] or [""])[0], main)()
+    {"dump": lambda: dump(*map(int, sys.argv[2:])), "save": save}.get((sys.argv[1:] or [""])[0], main)()
