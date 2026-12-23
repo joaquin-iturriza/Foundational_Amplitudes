@@ -1,4 +1,4 @@
-ft_edge step 26 (2026-12-23, before any run; revised after the design-reviewer's FIX at 6c8288b96): three causes par:ftedge_why leaves untested. A: why the errors are large at |cos theta_t| > 0.99.
+ft_edge step 26 (2026-12-23, before any run; revised after the design-reviewer's FIX at 6c8288b96 and at f21213695): three causes par:ftedge_why leaves untested. A: why the errors are large at |cos theta_t| > 0.99.
 B: whether training at the searched learning rate erases the start. C: why the momentum's norm rises at the last step.
 One-loop e+e- -> t t~, target V/B, D_train = 3162, T = 34000 steps, one GPU per job, CC.
 
@@ -24,17 +24,23 @@ Runs: SPatS at seeds 42-47 and LP at 42-44 through step 21's configs, with the p
  statistics do not change, both keep the parent's standardization. 9 runs; controls done (step 21, same seeds). Not run: S (no outcome reads it; its scatter outside is 140x on the squared error); 24 random interior events swapped (the six
  seeds are six such draws, and the errors outside stay in all); more events near |cos| = 1 in number (it mixes density with reach).
 Sets, per seed s, among the pool events in neither the draw nor the 25: O = outside the unchanged hull and inside the filled one; O_ang = O at |cos| > 0.99; O_end = the rest of O (the ends of sqrt(s)); mid = |cos| < 0.5 inside. Val events outside
- the pool's own hull (535, 2545, 2712) are reached by no arm and are listed apart. g_X(set) = geometric mean of |ln r| at k = T; every ratio is paired by seed (seeds 42-44 where LP or C enter), b = exp(2 se).
+ the pool's own hull (535, 2545, 2712) are reached by no arm and are listed apart. g_X(set) = geometric mean of |ln r| at k = T; ratios are paired by seed except R2 (A2), b = exp(2 se). LP/SPatS in A0 is read on seeds 42-47 (step 27's
+ unchanged LP at 45-47, in flight, gets the same pool read when it ends), every ratio with C or LP filled on 42-44, SPatS filled over unchanged on 42-47.
 Rule, fixed now, before the pool is read and before any run; fewer than 3 seeds: no label.
- A0 (no training), on O_ang: j_X = g_X/g_SPatS for X = LP, C. j_LP > b and j_C <= b: "the fitted head's own"; both > b: "the pretraining's"; else "no excess of the fine-tune resolved". The same on O_end, told apart.
+ A0 (no training), on O_ang, each ratio against its own b: g_LP/g_SPatS > b and g_LP/g_C > b: "the fitted head's own"; g_LP/g_SPatS > b and g_C/g_SPatS > b: "the pretraining's"; all three > b: both labels are told;
+  else "no excess of the fine-tune resolved". The same on O_end, told apart. On the val events none of the three is resolved (the design-reviewer's read, seeds 42-44: 2.75 with b 3.91, 2.11 with 2.27, 1.30 with 2.15).
  A1, per network and per set: f = g(X filled)/g(X). f < 1/b "extrapolation: the error falls when the sample reaches the ends"; > b "rises"; else "not resolved".
- A2: R2 = mean ln^2 r of LP filled over SPatS filled on all pool events in neither draw nor the 25: < 1/b "the fine-tune leads on the squared error too"; > b "the reversal stays"; else "not resolved". The same on val beside it, no label.
+ A2: R2 = mean ln^2 r of LP filled (42-44) over SPatS filled (42-47), geometric means, unpaired, on all pool events in neither draw nor the 25: < 1/b "the fine-tune leads on the squared error too"; > b "the reversal stays"; else "not resolved". The same on val beside it, no label.
  Beside, no label: mean ln^2 r on O; the rise inside the hull at |cos| > 0.99 (3 to 18 times on val, not in the polynomial); the test median at the lowest-val-loss checkpoint; the val median filled over unchanged (expected 1).
 What it changes.
  A1 falls for LP and A2 leads: the loss on the squared error is a gap in the training sample. Next the same read on a second process, then a question to Joaquin (small training sets that hold the pool's extreme events).
  A0 "the fitted head's own" (whatever A1): next whether its head or its body carries it, on kept checkpoints and without training (a head refitted on the frozen last block with
  the pool's events in the fit, read on O_ang; the same for C and SPatS); then a run that changes that part.
  A0 "the pretraining's": next the parent's own error along cos on its training processes.
+ A0 "no excess resolved": the fine-tune's excess outside the training events closes as unresolved, told with its three ratios and bands; no further run for it.
+ A1 falls for LP and A2 says "the reversal stays": the ends are not the whole of it; the events that carry R2 are named, by place and by share, from the same pool read (no run).
+ A1 falls for LP and A2 is not resolved: told as such with R2 and its band; the second process is read before anything is claimed on the squared error.
+ A1 falls for only one of the two: for SPatS alone, LP's excess is not cured by the events and A0's next step is taken; for LP alone, the events cure what the fine-tune loses there and SPatS's band is told beside it.
  A1 not falling for either: extrapolation is dropped, and the next read is the network's inputs as p_T -> 0.
 
 B. DOES THE SEARCHED LEARNING RATE ERASE THE START
@@ -45,10 +51,11 @@ Reads, no training (kept checkpoints 0, 120, 784, 1144, 1664, 2428, 3540, 10972,
  parent's Muon matrices, for LP* and, as the null, for the SP* runs, which never saw w_P; the cosine between the weights of two LP* seeds (one start) and of two SP* seeds (none) at 3540 and T.
 Rule. t_k = the mean over blocks. One-sided exact permutation test of t_k(fine-tune) > t_k(scratch), 3 against 6 (smallest p 1/84).
  B0: LP against SPatS at 3540 has p < 0.05, else the read cannot see a start: no label.
- B1, at 3540: LP* against SP* p < 0.05 "a trace of the start is left at the end of the warmup"; else "no trace is resolved", and k_l = the first kept step from which p stays >= 0.05 up to 3540:
-   d(k_l) > 0.5 "the updates erase it, not the weight decay"; d(k_l) < 0.1 "the decay is enough to erase it"; between: both possible.
+ Known before the read, from d(k): up to 3540 the weight decay alone leaves at least 0.59 of the start, so it cannot erase it by then.
+ B1, at 3540: LP* against SP* p < 0.05 "a trace of the start is left at the end of the warmup"; else "no trace resolved at 3540, while the decay alone would leave 0.59 of the start", with the first kept step from which p stays >= 0.05 up to 3540.
+   3 against 6 seeds: p >= 0.05 does not prove the start erased, and this is said.
  Described, no label: t_T; p(k) of LP*, called resolved only outside the range of the six nulls; the two cosines.
-What it changes. Erased by the updates: the lead at a high lr can only be kept by a smaller step early; the fine-tune's search then needs the warmup's length and the lr together (own design). By the decay: a decay towards the start.
+What it changes. No trace resolved: the lead at a high lr can only be kept by a smaller step early; the fine-tune's search then needs the warmup's length and the lr together (own design).
  A trace left: the start is not what is lost, and LP* = SP* is made after the warmup.
 
 C. THE MOMENTUM'S RISE AT THE LAST STEP (a short close of the item in par:ftedge_why: it is in every network and cannot separate them)
@@ -59,7 +66,7 @@ Read: from kept checkpoints of S, SPatS, LP, SP*, LP* (seeds 42-44), 100 optimiz
 Rule, per network, geometric means over 3 seeds: the share of ln(|buf|_T/|buf|_23320) that is ln(R_T/R_23320): >= 0.75 "the gradients stop cancelling"; <= 0.25 "more of the clipped gradient falls on the blocks"; else "both".
  |buf| at 23320 with the weights still over |buf| there as scheduled >= the square root of the whole rise: "holding the weights still is enough"; else "not enough". Nothing is concluded about what is left to learn. It changes no next step.
 
-Cost on CC. A 9 x 0.85 = 7.7 GPU-h, wall 1:30, disk 9 x 0.5 = 4.5 GB of 51 GB free (read 2026-12-23). The reads one GPU job, about 1.3 GPU-h (estimate: 51 builds at 1 minute, 45 x 100 steps, 72 passes over 50000 events), wall 2:00. The filled runs' pool read after they end, 0.2. No Jean Zay.
+Cost on CC. A 9 x 0.85 = 7.7 GPU-h, wall 1:30, disk 9 x 0.5 = 4.5 GB of 51 GB free (read 2026-12-23). The reads one GPU job, about 1.3 GPU-h (estimate: 51 builds at 1 minute, 45 x 100 steps, 72 passes over 50000 events), wall 2:00. The pool read of the filled runs and of LP at 45-47 after they end, 12 builds, 0.3. No Jean Zay.
 Confounds. A: 24 events are taken out of the interior (0.8%). LP has three seeds. The hull is in (sqrt s, cos), not in the network's inputs. A0's direction was seen on the val events; the pool events are new. B: CKA of two trainings on one task is high by itself, hence scratch and B0.
  C: 100 steps from a restored state use another batch order than the run did.
 Cases. A diverged run is listed with its step. A build failure: read, fixed, new trial index. A checkpoint missing: that run is left out of the read and named; below 3 seeds no label. The pool's events are matched to the loader's by (beta, cos), one to one, else the read stops.

@@ -103,6 +103,8 @@ def pool_read(rd, work, out):
     st = json.load(open(os.path.join(rd, "data_stats.json")))
     mean, std = (float(np.ravel(st[k])[0]) for k in ("prepd_mean", "prepd_std"))   # the run's own: the whole-pool build refits S's
     exp, _, _ = TR.build(os.path.abspath(rd), work, whole_pool=True)
+    add = exp.cfg.data.get("train_rows_add", None)   # a filled run's own events
+    rows = E.filled(int(exp.cfg.seed), np.array(json.load(open(add)))) if add else E.draw(int(exp.cfg.seed))
     tree, ks, R = cKDTree(np.c_[pool["beta"], pool["c"]]), [], []
     for k in STEPS_POOL:
         c = ckpt(rd, k)
@@ -120,7 +122,7 @@ def pool_read(rd, work, out):
                 y_off = max(y_off, float(np.abs(ly - pool["l"][i]).max())); seen += len(i)
         assert seen == E.N_POOL and np.isfinite(r).all() and y_off < 1e-5, (rd, k, seen, int(np.isnan(r).sum()), y_off)
         ks.append(k); R.append(r.astype(np.float32))
-        tr = float(np.median(np.abs(r[E.draw(int(exp.cfg.seed))])))   # against the run's stored train median (s26_read.py)
+        tr = float(np.median(np.abs(r[rows])))   # against the run's stored train median (s26_read.py)
         print("POOL " + json.dumps({"run": rd, "step": k, "med_draw": tr, "med_all": float(np.median(np.abs(r))), "target_off": y_off}), flush=True)
     f = os.path.join(out, name_of(rd) + "_pool.npz")
     with open(f + ".tmp", "wb") as g:

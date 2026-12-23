@@ -8,10 +8,11 @@ RD = "runs/ftedge_x/trial_1"
 
 def _start(tmp):
     """One start of the job script, python stubbed: run_trial.py's stub notes itself and makes the run directory late."""
-    (tmp / "sites").mkdir(exist_ok=True); (tmp / "bin").mkdir(exist_ok=True)
-    (tmp / "sites" / "activate.sh").write_text('export PROJECT_DIR=%s SCRATCH=%s\n' % (tmp, tmp))
-    (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$1" >> %s/calls\ncase "$1" in *run_trial.py) sleep 1; mkdir -p %s/%s/models;; esac\n' % (tmp, tmp, RD))
-    (tmp / "bin" / "python").chmod(0o755)
+    if not (tmp / "bin").exists():   # written once: a rewrite under a running start hands it an empty or busy file
+        (tmp / "sites").mkdir(); (tmp / "bin").mkdir()
+        (tmp / "sites" / "activate.sh").write_text('export PROJECT_DIR=%s SCRATCH=%s\n' % (tmp, tmp))
+        (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$1" >> %s/calls\ncase "$1" in *run_trial.py) sleep 1; mkdir -p %s/%s/models;; esac\n' % (tmp, tmp, RD))
+        (tmp / "bin" / "python").chmod(0o755)
     e = dict(os.environ, CCORCH_PROJECT_DIR=str(tmp), PATH="%s/bin:%s" % (tmp, os.environ["PATH"]))
     return subprocess.Popen(["bash", os.path.join(ROOT, "analysis/ft_edge/job_traj.sh"), RD, "--", "--x"], env=e,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
