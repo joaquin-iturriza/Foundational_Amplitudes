@@ -211,6 +211,7 @@ def claims():
     for D in ("d4", "d6"):   # the fine-tune over from scratch without each other seed (43, 44)
         for s, v in zip((43, 44), J["edge"][f"{D} F/S all"]["control"]):
             out[D][f"F/S_no{s}"] = f(v["ratio"])
+        out[D]["F/S_all"] = f(J["edge"][f"{D} F/S all"]["all"]["ratio"])
     below = lambda w: [sum(w(J["earlier"][f"d{k} scr/{a}"])["verdict"] == "above" for k in U.KS) for a in ARMS8]   # sizes at which each arm is resolved below from scratch
     n3 = {n: sum(x >= 3 for x in below(w)) for n, w in (("all", lambda v: v["all"]), ("without", lambda v: v["without"]), ("ctl0", lambda v: v["control"][0]), ("ctl1", lambda v: v["control"][1]))}
     out["arms_at_3_sizes"] = {**n3, "ctl_max": max(n3["ctl0"], n3["ctl1"])}
