@@ -68,10 +68,13 @@ def config_diff(run_dir, source):
     return {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
 
 
-def build(run_dir, work):
+def build(run_dir, work, dtype=None):
+    """dtype: float32 or float64 in place of the run's own (rounding_read.py)"""
     from omegaconf import OmegaConf
     cfg = OmegaConf.load(os.path.join(run_dir, "config.yaml"))
     OmegaConf.set_struct(cfg, False)
+    if dtype:
+        cfg.training.dtype = dtype
     D = int(cfg.data.train_subsample)
     cfg.run_dir = work    # the rebuild writes nothing into the run itself; removed at the end
     cfg.warm_start_idx = None
@@ -79,7 +82,7 @@ def build(run_dir, work):
     cfg.plot = False
     cfg.ema = False
     cfg.evaluation.train_subsample = D
-    torch.set_default_dtype(torch.float32)
+    torch.set_default_dtype(torch.float64 if str(cfg.training.get("dtype", "float32")) == "float64" else torch.float32)
     from experiment import AmplitudeExperiment
     exp = AmplitudeExperiment(cfg)
     exp._init()

@@ -154,3 +154,27 @@ def test_resumed_finetune_keeps_its_weights(tmp_path, monkeypatch):
         calls.clear()
         AmplitudeExperiment.init_model(e); AmplitudeExperiment._init_ewc(e)
         assert calls == want, (warm, calls)
+
+
+@pytest.mark.filterwarnings("ignore")
+def test_step24_options(tmp_path):
+    """step 24: the lr multiplier written into the checkpoint reaches every later step of the schedule and passes the gate;
+    the head's factor and float64 reach the config; a plain continuation is unchanged"""
+    import copy, json
+    new = _new(tmp_path)
+    plain = CR.overrides(new, "/tmp/steps")
+    assert not any("head_lr_scale" in o or "training.dtype" in o for o in plain)
+    ck = _ckpt(); up = CR.scale_lr(copy.deepcopy(ck), 7.02)
+    a, b = _resume(ck, 34000), _resume(up, 34000)
+    for e, c in ((a, ck), (b, up)):   # _init_scheduler's restore of the stored lr
+        for g, lr in zip(e.optimizer.param_groups, c["scheduler"]["_last_lr"]):
+            g["lr"] = lr
+    assert CR.gate_state(b, up) == []
+    for _ in range(3):
+        assert abs(b.optimizer.param_groups[0]["lr"] / a.optimizer.param_groups[0]["lr"] - 7.02) < 1e-3
+        a.scheduler.step(); b.scheduler.step()
+    json.dump({"lr_mult": 1.0, "head_scale": 1 / 37.5, "dtype": "float64"}, open(os.path.join(new, "cont_opts.json"), "w"))
+    cfg = CR.resumed_cfg(new, "/tmp/steps")
+    assert cfg.fine_tune.head_lr_scale == 1 / 37.5 and cfg.training.dtype == "float64"
+    e = _resume(ck, 34000); e.model.double()
+    assert CR.gate_state(e, ck) == []

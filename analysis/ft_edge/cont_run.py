@@ -1,7 +1,10 @@
 """ft_edge step 22 Part C (design analysis/ft_edge/step22_design.txt revisions 4-5): one step-21 run continued from its
 kept step-23320 checkpoint (model, optimizer, scheduler) to step 34000 in a new run dir, with checkpoints every 1068
 steps and the adjacent pairs (24388, 24389), (28660, 28661), (33000, 33001); then the trajectory read of those steps.
-    python analysis/ft_edge/cont_run.py <step-21 run dir> <new run dir>     (job_cont.sh, a GPU job on the site)
+    python analysis/ft_edge/cont_run.py <step-21 run dir> <new run dir> [--lr-mult M] [--head-scale H] [--dtype float64]
+    (job_cont.sh, a GPU job on the site). The options are step 24's (step24_design.txt), kept in <new>/cont_opts.json: M times
+    every group's lr for the rest of the schedule, written into the copied checkpoint; H the lr factor of the output layer's
+    mean row (fine_tune.head_lr_scale); the continuation, and its read, in float64.
 1. prepare: <new>/config.yaml, data_stats.json, particle_tokenizer.json, lap_pe_basis.npz copied from the step-21 run,
    <new>/models/model_run0.pt the step-23320 checkpoint (warm_start_idx 0 reads it); the step-21 dir is only read.
 2. gate (revision 5, before any step; exit 3 on a failure): the experiment built as run.py builds the resumed run, save
@@ -17,16 +20,35 @@ steps and the adjacent pairs (24388, 24389), (28660, 28661), (33000, 33001); the
 4. the step checkpoints renamed to absolute steps and kept gzipped in <new>/read/models (with the 23320 start), and
    trajectory.py on <new>/read (the original's config.yaml: theta_0, the parent and the CKA reference as the original's)
    -> <new>/trajectory.json."""
-import glob, gzip, json, os, re, shutil, subprocess, sys
+import argparse, glob, gzip, json, os, re, shutil, subprocess, sys
 
 START, END = 23320, 34000
 GRID = sorted({START + 1068 * j for j in range(1, 11)} | {24389, 28661, 33000, 33001})   # source: the design (rev. 4)
 COPY = ("config.yaml", "data_stats.json", "particle_tokenizer.json", "lap_pe_basis.npz")
+NEW_DIR = re.compile(r"/ftedge_s2[24]_cont_")
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def opts(new):
+    """step 24's options of this continuation; a directory without the file is a plain one (step 22)"""
+    p = os.path.join(new, "cont_opts.json")
+    return json.load(open(p)) if os.path.exists(p) else {"lr_mult": 1.0, "head_scale": 1.0, "dtype": "float32"}
+
+
+def scale_lr(ck, m):
+    """every group's lr times m in a checkpoint dict: the schedule multiplies base_lrs, the first step takes _last_lr"""
+    for g in ck["optimizer"]["param_groups"]:
+        for k in ("lr", "initial_lr"):
+            if k in g:
+                g[k] *= m
+    for k in ("base_lrs", "_last_lr"):
+        ck["scheduler"][k] = [x * m for x in ck["scheduler"][k]]
+    return ck
 
 
 def overrides(new, stepdir):
     """the dotlist that makes the copied config the continuation; each key's reason in its comment"""
+    o = opts(new)
     return [f"run_dir={new}", f"run_name={os.path.basename(new)}", f"exp_name={os.path.basename(os.path.dirname(new))}",
             "warm_start_idx=0",                           # model, optimizer, scheduler from models/model_run0.pt
             f"training.iterations={END - START}",         # the loop counts from 0: 10680 more steps end at 34000
@@ -37,11 +59,13 @@ def overrides(new, stepdir):
             f"training.save_model_at_steps_dir={stepdir}",
             f"training.result_path={new}/result.json",    # never the step-21 trial's sweep result file
             "fine_tune.pretrained_path=null",             # init_model loads it over the warm start (gate b)
-            "fine_tune.linear_probe=false"]               # _init_ewc refits the mu row on a fine-tune (gate b)
+            "fine_tune.linear_probe=false",               # _init_ewc refits the mu row on a fine-tune (gate b)
+            *([f"fine_tune.head_lr_scale={o['head_scale']!r}"] if o["head_scale"] != 1 else []),
+            *([f"training.dtype={o['dtype']}"] if o["dtype"] != "float32" else [])]
 
 
-def prepare(orig, new):
-    assert os.path.abspath(new) != os.path.abspath(orig) and "/ftedge_s22_cont_" in new, (orig, new)
+def prepare(orig, new, o=None):
+    assert os.path.abspath(new) != os.path.abspath(orig) and NEW_DIR.search(new), (orig, new)
     assert not os.path.exists(new), f"{new} exists: a rerun takes a new trial index"
     os.makedirs(os.path.join(new, "models"))
     for f in COPY:
@@ -50,6 +74,12 @@ def prepare(orig, new):
     with gzip.open(os.path.join(orig, "models", f"model_run0_step{START}.pt.gz"), "rb") as fi, \
             open(os.path.join(new, "models", "model_run0.pt"), "wb") as fo:
         shutil.copyfileobj(fi, fo)
+    if o:
+        json.dump(o, open(os.path.join(new, "cont_opts.json"), "w"))
+        if o["lr_mult"] != 1:
+            import torch
+            p = os.path.join(new, "models", "model_run0.pt")
+            torch.save(scale_lr(torch.load(p, map_location="cpu", weights_only=False), o["lr_mult"]), p)
 
 
 def resumed_cfg(new, stepdir, save=True):
@@ -72,7 +102,7 @@ def gate_cfg(orig_cfg, cfg):
         bad.append(f"(c) end {START} + {t.iterations}, T_max {t.increment_steps}")
     if sorted(START + int(k) for k in t.save_model_at_steps) != GRID:
         bad.append(f"(c) save steps {list(t.save_model_at_steps)}")
-    if "/ftedge_s22_cont_" not in str(cfg.run_dir) or str(cfg.run_dir) == str(orig_cfg.run_dir):
+    if not NEW_DIR.search(str(cfg.run_dir)) or str(cfg.run_dir) == str(orig_cfg.run_dir):
         bad.append(f"(e) run_dir {cfg.run_dir}")
     return bad
 
@@ -89,7 +119,7 @@ def gate_state(exp, ck):
     bad = []
     live = ck.get("model_live", ck["model"])
     st = exp.model.state_dict()
-    diff = [k for k in live if k not in st or not torch.equal(st[k].cpu(), live[k].cpu())]
+    diff = [k for k in live if k not in st or not torch.equal(st[k].cpu(), live[k].cpu().to(st[k].dtype))]
     if diff or set(st) != set(live):
         bad.append(f"(b) {len(diff)} tensors differ from the checkpoint, e.g. {diff[:3]}")
     s = exp.scheduler
@@ -113,7 +143,7 @@ def gate(orig, new, stepdir):
     from experiment import AmplitudeExperiment
     cfg = resumed_cfg(new, stepdir, save=False)    # save off: the gate's build writes nothing
     bad = gate_cfg(OmegaConf.load(os.path.join(orig, "config.yaml")), cfg)
-    torch.set_default_dtype(torch.float32)
+    torch.set_default_dtype(getattr(torch, opts(new)["dtype"]))
     exp = AmplitudeExperiment(cfg)
     exp._init(); exp.init_physics(); exp.init_geometric_algebra(); exp.init_data(); exp._init_dataloader()
     exp.init_model(); exp._init_loss(); exp._init_regularization(); exp._init_ewc(); exp._init_optimizer(); exp._init_scheduler()
@@ -131,7 +161,13 @@ def gate(orig, new, stepdir):
 
 def keep_and_read(orig, new, stepdir):
     rd = os.path.join(new, "read"); os.makedirs(os.path.join(rd, "models"))
-    shutil.copyfile(os.path.join(orig, "config.yaml"), os.path.join(rd, "config.yaml"))
+    if opts(new)["dtype"] == "float32":
+        shutil.copyfile(os.path.join(orig, "config.yaml"), os.path.join(rd, "config.yaml"))
+    else:   # trajectory.build follows the config's dtype
+        from omegaconf import OmegaConf
+        cfg = OmegaConf.load(os.path.join(orig, "config.yaml"))
+        OmegaConf.update(cfg, "training.dtype", opts(new)["dtype"], force_add=True)
+        OmegaConf.save(cfg, os.path.join(rd, "config.yaml"))
     shutil.copyfile(os.path.join(orig, "models", f"model_run0_step{START}.pt.gz"),
                     os.path.join(rd, "models", f"model_run0_step{START}.pt.gz"))
     for f in glob.glob(os.path.join(stepdir, "model_run1_step*.pt")):
@@ -151,12 +187,18 @@ def keep_and_read(orig, new, stepdir):
 
 
 def main():
-    gate_only = sys.argv[1] == "--gate"
-    orig, new = (os.path.abspath(p) for p in sys.argv[1 + gate_only:3 + gate_only])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--gate", action="store_true")
+    ap.add_argument("orig"); ap.add_argument("new")
+    ap.add_argument("--lr-mult", type=float, default=1.0)
+    ap.add_argument("--head-scale", type=float, default=1.0)
+    ap.add_argument("--dtype", choices=("float32", "float64"), default="float32")
+    a = ap.parse_args()
+    gate_only, orig, new = a.gate, os.path.abspath(a.orig), os.path.abspath(a.new)
     stepdir = os.environ.get("CONT_STEPDIR") or os.path.join(new, "zz_steps")
     if gate_only:
         sys.exit(3 if gate(orig, new, stepdir) else 0)
-    prepare(orig, new)
+    prepare(orig, new, {"lr_mult": a.lr_mult, "head_scale": a.head_scale, "dtype": a.dtype})
     # the gate in its own process: its build (pools, model) is freed before run.py builds the same again
     if subprocess.run([sys.executable, os.path.abspath(__file__), "--gate", orig, new]).returncode:
         sys.exit(3)

@@ -256,6 +256,26 @@ def jobs(smoke, only_t=()):
 S22C = ("S", "SPatS", "LP", "C")
 
 
+# step 24 (step24_design.txt): the same continuations, seeds 42-44, with one thing changed; new arm -> (step-21 arm, cont_run.py options,
+# GPU-h, wall); 7.02 and 3.77 the measured step ratios at step 23320 (s22_probe_read_r11.json, rho1), 37.5 = sigma_p/sigma_o
+S24 = {"S_up": ("S", ["--lr-mult", "7.02"], 0.3, "00:45:00"),
+       "SPatS_down": ("SPatS", ["--lr-mult", repr(1 / 7.02)], 0.3, "00:45:00"),
+       "LP_down": ("LP", ["--lr-mult", repr(1 / 3.77)], 0.3, "00:45:00"),
+       "S_head": ("S", ["--head-scale", "37.5"], 0.3, "00:45:00"),
+       "SPatS_head": ("SPatS", ["--head-scale", repr(1 / 37.5)], 0.3, "00:45:00"),
+       "LP_head": ("LP", ["--head-scale", repr(1 / 37.5)], 0.3, "00:45:00"),
+       "S_f64": ("S", ["--dtype", "float64"], 0.6, "01:30:00"),
+       "SPatS_f64": ("SPatS", ["--dtype", "float64"], 0.6, "01:30:00"),
+       "LP_f64": ("LP", ["--dtype", "float64"], 0.6, "01:30:00")}
+
+
+def s24_jobs(retry=0):
+    runs = {(r["arm"], r["seed"]): r for r in json.load(open(f"{R}/analysis/ft_edge/data/step21_runs.json"))}
+    return [dict(arm=n, seed=sd, orig=runs[a, sd]["run_dir"], src_rid=runs[a, sd]["rid"], opts=o, gpu_h=h, wall=w,
+                 run_dir=f"runs/ftedge_s24_cont_{n}_ee_ttbar_nlo/trial_{12400 + 10 * i + sd - 42}" + (f"_r{retry}" if retry else ""))
+            for i, (n, (a, o, h, w)) in enumerate(S24.items()) for sd in (42, 43, 44)]
+
+
 def cont_jobs(retry=0):
     """retry n > 0: a new dir trial_<idx>_r<n> (cont_run.prepare refuses an existing dir; the refused attempt's stays)"""
     runs = json.load(open(f"{R}/analysis/ft_edge/data/step21_runs.json"))
@@ -266,19 +286,20 @@ def cont_jobs(retry=0):
 
 
 def submit_cont(a):
-    out, done = f"{R}/analysis/ft_edge/data/step22c_runs.json", []
+    s24 = PICKS == "s24"
+    out, done = f"{R}/analysis/ft_edge/data/{'step24' if s24 else 'step22c'}_runs.json", []
     taken = {r["run_dir"] for r in json.load(open(out)) if r.get("rid")} if os.path.exists(out) else set()
-    for j in cont_jobs(a.retry):
+    for j in (s24_jobs if s24 else cont_jobs)(a.retry):
         tag = f"ee_ttbar_nlo {j['arm']} {j['seed']}"
         if a.only and not re.search(a.only, tag):
             continue
         assert a.dry or j["run_dir"] not in taken, f"{j['run_dir']} already submitted (step22c_runs.json)"
         # 0.3 GPU-h: step 21's slowest 34000-step training 47.4 min x 10680/34000 = 15 min, plus the gate's build, the
         # sigma stage and the read of 15 checkpoints; --time 00:45:00 ~1.8x that
-        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", "0.3", "--allow-dirty",   # other studies' uncommitted files: the job runs the pushed commit
+        cmd = ["site", "submit", a.site, "FA", "analysis/ft_edge/job_cont.sh", "--item", "ft_edge", "--est-gpu-hours", str(j.get("gpu_h", 0.3)), "--allow-dirty",   # other studies' uncommitted files: the job runs the pushed commit
                *(["--no-sync", "--allow-stale"] if a.no_sync else []), "--disk-gb", a.disk_gb,
-               "--note", f"ft_edge step 22 Part C {tag}", "--hdr=--time=00:45:00",
-               *(["--hdr=--mem=16G"] if a.site == "ccin2p3" else []), "--hdr=--cpus-per-task=4", "--", j["orig"], j["run_dir"]]
+               "--note", f"ft_edge step {'24' if s24 else '22 Part C'} {tag}", f"--hdr=--time={j.get('wall', '00:45:00')}",
+               *(["--hdr=--mem=16G"] if a.site == "ccin2p3" else []), "--hdr=--cpus-per-task=4", "--", j["orig"], j["run_dir"], *j.get("opts", [])]
         print(tag, j["orig"], "->", j["run_dir"])
         if a.dry:
             print("  " + " ".join(cmd)); continue
@@ -304,12 +325,12 @@ def main():
     ap.add_argument("--retry", type=int, default=0, help="s22c: attempt n of a continuation, dir trial_<idx>_r<n>")
     ap.add_argument("--only", default=None, help="regex on '<target> <arm> <seed>'")
     ap.add_argument("--idx-add", type=int, default=0, help="a rerun under new trial indices (idx + this, 3..7: an arm's seeds sit at +0..2 and the next arm at +10)")
-    ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s21", "s22", "s22c", "s23"), default="s2", help="s22c: step 22 Part C's continuations; s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
+    ap.add_argument("--picks", choices=("s2", "s3", "s7", "s11", "s13", "s14", "s15", "s16", "s17", "s18", "s21", "s22", "s22c", "s23", "s24"), default="s2", help="s22c: step 22 Part C's continuations; s24: step 24's; s3: step 6, the arms at the batch-searched step-3 picks; s7: step 10, the step-7 picks (S, F) at seeds 42-44; s11: step 11, step 6's six arms at the step-7 picks")
     ap.add_argument("--seeds", type=int, nargs="+", default=None, help="other seeds (step 21's 'unresolved at 3 seeds': 45 46 47 under --idx-add 3)")
     a = ap.parse_args()
     global PICKS, SEEDS
     PICKS = a.picks
-    if PICKS == "s22c":
+    if PICKS in ("s22c", "s24"):
         return submit_cont(a)
     if PICKS == "s22":   # step 22's control at seeds 42-47 under its own fresh indices (2400+)
         SEEDS = (42, 43, 44, 45, 46, 47)
