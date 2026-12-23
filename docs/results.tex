@@ -1033,8 +1033,9 @@ the process's unitary-gauge tree diagrams of couplings squared times propagator 
 catalog\_v4 process (loop-induced, $Z'$, 2HDM; D919), it was asked whether it fails on held-out processes such as
 $d\bar d\to ZZZ$, and whether those failures sit where a probe's $T_g$ level lies outside its trained neighbours' (D915).
 Two pretrainings identical but for the target ($\mu$P L-GATr slim, catalog\_v4's training recipe, the step-2 design of
-\code{fg\_preproc}, one seed each) were read on the design's held-out sets, zero-shot, and on their own validation events
-(\code{analysis/fg\_preproc/pair\_read.py}). $m=\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per
+\code{fg\_preproc}, one seed each) were read without fine-tuning on the design's held-out sets, processes outside the pretraining catalogue and pretraining
+processes at an energy window or cut they were not trained at (both are called held-out probes, and their reads zero-shot, in
+this section), and on their own validation events (\code{analysis/fg\_preproc/pair\_read.py}). $m=\mathrm{med}\,|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ per
 process; $d_g$ is how far a probe's median $T_g$ lies outside the range of the median $T_g$ of the trained processes with
 its final-state particle counts. $T_g$ is the better target on the medians of these groups: the median $\log_{10}(m_g/m_R)$ is
 $-0.079$ over the $261$ held-out probes inside that range, $-0.037$ over the $91$ outside it and $-0.061$ over the $1153$
@@ -1346,7 +1347,7 @@ is $-6.14$; the $T_R$ run is low on $21$, by less, and its largest miss there is
 $s\bar s\to W^+e^-\bar\nu_e$, is in the group of $208$.
 \par
 \emph{Where the jump comes from.} As a stand-in for the network's guess we fit the trained processes' median $T$
-linearly on their species counts. A guess additive in the counts holds when $\ln F$ changes with content as
+linearly on their particle counts (each final-state and beam species, and the multiplicity). A guess additive in the counts holds when $\ln F$ changes with content as
 $\ln|\mathcal M|^2$ does, by an amount per particle. $F_R$ keeps one form for every process: its coupling powers count coupling orders and its
 antenna depends on the momenta alone. $F_g$ changes form with the gluons (Eq.~\eqref{eq:fg}): without an external
 gluon every internal line enters with its propagator factor, with one the antenna $R$ takes the lines between quark
@@ -1356,7 +1357,7 @@ checks follow. Refitting with every species count also multiplied by $[n_g>0]$, 
 must remove $T_g$'s miss and leave $T_R$'s. And of the four parts of
 $T_g=T_R+[n_g=0]\ln R-\ln X_P+(\ln F_P-\ln F_g)$, each fitted in the same way, the propagator part $-\ln X_P$ must
 carry the miss. Here $R$ is $F_R$'s colour antenna, $n_g$ the number of external gluons, $X_P$ the sum of
-Eq.~\eqref{eq:fg} with every coupling set to $1$, and $F_P$ is $F_g$ with $F_R$'s coupling powers in place of its
+Eq.~\eqref{eq:fg} with every coupling set to $1$ (with an external gluon, the mean over diagrams that multiplies $R$), and $F_P$ is $F_g$ with $F_R$'s coupling powers in place of its
 couplings. The antenna part $[n_g=0]\ln R$ is the antenna $F_R$ divides out and $F_g$ does not where no gluon is
 external. $T_R$ missing as much, or the antenna part or the coupling part $\ln F_P-\ln F_g$ carrying the miss, would
 refute it (\code{analysis/fg\_preproc/pair\_why.py}). The checks use the fit's miss of each part, not the part's size
@@ -1547,7 +1548,7 @@ gluon is added, over those $9$ of the $27$: the median of the true change (fille
 error (open). Second row, left: no network, the median distance $|\hat T-T|$ of a held-out process's level, here $T=L$, from a linear fit
 $\hat T$ of the pretraining processes' levels on their particle counts, for one fit over all processes (filled) and for a fit
 with a second set of coefficients for processes with an external gluon (the split fit, open). Second row, right: the true change on
-the same $9$ processes, split into the parts by which $\ln(|\mathcal M|^2/F_g)$ differs from $\ln(|\mathcal M|^2/F_R)$: the
+the same $9$ processes, split into the change of $\ln(|\mathcal M|^2/F_R)$ and the parts by which $\ln(|\mathcal M|^2/F_g)$ differs from it: the
 propagators, the colour antenna and the couplings, defined in the text. Each point is a median over
 processes of medians over events, so the points add up only approximately.}
 \label{fig:fgpair_level}
