@@ -1,0 +1,38 @@
+A decided setup stays in force for every study: proposal, draft 1 (2026-12-23). Not reviewed, not built.
+
+What failed
+  D946 ("the preprocessing is V/B-U now, not V/B", 2026-12-14) was recorded with covers "loop_r" only. Three places kept V/B:
+  - .claude/context/fa-canonical-setup.txt, target row: "except a V/B fine-tune ... [D748]"; workers copy from it;
+  - config/decided.yaml: the D706 rows carry `unless: target_over_born true (D748)`, and no row names the loop target, so
+    lr_law.require_audit passed every V/B sweep config;
+  - .claude/hooks/submit_guard.py no longer calls tools/decided.py (dropped in design C10), so a job script's overrides
+    are checked by nothing. config/decided.yaml's header still says they are.
+  D561 has the same shape: covers "selective_rescale" only, absent from finetune_mechanism's section when it was reopened.
+
+Proposal (three parts; no new tool)
+  1. One table. A decision that fixes a setup value becomes a row of config/decided.yaml in the turn it is recorded. The
+     loop target's row is the refusal the loop_r worker is adding at config load: that code reads the row, or the row
+     points to it, one rule in one place. A test asserts that fa-canonical-setup.txt names each row's decision.
+  2. One check at load. The run itself (where experiment.refuse_per_process_std already refuses) calls decided.departures on
+     its resolved config, so a sweep, a job script, a rerun and a fine-tune are covered alike. It names the decision;
+     decided_exempt {key: D<n>} is the only way past, for new runs.
+  3. Reopening. Before a closed study is reopened, or a words-check brief is written, `site decisions` is searched by the
+     setting's name (rescale, V/B), not only by the study's name; the hits go verbatim into the brief. One line for
+     words-check.md and study-worker.md, as a diff for Joaquin through claudemd-keeper; not written yet.
+
+Cases
+  new sweep or job script on V/B .............. refused at load (2); sweeps already at submission (lr_law)
+  rerun of an old V/B run by a script ......... refused at load; exempt only with a D<n>
+  evaluation or reading of an old run ......... never refused: only training is checked
+  resume or warm start of a running job ....... not refused: the check is on new runs, a restart keeps its config
+  fine-tune from a V/B parent onto V/B - U .... the target passes; whether the parent is allowed is D922 against D964, open
+  tree-level process .......................... the D706 rows, unchanged
+  loop-induced process (no Born) .............. V/B undefined, stays on R; the row must not match it
+  constant V/B kept on R (D375) ............... target_over_born_on_r, must pass
+  U = 0 on a process .......................... V/B - U equals V/B: the check reads the config, not the values
+  a decision changed later .................... its row changes in the same commit; the old D<n> no longer exempts
+  a decision with narrow covers ............... (1) puts the value in the table whatever its covers say
+  a CPU analysis or figure on V/B ............. NOT covered by 1 or 2; only by the closed steps and (3)
+  a study reopened by a words-check ........... (3); depends on the search being made, so not certain
+  the table and the context file disagree ..... the test fails
+  a wrong refusal ............................. fixed with a replay test, never routed around
