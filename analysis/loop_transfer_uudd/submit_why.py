@@ -29,7 +29,7 @@ VBSU = ["data.target_loop_subtract=U", "data.target_loop_factor_forward=true", "
 L22 = "runs/ltu_pre_vb_L22tf32off/trial_0095_rerunvbsu"
 PRE = {"L22ddg": ("whyL22ddg", ["data.processes_file=recipes/ltu_mk_L22ddg.yaml"]),
        "self": ("whyself", [f"data.processes_file=recipes/transfer_probe_{P}.yaml", "data.train_draw=seed",
-                            f"data.train_rows_add={ROWS}"])}
+                            f"++data.train_rows_add={ROWS}"])}
 T_PRE, H_PRE = "05:15:00", 3.4   # L22ddg trained 3.36 h on a V100 (2026-12-08); 1.5 x + 15 min
 H_FT = {4: 0.1, 5: 0.15, 6: 0.25, 7: 0.45, 8: 0.45}   # loop_r step 9's estimates (m9_submit.sh)
 
