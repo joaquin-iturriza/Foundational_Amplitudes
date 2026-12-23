@@ -15647,7 +15647,7 @@ $2.8\times10^{-3}$ and for every fine-tune, six for the others), bands the lowes
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s22b_weights.pdf}
 \caption{At batch $710$ and learning rate (lr) $2.9\times10^{-2}$ the blocks' weights move several times their own norm away from the start and
-come partly back; at the other settings they stay within about one norm. The head moves further, up to several norms, at every setting. One-loop $e^+e^-\to t\bar t$, target $V/B$,
+come partly back; at the other settings they stay within about one norm. The head ends between one and about six norms away, furthest in the fine-tune with the fitted head at batch $385$. One-loop $e^+e^-\to t\bar t$, target $V/B$,
 $D_{\rm train}=3162$, $T=34000$ steps. With $\theta_g(k)$ the weights of group $g$ (each block, the embedding, the head) at step $k$ and
 $\Delta_g(k,k')=|\theta_g(k)-\theta_g(k')|/|\theta_g(k')|$, from top to bottom: the median over the eight blocks of the distance from the
 start, the head's distance from the start, the median over groups of the change per step since the previous checkpoint $k'$, and the norm of the
@@ -15882,13 +15882,13 @@ one step after another one.}
 
 \begin{figure}[H]\centering
 \widerow{\includegraphics{../analysis/ft_edge/figs/ft_edge_s22c_traj.pdf}}
-\caption{While the median error of the networks at the parent's standardization comes closer to that of the network at the target's own, at the end of training, the blocks' weights hardly move; the heads still do. The runs of Fig.~\ref{fig:ftedge_s22c_ratio}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. In reading order: median
+\caption{While the median error of the networks at the parent's standardization comes closer to that of the network at the target's own, in the last $1000$ steps, neither the blocks' weights nor the head's move visibly further from the start. Before that, from $k/T=0.686$ on, only the heads do. At the end every network's error is below that of the linear fit on its own last representation. The runs of Fig.~\ref{fig:ftedge_s22c_ratio}: one-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. In reading order: median
 $|\ln r|$ on the validation events, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; the same over that on the training events; the same over that of a linear fit on the last
 representation; the median over blocks of $\Delta_g(k,0)$, the distance $|\theta_g(k)-\theta_g(0)|/|\theta_g(0)|$ of the weights from the start; the head's distance; the median over
 weight groups of the change per step since the previous checkpoint $k'$; the norm of the optimizer's momentum. $\mu$, $\sigma$: the mean and width that standardize the target (the parent's for both fine-tunes); all networks train at batch $385$ and learning rate (lr) $1.8\times10^{-3}$; ``fitted head'': the output layer first fitted with the parent's other weights fixed; ``its head'': the parent's output layer kept. Lines: geometric mean over seeds, bands the lowest and
 highest seed. Vertical line: from here on the runs are continued with a checkpoint every $1068$ steps. Open markers: checkpoints one step after another one, whose change per step is that of a single step and not the mean over many. Horizontal lines: a ratio of one.}
 \label{fig:ftedge_s22c_traj}
-% allow: 3162 34000 1068 0 385 1.8 10 because the training size, the setting, the horizon, the checkpoint spacing and the start's step
+% allow: 3162 34000 1068 1000 0.686 0 385 1.8 10 because the training size, the setting, the horizon, the checkpoint spacing and the start's step
 % figure: analysis/ft_edge/data/s22c_traj_spec.json (s22c_read.py @51e20f96a) drawn by tools/plot.py
 \end{figure}
 
