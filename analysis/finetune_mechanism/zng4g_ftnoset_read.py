@@ -60,15 +60,11 @@ def main():
                 raw.update({k: dict(v, site=site) for k, v in site_python(REMOTE, args, "ZNGR1", site=site).items()})
         json.dump(raw, open(cache, "w"))
     base = analyse(json.load(open(os.path.join(HERE, "data", "zng4g_readout_raw.json"))))[b]
-    k2 = base["std"] ** 2   # these runs ran under target_stats=own: their std is the Z+4g pool's, S's (per-run std: zng4g_ps_read.py; the run dirs are no longer on CC, read 2026-12-21)
+    k2 = base["std"] ** 2
     r1 = json.load(open(os.path.join(HERE, "data", f"zng4g_r1_b{b}.json")))
     r1raw = json.load(open(os.path.join(HERE, "data", f"zng4g_r1_raw_b{b}.json")))
     curves = {"F": [np.array(c) for c in base["curves"]["F"]]}
     best = {"F": r1["best"]["F"], "Sf": r1["best"]["Sf"]}
-    sf_ch = min((v for k, v in r1raw.items() if k.startswith(f"Sfx|{b}|t")), key=lambda v: v["val_loss"])
-    curves["Sf"] = [np.array(c) * k2 for c in [sf_ch["val_mse_curve"]] + [r1raw[f"Sfx|{b}|s{s}"]["val_mse_curve"]
-                                                                          for s in (43, 44)]]   # for its blow-ups
-    assert np.allclose([c.min() for c in curves["Sf"]], best["Sf"], rtol=1e-6), "Sf curves are its best's seeds"
     chosen, trials, ft_seeds = {}, {}, {}
     for arm in names:
         ts = [(int(k.split("|")[2][1:]), v) for k, v in raw.items() if k.startswith(f"{arm}|{b}|t")]
@@ -128,20 +124,37 @@ def main():
 
 
 def plot(res, curves):
-    """Each arm's seed geometric mean with a one-s.d. bar, one named row per arm (means_fig)."""
-    from means_fig import ranked_means, curves_fig, XLABEL
+    import plot_style as ps
+    from matplotlib.ticker import NullFormatter
     b = res["batch"]
-    arms = [("S", "from scratch"),   # S8, the old 8-trial reference, is not drawn: the figure compares the searched arms only
-            ("Sf", "from scratch, log-rescaled momenta and pair logs"),
-            ("F", "fine-tuned, current setup: 28-process parent\nwith log-rescaled momenta and pair logs"),
-            ("Fn", "fine-tuned, 28-process parent\nwithout log-rescaled momenta and pair logs"),
-            ("Fg", "fine-tuned, 9-process parent\nwithout log-rescaled momenta and pair logs")]
-    rows = [(lab, res["best"][k], len(res["blowups"].get(k, []))) for k, lab in arms if k in res["best"]]
-    ranked_means(os.path.join(HERE, "figs", f"zng4g_ftnoset_b{b}"),
-                 [(None, rows)], xlabel=r"$\mathrm{MSE}_{\rm val,\,best}(\ln|\mathcal{M}|^2)$, " + f"batch {b}",
-                 xticks=[0.01, 0.02, 0.03] if b == "128" else [0.02, 0.05, 0.1])
-    curves_fig(os.path.join(HERE, "figs", f"zng4g_ftnoset_curves_b{b}"),
-               [(lab, curves[k]) for k, lab in arms if k in curves])
+    arms = [("S", "from scratch", ps.C.blue, "o"), ("Sf", "from scratch +\nboth settings", ps.C.grey, "D"),
+            ("F", "fine-tuned,\nparent with settings", ps.C.vermillion, "s"),
+            ("Fn", "fine-tuned,\nparent without settings", ps.C.green, "^")]
+    if b == "128":
+        arms.insert(1, ("S8", "from scratch,\n8-trial search", ps.C.blue, "o"))
+    if "Fg" in res["best"]:
+        arms.append(("Fg", "fine-tuned,\n9-process parent", ps.C.purple, "v"))
+    fig, axs = ps.figure(ncols=2, nrows=2)
+    a, l, c, leg = axs[0][0], axs[0][1], axs[1][0], axs[1][1]
+    for i, (k, lab, col, m) in enumerate(arms):
+        v = res["best"][k]
+        a.plot(np.full(len(v), i) + np.linspace(-0.15, 0.15, len(v)), v, m, color=col, label=lab,
+               mfc="none" if k == "S8" else col)
+        if k in curves:
+            for cv in curves[k]:
+                c.plot((np.arange(len(cv)) + 1) / len(cv), cv, color=col)
+        if k in res["trials"]:
+            l.plot([t[0] for t in res["trials"][k]], [t[1] for t in res["trials"][k]], m, color=col)
+    a.set_xticks([]); a.set_xlim(-0.5, len(arms) - 0.5)   # arms named by the legend
+    a.set_yscale("log"); a.set_xlabel(f"arm, batch {b}"); a.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
+    l.set_xscale("log"); l.set_yscale("log"); l.xaxis.set_minor_formatter(NullFormatter())
+    l.set_xlabel("learning rate"); l.set_ylabel(r"best MSE$(\log|\mathcal{M}|^2)$")
+    c.set_yscale("log"); c.set_xlabel(f"fraction of the run, batch {b}")
+    c.set_ylabel(r"validation MSE$(\log|\mathcal{M}|^2)$")
+    ps.process_label(a, r"$q\bar q\to Z+4g$")
+    ps.legend_cell(leg, [a])
+    ps.save(fig, os.path.join(HERE, "figs", f"zng4g_ftnoset_b{b}"))
+
 
 if __name__ == "__main__":
     main()
