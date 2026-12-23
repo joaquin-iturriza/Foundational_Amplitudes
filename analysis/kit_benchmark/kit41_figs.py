@@ -124,21 +124,26 @@ def one(recs, xl, name):
           "xlabel": xl, "row_in": 0.26, "band": 3, "join": False, "legend": "upper left", "legend_pt": "min"}, f"scalars/ttg_{name}_seeds")
 
 
+def bench_scores(J, runs):
+    """{score: {arm: {stratum: [per seed]}}} of the benchmark's own scores, runs {arm: its tag}"""
+    out = {k: {} for k in SCORES}
+    for a, t in runs.items():
+        rs = [J[f"kit_A_{TTG}_n100000_t1831_{t}_seeds_seed{s}"] for s in (42, 43, 44)]
+        for k in SCORES:
+            out[k][a] = {n.split("/")[0]: [abs(r["slopes"][n]["pred"] - r["slopes"][n]["truth"]) for r in rs] for n in rs[0]["slopes"]} if k == "exponent" else \
+                {n.split("/")[1]: [abs(r["strata"][n][k]) for r in rs] for n in rs[0]["strata"]}
+    return out
+
+
 def bench():
     J = {**load(RF + "kit_result_kit41.json")["runs"], **(load(RF + "kit_result_kit44.json")["runs"] if K44 else {})}
     me, refs = ("mantenna", ("final", "factor_1668", "factor_0353")) if K44 else ("final", ("factor_1668", "factor_0353"))
-    R = {a: [J[f"kit_A_{TTG}_n100000_t1831_{t}_seeds_seed{s}"] for s in (42, 43, 44)] for a, t in RUNS.items()}
+    ALL_T = bench_scores(J, RUNS)
     lab = lambda st: "whole bulk" if st == "bulk" else next(q[2] for f, q in LIM.items() if st.startswith(f))
     out = {}
     for k, xl in SCORES.items():
-        recs = []; T = {a: {} for a in ARMS}
-        for a, rs in R.items():
-            if k == "exponent":
-                for n in rs[0]["slopes"]:
-                    T[a][n.split("/")[0]] = [abs(r["slopes"][n]["pred"] - r["slopes"][n]["truth"]) for r in rs]
-            else:
-                for n in rs[0]["strata"]:
-                    T[a][n.split("/")[1]] = [abs(r["strata"][n][k]) for r in rs]
+        recs, T = [], ALL_T[k]
+        for a in RUNS:
             for st in ("bulk", *LIM):
                 n = next((q for q in T[a] if q in (st, f"{st}_1e-07_1e-06", f"{st}_0.0001_0.001") and (st != "coll_tg" or "0.0001" not in q)
                           and (st != "soft_x" or "0.0001" not in q)), None)
