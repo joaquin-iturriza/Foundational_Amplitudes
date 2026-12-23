@@ -258,15 +258,15 @@ S22C = ("S", "SPatS", "LP", "C")
 
 # step 24 (step24_design.txt): the same continuations, seeds 42-44, with one thing changed; new arm -> (step-21 arm, cont_run.py options,
 # GPU-h, wall); 7.65 and 4.55 the measured step ratios over the three pairs (step22c_check.json), 37.5 = sigma_p/sigma_o
-S24 = {"S_up": ("S", ["--lr-mult", "7.65"], 0.27, "00:30:00"),
-       "SPatS_down": ("SPatS", ["--lr-mult", repr(1 / 7.65)], 0.27, "00:30:00"),
-       "LP_down": ("LP", ["--lr-mult", repr(1 / 4.55)], 0.27, "00:30:00"),
-       "S_head": ("S", ["--head-scale", "37.5"], 0.27, "00:30:00"),
-       "SPatS_head": ("SPatS", ["--head-scale", repr(1 / 37.5)], 0.27, "00:30:00"),
-       "LP_head": ("LP", ["--head-scale", repr(1 / 37.5)], 0.27, "00:30:00"),
-       "S_f64": ("S", ["--dtype", "float64"], 0.55, "01:00:00"),
-       "SPatS_f64": ("SPatS", ["--dtype", "float64"], 0.55, "01:00:00"),
-       "LP_f64": ("LP", ["--dtype", "float64"], 0.55, "01:00:00")}
+S24 = {"S_up": ("S", ["--lr-mult", "7.65"], 0.3, "00:30:00"),
+       "SPatS_down": ("SPatS", ["--lr-mult", repr(1 / 7.65)], 0.3, "00:30:00"),
+       "LP_down": ("LP", ["--lr-mult", repr(1 / 4.55)], 0.3, "00:30:00"),
+       "S_head": ("S", ["--head-scale", "37.5"], 0.3, "00:30:00"),
+       "SPatS_head": ("SPatS", ["--head-scale", repr(1 / 37.5)], 0.3, "00:30:00"),
+       "LP_head": ("LP", ["--head-scale", repr(1 / 37.5)], 0.3, "00:30:00"),
+       "S_f64": ("S", ["--dtype", "float64"], 0.6, "01:00:00"),
+       "SPatS_f64": ("SPatS", ["--dtype", "float64"], 0.6, "01:00:00"),
+       "LP_f64": ("LP", ["--dtype", "float64"], 0.6, "01:00:00")}
 
 
 def s24_jobs(retry=0):

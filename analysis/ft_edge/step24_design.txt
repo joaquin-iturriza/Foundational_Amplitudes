@@ -18,7 +18,7 @@ What is known (par:ftedge_onestep; Part C's continuations, data/step22c_{traj,ch
 (28660, 28661), (33000, 33001) D is 7.05, 8.07, 7.86x (SPatS) and 4.30, 4.90, 4.46x (LP) that of S: geometric means 7.65 and 4.55.
 E over the six steps is 10.1x (SPatS) and 5.90x (LP) that of S. At k = T E is 5.89x (band 1.30) and 2.18x (band 1.35).
 At these steps the networks at the parent's standardization oscillate: one step changes the output by 1.1-1.7x the error, mostly against it
-(cosine 0.72-0.99), and E after the step is 0.61-0.71 of E before it, in phase in every seed; S does not (1.11, 1.07, 0.82).
+(cosine 0.72-0.99), and E after the step is 0.61-0.71 of E before it, in phase in seeds 42-44 (of SPatS at 24388 and 28660, 46 and 47 rise and 45 falls); S does not (1.11, 1.07, 0.82).
 The blocks end equally far from their start in LP and SPatS (0.67), so the distance the weights move does not tell them apart.
 "The step sets the error" fits these reads and was never tested.
 Prior work searched: docs/results.tex (par:ftedge_onestep, _firststep, _curv, _fittedhead: the head's lr at 0 and 0.1 from the
@@ -61,9 +61,9 @@ Reads. mid: E_mid = the geometric mean of E over the six steps of the three pair
  phase is shown. end: k = T. For a pair (X, Y), X at the parent's standardization and Y at the target's own:
  residual q = E(X)/E(Y), geometric means over seeds 42-44, b = exp(2 se of ln q) from the per-seed values;
  share s = ln q / ln q0, q0 = E(SPatS)/E(S) for a, b, d, f and E(LP)/E(S) for c, e, from the controls at the same read and seeds
- (mid 10.1 and 5.90, end 5.9 and 2.2). Beside q: q over the pair's D ratio.
+ (mid 10.1 and 5.90, end 5.26 and 2.24). Beside q: q over the pair's D ratio.
  Pairs: a (SPatS, S-up), b (SPatS-down, S), c (LP-down, S), d (SPatS-head, S), e (LP-head, S), f (SPatS, S-head).
- The edge at a small step: h = E(LP-down)/E(SPatS-down), both at S's step, against E(LP)/E(SPatS) of the controls (0.59 mid, 0.37 end).
+ The edge at a small step: h = E(LP-down)/E(SPatS-down), both at S's step, against E(LP)/E(SPatS) of the controls (0.59 mid, 0.43 end).
  What the weights do: the distance from the start and the change per step, per block and head (trajectory.py dist_rel, step_rel), of every new
  arm against its control, in a figure.
  Shown beside, without a label: MSE(ln V/B) on validation and training events, the train median, theta_sel's test median, D, E against D.
@@ -73,10 +73,11 @@ Outcome rule, in this order, for each pair and each read:
  1. pairs a, b, c: the geometric mean of D(X)/D(Y) over the pairs (mid), or D(X)/D(Y) at 33000 as well (end), outside [1/1.5, 1.5]: "step not matched", no label at
     that read; m is corrected once by the measured ratio and the pair rerun. (Pairs d, e, f change one layer's step and have no such condition.)
  2. |s| <= 0.25: "closed".  3. s < -0.25: "overshoots".  4. s >= 0.75: "open".  5. otherwise "part", with s. b is told beside every label, and a label whose s moves
-    past its limit within b is told as unresolved. (For c and e at the end q0 is 2.2 and b about 1.4: s resolves only about 0.4, a weak label.)
+    past its limit within b is told as unresolved. c and e take their label at mid only (q0 5.90, b 1.08): at the end
+    q0 is 2.24 and b 1.32, which moves s by 0.34, so there q is told with b and no label.
  From scratch: "the step sets the error" at a read = a and b closed; "it does not" = a and b open; a closed, b open = "a large step is
  enough to make S as bad, a small one does not repair SPatS"; any other combination is told pair by pair.
- Fine-tune: c closed = "at S's step the fine-tune is as good as S"; the edge: h < 1/b = "the pretraining's lead survives at the small step", h > b = "reversed",
+ Fine-tune (mid): c closed = "at S's step the fine-tune is as good as S"; the edge: h < 1/b = "the pretraining's lead survives at the small step", h > b = "reversed",
  otherwise "no lead resolved".
  "Through the output layer" = d and f closed; e says the same of the fine-tune.
  Rounding, at the end only: Q/E(T) <= 0.1 for all networks: "small in the output", otherwise "possible". g(X) = E(X-f64)/E(X), paired by seed: g < 1/b: "rounding
@@ -88,6 +89,10 @@ What changes next
  step closed, not through the output layer: the body's step is the lever: the schedule (warmup length, decay) by a DyHPO search (D241; own design).
  a closed with b open, or both open: the state at k = 23320 is worse: the read moves to the representation before it (the last block's linear fit, 3x worse
    at the parent's standardization) and the same exchange starts from earlier checkpoints.
+ overshoots: at equal step the other standardization is the worse one: the step's effect is larger than the gap, and the pair's q over its D ratio is read before
+   anything is built on it; no remedy follows.
+ edge h: survives: the small step goes with every later fine-tune design as an arm; reversed or no lead: the lead at k = T owes to the large step, and the
+   comparison is repeated from an earlier checkpoint before the pretraining is said to add nothing.
  part: the same exchange from the end of the warmup (kept step 3540), where the fine-tune has lost most of its lead: whether the rest is state built up between
    the two checkpoints.
  rounding costs: every one-loop comparison at the parent's standardization at this accuracy is rerun or restated, S-f64 runs, and float64 for the last
@@ -99,8 +104,8 @@ Cases. Gate refusal (exit 3, nothing trained; it also checks lr x weight decay p
  run.py, dataset.py or optim/. Kernel summation order makes repeats differ (sd of the val median about 1% of it): far below b.
 Not in this design, still open in the section: why the errors are large at |cos theta_t| > 0.99.
 
-Cost on CC: arms 1-6, 18 x 0.27 = 4.9 GPU-h (Part C's continuations: at most 16 min each, queue included; wall 30 min); arm 7, 6 x ~0.55 = 3.3 (float64
- taken as 2x, not measured; wall 1:00); read 8 ~0.15. About 8.4 GPU-h, 15 at the walls. Disk ~30 MB kept a job, 0.8 GB.
+Cost on CC: arms 1-6, 18 x 0.3 = 5.4 GPU-h (Part C's continuations: 15:54 to 19:08 min each by sacct; wall 30 min, 1.6x the slowest); arm 7, 6 x ~0.6 = 3.6 (float64
+ taken as 2x, not measured; wall 1:00); read 8 ~0.15. About 9.2 GPU-h, 15 at the walls. Disk ~30 MB kept a job, 0.8 GB.
 Figures. (i) E(k) along k/T, columns: step exchanged, output layer only, float64; the controls in every column. (ii) E against D at the
  three pairs, both phases, all arms and the controls (the controls' points drawn first: they need no run). (iii) q at both reads for every pair, bars b,
  lines at 1 and q0. (iv) distance from the start per block and head, each new arm against its control.
