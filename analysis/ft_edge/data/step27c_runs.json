@@ -202,5 +202,107 @@
   "run_dir": "runs/ftedge_s27_cont_S_down3540_ee_ttbar_nlo/trial_12532",
   "rid": "FA-ccin2p3-5239e458",
   "err": null
+ },
+ {
+  "arm": "SPatS_down3540_m40",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11710",
+  "src_rid": "FA-ccin2p3-707be480",
+  "opts": [
+   "--lr-mult",
+   "0.02481389578163772",
+   "--start",
+   "3540"
+  ],
+  "gpu_h": 0.8,
+  "wall": "01:30:00",
+  "run_dir": "runs/ftedge_s27_cont_SPatS_down3540_m40_ee_ttbar_nlo/trial_12540",
+  "rid": "FA-ccin2p3-13f95c1a",
+  "err": null
+ },
+ {
+  "arm": "SPatS_down3540_m40",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11711",
+  "src_rid": "FA-ccin2p3-972641b7",
+  "opts": [
+   "--lr-mult",
+   "0.02481389578163772",
+   "--start",
+   "3540"
+  ],
+  "gpu_h": 0.8,
+  "wall": "01:30:00",
+  "run_dir": "runs/ftedge_s27_cont_SPatS_down3540_m40_ee_ttbar_nlo/trial_12541",
+  "rid": "FA-ccin2p3-d4545589",
+  "err": null
+ },
+ {
+  "arm": "SPatS_down3540_m40",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_spats_ee_ttbar_nlo/trial_11712",
+  "src_rid": "FA-ccin2p3-f2e8449b",
+  "opts": [
+   "--lr-mult",
+   "0.02481389578163772",
+   "--start",
+   "3540"
+  ],
+  "gpu_h": 0.8,
+  "wall": "01:30:00",
+  "run_dir": "runs/ftedge_s27_cont_SPatS_down3540_m40_ee_ttbar_nlo/trial_12542",
+  "rid": "FA-ccin2p3-427c2b8a",
+  "err": null
+ },
+ {
+  "arm": "S_down3540_m40",
+  "seed": 42,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11700",
+  "src_rid": "FA-ccin2p3-f09b9ff9",
+  "opts": [
+   "--lr-mult",
+   "0.02481389578163772",
+   "--start",
+   "3540"
+  ],
+  "gpu_h": 0.8,
+  "wall": "01:30:00",
+  "run_dir": "runs/ftedge_s27_cont_S_down3540_m40_ee_ttbar_nlo/trial_12550",
+  "rid": "FA-ccin2p3-807b2302",
+  "err": null
+ },
+ {
+  "arm": "S_down3540_m40",
+  "seed": 43,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11701",
+  "src_rid": "FA-ccin2p3-e96fc1bc",
+  "opts": [
+   "--lr-mult",
+   "0.02481389578163772",
+   "--start",
+   "3540"
+  ],
+  "gpu_h": 0.8,
+  "wall": "01:30:00",
+  "run_dir": "runs/ftedge_s27_cont_S_down3540_m40_ee_ttbar_nlo/trial_12551",
+  "rid": "FA-ccin2p3-be9697ca",
+  "err": null
+ },
+ {
+  "arm": "S_down3540_m40",
+  "seed": 44,
+  "orig": "runs/ftedge_s21_scr_ee_ttbar_nlo/trial_11702",
+  "src_rid": "FA-ccin2p3-7e96e80d",
+  "opts": [
+   "--lr-mult",
+   "0.02481389578163772",
+   "--start",
+   "3540"
+  ],
+  "gpu_h": 0.8,
+  "wall": "01:30:00",
+  "run_dir": "runs/ftedge_s27_cont_S_down3540_m40_ee_ttbar_nlo/trial_12552",
+  "rid": "FA-ccin2p3-48a8eca2",
+  "err": null
  }
 ]

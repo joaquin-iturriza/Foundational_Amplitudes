@@ -7,6 +7,7 @@ import glob, json, os, re, sys
 
 import torch
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 STEP = re.compile(r"_step(\d+)\.pt")
 
 
@@ -24,10 +25,11 @@ def moved(h, h4):
 
 
 def read(rd):
+    from base_experiment import _torch_load   # the kept checkpoints are gzipped
     f = {int(STEP.search(p).group(1)): p for p in glob.glob(os.path.join(rd, "models", "model_run*_step*.pt*")) if STEP.search(p)}
     out, h4 = {}, None
     for k in sorted(f):
-        c = torch.load(f[k], map_location="cpu", weights_only=False)
+        c = _torch_load(f[k], map_location="cpu")
         h = head(c.get("model_live", c["model"]))   # the live weights, as trajectory.py's distances
         h4 = h if h4 is None else h4
         out[k] = moved(h, h4)
