@@ -127,13 +127,16 @@ def read(tr):
 
 
 def along(tr):
-    """ratios along the kept reads, of the val median and of a new linear fit on the last block (descriptive, written after the labels)"""
+    """ratios along the kept reads, of the val median, of a new linear fit on the last block and of every block's distance from its start (descriptive, written after the labels)"""
     out = {}
     for tag in ("", " d3", " d4"):
         n = [st["step"] for st in tr["LP" + tag][43]]
-        for m, f in (("val_med", lambda s: s["val"]["med_r"]), ("last_block", lambda s: s["refit_blocks"]["b7"])):
+        for m, f in (("val_med", lambda s: s["val"]["med_r"]), ("last_block", lambda s: s["refit_blocks"]["b7"]),
+                     *((g, lambda s, g=g: s["dist_rel"][g]) for g in ("embedding_frames", *(f"block{j}" for j in range(8))))):
             for x, y in (("LP", "SP"), ("LP", "S"), ("SP", "S")):
                 for i, k in enumerate(n):
+                    if not k and m not in ("val_med", "last_block"):
+                        continue   # every distance is 0 at the start
                     q, b = ratio(*(np.array([f(st[i]) for st in tr[a + tag].values()]) for a in (x, y)))
                     out.setdefault(tag.strip() or "zz", {}).setdefault(m, {}).setdefault(f"{x}/{y}", {})[k] = {"q": q, "b": b}
     return out

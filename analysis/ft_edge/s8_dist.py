@@ -264,6 +264,8 @@ def claims(s):
     by = per_arm(s)
     seeds = {}
     for key in (k for x in JOIN.get(s, (s,)) for k in R.load(x)[1]):   # the same order per_arm reads them in
+        if s in PROC and key.split("|")[1] != PROC[s][0]:
+            continue
         a = key.split("|")[3].rsplit("_t", 1)[0]
         seeds.setdefault(NAME.get(a, a) if s in JOIN and s not in PROC else a, []).append(int(key.rsplit("|s", 1)[1]))
     delta, tp = spec(s)

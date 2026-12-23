@@ -2,14 +2,14 @@
   sizes    one-loop t t~: the last step's val median and MSE of ln r, and the test median at the lowest validation loss, against D_train; S, SP, LP
   regions  the last step's val median in readout.REG's four regions: one-loop t t~ at three sizes, one-loop b b~ -> Z Z
   traj     one-loop t t~ at D_train = 1000 and 10^4 along k/T: the val median, and that of a new linear fit on the last block's output
-  groups   the same runs: the distance of the embedding and three blocks from the start
+  distance every block's distance from its start along k/T, the fine-tune's over that from scratch at the same standardization (LP/SP): one-loop t t~ at two sizes, one-loop b b~ -> Z Z
   blocks   the distance of the embedding and of all eight blocks from the start, after the warmup and at the last step: both sizes, and one-loop b b~ -> Z Z
            (the output layer is left out: the rebuilt step 0 of a fine-tune has another output layer than the run's, step31_design.txt)
   second   one-loop b b~ -> Z Z, five arms: the last step's val median and MSE of ln r, and the test median at the lowest validation loss
   btraj    the same runs along k/T: the val median, that of a new linear fit on the last block's output, the distance of three groups from the start
   width    from scratch at a width sigma over from scratch at the target's own, against sigma / sigma_own and against 1e-5 sigma over scratch's error; all processes
   angle    part D: |ln r| against 1 - |cos theta_t|, the parent on tree-level e+e- -> t t~ and its fine-tune on V/B
-    python3 analysis/ft_edge/s31_fig.py [sizes|regions|traj|groups|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
+    python3 analysis/ft_edge/s31_fig.py [sizes|regions|traj|distance|blocks|second|btraj|width|angle]...   -> figs/ft_edge_s31_<name>.{png,pdf}, data/s31_<name>_spec.json
 """
 import json, os, subprocess, sys
 
@@ -90,9 +90,17 @@ def traj(tr):
                        for d, l in (("d3", "10^3"), ("d4", "10^4"))])
 
 
-def groups(tr):
-    along(tr, "groups", [({"label": rf"{n}, $D_{{\rm train}}={l}$", "ylabel": r"$\|\theta_k-\theta_0\|/\|\theta_0\|$", "loc": "lower right", "ylim": [1e-6, 30]}, d, lambda s, g=g: s["dist_rel"][g])
-                         for g, n in (("embedding_frames", "embedding"), ("block0", "block 0"), ("block7", "block 7")) for d, l in (("d3", "1000"), ("d4", "10^4"))])
+CASE = {"d3": (r"$e^+e^-\to t\bar t$, $10^3$ events", "blue", "o"), "d4": (r"$e^+e^-\to t\bar t$, $10^4$ events", "sky", "v"), "zz": (r"$b\bar b\to ZZ$, $3162$ events", "vermillion", "s")}
+
+
+def distance(tr):
+    al, rec = R.along(tr), []
+    for p in range(8):
+        for c in CASE:
+            for k, v in al[c][f"block{p}"]["LP/SP"].items():
+                add(rec, p, c, k / T, [v["q"] / v["b"], v["q"] * v["b"]])
+    plot("distance", arms={c: {"label": l, "color": h, "marker": m, "ms": 3.5, "line": "-"} for c, (l, h, m) in CASE.items()} | {c + "b": {"label": None, "color": h, "band": True} for c, (_, h, _) in CASE.items()},
+         records=rec, ncols=3, process="one loop", process_loc="lower right", panels=[{**KX, "label": f"block {p}", "loc": "upper left", "vlines": [0.1], "hlines": [1.0], "ylim": [0.1, 5], "yticks": [0.2, 0.5, 1, 2], "yticklabels": ["0.2", "0.5", "1", "2"], "ylabel": r"$d_{\rm ft}/d_{\rm scratch}$"} for p in range(8)])
 
 
 B = {"S": ARM["S"], "SP": ARM["SP"], "SPw": ("from scratch, own $\\mu$, $37.5\\,\\sigma$", "orange", "s"), "LP": ARM["LP"], "LPs": ("fine-tuned, output row at lr$/9.6$", "purple", "^")}
@@ -161,7 +169,8 @@ def width(tr, draw=True):
     rec, tab = [], []
     for a, w, own, x, y in widths(tr):
         q, b = R.ratio(x, y)
-        dodge = 1.06 ** sum(t["arm"] == a and t["sigma"] == w for t in tab) * (1.06 if a == "tt_D" else 0.94 if a == "zz1" else 1)   # points at one sigma / sigma_own side by side
+        at375 = {"zz1": 1.06 ** -2, "tt_w": 1 / 1.06}.get(a, 1) if w / own > 30 else 1
+        dodge = 1.06 ** sum(t["arm"] == a and t["sigma"] == w for t in tab) * at375   # points at one sigma / sigma_own side by side
         tab.append({"arm": a, "sigma": w, "rho": w / own, "floor_over_E": 1e-5 * w / gm(y), "q": q, "b": b})
         rec += [{"panel": p, "arm": a, "x": tab[-1][k] * (dodge if p == 0 else 1), "y": q, "yerr": [q - q / b, q * b - q]} for p, k in enumerate(("rho", "floor_over_E"))]
     xs = np.geomspace(1e-5, 30, 60)
@@ -201,7 +210,7 @@ def angle(tr):
 
 if __name__ == "__main__":
     tr, _ = R.load()
-    F = {f.__name__: f for f in (sizes, regions, traj, groups, blocks, second, btraj, width, angle)}
+    F = {f.__name__: f for f in (sizes, regions, traj, distance, blocks, second, btraj, width, angle)}
     if sys.argv[1:] == ["--claims"]:
         sys.exit(width(tr, draw=False))
     for n in sys.argv[1:] or F:

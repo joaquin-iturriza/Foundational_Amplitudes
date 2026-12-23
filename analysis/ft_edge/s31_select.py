@@ -52,7 +52,8 @@ def pairs(tr):
         if D == "1000" and arm.startswith("S_"):
             s = int(s[1:]); st = tr["S d3"][s][-1]
             lnt, y, e = z[f"{t}/val/lnt"].astype(float), last[f"{s}/y"].astype(float) * st["sigma"], last[f"{s}/r"].astype(float) * st["sigma"]
-            # the target is V/B, lnt is ln|V|: events are matched by the read's own check, the MSE and median that the run stored at this step
+            # the two reads are in one event order (y is affine in lnt), and the last-step read gives the MSE and median the run stored
+            assert abs(np.corrcoef(lnt, y)[0, 1]) > 1 - 1e-6, (s, np.corrcoef(lnt, y))
             assert len(lnt) == len(y) and abs(np.median(np.abs(e)) / st["val"]["med_r"] - 1) < 0.02 and abs((e ** 2).mean() / st["val"]["mse"] - 1) < 0.02, (s, np.median(np.abs(e)), st["val"])
             out[s] = {"sel": z[f"{t}/val/r"].astype(float), "last": e, "q": z[f"{t}/val/sqrts"].astype(float), "lnt": lnt, "y": y}
     return out
