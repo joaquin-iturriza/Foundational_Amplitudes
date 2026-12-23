@@ -79,7 +79,7 @@ def no_folder(text):
 
 
 def at_once_lines(text):
-    """design H4: every `- at once:` line, with its study; one forgotten after its result keeps reports unbatched."""
+    """design H4: every `- at once:` line, with its study; one forgotten after its result lets one later report through unbatched."""
     return ["  %s: %s" % (h, m.group(0)[2:]) for h, sec in sections(text)
             for m in re.finditer(r"^- at once: .*$", sec, re.M)]
 
@@ -340,7 +340,7 @@ def main(argv):
     print("\n".join(events()))
     print("Checks switched off (disabled.json; on again with `tools/hook_incident.py --resolve <hook>`):")
     print("\n".join(disabled_entries()))
-    for title, lines in (("Reports of these studies go to Joaquin at once (remove the line with the result he asked "
+    for title, lines in (("The next checked report of these studies goes to Joaquin at once (remove the line with the result he asked "
                           "for):", at_once_lines(text)),
                          ("What you told Joaquin you would do, open, oldest first:", told_lines(text)),
                          ("Active or held site items no section names (give each a section or a step):",
