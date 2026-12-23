@@ -5,6 +5,7 @@
     python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| per network, seed median, against the MC error
     python3 analysis/kit_benchmark/final_scalars.py curves # training curves of the t t~ factor runs with hard points
     python3 analysis/kit_benchmark/final_scalars.py ycut   # sigma_hat/sigma against y_cut and per limit class, seed medians
+    python3 analysis/kit_benchmark/final_scalars.py ydelta # histogram of |ln(pred/true)| per limit class at y_cut = 1e-4, seed medians
     python3 analysis/kit_benchmark/final_scalars.py bench  # the benchmark's own scores (its evaluate.py): bias, 99th percentile, weighted error, exponents, azimuth
     python3 analysis/kit_benchmark/final_scalars.py ft     # the tree fine-tunes beside the earlier LLoCa + Maitre fine-tunes
     python3 analysis/kit_benchmark/final_scalars.py eff    # the efficiency of the second unweighting, per process and y_cut
@@ -216,6 +217,45 @@ def ycut():
     print(json.dumps(out))
 
 
+def ydelta():
+    """u u~ g g at y_cut = 1e-4: the histogram of |Delta| = |ln(|M_hat|^2/|M|^2)| per limit class on a log axis (Joaquin 2026-12-07:
+    "I don't understand why Bakar 3 isn't a histogram", "use the absolute value of the delta and plot in a logscale"), each bin the
+    median of the three seeds' own normalised histograms, band lowest to highest. No LLoCa: D864 names these histograms.
+    Prints per arm and class the median |Delta| of each seed (interpolated in its 0.1-decade bin): seed median, lowest, highest."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from kit_mc_madgraph import YCUT_CLASSES
+    G = "kit_{}_ee_uugg_me2_n100000_t{}_{}"
+    runs = {"final_hard": [G.format("B", 3000, f"final_slimB_seeds_seed{s}") for s in (42, 43, 44)],
+            "final": [G.format("A", 1831, f"final_slim_seeds_seed{s}") for s in (42, 43, 44)],
+            "mlp": [G.format("A", 14400, f"mlpmlp_s{s}") for s in (0, 1, 2)]}
+    J = {**load("mc_ycut/kit_mc_ycut1e-4.json"), **load(f"{RF}kit_mc_ycut1e-4_seedsAB34.json")}
+    LO, HI = -50, 6   # 0.1-decade bins drawn, 1e-5 to 4: the events below go into the first bin (the caption says so), none lie above
+    recs, out = [], {}
+    for j, c in enumerate(YCUT_CLASSES):
+        for a, names in runs.items():
+            hs, med = [], []
+            for k in names:
+                e = J[k]["classes"][c]; h = e["absdelta"]
+                assert J[k]["ycut"] == 1e-4 and h["w"] == 0.1 and h["zero"] == 0 and sum(h["counts"]) == e["n"], (k, c)
+                n, b = np.array(h["counts"], float), h["k0"] + np.arange(len(h["counts"]))
+                assert b[n > 0].max() < HI, (k, c)
+                y = np.zeros(HI - LO); np.add.at(y, np.clip(b, LO, HI - 1) - LO, n)
+                hs.append(y / n.sum() / 0.1)
+                cum = np.cumsum(n) / n.sum(); i = int(np.searchsorted(cum, 0.5))
+                med.append(10 ** (0.1 * (b[i] + (0.5 - (cum[i] - n[i] / n.sum())) / (n[i] / n.sum()))))
+            out[f"{a}.{c.replace(' + ', '_').replace(' ', '_')}"] = {"med": float(np.median(med)), "lo": min(med), "hi": max(med), "share": J[names[0]]["classes"][c]["share"]}
+            m, lo, hi = np.median(hs, 0), np.min(hs, 0), np.max(hs, 0)
+            x = 10 ** (0.1 * np.arange(LO, HI + 1))
+            recs += [{"panel": j, "arm": a, "x": float(x[i]), "y": float(m[min(i, len(m) - 1)])} for i in range(len(x))]
+            recs += [{"panel": j, "arm": a + "_b", "x": float(x[i + d]), "lo": float(lo[i]), "hi": float(hi[i]), "y": float(m[i])} for i in range(len(m)) for d in (0, 1)]
+    st = {"final_hard": {"label": "final setup, +hard", "color": "vermillion", "line": "-"}, "final": {"label": "final setup, from scratch", "color": "blue", "line": "-"},
+          "mlp": {"label": "MLP, from scratch", "color": "grey", "line": "-"}}
+    draw({"kind": "panels", "records": recs, "arms": {**{a + "_b": {"color": v["color"], "band": True, "marker": None} for a, v in st.items()}, **{a: {**v, "step": True, "marker": None} for a, v in st.items()}},
+          "panels": [{"label": c} for c in YCUT_CLASSES], "ylim": [0, 1.8], "ncols": 3, "legend_spare": True, "panel_loc": "upper left", "xscale": "log", "yscale": "linear",
+          "xlabel": r"$|\Delta|=|\ln(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$", "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\Delta|$"}, "ycut_absdelta_seeds")
+    print(json.dumps(out))
+
+
 # the bulk test set and the benchmark's deepest stratum of each limit: {process: [(stratum, row label)]}
 DEEP = {UUG: [("bulk", "bulk"), ("coll_y_1e-07_1e-06", r"$q\,g$ collinear"), ("soft_x_1e-07_1e-06", "soft")],
         UUGG: [("bulk", "bulk"), ("coll_gg_y_1e-07_1e-06", r"$g\,g$ collinear"), ("coll_qg_y_1e-07_1e-06", r"$q\,g$ collinear"), ("soft_x_1e-07_1e-06", "soft")],
@@ -351,4 +391,4 @@ def ft():
 
 
 if __name__ == "__main__":
-    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "bench": bench, "ft": ft, "eff": eff}[sys.argv[1]]()
+    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "ydelta": ydelta, "bench": bench, "ft": ft, "eff": eff}[sys.argv[1]]()
