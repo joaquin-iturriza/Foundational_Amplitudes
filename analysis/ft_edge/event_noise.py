@@ -34,7 +34,7 @@ def claims():
         d = json.loads(l[l.index("{"):])
         m, e, a = np.array(d["mse_reads"]), d["movers"][0], np.array(d["med_abs_r"])
         out[os.path.basename(d["run_dir"])] = {"n_reads": len(m), "stored": r3(d["mse_stored"]), "min": r3(m.min()), "max": r3(m.max()), "stored_inside": d["stored_inside"],
-            "range_pct": r3(100 * d["rel_range"]), "range_without_top_mover_pct": r3(100 * d["rel_range_without_top_mover"]), "event": e["event"], "event_min": r3(abs(e["min"])),
+            "sd_pct": r3(100 * m.std(ddof=1) / m.mean()), "range_pct": r3(100 * d["rel_range"]), "range_without_top_mover_pct": r3(100 * d["rel_range_without_top_mover"]), "event": e["event"], "event_min": r3(abs(e["min"])),
             "event_max": r3(abs(e["max"])), "hashed_gap_pct": r3(100 * abs(d["mse_hashed"][0] / d["mse_hashed"][1] - 1)), "med_range_pct": r3(100 * np.ptp(a) / np.median(a))}
     print(json.dumps(out))
 
