@@ -15,7 +15,7 @@ Read 2026-12-23: open (angle 0.0331 against err/2 = 0.0330). T_R was the wrong v
 angle to the beam. AFTER that read the same rule is applied with D, "label_D"; both labels are printed and told.
 
     python3 analysis/kit_benchmark/soft44.py collect   # a CPU job on CC; again once it has ended -> data/rerun_final/soft44.json
-    python3 analysis/kit_benchmark/soft44.py           # the read, JSON last line"""
+    python3 analysis/kit_benchmark/soft44.py           # the read, figure scalars/ttg44_soft_direction (g against D, deepest bin), JSON last line"""
 import json, os, shlex, sys
 import numpy as np
 
@@ -90,6 +90,17 @@ def main():
     for n, k in (("label", "angle"), ("label_D", "angle_D")):
         out[n] = "a loss of the direction" if r[k] <= r["err"] / 2 < r["offset"] else "a common shift" if r["offset"] <= r["err"] / 2 else "open"
     out["dspread"] = d["dspread"][0]
+    from kit41_figs import ARMS, PROC, draw, rec
+    D, C = np.array(d["D"][0]), {k: np.array(d[k]["curve_D"][0]) for k in z}
+    recs = [rec(C[k][:, j], arm=k, x=float(x)) for k in C for j, x in enumerate(D)]
+    y0 = float(np.median(C["final"], 0) @ np.ones(len(D)) / len(D) + D.mean())   # the blind prediction: slope -1 through the R networks' mean point
+    recs += [{"arm": "blind", "x": float(x), "y": y0 - float(x)} for x in D]
+    for k in C:
+        out[k + ".span"] = float(np.ptp(np.median(C[k], 0)))
+        out[k + ".slope_D_seeds"] = d[k]["slope_D"][0]
+    draw({"kind": "metric", "records": recs, "arms": {"final": ARMS["final"], "mantenna": {"color": "green", "marker": "v", "label": "slim, massive antenna"},
+          "blind": {"color": "black", "marker": None, "line": "--", "label": "blind to the direction"}}, "xlabel": r"$\log(F_m/2F_R)$", "ylabel": r"$\mathrm{med}\,\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})$",
+          "process": PROC, "process_loc": "lower left", "legend": "upper right", "legend_pt": "min", "hline": 0}, "scalars/ttg44_soft_direction")
     print(json.dumps(out))
 
 
