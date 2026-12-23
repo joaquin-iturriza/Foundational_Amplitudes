@@ -53,7 +53,7 @@ def jobs(part, hp):
            for d in (3, 4) for i, (a, c) in enumerate((("S", "scr"), ("SP", "sp"), ("LP", "ft")))]
 
 
-def submit(rows, part, step, out, ck, wall, idx_add=0, only="", dry=False):
+def submit(rows, part, step, out, ck, wall, idx_add=0, only="", dry=False, est="0.4"):
     """rows: [(sweep, arm, hp overrides, first trial index, seeds)], one job_traj.sh run a seed, recorded in out"""
     done = json.load(open(out)) if os.path.exists(out) else []
     taken = {r["run_dir"] for r in done if r["rid"]}
@@ -64,7 +64,7 @@ def submit(rows, part, step, out, ck, wall, idx_add=0, only="", dry=False):
             idx = i0 + i + idx_add
             rd = f"runs/{sweep}/trial_{idx}"
             assert rd not in taken, f"{rd} is submitted: a rerun takes --idx-add 4"
-            cmd = ["site", "submit", "ccin2p3", "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", "0.4",
+            cmd = ["site", "submit", "ccin2p3", "FA", "analysis/ft_edge/job_traj.sh", "--item", "ft_edge", "--est-gpu-hours", est,
                    "--allow-dirty", "--disk-gb", "0.25", "--note", f"ft_edge step {step} {arm} seed {s}", f"--hdr=--time={wall}",
                    "--hdr=--cpus-per-task=4", "--hdr=--mem=16G", "--", rd, "--", "--sweep-config", f"sweep/sweep_config_{sweep}.yaml",
                    "--detached", "--trial-idx", str(idx), "--hp-idx", str(idx), "--t-steps", str(T)]
