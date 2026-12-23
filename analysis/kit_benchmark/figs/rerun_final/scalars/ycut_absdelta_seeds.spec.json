@@ -29754,19 +29754,24 @@
  },
  "panels": [
   {
-   "label": "bulk (training region)"
+   "label": "bulk (training region)",
+   "xlabel": ""
   },
   {
-   "label": "single collinear"
+   "label": "single collinear",
+   "xlabel": ""
   },
   {
-   "label": "single soft"
+   "label": "single soft",
+   "xlabel": ""
   },
   {
-   "label": "double collinear"
+   "label": "double collinear",
+   "xlabel": ""
   },
   {
-   "label": "soft + collinear"
+   "label": "soft + collinear",
+   "xlabel": ""
   },
   {
    "label": "triple collinear"
