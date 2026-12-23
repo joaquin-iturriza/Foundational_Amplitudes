@@ -1,0 +1,279 @@
+{
+ "kind": "metric",
+ "yscale": "linear",
+ "process": "$e^+e^-\\to u\\bar ugg$",
+ "legend_pt": "min",
+ "h_mult": 1.5,
+ "records": [
+  {
+   "arm": "R_hard",
+   "x": 0.0001,
+   "y": 0.01869654756791972,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "R_hard",
+   "x": 0.001,
+   "y": 0.011434986000758318,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "R_hard",
+   "x": 0.01,
+   "y": 0.0006107796660270726,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "R",
+   "x": 0.0001,
+   "y": -0.0014080450705191705,
+   "yerr": [
+    0.013783312213103804,
+    0.008970496420137142
+   ]
+  },
+  {
+   "arm": "R",
+   "x": 0.001,
+   "y": -0.004469508730401306,
+   "yerr": [
+    0.0031737851294544317,
+    0.006557170923721656
+   ]
+  },
+  {
+   "arm": "R",
+   "x": 0.01,
+   "y": 0.000150130270567983,
+   "yerr": [
+    0.00030579048198864367,
+    0.00015640772660985292
+   ]
+  },
+  {
+   "arm": "factor_hard",
+   "x": 0.0001,
+   "y": -0.2956489647977404,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "factor_hard",
+   "x": 0.001,
+   "y": -0.056849191727152526,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "factor_hard",
+   "x": 0.01,
+   "y": -0.00047982057459228233,
+   "yerr": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "factor",
+   "x": 0.0001,
+   "y": -0.5583390182771215,
+   "yerr": [
+    0.008899255072439383,
+    0.15398584726399345
+   ]
+  },
+  {
+   "arm": "factor",
+   "x": 0.001,
+   "y": -0.2853651180063318,
+   "yerr": [
+    0.0025387839545761848,
+    0.1394029758978782
+   ]
+  },
+  {
+   "arm": "factor",
+   "x": 0.01,
+   "y": -0.006603328944525977,
+   "yerr": [
+    0.0020538381968030484,
+    0.0035446029260575163
+   ]
+  },
+  {
+   "arm": "mlp",
+   "x": 0.0001,
+   "y": -0.00996242060814434,
+   "yerr": [
+    0.05966575763257509,
+    0.049677558641432196
+   ]
+  },
+  {
+   "arm": "mlp",
+   "x": 0.001,
+   "y": -0.008267789804763503,
+   "yerr": [
+    0.02987075849785914,
+    0.015223519148581777
+   ]
+  },
+  {
+   "arm": "mlp",
+   "x": 0.01,
+   "y": -0.0008924093262915322,
+   "yerr": [
+    0.000993126139106737,
+    0.0002908435702063672
+   ]
+  },
+  {
+   "arm": "kf",
+   "x": 0.013500000000000002,
+   "y": -0.002
+  },
+  {
+   "arm": "km",
+   "x": 0.013500000000000002,
+   "y": -0.001
+  },
+  {
+   "arm": "kf",
+   "x": 0.00135,
+   "y": -0.26
+  },
+  {
+   "arm": "km",
+   "x": 0.00135,
+   "y": 0.0005
+  },
+  {
+   "arm": "kf",
+   "x": 0.00013500000000000003,
+   "y": -0.6
+  },
+  {
+   "arm": "km",
+   "x": 0.00013500000000000003,
+   "y": 0.03
+  }
+ ],
+ "arms": {
+  "k0": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$",
+   "line": "",
+   "key": true
+  },
+  "k1": {
+   "color": "orange",
+   "marker": "D",
+   "label": "LLoCa + Maitre factor",
+   "line": "",
+   "key": true
+  },
+  "k2": {
+   "color": "grey",
+   "marker": "v",
+   "label": "MLP",
+   "open": true,
+   "line": "",
+   "key": true
+  },
+  "k_kit": {
+   "label": "KIT's own numbers",
+   "color": "black",
+   "marker": "*",
+   "line": "",
+   "ms": 9,
+   "key": true
+  },
+  "k_hard": {
+   "label": "+hard",
+   "color": "black",
+   "marker": null,
+   "line": "-",
+   "key": true
+  },
+  "k_bulk": {
+   "label": "from scratch",
+   "color": "black",
+   "marker": null,
+   "line": "--",
+   "open": false,
+   "key": true
+  },
+  "R_hard": {
+   "color": "vermillion",
+   "marker": "s"
+  },
+  "R": {
+   "color": "vermillion",
+   "marker": "s",
+   "line": "--",
+   "open": true
+  },
+  "factor_hard": {
+   "color": "orange",
+   "marker": "D"
+  },
+  "factor": {
+   "color": "orange",
+   "marker": "D",
+   "line": "--",
+   "open": true
+  },
+  "mlp": {
+   "color": "grey",
+   "marker": "v",
+   "line": "--",
+   "open": true
+  },
+  "kf": {
+   "color": "orange",
+   "marker": "*",
+   "line": "",
+   "ms": 9,
+   "zorder": 4
+  },
+  "km": {
+   "color": "grey",
+   "marker": "*",
+   "line": "",
+   "ms": 9,
+   "zorder": 4
+  }
+ },
+ "xscale": "log",
+ "xlabel": "$y_{\\rm cut}$",
+ "ylabel": "$\\hat\\sigma/\\sigma-1$",
+ "process_loc": "upper right",
+ "legend": "lower right",
+ "hline": {
+  "y": 0,
+  "label": null
+ },
+ "xlim": [
+  5e-05,
+  0.02
+ ],
+ "ylim": [
+  -1.0,
+  0.15
+ ],
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ycut_bias_seeds"
+}
