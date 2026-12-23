@@ -20398,20 +20398,20 @@ doing good there''. The final setup is L-GATr slim with the \code{config/} defau
 processes $e^+e^-\to u\bar ug$, $u\bar ugg$ and $t\bar tg$ and on $V/B-U$ for the one-loop $e^+e^-\to t\bar t$. We compare it with the
 LLoCa network with the asymptotic factor (the factor network) of the sections above. From scratch the final setup falls short in one limit,
 the gluon close to the direction of a top in $t\bar tg$, where it predicts $1.76$ times the true $|\mathcal M|^2$ and the factor network, at two learning rates, $0.999$ and
-$1.006$ times (Fig.~\ref{fig:kit-final-ttg-me2}). The antenna in $R$ causes it: with a massive antenna in its place, the only change, the prediction is $1.03$ times the truth. In the median error it is better or not separated from the factor network in every other
+$1.006$ times (Fig.~\ref{fig:kit-final-ttg-me2}). The cause is the fall towards the top that $R$ leaves in the target: with a massive antenna in the place of the one in $R$, the only change, the prediction is $1.03$ times the truth. In the median error it is better or not separated from the factor network in every other
 limit of the four processes. With the benchmark's hard
 points added, in the median error, it is better in the soft limit of $u\bar ug$, in the quark-gluon collinear limit of $u\bar ugg$ and at
 the $t\bar t$ threshold, not separated in the collinear limit of $u\bar ug$ and at the highest $t\bar t$ energy, and worse
 in the soft limit of $u\bar ugg$ and in part of its gluon-pair limit. In the mean squared error neither of those two is worse in
 any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree with the mean squared error, not with the median: from scratch only scores on $t\bar tg$ are worse, and with the hard points, which we do not add to $t\bar tg$, three are, all on $u\bar ugg$: the log-ratio bias and the
-$99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair. MadEvent, with the final setup as its integrand, returns the exact cross section of $u\bar ug$ and $u\bar ugg$ within its error. Fine-tuned to the one-loop
+$99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair. MadEvent, with the final setup as its integrand, returns the exact cross section within its Monte Carlo error on $u\bar ug$ and within $1.2$ of them on $u\bar ugg$. Fine-tuned to the one-loop
 $t\bar t$, the final setup has a larger mean squared error than from scratch at every energy above the training range.
 % src: python3 analysis/kit_benchmark/kit41_figs.py kit44 along @e22242e53
 % claim: mantenna.deepest=1.03
 % claim: final.deepest=1.76
 % claim: factor_1668.deepest=0.999
 % claim: factor_0353.deepest=1.006
-% allow: 99 2 because they are the percentile the benchmark scores and the square of |M|
+% allow: 99 2 1.2 because they are the percentile the benchmark scores, the square of |M| and the bias -0.0018 over its error 0.0016, both claimed with the MadEvent paragraph
 Both networks train on $10^5$ bulk events for 1831 steps, the final setup in float64 at the learning-rate law's
 $\eta$, the factor network at its searched $\eta$. We train each of them with three seeds, and quote the median over the
 seeds. Each network is scored at its best validation checkpoint, the final setup's by the validation likelihood loss, the factor
@@ -20808,14 +20808,14 @@ antenna of $R$): L-GATr slim, the final setup, the median of three seeds. $F=2S_
 from scratch on $10^5$ bulk events. The axis writes $\ln$ as $\log$.}
 % allow: 1 2 2E 2S 0.08 0.25 0.35 10^5 because they are factors and exponents of the formulas, the reference bin, the stratum's range of x and the training size
 \label{fig:kit-final-ttg-cause}
-% src: python3 analysis/kit_benchmark/deadcone_cause.py kit44 @e22242e53
+% src: python3 analysis/kit_benchmark/deadcone_cause.py kit44 @d9e54346f
 \end{figure}
 
-We train the final setup on this target too, with $F_m/2$ in the place of the antenna of $R$ and nothing else changed, three seeds. The error along the top goes away. In the deepest bin the
+We train the final setup on this target too, with $F_m/2$ in the place of the antenna of $R$ and nothing else changed, three seeds. The error along the top falls by more than a factor of ten. In the deepest bin the
 median error falls from $0.508$ to $0.0357$ and the prediction is $1.03$ times the truth instead of $1.76$ (Figs.~\ref{fig:kit-final-ttg-me2} and~\ref{fig:kit-final-ttg}). For $x$ between $0.25$ and $0.35$ it is $1.04$, $1.03$ and $1.03$ times the truth for the
-three seeds. Before the runs we asked for a median error below $0.055$ and $0.0588$, the errors of the two factor networks times their seed bars, and it passes both. Nowhere is it worse than on $R$: of the $48$ scores of the
+three seeds (Fig.~\ref{fig:kit-final-ttg-cause}). Before the runs we asked for a median error below $0.055$ and $0.0588$, the errors of the two factor networks times their seed bars, and it passes both. Nowhere is it worse than on $R$: of the $48$ scores of the
 benchmark, $34$ are better and $14$ not separated. The mean squared error over the whole bulk falls from $1.19\times10^{-4}$ to $1.36\times10^{-5}$, now not separated from either factor network (Fig.~\ref{fig:kit-final-ttg-scalars}).
-Along the top the factor networks keep an advantage: the deepest bin is not separated from theirs ($r=1.98$ and $2.93$, bars $3.04$ and $4.82$), but $3$ and $9$ of the $30$ bins are worse in the median, and $3$ and $5$ of the $48$ scores, all of this limit.
+Along the top the factor networks keep an advantage: the deepest bin is not separated from theirs ($r=1.98$ and $2.93$, bars $3.04$ and $4.82$), but $3$ and $9$ of the $30$ bins are worse in the median, $3$ and $6$ in the mean squared error, and $3$ and $5$ of the $48$ scores, all of this limit.
 The test does not tell whether the fall is hard to learn in itself or only because so few training events lie along the top.
 % src: python3 analysis/kit_benchmark/kit44_read.py @e22242e53
 % claim: lnmed.final.coll_tg.med=0.508
@@ -20834,6 +20834,7 @@ The test does not tell whether the fall is hard to learn in itself or only becau
 % claim: lnmed.mantenna/factor_0353.coll_tg.bar=4.82
 % claim: lnmed.mantenna/factor_1668.coll_tg.bins.worse=3
 % claim: lnmed.mantenna/factor_0353.coll_tg.bins.worse=9
+% claim: mse.mantenna/factor_0353.coll_tg.bins.worse=6
 % claim: scores.mantenna/factor_1668.worse=3
 % claim: scores.mantenna/factor_0353.worse=5
 % src: python3 analysis/kit_benchmark/kit41_figs.py kit44 along @e22242e53
@@ -20864,9 +20865,9 @@ Dashed: slope $-1$, a prediction that ignores the gluon's direction, drawn throu
 % src: python3 analysis/kit_benchmark/soft44.py @e22242e53
 \end{figure}
 
-The training on the two targets compares fairly. The validation loss on $F_m$ jumps in the middle of the run, by up to $10.6$, $15.2$ and $16.8$ times its running minimum in mean squared error for the three seeds, and on $R$ by up to
+All six trainings converge. The validation error on $F_m$ jumps in the middle of the run, by up to $10.6$, $15.2$ and $16.8$ times its running minimum in mean squared error for the three seeds, and on $R$ by up to
 $6.13$, $13.9$ and $6.36$ times. The jumps are more frequent on $F_m$, above five times the minimum in $10$, $8$ and $9$ of the $102$ validations against one in each run on $R$. Every run comes back from them
-(Fig.~\ref{fig:kit-final-ttg-curves}): all six end with training and validation loss together, and the network we evaluate is the one of the last step, where the validation loss is lowest. The learning rate is that of the final setup, not searched again for $F_m$.
+(Fig.~\ref{fig:kit-final-ttg-curves}): all six end with training and validation loss together, and the network we evaluate is the one of the last step, where the validation likelihood loss is lowest. The learning rate is that of the final setup, not searched again for $F_m$.
 % src: python3 tools/kit_curves.py jumps analysis/kit_benchmark/data/rerun_final/kit_curves_kit44.json kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed42 kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed43 kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed44 @e22242e53
 % claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed42.val_jump=10.6
 % claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed43.val_jump=15.2
@@ -20878,6 +20879,9 @@ $6.13$, $13.9$ and $6.36$ times. The jumps are more frequent on $F_m$, above fiv
 % claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed42.val_jump=6.13
 % claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed43.val_jump=13.9
 % claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed44.val_jump=6.36
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed42.val_over=1
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed43.val_over=1
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed44.val_over=1
 % allow: 102 because it is the number of validations of a run
 
 \begin{figure}[H]
