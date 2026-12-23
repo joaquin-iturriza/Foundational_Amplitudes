@@ -68,7 +68,7 @@ def main():
             p = np.median(e, 0) + T - T0
             recs += [{"arm": k, "x": float(q), "y": float(v)} for q, v in zip(x, p)]
             out[k].update(error=float(np.median(e[:, 0])), seeds=len(e), missed=float(np.median(e[:, 0]) / fall))
-    st = {"none": ("grey", "o", r"$F=1$"), "emission": ("orange", "D", r"$F=1/q_\perp^2$"), "antenna": ("vermillion", "s", r"$F=s^2/(s_{tg}s_{\bar tg})$"),
+    st = {"none": ("grey", "o", r"$F=1$"), "emission": ("blue", "D", r"$F=1/q_\perp^2$"), "antenna": ("vermillion", "s", r"$F=s^2/(s_{tg}s_{\bar tg})$"),
           "massive": ("green", "v" if K44 else None, r"$F=2S_m+\frac{s_{tg}}{s_{\bar tg}}+\frac{s_{\bar tg}}{s_{tg}}$")}
     arms = {}
     for k, (c, m, l) in st.items():
