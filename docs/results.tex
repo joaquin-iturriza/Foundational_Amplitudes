@@ -20315,7 +20315,7 @@ scratch it stays at $-0.0014$ ($-0.0152$ to $+0.0076$), inside the spread of thr
 $-0.070$ to $+0.040$ (Fig.~\ref{fig:kit-final-mc}). From scratch the factor network's deficit sits in the overlaps (soft and collinear, double
 and triple collinear, double soft), with $\hat\sigma/\sigma=0.141$ to $0.250$ at the seed median, which the final setup brings to $1.01$ to
 $1.06$.
-% src: python3 analysis/kit_benchmark/final_scalars.py ycut @546be49f5
+% src: python3 analysis/kit_benchmark/final_scalars.py ycut @36c2646e0
 % claim: factor.0.0001.med=-0.558
 % claim: factor.0.0001.lo=-0.567
 % claim: factor.0.0001.hi=-0.404
@@ -20356,18 +20356,17 @@ LLoCa with the asymptotic factor in its output.}
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/ycut_classes_seeds.pdf}
 \caption{Monte Carlo test on $e^+e^-\to u\bar ugg$. Left: $\hat\sigma/\sigma-1$, the surrogate's cross section over the
 exact one, against the jet resolution $y_{\rm cut}$. Right: $\hat\sigma/\sigma$ per limit class at
-$y_{\rm cut}=10^{-4}$, the classes counted by the unresolved pairs ($s_{ij}/s<0.01$): $c$ collinear pair, $s$ soft
-gluon, as many letters as limits. slim $R$: L-GATr slim on the target $R$; LLoCa + Maitre factor: LLoCa with the
+$y_{\rm cut}=10^{-4}$, one row per class, counted by the unresolved pairs ($s_{ij}/s<0.01$): $c$ collinear pair, $s$ soft
+gluon, as many letters as limits; other: any other combination. final setup: L-GATr slim on the target $R$; LLoCa + Maitre factor: LLoCa with the
 asymptotic factor in its output; MLP: the benchmark's reference network on the logarithms of the
-invariants, 14400 steps against the others' 1831 from scratch. from scratch (dashed, open): on $10^5$ bulk
-events, the median of three seeds with error bars from the lowest to the highest; +hard (solid, filled): continued for
-3000 steps with the benchmark's hard training strata added, the same median and range. other: any other combination. The MLP is run from scratch
-only. KIT's own numbers (stars, in the network's colour): the values of KIT, the benchmark's authors, for the factor network and, on the left, their MLP, both trained on bulk events only, drawn
-beside the $y_{\rm cut}$ or class they belong to; the bars on $c$ and $s$ are the range they quote, and they quote none for bulk,
-$ss$ and other.}
+invariants, from scratch only. from scratch (left: dashed, open): on $10^5$ bulk
+events, 1831 steps, the MLP 14400; +hard (left: solid, filled): continued for
+3000 steps with the benchmark's hard training strata added. Points: the median of three seeds; error bars: the lowest to the highest. KIT's own numbers (stars): the values of KIT, the benchmark's authors,
+for networks trained on bulk events only: on the left in the colour of the network, the factor network and their MLP; on the right (LLoCa + factor, KIT) the factor network, for $c$ and $s$ the range they quote,
+for bulk, $ss$ and other no value.}
 % allow: 1 10^5 3000 0.01 10^{-4} 1831 14400 because they are the ratio's offset, the training size, the continuation's steps, the unresolved-pair cut, the plotted cut and the networks' step counts
 \label{fig:kit-final-mc}
-% src: python3 analysis/kit_benchmark/final_scalars.py ycut @546be49f5
+% src: python3 analysis/kit_benchmark/final_scalars.py ycut @36c2646e0
 \end{figure}
 
 The benchmark also asks how many events survive a second unweighting, from the network's $|\hat{\mathcal M}|^2$ to the exact $|\mathcal M|^2$: the efficiency
