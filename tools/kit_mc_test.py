@@ -37,6 +37,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tools import kit_hardps as kh  # noqa: E402
+from tools.kit_figures import RUN_RE  # noqa: E402
 from tools.kit_predict import run_target  # noqa: E402
 
 
@@ -162,7 +163,11 @@ def main():
     res = {}
     for r in a.runs:
         rd = r if os.path.isabs(r) else os.path.join(ROOT, r)
-        stem, target, _ = kh.parse(run_target(rd))
+        if os.path.exists(os.path.join(rd, "config.yaml")):
+            stem, target, _ = kh.parse(run_target(rd))
+        else:   # the benchmark's reference MLP (runs/kit_mlp) keeps no config: its directory name says the process
+            m = RUN_RE.match(os.path.basename(rd.rstrip("/")))
+            stem, target = m["file"], m["target"]
         we, ws, neg, reg = weights(stem, target, rd)
         res[os.path.basename(rd.rstrip("/"))] = dict(mc(we, ws, a.boot, a.q), file=stem, target=target, neg_share=neg,
                                                      regions=regions(we, ws, reg, EDGES.get(stem, EDGES["rambo"]), a.q))
