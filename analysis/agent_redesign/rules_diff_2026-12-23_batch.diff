@@ -1,0 +1,60 @@
+diff --git a/.claude/agents/study-worker.md b/.claude/agents/study-worker.md
+index a2ce0c52d..a2efd1081 100644
+--- a/.claude/agents/study-worker.md
++++ b/.claude/agents/study-worker.md
+@@ -57,7 +57,8 @@ Results
+   notes-editor on your `docs/results.tex` change, the cold read, and the final dated words-check, whose new PARTLY
+   or NOT DONE items become next steps in the report; a CONTRADICTED one is fixed first; an UNCLEAR one is a
+   question to Joaquin.
+-- An open review is a section line `- open review: <kind> <agent id> <range> <its FIX items, one line each>`,
++- An open review, one not started or not back when you report included, is a section line `- open review: <kind>
++  <agent id> <range> <its FIX items, one line each>`,
+   removed when that reviewer passes; a fresh worker continues that reviewer by SendMessage, or, when it cannot be
+   reached, briefs a fresh one with the base sha, those items and the fix diff only.
+ - A finding whose checks are running is reported before you build the next step, or the main session is asked for
+diff --git a/.claude/context/fa-hooks.txt b/.claude/context/fa-hooks.txt
+index 4e3540cfc..e105bc2d8 100644
+--- a/.claude/context/fa-hooks.txt
++++ b/.claude/context/fa-hooks.txt
+@@ -29,8 +29,8 @@ cmds: \bhook_incident\.py\b
+   `studies_write_guard.py` (a Write of an existing STUDIES.md), `outbox_hook.py stop` (the one turn-end check,
+   refused once per turn: no batch holder running, no live or a hung supervisor; passing when broken, paused or told
+   not to restart). Mechanics: `words_log.py`
+-  (UserPromptSubmit and Stop: his words into `plan/joaquin_log.txt`), `outbox_hook.py prompt|live` (the outbox, the
+-  two empty notices, the live marker), `auto_push.sh` (Stop: pushes every committed trunk commit),
++  (UserPromptSubmit and Stop: his words into `plan/joaquin_log.txt`), `outbox_hook.py prompt` (the outbox and
++  the two empty notices), `auto_push.sh` (Stop: pushes every committed trunk commit),
+   `edit_owner.py` (PostToolUse Edit|MultiEdit|Write: who wrote each line, in <git-dir>/fa_owners/, read by
+   `tools/commit_own.py` and the guard; STUDIES.md skipped: its owner is the section). Note:
+   `context_note.py` (PostToolUse: a worker at 300k, the main session before auto-compaction). User level:
+diff --git a/.claude/context/fa-review.txt b/.claude/context/fa-review.txt
+index 0cefcfe52..e7d0ada1f 100644
+--- a/.claude/context/fa-review.txt
++++ b/.claude/context/fa-review.txt
+@@ -7,7 +7,9 @@ cmds: /review-now, \bgit\s+merge\b
+   `~/.claude/skills/**`, `.claude/commands/**`, the hooks' refusal texts); design-reviewer for a new run's design and
+   for tool, hook, agent and rule designs. Plan bookkeeping and
+   data files are reviewed by none.
+-- `tools/outbox.py take` lists a finding's missing checks; each is done before the finding is sent;
++- `tools/outbox.py take` withholds a finding whose checks are missing (an `- open review:` line that is not a design's,
++  the study's code commits up to the report not covered by `code reviewed`, no words-check recorded since the study's
++  previous hand-back, a run with no design review) and names them; each is done before the finding is sent;
+   a commit those checks list with no acknowledgement line in the section sends the report back to its worker, once
+   per commit.
+ - How: the worker briefs the reviewer with the study and the range (`git log <last reviewed>..HEAD -- <its paths>`);
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 626fc8d1f..7497b3925 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -59,8 +59,9 @@ whole, and really make sure that it won't have a problem in the future."
+   batch timer, which also wakes it for what `tools/needs_worker.py` lists; in that turn it resumes or starts the
+   worker of each running study listed, does each step that waits on `the main session:`, and for a held section
+   without his words asks him or puts his words there. Reports reach him in 10-minute batches, at once when he is
+-  iterating on it or asked for it quickly (the main session alone writes `- at once: "<his words>" (<date>)` into the section and removes it the turn it sends him that result). "ROUTINE:" reports are
+-  not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
++  iterating on it or asked for it quickly: the main session alone writes `- at once: "<his words>" (<date>)` into the
++  section, which lets the study's next checked report through, and removes it the turn it sends him that result. A finding `take` withholds
++  is at most "being checked" to him, with no numbers, unless he asks for the draft. "ROUTINE:" reports are not sent. Each batch is one message, rewritten by the main session (a words-check list goes unedited); a turn with
+   nothing for him is avoided, never filled. His words in `.claude/pause` hold everything until he lifts them.
+ - A question to him lives in its study's section: the date and its text, at most three plain sentences (what is
+   asked, the options, what waits on it), then an indented `- why his:` line (the log and `site decisions` searched,
