@@ -116,3 +116,14 @@ After the first read (2026-12-23, data/s27_read.json; the rule above is unchange
  the cases allow is made for b: m = 7.65 x sqrt(6.28 x 4.43) = 40.3, SPatS and S, seeds 42-44, 6 runs, 4.8 GPU-h (arms SPatS_down3540_m40, S_down3540_m40). Pair a's retry is not run (the cases exclude both).
  The correction assumes D proportional to the lr. The first read already contradicts that: with the lr divided by 7.65 from 3540, D at 23320 is only 1.17 (SPatS) and 2.2 (S) times smaller than unchanged. So the pair may stay
  unmatched. In that case it has no label, no further correction is made, and what is reported is how D answers the lr.
+
+Correction after the design review (2026-12-23, late: the six runs were submitted before it, and before any of them was read). The outcome rule is unchanged; the sentences on (iv) below limit its action and are written after the first read.
+ The paragraph above is wrong that the first read contradicts D proportional to the lr. D over the run's own scheduled lr stays constant in the runs at lr / 7.65 from 5164 to 33001 and falls about threefold in the unchanged
+ SPatS from 5164 to 23320; the ratio to the unchanged run rises for that reason. If that constant is the same at lr / 40.3, D(SPatS)/D(S) is 1.19 at the pairs, 1.08 at 33000 and 0.84 in the probe: matched. If it is more than
+ 1.26 times larger, or less than 0.79 times, the pair is unmatched.
+ Read by the same rule with SPatS_down3540_m40 for SPatS-down3540 and S_down3540_m40 for S-down3540, in pair b, u, q_s, kappa and l. The pair at 7.65 stays "step not matched" and is told beside it. No further m is run for pair b.
+ Pairs a and c are not corrected: both stay unmatched, so (iii) and the lead h get no label.
+ Told with any label: u compares lr / 40.3 from 3540 with lr / 7.65 from 23320, so the size of the lr change differs as well as its step; the weight decay per step is the control's while the gradient's update is 40.3 times smaller;
+ kappa and q_s with their bands.
+ If the label is (iv) and u > b_u, the same sentence says that the final error rose. If kappa also exceeds its band, (iv) is told as "no repair seen, with undertraining present", and the step is not dropped as a cause on this label alone.
+ If unmatched: no label, and nothing is concluded on whether the step makes the final gap. Told without a label: D over the scheduled lr along k at the three lrs, and q_s at both small lrs.
