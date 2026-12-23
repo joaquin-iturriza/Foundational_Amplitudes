@@ -8,7 +8,7 @@ read. U: the closed-form logarithms of loop_factor that the target V/B - U takes
          input properties the fine-tunes had (data.drop_properties' default of e5f25c1fb): read only in the ratios
          `gain`, stated with that confound, never drawn
 Truth, U and the parents' pools: data/stu_corner.npz.
-    python analysis/loop_transfer_uudd/why_read.py claims  # every number of par:uuddg-why, key=value
+    python analysis/loop_transfer_uudd/why_read.py claims  # every number of par:uuddg-why
     python analysis/loop_transfer_uudd/why_read.py figs    # figs_uuddg/why_logs, why_vbu through tools/plot.py
     python analysis/loop_transfer_uudd/why_read.py gp      # no network: a Gaussian process with and without the exact
         # one-loop function of a parent process as input -> data/why_gp.json (~1 h, CPU)"""
@@ -97,9 +97,8 @@ def measures(vp):
             "medhighU": float(np.median(np.abs(l[U > q[1]]))), "medlowU": float(np.median(np.abs(l[U < q[0]])))}
 
 
-def cells():
+def cells(r):
     """{(arm, k): {measure: (median, lowest, highest) over the seeds}}"""
-    r = {k: measures(v) for k, v in runs()[0].items()}
     return {(a, k): {m: tuple(float(f([r[a, k, s][m] for s in SEEDS])) for f in (np.median, min, max)) for m in r[a, k, 42]}
             for a in (*B2, *ST9) for k in KS}
 
@@ -110,36 +109,46 @@ def gains(r, num, den, f="med"):
 
 
 def claims():
-    print(f"slope_true={SLOPE(VB):.4g}\nvar_VB_on_U={R2(VB, U):.4g}")
+    """every number of par:uuddg-why, one JSON object (tools/verify_claims.py)"""
+    o = {"slope_true": SLOPE(VB), "var_VB_on_U": R2(VB, U)}
     for n, u in [("target", U), ("uudd", DL_UUDD)]:
-        print("\n".join(f"U_{n}_p{q}={np.percentile(u, q):.4g}" for q in (1, 5, 50, 95, 99)))
-    print(f"target_below_uudd_p1={np.mean(U < np.percentile(DL_UUDD, 1)):.4g}\ntarget_below_uudd_p5={np.mean(U < np.percentile(DL_UUDD, 5)):.4g}")
-    c = cells()
+        o.update({f"U_{n}_p{q}": np.percentile(u, q) for q in (1, 5, 50, 95, 99)})
+    o.update({f"target_below_uudd_p{q}": np.mean(U < np.percentile(DL_UUDD, q)) for q in (1, 5)})
+    r = {k: measures(v) for k, v in runs()[0].items()}
+    c = cells(r)
     for (a, k), m in c.items():
         for f, v in m.items():
-            print("\n".join(f"d{k}.{a}.{f}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)))
+            o.update({f"d{k}.{a}.{f}{w}": x for w, x in zip(("", "_min", "_max"), v)})
     for k in KS:
         for f in ("med", "mse"):
-            print(f"d{k}.vb_over_vbu.{f}={c['ftvb', k][f][0] / c['ftvbsu', k][f][0]:.4g}\n"
-                  f"d{k}.vb_over_vbu_scratch.{f}={c['vb', k][f][0] / c['vbsu', k][f][0]:.4g}")
-    r = {k: measures(v) for k, v in runs()[0].items()}
+            o[f"d{k}.vb_over_vbu.{f}"] = c["ftvb", k][f][0] / c["ftvbsu", k][f][0]
+            o[f"d{k}.vb_over_vbu_scratch.{f}"] = c["vb", k][f][0] / c["vbsu", k][f][0]
     # fine-tuned over from scratch, mean ln ratio over seeds; pooled over (D_train, seed) with the standard error
     G = {"B2_five": gains(r, "Fb2CC", "Sb2"), "B2_tree": gains(r, "PT", "Sb2"), "B2_tree_medfix": gains(r, "PT", "Sb2", "medfix"),
          "B2_five_medfix": gains(r, "Fb2CC", "Sb2", "medfix"), "srch_VB": gains(r, "ftvb", "vb"), "srch_VBU": gains(r, "ftvbsu", "vbsu")}
     for n, g in G.items():
-        print(f"gain.{n}={g.mean():.4g}\ngain.{n}_se={g.std(ddof=1) / g.size ** .5:.4g}")
-        print("\n".join(f"d{k}.gain.{n}={x:.4g}" for k, x in zip(KS, g.mean(1))))
+        o.update({f"gain.{n}": g.mean(), f"gain.{n}_se": g.std(ddof=1) / g.size ** .5})
+        o.update({f"d{k}.gain.{n}": x for k, x in zip(KS, g.mean(1))})
     sem = lambda a, k: np.std([np.log(r[a, k, s]["med"]) for s in SEEDS], ddof=1) / 3 ** .5
     for i, k in enumerate(KS):   # what taking U out does to the gain; the four arms' seed errors in quadrature
-        print(f"d{k}.gain_change={G['srch_VBU'][i].mean() - G['srch_VB'][i].mean():.4g}\n"
-              f"d{k}.gain_change_se={sum(sem(a, k) ** 2 for a in SRCH) ** .5:.4g}")
+        o[f"d{k}.gain_change"] = G["srch_VBU"][i].mean() - G["srch_VB"][i].mean()
+        o[f"d{k}.gain_change_se"] = sum(sem(a, k) ** 2 for a in SRCH) ** .5
     for key, v in json.load(open(GP)).items():
-        print("\n".join(f"gp.{key}{w}={x:.4g}" for w, x in zip(("", "_min", "_max"), v)) if isinstance(v, list) else f"gp.{key}={v:.4g}")
+        o.update({f"gp.{key}{w}": x for w, x in zip(("", "_min", "_max"), v)} if isinstance(v, list) else {f"gp.{key}": v})
+    out = {}
+    for key, v in o.items():
+        *path, last = key.split(".")
+        d = out
+        for q in path:
+            d = d.setdefault(q, {})
+        d[last] = float(v)
+    print(json.dumps(out))
 
 
 def figs():
     import subprocess
-    r, c = runs()[0], cells()
+    r = runs()[0]
+    c = cells({k: measures(v) for k, v in r.items()})
     TAG = {"Sb2": ("from scratch", "blue", "o"),
            "Fb2CC": ("fine-tuned from the parent on five\none-loop $2\\to2$ processes", "vermillion", "s"),
            "PT": ("fine-tuned from that parent with tree\n$u\\bar u\\to d\\bar dg$ added", "purple", "D"),   # pt_transfer's names
