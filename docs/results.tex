@@ -1271,25 +1271,40 @@ offsets do not follow that miss (Spearman $-0.092$; Fig.~\ref{fig:fg_fails}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_offset_pairs.pdf}
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fails_level.pdf}}\\
 \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_spread.pdf}
-\includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_content.pdf}
 \includegraphics[width=0.49\linewidth]{../analysis/fg_preproc/figs/fails_parts.pdf}
-\caption{Where $T_g$ loses against $T_R$ in the catalog\_v4 pair. Top left: per held-out probe, the level offset
-$|\mathrm{med}\,\Delta|$ of the $T_g$ run against the $T_R$ run's, one panel per held-out group, with loop-induced $gg\to ZH$
-in its own; below $y=x$ favours $T_g$. Top right: per
-process, $(q_{84}-q_{16})/2$ of each target over its events, by group, trained and held out. Bottom left: per held-out probe, one panel per target, the signed level offset
-$\mathrm{med}\,\Delta$ against the miss of a linear fit of the trained processes' median $T$ on particle content.
-Bottom right: per process, by group, the medians over its events of the coupling and propagator parts of
+\caption{Where the network trained with $F_g$ loses against the one trained with $F_R$ in the catalog\_v4 pair: on the
+overall level of the processes without a trained neighbour, at one loop and on $gg\to ZH$. Top left: the median over
+the held-out processes of each group, their number in brackets, of the level offset $|\mathrm{med}\,\Delta|$ of each
+network. Top right: no network, the median distance of a process's level $T$ from a linear fit $\hat T$ of the trained processes'
+levels on their particle content; the fit holds no loop-induced process, so $gg\to ZH$ is not shown. Error bars are the $16$ to
+$84\%$ range of the median over bootstrap resamples of the processes, and join the two values for $gg\to ZH$.
+Bottom left: by group, trained and held out, box plots over the processes of $(q_{84}-q_{16})/2$ of each target over a process's events.
+Bottom right: by group, box plots over the processes of the medians over events of the coupling and propagator parts of
 $\ln F_R-\ln F_g$.}
 \label{fig:fg_fails}
 \end{figure}
+% allow: 16 because a quantile level
+% allow: 84 because a quantile level
 % allow: 2 because half the 16-84% range
 
-\paragraph{Why a level guessed from particle content holds for $T_R$ and breaks for $T_g$, short of the worst probes (2026-12-21).}
-The question (2026-12-14): ``It's not clear to me why F\_R's guess would be close but break on F\_g.'' The account
-below explains why the level is too low where a gluon is added to a trained process, falls short of the full size on the three worst
-probes, and gives no reason for the probes where the $T_g$ run is too high. The guess is the network's
+\paragraph{Why the overall level breaks for the network trained with $F_g$ where that of $F_R$ stays close (2026-12-21).}
+The question (2026-12-14): ``It's not clear to me why F\_R's guess would be close but break on F\_g.''
+The network trained with $F_g$ is not worse in general. It gets the overall level of $|\mathcal M|^2$ wrong mainly on
+processes that have an external gluon and a final state training never had. Without an external gluon $F_g$ divides the
+propagators out of $|\mathcal M|^2$; with one it divides out only those the colour antenna does not describe, and the
+rest stay in the target. Adding a gluon to a process therefore raises the level the network has to produce, by $6.14$
+in the logarithm at the median over the $9$ held-out processes that are a trained process plus one gluon, and the network
+supplies $2.08$ of it. $F_R$ has the same form with and without a gluon: the level rises by $1.12$ and the network trained
+with $F_R$ supplies $0.80$ (Fig.~\ref{fig:fgpair_level}, first row, right). This means that $F_g$ is a sound factor only where
+training holds a process with the same final-state particles and the same gluon case. A catalogue for it would need both
+gluon cases at every final state it is to reach, which no run has tested.
+Three things stay open. The jump explains only part of the miss on the three worst processes. It gives no reason for the
+processes where the network trained with $F_g$ is too high, nor for its losses on $gg\to ZH$ and at one loop. And why the network
+trained with $F_R$ stays as close as it does is shown only in part. The numbers behind each statement follow.
+\par
+\emph{The two networks, group by group.} The level error is the network's
 zero-shot level on a held-out tree probe, the median over its events of
 $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, for the two catalog\_v4 pretrainings identical
 but for the target, $T_R=\ln(|\mathcal M|^2/F_R)$ or $T_g=\ln(|\mathcal M|^2/F_g)$. The $T_g$ run's level is the
@@ -1307,7 +1322,9 @@ $\mathrm{med}\,T_R$ by $1.12$, where the $T_R$ network's answer rises by $0.80$,
 other $18$ $0.85$ and $0.34$. The medians leave out the sign and the single worst processes. On the $27$ the $T_g$ run is
 low on $15$ and high on $12$ (all $9$ above are low; of the other $18$, $6$ are low and $12$ high), and its largest miss
 is $-6.14$; the $T_R$ run is low on $21$, by less, and its largest miss there is $1.84$. The $T_R$ run's largest miss, $-8.41$ on
-$s\bar s\to W^+e^-\bar\nu_e$, is in the group of $208$. As a stand-in for the network's guess we fit the trained processes' median $T$
+$s\bar s\to W^+e^-\bar\nu_e$, is in the group of $208$.
+\par
+\emph{Where the jump comes from.} As a stand-in for the network's guess we fit the trained processes' median $T$
 linearly on their species counts. A guess additive in the counts holds when $\ln F$ changes with content as
 $\ln|\mathcal M|^2$ does, by an amount per particle. $F_R$ keeps one form for every process: its coupling powers count coupling orders and its
 antenna depends on the momenta alone. $F_g$ changes form with the gluons (Eq.~\eqref{eq:fg}): without an external
@@ -1344,7 +1361,9 @@ additive miss $\mathrm{med}\,T-\hat T$ against $-0.38$ with the gluon terms, at 
 slope of $\mathrm{med}\,\Delta$ on $\hat T-\mathrm{med}\,T$ is $0.51$. On the $116$ with external gluons and a trained neighbour it does
 not, $-0.02$. Why the $T_R$ run stays close is shown only in part. A gluon moves $\mathrm{med}\,T_R$ little, but the
 additive guess does not account for the run's level: the fit misses $\mathrm{med}\,T_R$ by a median of $1.55$ on the $27$, where the run misses
-by $0.428$, and the run's level follows the guess with a slope of only $0.18$ on the $29$. The account falls short on the three worst probes, $us\to\gamma cdgH$, $u\bar u\to\gamma d\bar dgZ$
+by $0.428$, and the run's level follows the guess with a slope of only $0.18$ on the $29$.
+\par
+\emph{What stays unexplained.} The account falls short on the three worst probes, $us\to\gamma cdgH$, $u\bar u\to\gamma d\bar dgZ$
 and $u\bar d\to\bar dguZZ$, $2\to5$ processes where training stops at $2\to4$. There the network's level is low by
 $-\mathrm{med}\,\Delta=6.14$, $5.33$ and $5.74$; the additive fit's guess is low by $7.79$, $8.48$ and $9.04$, its
 propagator part's by $9.92$, $10.54$ and $9.81$, and its antenna part's by $-2.72$, $-2.63$ and $-2.63$, the opposite sign; with the gluon terms the guess is still low by $3.89$, $3.33$ and $4.03$,
@@ -1355,9 +1374,7 @@ losses of $gg\to ZH$ and of the one-loop probes unexplained, and these are not l
 $gg\to ZH$ pool sets $\mathrm{med}\,T_g$, $6.54$ and $7.50$, lies within that of the $5$ trained loop-induced processes
 $gg$ to two colourless bosons, $4.75$ to $10.62$, yet the $T_g$ run is low by $6.85$ and $6.36$. On $28$ of the $30$ one-loop
 probes $\mathrm{med}\,T_g$ lies within the trained one-loop processes' range, and on the $30$ both runs miss,
-median $|\mathrm{med}\,\Delta|$ of $3.34$ for $T_g$ and $2.65$ for $T_R$, $T_g$ worse on $18$. This means that $T_g$ is a sound target only where a trained process shares the held-out process's
-final-state particle counts and gluon case; a catalogue for the $T_g$ target needs both gluon cases at every final-state
-content it is to reach.
+median $|\mathrm{med}\,\Delta|$ of $3.34$ for $T_g$ and $2.65$ for $T_R$, $T_g$ worse on $18$.
 % src: python3 analysis/fg_preproc/pair_why.py claims @384e1a296
 % claim: net.glu_none.n_low_g=15
 % claim: net.glu_none.worst_g=-6.14
@@ -1629,35 +1646,37 @@ cannot follow the cancellations, and its gain over $F_R$ vanishes.
 
 \begin{figure}[t]
 \centering
-\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_spread.pdf}}
-\caption{Whether the target $\ln(|\mathcal M|^2/F_g)$ is the interference between diagrams, on the $69$ held-out tree
+\widerow{\includegraphics{../analysis/fg_preproc/figs/fgpair_interf_bins.pdf}}
+\caption{Whether the target $\ln(|\mathcal M|^2/F_g)$ is the interference between diagrams: it is not, its spread is
+below the interference's where the diagrams interfere, but the more the interference varies within a process, the less
+$F_g$ gains over $F_R$. On the $69$ held-out tree
 probes with quark or antiquark beams and only colourless final states (one colour flow, no external gluon; $64$
-processes, $5$ of them at two energy windows or cuts, drawn as separate points), every event of the zero-shot read
+processes, $5$ of them at two energy windows or cuts, counted separately), every event of the zero-shot read
 of two catalog\_v4 pretrainings identical but for the target, $\ln(|\mathcal M|^2/F_g)$ with $F_g$ Suprio's incoherent
 sum over diagrams of couplings squared times propagator denominators, or $\ln(|\mathcal M|^2/F_R)$ with $F_R$ the
 coupling powers times the colour antenna; one seed each.
 $C=\sum_\text{hel}|\sum_d A_d|^2$ and $I=\sum_\text{hel}\sum_d|A_d|^2$ are the coherent and incoherent sums over
 diagrams $d$ of MadGraph's helicity amplitudes, $\ln(C/I)$ the interference; a spread is $(q_{84}-q_{16})/2$ over a
 process's events, half the width that holds its central $68\%$, so it measures how much the interference varies
-between events, not its size; the points at zero spread are the $11$ probes whose diagrams never interfere, $C=I$.
-Each point is one held-out probe, a process outside the pretraining catalogue or a pretraining process read at an energy window or cut it was not
-trained at, predicted zero-shot, against the spread of
-$\ln(C/I)$; the star is $d\bar d\to ZZZ$, on which the network trained with $F_g$ wins here, unlike the $ZZZ$ loss
-that raised the question in other runs. Top left: the spread of
-$\ln(|\mathcal M|^2/F_g)$, on the dashed line $y=x$ if the target were the interference; large open circles are the
-probes where the network trained with $F_g$ is worse than that trained with $F_R$ beyond the seed spread,
-$\log_{10}$ of their error ratio above $0.21$, the $90\%$ quantile of that quantity between two seeds of one
-pretraining (four seeds of one catalog\_v4 pretraining, pooled over its held-out probes). Top right: each network's median $|\Delta|$, $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal
+between events, not its size.
+The probes, processes outside the pretraining catalogue or pretraining processes read at an energy window or cut they were not
+trained at, predicted zero-shot, are grouped by the spread of
+$\ln(C/I)$: none, the $11$ whose diagrams never interfere, $C=I$; below $1$ ($13$); $1$ to $2$ ($15$); above $2$ ($30$). Each
+point is the median over the probes of a group, with the $16$ to $84\%$ range of that median over bootstrap resamples of
+the probes. Top left: the spread of $\ln(C/I)$ and of the target
+$\ln(|\mathcal M|^2/F_g)$, equal if the target were the interference. Top right: each network's median $|\Delta|$, $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal
 M|^2_\text{true})$, blue circles for the network trained on $\ln(|\mathcal M|^2/F_g)$, orange squares for that trained
-on $\ln(|\mathcal M|^2/F_R)$. Bottom left: the ratio of the two networks' median $|\Delta|$, $F_g$ over $F_R$; the
+on $\ln(|\mathcal M|^2/F_R)$. Bottom left: the ratio of the two networks' median $|\Delta|$ probe by probe, $F_g$ over $F_R$; the
 dotted line marks equal errors. Bottom right: each network's MSE$(\ln|\mathcal M|^2)$.}
 \label{fig:fgpair_interf}
 \end{figure}
 % allow: 69 because the probe count claimed in the paragraph above
 % allow: 64 because the process count claimed in the paragraph above
 % allow: 11 because the no-interference probes claimed in the paragraph above
-% allow: 0.21 because the seed threshold stated in sec:fg-pair's earlier paragraph
-% allow: 90 because a quantile level
+% allow: 13 because pair_why.py interf_bins at 60b331b11, the probes with a spread below 1
+% allow: 15 because pair_why.py interf_bins at 60b331b11, the probes with a spread of 1 to 2
+% allow: 30 because the probes with a spread above 2 claimed in the paragraph above
+% allow: 1 because a boundary of the groups
 % allow: 68 because a quantile level
 % allow: 10 because the base of the logarithm
 % allow: 5 because the processes at two windows or cuts, stated in the paragraph above
