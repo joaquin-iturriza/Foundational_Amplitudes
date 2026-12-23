@@ -56,9 +56,9 @@ def arms_spec():
     return arms
 
 
-def plot(name, panels, rec, xscale, ncols):
+def plot(name, panels, rec, xscale, ncols, h=0.7):
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s22_{name}", "arms": arms_spec(), "records": rec,
-            "sharey": False, "ncols": ncols, "legend_spare": True, "spare_h_mult": 0.7, "xscale": xscale,
+            "sharey": False, "ncols": ncols, "legend_spare": True, "spare_h_mult": h, "xscale": xscale,
             "panels": panels, "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
     p = os.path.join(HERE, "data", f"s22_{name}_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
@@ -175,7 +175,11 @@ def fig_swap(out):
                     v = [s[k]["swap"][key] / s[k]["val"]["med_r"] for s in tr.values() if "swap" in s[k]]
                     if len(v) == len(tr):
                         add(rec, claims, p, a, k / T, v, f"{key}|{T}")
-    plot("swap", panels, rec, "log", 2 * len(Q) + 1)   # one row and the legend box (two of two left no spare cell)
+    for j in range(len(Q)):   # one y range per exchanged part, so the horizons are read against each other
+        v = [d[k] for d in rec if d["panel"] % len(Q) == j for k in ("y", "lo", "hi") if k in d]
+        for p in panels[j::len(Q)]:
+            p["ylim"] = [min(v) / 2, max(v) * 20]   # room for the panel's label
+    plot("swap", panels, rec, "log", len(Q), 1.1)   # a row per horizon, the legend below (cold read 2026-12-23: five cells in a row were unreadable)
     out["swap"] = claims
 
 

@@ -107,7 +107,7 @@ def groups(tr):
     panels, rec, cl = [], [], {}
     for j, col in enumerate(COLS):
         panels.append({"label": "", "ylabel": r"$\Delta_g(T,0)$", "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)",
-                       "xticks": list(range(len(g))), "xticklabels": ["e", *map(str, range(1, 9)), "h"]})
+                       "xticks": list(range(len(g))), "xticklabels": ["e", *map(str, range(8)), "h"]})
         for a in col:
             for x, k in enumerate(g):
                 v = [s[T]["dist_rel"][k] for s in tr[a].values()]
