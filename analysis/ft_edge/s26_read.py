@@ -175,7 +175,9 @@ def part_b():
     ps = {}
     for x, y in (("LP", "SPatS"), ("LPs", "SPs")):
         ps[x] = {k: r3(perm(list(t[x][k].values()), list(t[y][k].values()))) for k in t.get(x, {}) if len(t[x][k]) == 3 and len(t.get(y, {}).get(k, {})) == 6}
-    out = {"t": t, "p_parent": p, "d": d, "p_values": ps}
+    # after the data: without scratch's seed 42, which starts from the parent's first weights
+    p42 = {x: {k: r3(perm(list(t[x][k].values()), [v for s, v in t[y][k].items() if s != 42])) for k in ps[x]} for x, y in (("LP", "SPatS"), ("LPs", "SPs"))}
+    out = {"t": t, "p_parent": p, "d": d, "p_values": ps, "p_values_without_scratch_42": p42}
     if K_B not in ps["LP"] or K_B not in ps["LPs"]:
         return {**out, "B0": "no label", "B1": "no label"}
     out["B0"] = "the read sees a start" if ps["LP"][K_B] < 0.05 else "the read cannot see a start"

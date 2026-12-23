@@ -3,7 +3,7 @@ error's order at batch 177. The fine-tune with the fitted output layer against s
   parts    along k/T, one panel per setting: the val median of the fine-tune; of its blocks at step k under the output layer of step 4; of its output layer at step k on the
            blocks of step 4; of a new linear fit on its last block's output; and of the network from scratch
   groups   along k/T, one panel per group of weights: the distance from the start; the fine-tune's output layer from its fit (step 4, s29_head.py)
-  events   k = T, on the 46814 or 46815 pool events outside the seed's draw and the 25 extreme ones (s26_start.py pool, fetched by s26_read.py --fetch and with data/step29_pool_args.txt):
+  events   k = T, on the 46813 to 46815 pool events outside the seed's draw and the 25 extreme ones (s26_start.py pool, fetched by s26_read.py --fetch and with data/step29_pool_args.txt):
            the share of the summed (ln r)^2 that a network's own n largest hold, and the mean over the others; batch 385, 385 with the 25 extreme events trained on (step 26), 177
     python3 analysis/ft_edge/s29_fig.py [--claims]   -> figs/ft_edge_s29_{parts,groups,events}.{png,pdf}, data/s29_{...}_spec.json, data/s29_fig.json
 """
@@ -27,7 +27,8 @@ PARTS = {"scratch": ("from scratch, parent's $\\mu$, $\\sigma$", "grey", "s", la
          "ft": ("fine-tuned", "sky", "v", med),
          "body": ("its blocks at step $k$,\noutput layer of step 4", "vermillion", "^", lambda s: s["swap"]["head_k1_body_k"]),
          "head": ("its output layer at step $k$,\nblocks of step 4", "purple", "o", lambda s: s["swap"]["head_k_body_k1"]),
-         "refit": ("new output layer fitted\non its blocks at step $k$", "green", "D", lambda s: s["refit_blocks"]["b7"])}
+         "refit": ("new output layer fitted\non its blocks at step $k$", "green", "D", lambda s: s["refit_blocks"]["b7"]),
+         "scr_refit": ("the same fit,\nfrom scratch", "green", "D", lambda s: s["refit_blocks"]["b7"], "dash")}
 GROUP = (("embedding_frames", "embedding"), ("block0", "block 0"), ("block4", "block 4"), ("block7", "block 7"), ("head", "output layer"))
 
 
@@ -54,12 +55,12 @@ def put(rec, cl, p, a, k, v, key):
 def parts(tr):
     rec, cl = [], {}
     for p, (n, (x, y, _)) in enumerate(SETT.items()):
-        for a, (_, _, _, f) in PARTS.items():
-            net = tr[y if a == "scratch" else x]
+        for a, (_, _, _, f, *_) in PARTS.items():
+            net = tr[y if a.startswith("scr") else x]
             for k in sorted(net[43]):
                 if k:
                     put(rec, cl, p, a, k, [f(s[k]) for s in net.values()], n)
-    plot("parts", {"arms": band_arms({a: v[:3] for a, v in PARTS.items()}), "records": rec, "ncols": 2, "xscale": "log",
+    plot("parts", {"arms": band_arms({a: (*v[:3], *v[4:]) for a, v in PARTS.items()}), "records": rec, "ncols": 2, "xscale": "log",
                    "panels": [{"label": l, "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$", "yscale": "log", "ylim": [1e-6, 3e2], "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1], "loc": "upper left"}
                               for _, _, l in SETT.values()]})
     return cl
