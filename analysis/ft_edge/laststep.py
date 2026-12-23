@@ -87,7 +87,7 @@ def main():
         xs = [float(np.median(x[b == i])) for i in range(len(ed) - 1)]
         tick = {"xticks": [400, 600, 900], "xticklabels": ["400", "600", "900"], "xscale": "log"} if j == 0 else {}
         for i, (key, (yl, f)) in enumerate(meds.items()):
-            P.append({"label": "", "ylabel": yl, "yscale": "log", "xlabel": xl, **tick, **({"ylim": [2e-12, 4e-3], "yticks": [1e-10, 1e-8, 1e-6, 1e-4]} if key == "mse" and j == 0 else {})})
+            P.append({"label": "", "ylabel": yl, "yscale": "log", "xlabel": xl, **tick})
             for a in ARMS:
                 per = np.array([[f(np.abs(r[b == n])) for n in range(len(xs))] for r in ev[a]])
                 for n, xx in enumerate(xs):
@@ -106,7 +106,8 @@ def main():
                 add(krec, len(K) - 1, a, xx, dev[:, n].tolist())
             cl.setdefault("dev_max", {}).setdefault("sqrts" if j == 0 else "cos", {})[a] = r3(dev.max())
     # the squared error of each network without its n largest errors: how many events carry the reversal
-    P.append({"label": "", "ylabel": r"MSE$_{\rm val}(\ln V/B)$ without the" + "\n" + r"$n$ largest $|\ln r|$", "yscale": "log", "xlabel": "$n$ of 5000 events", "xscale": "linear"})
+    P.append({"label": "", "ylabel": r"MSE$_{\rm val}(\ln V/B)$ without the" + "\n" + r"$n$ largest $|\ln r|$", "yscale": "log", "xlabel": "$n$ of 5000 events", "xscale": "linear",
+              "yticks": [1e-10, 1e-9, 1e-8, 1e-7, 1e-6], "yticklabels": [f"$10^{{{k}}}$" for k in range(-10, -5)]})
     for a in ARMS:
         for n in NDRAW:
             add(rec, 4, a, n, [np.sort(r ** 2)[:len(r) - n].mean() for r in ev[a]])

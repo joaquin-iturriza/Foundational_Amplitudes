@@ -2638,17 +2638,7 @@
     "600",
     "900"
    ],
-   "xscale": "log",
-   "ylim": [
-    2e-12,
-    0.004
-   ],
-   "yticks": [
-    1e-10,
-    1e-08,
-    1e-06,
-    0.0001
-   ]
+   "xscale": "log"
   },
   {
    "label": "",
@@ -2667,7 +2657,21 @@
    "ylabel": "MSE$_{\\rm val}(\\ln V/B)$ without the\n$n$ largest $|\\ln r|$",
    "yscale": "log",
    "xlabel": "$n$ of 5000 events",
-   "xscale": "linear"
+   "xscale": "linear",
+   "yticks": [
+    1e-10,
+    1e-09,
+    1e-08,
+    1e-07,
+    1e-06
+   ],
+   "yticklabels": [
+    "$10^{-10}$",
+    "$10^{-9}$",
+    "$10^{-8}$",
+    "$10^{-7}$",
+    "$10^{-6}$"
+   ]
   }
  ],
  "out": "analysis/ft_edge/figs/ft_edge_s22b_last"
