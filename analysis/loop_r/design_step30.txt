@@ -7,37 +7,57 @@ studies that are not using the setup we agreed on" (D964); 2026-12-14 "the prepr
 2026-12-05 "add the factor when it matters and not when it doesn't" (paraphrase of his 23:52: "Why wouldn't be able to
 add the factor when it matters and not when it doesn't?").
 
-1. U = loop_factor(forward='published', soft_x0=0.7). Terms (all closed form, mu^2 = s_hat, no per-process number):
-  dl    I-operator double logs (Catani-Seymour hep-ph/9605323, Catani hep-ph/9802439)              all legs, unchanged
-  soft  one-loop soft-gluon current (hep-ph/0007142), weight 1/(1+(x_g/0.7)^4)                      q q~ g Borns, unchanged
-  fwd   2 -> 2, the side with the smaller |t|: a L^2 + b L. a as forward='amplitude' (par:loopr_forward_amp).
-        NEW b: -sum gamma_I + n_g beta_0 where a gluon or quark is exchanged, -sum gamma_I for a W between two quark
-        lines, 2<T_1.T_X>/B for flavour exchange (par:loopr_forward_single). Massive finals: L -> L - sum l_i, as a.
-  coll  NEW, five or more legs: l ln z and l terms of the one-loop splitting amplitudes (hep-ph/9903515, 9903516,
-        1112.4405), weight 1/(1+(|s_ij|/s/0.2)^4). synth5.pred_collinear's single log lacks + beta_0 (the coupling's
-        counterterm carries no s_ij); the form here is the bare splitting's pole, zero for q g and g g.
-  coul  threshold pi^2/beta, unchanged.   sud C_F ln^2(s/m_t^2), unchanged.
-  sud1  NEW C_F ln(s/m_t^2): each heavy leg's single mass log (hep-ph/0612149).
-  vp    NEW the top loop of a single s-channel gluon between two quark lines, 4 Re P_T(s/m_t^2) (decoupling scheme).
- Left out (no general closed form, or not evaluable from a pool's own columns): the top-quark exchange side of
- b b~ -> W+W-; the mixed-order four-quark sides (the flavour law with the pool's colour is used, it misses b by 0.08);
- the soft gluon on a Born with several colour structures (its published form needs the reduced process's colour
- correlations); the high-energy forward limit of 2 -> 3 (published per gap, no per-event form away from the strict
- limit); the top loop of t-channel gluons.
+and 2026-12-23 "It can't be that I ask very specifically and more than once to build U such that it removes general behaviours
+known for 1 and 2 loop, you telle it's done, then you find new ones?"; 2026-12-04 "okay you say it's known, am I just supposed
+to trust you?".
 
-2. Check, truth on disk only, rule fixed before the pools are read:
-  (i) placed points (2 -> 2, 100 sides, 1 and 100 TeV; read already, `published_check.py placed`): std of V/B - U.
-  (ii) every catalogue one-loop pool's own test events (CC CPU job, `published_check.py pools`): IQR and std of V/B - U
-      against forward='amplitude'. A new part stays when no pool it changes has both measures larger beyond the
-      2-sigma bootstrap error of their ratio. A part that fails on a pool is not kept as it is: its cause is found
-      (wrong form, or acting outside its limit), then it is fixed or left out for the whole class of processes, never for one pool.
-      Pools where one measure grows and the other falls are listed.
-  No training, no V/B arm.
+1. U at one loop (draft 4) = loop_factor(forward='published', soft_x0=0.7), mu^2 = s_hat. Logs and powers only (R1 below); no number
+ is fitted to a process. The list of every result, its paper and whether U holds it is loop_known.py; which papers were opened,
+ and how far, is in its docstring. Parts:
+  dl    double logs of every pair of coloured legs, a top included with 2 p_t.p_j
+  fwd   2 -> 2 at small angle: C_X L^2 + b L of the exchanged gluon or quark, the quark pair's by its colour; massive Z, W finals
+        by L -> L - ln(1 + M^2/|t|); a top by its propagator |t - m^2|
+  soft  a soft gluon off any Born, colour solved from the pool's own <T_i.T_j>
+  coll  two collinear partons, outgoing or one incoming, inside strong ordering
+  ff    a singlet quark pair joined by one current: its form factor, exact
+  gap   2 -> 3: one gluon or quark across a gap; two gaps, each trajectory at its own t (draft 4)
+  vp    the loop of the top (and of a massive b where the pool was labelled with one) in an exchanged gluon
+  coul  pi^2/beta of a t t~ pair with the Born's own colour
+  sud, sud1   C_F/2 (ln^2 + ln)(s/m_t^2) per top, single top included (draft 4)
+ Not in, each with its reason: loop_known.py, the entries "not in".
+ Draft 4 against draft 3 (6599afb53), found by opening the papers, before any pool was read with it: (a) hep-ph/0601117 and 1109.3581
+ give the logs of any number of gaps with any exchange, so 'two gaps' was wrongly listed as unpublished; (b) hep-ph/0011222 gives
+ the massive legs' logs, so a t t~ pair's angular logs, a single top and t t~ g, all missing, are in; (c) the source quoted for the
+ quark pair's small-angle log, arXiv:2610.40823, is a conjecture about something else that only quotes the formula: the
+ published one-loop amplitudes (hep-ph/0010212, 0201274) are the source, and the term was checked against them.
+
+1b. U at two loops (version 2, twoloop_constants.u2v2_*; the first version stays for the runs made with it). U_2 was incomplete: its own
+ header left out the two-loop single logs, t t~ had only the threshold terms, g g -> H H had none.
+  u2v2_uugg   H1^2/2 plus the whole two-loop soft and splitting factors (hep-ph/0405236 in the scheme of arXiv:2110.07541); all
+              poles cancel in the code
+  u2v2_tt     (1 - beta^4) threshold + beta^4 high-energy logs (arXiv:1409.5294, 1205.3662, 1508.04137)
+  u2v2_hh     the heavy-top constant and -8 ln(s/m_t^2) (arXiv:2003.03227, 1703.09252), joined as -8 ln(1 + s/m_t^2)
+ Ours, not published, for the reviewer to judge: the beta^4 weight (the first even power that leaves every singular
+ threshold term intact) and the H H join. ln(1 + s/m_t^2) goes to 0 for s << m_t^2 and to the log for s >> m_t^2 without a scale to choose;
+ it moves the value at m_HH = 250 GeV by -9, a slow function of m_HH there.
+ U2v2 is judged as at one loop: a published term used in its range stays; where a median of |V_2/B - U_2| grows, it is said, with the
+ spread beside it. No KIT-derived number is in this file or any committed one (D901, D903).
+
+2. Rule. (R1) A term holds the logs, and powers such as 1/beta, of a published result. A constant that holds only inside a limit
+  is not in; the exception is a constant that belongs to a function going from zero to its log (P(q^2/m^2); ln(1 + M^2/|t|)).
+ (R2) A term is checked by k, the slope of V/B - (U without the limit terms) against the term, on the events where its limit is
+  nearest, its variable below 0.4 of the fade-out scale and its share above 0.8 (published_check.slopes): k = 1 as published. A class of
+  limits whose k is nearer 0 than 1 beyond 2 sigma has a wrong form or acts outside its range: the cause is found, then it is corrected
+  or left out for the class, never for one pool. Classes with few events in the pools (outgoing pairs, gaps, tops) are read on
+  placed points with MadLoop truth (published_points.py), where the slope is read over |s_ij|/s_hat < 1e-4: k = 1 within 0.05.
+ (R3) The interquartile range and the 5-95 % width of V/B - U, together, for every pool; wider ones named with where. They decide nothing.
+ Rerun: published_check.py pools, every catalogue one-loop pool and the hand-made ones, up to 50 000 events after the 1500 the draft was
+ read on; one CPU job. The list of processes whose U changes, loop_transfer_uudd's seven among them, comes from it.
 
 3. Only target. New training runs: data.target_over_born and data.target_loop_subtract default to auto: a run with a
-  one-loop or two-loop pool gets V/B - U (U2 for the two-loop files; tree pools stay on R), a tree-only run is
+  one-loop or two-loop pool gets V/B - U (U2v2 for the two-loop files; tree pools stay on R), a tree-only run is
   unchanged. A new training run (not a resume, not the sigma stage, not evaluation) whose loop pool has U != 0 and whose
-  target is not V/B - U is refused in experiment.py, beside D746 / D737. U = 0 is computed on the pool's first rows
+  target is not V/B - U is refused in experiment.py, beside D746 / D737. 'U != 0' means U varies over the pool's first rows (spread > 1e-9)
   (a fact read from the data), so constant or uncoloured pools and loop-induced ones pass.
   Versions: forward is stored as 'published@<id>' in the frozen stats; the id is U on fixed probe rows, pinned in a
   test, so the formula never changes under the name. True / 'channel' / 'amplitude' keep their code: an old run
@@ -46,9 +66,10 @@ add the factor when it matters and not when it doesn't?").
 4. Cases: resume of an old V/B run; sigma stage of an old run; evaluation of an old run; fine-tune from an R parent
   (target_switch vbsu); from a V/B - U parent under the old U (refused: other U; the parent must be retrained or
   forward=true given, which still is V/B - U); tree-only fine-tune from a parent whose stats store forward=False (must
-  pass: no U in either); memmap path; two-loop with U2 = 0 (g g -> H H); mixed one- and two-loop pools (refused: one key).
+  pass: no U in either); memmap path; mixed one- and two-loop pools (refused: one key).
 What it changes next: every loop parent trained on another target or U is retrained before its next use.
 
+== HISTORY: how the rule and the formula got here, told as such (what stands is points 1 to 4 above) ==
 == After the pools were read once (FA-ccin2p3-b6bd9541 @4b465eb14, 2026-12-23): told as such ==
 2 -> 2: every change stays (rule passed but for the two identical-quark pools b b -> b b, d d -> d d, IQR 4 % and std 6 %
 larger; their forward single log follows the closed form on the placed points). coll FAILED the rule (larger on most

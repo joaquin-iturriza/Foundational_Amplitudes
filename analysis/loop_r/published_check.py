@@ -3,14 +3,12 @@
     python3 analysis/loop_r/published_check.py placed   # 2 -> 2: the placed forward points of data/forward_synth_all.json
     python analysis/loop_r/published_check.py pools recipes/catalog_v4_loops.yaml [--rows N]   # every pool's own events,
                                                      # test role (else val), a CC CPU job; prints one JSON line per pool
-    python3 analysis/loop_r/published_check.py read     # the verdicts of both (data/published_{placed,pools}.json)
-    python3 analysis/loop_r/published_check.py plot     # figs/published_left
+    python3 analysis/loop_r/published_check.py collect <job output>   # -> data/published_pools.json
+    python3 analysis/loop_r/published_check.py read     # k per limit, widths against the older U
 
 U: 'run' = every V/B - U run so far (forward=True, soft_x0 0.7), 'amp' = forward='amplitude', 'pub' = 'published';
 'pub-<part>' leaves one of its parts out. Placed: a, b = the L^2, L coefficients of V/B - U over the last two decades and
-their errors (forward_synth.settle), std = the spread of V/B - U over all points. Pools: IQR and std of V/B - U, the
-2-sigma bootstrap error of each ratio to 'amp', and, per limit variable (the smallest |s_ij|/s of a pair, |t_side|/s)
-the medians of V/B - U in octaves of it."""
+their errors (forward_synth.settle), std = the spread of V/B - U over all points. Pools: see pools() and slopes()."""
 import argparse
 import json
 import os
@@ -22,24 +20,30 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+import loop_factor as LF  # noqa: E402
 from loop_factor import _dot, loop_factor  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 US = {"run": True, "amp": "amplitude", "pub": "published"}
-NEW = ("coll", "vp", "sud1")
+NEW = ("coll", "soft", "gap", "ff", "vp", "sud1")
 
 
-def us(p, pdg, cc, legs):
+def us(p, pdg, cc, legs, mb=0.0):
     out = {}
     for tag, fw in US.items():
         parts = {}
-        loop_factor(p, pdg, soft_x0=0.7, forward=fw, cc=cc, cc_legs=legs, parts=parts)
+        try:
+            loop_factor(p, pdg, soft_x0=0.7, forward=fw, cc=cc, cc_legs=legs, parts=parts, mb=mb if tag == "pub" else 0.0)
+        except (AssertionError, ValueError):
+            if tag == "pub":
+                raise
+            continue             # an older U that refuses the process
         bc = {k: np.broadcast_to(np.asarray(v, float), (len(p),)) for k, v in parts.items()}
         out[tag] = sum(bc.values()) if bc else np.zeros(len(p))
     for k in NEW:
         if k in bc and np.any(bc[k]):
             out["pub-" + k] = out["pub"] - bc[k]
-    return out
+    return out, bc
 
 
 def placed():
@@ -57,7 +61,7 @@ def placed():
             V = FS.V_MASSIVE if int(rs) == int(FS.SQRTS[-1]) and max(e["masses"]) > 0 else FS.V
             p, v = FS.events(float(rs), side, *e["masses"], V)
             assert np.allclose(v, r["v"])
-            U = us(p.reshape(len(p), -1), np.broadcast_to(np.asarray(e["pdg"]), (len(p), 4)),
+            U, _ = us(p.reshape(len(p), -1), np.broadcast_to(np.asarray(e["pdg"]), (len(p), 4)),
                    np.asarray(r["cc"]) if "cc" in r else None, r.get("cc_legs"))
             c0 = np.asarray(r["c0"], float)
             o = out[key][rs] = {}
@@ -79,7 +83,7 @@ def sample(recipe, rows):
     from experiment import AmplitudeExperiment as E
     procs = yaml.safe_load(open(recipe))["processes"]
     names = list(procs) if isinstance(procs, dict) else [q["name"] for q in procs]
-    for n in [n for n in names if re.search(r"_nlo", n)] + ["uubar_ddbarg_qcdborn_nlo"]:
+    for n in [n for n in names if re.search(r"_nlo", n)] + HAND:
         try:
             f = sorted(pools_of(n), key=lambda q: ["_test" in q, "_val" in q].index(True) if "_test" in q or "_val" in q else 2)
             x = np.load(f[0], mmap_mode="r")
@@ -98,46 +102,120 @@ def sample(recipe, rows):
     print("PUBSAMPLE_DONE")
 
 
+# loop_transfer_uudd's seven (recipes/ltu_mk_L22ddg.yaml and its target) and the hand-made processes with a top
+HAND = ["ee_uu_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "uubar_ttbar_qcdborn_nlo", "gg_ttbar_nlo", "ee_ddg_nlo", "uubar_ddbarg_qcdborn_nlo",
+        "udbar_tbbar_nlo", "ee_ttbarg_nlo", "ee_ttbar_nlo", "uubar_ttbarg_nlo", "udbar_tbbarg_nlo"]
+SKIP = 1500      # the rows the draft was read on (`sample`); the rerun reads the others
+
+
+def limit_class(pdg, name, i, j):
+    """the class of a term of loop_factor.limit_terms: what splits into what, or what is soft"""
+    t = lambda k: LF._massless_type(pdg[k]) or "a"
+    if name == "gap":
+        return "one gap" if len(i) < 3 else "two gaps"
+    if name == "soft":
+        return f"soft g off {sum(LF._massless_type(x) is not None for x in pdg) - 1} coloured"
+    a, b = t(i), t(j)
+    return ("in" if i < 2 else "out") + " " + ("g*" if a == b == "q" else "q" if "q" in (a, b) else "g") + f" -> {a} {b}"
+
+
+def slopes(p, pdg, s, col, M, vb, parts):
+    """rule R2 (design_step30.txt): k and its bootstrap error of each limit's own term in V/B - (U without the limit terms), on
+    the events nearest to that limit, its variable below 0.4 of its fade-out scale and its share above 0.8"""
+    T = [t for t in LF.limit_terms(p, pdg, s, col, M) if t[0] != "ff"]
+    if not T:
+        return []
+    base = vb - sum(v for k, v in parts.items() if k not in ("soft", "coll", "gap"))
+    v = np.stack([t[3] / t[4] for t in T])
+    near, out = v.argmin(0), []
+    for a, t in enumerate(T):
+        m = (near == a) & (v[a] < 0.4) & (1 / sum((v[a] / w) ** 2 for w in v) > 0.8)
+        if m.sum() < 25 or np.ptp(t[5][m]) < 0.5:
+            continue
+        x, y, r = t[5][m], base[m], np.random.default_rng(0)
+        f = lambda i: float(np.polyfit(x[i], y[i], 1)[0])
+        out.append([limit_class(pdg, *t[:3]), str(t[1:3]), int(m.sum()), f(slice(None)),
+                    float(np.std([f(r.integers(0, len(x), len(x))) for _ in range(100)])), float(np.std(y)), float(np.std(y - x))])
+    return out
+
+
 def pools(recipe, rows):
+    """per pool, on up to `rows` events after the first SKIP: interquartile range and 5-95 % width of V/B and of V/B - U ('run', 'amp',
+    'pub', and 'pub' without each of its parts), their medians in bins of sqrt(s_hat) and of the nearest limit's variable, and slopes()"""
     import yaml
     from analysis.loop_r.cat_loop_ready import iqr, pools_of
     from experiment import AmplitudeExperiment as E
+    from tools.pool_physics import b_mass_of_pool
     procs = yaml.safe_load(open(recipe))["processes"]
     names = list(procs) if isinstance(procs, dict) else [q["name"] for q in procs]
-    for n in [n for n in names if re.search(r"_nlo", n)] + ["uubar_ddbarg_qcdborn_nlo"]:
+    width = lambda v: [iqr(v), float(np.ptp(np.percentile(v, [5, 95])))]
+    for n in [n for n in names if re.search(r"_nlo", n)] + HAND:
         f = sorted(pools_of(n), key=lambda q: ["_test" in q, "_val" in q].index(True) if "_test" in q or "_val" in q else 2)
         rec = {"name": n}
         try:
             if not f:
                 raise FileNotFoundError("no pool")
             x = np.load(f[0], mmap_mode="r")
-            m = min(rows, len(x))
+            m0 = SKIP if len(x) > 4 * SKIP else 0
+            m = min(m0 + rows, len(x))
             P = (x.shape[1] - 1) // 5
             legs, cc = E._cc_born_of_pool(f[0], m)
-            pdg = np.asarray(x[:m, 4 * P:-1]).astype(int)
-            p = np.asarray(x[:m, :4 * P], float)
-            vb = np.asarray(x[:m, -1], float) / E._born_of_pool(f[0], m)[:m, 0]
-            U = us(p, pdg, cc, legs)
-            q = p.reshape(m, P, 4)
+            cc = None if cc is None else np.asarray(cc)[m0:]
+            pdg = np.asarray(x[m0:m, 4 * P:-1]).astype(int)
+            p = np.asarray(x[m0:m, :4 * P], float)
+            vb = np.asarray(x[m0:m, -1], float) / E._born_of_pool(f[0], m)[m0:m, 0]
+            mb = b_mass_of_pool(f[0])      # None: the pool does not say; read as massless and recorded as null
+            q = p.reshape(len(p), P, 4)
             s = _dot(q[:, 0] + q[:, 1], q[:, 0] + q[:, 1])
-            y = np.min([np.abs(2 * _dot(q[:, i], q[:, j])) / s for i in range(P) for j in range(max(i + 1, 2), P)], 0)
-            octv = np.floor(np.log2(np.clip(y, 1e-12, 1))).astype(int)
-            rng = np.random.default_rng(0)
-            idx = [rng.integers(0, m, m) for _ in range(100)]
-            rec.update(pool=os.path.basename(f[0]), pdg=[int(k) for k in pdg[0]], n=m, vb_iqr=iqr(vb))
+            U, parts = us(p, pdg, cc, legs, mb or 0.0)
+            rec.update(pool=os.path.basename(f[0]), pdg=[int(k) for k in pdg[0]], n=len(p), first=m0, mb=mb, vb=width(vb),
+                       changed=float(np.abs(U["pub"] - U["run"]).max()) if "run" in U else None)
+            eb = np.quantile(s, [0, 0.25, 0.5, 0.75, 1])
+            if P == 4:        # the forward side's |s_X|/s_hat
+                y = np.minimum(*LF._tu(q)) / s
+            else:
+                y = np.min([np.abs(2 * _dot(q[:, i], q[:, j])) / s for i in range(P) for j in range(max(i + 1, 2), P)], 0)
+            yb = [0, 1e-3, 1e-2, 0.03, 0.1, 0.2, 0.35, 1]
             for t, u in U.items():
                 r = vb - u
-                rec[t] = {"iqr": iqr(r), "std": float(r.std()), "changed": float(np.abs(u - U["amp"]).max()),
-                          "med": {str(o): [float(np.median(r[octv == o])), int((octv == o).sum())]
-                                  for o in np.unique(octv) if (octv == o).sum() > 50}}
-                if t != "amp":
-                    d = [[iqr(r[i]) / max(iqr((vb - U["amp"])[i]), 1e-300), r[i].std() / max((vb - U["amp"])[i].std(), 1e-300)]
-                         for i in idx]
-                    rec[t]["ratio_err2"] = (2 * np.std(d, 0)).tolist()
+                rec[t] = {"w": width(r), "bins": [[float(np.sqrt(eb[a + 1])), yb[b + 1], int(k.sum()), float(np.median(r[k]))]
+                                                  for a in range(4) for b in range(7)
+                                                  for k in [(s >= eb[a]) & (s <= eb[a + 1]) & (y >= yb[b]) & (y < yb[b + 1])] if k.sum() > 50]}
+            if "soft" in parts or "coll" in parts or "gap" in parts:
+                pd = np.where(np.abs(pdg[0]) == 6, np.sign(pdg[0]) * LF.HEAVY, pdg[0])
+                col, M = LF.cc_matrix(pd, cc, legs) if cc is not None else LF._heavy_matrix(pd, q) if LF.HEAVY in np.abs(pd) else LF.colour_matrix(pd)
+                M = np.broadcast_to(M, (len(p),) + np.shape(M)[-2:])
+                rec["slopes"] = slopes(q, pd, s, col, M, vb, parts)
         except Exception as ex:   # one pool that cannot be read is listed, the others go on
             rec["error"] = f"{type(ex).__name__}: {str(ex)[:200]}"
         print("PUBCHECK " + json.dumps(rec), flush=True)
     print("PUBCHECK_DONE")
+
+
+def collect(log):
+    """the PUBCHECK lines of a job's output -> data/published_pools.json"""
+    out = [json.loads(l[l.index("{"):]) for l in open(log, errors="replace") if "PUBCHECK {" in l]
+    json.dump(out, open(os.path.join(DATA, "published_pools.json"), "w"))
+    print(len(out), "pools,", [(r["name"], r["error"]) for r in out if "error" in r])
+
+
+def read():
+    """k per class of limit, and the two widths of V/B - U over the older U's, every pool with either wider named"""
+    R = [r for r in json.load(open(os.path.join(DATA, "published_pools.json"))) if "error" not in r]
+    C = {}
+    for r in R:
+        for k in r.get("slopes", []):
+            C.setdefault(k[0], []).append((r["name"], *k[1:]))
+    for c, v in sorted(C.items()):
+        k, w = np.array([x[3] for x in v]), np.array([1 / (x[4] ** 2 + 0.05 ** 2) for x in v])
+        print(f"{c:22s} {len(v):3d} limits  k mean {(k * w).sum() / w.sum():.2f} median {np.median(k):.2f}  spread after/before "
+              f"{np.exp(np.mean(np.log([x[6] / x[5] for x in v]))):.2f}  k nearer 0: {[(x[0], round(x[3], 2), round(x[4], 2), x[2]) for x in v if x[3] + 2 * x[4] < 0.5]}")
+    for L in (4, 5):
+        q = [(r["name"], *(r["pub"]["w"][i] / max(r["run"]["w"][i], 1e-12) for i in (0, 1))) for r in R
+             if len(r["pdg"]) == L and "run" in r and r["changed"] > 1e-9 and r["run"]["w"][0] > 1e-9]
+        print(f"2 -> {L - 2}: {len(q)} pools changed; median ratio of the interquartile range {np.median([x[1] for x in q]):.2f}, "
+              f"of the 5-95 % width {np.median([x[2] for x in q]):.2f}; wider in either: "
+              f"{[(a, round(b, 2), round(c, 2)) for a, b, c in sorted(q, key=lambda x: -x[1]) if max(b, c) > 1.02]}")
 
 
 if __name__ == "__main__":
@@ -148,5 +226,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd in ("pools", "sample"):
         globals()[a.cmd](a.recipe, a.rows)
+    elif a.cmd == "collect":
+        collect(a.recipe)
     else:
         globals()[a.cmd]()
