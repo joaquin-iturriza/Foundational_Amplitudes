@@ -14,7 +14,7 @@ Names. y = (ln V/B - mu)/sigma. S: scratch at the target's own mu, sigma (sigma_
 E(k) = val median |ln r| at step k. D(k) = rms change of the output over the single step k -> k+1, times sigma (units of the target).
 sigma_p/sigma_o = 37.5.
 
-What is known (par:ftedge_onestep). At k = 23320 D is 8.54x (SPatS) and 4.63x (LP) that of S, and E is 11.5x and 7.47x. At k = T
+What is known (par:ftedge_onestep). At k = 23320 D is 7.02x (SPatS) and 3.77x (LP) that of S, and E is 11.5x and 7.47x. At k = T
 E is 5.89x (band 1.30) and 2.18x (band 1.35). The blocks end equally far from their start in LP and SPatS (0.67), so the
 distance the weights move does not tell them apart. "The step sets the error" fits these reads and was never tested.
 Prior work searched: docs/results.tex (par:ftedge_onestep, _firststep, _curv, _fittedhead: the head's lr at 0 and 0.1 from the
@@ -31,9 +31,9 @@ Three causes, and what each predicts
 Runs: continuations from the kept step-23320 checkpoint (weights, optimizer state, schedule) to 34000, by step 22 Part C's
 cont_run.py with its gate, seeds 42-44, checkpoints every 1068 steps and the pairs (24388, 24389), (28660, 28661), (33000, 33001).
 Controls: Part C's own continuations of the same checkpoints (S and SPatS 42-47, LP 42-44; unchanged settings), done.
- 1. S-up       S with every parameter group's lr x 8.54 for the rest of the run (the schedule's shape unchanged)
- 2. SPatS-down SPatS with every lr x 1/8.54
- 3. LP-down    LP with every lr x 1/4.63
+ 1. S-up       S with every parameter group's lr x 7.02 for the rest of the run (the schedule's shape unchanged)
+ 2. SPatS-down SPatS with every lr x 1/7.02
+ 3. LP-down    LP with every lr x 1/3.77
  4. SPatS-head SPatS, only the output layer's mean row at lr x 1/37.5 (fine_tune.head_lr_scale)
  5. LP-head    LP, the same
  6. S-head     S, the mean row at lr x 37.5
@@ -78,7 +78,7 @@ What changes next
    part of a fine-tune becomes the remedy to test.
 
 Cases. Gate refusal (exit 3, nothing trained): read, fixed, new trial index. Divergence of S-up: listed; if 2 of 3 seeds diverge, a has no label
- and m = 4.63 is the one retry. Wall kill: resubmitted with the measured time. The controls ran at an earlier commit: the
+ and m = 3.77 is the one retry. Wall kill: resubmitted with the measured time. The controls ran at an earlier commit: the
  training code's diff between that commit and the submitted one is read before submission; if it touches these runs' path, one
  control per network is repeated. Kernel summation order makes repeats differ (sd of the val median under 1% of it): far below b.
 
