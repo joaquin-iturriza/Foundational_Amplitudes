@@ -68,9 +68,9 @@ def add(rec, p, a, x, v):
     rec += [{"panel": p, "arm": a, "x": x, "y": gm(v)}, {"panel": p, "arm": a + "b", "x": x, "lo": min(v), "hi": max(v)}]
 
 
-def plot(name, panels, rec):
+def plot(name, panels, rec, xscale="log", h=1.7):
     spec = {"kind": "panels", "out": f"analysis/ft_edge/figs/ft_edge_s22b_{name}", "arms": arms_spec(), "records": rec,
-            "sharey": False, "ncols": 2, "legend_spare": True, "spare_h_mult": 1.7, "xscale": "log", "panels": panels,
+            "sharey": False, "ncols": 2, "legend_spare": True, "spare_h_mult": h, "xscale": xscale, "panels": panels,
             "process": r"$e^{+}e^{-}\to t\bar t$, one loop", "process_loc": "lower left"}
     p = os.path.join(HERE, "data", f"s22b_{name}_spec.json")
     json.dump(spec, open(p, "w"), indent=1)
@@ -97,6 +97,24 @@ def along(name, tr, qty):
                         cl.setdefault(key, {}).setdefault(a, {})[f"{x:.3g}"] = r3(gm(v))
     share_y(panels, rec)
     plot(name, panels, rec)
+    return cl
+
+
+def groups(tr):
+    """each weight group's distance from the start at k = T, in the order the input passes them (words-check 2026-12-23:
+    the blocks were shown as one median)"""
+    g = ["embedding_frames", *(f"block{i}" for i in range(8)), "head"]
+    panels, rec, cl = [], [], {}
+    for j, col in enumerate(COLS):
+        panels.append({"label": "", "ylabel": r"$\Delta_g(T,0)$", "yscale": "log", "xlabel": "$g$: embedding (e), block, head (h)",
+                       "xticks": list(range(len(g))), "xticklabels": ["e", *map(str, range(1, 9)), "h"]})
+        for a in col:
+            for x, k in enumerate(g):
+                v = [s[T]["dist_rel"][k] for s in tr[a].values()]
+                add(rec, j, a, x, v)
+                cl.setdefault(a, {})[k] = r3(gm(v))
+    share_y(panels, rec)
+    plot("groups", panels, rec, "linear")
     return cl
 
 
@@ -151,7 +169,7 @@ def final(tr):
 def main():
     tr = trajs()
     peak = lambda d, k0=0.1: {a: max(v for k, v in x.items() if float(k) >= k0) for a, x in d.items()}
-    out = {"traj": along("traj", tr, OUT), "weights": along("weights", tr, WTS), "tail": tail(events()), "final": final(tr)}
+    out = {"traj": along("traj", tr, OUT), "weights": along("weights", tr, WTS), "groups": groups(tr), "tail": tail(events()), "final": final(tr)}
     out["peak_after_warmup"] = {"val": peak(out["traj"]["val"]), "dist_blocks": peak(out["weights"]["dist_blocks"])}
     out["peak_step"] = peak(out["weights"]["step"], 0)
     json.dump(out, open(os.path.join(HERE, "data", "s22b_traj_fig.json"), "w"), indent=1)

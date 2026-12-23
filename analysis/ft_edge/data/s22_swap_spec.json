@@ -3,7 +3,7 @@
  "out": "analysis/ft_edge/figs/ft_edge_s22_swap",
  "arms": {
   "S": {
-   "label": "from scratch, target's own\n$\\mu$, $\\sigma$ (the first arm)",
+   "label": "from scratch, target's own $\\mu$, $\\sigma$,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "blue",
    "marker": "o",
    "ms": 2.5,
@@ -15,7 +15,7 @@
    "band": true
   },
   "SPatS": {
-   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nthe first arm's HPs",
+   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "green",
    "marker": "D",
    "ms": 2.5,
@@ -27,7 +27,7 @@
    "band": true
   },
   "SP": {
-   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nits own HPs",
+   "label": "from scratch, parent's $\\mu$, $\\sigma$,\nbatch 290, lr $2.8\\times10^{-3}$",
    "color": "vermillion",
    "marker": "s",
    "ms": 2.5,
@@ -39,7 +39,7 @@
    "band": true
   },
   "LP": {
-   "label": "fine-tuned, head fitted\non frozen parent",
+   "label": "fine-tuned, fitted head,\nbatch 385, lr $1.8\\times10^{-3}$",
    "color": "sky",
    "marker": "v",
    "ms": 2.5,
@@ -51,15 +51,15 @@
    "band": true
   },
   "C": {
-   "label": "fine-tuned, parent's head",
-   "color": "grey",
+   "label": "fine-tuned, its head,\nbatch 385, lr $1.8\\times10^{-3}$",
+   "color": "#4d4d4d",
    "marker": "P",
    "ms": 2.5,
    "line": "-"
   },
   "Cb": {
    "label": null,
-   "color": "grey",
+   "color": "#4d4d4d",
    "band": true
   }
  },
@@ -5688,7 +5688,8 @@
  "xscale": "log",
  "panels": [
   {
-   "label": "$T=8500$",
+   "label": "$T=8500$, head of $k_1$",
+   "loc": "upper left",
    "ylabel": "$\\mathrm{med}|\\ln r_{{\\rm h}(k_1){\\rm b}(k)}|/\\mathrm{med}|\\ln r(k)|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -5700,7 +5701,8 @@
    ]
   },
   {
-   "label": "$T=8500$",
+   "label": "$T=8500$, body of $k_1$",
+   "loc": "upper left",
    "ylabel": "$\\mathrm{med}|\\ln r_{{\\rm h}(k){\\rm b}(k_1)}|/\\mathrm{med}|\\ln r(k)|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -5712,7 +5714,8 @@
    ]
   },
   {
-   "label": "$T=34000$",
+   "label": "$T=34000$, head of $k_1$",
+   "loc": "upper left",
    "ylabel": "$\\mathrm{med}|\\ln r_{{\\rm h}(k_1){\\rm b}(k)}|/\\mathrm{med}|\\ln r(k)|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",
@@ -5724,7 +5727,8 @@
    ]
   },
   {
-   "label": "$T=34000$",
+   "label": "$T=34000$, body of $k_1$",
+   "loc": "upper left",
    "ylabel": "$\\mathrm{med}|\\ln r_{{\\rm h}(k){\\rm b}(k_1)}|/\\mathrm{med}|\\ln r(k)|$",
    "yscale": "log",
    "xlabel": "$k/T$, $k$ the step",

@@ -132,6 +132,9 @@ def spec(s):
         truep["ratio_ticks"] = [0, 1, 2, 4]
     if s in TALL:
         delta["spare_h_mult"] = TALL[s]
+    if s == "s22b":
+        delta["ylim"] = [-0.25, 5.8]
+        delta["process_loc"] = "upper left"   # cold read 2026-12-23: the label lay on the fine-tunes' second peaks
     return delta, truep
 
 

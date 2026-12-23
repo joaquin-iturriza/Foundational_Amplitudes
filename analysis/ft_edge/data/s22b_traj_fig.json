@@ -1465,6 +1465,104 @@
    }
   }
  },
+ "groups": {
+  "S": {
+   "embedding_frames": 0.57,
+   "block0": 0.55,
+   "block1": 0.657,
+   "block2": 0.749,
+   "block3": 0.805,
+   "block4": 0.852,
+   "block5": 0.861,
+   "block6": 0.814,
+   "block7": 0.582,
+   "head": 1.04
+  },
+  "SPatS": {
+   "embedding_frames": 0.393,
+   "block0": 0.545,
+   "block1": 0.604,
+   "block2": 0.647,
+   "block3": 0.686,
+   "block4": 0.744,
+   "block5": 0.81,
+   "block6": 0.818,
+   "block7": 0.548,
+   "head": 3.77
+  },
+  "LP": {
+   "embedding_frames": 0.342,
+   "block0": 0.511,
+   "block1": 0.635,
+   "block2": 0.654,
+   "block3": 0.677,
+   "block4": 0.727,
+   "block5": 0.752,
+   "block6": 0.791,
+   "block7": 0.569,
+   "head": 5.7
+  },
+  "C": {
+   "embedding_frames": 0.301,
+   "block0": 0.482,
+   "block1": 0.532,
+   "block2": 0.592,
+   "block3": 0.65,
+   "block4": 0.696,
+   "block5": 0.734,
+   "block6": 0.706,
+   "block7": 0.432,
+   "head": 1.4
+  },
+  "SP": {
+   "embedding_frames": 0.81,
+   "block0": 0.767,
+   "block1": 0.847,
+   "block2": 0.895,
+   "block3": 0.942,
+   "block4": 0.98,
+   "block5": 1.01,
+   "block6": 0.975,
+   "block7": 0.739,
+   "head": 3.91
+  },
+  "SPc": {
+   "embedding_frames": 0.272,
+   "block0": 0.353,
+   "block1": 0.402,
+   "block2": 0.44,
+   "block3": 0.489,
+   "block4": 0.546,
+   "block5": 0.589,
+   "block6": 0.565,
+   "block7": 0.353,
+   "head": 3.05
+  },
+  "SP*": {
+   "embedding_frames": 5.47,
+   "block0": 2.6,
+   "block1": 2.64,
+   "block2": 2.7,
+   "block3": 2.84,
+   "block4": 3.27,
+   "block5": 3.47,
+   "block6": 3.11,
+   "block7": 2.5,
+   "head": 4.35
+  },
+  "LP*": {
+   "embedding_frames": 5.2,
+   "block0": 2.16,
+   "block1": 2.0,
+   "block2": 2.06,
+   "block3": 2.14,
+   "block4": 2.39,
+   "block5": 2.66,
+   "block6": 2.65,
+   "block7": 2.22,
+   "head": 4.17
+  }
+ },
  "tail": {
   "edges_GeV": [
    362.0,

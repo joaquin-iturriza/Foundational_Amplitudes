@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import s21_read as S  # noqa: E402
-from s21_fig import LAB  # noqa: E402
+from s22b_traj_fig import LAB  # noqa: E402   the step-22 figures' one name per network
 
 gm = lambda v: float(np.exp(np.mean(np.log(v))))
 r3 = lambda x: float("%.3g" % x)
@@ -160,12 +160,13 @@ def fig_interp(out):
 
 def fig_swap(out):
     rec, panels, claims = [], [], {}
-    Q = (("head_k1_body_k", r"$\mathrm{med}|\ln r_{{\rm h}(k_1){\rm b}(k)}|/\mathrm{med}|\ln r(k)|$"),
-         ("head_k_body_k1", r"$\mathrm{med}|\ln r_{{\rm h}(k){\rm b}(k_1)}|/\mathrm{med}|\ln r(k)|$"))
+    # the panel says which part is taken from the first checkpoint k_1 (cold read 2026-12-23)
+    Q = (("head_k1_body_k", "head of $k_1$", r"$\mathrm{med}|\ln r_{{\rm h}(k_1){\rm b}(k)}|/\mathrm{med}|\ln r(k)|$"),
+         ("head_k_body_k1", "body of $k_1$", r"$\mathrm{med}|\ln r_{{\rm h}(k){\rm b}(k_1)}|/\mathrm{med}|\ln r(k)|$"))
     for row, (T, src) in enumerate(HOR):
-        for j, (key, ylab) in enumerate(Q):
+        for j, (key, part, ylab) in enumerate(Q):
             p = row * len(Q) + j
-            panels.append({"label": f"$T={T}$", "ylabel": ylab, "yscale": "log", "xlabel": r"$k/T$, $k$ the step",
+            panels.append({"label": f"$T={T}$, {part}", "loc": "upper left", "ylabel": ylab, "yscale": "log", "xlabel": r"$k/T$, $k$ the step",
                            "vlines": [0.1], "hlines": [1]})
             for a in S.ARMS:
                 tr = S.traj(*src(a))
