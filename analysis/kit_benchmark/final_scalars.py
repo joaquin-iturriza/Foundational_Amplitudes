@@ -5,6 +5,8 @@
     python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| per network, seed median, against the MC error
     python3 analysis/kit_benchmark/final_scalars.py curves # training curves of the t t~ factor runs with hard points
     python3 analysis/kit_benchmark/final_scalars.py ycut   # sigma_hat/sigma against y_cut and per limit class, seed medians
+    python3 analysis/kit_benchmark/final_scalars.py bench  # the benchmark's own scores (its evaluate.py): bias, 99th percentile, weighted error, exponents, azimuth
+    python3 analysis/kit_benchmark/final_scalars.py ft     # the tree fine-tunes beside the earlier LLoCa + Maitre fine-tunes
 
 Values come from tools/kit_zoom.py's collections (read through seed_bars.py) and tools/kit_mc_test.py's JSON; each writes a tools/plot.py "rows" spec under figs/rerun_final/scalars/ and draws it.
 Arm sets follow D859/D864/D868: the final setup (t t~ one loop on V/B and V/B-U only), LLoCa + Maitre factor, the MLP."""
@@ -12,7 +14,7 @@ import json, os, subprocess, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from seed_bars import RF, TT, UUG, UUGG, deep, load, rows, seed_values  # noqa: E402
+from seed_bars import RF, TT, UUG, UUGG, call, deep, load, rows, seed_values, stat  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = "analysis/kit_benchmark/data/"
@@ -137,8 +139,8 @@ def curves():
 
 
 def ycut():
-    """u u~ g g: sigma_hat/sigma - 1 against y_cut, and sigma_hat/sigma per limit class at y_cut = 1e-4. From scratch: the
-    three seeds' median, lowest to highest; +hard: one run (seed 42); the MLP's three seeds; KIT's own numbers beside.
+    """u u~ g g: sigma_hat/sigma - 1 against y_cut, and sigma_hat/sigma per limit class at y_cut = 1e-4. From scratch and
+    +hard: the three seeds' median, lowest to highest; the MLP's three seeds; KIT's own numbers beside.
     Prints every median, lowest and highest seed keyed <arm>.<y_cut>[.<class>] for % claim lines."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from kit_mc_madgraph import BAKAR_BIAS, BAKAR_CLASS, CLASS_SYM, YCUT_CLASSES
@@ -146,11 +148,11 @@ def ycut():
     R, F, M = ({k: ARMS[a][k] for k in ("color", "marker", "label")} for a in ("R", "factor", "mlp"))
     BULK = {"line": "--", "open": True}
     # arm: (run names, style, x offset in the class figure)
-    runs = {"R_hard": ([G.format("B", 3000, "final_slimB")], R, -0.24), "R": ([G.format("A", 1831, f"final_slim_seeds_seed{s}") for s in (42, 43, 44)], {**R, **BULK}, -0.12),
-            "factor_hard": ([G.format("B", 3000, "a2B")], F, 0), "factor": ([G.format("A", 1831, f"hpo_asym_cont_seeds_seed{s}") for s in (42, 43, 44)], {**F, **BULK}, 0.12),
+    runs = {"R_hard": ([G.format("B", 3000, f"final_slimB_seeds_seed{s}") for s in (42, 43, 44)], R, -0.24), "R": ([G.format("A", 1831, f"final_slim_seeds_seed{s}") for s in (42, 43, 44)], {**R, **BULK}, -0.12),
+            "factor_hard": ([G.format("B", 3000, f"a2B_seeds_seed{s}") for s in (42, 43, 44)], F, 0), "factor": ([G.format("A", 1831, f"hpo_asym_cont_seeds_seed{s}") for s in (42, 43, 44)], {**F, **BULK}, 0.12),
             "mlp": ([G.format("A", 14400, f"mlpmlp_s{s}") for s in (0, 1, 2)], {**M, **BULK}, 0.24)}
     ys, out, bias, cls = (1e-4, 1e-3, 1e-2), {}, [], []
-    J = {y: {**load(f"mc_ycut/kit_mc_ycut1e-{k}.json"), **load(f"{RF}kit_mc_ycut1e-{k}_seeds34.json")} for y, k in zip(ys, (4, 3, 2))}
+    J = {y: {**load(f"mc_ycut/kit_mc_ycut1e-{k}.json"), **load(f"{RF}kit_mc_ycut1e-{k}_seedsAB34.json")} for y, k in zip(ys, (4, 3, 2))}
 
     def rec(recs, arm, x, v, name):
         m = float(np.median(v))
@@ -186,5 +188,105 @@ def ycut():
     print(json.dumps(out))
 
 
+# the bulk test set and the benchmark's deepest stratum of each limit: {process: [(stratum, row label)]}
+DEEP = {UUG: [("bulk", "bulk"), ("coll_y_1e-07_1e-06", r"$q\,g$ collinear"), ("soft_x_1e-07_1e-06", "soft")],
+        UUGG: [("bulk", "bulk"), ("coll_gg_y_1e-07_1e-06", r"$g\,g$ collinear"), ("coll_qg_y_1e-07_1e-06", r"$q\,g$ collinear"), ("soft_x_1e-07_1e-06", "soft")],
+        TT: [("bulk", "bulk"), ("threshold_beta_0.0001_0.001", "threshold"), ("sudakov_sqrts_15000_50000", r"$15$-$50$ TeV")]}
+SHORT = {UUG: r"$u\bar ug$", UUGG: r"$u\bar ugg$", TT: r"$t\bar t$"}
+
+
+def bench():
+    """The benchmark's own scores of every seed (kit_result.json, its evaluate.py; log10 throughout), seed median with the
+    lowest to the highest seed, and seed_bars.py's better/worse rule on each (applied after the data were seen)."""
+    J, runs = load(RF + "kit_result_seeds34.json")["runs"], load(RF + "runs_seeds34.json")
+    SETS = {}   # (panel, process, arm) -> the runs' scores
+    for p in DEEP:
+        slim = "VBU" if p == TT else "slimR"
+        for i, m in enumerate("AB"):
+            for a, k in (("final", f"{slim}_{m}"), ("factor", f"factor_{m}")):
+                SETS[i, p, a] = [J[os.path.basename(r)] for r in runs[p][k]]
+        SETS[1, p, "factor"], b = (SETS[1, p, "factor"][1:], SETS[1, p, "factor"][:1]) if p == TT else (SETS[1, p, "factor"], None)
+        if b:   # its seed 42 blew up (step 34a): an arm of its own, as in core()
+            SETS[1, p, "factor42"] = b
+        SETS[0, p, "mlp"] = [J[f"kit_A_{p}_n100000_t14400_mlpmlp_s{s}"] for s in range(3)]
+
+    def strat(r, st, k):
+        v, = [x[k] for n, x in r["strata"].items() if n.split("/")[1] == st]
+        return v
+
+    M, P = r"|\mathcal{M}|^2_{\rm pred}", r"|\mathcal{M}|^2_{\rm true}"
+    FIG = {"bias": (lambda r, st: abs(strat(r, st, "bias")), rf"$|\langle\log_{{10}}({M}/{P})\rangle|$"),
+           "p99": (lambda r, st: strat(r, st, "p99_abs"), rf"$Q_{{0.99}}\,|\log_{{10}}({M}/{P})|$"),
+           "weighted": (lambda r, st: strat(r, st, "me2_weighted_rel_err"), rf"$\sum|{M}-{P}|\,/\,\sum{P}$"),
+           "exponent": (lambda r, st: abs(r["slopes"][st]["pred"] - r["slopes"][st]["truth"]), r"$|p_{\rm pred}-p_{\rm true}|$")}
+    arms = {"final": {**ARMS["R"], "label": "final setup"}, **{k: ARMS[k] for k in ("factor", "factor42", "mlp")}}
+    out = {}
+    for name, (f, xl) in FIG.items():
+        recs = []
+        for (i, p, a), rs in SETS.items():
+            reg = DEEP[p]
+            if name == "exponent":   # one fit per limit; evaluate.py fits none in sqrt(s)
+                reg = [(n, next(lab for st, lab in DEEP[p] if st.startswith(n.split("/")[0]))) for n in rs[0]["slopes"]]
+            for st, lab in reg:
+                v = [f(r, st) for r in rs]
+                assert len(v) == {"factor42": 1}.get(a, 2 if (i, p, a) == (1, TT, "factor") else 3), (name, i, p, a, len(v))
+                s = stat(v); m = s["med"]
+                recs.append({"panel": i, "row": f"{SHORT[p]} {lab}", "arm": a, "x": m, "xerr": [m - min(v), max(v) - m]})
+                out[f"{name}.{'AB'[i]}.{p}.{a}.{st.split('/')[0]}"] = s
+        draw({"kind": "rows", "records": recs, "arms": arms, "panels": [{"label": "from scratch"}, {"label": "+hard"}], "xscale": "log", "xlabel": xl,
+              "row_in": 0.2, "join": False, "ticks_every": True, "legend": "upper left", "legend_panel": 1, "panel_loc": "upper right"}, f"bench_{name}_seeds")
+    for k in [k for k in out if ".final." in k]:
+        c = out[k.replace(".final.", ".vs.")] = call(out[k], out[k.replace(".final.", ".factor.")])
+        print(f"CALL  {k.replace('.final', ''):58s} R {c['R']:8.3g}  bar {c['bar']:6.3g}  {c['call']}")
+    # the azimuth of g -> g g: rms over events of h = 2 <log10|M|^2 cos 2phi>_phi, truth's, and that of h_pred - h_true
+    recs, ys = [], ("0.001", "1e-05", "1e-07")
+    for y in ys:
+        for arm, i, a in (("a0", 1, "final"), ("a1", 0, "final"), ("a2", 1, "factor"), ("a3", 0, "factor"), ("a4", 0, "mlp")):
+            v = [strat(r, f"azimuth_gg_y_{y}", "cos2phi_rms_error") for r in SETS[i, UUGG, a]]
+            s = out[f"azimuth.{'AB'[i]}.{a}.{y}"] = stat(v)
+            recs.append({"arm": arm, "x": float(y), "y": s["med"], "yerr": [s["med"] - min(v), max(v) - s["med"]]})
+        t = {strat(r, f"azimuth_gg_y_{y}", "cos2phi_rms_truth") for i in (0, 1) for r in SETS[i, UUGG, "final"]}
+        assert max(t) / min(t) - 1 < 1e-9, t
+        out[f"azimuth.truth.{y}"] = max(t); recs.append({"arm": "t", "x": float(y), "y": max(t)})
+    for y in ys:
+        for m in "AB":
+            c = out[f"azimuth.{m}.vs.{y}"] = call(out[f"azimuth.{m}.final.{y}"], out[f"azimuth.{m}.factor.{y}"])
+            print(f"CALL  azimuth.{m}.{y:47s} R {c['R']:8.3g}  bar {c['bar']:6.3g}  {c['call']}")
+    R, F, L = ({k: ARMS[a][k] for k in ("color", "marker", "label")} for a in ("R", "factor", "mlp"))
+    BK, nol = {"line": "--", "open": True}, lambda d: {k: v for k, v in d.items() if k != "label"}
+    draw({"kind": "metric", "records": recs,
+          "arms": {"t": {"label": r"rms $h_{\rm true}$", "color": "black", "marker": None, "line": ":"},
+                   "k0": {**R, "label": "final setup", "line": "", "key": True}, "k1": {**F, "line": "", "key": True}, "k2": {**L, "open": True, "line": "", "key": True},
+                   "k_hard": {"label": "+hard", "color": "black", "marker": None, "key": True},
+                   "k_bulk": {"label": "from scratch", "color": "black", "marker": None, "line": "--", "key": True},
+                   "a0": nol(R), "a1": {**nol(R), **BK}, "a2": nol(F), "a3": {**nol(F), **BK}, "a4": {**nol(L), **BK}},
+          "xscale": "log", "yscale": "log", "xlabel": r"$y=s_{gg}/s$", "ylabel": r"rms $(h_{\rm pred}-h_{\rm true})$", "process": ROWS[UUGG], "process_loc": "lower left",
+          "legend": "upper left", "legend_pt": "min", "h_mult": 1.5, "fit_top": True, "fit_pad": 0.06}, "bench_azimuth_seeds")
+    print(json.dumps(out))
+
+
+def ft():
+    """median |ln| of the tree fine-tunes from a pretraining without q qbar g processes: the final setup's and the earlier
+    LLoCa + Maitre one (the best trial of its search, one run), each beside its own network from scratch. t t~ is left
+    out (D859). Three seeds per arm but for the one-run arms: the LLoCa fine-tunes and the final setup's on u u~ g g."""
+    V, Q = seed_values(), load(RF + "kit_zoom_refs_maitre.json")
+    one = {UUGG: rows(load(RF + "kit_zoom_final_ft_qqg.json")[UUGG], "ft_heldout_final")}
+    REG = {UUG: [("core", "core"), ("coll_y", r"$q\,g$ collinear"), ("soft_x", "soft")],
+           UUGG: [("core", "core"), ("coll_gg_y", r"$g\,g$ collinear"), ("coll_qg_y", r"$q\,g$ collinear"), ("soft_x", "soft")]}
+    recs, out = [], {}
+    for i, (new, old) in enumerate((("ft", "ft_heldout_maitre"), ("scratch", None))):
+        for p, regs in REG.items():
+            for reg, lab in regs:
+                for a, blk in (("final", (V[p]["slim_ft"] if p == UUG else one[p]) if i == 0 else V[p]["slimR_A"]),
+                               ("factor", rows(Q[p], old) if old else V[p]["factor_A"])):
+                    s = stat(deep(blk[reg], reg)); m = s["med"]
+                    out[f"{new}.{p}.{a}.{reg}"] = s
+                    recs.append({"panel": i, "row": f"{SHORT[p]} {lab}", "arm": a, "x": m, "xerr": [m - min(s["seeds"]), max(s["seeds"]) - m]})
+    draw({"kind": "rows", "records": recs, "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"]},
+          "panels": [{"label": "fine-tuned"}, {"label": "from scratch"}], "xscale": "log", "xlabel": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
+          "row_in": 0.2, "join": False, "ticks_every": True, "legend": "upper left", "legend_panel": 0, "panel_loc": "upper right"}, "ft_maitre_seeds")
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
-    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut}[sys.argv[1]]()
+    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut, "bench": bench, "ft": ft}[sys.argv[1]]()

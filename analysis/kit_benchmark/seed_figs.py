@@ -62,8 +62,9 @@ STYLE = {"finalA_all": {"a0": {**FINAL, "label": "slim $R$"}, "a2": {**FACTOR, "
                              "a4": {**VBU, "label": "slim $V/B-U$, from scratch"}}}
 
 
-def points(arm, src, p, fam):
-    """the records of one arm: its family's strata, then the bulk bins of the same variable"""
+def points(arm, src, p, fam, key="lnmed"):
+    """the records of one arm: its family's strata, then the bulk bins of the same variable; key "mse": <ln ratio^2>"""
+    u = np.log(10) ** 2 if key == "mse" else 1.0   # kit_zoom keeps the MSE of log10
     out = []
     for block in ("fams", "bulk"):
         xs, ys = [], []
@@ -71,7 +72,7 @@ def points(arm, src, p, fam):
             C = load(f)[p]
             b = C["fams"][fam]["all"] if block == "fams" else C["bulk_bins"][VAR[fam]]
             xs.append(np.asarray(b["x"], float)); rs = b["arms"][k]
-            ys += [r["lnmed"] for r in ([rs[i] for i in which[0]] if which else rs)]
+            ys += [np.asarray(r[key], float) * u for r in ([rs[i] for i in which[0]] if which else rs)]
         assert all(np.allclose(x, xs[0], rtol=1e-3) for x in xs), (p, fam, src)
         v = np.array(ys, float); m = np.median(v, axis=0)
         assert len(v) == (len(src[0][2]) if len(src[0]) > 2 else 3), (p, fam, src, len(v))
@@ -79,6 +80,22 @@ def points(arm, src, p, fam):
         out += [{"arm": arm, "x": float(x * sx), "y": float(c), "yerr": [float(c - l), float(h - c)]}
                 for x, c, l, h in zip(xs[0], m, v.min(0), v.max(0))]
     return out
+
+
+def mse_figs():
+    """<ln ratio^2> per bin of the u u~ g g limits with hard points, on the axes and arms of its median figure (step 37)"""
+    src = {**B, "a1": [(RF + "kit_zoom_final_B.json", "B_bulk", (0,))], "a3": [(RF + "kit_zoom_maitre_B.json", "B_bulk", (0,))]}
+    for fam in ("coll_qg_y", "coll_gg_y", "soft_x"):
+        spec = json.load(open(os.path.join(ROOT, f"{F}seeds/finalB_{UUGG}_{fam}.spec.json")))
+        for a, s in src.items():   # the same runs as the median figure
+            y = lambda q: sorted((d["x"], d["y"]) for d in q)
+            assert np.allclose(y(d for d in spec["records"] if d["arm"] == a), y(points(a, s, UUGG, fam)), rtol=1e-6), (fam, a)
+        assert set(src) == {a for a, v in spec["arms"].items() if not v.get("key")}, fam
+        spec["records"] = [d for a, s in src.items() for d in points(a, s, UUGG, fam, "mse")]
+        spec.update(ylabel=r"$\langle\log^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$", out=f"{F}seeds/finalB_mse_{UUGG}_{fam}")
+        spec.pop("ylim", None)
+        json.dump(spec, open(os.path.join(ROOT, spec["out"] + ".spec.json"), "w"), indent=1)
+        subprocess.run([sys.executable, "tools/plot.py", spec["out"] + ".spec.json"], cwd=ROOT, check=True)
 
 
 def main():
@@ -101,6 +118,7 @@ def main():
         spec["out"] = f"{F}seeds/{os.path.basename(stem)}_{p}_{fam}"
         json.dump(spec, open(os.path.join(ROOT, spec["out"] + ".spec.json"), "w"), indent=1)
         subprocess.run([sys.executable, "tools/plot.py", spec["out"] + ".spec.json"], cwd=ROOT, check=True)
+    mse_figs()
 
 
 if __name__ == "__main__":
