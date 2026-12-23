@@ -316,8 +316,17 @@ def s23srch():
     yield from search_trials("s23srch", "ee_ttbar_nlo", ["ftedge_s23_spsrchmid34k_ee_ttbar_nlo"])
 
 
+def s23():
+    """step 23 (step23_design.txt): SP at seeds 45-47 (data/step23_runs.json), H, M and LP at H's HPs (data/step23b_runs.json); s23_read.py"""
+    for f in ("step23_runs.json", "step23b_runs.json"):
+        for r in json.load(open(os.path.join(HERE, "data", f))):
+            if r.get("rid"):
+                yield dict(set="s23", target="ee_ttbar_nlo", D=3162.0, arm=f"{r['arm']}_t{r['idx']}", seed=r["seed"], run_dir=r["run_dir"],
+                           site="ccin2p3", recorded={}, repro=None)
+
+
 if __name__ == "__main__":
-    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch()) + list(s23srch()) + list(s24())
+    rows = list(dsave()) + list(restart()) + list(zng4g()) + list(nullp()) + list(s2()) + list(s6()) + list(s2r()) + list(s2srch()) + list(s3()) + list(s2rsrch()) + list(s7()) + list(s10()) + list(s11()) + list(s13()) + list(s13r()) + list(s14()) + list(s14r()) + list(s15r()) + list(s16r()) + list(s17r()) + list(s18r()) + list(s21()) + list(s22c()) + list(s22b()) + list(s22srch()) + list(s23srch()) + list(s23()) + list(s24())
     json.dump(rows, open(os.path.join(HERE, "data", "cells.json"), "w"), indent=0)
     from collections import Counter
     print(len(rows), Counter((r["set"], r["site"]) for r in rows))
