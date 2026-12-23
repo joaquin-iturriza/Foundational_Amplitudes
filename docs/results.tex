@@ -16040,7 +16040,7 @@ the error at the parent's during the decay ($1.14$, band $1.20$), so a large ste
 On the validation squared error it ends at $9.82\times10^{-8}$ instead of $2.56\times10^{-7}$, still above the network from scratch at the same standardization with the same change ($3.43\times10^{-8}$). This is the only change tried here that lowers the fine-tune's final median, and it keeps the parent's standardization. We
 looked at the fine-tune against its own unchanged run after the data, and it stands on three seeds and one learning rate. On the test median at the checkpoint of lowest validation loss the
 same change gives $0.729$ times the unchanged value from scratch at the parent's standardization (band $1.08$), and for the fine-tune $0.133$ times with a band of $7.55$, which does not resolve it: for two of the three unchanged fine-tunes that checkpoint is at step $31480$, where the learning rate has not yet reached its end.
-% src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
+% src: python3 analysis/ft_edge/s24_read.py --test --claims @58b841313
 % claim: pairs.f.mid.D_ratio=2.24
 % claim: pairs.f.mid.s=0.0549
 % claim: pairs.d.mid.s=0.854
@@ -16065,7 +16065,9 @@ same change gives $0.729$ times the unchanged value from scratch at the parent's
 % claim: beside.LP_head.val_mse_34000=9.82e-8
 % claim: beside.LP.val_mse_34000=2.56e-7
 % claim: beside.SPatS_head.val_mse_34000=3.43e-8
-% allow: 37.5 31480 because the ratio of the two widths and 23320 plus the best_step 8160 of the two runs' result.json
+% claim: test_med.LP.best_step.42=31480
+% claim: test_med.LP.best_step.44=31480
+% allow: 37.5 because the ratio of the two widths
 
 We resolve no cost from the rounding of the forward and backward pass. The output is computed in single precision, whose rounding is $37.5$ times larger in units of the target at the parent's standardization. The same continuations in double precision end at $1.00$ (from scratch, band $1.01$) and
 $1.01$ times (fine-tuned, band $1.06$) the median in single precision (Fig.~\ref{fig:ftedge_s24_traj}, bottom), and the final weights read in both precisions give outputs that differ by at most $0.0552$ of the median error. In the double-precision runs the targets, and the
