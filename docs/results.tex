@@ -21044,7 +21044,7 @@ logarithms of the invariants, for $t\bar t$ also of $s-4m_t^2$.}
 % src: python3 analysis/kit_benchmark/final_scalars.py eff @546be49f5
 \end{figure}
 
-The same two tests hold with MadEvent itself. We give it the final setup's $|\hat{\mathcal M}|^2$ as its integrand, one of the three networks from scratch per process, and let it integrate and unweight $10^5$ events,
+We repeat the cross-section and the unweighting test with MadEvent itself. We give it the final setup's $|\hat{\mathcal M}|^2$ as its integrand, the first of the three seeds from scratch per process, fixed before the runs, and let it integrate and unweight $10^5$ events,
 as in Sec.~\ref{sec:kit-mc-madevent} for the earlier factor network. Its cross section is off the exact one by $\hat\sigma/\sigma-1=-0.0002\pm0.0014$ on $u\bar ug$ and
 $-0.0018\pm0.0016$ on $u\bar ugg$, and agrees with the exact events reweighted by the same network within $0.09$ and $1.22$ Monte Carlo errors, so the network is wired in correctly.
 At the $0.999$ quantile the second unweighting keeps $0.987$ and $0.967$ of the events, against $0.990$ and $0.742$ for the factor network. With $r_{\max}$ the largest $r$ of the sample it keeps $0.947$ on $u\bar ugg$,
@@ -21069,9 +21069,9 @@ against $0.389$ (Fig.~\ref{fig:kit-final-madevent}). Each entry is one network, 
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/madevent_bias.pdf}
 \includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/madevent_eff.pdf}
 \caption{MadEvent with a network's $|\hat{\mathcal M}|^2$ as its integrand, $e^+e^-\to u\bar ug$ and $u\bar ugg$ at $\sqrt s=1$~TeV, $10^5$ unweighted events each. Left: the cross section over the exact one, less one. Filled:
-MadEvent on the network over MadEvent on $|\mathcal M|^2$; open: the exact events reweighted by $|\hat{\mathcal M}|^2/|\mathcal M|^2$; error bars: the Monte Carlo error. Right: the efficiency of the second unweighting,
-$\epsilon_2=\langle r\rangle/r_{\max}$ with $r=|\mathcal M|^2/|\hat{\mathcal M}|^2$ on MadEvent's events, against $1-q$, where $r_{\max}$ is the $q$ quantile of $r$ and the point at $10^{-5}$ its maximum. final setup: L-GATr slim on the
-target $R$; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output, the run of Sec.~\ref{sec:kit-mc-madevent}. One network each, from scratch on $10^5$ bulk events.}
+MadEvent on the network over MadEvent on $|\mathcal M|^2$; open: the exact events reweighted by $|\hat{\mathcal M}|^2/|\mathcal M|^2$; error bars: the Monte Carlo error, where none shows smaller than the marker. Right: one less the efficiency of the second unweighting,
+$\epsilon_2=\langle r\rangle/r_{\max}$ with $r=|\mathcal M|^2/|\hat{\mathcal M}|^2$ on MadEvent's events, against $1-q$, where $r_{\max}$ is the $q$ quantile of $r$ and the point at $10^{-5}$ its maximum; dashed: $u\bar ug$, solid: $u\bar ugg$; lower is better. final setup: L-GATr slim on the
+target $R$, $|\mathcal M|^2$ over the massless antenna; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output, the run of Sec.~\ref{sec:kit-mc-madevent}. One network each, from scratch on $10^5$ bulk events.}
 % allow: 1 2 10^5 10^{-5} because they are the energy, the square of |M|, the event count and training size, and the maximum's abscissa
 \label{fig:kit-final-madevent}
 % src: python3 analysis/kit_benchmark/final_scalars.py madevent @40a096674
@@ -21206,7 +21206,7 @@ Fig.~\ref{fig:kit-final-ft}, first two panels). On the one-loop $t\bar t$, from 
 fine-tune on $V/B-U$ is not separated from scratch in the core ($r=1.04$, bar $1.52$), at any $\beta$, and in the
 highest $\sqrt s$ bin, $0.0749$ against $0.0316$ ($r=2.37$, bar $2.42$). It is worse in $5$ of the $8$ $\sqrt s$ bins, by up to
 $10.3$ at $3.16$~TeV (Fig.~\ref{fig:kit-final-ft}, last two panels).
-In the mean squared error it is worse in all $8$ $\sqrt s$ bins above the training range, by $92.6$ at $3.16$~TeV (bar $36.3$) and by $5.61$ in the highest
+In the mean squared error it is worse in all $8$ $\sqrt s$ bins above the training range, with $r=92.6$ at $3.16$~TeV (bar $36.3$) and $r=5.61$ in the highest
 (bar $5.49$), and not separated from scratch in any $\beta$ bin (Fig.~\ref{fig:kit-final-ft-mse}).
 % src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
 % claim: ee_uug_me2.vs.slim_ft/slimR_A.core.R=2.23
@@ -21262,7 +21262,7 @@ variable over the training bulk.}
 \caption{Mean squared error $\langle\ln^2(|V|_{\rm pred}/|V|_{\rm true})\rangle$ per bin on the one-loop $e^+e^-\to t\bar t$, the runs of the last two panels of
 Fig.~\ref{fig:kit-final-ft}: L-GATr slim on $V/B-U$, the virtual over its exact Born less the closed-form one-loop logarithms $U$, fine-tuned on $10^5$ bulk events from a
 pretraining without $t\bar t$, against the same network from scratch on the same events. Left: against $\beta=\sqrt{1-4m_t^2/s}$; right: against $\sqrt s$. Points: the median of three
-seeds; error bars: the lowest to the highest seed; bulk events' range: the span of the variable over the training bulk.}
+seeds; error bars: the lowest to the highest seed; bulk events' range: the span of the variable over the training bulk. The axes write $\ln$ as $\log$.}
 % allow: 2 1 4m 10^5 because they are exponents and factors of the formulas and the training size
 \label{fig:kit-final-ft-mse}
 % src: python3 analysis/kit_benchmark/seed_figs.py @a52dec310
