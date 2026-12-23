@@ -20398,14 +20398,16 @@ doing good there''. The final setup is L-GATr slim with the \code{config/} defau
 processes $e^+e^-\to u\bar ug$, $u\bar ugg$ and $t\bar tg$ and on $V/B-U$ for the one-loop $e^+e^-\to t\bar t$. We compare it with the
 LLoCa network with the asymptotic factor (the factor network) of the sections above. From scratch the final setup falls short in one limit,
 the gluon close to the direction of a top in $t\bar tg$, where it predicts $1.76$ times the true $|\mathcal M|^2$ and the factor network, at two learning rates, $0.999$ and
-$1.006$ times (Fig.~\ref{fig:kit-final-ttg-me2}). In the median error it is better or not separated from the factor network in every other
+$1.006$ times (Fig.~\ref{fig:kit-final-ttg-me2}). The antenna in $R$ causes it: with a massive antenna in its place, the only change, the prediction is $1.03$ times the truth. In the median error it is better or not separated from the factor network in every other
 limit of the four processes. With the benchmark's hard
 points added, in the median error, it is better in the soft limit of $u\bar ug$, in the quark-gluon collinear limit of $u\bar ugg$ and at
 the $t\bar t$ threshold, not separated in the collinear limit of $u\bar ug$ and at the highest $t\bar t$ energy, and worse
 in the soft limit of $u\bar ugg$ and in part of its gluon-pair limit. In the mean squared error neither of those two is worse in
 any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree with the mean squared error, not with the median: from scratch only scores on $t\bar tg$ are worse, and with the hard points, which we do not add to $t\bar tg$, three are, all on $u\bar ugg$: the log-ratio bias and the
-$99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair.
-% src: python3 analysis/kit_benchmark/kit41_figs.py along @013227443
+$99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair. MadEvent, with the final setup as its integrand, returns the exact cross section of $u\bar ug$ and $u\bar ugg$ within its error. Fine-tuned to the one-loop
+$t\bar t$, the final setup has a larger mean squared error than from scratch at every energy above the training range.
+% src: python3 analysis/kit_benchmark/kit41_figs.py kit44 along @e22242e53
+% claim: mantenna.deepest=1.03
 % claim: final.deepest=1.76
 % claim: factor_1668.deepest=0.999
 % claim: factor_0353.deepest=1.006
@@ -20759,20 +20761,20 @@ The search was run for the LLoCa network without the factor, so the factor netwo
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_me2_coll_tg.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_me2_soft_x.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_me2_threshold_beta.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_me2_coll_tg.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_me2_soft_x.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_me2_threshold_beta.pdf}
 \caption{Median $\ln|\mathcal M|^2$ per bin on $e^+e^-\to t\bar tg$ at $\sqrt s=1$~TeV, prediction and truth, against the angle between gluon and top,
 $1-\cos\theta_{tg}$, at $x=2E_g/\sqrt s$ between $0.2$ and $0.4$ (first), against $x$ of a soft gluon at any angle (second) and against the velocity $\beta$ of a top in the rest frame of the top pair (third). Lower panels: the median of the prediction less that of the truth. Every network
-from scratch on $10^5$ bulk events, 1831 steps. slim $R$: L-GATr slim on the target $R$, the final setup; LLoCa + Maitre: LLoCa with the
+from scratch on $10^5$ bulk events, 1831 steps. slim $R$: L-GATr slim on the target $R$, the final setup; slim, massive antenna: the same with the massive antenna $F_m/2$ of the text in the place of the massless one of $R$; LLoCa + Maitre: LLoCa with the
 asymptotic factor, here the massive eikonal of the gluon off the tops, in its output, at two hyperparameter points named by their learning rate $\eta$. Points: the
 median of three seeds; error bars: the lowest to the highest seed. bulk events' range: the span of the variable over $10^5$ bulk events. The axes write $\ln$ as $\log$.}
 % allow: 1 2 2E 0.2 0.4 10^5 1831 because they are the energy, exponents and factors of the formulas, the stratum's range of x, the training size and the steps
 \label{fig:kit-final-ttg-me2}
-% src: python3 analysis/kit_benchmark/kit41_figs.py me2 @1306a7108
+% src: python3 analysis/kit_benchmark/kit41_figs.py kit44 me2 @e22242e53
 \end{figure}
 
-Networks trained earlier suggest that the massless antenna in $R$ is not the only cause. Fig.~\ref{fig:kit-final-ttg-cause} draws $\ln(|\mathcal M|^2/F)$, the target after the factor $F$ is divided out, for the final setup and
+The network misses a fall that $R$ leaves in its target. Fig.~\ref{fig:kit-final-ttg-cause} draws $\ln(|\mathcal M|^2/F)$, the target after the factor $F$ is divided out, for the final setup and
 for the two earlier LLoCa networks of Sec.~\ref{sec:kit-ttg} without the massive eikonal, one seed each: one trained on $\ln|\mathcal M|^2$ itself, one with the emission scales divided out (the eikonal factor of that section). From
 $1-\cos\theta_{tg}=0.08$ to the deepest bin the median of $\ln|\mathcal M|^2$ falls by $1.51$, and dividing by a massless factor makes the fall steeper, $1.80$ with the emission scales and
 $1.92$ with the antenna of $R$, since neither factor has the dead cone. Each network follows its target down to $1-\cos\theta_{tg}$ of about $0.01$ and then flattens too early. It misses a share $0.217$, $0.308$ and $0.249$ of the
@@ -20780,8 +20782,8 @@ fall. Without any factor the error is still $0.329$ in $\ln|\mathcal M|^2$, agai
 $S_m=s\,[s_{t\bar t}/(s_{tg}s_{\bar tg})-m_t^2/s_{tg}^2-m_t^2/s_{\bar tg}^2]$, with $s_{ij}=2p_i\cdot p_j$, cannot simply be divided out: it goes to zero along the top while $|\mathcal M|^2$ does not, and the target would rise by $11.0$. The factor network
 avoids this because its output is a sum, a coefficient times $S_m$ plus a regular part, and the regular part takes over where $S_m$ vanishes. With the
 hard-emission terms of the massless antenna added, $F_m=2S_m+s_{tg}/s_{\bar tg}+s_{\bar tg}/s_{tg}$ is positive everywhere, and the target changes by $0.0598$ over the
-whole limit. No network has been trained on $F_m$, so whether it removes the error is not shown. All these numbers are for $x$ between $0.25$ and $0.35$, inside the training cut, and are differences of medians over the bin; event by event the
-emission-scale fall would be larger by about $0.0704$, estimated with $F_m$ in place of $|\mathcal M|^2$, and the others the same.
+whole limit. All these numbers are for $x$ between $0.25$ and $0.35$, inside the training cut, and are differences of medians over the bin. Taken event by event, the
+fall with the emission scales would be larger by about $0.0704$, estimated with $F_m$ in place of $|\mathcal M|^2$; the other falls would not change.
 % src: python3 analysis/kit_benchmark/deadcone_cause.py @013227443
 % claim: none.fall=1.51
 % claim: emission.fall=1.80
@@ -20799,17 +20801,97 @@ emission-scale fall would be larger by about $0.0704$, estimated with $F_m$ in p
 
 \begin{figure}[H]
 \centering
-\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_deadcone_target.pdf}
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_deadcone_target.pdf}
 \caption{The regression target on $e^+e^-\to t\bar tg$ towards the direction of the top: median $\ln|\mathcal M|^2$ less median $\ln F$ against $1-\cos\theta_{tg}$ between gluon and top, less the value of the exact one at $1-\cos\theta_{tg}=0.08$ (also for the markers), at $x=2E_g/\sqrt s$
 between $0.25$ and $0.35$. Lines: the exact $|\mathcal M|^2$; markers (network): the prediction of a network trained with the factor of the same colour divided out. $F=1$ and $F=1/q_\perp^2$ (the emission scales): LLoCa, one seed each; $F=s^2/(s_{tg}s_{\bar tg})$ (the massless
-antenna of $R$): L-GATr slim, the final setup, the median of three seeds. $F=2S_m+\dots$: the massive antenna of the text, with which no network is trained. All
+antenna of $R$): L-GATr slim, the final setup, the median of three seeds. $F=2S_m+\dots$: the massive antenna $F_m$ of the text, in whose place the network divides out $F_m/2$, the same up to a constant: L-GATr slim, otherwise the final setup, the median of three seeds. All
 from scratch on $10^5$ bulk events. The axis writes $\ln$ as $\log$.}
 % allow: 1 2 2E 2S 0.08 0.25 0.35 10^5 because they are factors and exponents of the formulas, the reference bin, the stratum's range of x and the training size
 \label{fig:kit-final-ttg-cause}
-% src: python3 analysis/kit_benchmark/deadcone_cause.py @013227443
+% src: python3 analysis/kit_benchmark/deadcone_cause.py kit44 @e22242e53
 \end{figure}
 
-In the other regions of $t\bar tg$ no median error is worse. Against the factor network at $\eta=0.0023$ the final setup is better in the core, $7.54\times10^{-4}$ against $1.02\times10^{-3}$, in the deepest
+We train the final setup on this target too, with $F_m/2$ in the place of the antenna of $R$ and nothing else changed, three seeds. The error along the top goes away. In the deepest bin the
+median error falls from $0.508$ to $0.0357$ and the prediction is $1.03$ times the truth instead of $1.76$ (Figs.~\ref{fig:kit-final-ttg-me2} and~\ref{fig:kit-final-ttg}). For $x$ between $0.25$ and $0.35$ it is $1.04$, $1.03$ and $1.03$ times the truth for the
+three seeds. Before the runs we asked for a median error below $0.055$ and $0.0588$, the errors of the two factor networks times their seed bars, and it passes both. Nowhere is it worse than on $R$: of the $48$ scores of the
+benchmark, $34$ are better and $14$ not separated. The mean squared error over the whole bulk falls from $1.19\times10^{-4}$ to $1.36\times10^{-5}$, now not separated from either factor network (Fig.~\ref{fig:kit-final-ttg-scalars}).
+Along the top the factor networks keep an advantage: the deepest bin is not separated from theirs ($r=1.98$ and $2.93$, bars $3.04$ and $4.82$), but $3$ and $9$ of the $30$ bins are worse in the median, and $3$ and $5$ of the $48$ scores, all of this limit.
+The test does not tell whether the fall is hard to learn in itself or only because so few training events lie along the top.
+% src: python3 analysis/kit_benchmark/kit44_read.py @e22242e53
+% claim: lnmed.final.coll_tg.med=0.508
+% claim: lnmed.mantenna.coll_tg.med=0.0357
+% claim: band.mantenna.ratio.seeds.0=1.04
+% claim: band.mantenna.ratio.seeds.1=1.03
+% claim: band.mantenna.ratio.seeds.2=1.03
+% claim: top.bars.factor_1668=0.055
+% claim: top.bars.factor_0353=0.0588
+% claim: scores.mantenna/final.better=34
+% claim: mse.final.bulk.med=1.19e-4
+% claim: mse.mantenna.bulk.med=1.36e-5
+% claim: lnmed.mantenna/factor_1668.coll_tg.R=1.98
+% claim: lnmed.mantenna/factor_0353.coll_tg.R=2.93
+% claim: lnmed.mantenna/factor_1668.coll_tg.bar=3.04
+% claim: lnmed.mantenna/factor_0353.coll_tg.bar=4.82
+% claim: lnmed.mantenna/factor_1668.coll_tg.bins.worse=3
+% claim: lnmed.mantenna/factor_0353.coll_tg.bins.worse=9
+% claim: scores.mantenna/factor_1668.worse=3
+% claim: scores.mantenna/factor_0353.worse=5
+% src: python3 analysis/kit_benchmark/kit41_figs.py kit44 along @e22242e53
+% claim: mantenna.deepest=1.03
+% claim: final.deepest=1.76
+% allow: 1 2 0.25 0.35 30 48 14 because they are the exponents and factors of the formulas, the edges in x of the events read, the bins of the limit, the scores of the benchmark and the 48 less the 34 better ones, none being worse
+
+The soft limit improves as well, from $0.066$ to $0.00535$ in the deepest bin, and in all $25$ bins, which we had not foreseen. The reason is the same dead cone. For a soft gluon
+$|\mathcal M|^2/F_m$ does not depend on the gluon's direction, while $|\mathcal M|^2/F_R$, with $F_R=s^2/(s_{tg}s_{\bar tg})$ the antenna of $R$, still varies with it as $F_m/2F_R$. The networks on $R$ do not follow this variation: across the
+deepest soft bin the error in $\ln|\mathcal M|^2$ falls as $\ln(F_m/2F_R)$ rises, with slope $-1.05$ for each of the three seeds, and a prediction that ignores the gluon's direction gives $-1$ (Fig.~\ref{fig:kit-final-ttg-soft}).
+On $F_m$ the slope is below $4\times10^{-4}$ in size. We chose this variable after the data were seen. The first one, $\ln(|\mathcal M|^2/F_R)$, varies mostly with the angle of the tops to the beam, and with it the test was undecided.
+% src: python3 analysis/kit_benchmark/soft44.py @e22242e53
+% claim: final.deep.err=0.066
+% claim: mantenna.deep.err=0.00535
+% claim: final.slope_D_seeds.0=-1.05
+% claim: final.slope_D_seeds.1=-1.05
+% claim: final.slope_D_seeds.2=-1.05
+% allow: 1 2 25 4\times10^{-4} because they are the slope of a blind prediction, the factors and exponents of the formulas, the bins of the limit (all better in kit44_read.py) and a bound on the three slopes on F_m
+
+\begin{figure}[H]
+\centering
+\includegraphics{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_soft_direction.pdf}
+\caption{Median $\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$ on $e^+e^-\to t\bar tg$ against $\ln(F_m/2F_R)$, which for a soft gluon depends only on its direction to the two tops and is lowest close to one of them, in the bin of smallest
+$x=2E_g/\sqrt s$, about $1.3\times10^{-7}$; $20$ bins of equal event count. slim $R$: L-GATr slim on the target $R$, which divides $|\mathcal M|^2$ by the massless antenna $F_R=s^2/(s_{tg}s_{\bar tg})$; slim, massive antenna: the same with the massive antenna $F_m/2$ in its place.
+Dashed: slope $-1$, a prediction that ignores the gluon's direction, drawn through the mean of the slim $R$ points. All from scratch on $10^5$ bulk events. Points: the median of three seeds; error bars: the lowest to the highest seed. The axes write $\ln$ as $\log$.}
+% allow: 1 2 2E 2F_R 20 -1 10^5 1.3\times10^{-7} because they are factors and exponents of the formulas, the bins, the slope of a blind prediction, the training size and the bin's median x
+\label{fig:kit-final-ttg-soft}
+% src: python3 analysis/kit_benchmark/soft44.py @e22242e53
+\end{figure}
+
+The training on the two targets compares fairly. The validation loss on $F_m$ jumps in the middle of the run, by up to $10.6$, $15.2$ and $16.8$ times its running minimum in mean squared error for the three seeds, and on $R$ by up to
+$6.13$, $13.9$ and $6.36$ times. The jumps are more frequent on $F_m$, above five times the minimum in $10$, $8$ and $9$ of the $102$ validations against one in each run on $R$. Every run comes back from them
+(Fig.~\ref{fig:kit-final-ttg-curves}): all six end with training and validation loss together, and the network we evaluate is the one of the last step, where the validation loss is lowest. The learning rate is that of the final setup, not searched again for $F_m$.
+% src: python3 tools/kit_curves.py jumps analysis/kit_benchmark/data/rerun_final/kit_curves_kit44.json kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed42 kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed43 kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed44 @e22242e53
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed42.val_jump=10.6
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed43.val_jump=15.2
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed44.val_jump=16.8
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed42.val_over=10
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed43.val_over=8
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_mantenna_seeds_seed44.val_over=9
+% src: python3 tools/kit_curves.py jumps analysis/kit_benchmark/data/rerun_final/kit_curves_kit41.json kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed42 kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed43 kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed44 @e22242e53
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed42.val_jump=6.13
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed43.val_jump=13.9
+% claim: kit_A_fa_ee_ttg_me2_n100000_t1831_final_slim_seeds_seed44.val_jump=6.36
+% allow: 102 because it is the number of validations of a run
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{../analysis/kit_benchmark/figs/rerun_final/ttg44_curves.pdf}
+\caption{Training and validation loss on $e^+e^-\to t\bar tg$ against the training step, one panel per run: left on the target $R$, right with the massive antenna $F_m/2$ in the place of the antenna of $R$, seeds 42, 43 and 44 from top to bottom. The loss is
+$\langle r^2/2\sigma^2+\ln\sigma\rangle$ with $r$ the prediction less the target and $\sigma$ the width the network predicts. training, per batch: the loss of each step; interval median: its median between two validations; validation: the held-out events, $102$ times over the run.
+L-GATr slim from scratch on $10^5$ bulk events, $1831$ steps. The vertical ranges differ; the axes write $\ln$ as $\log$.}
+% allow: 2 42 43 44 102 10^5 1831 because they are a factor and exponent of the loss, the seeds, the validations, the training size and the steps
+\label{fig:kit-final-ttg-curves}
+% src: python3 tools/kit_curves.py rawfig analysis/kit_benchmark/data/rerun_final/kit_curves_raw_kit41.json,analysis/kit_benchmark/data/rerun_final/kit_curves_raw_kit44.json @e22242e53
+\end{figure}
+
+In the other regions of $t\bar tg$ no median error of the final setup on $R$ is worse. Against the factor network at $\eta=0.0023$ the final setup is better in the core, $7.54\times10^{-4}$ against $1.02\times10^{-3}$, in the deepest
 soft bin, $0.066$ against $0.655$, and at the threshold of the top pair, $9.11\times10^{-4}$ against $6.28\times10^{-3}$. From the one at
 $\eta=0.012$ it is not separated in any of the three ($r=0.813$, $0.427$ and $0.273$, bars $1.46$, $5.87$ and $6.20$). The mean squared error
 is worse over the whole bulk, $1.19\times10^{-4}$ against $1.03\times10^{-5}$ and $6.67\times10^{-6}$, while in the core it is better than both
@@ -20841,49 +20923,49 @@ percentile in the soft stratum of largest $x$ and the weighted error of the bulk
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_coll_tg.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_soft_x.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_threshold_beta.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_mse_coll_tg.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_mse_soft_x.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_mse_threshold_beta.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_coll_tg.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_soft_x.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_threshold_beta.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_mse_coll_tg.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_mse_soft_x.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg44_mse_threshold_beta.pdf}
 \caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ (first three panels) and mean of its square (last three) per bin on $e^+e^-\to t\bar tg$ for the networks of
 Fig.~\ref{fig:kit-final-ttg-me2}, against $1-\cos\theta_{tg}$ between gluon and top (at $x=2E_g/\sqrt s$ between $0.2$ and $0.4$), the soft $x$ and the velocity $\beta$ of a top in the rest frame of the top pair.
-slim $R$: L-GATr slim on the target $R$, the final setup; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two learning rates $\eta$.
+slim $R$: L-GATr slim on the target $R$, the final setup; slim, massive antenna: the same with the massive antenna $F_m/2$ in the place of the massless one of $R$; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two learning rates $\eta$.
 All from scratch on $10^5$ bulk events. Points: the median of three seeds; error bars: the lowest to the highest seed. bulk events' range: the span of the variable over $10^5$ bulk events.}
 % allow: 1 2 2E 0.2 0.4 10^5 because they are exponents and factors of the formulas, the stratum's range of x and the training size
 \label{fig:kit-final-ttg}
-% src: python3 analysis/kit_benchmark/kit41_figs.py err mse @ad9dd7a15
+% src: python3 analysis/kit_benchmark/kit41_figs.py kit44 err mse @e22242e53
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_median_seeds.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_mse_seeds.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_median_seeds.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_mse_seeds.pdf}
 \caption{Median of $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ (left) and mean of its square (right) on $e^+e^-\to t\bar tg$. core: the bulk test events above the
 $x=2E_g/\sqrt s$ where the truth stops following the soft power law; whole bulk: every bulk test event; soft, gluon along $t$, threshold: the bin of smallest $x$, $1-\cos\theta_{tg}$ and pair
-velocity $\beta$. slim $R$: L-GATr slim on the target $R$, the final setup; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two
+velocity $\beta$. slim $R$: L-GATr slim on the target $R$, the final setup; slim, massive antenna: the same with the massive antenna $F_m/2$ in the place of the massless one of $R$; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two
 learning rates $\eta$. All from scratch on $10^5$ bulk events. Points: the median of three seeds; error bars: the lowest to the highest seed.}
 % allow: 1 2 2E 10^5 because they are exponents and factors of the formulas and the training size
 \label{fig:kit-final-ttg-scalars}
-% src: python3 analysis/kit_benchmark/kit41_figs.py scalars @6b8706cb5
+% src: python3 analysis/kit_benchmark/kit41_figs.py kit44 scalars @e22242e53
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_bench_bias_seeds.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_bench_p99_abs_seeds.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_bench_me2_weighted_rel_err_seeds.pdf}
-\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg_bench_exponent_seeds.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_bench_bias_seeds.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_bench_p99_abs_seeds.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_bench_me2_weighted_rel_err_seeds.pdf}
+\includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/scalars/ttg44_bench_exponent_seeds.pdf}
 \caption{The benchmark's own scores on $e^+e^-\to t\bar tg$: the absolute mean of $\log_{10}(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})$, the
 $99$th percentile of its absolute value, the summed absolute error over the summed $|\mathcal M|^2$, and the absolute difference between the powers $p$ fitted
 to the prediction and to the truth. whole bulk: the bulk test set; soft, gluon along $t$, threshold: the stratum of smallest $x=2E_g/\sqrt s$ and $1-\cos\theta_{tg}$
 ($10^{-7}$ to $10^{-6}$) and pair velocity $\beta$ ($10^{-4}$ to $10^{-3}$); in the last panel the fit runs over all strata of the limit. slim $R$: L-GATr slim on the target $R$, the final
-setup; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two learning rates $\eta$. All from scratch on $10^5$ bulk
+setup; slim, massive antenna: the same with the massive antenna $F_m/2$ in the place of the massless one of $R$; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two learning rates $\eta$. All from scratch on $10^5$ bulk
 events. Points: the median of three seeds; error bars: the lowest to the highest seed.}
 % allow: 1 2 2E 10 99 10^{-7} 10^{-6} 10^{-4} 10^{-3} 10^5 because they are exponents and factors of the formulas, the logarithm's base, the percentile, the strata's edges and the training size
 \label{fig:kit-final-ttg-bench}
-% src: python3 analysis/kit_benchmark/kit41_figs.py bench @6b8706cb5
+% src: python3 analysis/kit_benchmark/kit41_figs.py kit44 bench @e22242e53
 \end{figure}
 
 In a Monte Carlo integration the cross-section bias $|\hat\sigma/\sigma-1|$ of both networks from scratch lies below the Monte Carlo error on all three
@@ -21048,8 +21130,9 @@ We repeat the cross-section and the unweighting test with MadEvent itself. We gi
 as in Sec.~\ref{sec:kit-mc-madevent} for the earlier factor network. Its cross section is off the exact one by $\hat\sigma/\sigma-1=-0.0002\pm0.0014$ on $u\bar ug$ and
 $-0.0018\pm0.0016$ on $u\bar ugg$, and agrees with the exact events reweighted by the same network within $0.09$ and $1.22$ Monte Carlo errors, so the network is wired in correctly.
 At the $0.999$ quantile the second unweighting keeps $0.987$ and $0.967$ of the events, against $0.990$ and $0.742$ for the factor network. With $r_{\max}$ the largest $r$ of the sample it keeps $0.947$ on $u\bar ugg$,
-against $0.389$ (Fig.~\ref{fig:kit-final-madevent}). Each entry is one network, so we make no better or worse call.
-% src: python3 analysis/kit_benchmark/final_scalars.py madevent @40a096674
+against $0.389$ (Fig.~\ref{fig:kit-final-madevent}). On $u\bar ug$ the factor network keeps slightly more at the $0.99$ and $0.999$ quantiles, the final setup more at $0.9999$ and at the maximum. Each entry is one network, so we make no better or worse call.
+The one-loop $t\bar t$ and $t\bar tg$ were not run in MadEvent, for either network.
+% src: python3 analysis/kit_benchmark/final_scalars.py madevent @d191c69ff
 % claim: ee_uug.final.bias=-0.0002
 % claim: ee_uug.final.err=0.0014
 % claim: ee_uugg.final.bias=-0.0018
@@ -21062,7 +21145,7 @@ against $0.389$ (Fig.~\ref{fig:kit-final-madevent}). Each entry is one network, 
 % claim: ee_uugg.factor.eps2_q999=0.742
 % claim: ee_uugg.final.eps2_max=0.947
 % claim: ee_uugg.factor.eps2_max=0.389
-% allow: 1 2 10^5 0.999 because they are the ratio's offset, the square of |M|, the event count and the quantile
+% allow: 1 2 10^5 0.99 0.999 0.9999 because they are the ratio's offset, the square of |M|, the event count and the quantiles
 
 \begin{figure}[H]
 \centering
@@ -21074,7 +21157,7 @@ $\epsilon_2=\langle r\rangle/r_{\max}$ with $r=|\mathcal M|^2/|\hat{\mathcal M}|
 target $R$, $|\mathcal M|^2$ over the massless antenna; LLoCa + Maitre factor: LLoCa with the asymptotic factor in its output, the run of Sec.~\ref{sec:kit-mc-madevent}. One network each, from scratch on $10^5$ bulk events.}
 % allow: 1 2 10^5 10^{-5} because they are the energy, the square of |M|, the event count and training size, and the maximum's abscissa
 \label{fig:kit-final-madevent}
-% src: python3 analysis/kit_benchmark/final_scalars.py madevent @40a096674
+% src: python3 analysis/kit_benchmark/final_scalars.py madevent @d191c69ff
 \end{figure}
 
 The one-loop $e^+e^-\to t\bar t$ needs its own target. On the virtual over its Born, $V/B$, with one seed, the core error is $1.08\times10^{-4}$ against the factor
