@@ -512,6 +512,7 @@ def features_key_doc(exp, names, want_offshell, sidecars):
                  # reads it (target_fg.run_card: masses, widths, Yukawas, a non-SM model's UFO vertex table)
                  + (["fg", _fg_key(exp, names)]
                     if bool(cfg.data.get("target_physics_fg", False)) else [])
+                 + (["fg_one_rule"] if bool(cfg.data.get("target_physics_fg_one_rule", False)) else [])
                  if phys_on else None),
         "orders_in": _orders_inputs(exp, names) if orders_on else None,
         "offshell": ({

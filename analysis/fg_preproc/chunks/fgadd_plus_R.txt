@@ -1,0 +1,1 @@
+sweep/sweep_config_catcase_v4_qn.yaml fgpre_v4plus10_targetR_T16770_s42 16770 training.lr=0.02068655 seed=42 data.processes_file=recipes/catalog_v4_train_plus_2to5b.yaml ++data.memmap_dir=/dev/shm/fa_fgadd_R ++data.memmap_in_ram=false

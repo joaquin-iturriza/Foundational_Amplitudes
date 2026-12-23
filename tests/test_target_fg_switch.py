@@ -175,3 +175,29 @@ def test_features_key_follows_card():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_one_rule(tmp_path):
+    """data.target_physics_fg_one_rule on d d~ -> Z Z (t and u channel, no gluon): R's rule without a gluon, so F = U R
+    c_d with the quark line left to R (F_g holds its propagator); with an external gluon the flag changes nothing"""
+    ed = lambda u, v, q, x: {"u": u, "v": v, "pdg": q, "external": x}
+    nd = [{"kind": "external", "leg_number": i} for i in (1, 2, 3, 4)] + [{"kind": "vertex"}] * 2
+    dg = lambda a, b: {"nodes": nd, "edges": [ed(0, 4, 1, True), ed(1, 5, -1, True), ed(a, 4, 23, True), ed(b, 5, 23, True),
+                                              ed(4, 5, 1, False)]}
+    ext = [{"number": 1, "pdg": 1, "state": "in"}, {"number": 2, "pdg": -1, "state": "in"},
+           {"number": 3, "pdg": 23, "state": "out"}, {"number": 4, "pdg": 23, "state": "out"}]
+    f = tmp_path / "dc_ddx_zz.diagrams.json"
+    f.write_text(json.dumps({"n_subprocesses": 1, "subprocesses": [{"external": ext, "diagrams": [dg(2, 3), dg(3, 2)]}]}))
+    p, al = _events(), np.full(4, 0.118)
+
+    def F(**kw):
+        e = _exp(True, **kw)
+        e._slot_pdgs_by_name = {NAME: [1, -1, 23, 23]}
+        e._resolve_diagram_path = lambda d, n: str(f)
+        return e, -e._physics_logF(NAME, p, alphas=al)
+    e, one = F(target_physics_fg_one_rule=True)
+    _, fg = F()
+    lc2 = 2 * target_fg.vertex_log_c2([1, 1, 23])[0]
+    uci = target_fg._units_colour_iden(e, NAME, p, [1, -1, 23, 23], 1, 0)     # R = s / s_(d d~) = 1
+    np.testing.assert_allclose(one, uci + lc2, rtol=1e-12)
+    assert np.ptp(fg - one) > 0.1

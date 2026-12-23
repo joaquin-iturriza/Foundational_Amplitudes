@@ -845,6 +845,8 @@ class AmplitudeExperiment(BaseExperiment):
                 "data.target_physics_fg needs data.target_physics_factor=true (alone it would do nothing)"
             assert os.environ.get("FG_DIAGRAMS_DIR") is None, \
                 "data.target_physics_fg: unset FG_DIAGRAMS_DIR in a run (F_g reads the repo's data/diagrams)"
+        assert not bool(self.cfg.data.get("target_physics_fg_one_rule", False)) or bool(self.cfg.data.get("target_physics_fg", False)), \
+            "data.target_physics_fg_one_rule needs data.target_physics_fg=true (alone it would do nothing)"
         self._use_coupling_scalars = bool(self.cfg.data.get("coupling_scalars", False))
         self._use_internal_mass_scalars = bool(self.cfg.data.get("internal_mass_scalars", False))
         self._internal_mass_pdgs = [int(p) for p in (self.cfg.data.get("internal_mass_pdgs", []) or [])]
@@ -2277,7 +2279,7 @@ class AmplitudeExperiment(BaseExperiment):
                                ("target_physics_dim_ref", "shat"), ("target_physics_couplings", None),
                                ("target_physics_alpha_inv", 132.507), ("target_physics_iden", False),
                                ("target_physics_antenna", False), ("target_antenna_massive", False),
-                               ("target_physics_fg", False)):
+                               ("target_physics_fg", False), ("target_physics_fg_one_rule", False)):
                     # stats written before the key were fitted at its default
                     _a, _b = stats.get(_k, _d), self.cfg.data.get(_k, _d)
                     _same = (abs(float(_a) - float(_b)) < 1e-9 * max(1.0, abs(float(_a)))
@@ -3452,10 +3454,23 @@ class AmplitudeExperiment(BaseExperiment):
         finally:
             self._fg_inner = False
         pdgs, path = self._fg_legs_path(name)
+        one = bool(d.get("target_physics_fg_one_rule", False))
         try:
-            return -target_fg.log_Fg_run(self, name, mom_phys, np.asarray(alphas, dtype=np.float64), lnFR, pdgs, path)
+            return -target_fg.log_Fg_run(self, name, mom_phys, np.asarray(alphas, dtype=np.float64), lnFR, pdgs, path) \
+                if not one else self._fg_one_rule(target_fg, name, mom_phys, alphas, lnFR, pdgs, path)
         except target_fg.NoFg as err:
             raise target_fg.NoFg(f"target_physics_fg: {err}; F_g must be defined on every process (D919)") from err
+
+    def _fg_one_rule(self, target_fg, name, mom_phys, alphas, lnFR, pdgs, path):
+        """data.target_physics_fg_one_rule (off by default; fg_preproc step 14, picked by analysis/fg_preproc/forms.py's
+        rule): F_g's rule for external gluons, U R mean_d[prod_v |g_v|^2 prod_(lines outside R) P], for every process, so the
+        target's level does not jump when a gluon is added. With an external gluon it is F_g; here and not in
+        tools/target_fg.py, whose bytes key every F_g cache."""
+        if path is None:
+            raise target_fg.NoFg(f"{name}: no diagram sidecar")
+        proc = target_fg.load_process(name, registry_pdgs=tuple(pdgs), path=path, card=target_fg.run_card(self, name))
+        return -target_fg._factors(self, name, np.asarray(mom_phys, dtype=np.float64), np.asarray(alphas, dtype=np.float64),
+                                   lnFR, pdgs, {**proc, "has_gluon": True})["F_g"]
 
     def _fg_legs_path(self, name):
         """(slot PDG ids, diagram sidecar path) F_g of a process is built from (_physics_logF_g)."""
@@ -4126,6 +4141,7 @@ class AmplitudeExperiment(BaseExperiment):
                 # data.target_physics_fg: recorded only when on, so the stats of every other run are unchanged
                 **({"target_physics_fg": True, "target_physics_fg_fallback": self._fg_fallback()}
                    if bool(self.cfg.data.get("target_physics_fg", False)) else {}),
+                **({"target_physics_fg_one_rule": True} if bool(self.cfg.data.get("target_physics_fg_one_rule", False)) else {}),
                 "dimensionless_inputs": bool(self.cfg.data.get("dimensionless_inputs", False)),
                 "dimless_mass_stats": getattr(self, "_dimless_mass_stats", None),
                 "target_physics_dim_ref": str(self.cfg.data.get("target_physics_dim_ref", "shat")),

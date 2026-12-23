@@ -32,3 +32,14 @@ for r in S.RUNS: print(r,{l:(round(float(np.median([abs(E[r][n]) for n in G if E
 b=S.RUNS[0]
 for r in S.RUNS[1:]:
     print(r,{l:round(float(np.median([abs(E[r][n])-abs(E[b][n]) for n in G if E[r][n] is not None and E[b][n] is not None])),3) for G,l in ((W1,'W'),(N1,'N'))}, 'per-probe |d| q90', round(float(np.quantile([abs(E[r][n]-E[b][n]) for n in P if E[r][n] is not None and E[b][n] is not None],.9)),3))
+# does a trained neighbour help where the particle-count fit misses? median |level error| (F_g, F_R) of the held-out
+# processes with a gluon whose T_g the fit misses by more than 2, with and without a trained neighbour
+for l,g_ in (('trained neighbour',1),('none',2)):
+    S_=[n for n in rows if grp[n]==g_ and 21 in L[n]['pdgs'] and abs(M[('add','T_g',n)])>2]
+    print('fit miss > 2,',l,len(S_),[round(float(np.median([abs(off[n][a]['bias']) for n in S_])),2) for a in 'gR'])
+ntr=lambda n:len(L[n]['pdgs'])
+print('particles per trained process',sorted(set(map(ntr,tr))),'; per probe of the 27',sorted(map(ntr,P)),'13:',sorted(map(ntr,W1)))
+# b taken as d or s, c as u: is an added process a probe up to the generation?
+flav=lambda q:{3:1,5:1,4:2}.get(abs(q),abs(q))*(1 if q>0 else -1)
+key=lambda q:(tuple(sorted(map(flav,q[:2]))),tuple(sorted(map(flav,q[2:]))))
+print('added process = probe up to the quark generation:',[(a,n) for a in A for n in P if key(L[a]['pdgs'])==key(L[n]['pdgs'])])

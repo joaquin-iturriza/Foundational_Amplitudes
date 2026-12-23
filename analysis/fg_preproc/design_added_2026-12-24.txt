@@ -1,0 +1,100 @@
+fg_preproc [14]: does F_g improve if processes are added to the pretraining, and does one rule for F_g fix it (design 2026-12-24)
+
+HIS WORDS (plan/joaquin_log.txt, 2026-12-23)
+  D967: "9 okay but why does f_g do so bad in those cases? And can you actually show that if you add processes to the
+  pretraining as you say f_g improves?"
+  "9 what do you mean with a gluon F_g leaves some of them for the network to predict? What are you even talking about,
+  that was never the point of F_g, it's supposed to take what F_r does for gluons, and add on top of that things that
+  work for other cases, so what are you saying?"
+"Those cases": the 27 held-out processes with an external gluon whose final-state counts no trained process has
+(docs/results.tex fig:fgpair_level): median level error |med ln(|M|^2_pred/|M|^2_true)| 1.22 with F_g, 0.43 with F_R.
+
+WHAT IS KNOWN (existing data; sec:fg-pair, STUDIES.md [14])
+  - F_g = U R mean_d[c_d prod_(lines outside R) P] with an external gluon: F_R's units, colour, antenna R, with the diagrams'
+    couplings and a few propagators on top. Without one F_g = U sum_d[c_d prod_(every line) P]: no R. So adding a gluon
+    to a process moves the level of ln(|M|^2/F_g) by 5.9 (median of 9 processes that are a trained one plus a gluon), of
+    ln(|M|^2/F_R) by 1.1.
+  - Those 9 are the worst (4.6 with F_g) and follow the jump. The other 18 (0.85) follow no part of it: cause not known.
+  - No trained process has 7 external particles; 23 of the 27 have, among them all 13 below.
+  - With a trained process of the same counts F_g is as good as F_R, also where a fit on particle counts misses its level
+    by more than 2: error 0.40 on 60 such processes, against 1.76 on the 21 without one (added_prior.py). This is why
+    adding processes is worth testing although the 10 added ones hardly improve that fit (2.65 -> 2.42 on the 13): a
+    network with a trained relative does better than the fit. The 60 have at most 6 particles, so it is not a proof.
+
+THE CORRECTED F_g (forms.py; its RULE was committed at 485b161bb before any form was evaluated; a bug in one candidate
+flag was fixed at a8fb2929f after a first read, the rule untouched, and the pick was the same before and after)
+  7 forms on 2021 processes x 1000 events. Jump = median |change of the level on adding a gluon| over the 9; fit miss =
+  median miss of the particle-count fit on the 27; spread = median half 16-84% range of T on trained processes without
+  gluons.
+                                               jump   fit miss   spread   = F_R for pure QCD + gluon
+    F_R                                        1.09     1.53      2.44
+    F_g                                        5.88     2.78      1.79      yes
+    Suprio's note, section 3                   4.99     2.48      1.79      yes
+    Suprio's note, section 7 (F_star)          1.87     1.03      1.28      yes
+    F_g's gluon rule for every process  <-     0.74     0.99      2.08      yes
+    section 3's rule for every process         0.88     0.97      1.96      yes
+    the same, distinct terms summed            0.55     0.99      1.95      yes
+    the same, F_star's line factors            0.28     1.00      1.73      yes
+  Section 3 and F_star fail gate 2 (the largest jump of the pairs with a colourless line between quark lines 9.1 and 4.1,
+  F_R's 2.0). The last four pass and tie within 3% on the fit miss; the rule's tie-break takes the first, the fewest
+  changes: F = U R mean_d[c_d prod_(lines outside R) P] for every process. It is F_g unchanged wherever there is a
+  gluon, and it is what he describes: F_R, with couplings and the propagators R lacks on top. d s~ -> c~ g u u u~, which
+  section 3 leaves with a jump of 6.3, has 0.34. Its cost: without a gluon it gives up the propagators of quark lines
+  and of colourless lines between quark lines; the spread there goes 1.79 -> 2.08 (F_R 2.44). Outcome B prices that.
+  Code: data.target_physics_fg_one_rule (experiment._fg_one_rule), its own tag in the cache key; target_fg.py unchanged.
+
+ARMS: factor {F_R, F_g, F_g one rule} x training catalogue {as it was: 1153 processes; with 10 added: 1163}
+  existing: F_R, F_g as it was    runs/fgpre_v4_target{R,Fg}_T16770_s42 (Jean Zay, V100)
+  new, 4 pretrainings on ccin2p3 V100: fgpre_v4_targetFg1rule, fgpre_v4plus10_target{R,Fg,Fg1rule} (_T16770_s42)
+  configs: sweep/sweep_config_catcase_v4_qn.yaml (quantum-number inputs, D965) with the lines of
+  analysis/fg_preproc/chunks/fgadd_{base_one,plus_R,plus_g,plus_one}.txt; muP L-GATr slim, 16770 steps, batch 8192,
+  lr 0.02068655, seed 42: the existing pair's, all else equal. One pretraining per arm (D922).
+  Same steps, so the same events seen: each old process is seen 0.9% less in the arms with additions.
+  THE 10 (added_recipe.py, recipes/catalog_v4_train_plus_2to5b.yaml): b b~ -> b b~ g nu nu~, d d~ g W+W-, g g tau+tau- Z, g H W+W-;
+  d d~ -> b b~ g H H; u b~ -> b~ g H u Z; b g -> b g u u~ Z; d b~ -> b~ d d d~ g, b~ g g u W-; e+e- -> b b~ g g H.
+  Every catalogue 2 -> 5 process with a gluon and a b whose counts equal those of one or more of the 27. None is a probe,
+  nor a probe up to a quark generation. All pools exist (1e5 events). Audit FA-ccin2p3-48e44c22: 30 of 30 pools pass,
+  1000 labels each recomputed. The 2026-12-01 rewrite of the W-plus-b validation pools recomputed labels made at an old
+  setting; the 3 W training pools of 2026-11-12 reproduce at the current generator exactly (0.0), so they are not stale.
+  Why these: they are the claim's own test (a trained process with the same counts), 13 of the 27 gain one and 14 do
+  not. More or other processes would need generation, and would take away the 14 as controls.
+
+READ: scripts/job_catalog_v3_short.sh catcase_read, all six on ccin2p3 with one code (the two old runs again), test pools,
+  zero-shot. Held-out groups: 13 gain (gluon, new counts, now trained), 14 rest (gluon, counts still new), the same 27 as
+  9 jump / 18 other, 116 gluon with a trained final state, 208 no gluon with a trained final state.
+  Primary: E = median over a group of |med_events ln(pred/true)|, the quantity of the figure he asks about. Beside it
+  med|ln(pred/true)| and MSE(ln|M|^2), as numbers.
+
+OUTCOME RULE (coded in added_read.py `labels`, selftest; checked in this order)
+  Noise: E over a group differs between the four older F_R-type seeds by at most 0.29 (13), 0.28 (9), 0.19 (14), 0.13 (18);
+  0.016 and 0.025 on the 116 and 208. So TH = 0.30 on the 27's groups, 0.05 on the other two. F_g's own seed noise is not
+  measured and may be larger: hence also the sign test.
+  "improves" (first arm -> second): E falls by more than TH and at least k of n processes get closer, k the 5% one-sided
+  sign test (10/13, 11/14, 8/9, 13/18, 19/27). "worse": E rises by more than TH and at least k get farther. Else "not shown".
+  A. Adding processes, F_g: the label on the 13. If improves: "to F_R's level" when E is then within TH of F_R's with
+     the same additions; "because 2->5 processes are now trained" when the 14 improve too, else "because their counts are
+     now trained" when the 13 fall by more than the 14 by TH, else "not separated"; "F_g needed them more than F_R" when
+     its fall exceeds F_R's by TH.
+  B. One rule, catalogue as it was: the label on the 27, the 9 and the 18; "to F_R's level" as in A. Its price: the
+     label on the 116 and the 208 (TH 0.05), beside F_R's E there (now 0.26 and 0.34 against F_g's 0.21 and 0.15).
+  C. Both together: the label of (one rule, added) against (F_g, as it was) on the 27 and the 18.
+
+THE 18: nothing shows why they miss. What this can say: improves under B -> the form reaches them too; else improves under A
+  (any of the 10 added) -> they lacked relatives; else "cause open", said so in the report, and the next attempt is
+  designed. 8 of the 18 are in the 13 and 10 in the 14, so A's effect on them mixes both; the per-process numbers are listed.
+
+WHAT EACH RESULT CHANGES
+  A improves: his question is answered yes, shown; the catalogue gap is the cause on those counts.
+  A not shown: what I told him ("add processes and F_g improves") is not supported by 10 processes at 0.9% of the events, and is
+    withdrawn as a statement; it does not show that more would not help.
+  B improves with no "worse" on the 116 and 208: the one rule replaces F_g in our runs (proposed to him; goes to Suprio).
+  B improves with "worse" on the 208: the next form is section 3's rule everywhere with F_star's line factors (smaller
+    spread, same jump), a new design.
+  B not shown: the jump is not what makes F_g fail, although errors follow it on the 9.
+
+CONFOUNDS: one seed per arm; the old pair trained on Jean Zay, the new four on CC (same config, same GPU model); 0.9% of the
+  events move to the added processes in A.
+
+COST: 4 pretrainings at about 1.5 GPU-h (FA-jeanzay-92bd0413: 1.2 h) and 6 reads at about 0.4: about 8.4 GPU-h (estimate).
+  CPU: derived inputs of the parent cache for F_g and the one rule, 2 x about 40 min, 2 x 2.65 GB on CC. The caches with
+  the added processes (about 21 GB) live in the node's memory (compose_cache.py), mem 64 GB.
