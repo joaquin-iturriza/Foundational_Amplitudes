@@ -1293,7 +1293,8 @@ zero-shot level on a held-out tree probe, the median over its events of
 $\Delta=\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})$, for the two catalog\_v4 pretrainings identical
 but for the target, $T_R=\ln(|\mathcal M|^2/F_R)$ or $T_g=\ln(|\mathcal M|^2/F_g)$. The $T_g$ run's level is the
 closer one on the $208$ probes without an external gluon and with a trained process of the same final-state particle counts
-(light quark flavours counted as one; a trained neighbour below),
+(counted in classes: gluons, quarks other than the top, tops, charged leptons, neutrinos, photons, and $W$, $Z$ and $H$
+together; such a process is a trained neighbour below),
 median $|\mathrm{med}\,\Delta|$ of $0.15$ against $0.34$, and on the $2$ without an external gluon and without such a
 trained process, $0.693$ against $1.787$, and
 on the $116$ with external gluons and a trained process of the same final-state particle counts, $0.205$ against $0.259$. It
@@ -1470,7 +1471,7 @@ content it is to reach.
 network trained with $F_g$. The answer the rows build: the network trained with $F_g$ misses the level mainly on
 processes with an external gluon and a new final state (first row, left), where its answer rises too little when a
 gluon is added (first row, right). Where no pretraining process has the same final-state particle
-counts, light quark flavours counted as one, the level of the network trained with $F_g$ follows the guess of a fit linear in the particle counts of the
+counts, the level of the network trained with $F_g$ follows the guess of a fit linear in the particle counts of the
 pretraining processes at about half its size (second row, right: the black line, the least-squares fit on the open
 markers, slope $0.51$); that fit misses $\ln(|\mathcal M|^2/F_g)$ on processes
 with an external gluon, because $F_g$ changes form with one (third row): without an external gluon $F_g$ is the sum
@@ -1486,7 +1487,8 @@ one seed each. The held-out tree processes are processes outside the pretraining
 trained at, predicted zero-shot. First row, left: the median over the processes of each group of the absolute level
 error $|\mathrm{med}\,\ln(|\mathcal M|^2_\text{pred}/|\mathcal M|^2_\text{true})|$, the inner median over a process's
 events, with the number of processes in brackets; ``gluon'' is an external gluon, and a final state is new when no
-pretraining process has the same final-state particle counts. Error bars are the $16$ to $84\%$ range of the median
+pretraining process has the same final-state particle counts, counted in classes: gluons, quarks other than the top,
+tops, charged leptons, neutrinos, photons, and $W$, $Z$ and $H$ together. Error bars are the $16$ to $84\%$ range of the median
 over bootstrap resamples of the processes, and join the two values in the group of $2$. First row, right: the change
 of the level $L$, the median over a process's events of $\ln(|\mathcal M|^2/F)$ with $F$ the network's factor, when a
 gluon is added. It is taken over the $9$ of the $27$ processes with an external gluon and a new final state that are a
