@@ -32,7 +32,7 @@ fixed_params:
   data.phase_space_on_pool: 'true'
   data.memmap: 'false'
   training.heterosc_select: mu_mse
-  evaluation.train_subsample: 2000
+  evaluation.train_subsample: 10000   # the fitted output layer reads this many events: the whole sample
   seed: 42
   plot: 'true'
   warm_start_idx: 'null'

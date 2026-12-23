@@ -3,7 +3,9 @@ of the search ftedge_s31_scr_bbx_zz_nlo, and S, SP, LP on one-loop t t~ at other
 job_traj.sh (train, then the read of every checkpoint). Runs recorded in data/step31_runs.json.
     python3 analysis/ft_edge/s31_submit.py --part B|C [--dry] [--only REGEX] [--idx-add N]
 """
-import argparse, json, os, re, subprocess
+import argparse, json, math, os, re, subprocess
+
+import yaml
 
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = f"{R}/analysis/ft_edge/data/step31_runs.json"
@@ -16,7 +18,12 @@ TT = {"training.batchsize": 385, "training.lr": 0.0018284819059873334}   # step 
 def pick():
     tr = list(json.load(open(f"{R}/sweeps_local/{SRCH}/driver_state.json"))["trials"].values())
     assert len(tr) >= 8 and all(v["status"] in ("observed", "failed") for v in tr), "the search has not ended"
-    return min((v for v in tr if v["status"] == "observed"), key=lambda v: v["val_loss"])["hp"]
+    hp = min((v for v in tr if v["status"] == "observed"), key=lambda v: v["val_loss"])["hp"]
+    for x in yaml.safe_load(open(f"{R}/sweep/sweep_config_{SRCH}.yaml"))["search_space"]:
+        u = math.log(hp[x["name"]] / x["low"]) / math.log(x["high"] / x["low"])
+        # source: the design, step 7's edge rule; the batch's top is the whole training sample, no window to extend
+        assert u > 0.05 and (u < 0.95 or x["name"] == "training.batchsize") or len(tr) >= 11, f"{x['name']} at the window's edge ({u:.3f}): extend it by 3 trials first"
+    return hp
 
 
 def ft(hp, **kw):
@@ -31,10 +38,8 @@ def jobs(part, hp):
                 ("ftedge_s31_ft_bbx_zz_nlo", "LP", ft(hp), 13130),
                 ("ftedge_s31_ft_bbx_zz_nlo", "LPs", ft(hp, **{"fine_tune.head_lr_scale": repr(1 / RHO)}), 13140)]
     t = "ee_ttbar_nlo"
-    out = [(f"ftedge_s31_{c}_{t}_d{d}", f"{a} d{d}", TT if a != "LP" else ft(TT), 13200 + 100 * (d - 3) + 10 * i)
+    return [(f"ftedge_s31_{c}_{t}_d{d}", f"{a} d{d}", TT if a != "LP" else ft(TT), 13200 + 100 * (d - 3) + 10 * i)
            for d in (3, 4) for i, (a, c) in enumerate((("S", "scr"), ("SP", "sp"), ("LP", "ft")))]
-    return out + [(s, f"{a} d3p5", TT if a != "LP" else ft(TT), 13400 + 10 * i) for i, (a, s) in enumerate(
-        (("S", f"ftedge_s17_scr_{t}"), ("SP", f"ftedge_s11_sp_{t}"), ("LP", f"ftedge_s17_ft_{t}")))]
 
 
 def main():
@@ -47,10 +52,10 @@ def main():
     ck = sorted({round(T ** (i / 24)) for i in range(25)})   # source: steps 2 to 17, 25 log-spaced points
     done = json.load(open(OUT)) if os.path.exists(OUT) else []
     taken = {r["run_dir"] for r in done if r["rid"]}
-    hp = pick() if a.part == "B" and not (a.dry and not os.path.exists(f"{R}/sweeps_local/{SRCH}")) else dict(TT)
+    hp = pick() if a.part == "B" else TT
     for sweep, arm, over, i0 in jobs(a.part, hp):
         for i, s in enumerate(SEEDS):
-            if arm.endswith("d3p5") and s < 45 or not re.search(a.only, f"{arm} {s}"):   # d3p5 has 43, 44 from steps 11 and 17
+            if not re.search(a.only, f"{arm} {s}"):
                 continue
             idx = i0 + i + a.idx_add
             rd = f"runs/{sweep}/trial_{idx}"
