@@ -59,6 +59,8 @@ def arms_spec():
     for a, (lab, c, m) in LAB.items():
         arms[a] = {"label": lab, "color": c, "marker": m, "ms": 2.5, "line": "-"}
         arms[a + "b"] = {"label": None, "color": c, "band": True}
+    arms["LP"].update(zorder=5, ms=3.5)   # as laststep.py: over the other fine-tune, whose curve it meets at the last step
+    arms["C"].update(lw=2.4, ms=5)
     return arms
 
 
