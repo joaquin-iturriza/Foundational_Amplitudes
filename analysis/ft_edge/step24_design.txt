@@ -81,7 +81,9 @@ Outcome rule, in this order, for each pair and each read:
  Fine-tune (mid): c closed = "at S's step the fine-tune is as good as S"; the edge: h < 1/b = "the pretraining's lead survives at the small step", h > b = "reversed",
  otherwise "no lead resolved".
  "Through the output layer" = d and f closed; e says the same of the fine-tune.
- Rounding, at the end only: Q/E(T) <= 0.1 for all networks: "small in the output", otherwise "possible". g(X) = E(X-f64)/E(X), paired by seed: g < 1/b: "rounding
+ Rounding, at the end only: Q/E(T) <= 0.1 for all networks: "small in the output" whatever the repeat floor; above 0.1, Q below twice the repeat's
+ is "not resolved", otherwise "possible". (The place of "not resolved" was written on 2026-12-23 after the rounding data, on the design-reviewer's word; the repeat is
+ 0 in all 9 reads, so it changes no label. That repeat is two reads of one build in one job, not the noise between jobs or builds.) g(X) = E(X-f64)/E(X), paired by seed: g < 1/b: "rounding
  costs"; otherwise "no cost resolved".
 
 What changes next
