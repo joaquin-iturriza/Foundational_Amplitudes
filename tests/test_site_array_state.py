@@ -91,10 +91,27 @@ def test_end_states_are_terminal_and_failures(m, st):
 
 @pytest.mark.parametrize("starts,want", [
     (["Unknown", "Unknown"], True),                       # an array cancelled while all pending (Jean Zay reads it COMPLETED)
-    (["2026-12-19T10:00:00", "Unknown"], False),          # first task started, the rest cancelled pending
-    (["Unknown", "2026-12-19T10:00:00"], False),          # first task never started, a later one did
+    (["2026-12-19T10:00:00", "Unknown"], True),           # first task started, the rest cancelled pending (read COMPLETED)
+    (["Unknown", "2026-12-19T10:00:00"], True),           # first task never started, a later one did
+    (["2026-12-19T10:00:00", "2026-12-19T11:00:00"], False),   # every task started: a real completion
     ([], False),                                          # no answer: the recorded read stands
 ])
 def test_never_started_reads_every_task(m, monkeypatch, starts, want):
     monkeypatch.setattr(m, "run_ssh", lambda sc, cmd, **k: (0, "".join(l + "\n" for l in starts)))
     assert m._never_started(CC, "791729") is want
+
+
+def test_every_list_of_ended_states_covers_site_terminal(m):
+    """The lists kept apart from `site`'s TERMINAL (they drifted: REVOKED, DEADLINE, PREEMPTED, BOOT_FAIL missing)."""
+    import importlib.util
+    lists = {}
+    for rel, name in [("tools/collect_run.py", "FINISHED"), ("tools/needs_worker.py", "ENDED"),
+                      ("tools/studies_index.py", "ENDED"), ("tools/outbox.py", "ENDED")]:
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), rel)).read()
+        import re, ast
+        lists[rel] = set(ast.literal_eval(re.search(r"^%s = (.*?)\n(?=\S)" % name, src, re.M | re.S).group(1).replace("\n", " ")))
+    sr = open(os.path.join(os.path.dirname(m.__file__) if hasattr(m, "__file__") else os.path.expanduser("~/.local/bin"),
+                           "site_runends.py")).read()
+    lists["site_runends.py"] = set(ast.literal_eval(re.search(r"^WAIT_ENDED = (.*?)\n(?=\S|$)", sr, re.M | re.S).group(1).replace("\n", " ")))
+    for rel, got in lists.items():
+        assert set(m.TERMINAL) <= got, (rel, sorted(set(m.TERMINAL) - got))

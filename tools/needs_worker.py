@@ -34,7 +34,7 @@ TOLD = os.environ.get("NW_TOLD") or os.path.join(ROOT, ".claude", "outbox", "nee
 PROC = os.environ.get("NW_PROC") or "/proc"
 QUIET_S = 900            # tools/repo_hygiene.py QUIET_S: a transcript written this recently is running
 ENDED = ("COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL", "REMOVED", "BOOT_FAIL",
-         "PREEMPTED", "DEADLINE")
+         "PREEMPTED", "DEADLINE", "REVOKED")
 SITES = {"ccin2p3": r"ccin2p3|\bCC\b|CC-IN2P3", "jeanzay": r"jeanzay|Jean Zay|\bJZ\b", "lxplus": r"lxplus"}
 RUN_ID = re.compile(r"\bFA-(?:ccin2p3|jeanzay|lxplus)-[0-9a-f]{8}\b")
 SCHED_ID = re.compile(r"^\d+(\.\d+)?$")

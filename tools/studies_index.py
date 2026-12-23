@@ -28,7 +28,7 @@ HEARTBEAT = os.environ.get("STUDIES_HEARTBEAT") or os.path.expanduser("~/.local/
 OUTBOX_CMD = os.environ.get("STUDIES_OUTBOX_CMD") or "python3 %s unsent --all" % os.path.join(ROOT, "tools", "outbox.py")
 STALE_S = 3 * 1200        # three supervisor intervals (design C4)
 ENDED = ("COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL", "REMOVED", "BOOT_FAIL",
-         "PREEMPTED", "DEADLINE")
+         "PREEMPTED", "DEADLINE", "REVOKED")
 QFIELD = re.compile(r"^- (?:open )?questions to Joaquin:(.*)$")
 
 

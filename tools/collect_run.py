@@ -46,7 +46,7 @@ CROSS_PREFIX = {"XV3": "v3_", "XV4": "v4_", "PP": "pp13_", "PP4": ("pp13v4_", "p
 EE4_DROPPED = set(pool_physics.DROPPED)
 # the role each axis is scored on, as scripts/job_catalog_v3_short.sh sets SPLIT (test on PP4 and TR, val elsewhere)
 AXIS_SPLIT = {"PP4": "test", "TR": "test", "EE4": "test", "HD4": "test", "HD5": "test", "DANID": "test"}
-FINISHED = {"COMPLETED", "FAILED", "TIMEOUT", "CANCELLED", "OUT_OF_MEMORY", "NODE_FAIL", "DONE", "REMOVED"}
+FINISHED = {"COMPLETED", "FAILED", "TIMEOUT", "CANCELLED", "OUT_OF_MEMORY", "NODE_FAIL", "DONE", "REMOVED", "BOOT_FAIL", "DEADLINE", "PREEMPTED", "REVOKED"}
 
 
 def sh(cmd, check=False):

@@ -56,7 +56,7 @@ SPAN = 40                 # a verbatim span of his words this long marks a worke
 FRESH_S = 900             # a notice that a report was delivered: the report came within this (notification_absorb)
 CONTEXT_CHARS = 9000      # the harness turns an additionalContext over 10,000 chars into a preview
 ENDED = ("COMPLETED", "FAILED", "TIMEOUT", "CANCELLED", "OUT_OF_MEMORY", "NODE_FAIL", "PREEMPTED", "BOOT_FAIL",
-         "DEADLINE", "REMOVED")
+         "DEADLINE", "REMOVED", "REVOKED")
 
 
 def now():
