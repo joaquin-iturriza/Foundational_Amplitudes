@@ -15403,9 +15403,10 @@ lowest and highest seed.}
 \end{figure}
 
 \paragraph{Whether other hyperparameters close the standardization's cost at $34000$ steps on one-loop $e^+e^-\to t\bar t$ (2026-12-22, second search 2026-12-23).}\label{par:ftedge_hps34k}
-At $34000$ steps a network trained from scratch at the parent's standardization ends $3.57$ times above the one at
-the target's own on the test median (Sec.~\ref{par:ftedge_horizon}), at hyperparameters searched at $8500$ steps and read on three seeds. We ask
-whether hyperparameters searched at the long horizon close the gap, and whether the fine-tune keeps an edge there. A first DyHPO search over batch size and learning rate runs
+The fine-tune ends above a network trained from scratch at the target's own standardization, since the parent's standardization costs more than the pretraining gains (Sec.~\ref{par:ftedge_why}). At $34000$ steps a network from scratch at the parent's
+standardization ends $3.57$ times above the one at the target's own on the test median (Sec.~\ref{par:ftedge_horizon}), at hyperparameters searched at $8500$ steps and read on three seeds. We ask
+whether the hyperparameters are at fault: whether settings searched at the long horizon close this gap, and whether the fine-tune keeps its lead over scratch there. None of them closes the gap, and at each of them
+the fine-tune loses most of its lead before the end of the warmup. A first DyHPO search over batch size and learning rate runs
 eleven trials of one seed each. One of them (batch $514$, learning rate $2.9\times10^{-2}$) diverged. After eight trials the
 best one sat at the upper edge of the learning-rate window, which we extended to $9.2\times10^{-2}$ with three more
 trials. None of these improved on it, and the search selects batch $710$ at learning rate $2.9\times10^{-2}$. None of its completed trials
@@ -15474,11 +15475,12 @@ For this reason we read every setting on the final validation median beside the 
 % claim: selected_early.SP.s47.val_med_last=3.72e-5
 % allow: 4 5 290 2148 10 because the horizons, each arm's batch size and learning rate, the searches' windows and diverged trial (data/step21_runs.json, step22_runs.json, s23_gate.json, sweeps_local/ftedge_s22_spsrch34k_ee_ttbar_nlo/driver_state.json; 0.393 the control's lr factor), the trend's window (step23_design.txt) and the checkpoint's position
 
-The fine-tune with the fitted head keeps an edge over scratch at the new setting. At batch $177$ its final validation median is $0.364$ times that of the network from scratch
+The fine-tune with the fitted head keeps part of its lead over scratch at the new setting. At batch $177$ its final validation median is $0.364$ times that of the network from scratch
 at the same standardization and hyperparameters (band $1.30$), as at batch $385$ ($0.370$, band $1.40$). At batch $710$ the ratio is $1.28$ (band $1.57$) and the edge is gone.
 Neither fine-tune reaches the network at the target's own standardization, which they end $2.34$ (band $1.28$) and $2.02$ times (band $1.37$) above. On the final validation mean squared
-error of $\ln(V/B)$ the order is reversed: the fine-tune ends $25.6$ times above scratch at batch $177$ (band $5.39$) and $5.25$ times at batch $385$ (band $2.24$), so on these events the edge is one of the median only
-(on the training events both measures show it at batch $385$, Sec.~\ref{par:ftedge_tail}). On the test set, at the checkpoint of lowest validation loss, neither measure resolves the
+error of $\ln(V/B)$ the order is reversed: the fine-tune ends $25.6$ times above scratch at batch $177$ (band $5.39$) and $5.25$ times at batch $385$ (band $2.24$), so on these events the edge is one of the median only.
+On the training events both measures show it at both settings: $0.356$ on the median (band $1.27$) and $0.208$ on the squared error (band $1.71$) at batch $177$, and Sec.~\ref{par:ftedge_tail} for batch $385$.
+On the test set, at the checkpoint of lowest validation loss, neither measure resolves the
 order at either setting (medians $1.52$, band $5.37$, and $1.21$, band $9.74$; squared errors $2.03$, band $4.25$, and $3.95$, band $5.05$). The two measures
 disagree on which setting suits this fine-tune: from batch $385$ to batch $710$ its final validation median rises $11.8$ times
 (band $1.46$) while its final validation mean squared error of $\ln(V/B)$ falls to $0.139$ times its value (band $1.60$).
@@ -15512,27 +15514,76 @@ disagree on which setting suits this fine-tune: from batch $385$ to batch $710$ 
 % claim: ratios.LP*/LP.val.band=1.46
 % claim: ratios.LP*/LP.val_mse.ratio=0.139
 % claim: ratios.LP*/LP.val_mse.band=1.60
+% src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
+% claim: edge.T.177.train.ratio=0.356
+% claim: edge.T.177.train.band=1.27
+% claim: edge.train_mse.177.1.ratio=0.208
+% claim: edge.train_mse.177.1.band=1.71
 % allow: 710 385 177 because the horizons, each arm's batch size and learning rate, the searches' windows and diverged trial (data/step21_runs.json, step22_runs.json, s23_gate.json, sweeps_local/ftedge_s22_spsrch34k_ee_ttbar_nlo/driver_state.json; 0.393 the control's lr factor), the trend's window (step23_design.txt) and the checkpoint's position
 
 Along training the picture at batch $177$ is that of batch $385$ (Fig.~\ref{fig:ftedge_s23_traj}). At the first kept step, $k=4$, the fine-tune has a validation median of $9.00\times10^{-4}$. It climbs to
-$6.22\times10^{-2}$ at $k/T=0.0489$, before the end of the warmup, where the network from scratch is at $0.244$. Its lead is what remains after that loss. Its blocks end at $0.347$ times the norm of their start, against $0.404$ from
-scratch at the same setting and $1.19$ at batch $2148$. The network at the target's own standardization has the lowest test median and batch $2148$ the highest in every region of phase space (Figs.~\ref{fig:ftedge_s23_measures} and~\ref{fig:ftedge_s23_delta}), and
-the distribution of $V/B$ is reproduced within its statistical error in every bin (Fig.~\ref{fig:ftedge_s23_truepred}).
-% src: python3 analysis/ft_edge/s23_fig.py --claims @85e95eb7a
+$6.22\times10^{-2}$ at $k/T=0.0489$, before the end of the warmup, where the network from scratch is at $0.244$. The ratio of the two (Fig.~\ref{fig:ftedge_s23_edge}) starts at $2.66\times10^{-4}$ and is already
+$0.255$ there (band $1.69$). After the warmup it rises further, to $0.54$ (band $2.02$) at $k/T=0.221$, and returns to $0.364$ at the last step. The ratio of the squared errors follows the median's until $k/T=0.686$, where it is
+$0.312$ on the validation events (band $1.83$) and $0.177$ on the training events (band $2.54$). Only between that checkpoint and the last one does it rise to $25.6$ on the validation events, while it stays at $0.208$ on the training events. In this interval
+the validation median of every network falls by a factor of $120$ to $449$, and the squared error of the fine-tune on events it was not trained on does not follow. At the last step the fine-tune's median lies below scratch in every region of phase space, by $0.324$ to $0.423$
+(bands $1.33$ to $1.85$).
+% src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
 % claim: traj.val.LPh.0.000118=9.00e-4
 % claim: traj.val.LPh.0.0489=6.22e-2
 % claim: traj.val.H.0.0489=0.244
+% claim: edge.val.177.0.000118.ratio=2.66e-4
+% claim: edge.val.177.0.0489.ratio=0.255
+% claim: edge.val.177.0.0489.band=1.69
+% claim: edge.val.177.0.221.ratio=0.54
+% claim: edge.val.177.0.221.band=2.02
+% claim: edge.val.177.1.ratio=0.364
+% claim: edge.val_mse.177.0.686.ratio=0.312
+% claim: edge.val_mse.177.0.686.band=1.83
+% claim: edge.val_mse.177.1.ratio=25.6
+% claim: edge.train_mse.177.0.686.ratio=0.177
+% claim: edge.train_mse.177.0.686.band=2.54
+% claim: edge.train_mse.177.1.ratio=0.208
+% claim: edge.last_fall.LP*=120
+% claim: edge.last_fall.LP=449
+% claim: edge.T.177.singular10_ymin.ratio=0.324
+% claim: edge.T.177.top10_M2.ratio=0.423
+% claim: edge.T.177.top10_M2.band=1.85
+% claim: edge.T.177.bottom50_M2.band=1.33
+% allow: 4 385 177 10 0.0489 0.221 0.686 because the first kept step, the two batches and the k/T of the claimed checkpoints
+
+The weights show the same partial lead at batch $177$. A linear fit on the output of the last block has $0.572$ times the median error of the same fit from scratch (band $1.37$, Fig.~\ref{fig:ftedge_s23_weights}); at batch $385$ this ratio is $1.09$ (band $1.35$), although the medians of the outputs
+stand in the same ratio at both settings. A better last block is therefore not needed for the lead. Among the groups of weights the head moves most, $4.00$ times the norm of its start in the fine-tune and $2.65$ times from scratch (ratio $1.51$, band $1.12$),
+against $1.04$ times at the target's own standardization. The blocks end at $0.347$ times the norm of their start in the fine-tune and at $0.404$ from scratch at the same setting, $0.911$ at batch $290$ and $1.19$ at batch $2148$. Batch $177$ and batch $290$ thus reach the same final validation
+median within the band with blocks that move by less than half as much in one as in the other: the distance the blocks travel does not set the error. The network at the target's own standardization has the lowest test median and batch $2148$ the highest in every region of phase space (Figs.~\ref{fig:ftedge_s23_measures} and~\ref{fig:ftedge_s23_delta}), and
+the distribution of $V/B$, averaged over seeds, is reproduced within its statistical error in every bin (Fig.~\ref{fig:ftedge_s23_truepred}).
+% src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
+% claim: edge.last_block.177.1.ratio=0.572
+% claim: edge.last_block.177.1.band=1.37
+% claim: edge.last_block.385.1.ratio=1.09
+% claim: edge.last_block.385.1.band=1.35
+% claim: edge.T.177.dist_head.ratio=1.51
+% claim: edge.T.177.dist_head.band=1.12
+% claim: weights.dist_T.LPh.head=4.00
+% claim: weights.dist_T.H.head=2.65
+% claim: weights.dist_T.S.head=1.04
+% claim: traj.dist_blocks.SP.1=0.911
 % claim: traj.dist_blocks.LPh.1=0.347
 % claim: traj.dist_blocks.H.1=0.404
 % claim: traj.dist_blocks.M.1=1.19
-% allow: 4 385 177 2148 10 0.0489 because the horizons, each arm's batch size and learning rate, the searches' windows and diverged trial (data/step21_runs.json, step22_runs.json, s23_gate.json, sweeps_local/ftedge_s22_spsrch34k_ee_ttbar_nlo/driver_state.json; 0.393 the control's lr factor), the trend's window (step23_design.txt) and the checkpoint's position
+% allow: 385 177 290 2148 because the horizons, each arm's batch size and learning rate, the searches' windows and diverged trial (data/step21_runs.json, step22_runs.json, s23_gate.json, sweeps_local/ftedge_s22_spsrch34k_ee_ttbar_nlo/driver_state.json; 0.393 the control's lr factor), the trend's window (step23_design.txt) and the checkpoint's position
 
 The second search does not show that the error follows the learning rate. Over its five trials with a learning rate above $1.1\times10^{-3}$ the rank correlation of the learning rate and the
-validation median is $0.6$, with a one-sided permutation $p=0.175$.
-% src: python3 analysis/ft_edge/s23_read.py --claims @85e95eb7a
+validation median is $0.6$, with a one-sided permutation $p=0.175$. Over all $21$ settings, part of which were seen before the test was fixed, it is $-0.408$.
+% src: python3 analysis/ft_edge/s23_read.py --claims @ba4e8144a
 % claim: trend.new.rho=0.6
 % claim: trend.new.p=0.175
-% allow: 1.1 10 because the horizons, each arm's batch size and learning rate, the searches' windows and diverged trial (data/step21_runs.json, step22_runs.json, s23_gate.json, sweeps_local/ftedge_s22_spsrch34k_ee_ttbar_nlo/driver_state.json; 0.393 the control's lr factor), the trend's window (step23_design.txt) and the checkpoint's position
+% claim: trend.all.rho=-0.408
+% claim: trend.all.n=21
+% allow: 1.1 10 because the lower end of the trend's window of learning rates (step23_design.txt)
+
+The hyperparameters therefore explain neither loss. Each of the three settings at which we fine-tuned erases most of the pretraining's start before the end of the warmup, and none of the six from scratch brings the parent's standardization to the
+error of the target's own. What remains is a cost of the parent's standardization that the choice of batch size and learning rate, as far as we searched it, does not remove. The step it implies in units of the target, and the last block, are read in Secs.~\ref{par:ftedge_stepswap}
+and~\ref{par:ftedge_why}. All of this is one process at one training size.
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s23_settings.pdf}
@@ -15568,12 +15619,12 @@ step; geometric means over seeds, bars the lowest and highest seed: three seeds 
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s23_lr.pdf}
-\caption{At one seed the median error (left) is lowest for learning rates between $9\times10^{-4}$ and $4.4\times10^{-3}$, and the mean squared error (right) ranks the same settings in another order: the setting of lowest median, batch $2148$, has
+\caption{At one seed the median error (left) is lowest for learning rates between $9\times10^{-4}$ and $4.6\times10^{-3}$, and the mean squared error (right) ranks the same settings in another order: the setting of lowest median, batch $2148$, has
 the second-highest squared error of the seven settings in this range. One-loop $e^+e^-\to t\bar t$, networks trained from scratch at the parent's target standardization, target $V/B$, $D_{\rm train}=3162$, $34000$ steps, seed $42$. Each filled point is one setting of batch size (colour and marker) and learning rate, read on the
 validation events at the checkpoint of lowest validation loss, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$. Open circles mark the two settings rerun on six other seeds: the lowest validation loss (batch $177$) and the lowest
 median (batch $2148$) of the second search.}
 \label{fig:ftedge_s23_lr}
-% allow: 9 4.4 10 7 2148 177 3162 34000 42 because the learning rates of the plotted points, the batches, the training size, the horizon and the seed
+% allow: 9 4.6 10 7 2148 177 3162 34000 42 because the range of learning rates that holds seven of the plotted points, the batches, the training size, the horizon and the seed
 % figure: analysis/ft_edge/data/s23_lr_spec.json (s23_fig.py @85e95eb7a) drawn by tools/plot.py
 \end{figure}
 
@@ -15582,16 +15633,40 @@ median (batch $2148$) of the second search.}
 \caption{The fine-tune starts far below every network from scratch, loses most of this lead before the end of the warmup (dotted line), and ends below the networks from scratch at the parent's standardization in the median, not in the
 validation squared error. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps, against the step $k$ over $T$. Top: the validation median of $|\ln r|$, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, the mean squared error on the
 validation and on the training events, and the median over the transformer blocks $g$ of $\Delta_g(k,0)$, the distance of the block's weights at step $k$ from their start over the norm of the start. Bottom: the median over all weight groups of the change per step between
-two kept checkpoints $k'<k$, and the norm of Muon's momentum. $\mu$ and $\sigma$ are the mean and width that standardize the target, lr the learning rate; ``fitted head'': the output layer is first fitted to
+two kept checkpoints $k'<k$, the norm of Muon's momentum, which rises at the last step in every network, and the validation median of a linear fit of the target on the output of the last block (block $7$). $\mu$ and $\sigma$ are the mean and width that standardize the target, lr the learning rate; ``fitted head'': the output layer is first fitted to
 the target with the parent's other weights fixed, then every weight is trained. Lines are geometric means over seeds (three for the fine-tune, six for the others), bands the lowest and highest seed.}
 \label{fig:ftedge_s23_traj}
-% allow: 3162 34000 0 because the training size, the horizon and the start
-% figure: analysis/ft_edge/data/s23_traj_spec.json (s23_fig.py @85e95eb7a) drawn by tools/plot.py
+% allow: 3162 34000 0 7 because the training size, the horizon, the start and the last block's index
+% figure: analysis/ft_edge/data/s23_traj_spec.json (s23_fig.py @ba4e8144a) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s23_edge.pdf}
+\caption{The fine-tune loses most of its lead over scratch before the end of the warmup (vertical dotted line) at each of three settings of batch size and learning rate (lr), so the choice of the setting does not explain the loss. Below $1$ (horizontal dotted line) the fine-tune is better.
+Error of the fine-tune with the fitted head over the error of the network trained from scratch at the same setting and the same standardization of the target, the parent's, against the step $k$ over $T$. Panels: the validation median of $|\ln r|$, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$; the mean squared error on the validation events, whose ratio rises above $1$ at batch $177$ and $385$
+only at the last step; the same on the training events, where it does not; the validation median of a linear fit of the target on the output of the last block (block $7$). One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps. ``Fitted head'': the output layer is first fitted to
+the target with the parent's other weights fixed, then every weight is trained. Lines are ratios of geometric means over seeds (three for each fine-tune, six from scratch), bands two standard errors of the log ratio, cut by the axes at batch $710$.}
+\label{fig:ftedge_s23_edge}
+% allow: 1 7 177 385 710 3162 34000 because the reference line, the last block's index, the batches, the training size and the horizon
+% figure: analysis/ft_edge/data/s23_edge_spec.json (s23_fig.py @ba4e8144a) drawn by tools/plot.py
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics{../analysis/ft_edge/figs/ft_edge_s23_weights.pdf}
+\caption{How far the blocks move does not order the errors, and the head moves most. Left: distance of each group of weights $g$ at the last step from its start, over the norm of the start. Batch $177$ and batch $290$ end at the same validation median within the seeds, with blocks that move by $0.404$ and $0.911$ times
+their start. Right: the validation median of $|\ln r|$, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, of a linear fit of the target on the output of each block. Only the last block separates the network at the target's own standardization from the others. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps.
+$\mu$ and $\sigma$ are the mean and width that standardize the target, lr the learning rate; ``fitted head'': the output layer is first fitted to the target with the parent's other weights fixed, then every weight is trained. Points are geometric means over seeds (three for the fine-tune, six for the others), bands the lowest and highest seed.}
+\label{fig:ftedge_s23_weights}
+% src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
+% claim: traj.dist_blocks.H.1=0.404
+% claim: traj.dist_blocks.SP.1=0.911
+% allow: 177 290 3162 34000 because the batches, the training size and the horizon
+% figure: analysis/ft_edge/data/s23_weights_spec.json (s23_fig.py @ba4e8144a) drawn by tools/plot.py
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s23_measures.pdf}
-\caption{The cost of the parent's standardization is there in every region of phase space, and the seeds of the three networks whose lowest validation loss can fall before the last step (batch $290$, batch $2148$, the fine-tune) spread over more than a decade in all of them.
+\caption{The cost of the parent's standardization is there in every region of phase space. In each region the medians of batch $290$, batch $2148$ and the fine-tune spread over more than a decade between seeds, and the highest seed is one whose lowest validation loss falls well before the last step.
 One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $34000$ steps, test events at the checkpoint of lowest validation loss. Panels: the median of $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$ over all events, the mean squared error, and the median over the $10\%$ of
 events with the largest $V/B$, the $50\%$ with the smallest, the $10\%$ closest to a singular region (smallest $\min_{ij}|s_{ij}|/\hat s$ over pairs of legs) and the remaining events. $\mu$ and $\sigma$ standardize the target, lr is the learning rate; ``fitted head'': the output layer is first
 fitted with the parent's other weights fixed, then every weight is trained. Points are geometric means over seeds (three for the fine-tune, six for the others), bars the lowest and highest seed.}
@@ -15612,7 +15687,7 @@ output layer is first fitted with the parent's other weights fixed, then every w
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s23_truepred.pdf}
-\caption{Every network reproduces the distribution of $\ln(V/B)$ within the statistical error of the true counts, so this distribution does not separate them. One-loop $e^+e^-\to t\bar t$, $5000$ test events, $D_{\rm train}=3162$, $34000$ steps, checkpoint of lowest validation loss.
+\caption{Averaged over seeds, every network reproduces the distribution of $\ln(V/B)$ within the statistical error of the true counts, so this distribution does not separate them. One-loop $e^+e^-\to t\bar t$, $5000$ test events, $D_{\rm train}=3162$, $34000$ steps, checkpoint of lowest validation loss.
 Top: true events (black) and predicted, means over seeds. Bottom: predicted over true counts, bands the lowest and highest seed, dotted $1\pm1/\sqrt{N_{\rm true}}$. ``Scratch'': trained from scratch, with the target standardized by its own $\mu$ and $\sigma$ or by the parent's; ``fitted head'': the output layer is first
 fitted with the parent's other weights fixed, then every weight is trained. The number is the batch size.}
 \label{fig:ftedge_s23_truepred}
@@ -16317,12 +16392,15 @@ $0.650$ times at $k/T=0.686$ before it returns to its last value. A possible cau
 the steepest descent (Sec.~\ref{par:ftedge_firststep}), since the learning rate sets its length, however close the start lies to a minimum. On the likelihood, on which the networks here train, the first update raises the squared error less, and the predicted width acts as well. At
 $8500$ steps the part of the full-batch loss gradient that comes from the width is at the start $30.5$ times the part that comes from the mean: the first updates shrink the width and move the mean off its fit (Sec.~\ref{par:ftedge_fittedhead}). This is not the only
 cause, since without a gradient on the width the fitted start is lost sooner (Sec.~\ref{par:ftedge_mse}). At batch $710$ and learning rate $2.9\times10^{-2}$, where the blocks move
-several times their starting norm, no lead is left (Sec.~\ref{par:ftedge_tail}).
+several times their starting norm, no lead is left (Sec.~\ref{par:ftedge_tail}). At a third setting, batch $177$ and learning rate $9.2\times10^{-4}$, the lead goes the same way, to $0.255$ times before the end of the warmup and $0.364$ times at the end (Sec.~\ref{par:ftedge_hps34k}).
+% src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
+% claim: edge.val.177.0.0489.ratio=0.255
+% claim: edge.val.177.1.ratio=0.364
 % src: python3 analysis/ft_edge/s22c_read.py --test --claims @abe16336b
 % claim: ratios.LP/SPatS.per_k.4.ratio=2.65e-4
 % claim: ratios.LP/SPatS.per_k.3540.ratio=0.352
 % claim: ratios.LP/SPatS.per_k.23320.ratio=0.650
-% allow: 0.686 4 8500 152 274 710 2.9 10 because the step, the horizon, the two values of par:ftedge_firststep with their own claims there, and the setting
+% allow: 0.686 4 8500 152 274 710 2.9 177 9.2 10 because the step, the horizon, the two values of par:ftedge_firststep with their own claims there, and the setting
 % src: python3 analysis/ft_edge/h8_summary.py @9c52f7c99
 % claim: ratio_sigma_mu.LP.1.all=30.5
 
