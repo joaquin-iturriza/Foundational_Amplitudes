@@ -3,8 +3,8 @@
 read. U: the closed-form logarithms of loop_factor that the target V/B - U takes out of V/B. Runs, 5000 test events each:
   B2     pt_transfer's own runs on V/B at the fixed batch (data/transfer_read_edge.npz): from scratch (Sb2), fine-tuned from
          the five one-loop 2 -> 2 processes (Fb2CC) and from those plus tree u u~ -> d d~ g (PT)
-  step 35 the same target at the batches the searches picked, D_train 10^2 and 10^3 (same file): from scratch at its search's
-         pick (S) and at the fine-tune's (SatF), fine-tuned from the five processes at its pick (F: B2's own parent). They read
+  step 35 the same target at the batches the searches picked, D_train 10^2 and 10^3 (same file): from scratch (S) and
+         fine-tuned from the five processes (F: B2's own parent), each at its search's lr, both at the search's smallest batch. They read
          the pool's first D_train rows at every seed, B2's draw them by seed
   step 9 loop_r step 9's fine-tunes from the five processes at the searched batch, the parent retrained with TF32 off, parent
          and fine-tune on V/B (ftvb) or both on V/B - U (ftvbsu) (data/transfer_read_loopr.npz). Its from-scratch runs (vb,
@@ -29,7 +29,7 @@ GP = os.path.join(DATA, "why_gp.json")
 P, SEEDS, KS = "uubar_ddbarg_qcdborn_nlo", (42, 43, 44), (4, 5, 6, 7, 8)
 PARENTS = ("ee_uu_nlo", "uubar_ddbar_qcdborn_nlo", "uubar_ZZ_nlo", "uubar_ttbar_qcdborn_nlo", "gg_ttbar_nlo")
 B2 = ("Sb2", "Fb2CC", "PT")
-S35 = ("S", "SatF", "F")   # at KS[0], KS[2] only
+S35 = ("S", "F")   # at KS[0], KS[2] only
 ST9 = ("ftvb", "ftvb43", "ftvbsu", "vb", "vbsu")   # ftvb43: ftvb from the V/B parent retrained at seed 43
 SRCH = ("ftvb", "ftvbsu", "vb", "vbsu")   # the gain on V/B and on V/B - U, searched batch
 C = np.load(os.path.join(DATA, "stu_corner.npz"))
@@ -148,7 +148,7 @@ def claims():
     for n, g in G.items():
         o.update({f"gain.{n}": g.mean(), f"gain.{n}_se": g.std(ddof=1) / g.size ** .5})
         o.update({f"d{k}.gain.{n}": x for k, x in zip(KS, g.mean(1))})
-    for n, a, b in (("five_over_scratch", "F", "S"), ("five", "F", "Fb2CC"), ("scratch", "SatF", "Sb2")):   # the searched batch: over
+    for n, a, b in (("five_over_scratch", "F", "S"), ("five", "F", "Fb2CC"), ("scratch", "S", "Sb2")):   # the searched batch: over
         g = gains(r, a, b, ks=(4, 6))   # from scratch, and each network over itself at the fixed batch
         o.update({f"d{k}.small.{n}": x for k, x in zip((4, 6), g.mean(1))})
     sem = lambda a, k: np.std([np.log(r[a, k, s]["med"]) for s in SEEDS], ddof=1) / 3 ** .5
