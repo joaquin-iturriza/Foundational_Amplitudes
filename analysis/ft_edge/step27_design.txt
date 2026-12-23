@@ -111,3 +111,8 @@ Cases. Gate refusal: exit 3, nothing trained, read and fixed, new trial index. S
 Prior work searched: docs/results.tex par:ftedge_stepswap, _onestep, _fittedhead, _why, _hps34k; STUDIES.md; plan/joaquin_log.txt; site decisions.
 Figures. (i) E along k/T, columns: exchanged from 3540, output row slowed from step 0; unchanged runs in both. (ii) the last block's fit along k/T, the same columns. (iii) q at both reads for a, b, c, from 3540 beside from 23320.
  (iv) distance from the start per block and head.
+
+After the first read (2026-12-23, data/s27_read.json; the rule above is unchanged). Every pair of A is "step not matched". Pair b: D(SPatS-down3540)/D(S) is 6.28 at the pairs, 5.69 at 33000, 4.43 in the probe. The one correction
+ the cases allow is made for b: m = 7.65 x sqrt(6.28 x 4.43) = 40.3, SPatS and S, seeds 42-44, 6 runs, 4.8 GPU-h (arms SPatS_down3540_m40, S_down3540_m40). Pair a's retry is not run (the cases exclude both).
+ The correction assumes D proportional to the lr. The first read already contradicts that: with the lr divided by 7.65 from 3540, D at 23320 is only 1.17 (SPatS) and 2.2 (S) times smaller than unchanged. So the pair may stay
+ unmatched. In that case it has no label, no further correction is made, and what is reported is how D answers the lr.

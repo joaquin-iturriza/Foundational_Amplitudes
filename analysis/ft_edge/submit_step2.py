@@ -295,6 +295,8 @@ S24 = {"S_up": ("S", ["--lr-mult", "7.65"], 0.3, "00:30:00"),
 # step 27 A (step27_design.txt): step 24's whole-lr changes from the kept step-3540 checkpoint, trial 12500 + 10 arm + seed
 S27C = {f"{n}3540": (S24[n][0], [*S24[n][1], "--start", "3540"], 0.8, "01:30:00") for n in ("S_up", "SPatS_down", "LP_down")}
 S27C["S_down3540"] = ("S", S27C["SPatS_down3540"][1], 0.8, "01:30:00")   # the small step's cost where the standardization is not at issue
+# the design's one correction of m for pair b, "step not matched" (data/s27_read.json): 7.65 x sqrt(6.28 x 4.43), its D ratios at the pairs and in the probe
+S27C |= {f"{n}_down3540_m40": (n, ["--lr-mult", str(1 / 40.3), "--start", "3540"], 0.8, "01:30:00") for n in ("SPatS", "S")}
 
 
 def s24_jobs(retry=0):

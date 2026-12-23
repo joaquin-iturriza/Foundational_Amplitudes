@@ -1,0 +1,300 @@
+{
+ "A": {
+  "pairs": {
+   "a": {
+    "mid": {
+     "q": 5.87,
+     "b": 1.24,
+     "q0": 10.1,
+     "b0": 1.21,
+     "D_ratio": 3.28,
+     "D_ratio_33000": 1.44,
+     "probe_ratio": 4.13,
+     "label": "step not matched"
+    },
+    "end": {
+     "q": 2.27,
+     "b": 1.61,
+     "q0": 5.26,
+     "b0": 1.26,
+     "D_ratio": 3.28,
+     "D_ratio_33000": 1.44,
+     "probe_ratio": 4.13,
+     "label": "step not matched"
+    }
+   },
+   "b": {
+    "mid": {
+     "q": 8.0,
+     "b": 1.21,
+     "q0": 10.1,
+     "b0": 1.21,
+     "D_ratio": 6.28,
+     "D_ratio_33000": 5.69,
+     "probe_ratio": 4.43,
+     "label": "step not matched"
+    },
+    "end": {
+     "q": 11.4,
+     "b": 1.23,
+     "q0": 5.26,
+     "b0": 1.26,
+     "D_ratio": 6.28,
+     "D_ratio_33000": 5.69,
+     "probe_ratio": 4.43,
+     "label": "step not matched"
+    }
+   },
+   "c": {
+    "mid": {
+     "q": 4.52,
+     "b": 1.08,
+     "q0": 5.9,
+     "b0": 1.08,
+     "D_ratio": 3.58,
+     "D_ratio_33000": 3.34,
+     "probe_ratio": 2.48,
+     "label": "step not matched"
+    },
+    "end": {
+     "q": 3.9,
+     "b": 1.2,
+     "q0": 2.24,
+     "b0": 1.32,
+     "D_ratio": 3.58,
+     "D_ratio_33000": 3.34,
+     "probe_ratio": 2.48,
+     "label": "step not matched"
+    }
+   }
+  },
+  "lost": [],
+  "missing": [],
+  "edge": {
+   "mid": {
+    "h": 0.565,
+    "b": 1.19,
+    "control": 0.587,
+    "control_b": 1.2,
+    "label": null
+   },
+   "end": {
+    "h": 0.343,
+    "b": 1.19,
+    "control": 0.427,
+    "control_b": 1.33,
+    "label": null
+   }
+  },
+  "last_block": {
+   "S_up3540": {
+    "ratio": 0.566,
+    "band": 1.24,
+    "label": "the large step makes it better"
+   },
+   "SPatS_down3540": {
+    "ratio": 2.48,
+    "band": 1.9,
+    "label": "the small step makes it worse"
+   },
+   "LP_down3540": {
+    "ratio": 1.93,
+    "band": 1.2,
+    "label": null
+   },
+   "S_down3540": {
+    "ratio": 1.45,
+    "band": 1.32,
+    "label": null
+   }
+  },
+  "combined": {
+   "label": null,
+   "why": "pair b missing or its step not matched"
+  }
+ },
+ "B": {
+  "lost": [],
+  "ratios": {
+   "LP_head0/LP": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 0.646,
+    "band": 1.23,
+    "mse": {
+     "ratio": 1.07,
+     "band": 5.73
+    },
+    "label": "the slower output row lowers the fine-tune's final error"
+   },
+   "SPatS_head0/SPatS": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 0.984,
+    "band": 1.84,
+    "mse": {
+     "ratio": 11.1,
+     "band": 13.1
+    },
+    "label": "not resolved"
+   },
+   "LP_head0/SPatS_head0": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 0.255,
+    "band": 1.64,
+    "mse": {
+     "ratio": 0.791,
+     "band": 16.6
+    },
+    "label": "the fine-tune keeps a lead with the change"
+   },
+   "LP_head0/S": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 1.37,
+    "band": 1.29,
+    "mse": {
+     "ratio": 26.5,
+     "band": 16.6
+    },
+    "label": "the edge is still lost"
+   },
+   "LP/S": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 2.12,
+    "band": 1.24,
+    "mse": {
+     "ratio": 24.8,
+     "band": 15.1
+    }
+   },
+   "LP/SPatS": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 0.389,
+    "band": 1.27,
+    "mse": {
+     "ratio": 8.17,
+     "band": 4.85
+    }
+   },
+   "SPatS_head0/S": {
+    "n": 6,
+    "n_arm": [
+     6,
+     6
+    ],
+    "ratio": 5.36,
+    "band": 1.62,
+    "mse": {
+     "ratio": 33.5,
+     "band": 27.5
+    }
+   }
+  },
+  "E": {
+   "S": {
+    "4": 0.162,
+    "120": 0.015,
+    "3540": 0.00423,
+    "5164": 0.00194,
+    "34000": 2.49e-06
+   },
+   "SPatS": {
+    "4": 3.47,
+    "120": 0.118,
+    "3540": 0.0861,
+    "5164": 0.0351,
+    "34000": 1.36e-05
+   },
+   "LP": {
+    "4": 0.000944,
+    "120": 0.012,
+    "3540": 0.0274,
+    "5164": 0.0169,
+    "34000": 5.27e-06
+   },
+   "SPatS_head0": {
+    "4": 3.47,
+    "120": 0.151,
+    "3540": 0.0928,
+    "5164": 0.0275,
+    "34000": 1.33e-05
+   },
+   "LP_head0": {
+    "4": 0.000952,
+    "120": 0.0103,
+    "3540": 0.0313,
+    "5164": 0.0191,
+    "34000": 3.41e-06
+   }
+  }
+ },
+ "test_med": {
+  "S_up3540/resumed S": {
+   "n": 3,
+   "ratio": 0.991,
+   "band": 4.78
+  },
+  "SPatS_down3540/resumed SPatS": {
+   "n": 3,
+   "ratio": 2.13,
+   "band": 1.37
+  },
+  "LP_down3540/resumed LP": {
+   "n": 3,
+   "ratio": 0.244,
+   "band": 5.92
+  },
+  "S_down3540/resumed S": {
+   "n": 3,
+   "ratio": 0.928,
+   "band": 2.95
+  },
+  "LP_head0/LP": {
+   "n": 6,
+   "ratio": 0.337,
+   "band": 3.17
+  },
+  "SPatS_head0/SPatS": {
+   "n": 6,
+   "ratio": 4.55,
+   "band": 5.25
+  },
+  "LP_head0/SPatS_head0": {
+   "n": 6,
+   "ratio": 0.116,
+   "band": 8.48
+  },
+  "LP_head0/S": {
+   "n": 6,
+   "ratio": 2.62,
+   "band": 4.13
+  },
+  "LP_down3540/SPatS_down3540": {
+   "n": 3,
+   "ratio": 0.45,
+   "band": 1.95
+  }
+ }
+}
