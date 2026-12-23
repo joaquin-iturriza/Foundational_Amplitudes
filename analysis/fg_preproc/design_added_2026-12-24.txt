@@ -15,6 +15,7 @@ WHAT IS KNOWN (existing data; sec:fg-pair, STUDIES.md [14])
     to a process moves the level of ln(|M|^2/F_g) by 5.9 (median of 9 processes that are a trained one plus a gluon), of
     ln(|M|^2/F_R) by 1.1.
   - Those 9 are the worst (4.6 with F_g) and follow the jump. The other 18 (0.85) follow no part of it: cause not known.
+  - (all numbers here: the older pair, whose catalogue had the 92 one-loop processes)
   - No trained process has 7 external particles; 23 of the 27 have, among them all 13 below.
   - With a trained process of the same counts F_g is as good as F_R, also where a fit on particle counts misses its level
     by more than 2: error 0.40 on 60 such processes, against 1.76 on the 21 without one (added_prior.py). This is why
@@ -43,58 +44,80 @@ flag was fixed at a8fb2929f after a first read, the rule untouched, and the pick
   and of colourless lines between quark lines; the spread there goes 1.79 -> 2.08 (F_R 2.44). Outcome B prices that.
   Code: data.target_physics_fg_one_rule (experiment._fg_one_rule), its own tag in the cache key; target_fg.py unchanged.
 
-ARMS: factor {F_R, F_g, F_g one rule} x training catalogue {as it was: 1153 processes; with 10 added: 1163}
-  existing: F_R, F_g as it was    runs/fgpre_v4_target{R,Fg}_T16770_s42 (Jean Zay, V100)
-  new, 4 pretrainings on ccin2p3 V100: fgpre_v4_targetFg1rule, fgpre_v4plus10_target{R,Fg,Fg1rule} (_T16770_s42)
-  configs: sweep/sweep_config_catcase_v4_qn.yaml (quantum-number inputs, D965) with the lines of
-  analysis/fg_preproc/chunks/fgadd_{base_one,plus_R,plus_g,plus_one}.txt; muP L-GATr slim, 16770 steps, batch 8192,
-  lr 0.02068655, seed 42: the existing pair's, all else equal. One pretraining per arm (D922).
-  Same steps, so the same events seen: each old process is seen 0.9% less in the arms with additions.
-  THE 10 (added_recipe.py, recipes/catalog_v4_train_plus_2to5b.yaml): b b~ -> b b~ g nu nu~, d d~ g W+W-, g g tau+tau- Z, g H W+W-;
-  d d~ -> b b~ g H H; u b~ -> b~ g H u Z; b g -> b g u u~ Z; d b~ -> b~ d d d~ g, b~ g g u W-; e+e- -> b b~ g g H.
+ARMS: factor {F_R, F_g, F_g one rule} x training catalogue {1061 processes; the same with 10 added: 1071}
+  6 pretrainings on ccin2p3, seed 42, one per arm (D922): fgpre_noloop{,_plus10}_target{R,Fg,Fg1rule}_T16770_s42
+  The catalogue is recipes/catalog_v4_train.yaml without its 92 one-loop processes (added_recipe.py). In the older pair
+  (fgpre_v4_target{R,Fg}) those trained on |M|^2 over F_R or F_g, a loop target he ruled out (D964, D968: V/B - U). So F_R
+  and F_g are trained again and the older pair is no arm. THIS DIFFERS from what he was told (new runs only for the
+  corrected F_g and the additions): the report opens with it. The 16 loop-induced processes stay (D978). Every held-out
+  group below is the same with and without the 92: no final-state class was held by a one-loop process alone.
+  configs: sweep/sweep_config_catcase_v4_qn.yaml with the lines of analysis/fg_preproc/chunks/fgadd_{base,plus}_{R,g,one}.txt;
+  quantum numbers (D965) with the default table (data.drop_properties, D630; the older pair kept all columns); muP L-GATr
+  slim, 16770 steps, batch 8192, lr 0.02068655 (the older pair's, from the search on catalog_v4_train with F_R; not searched
+  again for F_g or the one rule), HETEROSC (whose aggregation is the mean), selection on val_loss_no_reg.
+  Composed 2026-12-24: the six configs differ only in target_physics_fg, target_physics_fg_one_rule, the recipe, the cache
+  folder and the names. Same steps, so the same events seen: each old process is seen 0.9% less with the additions.
+  A second corrected form stays out: "the same, F_star's line factors" ties with the one tested on the deciding measure
+  (1.00 against 0.99) and is better on the others (spread 1.73, jump 0.28). The rule written before the forms were read picks
+  the one tested, he was told one corrected F_g, and his question needs one form in which the two gluon cases match. It is
+  the next design if this one costs accuracy without gluons (below), and the report names it.
+  THE 10 (recipes/catalog_v4_noloop_plus_2to5b.yaml): b b~ -> b b~ g nu nu~, d d~ g W+W-, g g
+  tau+tau- Z, g H W+W-; d d~ -> b b~ g H H; u b~ -> b~ g H u Z; b g -> b g u u~ Z; d b~ -> b~ d d d~ g, b~ g g u W-;
+  e+e- -> b b~ g g H.
   Every catalogue 2 -> 5 process with a gluon and a b whose counts equal those of one or more of the 27. None is a probe,
   nor a probe up to a quark generation. All pools exist (1e5 events). Audit FA-ccin2p3-48e44c22: 30 of 30 pools pass,
   1000 labels each recomputed. The 2026-12-01 rewrite of the W-plus-b validation pools recomputed labels made at an old
   setting; the 3 W training pools of 2026-11-12 reproduce at the current generator exactly (0.0), so they are not stale.
   Why these: they are the claim's own test (a trained process with the same counts), 13 of the 27 gain one and 14 do
-  not. More or other processes would need generation, and would take away the 14 as controls.
+  not. For 3 of the 14 (g g -> t t~ g, g g -> t t~ a, g s -> t t~ s) recipes/catalog_v4_heldout_H3.yaml lists processes with the same
+  counts (u u~ -> g t t~, u u~ -> a t t~, u g -> t t~ u). They are left out on purpose: he was told 13 with and 14 without,
+  the 14 are the control, and those 3 have 5 particles, a count training already holds.
 
-READ: scripts/job_catalog_v3_short.sh catcase_read, all six on ccin2p3 with one code (the two old runs again), test pools,
+READ: scripts/job_catalog_v3_short.sh catcase_read, all six on ccin2p3 with one code, test pools,
   zero-shot. Held-out groups: 13 gain (gluon, new counts, now trained), 14 rest (gluon, counts still new), the same 27 as
-  9 jump / 18 other, 116 gluon with a trained final state, 208 no gluon with a trained final state.
+  9 jump / 18 other (8 of them gain, 10 do not), 10 of the 14 that are 2 -> 5, 116 gluon with a trained final state, 208 no gluon with a trained final state.
   Primary: E = median over a group of |med_events ln(pred/true)|, the quantity of the figure he asks about. Beside it
-  med|ln(pred/true)| and MSE(ln|M|^2), as numbers.
+  med|ln(pred/true)| and MSE(ln|M|^2), as numbers. Drawn for the arms as well: the Delta distribution and true against
+  predicted with ratio panel on the 13 and the 14, and the error per region of |M|^2.
 
 OUTCOME RULE (coded in added_read.py `labels`, selftest; checked in this order)
-  Noise: E over a group differs between the four older F_R-type seeds by at most 0.29 (13), 0.28 (9), 0.19 (14), 0.13 (18);
-  0.016 and 0.025 on the 116 and 208. So TH = 0.30 on the 27's groups, 0.05 on the other two. F_g's own seed noise is not
-  measured and may be larger: hence also the sign test.
+  Noise: the largest difference in E between two of the four older F_R-type seeds (added_read.py noise), rounded up to
+  TH: 13 gain 0.29 -> 0.30; 9 jump 0.28 -> 0.30; 8 other that gain 0.27 -> 0.30; 10 of the 14 that are 2 -> 5 0.22 -> 0.25;
+  14 rest 0.19 -> 0.20; the 27 0.15 -> 0.20; 18 other 0.13 -> 0.15; 10 other that do not gain 0.15 -> 0.15; 116 and 208
+  0.02 and 0.03 -> 0.05. Those seeds are from an older setup and read only 11 of the 14, 15 of the 18, 24 of the 27, 90 of the
+  116, 156 of the 208. F_g's own seed noise is not measured and may be larger: hence also the sign test.
   "improves" (first arm -> second): E falls by more than TH and at least k of n processes get closer, k the 5% one-sided
-  sign test (10/13, 11/14, 8/9, 13/18, 19/27). "worse": E rises by more than TH and at least k get farther. Else "not shown".
+  sign test (10/13, 11/14, 8/9, 13/18, 19/27, 7/8, 9/10). "worse": E rises by more than TH and at least k get farther. Else "not shown".
   A. Adding processes, F_g: the label on the 13. If improves: "to F_R's level" when E is then within TH of F_R's with
-     the same additions; "because 2->5 processes are now trained" when the 14 improve too, else "because their counts are
-     now trained" when the 13 fall by more than the 14 by TH, else "not separated"; "F_g needed them more than F_R" when
-     its fall exceeds F_R's by TH.
+     the same additions; "because 2->5 processes are now trained" when the 10 of the 14 that are 2 -> 5 improve too, else
+     "because their counts are now trained" when the 13 fall by more than those 10 by TH, else "not separated"; "F_g
+     needed them more than F_R" when its fall exceeds F_R's by TH. The same label is given for F_R and the one rule.
   B. One rule, catalogue as it was: the label on the 27, the 9 and the 18; "to F_R's level" as in A. Its price: the
-     label on the 116 and the 208 (TH 0.05), beside F_R's E there (now 0.26 and 0.34 against F_g's 0.21 and 0.15).
-  C. Both together: the label of (one rule, added) against (F_g, as it was) on the 27 and the 18.
+     label on the 116 and the 208 (TH 0.05), beside F_R's E there (0.26 and 0.34 against F_g's 0.21 and 0.15 in the older pair).
+     On processes with a gluon the one rule IS F_g, target for target. So a change on the 27 can only come from the changed
+     targets of the trained processes without gluons: B tests whether the mismatch between the two cases is the cause.
+  C. Both together: the label of (one rule, added) against (F_g, as it was) on the 13, 14, 27 and 18.
 
-THE 18: nothing shows why they miss. What this can say: improves under B -> the form reaches them too; else improves under A
-  (any of the 10 added) -> they lacked relatives; else "cause open", said so in the report, and the next attempt is
-  designed. 8 of the 18 are in the 13 and 10 in the 14, so A's effect on them mixes both; the per-process numbers are listed.
+THE 18: nothing shows why they miss. What this can say: improves under B -> the mismatch reaches them too; else the 8 that
+  gain a relative improve under A -> those lacked relatives, the 10 stay open; else "cause open", said so in the report.
+  Per-process numbers are listed.
 
 WHAT EACH RESULT CHANGES
   A improves: his question is answered yes, shown; the catalogue gap is the cause on those counts.
   A not shown: what I told him ("add processes and F_g improves") is not supported by 10 processes at 0.9% of the events, and is
-    withdrawn as a statement; it does not show that more would not help.
+    withdrawn as a statement (docs/results.tex, "A catalogue for it would need both gluon cases at every
+    final state", corrected); it does not show that more would not help. The next attempt is designed from the
+    per-process results: which of the 13 moved and how far each lies from its added relatives in ln(|M|^2/F_g).
   B improves with no "worse" on the 116 and 208: the one rule replaces F_g in our runs (proposed to him; goes to Suprio).
   B improves with "worse" on the 208: the next form is section 3's rule everywhere with F_star's line factors (smaller
     spread, same jump), a new design.
   B not shown: the jump is not what makes F_g fail, although errors follow it on the 9.
 
-CONFOUNDS: one seed per arm; the old pair trained on Jean Zay, the new four on CC (same config, same GPU model); 0.9% of the
-  events move to the added processes in A.
+CONFOUNDS: one seed per arm; the lr was searched for F_R only; the target's one mean and width are fitted on the training
+  processes, so they shift slightly with the 10 added (applied and inverted exactly); 0.9% of the events move to the added
+  processes in A; the noise is from an older setup. All six run on one site with one code and one catalogue base.
 
-COST: 4 pretrainings at about 1.5 GPU-h (FA-jeanzay-92bd0413: 1.2 h) and 6 reads at about 0.4: about 8.4 GPU-h (estimate).
-  CPU: derived inputs of the parent cache for F_g and the one rule, 2 x about 40 min, 2 x 2.65 GB on CC. The caches with
-  the added processes (about 21 GB) live in the node's memory (compose_cache.py), mem 64 GB.
+COST: 6 pretrainings at about 1.5 GPU-h (FA-jeanzay-92bd0413: 1.2 h) plus about 0.25 each composing the cache on the GPU
+  node, and 6 reads at about 0.4: about 13 GPU-h (estimate). CPU: derived inputs of the parent cache for F_g and the one
+  rule, 2 x about 40 min, 2 x 2.65 GB on CC. Each run's cache (about 21 GB) lives in the node's memory (compose_cache.py),
+  mem 64 GB, because CC has about 34 GB of disk free.

@@ -1,5 +1,6 @@
-"""analysis/fg_preproc/compose_cache.py: a cache composed from a parent cache of the first processes is, array by array,
-the one data_mmap builds from every pool. CPU: .venv-cpu/bin/python tests/test_compose_cache.py"""
+"""analysis/fg_preproc/compose_cache.py: a cache composed from a parent cache that holds some of the processes,
+in another order and with others, is, array by array, the one data_mmap builds from every pool; refused when the parent's
+target differs on one process. CPU: .venv-cpu/bin/python tests/test_compose_cache.py"""
 import _tmpdir  # noqa: F401
 import json
 import os
@@ -15,7 +16,8 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "analysis/fg_preproc")]
 import data_mmap as D  # noqa: E402
 import compose_cache as C  # noqa: E402
 
-NAMES, ROLES, NP = ["a", "b", "c", "d"], ["train", "val"], {"a": 4, "b": 6, "c": 5, "d": 7}
+NAMES, ROLES, NP = ["a", "b", "c", "d"], ["train", "val"], {"a": 4, "b": 6, "c": 5, "d": 7, "x": 5}
+PARENT = ["c", "x", "a", "b"]     # x: a process the run leaves out; d is new
 
 
 class Exp:
@@ -36,7 +38,7 @@ class Exp:
 def pools(d, rng):
     paths = {r: {} for r in ROLES}
     for r in ROLES:
-        for n in NAMES:
+        for n in NP:
             k, P = (50 if r == "train" else 20), NP[n]
             x = np.hstack([rng.uniform(1, 9, (k, 4 * P)) + 50 * (np.arange(4 * P) % 4 == 0), np.tile(np.arange(1, P + 1), (k, 1)), rng.uniform(1, 2, (k, 1))])
             paths[r][n] = os.path.join(d, f"{n}_{r}.npy")
@@ -46,7 +48,7 @@ def pools(d, rng):
 
 
 def build(root, exp, paths, names, base, feat, need):
-    kdoc = {"names": names, "pools": {r: [f"{r}{n}" for n in names] for r in ROLES},
+    kdoc = {"format": 1, "roles": ROLES, "names": names, "pools": {r: [f"{r}{n}" for n in names] for r in ROLES},
             "alphas": {r: [f"al{r}{n}" for n in names] for r in ROLES}, "particle_order": "none"}
     fdoc = {"phys": [1.0, "fg", D._fg_key(exp, names)], "orders_in": [[n] for n in names],
             "offshell": {"pdgs": [23, 6], "sidecars": [n for n in names], "internal_masses": None}}
@@ -60,13 +62,21 @@ def build(root, exp, paths, names, base, feat, need):
     return d, fd
 
 
+CARDS = {}                        # {(specs, process): card}; a process's card is 1 unless set
+
+
+def card(exp, n):
+    return CARDS.get((getattr(exp, "_recipe_specs", None), n), 1)
+
+
 def main():
-    D._fg_key = lambda exp, names: "cards:" + ",".join(names)
+    D._fg_key = lambda exp, names: "cards:" + ",".join(f"{n}{card(exp, n)}" for n in names)
+    C.card, C.parent_specs = card, lambda: "parent"
     exp, t = Exp(), tempfile.mkdtemp()
     paths = pools(t, np.random.default_rng(0))
-    full = {(r, n): 50 if r == "train" else 20 for r in ROLES for n in NAMES}
+    full = {(r, n): 50 if r == "train" else 20 for r in ROLES for n in NP}
     need = {k: v - 5 for k, v in full.items()}   # the run reads fewer events than the parent cache holds
-    build(f"{t}/parent", exp, paths, NAMES[:3], C.BASE, C.FEAT, full)
+    build(f"{t}/parent", exp, paths, PARENT, C.BASE, C.FEAT, full)
     want = build(f"{t}/direct", exp, paths, NAMES, C.BASE, C.FEAT, need)
     C.install(f"{t}/parent")
     shape = list(np.load(paths["train"]["a"]).shape)
@@ -80,6 +90,15 @@ def main():
             assert np.array_equal(np.load(f"{w}/{f}"), np.load(f"{g}/{f}")), f
         a, b = (json.load(open(f"{x}/meta.json")) for x in (w, g))
         assert a["canary"] == b["canary"] and a.get("segs") == b.get("segs"), w
+    same = build(f"{t}/subset", exp, paths, ["a", "b"], D._build_base, D._build_features, need)   # nothing new
+    assert len(np.load(f"{same[0]}/amp.npy")) == 2 * (45 + 15) and len(np.load(f"{same[1]}/logF.npy")) == 120
+    CARDS[("parent", "b")] = 2                   # the parent's target of b was made with another card
+    try:
+        build(f"{t}/other", exp, paths, NAMES, D._build_base, D._build_features, need)
+    except SystemExit as e:
+        assert "no derived inputs" in str(e)
+    else:
+        raise AssertionError("a parent with another target of b was used")
     print("ok: the composed cache is the directly built one")
 
 

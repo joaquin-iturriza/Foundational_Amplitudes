@@ -27,11 +27,12 @@ from added_recipe import ADD  # noqa: E402
 from tg_read import species  # noqa: E402
 
 DATA, FIGS = os.path.join(HERE, "data"), os.path.join(HERE, "figs")
-RUNS = {("R", 0): "runs/fgpre_v4_targetR_T16770_s42", ("g", 0): "runs/fgpre_v4_targetFg_T16770_s42",
-        ("one", 0): "runs/fgpre_v4_targetFg1rule_T16770_s42", ("R", 1): "runs/fgpre_v4plus10_targetR_T16770_s42",
-        ("g", 1): "runs/fgpre_v4plus10_targetFg_T16770_s42", ("one", 1): "runs/fgpre_v4plus10_targetFg1rule_T16770_s42"}
-TH = 0.30      # the largest difference between two of the four older seeds in E over the 13 (0.29) or the 14 (0.19), rounded up
-TH_KEEP = 0.05  # twice the same over the two groups with a trained final state (0.025)
+RUNS = {(f, p): f"runs/fgpre_noloop{'_plus10' if p else ''}_target{t}_T16770_s42"
+        for p in (0, 1) for f, t in (("R", "R"), ("g", "Fg"), ("one", "Fg1rule"))}
+# per group, the largest difference in E between two of the four older F_R-type seeds (`noise`), rounded up; that setup is
+# older than these runs and lacks 3 of the 14, 3 of the 18, 26 of the 116 and 52 of the 208
+TH = {"gain": 0.30, "jump": 0.30, "other_gain": 0.30, "rest5": 0.25, "rest": 0.20, "all27": 0.20, "other": 0.15,
+      "other_rest": 0.15, "glu": 0.05, "nog": 0.05}
 
 
 def groups():
@@ -44,8 +45,11 @@ def groups():
     jump = W.gluon_added(rows, L)
     g = {"gain": [n for n in p27 if species(L[n]["pdgs"]) in cls], "rest": [n for n in p27 if species(L[n]["pdgs"]) not in cls],
          "jump": [n for n in p27 if n in jump], "other": [n for n in p27 if n not in jump], "all27": p27,
+         "other_gain": [n for n in p27 if n not in jump and species(L[n]["pdgs"]) in cls],
+         "other_rest": [n for n in p27 if n not in jump and species(L[n]["pdgs"]) not in cls],
+         "rest5": [n for n in p27 if species(L[n]["pdgs"]) not in cls and len(L[n]["pdgs"]) == 7],
          "glu": [n for n in rows if grp[n] == 1], "nog": [n for n in rows if grp[n] == 0]}
-    assert [len(g[k]) for k in ("gain", "rest", "jump", "other")] == [13, 14, 9, 18] and not set(ADD) & set(rows)
+    assert [len(g[k]) for k in ("gain", "rest", "jump", "other", "other_gain", "other_rest", "rest5")] == [13, 14, 9, 18, 8, 10, 10] and not set(ADD) & set(rows)
     return g, {n: F.process(L[n]["pdgs"]) for n in rows}, {n: rows[n]["axis"] for n in rows}
 
 
@@ -67,25 +71,21 @@ def labels(e, g):
     """the design's outcomes in its order, from e[(arm, added)][process]"""
     v = lambda a, k: np.array([e[a][n] for n in g[k]])
     E = lambda a, k: float(np.median(np.abs(v(a, k))))
-    out = {"A": {}, "B": {}, "C": {}}
-    for f in ("g", "R", "one"):                                   # A: adding the processes, per factor
-        out["A"][f] = {k: change(v((f, 0), k), v((f, 1), k), TH) for k in ("gain", "rest", "all27", "jump", "other")}
-    a = out["A"]
-    x = a["g"]["gain"]
-    out["A_reaches_FR"] = x["label"] == "improves" and x["to"] <= E(("R", 1), "gain") + TH
-    out["A_why"] = None if x["label"] != "improves" else \
-        "2->5 processes in training" if a["g"]["rest"]["label"] == "improves" else \
-        "same final-state counts" if x["change"] < a["g"]["rest"]["change"] - TH else "not separated"
-    out["A_more_than_FR"] = x["change"] < a["R"]["gain"]["change"] - TH
-    for k in ("all27", "jump", "other", "gain", "rest"):          # B: the one rule, same catalogue
-        out["B"][k] = change(v(("g", 0), k), v(("one", 0), k), TH)
-        out["B"][k]["reaches_FR"] = out["B"][k]["label"] == "improves" and E(("one", 0), k) <= E(("R", 0), k) + TH
-    for k in ("glu", "nog"):                                      # its price where F_g was good
-        out["B"][k] = change(v(("g", 0), k), v(("one", 0), k), TH_KEEP)
-        out["B"][k]["FR"] = round(E(("R", 0), k), 3)
-    out["C"] = {k: change(v(("g", 0), k), v(("one", 1), k), TH) for k in ("all27", "other")}     # both
-    out["other18"] = "the form" if out["B"]["other"]["label"] == "improves" else \
-        "the missing processes" if a["g"]["other"]["label"] == "improves" else "cause open"
+    ch = lambda a, b, k: change(v(a, k), v(b, k), TH[k])
+    P27 = ("gain", "rest", "rest5", "all27", "jump", "other", "other_gain", "other_rest")
+    out = {"A": {f: {k: ch((f, 0), (f, 1), k) for k in P27 + ("glu", "nog")} for f in ("g", "R", "one")}}
+    a, up = out["A"], lambda x: x["label"] == "improves"          # A: adding the processes, per factor
+    x, r5 = a["g"]["gain"], a["g"]["rest5"]
+    out["A_reaches_FR"] = up(x) and x["to"] <= E(("R", 1), "gain") + TH["gain"]
+    out["A_why"] = None if not up(x) else "2->5 processes in training" if up(r5) else \
+        "same final-state counts" if x["change"] < r5["change"] - TH["gain"] else "not separated"
+    out["A_more_than_FR"] = up(x) and x["change"] < a["R"]["gain"]["change"] - TH["gain"]
+    out["B"] = {k: ch(("g", 0), ("one", 0), k) for k in P27 + ("glu", "nog")}     # B: the one rule, same catalogue
+    for k, x in out["B"].items():
+        x["reaches_FR"], x["FR"] = up(x) and x["to"] <= E(("R", 0), k) + TH[k], round(E(("R", 0), k), 3)
+    out["C"] = {k: ch(("g", 0), ("one", 1), k) for k in ("gain", "rest", "all27", "other")}      # both
+    out["other18"] = "the form" if up(out["B"]["other"]) else \
+        "the missing processes, on the 8 that gain one" if up(a["g"]["other_gain"]) else "cause open"
     return out
 
 
@@ -144,17 +144,18 @@ def analyse(draw=True):
 
 
 def selftest():
-    assert (need(13), need(14), need(9), need(18), need(27)) == (10, 11, 8, 13, 19)
+    assert [need(n) for n in (13, 14, 9, 18, 27, 8, 10)] == [10, 11, 8, 13, 19, 7, 9]
     n = [str(i) for i in range(20)]
-    g = {k: n for k in ("gain", "rest", "jump", "other", "all27", "glu", "nog")}
+    g = dict.fromkeys(TH, n)
     flat = lambda x: dict.fromkeys(n, x)
     e = {("R", 0): flat(.4), ("g", 0): flat(-2.), ("one", 0): flat(.5), ("R", 1): flat(.4), ("g", 1): flat(1.9), ("one", 1): flat(.4)}
     r = labels(e, g)
     assert r["A"]["g"]["gain"]["label"] == "not shown" and r["B"]["other"]["label"] == "improves" and r["other18"] == "the form"
     assert r["B"]["all27"]["reaches_FR"] and not r["A_reaches_FR"] and r["B"]["nog"]["label"] == "improves"
+    assert not labels({**e, ("R", 1): flat(.9)}, g)["A_more_than_FR"]     # F_R gets worse, F_g does not improve
     e[("g", 1)] = flat(.5)
     r = labels({**e, ("one", 0): flat(2.5)}, g)
-    assert r["A_reaches_FR"] and r["A_why"] == "2->5 processes in training" and r["other18"] == "the missing processes"
+    assert r["A_reaches_FR"] and r["A_why"] == "2->5 processes in training" and r["other18"].startswith("the missing processes")
     assert r["B"]["all27"]["label"] == "worse" and r["A_more_than_FR"]
     print("selftest ok")
 

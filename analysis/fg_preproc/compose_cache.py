@@ -1,21 +1,24 @@
-"""The memmap cache of catalog_v4_train.yaml plus a few processes, made from the cache of catalog_v4_train.yaml that is
-on the site (its training pools are not: only their identity stubs), inside the job that trains on it.
+"""The memmap cache of a training recipe that shares processes with catalog_v4_train.yaml (some left out, a few added),
+made from the cache of catalog_v4_train.yaml that is on the site (its training pools are not: only their identity
+stubs), inside the job that trains on it.
 
     python analysis/fg_preproc/compose_cache.py CHUNK    CHUNK: the job_seed_batch.sh line file of the run
 
 The run's own command (sweep/run_trial.py build_command, as sweep/run_fixed_hp.py builds it) is run as a cache prebuild
-with data_mmap's two builders replaced: a process of the parent cache is copied from it, a new one is built from its
-pools by data_mmap's own builder. Keys, locks, canaries and the pools' identities stay data_mmap's. Refused unless the
-parent holds every old process's pools by identity, and its derived inputs under the very key this configuration gives
-the old processes (target, orders, sidecars, masses, F_g cards).
+with data_mmap's two builders replaced: a process the parent cache holds is copied from it, a new one is built from its
+pools by data_mmap's own builder. Keys, locks, canaries and the pools' identities stay data_mmap's. A process counts as
+held only if its pools are the parent's by identity; refused unless the parent holds derived inputs made with this
+run's target (orders, sidecars, masses and F_g cards compared process by process).
 The cache goes to the run's data.memmap_dir (the chunk sets /dev/shm, so nothing is added to the shared disk). A chunk
 without one is prebuilt as it is into the shared cache (job_prebuild.sh: the parent's derived inputs under a new target).
 """
+import glob
 import json
 import os
 import runpy
 import sys
 import tempfile
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -25,22 +28,16 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "sweep")]
 import data_mmap as D  # noqa: E402
 
 BASE, FEAT = D._build_base, D._build_features
+PARENT_RECIPE = os.path.join(ROOT, "recipes", "catalog_v4_train.yaml")   # the processes of the cache on the site
 BASE_COLS = ("amp", "rs", "alphas")   # per event; mom and pdg are per particle, evp is the row of each event's first particle
 
 
-def restrict(doc, names):
-    """a base key doc cut to `names`: the doc data_mmap.base_key_doc gives a recipe of these processes alone"""
-    ix = [doc["names"].index(n) for n in names]
-    cut = lambda d: {r: [v[i] for i in ix] for r, v in d.items()}
-    return {**doc, "names": list(names), "pools": cut(doc["pools"]), "alphas": cut(doc["alphas"])}
-
-
-def restrict_features(exp, fdoc, all_names, names):
-    """a features key doc cut to `names` (its per-process lists; F_g's part is the hash of the processes' cards)"""
+def part(doc, names, all_names):
+    """a features key doc's per-process entries cut to `names`, without F_g's hash of all its processes' cards"""
     ix = [all_names.index(n) for n in names]
-    out = json.loads(json.dumps(fdoc))
+    out = json.loads(json.dumps(doc))
     if out["phys"] and "fg" in out["phys"]:
-        out["phys"][out["phys"].index("fg") + 1] = D._fg_key(exp, names)
+        out["phys"][out["phys"].index("fg") + 1] = None
     if out["orders_in"] is not None:
         out["orders_in"] = [out["orders_in"][i] for i in ix]
     if out["offshell"]:
@@ -51,16 +48,53 @@ def restrict_features(exp, fdoc, all_names, names):
     return out
 
 
+def card(exp, name):
+    sys.path[:0] = [os.path.join(ROOT, "tools")]
+    import target_fg
+    return target_fg.run_card(exp, name)
+
+
+def parent_specs():
+    from tools.pool_physics import load_recipe_specs
+    return load_recipe_specs(PARENT_RECIPE)[0]
+
+
+def same_factor(exp, fdoc, names, pdoc, pnames, old):
+    """whether the parent's derived inputs of the `old` processes are this run's: every entry of the two key docs equal
+    on them, and F_g's cards (the parent's hash covers all its processes, so it is recomputed over them)"""
+    if part(fdoc, old, names) != part(pdoc, old, pnames):
+        return False
+    if not (fdoc["phys"] and "fg" in fdoc["phys"]):
+        return True
+    pexp = SimpleNamespace(_recipe_specs=parent_specs())
+    return pdoc["phys"][pdoc["phys"].index("fg") + 1] == D._fg_key(pexp, pnames) \
+        and all(card(exp, n) == card(pexp, n) for n in old)
+
+
 def parent_of(kdoc, root):
-    """(dir, meta, its process names) of the cache under root whose pools are the old processes' (every name but the
-    trailing new ones), found by its key"""
-    for n_old in range(len(kdoc["names"]) - 1, 0, -1):
-        kd = os.path.join(root, D._hash(restrict(kdoc, kdoc["names"][:n_old])))
-        for dn in sorted(os.listdir(kd)) if os.path.isdir(kd) else []:
-            mp = os.path.join(kd, dn, "meta.json")
-            if not dn.startswith(".") and os.path.exists(mp):
-                return os.path.join(kd, dn), json.load(open(mp)), kdoc["names"][:n_old]
-    raise SystemExit(f"compose_cache: no cache under {root} of a leading part of this recipe's processes")
+    """(dir, meta, the run's processes it holds) of the cache under root holding the most of the run's processes: the
+    same pools by identity in every role, and the same format"""
+    best = None
+    for mp in sorted(glob.glob(os.path.join(root, "*", "*", "meta.json"))):
+        meta = json.load(open(mp))
+        k = meta["key_doc"]
+        if any(k[x] != kdoc[x] for x in ("format", "roles", "particle_order")):
+            continue
+        ids = lambda d: {n: [[d[x][r][i] for r in d["roles"]] for x in ("pools", "alphas")] for i, n in enumerate(d["names"])}
+        a, b = ids(kdoc), ids(k)
+        old = [n for n in kdoc["names"] if n in b and a[n] == b[n]]
+        if old and (best is None or len(old) > len(best[2])):
+            best = (os.path.dirname(mp), meta, old)
+    if best is None:
+        raise SystemExit(f"compose_cache: no cache under {root} holds any of this recipe's pools")
+    return best
+
+
+def cut(doc, names):
+    """a base key doc cut to `names`"""
+    ix = [doc["names"].index(n) for n in names]
+    f = lambda d: {r: [v[i] for i in ix] for r, v in d.items()}
+    return {**doc, "names": list(names), "pools": f(doc["pools"]), "alphas": f(doc["alphas"])}
 
 
 def install(root):
@@ -72,11 +106,11 @@ def install(root):
         new = [n for n in c["names"] if n not in old]
         print(f"COMPOSE {len(old)} processes from {par}, {len(new)} built from their pools: {new}", flush=True)
         with tempfile.TemporaryDirectory(dir=d) as sub:
-            nmeta = BASE(exp, {**c, "names": new}, sub, need, restrict(key_doc, new))
+            nmeta = BASE(exp, {**c, "names": new}, sub, need, cut(key_doc, new)) if new else {"segs": [], "built": pmeta["built"]}
             src = {**{(s["role"], s["name"]): (par, s) for s in pmeta["segs"]},
                    **{(s["role"], s["name"]): (sub, s) for s in nmeta["segs"]}}
             _, M, N = D._base_bytes(need, c["names"], c["roles"], c["paths"])
-            maps = {p: {a: D._open(p, a) for a in ("mom", "pdg", *BASE_COLS)} for p in (par, sub)}
+            maps = {p: {a: D._open(p, a) for a in ("mom", "pdg", *BASE_COLS)} for p in ([par, sub] if new else [par])}
             out = {a: D._alloc(os.path.join(d, a + ".npy"), v.dtype, ((M if a in ("mom", "pdg") else N), *v.shape[1:]))
                    for a, v in maps[par].items()}
             evp = D._alloc(os.path.join(d, "evp.npy"), np.int64, (N,))
@@ -102,10 +136,13 @@ def install(root):
 
     def build_features(exp, c, d, meta, fd, fkey_doc, want_offshell):
         par, old = found["par"], found["old"]
-        fdir = os.path.join(par, "feat_" + D._hash(restrict_features(exp, fkey_doc, list(c["names"]), old)))
-        if not os.path.exists(os.path.join(fdir, "meta.json")):
-            raise SystemExit(f"compose_cache: {par} has no derived inputs under this run's key for its processes ({fdir})")
-        pseg = {(s["role"], s["name"]): s for s in json.load(open(os.path.join(par, "meta.json")))["segs"]}
+        pmeta = json.load(open(os.path.join(par, "meta.json")))
+        fdir = next((os.path.dirname(f) for f in sorted(glob.glob(os.path.join(par, "feat_*", "meta.json")))
+                     if same_factor(exp, fkey_doc, list(c["names"]), json.load(open(f))["key_doc"],
+                                    pmeta["key_doc"]["names"], old)), None)
+        if fdir is None:
+            raise SystemExit(f"compose_cache: {par} has no derived inputs of this run's target for its processes")
+        pseg = {(s["role"], s["name"]): s for s in pmeta["segs"]}
         # the new processes by data_mmap's own builder (it allocates every row), then the old ones' rows copied in
         fmeta = FEAT(exp, c, d, {**meta, "segs": [s for s in meta["segs"] if s["name"] not in old]}, fd, fkey_doc, want_offshell)
         for a in fmeta["canary"]:
