@@ -1,0 +1,212 @@
+{
+ "sides": {
+  "low": {
+   "lr": [
+    5.22e-05,
+    0.000522
+   ],
+   "extended": false,
+   "n_read": 8,
+   "diverged": [],
+   "missing": [],
+   "tested": true,
+   "trials": [
+    {
+     "idx": 8,
+     "hp_idx": 2022,
+     "hp": {
+      "training.batchsize": 536,
+      "training.lr": 0.0002414330420757912
+     },
+     "val_loss": 0.00013222958295955323,
+     "med": 0.00018639628688711093
+    },
+    {
+     "idx": 10,
+     "hp_idx": 2046,
+     "hp": {
+      "training.batchsize": 404,
+      "training.lr": 0.0005201803504436439
+     },
+     "val_loss": 7.483891386073083e-05,
+     "med": 7.858653466711364e-05
+    },
+    {
+     "idx": 12,
+     "hp_idx": 2001,
+     "hp": {
+      "training.batchsize": 305,
+      "training.lr": 0.00010541201566187552
+     },
+     "val_loss": 0.00043879178701899946,
+     "med": 0.0001864673794312436
+    },
+    {
+     "idx": 14,
+     "hp_idx": 2438,
+     "hp": {
+      "training.batchsize": 615,
+      "training.lr": 0.0005126508495632156
+     },
+     "val_loss": 9.134268839261495e-05,
+     "med": 8.327027875114765e-05
+    },
+    {
+     "idx": 16,
+     "hp_idx": 2226,
+     "hp": {
+      "training.batchsize": 275,
+      "training.lr": 0.000505902812923006
+     },
+     "val_loss": 8.06582611403428e-05,
+     "med": 6.958705496279112e-05
+    },
+    {
+     "idx": 18,
+     "hp_idx": 2326,
+     "hp": {
+      "training.batchsize": 519,
+      "training.lr": 0.00048457414055118076
+     },
+     "val_loss": 5.516053533938248e-05,
+     "med": 9.481236238680291e-05
+    },
+    {
+     "idx": 20,
+     "hp_idx": 2006,
+     "hp": {
+      "training.batchsize": 484,
+      "training.lr": 0.00044474074148816064
+     },
+     "val_loss": 0.00010874139843508601,
+     "med": 0.00010302564219130542
+    },
+    {
+     "idx": 22,
+     "hp_idx": 2462,
+     "hp": {
+      "training.batchsize": 350,
+      "training.lr": 0.0004677147890035874
+     },
+     "val_loss": 4.313341014494654e-05,
+     "med": 0.00011774598074112662
+    }
+   ]
+  },
+  "high": {
+   "lr": [
+    0.0017,
+    0.0743
+   ],
+   "extended": false,
+   "n_read": 8,
+   "diverged": [
+    11
+   ],
+   "missing": [],
+   "tested": true,
+   "trials": [
+    {
+     "idx": 9,
+     "hp_idx": 1667,
+     "hp": {
+      "training.batchsize": 544,
+      "training.lr": 0.005992671960420888
+     },
+     "val_loss": 0.0001540271841804497,
+     "med": 2.992577916548878e-05
+    },
+    {
+     "idx": 13,
+     "hp_idx": 651,
+     "hp": {
+      "training.batchsize": 307,
+      "training.lr": 0.001934734055880307
+     },
+     "val_loss": 0.00010347922216169536,
+     "med": 1.867642953508565e-05
+    },
+    {
+     "idx": 15,
+     "hp_idx": 1123,
+     "hp": {
+      "training.batchsize": 577,
+      "training.lr": 0.002039609161603857
+     },
+     "val_loss": 0.00012327367039688397,
+     "med": 2.402091608811732e-05
+    },
+    {
+     "idx": 17,
+     "hp_idx": 303,
+     "hp": {
+      "training.batchsize": 248,
+      "training.lr": 0.0017059691118024175
+     },
+     "val_loss": 0.0001575199858052656,
+     "med": 2.1277580267468827e-05
+    },
+    {
+     "idx": 19,
+     "hp_idx": 543,
+     "hp": {
+      "training.batchsize": 197,
+      "training.lr": 0.0017426291628487697
+     },
+     "val_loss": 0.00011051210822188295,
+     "med": 2.100157391965968e-05
+    },
+    {
+     "idx": 21,
+     "hp_idx": 1063,
+     "hp": {
+      "training.batchsize": 134,
+      "training.lr": 0.001892218580198157
+     },
+     "val_loss": 0.0001064929565472994,
+     "med": 1.9337172004083304e-05
+    },
+    {
+     "idx": 23,
+     "hp_idx": 855,
+     "hp": {
+      "training.batchsize": 162,
+      "training.lr": 0.001992233091551202
+     },
+     "val_loss": 0.00014742681014467962,
+     "med": 1.7748044547000332e-05
+    }
+   ]
+  }
+ },
+ "candidates": [
+  {
+   "idx": 22,
+   "hp_idx": 2462,
+   "hp": {
+    "training.batchsize": 350,
+    "training.lr": 0.0004677147890035874
+   },
+   "val_loss": 4.313341014494654e-05,
+   "med": 0.00011774598074112662,
+   "side": "low",
+   "passes": false,
+   "at_the_outer_end": false,
+   "extend_the_side": false
+  },
+  {
+   "idx": 23,
+   "hp_idx": 855,
+   "hp": {
+    "training.batchsize": 162,
+    "training.lr": 0.001992233091551202
+   },
+   "val_loss": 0.00014742681014467962,
+   "med": 1.7748044547000332e-05,
+   "side": "high",
+   "passes": true,
+   "at_the_outer_end": false,
+   "extend_the_side": false
+  }
+ ]
+}
