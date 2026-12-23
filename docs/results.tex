@@ -15425,9 +15425,9 @@ standardization, and we fine-tune with the fitted head at the settings of lowest
 None of the six settings from scratch at the parent's standardization reaches the network at the target's own. The two searches found none that is resolved to be better than
 the settings we had. Batch $177$ ends $6.44$ times above the network at the target's own standardization on the final validation median (band $1.30$, two standard errors of the log ratio from the seeds)
 and $6.11$ times on the test median (band $1.43$). Over the earlier choice, batch $290$ on six seeds, it is $1.08$ on the final validation median (band $1.64$): by the outcome fixed before the runs it is
-no better. By the same rule a comparison whose band is $1.89$ ($\sqrt{3.57}$) or more is unresolved, whatever its ratio. This holds for the test median of batch $177$ ($0.865$, band $2.70$) and for both
-medians of batch $2148$ ($4.42$, band $4.29$, just beyond it, and $2.02$, band $2.10$), so the outcome as a whole is unresolved. All comparisons with batch $385$ and batch $710$, the ratios along training and the reads of the weights below were chosen after the data and carry no
-pre-stated outcome. Batch $710$ ends $3.12$ times above batch $290$ on the final validation median (band $1.78$).
+no better. By the same rule a comparison of either new setting (batch $177$ or batch $2148$) whose band is $1.89$ ($\sqrt{3.57}$) or more is unresolved, whatever its ratio. This holds for the test median of batch $177$ ($0.865$, band $2.70$) and for both
+medians of batch $2148$ ($4.42$, band $4.29$, just beyond it, and $2.02$, band $2.10$), so the outcome as a whole is unresolved. The costs of batch $385$ and batch $710$ from scratch, the comparisons with the fine-tune at batch $710$, the ratios along training and the reads of the weights below were chosen after the data; these and the fine-tune's
+comparisons carry no pre-stated outcome. Batch $710$ ends $3.12$ times above batch $290$ on the final validation median (band $1.78$).
 Six seeds also change the cost itself. For batch $290$ the $3.57$ of three seeds becomes $7.06$ on the test median (band $2.76$), and $4.00$ becomes $5.97$ on the
 final validation median (band $1.62$). The lowest cost we have on six seeds is that of batch $385$, $4.97$ on the test median (band $1.42$) and $5.44$ on the final validation
 median (band $1.30$). The hyperparameters of the network at the target's own standardization were searched at $8500$ steps only. The better of that setting and one found by a search at $34000$ steps can only have a
@@ -15552,8 +15552,8 @@ the validation median of every network falls by a factor of $120$ to $449$, and 
 
 The weights show the same partial lead at batch $177$. A linear fit on the output of the last block has $0.572$ times the median error of the same fit from scratch (band $1.37$, Fig.~\ref{fig:ftedge_s23_weights}); at batch $385$ this ratio is $1.09$ (band $1.35$), although the medians of the outputs
 stand in the same ratio at both settings. A better last block is therefore not needed for the lead. Among the groups of weights the head moves most: from scratch it ends $2.65$ times the norm of its start away from it,
-against $1.04$ times at the target's own standardization. The fine-tune's head ends $4.00$ times the norm of the parent's head away from that head; the fit before the training makes $0.813$ of it, which is still $0.801$ at $k/T=0.0489$ (Fig.~\ref{fig:ftedge_s23_groups}), so the lead
-goes while the distance of the head hardly changes. The blocks of the fine-tune have by $k/T=0.0158$ moved less than those from scratch, block $4$ by $1.86\times10^{-3}$ against $4.73\times10^{-3}$, and by $k/T=0.104$ further, by $0.0907$ against $0.0397$. The blocks end at $0.347$ times the norm of their start in the fine-tune and at $0.404$ from scratch at the same setting, $0.911$ at batch $290$ and $1.19$ at batch $2148$. Batch $177$ and batch $290$ thus reach the same final validation
+against $1.04$ times at the target's own standardization. The fine-tune's head ends $4.00$ times the norm of the parent's head away from that head; the fit before the training makes $0.813$ of it. As it is still $0.801$ at $k/T=0.0489$ (Fig.~\ref{fig:ftedge_s23_groups}), by which time most of the lead is gone,
+this distance does not show how far the head has moved from its fit. The blocks of the fine-tune have by $k/T=0.0158$ moved less than those from scratch, block $4$ by $1.86\times10^{-3}$ against $4.73\times10^{-3}$, and by $k/T=0.104$ further, by $0.0907$ against $0.0397$. The blocks end at $0.347$ times the norm of their start in the fine-tune and at $0.404$ from scratch at the same setting, $0.911$ at batch $290$ and $1.19$ at batch $2148$. Batch $177$ and batch $290$ thus reach the same final validation
 median within the band with blocks that move less than half as far in the former as in the latter: the distance the blocks travel does not set the error. The network at the target's own standardization has the lowest test median and batch $2148$ the highest, as geometric means over seeds, in every region of phase space (Figs.~\ref{fig:ftedge_s23_measures} and~\ref{fig:ftedge_s23_delta}), and
 the distribution of $V/B$, averaged over seeds, is reproduced within its statistical error in every bin (Fig.~\ref{fig:ftedge_s23_truepred}).
 % src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
@@ -15635,13 +15635,13 @@ median (batch $2148$) of the second search.}
 
 \begin{figure}[H]\centering
 \includegraphics{../analysis/ft_edge/figs/ft_edge_s23_traj.pdf}
-\caption{The fine-tune starts far below every network from scratch. During the warmup (up to the dotted line) its own error rises by almost two decades while theirs falls, and most of the lead is gone. It ends below the networks from scratch at the parent's standardization in the median, not in the
+\caption{The fine-tune starts far below every network from scratch. During the warmup (up to the dotted line) its own median rises by almost two decades while theirs falls, and most of the lead is gone; over the network at the target's own standardization it is gone from $k/T=0.00506$ on. It ends below the networks from scratch at the parent's standardization in the median, not in the
 validation squared error. One-loop $e^+e^-\to t\bar t$, target $V/B$, $D_{\rm train}=3162$, $T=34000$ steps, against the step $k$ over $T$. Top: the validation median of $|\ln r|$, $r=(V/B)_{\rm pred}/(V/B)_{\rm true}$, the mean squared error on the
 validation and on the training events, and the median over the transformer blocks $g$ of $\Delta_g(k,0)$, the distance of the block's weights at step $k$ from their start over the norm of the start. Bottom: the median over all weight groups of the change per step between
 two kept checkpoints $k'<k$, the norm of Muon's momentum, which rises at the last step in every network, and the validation median of a linear fit of the target on the output of the last block (block $7$). $\mu$ and $\sigma$ are the mean and width that standardize the target, lr the learning rate; ``fitted head'': the output layer is first fitted to
 the target with the parent's other weights fixed, then every weight is trained. Lines are geometric means over seeds (three for the fine-tune, six for the others), bands the lowest and highest seed.}
 \label{fig:ftedge_s23_traj}
-% allow: 3162 34000 0 7 because the training size, the horizon, the start and the last block's index
+% allow: 3162 34000 0 7 0.00506 because the k/T of the first kept step at which traj.val.LPh reaches traj.val.S (both 0.0127, s23_fig.json), the training size, the horizon, the start and the last block's index
 % figure: analysis/ft_edge/data/s23_traj_spec.json (s23_fig.py @ba4e8144a) drawn by tools/plot.py
 \end{figure}
 
@@ -16424,7 +16424,8 @@ several times their starting norm, no lead is left (Sec.~\ref{par:ftedge_tail}).
 % claim: ratio_sigma_mu.LP.1.all=30.5
 
 The distance the blocks travel does not explain the end. The blocks of the fine-tune and of the network from scratch at the same standardization end about equally far from their
-start (Fig.~\ref{fig:ftedge_s22b_groups}). In the last $1000$ steps, where the gap to the network at the target's own standardization narrows most, neither the blocks nor the heads
+start (Fig.~\ref{fig:ftedge_s22b_groups}), and from scratch batch $177$ and batch $290$ reach the same final median within the band with blocks that move $0.404$ and $0.911$ times the norm of their start (Sec.~\ref{par:ftedge_hps34k}). Nor does the lead need a better last block: at the
+last step the linear fit on it has $0.572$ times the error from scratch at batch $177$ and $1.09$ times at batch $385$, where the lead is the same. In the last $1000$ steps, where the gap to the network at the target's own standardization narrows most, neither the blocks nor the heads
 move visibly further (Fig.~\ref{fig:ftedge_s22c_traj}). What does separate the network at the target's own standardization from the others is its last block: a linear fit on the block's output has a median error of $1.57\times10^{-5}$, against
 $4.91\times10^{-5}$ to $6.62\times10^{-5}$ for the networks at the parent's standardization (Fig.~\ref{fig:ftedge_s22_blocks}). Why the parent's standardization raises the final error is only partly established. A step that is larger in
 units of the target makes, on a log scale, most of the gap from scratch and about half of the fine-tune's while the learning rate decays, but at equal small steps from $k/T=0.686$ on the gap is back at the last step (Sec.~\ref{par:ftedge_stepswap}). We resolve no cost from rounding. A large step in the output layer alone is enough to raise
@@ -16433,7 +16434,12 @@ the error during the decay, and a smaller one there lowers the fine-tune's final
 % claim: blocks.refit|34000|1.S.7=1.57e-5
 % claim: blocks.refit|34000|1.C.7=4.91e-5
 % claim: blocks.refit|34000|1.LP.7=6.62e-5
-% allow: 1000 0.686 because the last steps of the horizon and the step where the runs are continued
+% allow: 1000 0.686 177 290 385 because the last steps of the horizon, the step where the runs are continued and the batches
+% src: python3 analysis/ft_edge/s23_fig.py --claims @ba4e8144a
+% claim: traj.dist_blocks.H.1=0.404
+% claim: traj.dist_blocks.SP.1=0.911
+% claim: edge.last_block.177.1.ratio=0.572
+% claim: edge.last_block.385.1.ratio=1.09
 % src: python3 analysis/ft_edge/s24_read.py --test --claims @81f512ff5
 % claim: own.LP_head.end.ratio=0.647
 
