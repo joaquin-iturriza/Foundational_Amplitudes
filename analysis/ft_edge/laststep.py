@@ -34,12 +34,12 @@ def save():
 
 ARMS = ("S", "SPatS", "LP", "C")   # the batch-385 networks: the pair whose median and MSE disagree, and the two references
 NDRAW = (0, 1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40, 50)
-NOUT = (3, 5, 10, 25, 50, 100)              # the largest errors left out per network, and the cuts on |cos(theta)|: ladders set
+NOUT = (3, 5, 10, 15, 25, 50, 100)              # the largest errors left out per network, and the cuts on |cos(theta)|: ladders set
 CUTS = (0.95, 0.97, 0.98, 0.99, 0.995, 0.999)   # after the data; every step is printed, the text gives where the order resolves
 QLOW = (0.01, 0.02, 0.03, 0.05, 0.1)        # the lowest share of sqrt(s), the same: a ladder set after the data
 QC = np.linspace(-1, 1, 10)        # nine equal bins of cos(theta), chosen for the figure; dev_max is read from them
 TOL, TOL_LISTED = 5e-3, {("S", 43): 0.05}   # the kept outputs against the stored median and MSE at k = T: 20 of 21 runs agree within
-# 3.3e-3; S seed 43's MSE is off by 3.6e-2, cause not found (listed, printed in stored_rel_max; no LP/SPatS number uses it)
+# 3.3e-3; S seed 43's MSE is off by 3.6e-2: one event jumps between reads of the same weights (event_noise.py); no LP/SPatS number uses it
 
 
 def events():
