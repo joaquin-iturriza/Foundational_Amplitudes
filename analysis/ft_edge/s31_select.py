@@ -60,7 +60,7 @@ def pairs(tr):
 
 def read(C, P):
     out = {"selected_step": {}, "sel_over_last_loss": {}, "drop": {}, "low_sqrts": {}}
-    for k, c in C.items():
+    for k, c in ((k.replace(" ", "_"), c) for k, c in C.items()):
         v, st = np.array(c["val_mse_curve"], float), c["val_steps"]
         i = int(v.argmin()); assert st[i] == c["best_step"], k
         out["selected_step"][k], out["sel_over_last_loss"][k] = st[i], float(v[i] / v[-1])
@@ -107,6 +107,6 @@ if __name__ == "__main__":
         C, P = json.load(open(CURVES)), pairs(tr)
         out = read(C, P)
         json.dump(out, open(os.path.join(R.DATA, "s31_select.json"), "w"), indent=1)
-        print(json.dumps(out, indent=1))
+        print(json.dumps(out))
         if "--claims" not in sys.argv:
             fig(C, P, tr)

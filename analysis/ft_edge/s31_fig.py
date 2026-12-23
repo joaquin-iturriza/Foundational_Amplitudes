@@ -168,7 +168,7 @@ def width(tr, draw=True):
     for a, k in (("k1", 1), ("k2", 2)):
         rec += [{"panel": 1, "arm": a, "x": float(x), "y": float(max(1, k * x))} for x in xs]
     if not draw:
-        return print(json.dumps({"width": tab}, indent=1))
+        return print(json.dumps({"width": tab}))
     y = {"yscale": "log", "label": "", "hlines": [1.0], "ylabel": r"$\mathrm{med}|\ln r|(\sigma)\,/\,\mathrm{med}|\ln r|(\sigma_{\rm own})$"}
     plot("width", arms={a: {"label": l, "color": c, "marker": m, "ms": 3.5, "line": ""} for a, (l, c, m) in WIDTH.items()}
          | {"k1": {"label": r"$\max(1,\,x)$ and $\max(1,\,2x)$", "color": "grey", "marker": "", "line": "--"}, "k2": {"label": None, "color": "grey", "marker": "", "line": "--"}},

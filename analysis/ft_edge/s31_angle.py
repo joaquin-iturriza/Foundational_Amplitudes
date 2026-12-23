@@ -78,7 +78,7 @@ def main():
     out = {"target_range": ends(z["c"][w], z["lnr"][w]), "full_range": ends(z["c"], z["lnr"]), "finetunes": finetunes(), "scratch": finetunes("SPatS")}
     out["label"] = label(out["target_range"])
     json.dump(out, open(os.path.join(DATA, "s31_angle.json"), "w"), indent=1)
-    print(json.dumps(out, indent=1))
+    print(json.dumps(out))
 
 
 def self_test():

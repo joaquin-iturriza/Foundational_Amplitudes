@@ -165,7 +165,7 @@ def main():
         r = read(tr)
         out["second_read_with_seeds_47_50"] = {"w": r["B"]["w"], "E": {a: r["E"][a] for a in ("S", "LP")}}
     json.dump(out, open(os.path.join(DATA, "s31_read.json"), "w"), indent=1)
-    print(json.dumps(out, indent=1))
+    print(json.dumps(out))
 
 
 def self_test():
