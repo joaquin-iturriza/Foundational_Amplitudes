@@ -1,0 +1,269 @@
+{
+ "kind": "ranked",
+ "order": "given",
+ "out": "analysis/ft_edge/figs/ft_edge_s23_settings",
+ "records": [
+  {
+   "arm": "test",
+   "row": "S",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 2.757740812104158e-06,
+   "xerr": [
+    9.239687090493598e-07,
+    2.389629945081696e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "S",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 2.489997405091583e-06,
+   "xerr": [
+    6.658347192376119e-07,
+    8.525819466883973e-07
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPatS",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.3704510396138105e-05,
+   "xerr": [
+    4.039317476354811e-06,
+    6.171786905241859e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPatS",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.3557698930016294e-05,
+   "xerr": [
+    3.7699459069010673e-06,
+    6.99658241852568e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SP",
+   "label": "batch 290, lr $2.8\\times10^{-3}$",
+   "x": 1.9459598641809726e-05,
+   "xerr": [
+    1.0701259251185411e-05,
+    0.0001835153316473917
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SP",
+   "label": "batch 290, lr $2.8\\times10^{-3}$",
+   "x": 1.487567847446623e-05,
+   "xerr": [
+    6.066700753662526e-06,
+    2.2317783013371633e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "H",
+   "label": "batch 177, lr $9.2\\times10^{-4}$, lowest loss at one seed",
+   "x": 1.684018403830193e-05,
+   "xerr": [
+    3.020252883289475e-06,
+    9.939031620887574e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "H",
+   "label": "batch 177, lr $9.2\\times10^{-4}$, lowest loss at one seed",
+   "x": 1.6027440373806114e-05,
+   "xerr": [
+    2.6508445755486373e-06,
+    1.0073234354501157e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SPc",
+   "label": "batch 290, lr $1.1\\times10^{-3}$",
+   "x": 1.748966213262842e-05,
+   "xerr": [
+    6.2499328857470964e-06,
+    8.571937650505294e-06
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SPc",
+   "label": "batch 290, lr $1.1\\times10^{-3}$",
+   "x": 1.7444585892787005e-05,
+   "xerr": [
+    5.699282265048734e-06,
+    8.003571967312584e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "M",
+   "label": "batch 2148, lr $4.4\\times10^{-3}$, lowest median at one seed",
+   "x": 8.596883310381871e-05,
+   "xerr": [
+    5.696114442251472e-05,
+    0.000982485693726646
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "M",
+   "label": "batch 2148, lr $4.4\\times10^{-3}$, lowest median at one seed",
+   "x": 3.0119732173527997e-05,
+   "xerr": [
+    2.1310754452724294e-05,
+    4.720351670908229e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "SP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$",
+   "x": 4.689619635194856e-05,
+   "xerr": [
+    1.4889553483439046e-05,
+    6.184950945004505e-05
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "SP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$",
+   "x": 4.6339124256601995e-05,
+   "xerr": [
+    1.534457301673711e-05,
+    6.230493429997702e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.6547848003357448e-05,
+   "xerr": [
+    1.2039304050960144e-05,
+    0.00014198872004784663
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 5.018749761495082e-06,
+   "xerr": [
+    7.773901181451504e-07,
+    1.506418920581736e-06
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LPh",
+   "label": "batch 177, lr $9.2\\times10^{-4}$",
+   "x": 2.5665156321983247e-05,
+   "xerr": [
+    1.9829284205761084e-05,
+    7.890818796594494e-05
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LPh",
+   "label": "batch 177, lr $9.2\\times10^{-4}$",
+   "x": 5.828006569642869e-06,
+   "xerr": [
+    9.341300580852552e-07,
+    6.97162112433949e-07
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "LP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$",
+   "x": 6.454173025984835e-05,
+   "xerr": [
+    6.344415758108312e-06,
+    1.3040277829090541e-05
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "LP*",
+   "label": "batch 710, lr $2.9\\times10^{-2}$",
+   "x": 5.939885893311018e-05,
+   "xerr": [
+    1.2417644422157096e-05,
+    1.531432247666938e-05
+   ]
+  },
+  {
+   "arm": "test",
+   "row": "C",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 2.8347159056983474e-05,
+   "xerr": [
+    2.046648932952765e-05,
+    0.00025955188994196843
+   ]
+  },
+  {
+   "arm": "val",
+   "row": "C",
+   "label": "batch 385, lr $1.8\\times10^{-3}$",
+   "x": 1.0110502084467809e-05,
+   "xerr": [
+    2.2802996659756277e-06,
+    2.9398352796858265e-06
+   ]
+  }
+ ],
+ "headings": [
+  [
+   "S",
+   "from scratch, target's own $\\mu$, $\\sigma$"
+  ],
+  [
+   "SPatS",
+   "from scratch, parent's $\\mu$, $\\sigma$"
+  ],
+  [
+   "LP",
+   "fine-tuned, parent's $\\mu$, $\\sigma$, fitted head"
+  ],
+  [
+   "C",
+   "fine-tuned, parent's $\\mu$, $\\sigma$, its head"
+  ]
+ ],
+ "legend": "upper right",
+ "xscale": "log",
+ "xlim": [
+  1e-06,
+  0.002
+ ],
+ "legend_pt": "min",
+ "h_mult": 2.4,
+ "process": "$e^{+}e^{-}\\to t\\bar t$, one loop",
+ "process_loc": "lower right",
+ "xlabel": "med $|\\ln[(V/B)_{\\rm pred}/(V/B)_{\\rm true}]|$",
+ "arms": {
+  "test": {
+   "label": "test, lowest-loss checkpoint",
+   "color": "black",
+   "marker": "o"
+  },
+  "val": {
+   "label": "validation, last step",
+   "color": "black",
+   "marker": "o",
+   "open": true
+  }
+ }
+}

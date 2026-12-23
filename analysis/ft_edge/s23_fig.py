@@ -19,8 +19,9 @@ from s21_traj_fig import WTS, series  # noqa: E402
 LAB = {"S": TF.LAB["S"], "SP": TF.LAB["SP"], "H": ("from scratch, parent's $\\mu$, $\\sigma$,\nbatch 177, lr $9.2\\times10^{-4}$", "purple", "X"),
        "M": ("from scratch, parent's $\\mu$, $\\sigma$,\nbatch 2148, lr $4.4\\times10^{-3}$", "orange", "^"),
        "LPh": ("fine-tuned, fitted head,\nbatch 177, lr $9.2\\times10^{-4}$", "sky", "v")}
-GROUPS = [F.GROUPS[0], (F.GROUPS[1][0], [("M", F.hp(2148, 4.4, -3) + ", lowest median at one seed"), ("SP", F.hp(290, 2.8, -3)), ("SPatS", F.hp(385, 1.8, -3)),
-          ("H", F.hp(177, 9.2, -4) + ", lowest loss at one seed"), ("SPc", F.hp(290, 1.1, -3)), ("SP*", F.hp(710, 2.9, -2) + ", searched")]),
+# from scratch at the parent's: by the val median at the last step
+GROUPS = [F.GROUPS[0], (F.GROUPS[1][0], [("SPatS", F.hp(385, 1.8, -3)), ("SP", F.hp(290, 2.8, -3)), ("H", F.hp(177, 9.2, -4) + ", lowest loss at one seed"),
+                                         ("SPc", F.hp(290, 1.1, -3)), ("M", F.hp(2148, 4.4, -3) + ", lowest median at one seed"), ("SP*", F.hp(710, 2.9, -2))]),
           (F.GROUPS[2][0], [("LP", F.hp(385, 1.8, -3)), ("LPh", F.hp(177, 9.2, -4)), ("LP*", F.hp(710, 2.9, -2))]), F.GROUPS[3]]
 PROC = {"process": r"$e^{+}e^{-}\to t\bar t$, one loop"}
 
@@ -70,14 +71,14 @@ def traj():
     arms = {}
     for a, (l, c, m) in LAB.items():
         arms |= {a: {"label": l, "color": c, "marker": m, "ms": 2.5, "line": "-"}, a + "b": {"label": None, "color": c, "band": True}}
-    plot("traj", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 3, "legend_spare": True, "xscale": "log", "process_loc": "lower left",
+    plot("traj", {"kind": "panels", "arms": arms, "records": rec, "sharey": False, "ncols": 4, "legend_spare": True, "xscale": "log", "process_loc": "lower left",
                   "panels": [{"label": "", "ylabel": y, "yscale": "log", "xlabel": r"$k/T$, $k$ the step", "vlines": [0.1]} for _, y, _ in qty]})
     return cl
 
 
 def main():
     d = R.seeds()
-    F.draw(d, ("test", "val"), "settings", r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$", [1e-6, 1e-3], GROUPS, "s23", 2.4)
+    F.draw(d, ("test", "val"), "settings", r"med $|\ln[(V/B)_{\rm pred}/(V/B)_{\rm true}]|$", [1e-6, 2e-3], GROUPS, "s23", 2.4)
     F.draw(d, ("test_mse", "val_mse"), "settings_mse", r"MSE$(\ln V/B)$", [1e-10, 1e-3], GROUPS, "s23", 2.4)
     lr()
     out = {"traj": traj()}

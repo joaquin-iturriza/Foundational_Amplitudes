@@ -37,6 +37,13 @@ def fetch():
             out[d.strip()] = json.loads(body.strip())
     json.dump(out, open(os.path.join(DATA, "step23_traj.json"), "w"))
     print(len(out), "of", len(ds), "trajectories; missing:", sorted(set(ds) - set(out)))
+    # the step of the lowest validation loss, from each run's result JSON
+    q = {f"{NAME[r['arm']]}.s{r['seed']}": f"sweeps/{r['sweep']}/results/hp{r['idx']}_t{r['t_steps']}_*.json" for r in rows23()}
+    p = subprocess.run(["site", "run", "ccin2p3", "FA", "--item", "ft_edge", "--allow-stale", "--", "; ".join(
+        f"echo; echo SEL {k} $(cat {g} | grep -o '\"best_step\": *[0-9]*' | grep -o '[0-9]*$')" for k, g in q.items())], capture_output=True, text=True, timeout=300)
+    sel = {x.split()[1]: int(x.split()[2]) for x in p.stdout.splitlines() if x.startswith("SEL ") and len(x.split()) == 3}
+    assert set(sel) == set(q), sorted(set(q) - set(sel))
+    json.dump(sel, open(os.path.join(DATA, "s23_selected.json"), "w"), indent=0)
 
 
 def seeds():
@@ -93,7 +100,7 @@ def settings():
 def main():
     d = seeds()
     q = lambda x, s: {m: {"ratio": r3(gm(d[x][m]) / gm(d[s][m])), "band": r3(band(d[x][m], d[s][m]))} for m in ("test", "val", "test_mse", "val_mse")}
-    pairs = [(x, s) for x in ("H", "M") for s in ("S", "SP", "SPatS")] + [("SP", "S"), ("LPh", "H"), ("LPh", "S"), ("LPh", "LP"), ("LP", "SPatS"), ("LP", "S")]
+    pairs = [(x, s) for x in ("H", "M") for s in ("S", "SP", "SPatS")] + [("SPatS", "S"), ("SPc", "S"), ("SP*", "S"), ("SP*", "SP"), ("SP*", "SPatS"), ("LP*", "SP*"), ("LP*", "LP"), ("SP", "S"), ("LPh", "H"), ("LPh", "S"), ("LPh", "LP"), ("LP", "SPatS"), ("LP", "S")]
     out = {"n_seeds": {a: len(v["test"]) for a, v in d.items()}, "gm": {a: {m: r3(gm(v[m])) for m in ("test", "val", "test_mse", "val_mse")} for a, v in d.items()},
            "ratios": {f"{x}/{s}": q(x, s) for x, s in pairs}, "labels": {}}
     for x in ("H", "M"):
@@ -107,9 +114,13 @@ def main():
     out["outcome"] = (f"hyperparameters were part of the cost ({', '.join(good)})" if good else "unresolved" if "unresolved" in f else "no better setting found")
     s = settings()
     lo, hi = LR_TREND
-    out["trend"] = {"new trials": trend([r for r in s if r["src"] == "second search" and lo <= r["lr"] <= hi]), "all points (partly seen before the rule)": trend(s)}
-    out["trend"]["supports"] = out["trend"]["new trials"]["rho"] > 0 and out["trend"]["new trials"]["p"] < 0.05
+    out["trend"] = {"new": trend([r for r in s if r["src"] == "second search" and lo <= r["lr"] <= hi]), "all": trend(s)}   # all: partly seen before the rule
+    out["trend"]["supports"] = out["trend"]["new"]["rho"] > 0 and out["trend"]["new"]["p"] < 0.05
     out["settings"] = s
+    # descriptive, after the data: the runs of step 23 whose lowest validation loss is not at the last step
+    sel = json.load(open(os.path.join(DATA, "s23_selected.json")))
+    out["selected_early"] = {k: {"step": v, "test_med": r3(d[a]["test"][i]), "val_med_last": r3(d[a]["val"][i])} for k, v in sel.items() if v != 34000
+                             for a, i in [(k.split(".")[0], list(WANT[k.split(".")[0]]).index(int(k.split("s")[-1])))]}
     # the design's U: the lowest val_loss_no_reg over both searches' seed-42 trials
     u = min(((n, r) for n, f in (("first search", "s22b_search.json"), ("second search", "s23_gate.json")) for r in json.load(open(os.path.join(DATA, f)))["rows"]), key=lambda q: q[1]["loss"])
     out["U"] = {"search": u[0], **{k: u[1][k] for k in ("trial", "hp", "loss")}}

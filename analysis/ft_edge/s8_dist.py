@@ -58,7 +58,9 @@ NAME = {**S22B.NEW, "SPh": "H", "SPm": "M"}
 TALL = {"s22b": 1.7, "s23": 1.2}   # the legend box's height in plot boxes: eight two-line names
 TP_ARMS = {"s22b": {"S": r"scratch, target's $\mu$, $\sigma$, batch 385", "SPatS": r"scratch, parent's $\mu$, $\sigma$, batch 385",
                     "LP": "fine-tuned, fitted head, batch 385", "SP*": r"scratch, parent's $\mu$, $\sigma$, batch 710",
-                    "LP*": "fine-tuned, fitted head, batch 710"}}
+                    "LP*": "fine-tuned, fitted head, batch 710"},
+           "s23": {"S": r"scratch, target's $\mu$, $\sigma$, batch 385", "SP": r"scratch, parent's $\mu$, $\sigma$, batch 290", "H": r"scratch, parent's $\mu$, $\sigma$, batch 177",
+                   "M": r"scratch, parent's $\mu$, $\sigma$, batch 2148", "LPh": "fine-tuned, fitted head, batch 177"}}
 # a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
 INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
