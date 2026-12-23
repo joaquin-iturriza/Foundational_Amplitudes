@@ -20164,7 +20164,7 @@ limit of the four processes. With the benchmark's hard
 points added, in the median error, it is better in the soft limit of $u\bar ug$, in the quark-gluon collinear limit of $u\bar ugg$ and at
 the $t\bar t$ threshold, not separated in the collinear limit of $u\bar ug$ and at the highest $t\bar t$ energy, and worse
 in the soft limit of $u\bar ugg$ and in part of its gluon-pair limit. In the mean squared error neither of those two is worse in
-any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree with the mean squared error, not with the median: from scratch the only ones that are worse are on $t\bar tg$, and with the hard points, which we do not add to $t\bar tg$, three are, all on $u\bar ugg$: the log-ratio bias and the
+any bin, and the deep quark-gluon bins of $u\bar ugg$ are. The benchmark's own scores agree with the mean squared error, not with the median: from scratch only scores on $t\bar tg$ are worse, and with the hard points, which we do not add to $t\bar tg$, three are, all on $u\bar ugg$: the log-ratio bias and the
 $99$th percentile deep in the quark-gluon limit, and the azimuthal modulation of the gluon pair.
 % src: python3 analysis/kit_benchmark/kit41_figs.py along @6b8706cb5
 % claim: final.deepest=1.76
@@ -20490,11 +20490,12 @@ more with the benchmark's hard training strata added.}
 
 On $e^+e^-\to t\bar tg$ the top mass removes the collinear divergence: towards the top's direction the massive eikonal of the
 gluon off the tops falls to zero (the dead cone) and $|\mathcal M|^2$ falls with it. We train the final setup from scratch on $R$ and the factor network, whose output
-carries the massive eikonal, at two points of the search of Sec.~\ref{sec:kit-ttg}, $\eta=0.0023$ and $0.012$, three
+carries the massive eikonal, at two points of the search of Sec.~\ref{sec:kit-ttg}, $\eta=0.0023$ (the 11th of its 16 trials, the one used there) and $0.012$, three
 seeds each. For $1-\cos\theta_{tg}<0.01$ the final setup stops following the fall (Fig.~\ref{fig:kit-final-ttg-me2}). Its prediction settles at $1.76$
 times the truth in the deepest bin, $1.76$, $1.76$ and $2.24$ for the three seeds, and its median error there is $0.508$ against $0.0181$ and $0.0122$. It is
-worse in $29$ and $30$ of the $30$ bins of this limit (Fig.~\ref{fig:kit-final-ttg}). These events are not outside the training region but rare in it: a share $0.0028$ of the bulk events has
-$1-\cos\theta<0.01$ to either top.
+worse in $29$ and $30$ of the $30$ bins of this limit (Fig.~\ref{fig:kit-final-ttg}). The error starts inside the training range, where such events are rare: a share $0.0028$ of the bulk events has
+$1-\cos\theta<0.01$ to either top. Below about $5\times10^{-5}$ there are none, and the bins there are an extrapolation in which both the truth and the prediction stay flat.
+The search was run for the LLoCa network without the factor, so the factor network may not be at its best here.
 % src: python3 analysis/kit_benchmark/kit41_figs.py along @6b8706cb5
 % claim: final.deepest=1.76
 % claim: final.deepest_seeds.0=1.76
@@ -20505,7 +20506,7 @@ $1-\cos\theta<0.01$ to either top.
 % claim: final.coll_tg.med=0.508
 % claim: factor_1668.coll_tg.med=0.0181
 % claim: factor_0353.coll_tg.med=0.0122
-% allow: 1 2 0.01 0.0023 0.012 29 30 because they are the 1 of 1-cos, the square of |M|, the edge of the region, the two learning rates, and the counts of the WORSE lines and the bins of the limit
+% allow: 1 2 0.01 0.0023 0.012 29 30 11 16 5\times10^{-5} because they are the trial's rank and the trials of the search, the smallest 1-cos of 1e5 bulk events (the shaded range), the 1 of 1-cos, the square of |M|, the edge of the region, the two learning rates, and the counts of the WORSE lines and the bins of the limit
 
 \begin{figure}[H]
 \centering
@@ -20522,14 +20523,15 @@ median of three seeds; error bars: the lowest to the highest seed. bulk events' 
 % src: python3 analysis/kit_benchmark/kit41_figs.py me2 @6b8706cb5
 \end{figure}
 
-Networks trained earlier already show that the massless antenna in $R$ is not the only cause. Fig.~\ref{fig:kit-final-ttg-cause} draws $\ln(|\mathcal M|^2/F)$, the target after the factor $F$ is divided out, for the final setup and
-for the two LLoCa networks of Sec.~\ref{sec:kit-ttg} without the massive eikonal, one seed each: one trained on $\ln|\mathcal M|^2$ itself, one with the emission scales divided out. From
+Networks trained earlier suggest that the massless antenna in $R$ is not the only cause. Fig.~\ref{fig:kit-final-ttg-cause} draws $\ln(|\mathcal M|^2/F)$, the target after the factor $F$ is divided out, for the final setup and
+for the two earlier LLoCa networks of Sec.~\ref{sec:kit-ttg} without the massive eikonal, one seed each: one trained on $\ln|\mathcal M|^2$ itself, one with the emission scales divided out (the eikonal factor of that section). From
 $1-\cos\theta_{tg}=0.08$ to the deepest bin $\ln|\mathcal M|^2$ falls by $1.57$, and dividing by a massless factor makes the fall steeper, $1.84$ with the emission scales and
-$1.98$ with the antenna of $R$, since neither factor knows the mass. Each network follows its target down to $1-\cos\theta_{tg}$ of about $0.01$ and then flattens too early. It misses a share $0.240$, $0.384$ and $0.285$ of the
-fall. Without any factor the error is still $0.376$ in $\ln|\mathcal M|^2$, two thirds of the $0.564$ on $R$. The massive eikonal
-$S_m=s\,[s_{t\bar t}/(s_{tg}s_{\bar tg})-m_t^2/s_{tg}^2-m_t^2/s_{\bar tg}^2]$ is no replacement by itself: it goes to zero along the top while $|\mathcal M|^2$ does not, and its target would rise by $10.9$. With the
+$1.98$ with the antenna of $R$, since neither factor has the dead cone. Each network follows its target down to $1-\cos\theta_{tg}$ of about $0.01$ and then flattens too early. It misses a share $0.240$, $0.384$ and $0.285$ of the
+fall. Without any factor the error is still $0.376$ in $\ln|\mathcal M|^2$, two thirds of the $0.564$ on $R$. Networks and hyperparameters differ too between these runs, so this is an indication, not a measurement of the antenna's share. The massive eikonal
+$S_m=s\,[s_{t\bar t}/(s_{tg}s_{\bar tg})-m_t^2/s_{tg}^2-m_t^2/s_{\bar tg}^2]$, with $s_{ij}=2p_i\cdot p_j$, cannot simply be divided out: it goes to zero along the top while $|\mathcal M|^2$ does not, and the target would rise by $10.9$. The factor network
+avoids this because its output is a sum, a coefficient times $S_m$ plus a regular part, and the regular part takes over where $S_m$ vanishes. With the
 hard-emission terms of the massless antenna added, $F_m=2S_m+s_{tg}/s_{\bar tg}+s_{\bar tg}/s_{tg}$ is positive everywhere, and the target changes by $0.107$ over the
-whole limit. No network has been trained on $F_m$ yet, so that it cures the error is not shown.
+whole limit. No network has been trained on $F_m$, so whether it removes the error is not shown.
 % src: python3 analysis/kit_benchmark/deadcone_cause.py @ad9dd7a15
 % claim: none.fall=1.57
 % claim: emission.fall=1.84
@@ -20557,9 +20559,9 @@ from scratch on $10^5$ bulk events. The axis writes $\ln$ as $\log$.}
 
 In the other regions of $t\bar tg$ no median error is worse. Against the factor network at $\eta=0.0023$ the final setup is better in the core, $7.54\times10^{-4}$ against $1.02\times10^{-3}$, in the deepest
 soft bin, $0.066$ against $0.655$, and at the threshold of the top pair, $9.11\times10^{-4}$ against $6.28\times10^{-3}$. From the one at
-$\eta=0.012$ it is not separated in any of the three ($r=0.813$, $0.427$ and $0.273$, bars $1.46$, $5.87$ and $6.20$). The mean squared error, dominated by the few events along a top,
+$\eta=0.012$ it is not separated in any of the three ($r=0.813$, $0.427$ and $0.273$, bars $1.46$, $5.87$ and $6.20$). The mean squared error
 is worse over the whole bulk, $1.19\times10^{-4}$ against $1.03\times10^{-5}$ and $6.67\times10^{-6}$, while in the core it is better than both
-(Fig.~\ref{fig:kit-final-ttg-scalars}). It is also worse in the three soft bins with the largest $x$ (Fig.~\ref{fig:kit-final-ttg}). Of the $48$ scores of the benchmark, three per
+(Fig.~\ref{fig:kit-final-ttg-scalars}). In this measure it is also worse in the three soft bins with the largest $x$ (Fig.~\ref{fig:kit-final-ttg}). Of the $48$ scores of the benchmark, three per
 stratum and the three fitted powers, $19$ and $21$ are worse, $17$ and $19$ of them along the top. The other two are the $99$th
 percentile in the soft stratum of largest $x$ and the weighted error of the bulk (Fig.~\ref{fig:kit-final-ttg-bench}). We applied the rule to these scores after the data were seen.
 % src: python3 analysis/kit_benchmark/kit41_read.py @6b8706cb5
@@ -20594,10 +20596,10 @@ percentile in the soft stratum of largest $x$ and the weighted error of the bulk
 \includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_mse_soft_x.pdf}
 \includegraphics[width=0.48\linewidth]{../analysis/kit_benchmark/figs/rerun_final/seeds/finalA_ttg_mse_threshold_beta.pdf}
 \caption{Median $|\ln(|\mathcal M|^2_{\rm pred}/|\mathcal M|^2_{\rm true})|$ (first three panels) and mean of its square (last three) per bin on $e^+e^-\to t\bar tg$ for the networks of
-Fig.~\ref{fig:kit-final-ttg-me2}, against $1-\cos\theta_{tg}$ between gluon and top, the soft $x=2E_g/\sqrt s$ and the velocity $\beta$ of a top in the rest frame of the top pair.
+Fig.~\ref{fig:kit-final-ttg-me2}, against $1-\cos\theta_{tg}$ between gluon and top (at $x=2E_g/\sqrt s$ between $0.2$ and $0.4$), the soft $x$ and the velocity $\beta$ of a top in the rest frame of the top pair.
 slim $R$: L-GATr slim on the target $R$, the final setup; LLoCa + Maitre: LLoCa with the asymptotic factor in its output, at two learning rates $\eta$.
 All from scratch on $10^5$ bulk events. Points: the median of three seeds; error bars: the lowest to the highest seed. bulk events' range: the span of the variable over $10^5$ bulk events.}
-% allow: 1 2 2E 10^5 because they are exponents and factors of the formulas and the training size
+% allow: 1 2 2E 0.2 0.4 10^5 because they are exponents and factors of the formulas, the stratum's range of x and the training size
 \label{fig:kit-final-ttg}
 % src: python3 analysis/kit_benchmark/kit41_figs.py err mse @ad9dd7a15
 \end{figure}
@@ -20911,7 +20913,7 @@ line separates the analytic NLO reference (left) from the MadGraph one (right).}
 % src: python3 tools/kit_threshold_scan.py figure analysis/kit_benchmark/data/rerun_final/kit_threshold_scan_seeds34.json --out analysis/kit_benchmark/figs/rerun_final/thrscan/threshold_scan_seeds --runs kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed42,kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed43,kit_A_ee_tt_virt_finite_n100000_t1831_final_slim_vbsu_seeds_seed44 kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed42,kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed43,kit_A_ee_tt_virt_finite_n100000_t1831_hpo_asym_cont_seeds_seed44 --labels 'slim $V/B-U$' 'LLoCa + Maitre factor' --colors vermillion orange @a5e730f7c
 \end{figure}
 
-Fine-tuning from a pretraining with the target's family held out does not improve on the final setup from scratch.
+Fine-tuning from a pretraining with the target's family held out does not improve on the final setup from scratch in the bulk or in the collinear limits; in the soft limit of $u\bar ugg$ its mean squared error is lower.
 From the network pretrained without $q\bar qg$ processes, the $u\bar ug$ fine-tune is worse in the core ($r=2.23$, bar
 $1.22$), in the whole bulk ($r=2.00$, bar $1.27$) and in every collinear bin, $2.33\times10^{-3}$ against $1.07\times10^{-3}$ in
 the deepest; in the soft bins the seeds do not separate the two ($r=0.97$, bar $2.83$ in the deepest;
@@ -21068,7 +21070,7 @@ above the earlier run's. The scored step moves the core error by more than the d
 $5.29\times10^{-4}$, close to the earlier $5.53\times10^{-4}$, with the same constant offset, $+5.2\times10^{-4}$. At the final step 1831 it is at
 $1.67\times10^{-4}$ with an offset of $+8.7\times10^{-5}$. This is one
 training, the new seeds have no checkpoint at step 1800 to compare, and the $u\bar ugg$ drift is not tested. On $t\bar tg$ the new seed of the factor network at
-$\eta=0.0023$ is at $0.72$ to $0.79$ of its earlier run in the core, the whole bulk and the deepest soft bin, also outside its seed spread. Every comparison above
+$\eta=0.0023$ is at $0.72$ to $0.79$ of its earlier run in the core, the whole bulk and the deepest soft bin, also outside its seed spread. The $u\bar ugg$ fine-tune is within its seed spread of the earlier run in the core and the whole bulk, and at $0.970$, $0.966$ and $1.067$ of it in the deepest gluon-pair, quark-gluon and soft bins, outside a very narrow spread. Every comparison above
 uses the new seeds, except the runs the captions name as earlier or as one seed.
 % src: python3 analysis/kit_benchmark/seed_bars.py @a5e730f7c
 % claim: ee_uug_me2.repro.slimR_A.coll_y.ratio=0.85
@@ -21092,6 +21094,9 @@ uses the new seeds, except the runs the captions name as earlier or as one seed.
 % src: python3 analysis/kit_benchmark/kit41_read.py @6b8706cb5
 % claim: repro.factor_1668.core.ratio=0.79
 % claim: repro.factor_1668.soft_x.ratio=0.72
+% claim: repro.slim_ft.coll_gg_y.ratio=0.970
+% claim: repro.slim_ft.coll_qg_y.ratio=0.966
+% claim: repro.slim_ft.soft_x.ratio=1.067
 % allow: 0.0023 0.1 36 72 1800 1831 42 because they are the learning rate, the match we take as reproduction in percent, steps and the seed
 
 \section{catalog\_v2, first pretraining: the census and what it exposes}\label{sec:catv2-census}
