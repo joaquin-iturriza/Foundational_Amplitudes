@@ -1,0 +1,92 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "$g\\,g$ collinear",
+   "arm": "a0",
+   "x": 0.0007846645211644354,
+   "xerr": [
+    8.838113094267186e-05,
+    2.9611160880405052e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$g\\,g$ collinear",
+   "arm": "a2",
+   "x": 0.0007353339623397126,
+   "xerr": [
+    0.0002484671369195057,
+    0.00021907755036520982
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$q\\,g$ collinear",
+   "arm": "a0",
+   "x": 0.00387186427637487,
+   "xerr": [
+    7.068225795214822e-05,
+    6.956249210476884e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$q\\,g$ collinear",
+   "arm": "a2",
+   "x": 0.002896732945226188,
+   "xerr": [
+    5.727352502715721e-05,
+    7.987235445261476e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "soft",
+   "arm": "a0",
+   "x": 2.4478228116908696e-05,
+   "xerr": [
+    1.957018033449387e-05,
+    0.00013177652476148438
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "soft",
+   "arm": "a2",
+   "x": 0.0014173962921040228,
+   "xerr": [
+    0.0005720467252321448,
+    4.964964603937361e-05
+   ]
+  }
+ ],
+ "arms": {
+  "a0": {
+   "color": "green",
+   "marker": "^",
+   "label": "slim $R$, fine-tuned",
+   "dy": 0.15
+  },
+  "a2": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$, from scratch",
+   "dy": -0.15
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$|p_{\\rm pred}-p_{\\rm true}|$",
+ "row_in": 0.26,
+ "band": 2.5,
+ "join": false,
+ "legend": "upper left",
+ "legend_pt": "min",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ft_uugg_bench_exponent_seeds"
+}

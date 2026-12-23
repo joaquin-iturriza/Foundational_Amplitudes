@@ -1,0 +1,112 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "bulk",
+   "arm": "a0",
+   "x": 6.600379593043404e-06,
+   "xerr": [
+    8.141986467166087e-07,
+    3.685520516452271e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "bulk",
+   "arm": "a2",
+   "x": 1.453855807913409e-06,
+   "xerr": [
+    6.508662661727494e-07,
+    1.1228906478098186e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$g\\,g$ collinear",
+   "arm": "a0",
+   "x": 0.003772252871471409,
+   "xerr": [
+    0.00011841036561209984,
+    6.873080862778141e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$g\\,g$ collinear",
+   "arm": "a2",
+   "x": 0.008680700188481345,
+   "xerr": [
+    0.002273674005068108,
+    0.0007134663479717862
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$q\\,g$ collinear",
+   "arm": "a0",
+   "x": 0.02330518210819261,
+   "xerr": [
+    0.00147284904939491,
+    2.046643637267087e-05
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$q\\,g$ collinear",
+   "arm": "a2",
+   "x": 0.01337802529481135,
+   "xerr": [
+    0.0011923741424416118,
+    0.00010229634857250418
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "soft",
+   "arm": "a0",
+   "x": 0.004928999873157653,
+   "xerr": [
+    0.001981503777257641,
+    0.002474627111053389
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "soft",
+   "arm": "a2",
+   "x": 0.03699441377119408,
+   "xerr": [
+    0.0019060599616839771,
+    0.023749849220458752
+   ]
+  }
+ ],
+ "arms": {
+  "a0": {
+   "color": "green",
+   "marker": "^",
+   "label": "slim $R$, fine-tuned",
+   "dy": 0.15
+  },
+  "a2": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$, from scratch",
+   "dy": -0.15
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$|\\langle\\log_{10}(|\\mathcal{M}|^2_{\\rm pred}/|\\mathcal{M}|^2_{\\rm true})\\rangle|$",
+ "row_in": 0.26,
+ "band": 2.5,
+ "join": false,
+ "legend": "upper left",
+ "legend_pt": "min",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ft_uugg_bench_bias_seeds"
+}

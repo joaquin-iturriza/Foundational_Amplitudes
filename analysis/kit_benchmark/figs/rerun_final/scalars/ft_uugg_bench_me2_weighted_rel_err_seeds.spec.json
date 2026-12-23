@@ -1,0 +1,112 @@
+{
+ "kind": "rows",
+ "records": [
+  {
+   "panel": 0,
+   "row": "bulk",
+   "arm": "a0",
+   "x": 0.010778206998522978,
+   "xerr": [
+    2.102840689377841e-06,
+    0.0005503283404730726
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "bulk",
+   "arm": "a2",
+   "x": 0.004987981222570575,
+   "xerr": [
+    0.0003216391908609905,
+    0.0006352558496842955
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$g\\,g$ collinear",
+   "arm": "a0",
+   "x": 0.2086220782773837,
+   "xerr": [
+    0.03263296950630101,
+    0.018543840071097356
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$g\\,g$ collinear",
+   "arm": "a2",
+   "x": 0.14520306275078243,
+   "xerr": [
+    0.008368656091397947,
+    0.01180860994588373
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$q\\,g$ collinear",
+   "arm": "a0",
+   "x": 0.04859574498704206,
+   "xerr": [
+    0.0005882711666615748,
+    0.0005051994138598123
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "$q\\,g$ collinear",
+   "arm": "a2",
+   "x": 0.04021456316973501,
+   "xerr": [
+    0.000832345058625214,
+    0.00041655751566547355
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "soft",
+   "arm": "a0",
+   "x": 0.08256318279870768,
+   "xerr": [
+    0.005262811609904425,
+    0.005857873806052141
+   ]
+  },
+  {
+   "panel": 0,
+   "row": "soft",
+   "arm": "a2",
+   "x": 0.16260531644661017,
+   "xerr": [
+    0.032774048467190564,
+    0.004922297486204985
+   ]
+  }
+ ],
+ "arms": {
+  "a0": {
+   "color": "green",
+   "marker": "^",
+   "label": "slim $R$, fine-tuned",
+   "dy": 0.15
+  },
+  "a2": {
+   "color": "vermillion",
+   "marker": "s",
+   "label": "slim $R$, from scratch",
+   "dy": -0.15
+  }
+ },
+ "panels": [
+  {
+   "label": ""
+  }
+ ],
+ "xscale": "log",
+ "xlabel": "$\\sum||\\mathcal{M}|^2_{\\rm pred}-|\\mathcal{M}|^2_{\\rm true}|\\,/\\,\\sum|\\mathcal{M}|^2_{\\rm true}$",
+ "row_in": 0.26,
+ "band": 2.5,
+ "join": false,
+ "legend": "upper left",
+ "legend_pt": "min",
+ "out": "analysis/kit_benchmark/figs/rerun_final/scalars/ft_uugg_bench_me2_weighted_rel_err_seeds"
+}

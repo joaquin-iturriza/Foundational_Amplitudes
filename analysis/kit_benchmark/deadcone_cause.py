@@ -1,0 +1,78 @@
+"""kit_benchmark: why the final setup misses the fall of |M|^2 towards the top's direction in e+e- -> t t~ g, read from
+networks that exist (no training). ln(|M|^2/F) against 1 - cos theta_tg, each curve less its value in the bin at 0.08:
+
+  target   the exact |M|^2 over the factor F each network's target divides out, and what the network predicts for it:
+             none      LLoCa on ln|M|^2, one seed (kit_zoom.json "scratch")
+             emission  LLoCa on |M|^2 times the emission scales (physics_scales.qperp_logs), one seed ("emis_m")
+             antenna   L-GATr slim on R, F = s^2/(s_tg s_t~g), three seeds (kit_zoom_kit41.json "final")
+  F_m      the same exact |M|^2 over candidate factors no network has trained on:
+             eikonal   S = s_tt~ s/(s_tg s_t~g) - m^2 s/s_tg^2 - m^2 s/s_t~g^2, the massive eikonal, 0 at theta = 0
+             massive   2 S + s_tg/s_t~g + s_t~g/s_tg, positive everywhere; at m = 0 the full q q~ g antenna
+
+|M|^2 and the predictions are kit_zoom.py's medians per bin; ln F is the median over events drawn as the stratum is
+(tools/kit_ttg.py, x in [0.2, 0.4]), so ln(|M|^2/F) is a difference of medians. "missed": the share of the target's fall
+the network does not follow, (prediction - truth in the deepest bin)/(fall of ln(|M|^2/F) from 0.08 to the deepest bin).
+
+    python3 analysis/kit_benchmark/deadcone_cause.py   # figure scalars/ttg_deadcone_target, JSON last line"""
+import json, os, sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from kit41_figs import LIM, PROC, TTG, Z41, draw  # noqa: E402
+from kit_ttg import SQRTS, bulk, dot, stratum  # noqa: E402
+from physics_scales import qperp_logs  # noqa: E402
+from seed_bars import load  # noqa: E402
+
+M, LN = 172.5, np.log(10)
+
+
+def factors(ev):
+    t, b, g = ev[:, 2], ev[:, 3], ev[:, 4]
+    s, tg, bg, tb = SQRTS ** 2, 2 * dot(t, g), 2 * dot(b, g), 2 * dot(t, b)
+    S = tb * s / (tg * bg) - M ** 2 * s / tg ** 2 - M ** 2 * s / bg ** 2
+    F = {"none": np.zeros(len(ev)), "emission": -qperp_logs(ev), "antenna": np.log(s ** 2 / (tg * bg)),
+         "eikonal": np.log(np.clip(S, 1e-300, None)), "massive": np.log(2 * np.clip(S, 0, None) + tg / bg + bg / tg)}
+    x, xb = 1 - 2 * t[:, 0] / SQRTS, 1 - 2 * b[:, 0] / SQRTS   # self-check: s_tg = s (1 - 2 E_t~/sqrt s), also with masses
+    assert np.allclose(tg, s * xb, rtol=1e-6) and np.allclose(bg, s * x, rtol=1e-6)
+    return F
+
+
+def main():
+    z = {"new": load(Z41)[TTG]["fams"]["coll_tg"]["all"], "old": load("kit_zoom.json")[TTG]["fams"]["coll_tg"]["all"]}
+    x = np.array(z["new"]["x"]); truth = LN * np.array(z["new"]["truth"]); n = len(x) - 1
+    assert np.allclose(z["old"]["truth"], z["new"]["truth"])
+    rng = np.random.default_rng(0); lF = {k: [] for k in factors(bulk(10, M, rng))}
+    for c in x:   # events at the bin's own 1 - cos theta
+        for k, v in factors(stratum("coll_tg", c * 0.999, c * 1.001, 20000, M, rng)[0]).items():
+            lF[k].append(np.median(v))
+    recs, out = [], {}
+    NET = {"none": ("old", "scratch"), "emission": ("old", "emis_m"), "antenna": ("new", "final")}
+    for k, f in lF.items():
+        T = truth - np.array(f); T0 = T[n]; fall = float(T0 - T[0])
+        out[k] = {"fall": fall, "range": float(T.max() - T.min())}
+        if k == "eikonal":   # rises by 11: numbers only, it would flatten every other curve
+            continue
+        recs += [{"arm": k + "_t", "x": float(a), "y": float(b - T0)} for a, b in zip(x, T)]
+        if k in NET:
+            c, a = NET[k]
+            e = LN * np.array([r["pred"] for r in z[c]["arms"][a]]) - truth   # [seeds x bins]
+            p = np.median(e, 0) + T - T0
+            recs += [{"arm": k, "x": float(q), "y": float(v)} for q, v in zip(x, p)]
+            out[k].update(error=float(np.median(e[:, 0])), seeds=len(e), missed=float(np.median(e[:, 0]) / fall))
+    st = {"none": ("grey", "o", r"$F=1$"), "emission": ("orange", "D", r"$F=1/q_\perp^2$"), "antenna": ("vermillion", "s", r"$F=s^2/(s_{tg}s_{\bar tg})$"),
+          "massive": ("green", None, r"$F=2S_m+\frac{s_{tg}}{s_{\bar tg}}+\frac{s_{\bar tg}}{s_{tg}}$")}
+    arms = {}
+    for k, (c, m, l) in st.items():
+        arms[k + "_t"] = {"label": l, "color": c, "marker": None}
+        if m:
+            arms[k] = {"label": None, "color": c, "marker": m, "line": ""}
+    arms["k"] = {"label": "network", "color": "black", "marker": "o", "line": "", "key": True}
+    draw({"kind": "metric", "records": recs, "arms": arms, "xscale": "log", "xlabel": LIM["coll_tg"][1], "process": PROC, "process_loc": "lower right", "legend": "upper left", "legend_pt": "min",
+          "h_mult": 1.6, "ylim": [-2.3, None], "fit_top": True, "fit_pad": 0.06, "ylabel": r"$\log(|\mathcal{M}|^2/F)-\log(|\mathcal{M}|^2/F)_{0.08}$"}, "scalars/ttg_deadcone_target")
+    print(json.dumps(out, indent=1).replace("\n", " "))
+
+
+if __name__ == "__main__":
+    main()
