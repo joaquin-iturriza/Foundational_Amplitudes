@@ -5,8 +5,10 @@
   ratios  q of the pairs a, b, c at both reads, the step exchanged from 3540 beside from 23320 (step 24)
   groups  the distance from the start per block and head at k = T, traj's columns
   final, final_mse   every run of the step beside its unchanged runs: test at the lowest-loss checkpoint, validation at the last step
-  response   after the data (no pair's step is matched): the change of the output per optimizer step over the unchanged run's, after the lr is changed at 3540 and at 23320
-    python3 analysis/ft_edge/s27_fig.py [--claims]   data/s27_fig.json, figs/ft_edge_s27_{traj,lastblock,start,ratios,groups,final,final_mse,response}.{png,pdf}
+  response   after the data (no pair's step is matched): the change of the output per optimizer step over that step's lr, the lr changed at 3540 and at 23320
+  weights    along the training: the distance of the output layer and of the blocks from the start, and the last block's CKA with it
+  swap       the slowed row alone: the output layer and the blocks of step 4 and of step k exchanged
+    python3 analysis/ft_edge/s27_fig.py [--claims]   data/s27_fig.json, figs/ft_edge_s27_{traj,lastblock,start,ratios,groups,final,final_mse,response,weights,swap}.{png,pdf}
 """
 import json, os, subprocess, sys
 
@@ -143,25 +145,55 @@ def fig_final(tr, un):
     F.draw(d, ("test_mse", "val_mse"), "final_mse", r"MSE$(\ln V/B)$", [1e-11, 1e-3], FINAL, "s27", 2.4)
 
 
-def fig_response(tr, probe):
-    arms = {a: {**style(own(a)), "label": l, "line": ":" if "up" in a else "--" if a == "S_down" else "-", "open": a == "S_down"} for a, l in
-            (("S_up", "scratch, own $\\mu$, $\\sigma$, lr $\\times7.65$"), ("S_down", "scratch, own $\\mu$, $\\sigma$, lr $/7.65$"),
-             ("SPatS_down", "scratch, parent's $\\mu$, $\\sigma$, lr $/7.65$"), ("LP_down", "fine-tuned, fitted head, lr $/4.55$"))}
+def fig_response(tr, probe, un):
+    """the output's change per step over the lr of that step, in units of the peak lr: flat if a step at one lr moves the output as much at every k"""
+    late = ("S_up", "SPatS_down", "LP_down")
+    d = R.per_lr(tr, probe, un, late, each=True)
     rec, out = [], {}
-    for i, end in enumerate(("3540", "")):
+    for i, arms in enumerate(((*A24.CTL, *A), (*A24.CTL, *late))):
         for a in arms:
-            x, c = a + end, own(a)
-            if x not in tr:
-                continue
-            y = {k + 1: [tr[x][s][k + 1]["D"] / tr[c][s][k + 1]["D"] for s in SEEDS] for k in A24.PAIRS}
-            if end:
-                y |= {k: [probe[x][s][k] / probe[c][s][k] for s in SEEDS] for k in R.PROBE}
-            for k, v in sorted(y.items()):
-                rec.append({"panel": i, "arm": a, "x": k / T, "y": gm(v), "yerr": bars(v)})
-                out.setdefault(x, {})[str(k)] = R.r3(gm(v))
-    plot("response", {"arms": arms, "records": rec, "xscale": "linear", "ncols": 3, "process_loc": "lower left",
-                      "panels": [{"label": l, "loc": "upper left", "ylabel": "RMS$(\\Delta f)$ per step,\nchanged / unchanged", "yscale": "log", "xlabel": "$k/T$", "xlim": x, "ylim": [0.03, 60], "hlines": [7.65, 1, 1 / 4.55, 1 / 7.65]}
-                                 for l, x in (("lr changed at $k=3540$", [0.1, 1.02]), ("lr changed at $k=23320$", [0.1, 1.02]))]})
+            for k, v in d.get(a, {}).items():
+                if i == 0 or k > 23320 or a in A24.CTL:
+                    rec.append({"panel": i, "arm": a.replace("3540", ""), "x": k / T, "y": gm(v), "yerr": bars(v)})
+    for a in (*A, *late):   # the same change as a ratio to the unchanged run's, the lr's own change not divided out
+        out[a] = {str(k): R.r3(gm([x * R.LR(tr, un, a, s, q) / (y * R.LR(tr, un, own(a), s, q)) for x, y, s in zip(v, d[own(a)][k], SEEDS)]))
+                  for k, v in d[a].items() for q in [k if k in R.PROBE else k - 1]}
+    arms = {a.replace("3540", ""): style(a) for a in (*A24.CTL, *A)}
+    key = {"color": "grey", "marker": None, "key": True}
+    P = [{"label": l, "loc": "upper right", "ylabel": r"RMS$(\Delta f)\,\eta_{\max}/\eta(k)$", "yscale": "log", "xlabel": "$k/T$", "xlim": [0.1, 1.02]}
+         for l in ("every lr changed at $k=3540$", "every lr changed at $k=23320$")]
+    same_y(rec, P, ((0, 1),))
+    plot("response", {"arms": {**arms, "down": {**key, "label": "smaller lr", "line": "--"}, "up": {**key, "label": "larger lr", "line": ":"}},
+                      "records": rec, "xscale": "linear", "ncols": 3, "panels": P})
+    return out
+
+
+def fig_weights(cols):
+    """along the training, for the runs changed and unchanged: the distance from the start of the output layer and of the eight blocks, and the last block's CKA with the start"""
+    Q = ((r"$\Delta_{\rm head}(k,0)$", lambda x: x["dist_rel"]["head"], "log"), (r"$\Delta_{\rm blocks}(k,0)$", lambda x: gm([x["dist_rel"][f"block{b}"] for b in range(8)]), "log"),
+         ("CKA of block 7 with the start", lambda x: x["cka"]["b7"], "linear"))
+    rec, P = [], []
+    for r, (y, f, sc) in enumerate(Q):
+        for i, d in enumerate(cols):
+            rec += points(d, 2 * r + i, f, lambda k: k >= K0)
+            P.append({"label": PANEL[i] if r == 0 else "", "loc": "lower right", "ylabel": y, "yscale": sc, "xlabel": "$k/T$"})
+    same_y(rec, P, ((0, 1), (2, 3)))
+    for i in (4, 5):
+        P[i]["ylim"] = [0, 1.05]
+    plot("weights", {"arms": legend(cols), "records": rec, "xscale": "linear", "ncols": 2, "panels": P, "process_loc": "upper left"})
+
+
+def fig_swap(d):
+    """the slowed output row alone: the output layer of step 4 on the blocks of step k, and the layer of step k on the blocks of step 4, each over the network's own error"""
+    Q = (("head of step 4, blocks of step $k$", "head_k1_body_k"), ("head of step $k$, blocks of step 4", "head_k_body_k1"))
+    rec, out = [], {}
+    for i, (_, q) in enumerate(Q):
+        f = lambda x: x["swap"][q] / x["val"]["med_r"] if "swap" in x else np.nan
+        rec += points(d, i, f, lambda k: k > 4)
+        out[q] = {a: {str(k): R.r3(gm([f(x[k]) for x in v.values()])) for k in (120, K0, T)} for a, v in d.items()}
+    P = [{"label": l, "loc": "upper left", "ylabel": r"$\mathrm{med}_{\rm val}|\ln r|$, exchanged / own", "yscale": "log", "xlabel": "$k/T$", "hlines": [1]} for l, _ in Q]
+    same_y(rec, P, ((0, 1),))
+    plot("swap", {"arms": legend([d]), "records": rec, "xscale": "log", "ncols": 3, "panels": P, "process_loc": "lower right"})
     return out
 
 
@@ -170,14 +202,15 @@ def main():
     tr = A24.ended(tr)[0]
     un = {a: {s: x for s, x in v.items() if np.isfinite(x.get(T, {}).get("val", {}).get("med_r") or np.nan)} for a, v in un.items()}
     q = lambda f, x, y: dict(zip(("ratio", "band"), map(R.r3, R.paired([f(un[x][s][T]) for s in R.SIX], [f(un[y][s][T]) for s in R.SIX]))))
-    out = {"response": fig_response(tr, probe),   # after the data, no label: the last block and the head's distance with the slowed row, at k = T
+    out = {"response": fig_response(tr, probe, un),   # after the data, no label: the last block and the head's distance with the slowed row, at k = T
            "head0": {a: {"last_block": q(R.last, a, own(a)), "dist_head": q(lambda x: x["dist_rel"]["head"], a, own(a))} for a in B}}
+    cols = curves(tr, un)
+    out["swap"] = fig_swap(cols[1])
     json.dump(out, open(os.path.join(DATA, "s27_fig.json"), "w"), indent=1)
     if "--claims" in sys.argv:
         return print(json.dumps(out))
     fig_final(tr, un)
-    cols = curves(tr, un)
-    fig_traj(cols), fig_start(cols[1]), fig_groups(cols)
+    fig_weights(cols), fig_traj(cols), fig_start(cols[1]), fig_groups(cols)
     fig_ratios(json.load(open(os.path.join(DATA, "s27_read.json")))["A"]["pairs"], json.load(open(os.path.join(DATA, "s24_read.json")))["pairs"])
 
 

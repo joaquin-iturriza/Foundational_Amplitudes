@@ -194,15 +194,15 @@ def LR(tr, un, a, s, k):
     return (tr[a][s].get(k) or un[a][s][k])["lr"][0]
 
 
-def per_lr(tr, probe, un):
-    """after the first read, no label: D over the lr of that step in units of PEAK, per arm and step, geometric mean over the seeds: how much one step at one lr moves the output"""
+def per_lr(tr, probe, un, more=(), each=False):
+    """after the first read, no label: D over the lr of that step in units of PEAK, per arm and step, geometric mean over the seeds (each: the seeds): how much one step at one lr moves the output"""
     out = {}
-    for a in (*A24.CTL, *A, *M40.values()):
+    for a in (*A24.CTL, *A, *M40.values(), *more):
         if set(SEEDS) <= set(tr.get(a, {})):
             y = {k: [probe[a][s][k] / LR(tr, un, a, s, k) for s in SEEDS] for k in PROBE
                  if all(k in probe.get(a, {}).get(s, {}) for s in SEEDS)}
             y |= {k + 1: [tr[a][s][k + 1]["D"] / LR(tr, un, a, s, k) for s in SEEDS] for k in A24.PAIRS if all(tr[a][s][k + 1].get("D") for s in SEEDS)}
-            out[a] = {str(k): r3(gm(v) * PEAK) for k, v in sorted(y.items())}
+            out[a] = {k: [x * PEAK for x in v] if each else r3(gm(v) * PEAK) for k, v in sorted(y.items())}
     return out
 
 

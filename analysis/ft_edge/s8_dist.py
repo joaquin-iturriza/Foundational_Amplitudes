@@ -9,7 +9,7 @@ A third figure (D613: MSE and per-region errors beside them): per arm at the sel
 MSE(ln V/B) = mean r^2 and the median |r| in the four regions of readout.REG, from data/step<set>_read.json (readout.py
 collect), each the geometric mean over seeds with the lowest-highest seed as a bar (D254).
 
-    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
+    python3 analysis/ft_edge/s8_dist.py s15r|s14r|s16r|s17r|s18r|s22b|s23|s27     -> figs/ft_edge_<set>_{delta,truepred,measures}.png/.pdf, data/<set>_{...}_spec.json
 """
 import json, os, subprocess, sys
 
@@ -51,16 +51,26 @@ SETS["s22b"] = {a: (lab, c) for a, (lab, c, _) in S22B.LAB.items()}
 PANELS["s22b"] = list(S22B.COLS)
 import s23_fig as S23  # noqa: E402   step 23: the second search's two settings beside step 21's S and SP
 SETS["s23"] = {a: (lab, c) for a, (lab, c, _) in S23.LAB.items()}
-JOIN = {"s22b": ("s21", "s22b"), "s23": ("s21", "s23")}   # a set read from several rereads
+# step 27: the network is the panel (its colour in step 27's other figures for the unchanged runs), the change of the lr the colour and line
+_S27 = {"up3540": (r"every lr $\times7.65$ from step 3540", "grey", ":"), "down3540": ("every lr smaller from step 3540", "black", "--"),
+        "head0": (r"output row's lr $/37.5$ from step 0", "purple", "-.")}
+_OWN27 = {"S": (r"scratch, target's $\mu$, $\sigma$", "blue"), "SPatS": (r"scratch, parent's $\mu$, $\sigma$", "green"), "LP": ("fine-tuned, fitted head", "sky")}
+PANELS["s27"] = [("S", "S_up3540", "S_down3540"), ("SPatS", "SPatS_down3540", "SPatS_head0"), ("LP", "LP_down3540", "LP_head0")]
+SETS["s27"] = {a: _S27[a.split("_")[1]] if "_" in a else (_OWN27[a][0] + ", unchanged", _OWN27[a][1]) for pn in PANELS["s27"] for a in pn}
+PANEL_NAMES = {"s27": [_OWN27[pn[0]][0] for pn in PANELS["s27"]]}
+JOIN = {"s22b": ("s21", "s22b"), "s23": ("s21", "s23"), "s27": ("s21", "s27")}   # a set read from several rereads
 NAME = {**S22B.NEW, "SPh": "H", "SPm": "M"}
 # the true-against-predicted figure's arms, where a set has more than one ratio panel shows: the fine-tune and the
 # network from scratch at the two settings compared, and the reference
-TALL = {"s22b": 1.7, "s23": 1.2}   # the legend box's height in plot boxes: eight two-line names
+TALL = {"s22b": 1.7, "s23": 1.2, "s27": 1.2}   # the legend box's height in plot boxes: eight two-line names
 TP_ARMS = {"s22b": {"S": r"scratch, target's $\mu$, $\sigma$, batch 385", "SPatS": r"scratch, parent's $\mu$, $\sigma$, batch 385",
                     "LP": "fine-tuned, fitted head, batch 385", "SP*": r"scratch, parent's $\mu$, $\sigma$, batch 710",
                     "LP*": "fine-tuned, fitted head, batch 710"},
            "s23": {"S": r"scratch, target's $\mu$, $\sigma$, batch 385", "SP": r"scratch, parent's $\mu$, $\sigma$, batch 290", "H": r"scratch, parent's $\mu$, $\sigma$, batch 177",
-                   "M": r"scratch, parent's $\mu$, $\sigma$, batch 2148", "LPh": "fine-tuned, fitted head, batch 177"}}
+                   "M": r"scratch, parent's $\mu$, $\sigma$, batch 2148", "LPh": "fine-tuned, fitted head, batch 177"},
+           "s27": {"S": _OWN27["S"][0], "SPatS": _OWN27["SPatS"][0], "SPatS_head0": _OWN27["SPatS"][0] + "\noutput row's lr $/37.5$",
+                   "LP": _OWN27["LP"][0], "LP_head0": _OWN27["LP"][0] + "\noutput row's lr $/37.5$"}}
+TP_LOOK = {"s27": {"SPatS_head0": {"color": "vermillion", "line": "--"}, "LP_head0": {"color": "purple", "line": "--"}}}
 # a set's arms whose test predictions are not their trained network (s16_read.SEL_INVALID): left out of every figure
 INVALID = {"s16r": set(s16_read.SEL_INVALID)}
 NB = 40      # source: display only (no number is read from it): 40 bins keep ~125 of 5000 events per bin
@@ -76,6 +86,7 @@ def per_arm(s):
             by.setdefault(a, []).append(v)
     n = {a: len(v) for a, v in by.items()}
     assert s != "s23" or all(n.get(a) == k for a, k in {"S": 6, "SP": 6, "H": 6, "M": 6, "LPh": 3}.items()), n   # the captions' seeds
+    assert s != "s27" or all(n.get(a) == (3 if "3540" in a else 6) for a in SETS[s]), n
     return by
 
 
@@ -116,8 +127,8 @@ def spec(s):
              "ncols": len(PANELS.get(s, [None])) + 1, "legend_spare": True, "process": proc, "process_loc": "upper right",
              "xlabel": r"$\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
              "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
-             "panels": [{"label": "", "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
-                         "yscale": "linear"} for _ in PANELS.get(s, [None])]}
+             "panels": [{"label": nm, "ylabel": r"$\frac{1}{N}\,dN/d\log_{10}|\ln((V/B)_{\rm pred}/(V/B)_{\rm true})|$",
+                         "yscale": "linear"} for nm in PANEL_NAMES.get(s, [""] * len(PANELS.get(s, [None])))]}
     truep = {"kind": "truepred", "out": f"analysis/ft_edge/figs/ft_edge_{s}_truepred", "records": tp,
              "arms": {a: {k: v for k, v in arms[a].items() if k != "marker"} for a in arms_of if a in by},
              "process": proc, "xlabel": r"$\ln(V/B)$", "legend_cell": True,
@@ -125,7 +136,7 @@ def spec(s):
              "truth_band": r"ratio $1\pm1/\sqrt{N_{\rm true}}$"}   # a scale on the ratio (cold read) holding every bin
     if s in TP_ARMS:
         truep["records"] = [d for d in tp if d["arm"] in TP_ARMS[s]]
-        truep["arms"] = {a: dict(truep["arms"][a], label=lab) for a, lab in TP_ARMS[s].items()}
+        truep["arms"] = {a: dict(truep["arms"][a], label=lab, **TP_LOOK.get(s, {}).get(a, {})) for a, lab in TP_ARMS[s].items()}
     if s in KEYED:   # eight full names do not fit the legend's box: colour keys the arm, line the loss
         for a in arms:
             arms[a]["label"] = None
@@ -139,6 +150,15 @@ def spec(s):
         truep["ratio_ticks"] = [0, 1, 2, 4]
     if s in TALL:
         delta["spare_h_mult"] = TALL[s]
+    if s == "s27":   # one entry per change of the lr
+        delta["process_loc"] = "upper left"
+        delta["ylim"] = [-0.9, 4.8]
+        for pn in delta["panels"]:
+            pn["loc"] = "lower right"
+        seen = set()
+        for a in delta["arms"].values():
+            a["label"] = None if a.get("label") in seen else a.get("label")
+            seen.add(a["label"])
     if s == "s22b":
         delta["ylim"] = [-0.25, 5.8]
         delta["process_loc"] = "upper left"   # cold read 2026-12-23: the label lay on the fine-tunes' second peaks
@@ -186,7 +206,9 @@ BAND_REF = {"s17r": [("SP", "#D55E00"), ("S", "#0072B2")], "s18r": [("Smu", "#00
 
 def measures_spec(s):
     arms_of, by = SETS[s], measures(s)
-    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB, "s23": S23.LAB}.get(s, {}).items()}   # step 16, 17's markers as in its trajectory figure
+    mk = {a: v[2] for a, v in {"s16r": s16_read.ARMS, "s17r": s17_read.ARMS, "s18r": s18_read.ARMS, "s22b": S22B.LAB, "s23": S23.LAB}.get(s, {}).items()}
+    if s == "s27":
+        mk = {a: {"S": "o", "SPatS": "D", "LP": "v"}[a.split("_")[0]] for a in arms_of}   # step 16, 17's markers as in its trajectory figure
     arms = {a: {"label": lab, "color": c, "marker": mk.get(a, "osDPv^<>"[i % 8]), "ms": 4, "line": ""}
             for i, (a, (lab, c, *_)) in enumerate(arms_of.items()) if a in by}
     rec = []
