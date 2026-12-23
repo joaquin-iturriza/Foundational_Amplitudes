@@ -28,7 +28,7 @@ Sets, per seed s, among the pool events in neither the draw nor the 25: O = outs
  unchanged LP at 45-47, in flight, gets the same pool read when it ends), every ratio with C or LP filled on 42-44, SPatS filled over unchanged on 42-47.
 Rule, fixed now, before the pool is read and before any run; fewer than 3 seeds: no label.
  A0 (no training), on O_ang, each ratio against its own b: g_LP/g_SPatS > b and g_LP/g_C > b: "the fitted head's own"; g_LP/g_SPatS > b and g_C/g_SPatS > b: "the pretraining's"; all three > b: both labels are told;
-  else "no excess of the fine-tune resolved". The same on O_end, told apart. On the val events none of the three is resolved (the design-reviewer's read, seeds 42-44: 2.75 with b 3.91, 2.11 with 2.27, 1.30 with 2.15).
+  g_LP/g_SPatS > b and neither other: "an excess over scratch is resolved, its origin (the fitted head or the pretraining) is not"; g_LP/g_SPatS within b: "no excess of the fine-tune resolved". No label before every seed named here is read or listed as lost. The same on O_end, told apart. On the val events none of the three is resolved (the design-reviewer's read, seeds 42-44: 2.75 with b 3.91, 2.11 with 2.27, 1.30 with 2.15).
  A1, per network and per set: f = g(X filled)/g(X). f < 1/b "extrapolation: the error falls when the sample reaches the ends"; > b "rises"; else "not resolved".
  A2: R2 = mean ln^2 r of LP filled (42-44) over SPatS filled (42-47), geometric means, unpaired, on all pool events in neither draw nor the 25: < 1/b "the fine-tune leads on the squared error too"; > b "the reversal stays"; else "not resolved". The same on val beside it, no label.
  Beside, no label: mean ln^2 r on O; the rise inside the hull at |cos| > 0.99 (3 to 18 times on val, not in the polynomial); the test median at the lowest-val-loss checkpoint; the val median filled over unchanged (expected 1).
@@ -37,6 +37,7 @@ What it changes.
  A0 "the fitted head's own" (whatever A1): next whether its head or its body carries it, on kept checkpoints and without training (a head refitted on the frozen last block with
  the pool's events in the fit, read on O_ang; the same for C and SPatS); then a run that changes that part.
  A0 "the pretraining's": next the parent's own error along cos on its training processes.
+ A0 "its origin is not": C has three seeds against six; next C at seeds 45-47 (step 21's config, 3 runs, 2.6 GPU-h) and the same read again.
  A0 "no excess resolved": the fine-tune's excess outside the training events closes as unresolved, told with its three ratios and bands; no further run for it.
  A1 falls for LP and A2 says "the reversal stays": the ends are not the whole of it; the events that carry R2 are named, by place and by share, from the same pool read (no run).
  A1 falls for LP and A2 is not resolved: told as such with R2 and its band; the second process is read before anything is claimed on the squared error.

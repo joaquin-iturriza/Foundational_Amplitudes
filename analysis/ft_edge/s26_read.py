@@ -3,18 +3,21 @@
     python3 analysis/ft_edge/s26_read.py             data/s26_read.json; a part whose files are missing is named, not read
     python3 analysis/ft_edge/s26_read.py --self-test
 """
-import base64, itertools, json, os, subprocess, sys
+import base64, hashlib, itertools, json, os, re, subprocess, sys
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import s26_edge as E  # noqa: E402
-from s22b_read import band, gm, r3  # noqa: E402
+import readout as RO  # noqa: E402
+from s22b_read import band, final_val, gm, r3, seeds as seeds22  # noqa: E402
 
 DATA, REMOTE = os.path.join(HERE, "data"), "runs/ftedge_s26_start"
 OUT = os.path.join(os.path.dirname(os.path.dirname(HERE)), REMOTE)
 T, K_B = 34000, 3540   # source: the design, as every threshold below
+LOST = {}   # {(arm, seed): the step it blew up at, or why its files cannot be had}: left out of the reads and named
+FILL = {"LP": range(42, 45), "SPatS": range(42, 48)}   # the filled runs' seeds
 name = lambda rd: "_".join(rd.rstrip("/").split("/")[1:3])
 one = lambda x, y=None: float(np.exp(2 * np.std(np.log(x) - (0 if y is None else np.log(y)), ddof=1) / len(x) ** 0.5))   # b, paired by seed
 
@@ -32,12 +35,28 @@ def runs():
 
 def fetch():
     os.makedirs(OUT, exist_ok=True)
-    sh = lambda c: subprocess.run(["site", "run", "ccin2p3", "FA", "--item", "ft_edge", "--", c], capture_output=True, text=True, timeout=300).stdout
-    for f in sh(f"ls {REMOTE}").split():
-        if f.endswith((".npz", ".json")) and not os.path.exists(os.path.join(OUT, f)):
-            line = [x for x in sh(f"echo; echo FT $(base64 -w0 {REMOTE}/{f})").splitlines() if x.startswith("FT ")]
-            open(os.path.join(OUT, f), "wb").write(base64.b64decode(line[0][3:], validate=True))
-            print("fetched", f)
+    def sh(c):
+        return subprocess.run(["site", "run", "ccin2p3", "FA", "--item", "ft_edge", "--", c], capture_output=True, text=True, timeout=300, check=True).stdout.splitlines()
+    md5 = lambda b: hashlib.md5(b).hexdigest()
+    for x in sh(f"cd {REMOTE} && md5sum *.npz *.json 2>/dev/null; true"):
+        m = re.fullmatch(r"([0-9a-f]{32})  (\S+)", x.strip())
+        if m is None:
+            continue
+        h, f = m.groups(); p = os.path.join(OUT, f)
+        if os.path.exists(p) and md5(open(p, "rb").read()) == h:   # the start read rewrites its files
+            continue
+        b = base64.b64decode(next(x for x in sh(f"echo; echo FT $(base64 -w0 {REMOTE}/{f})") if x.startswith("FT "))[3:], validate=True)
+        assert md5(b) == h, f
+        open(p + ".tmp", "wb").write(b); os.replace(p + ".tmp", p)
+        print("fetched", f)
+    tr, ds = {}, [rd for (a, _), rd in runs().items() if a.endswith("_fill")]
+    for blk in "\n".join(sh("; ".join(f"echo; echo 'FT {d}'; cat {d}/trajectory.json" for d in ds) or "true")).split("\nFT ")[1:]:
+        d, body = blk.split("\n", 1)
+        if body.strip().startswith("{"):
+            tr[d.strip()] = json.loads(body.strip())
+    if ds:
+        json.dump(tr, open(os.path.join(DATA, "step26_traj.json"), "w"))
+        print("trajectories", len(tr), "of", len(ds))
 
 
 def pool_values():
@@ -62,9 +81,9 @@ def pool_values():
 
 
 def ratio(v, x, y, m, seeds):
-    """g_x/g_y at T over the seeds both hold, its band paired by seed; None below 3"""
-    ss = [s for s in seeds if all(T in v.get(a, {}).get(s, {}) for a in (x, y))]
-    if len(ss) < 3:
+    """g_x/g_y at T over the design's seeds, its band paired by seed; None while one is neither read nor in LOST, or below 3"""
+    ss = [s for s in seeds if not {(x, s), (y, s)} & set(LOST)]
+    if len(ss) < 3 or not all(T in v.get(a, {}).get(s, {}) for a in (x, y) for s in ss):
         return None
     p, q = ([v[a][s][T][m] for s in ss] for a in (x, y))
     return {"ratio": gm(p) / gm(q), "band": one(p, q), "seeds": ss}
@@ -77,7 +96,9 @@ def a0(ls, lc, cs):
     if None in (ls, lc, cs):
         return "no label"
     own, pre = over(ls) and over(lc), over(ls) and over(cs)
-    return "; ".join(["the fitted head's own"] * own + ["the pretraining's"] * pre) or "no excess of the fine-tune resolved"
+    if not over(ls):
+        return "no excess of the fine-tune resolved"
+    return "; ".join(["the fitted head's own"] * own + ["the pretraining's"] * pre) or "an excess over scratch is resolved, its origin (the fitted head or the pretraining) is not"
 
 
 def a1(f):
@@ -93,7 +114,7 @@ def a2(p, q):
 
 def part_a():
     v, n = pool_values()
-    ls, few = range(42, 48), range(42, 45)
+    ls, few = FILL["SPatS"], FILL["LP"]
     out = {"n_events": n, "g": {a: {s: {k: {m: r3(x) for m, x in d.items()} for k, d in ks.items()} for s, ks in ss.items()} for a, ss in v.items()}, "A0": {}, "A1": {}}
     for m in ("O_ang", "O_end"):
         q = {"LP/SPatS": ratio(v, "LP", "SPatS", m, ls), "LP/C": ratio(v, "LP", "C", m, few), "C/SPatS": ratio(v, "C", "SPatS", m, few)}
@@ -103,8 +124,33 @@ def part_a():
             f = ratio(v, a + "_fill", a, m, ss)
             out["A1"][f"{a} {m}"] = {**(f or {}), "label": a1(f)}
         out.setdefault("m2_O", {})[a] = ratio(v, a + "_fill", a, "m2_O", ss)
-    at = lambda a: [d[T]["m2"] for d in v.get(a, {}).values() if T in d]
-    out["A2"] = a2(at("LP_fill"), at("SPatS_fill"))
+    have = {a: [s for s in ss if (a + "_fill", s) not in LOST] for a, ss in FILL.items()}
+    whole = all(T in v.get(a + "_fill", {}).get(s, {}) for a, ss in have.items() for s in ss)
+    out["A2"] = a2(*([v[a + "_fill"][s][T]["m2"] for s in ss] for a, ss in have.items())) if whole else {"label": "no label"}
+    out["beside"] = beside(have)
+    return out
+
+
+def beside(have):
+    """no label: the filled runs' test median at the lowest-val-loss checkpoint and val median at T over their unchanged runs', and R2 on val
+    (test: `readout.py collect s26` first)"""
+    f = os.path.join(DATA, "step26_traj.json")
+    if not os.path.exists(f):
+        return "waits on the filled runs"
+    traj, rd, base = json.load(open(f)), runs(), seeds22()
+    meta, rr = RO.load("s26")
+    test = {m["run_dir"]: RO.measures(rr[t]["r"].astype(float))["med_r"] for t, m in meta.items() if not m.get("missing")}
+    out, mse = {}, {}
+    for a, ss in have.items():
+        d = [rd[a + "_fill", s] for s in ss]
+        if not all(x in traj and x in test for x in d):
+            return "waits on the filled runs"
+        val = [final_val(traj[x]) for x in d]
+        mse[a] = [x["mse"] for x in val]
+        for m, x in (("test", [test[q] for q in d]), ("val", [q["med_r"] for q in val])):
+            y = [base[a][m][s - 42] for s in ss]
+            out[f"{a} filled/unchanged {m} median"] = {"filled": r3(gm(x)), "ratio": r3(gm(x) / gm(y)), "band": r3(one(x, y))}
+    out["R2 on val"] = {k: x for k, x in a2(mse["LP"], mse["SPatS"]).items() if k != "label"}
     return out
 
 
@@ -179,14 +225,18 @@ def main():
     have = set(os.listdir(OUT))
     out["missing"] = sorted(name(rd) + e for (a, s), rd in runs().items() for e, on in (("_pool.npz", a in ("S", "SPatS", "LP", "C", "LP_fill", "SPatS_fill")),
                             ("_start.json", a in ("SPs", "LPs", "SPatS") or (a == "LP" and s < 45)), ("_momentum.json", s < 45 and a in ("S", "SPatS", "LP", "SPs", "LPs"))) if on and name(rd) + e not in have)
+    out["lost"] = {f"{a} {s}": w for (a, s), w in LOST.items()}
     json.dump(out, open(os.path.join(DATA, "s26_read.json"), "w"), indent=1)
-    print(json.dumps({"A0": {m: x["label"] for m, x in out["A"]["A0"].items()}, "A1": out["A"]["A1"], "A2": out["A"]["A2"], "B": {k: out["B"].get(k) for k in ("B0", "B1", "k_l", "p_values")},
+    print(json.dumps({"A0": {m: x["label"] for m, x in out["A"]["A0"].items()}, "A1": out["A"]["A1"], "A2": out["A"]["A2"], "beside": out["A"]["beside"], "lost": out["lost"], "B": {k: out["B"].get(k) for k in ("B0", "B1", "k_l", "p_values")},
                       "C": {a: {k: x for k, x in o.items() if k != "values"} for a, o in out["C"].items()}, "missing": out["missing"]}, indent=1))
 
 
 def self_test():
     r = lambda q, b: {"ratio": q, "band": b}
     assert a0(r(3, 2), r(3, 2), r(1, 2)) == "the fitted head's own" and a0(r(3, 2), r(1, 2), r(3, 2)) == "the pretraining's"
+    assert a0(r(2.8, 1.5), r(2.1, 2.3), r(1.3, 2.1)).startswith("an excess over scratch")
+    few = {a: {s: {T: {"m": 1.0 + s}} for s in range(42, 45)} for a in "xy"}
+    assert ratio(few, "x", "y", "m", range(42, 48)) is None and ratio(few, "x", "y", "m", range(42, 45))["ratio"] == 1
     assert a0(r(3, 4), r(3, 2), r(3, 2)).startswith("no excess") and ";" in a0(r(3, 2), r(3, 2), r(3, 2)) and a0(None, r(3, 2), r(1, 2)) == "no label"
     assert a1(r(.3, 2)).startswith("extrap") and a1(r(3, 2)) == "rises" and a1(r(.6, 2)) == "not resolved"
     assert a2([1, 1.1, 1.2], [5, 6, 7, 5, 6, 7])["label"].startswith("the fine-tune leads") and a2([1, 2], [1, 2, 3])["label"] == "no label"
