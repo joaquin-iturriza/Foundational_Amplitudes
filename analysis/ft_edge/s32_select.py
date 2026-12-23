@@ -12,15 +12,15 @@ from best_vs_final import rows  # noqa: E402
 from selection_flips import g  # noqa: E402
 
 SETS = {"17r": "17r", "18r": "18r", "21": "21", "22": "22", "23": "23", "23b": "23", "26": "26", "27": "27", "31": "31", "32": "32"}   # runs file: trajectories file
-NAME = {("22", "SPs"): "SP*", ("22", "LPs"): "LP*", ("23b", "SPh"): "H", ("23b", "SPm"): "M"}   # s22b_traj_fig's and s23_fig's names: step 31's LPs is another arm
+NAME = {("22", "SPs"): "SP*", ("22", "LPs"): "LP*", ("23b", "SPh"): "H", ("23b", "SPm"): "M", ("32", "LPh"): "LPp"}   # s22b_traj_fig's and s23_fig's names: step 31's LPs is another arm, and step 32's LPh (another parent) is not step 23b's (batch 177)
 LEFT = {"22c": "continuations of step 21's runs from step 23320", "24": "continuations of step 21's runs from step 23320", "27c": "continuations of step 21's runs from step 3540"}   # each shares its run's
 # training and best checkpoints before the change, and its own selection starts at the change: no comparison of its own
 # every comparison of the steps' own readers (s17_read, s18_read, s22b_read, s22b_traj_fig, s23_read, s26_read, s27_read, s31_read, s32_read)
 PAIRS = [("LP", "S"), ("LP", "SP"), ("SP", "S"), ("C", "S"), ("C", "SP"), ("LP", "C"), ("SPw", "S"), ("LPs", "LP"), ("LPmu", "Smu"), ("LPmu", "SPmu"), ("SPmu", "Smu"), ("Cmu", "Smu"), ("Cmu", "SPmu"),
-         ("LP", "SPatS"), ("SPatS", "S"), ("C", "SPatS"), ("LP_ttset", "S_ttset"), ("LP_ttset", "SP_ttset"), ("SP_ttset", "S_ttset"), ("LPh", "LP")]
+         ("LP", "SPatS"), ("SPatS", "S"), ("C", "SPatS"), ("LP_ttset", "S_ttset"), ("LP_ttset", "SP_ttset"), ("SP_ttset", "S_ttset"), ("LPp", "LP")]
 PAIRS += [(a, b) for a in ("LPH0", "LPH01") for b in ("LP", "C", "SP", "S")]
 PAIRS += [("SP*", "S"), ("LP*", "SP*"), ("LP*", "S"), ("LP*", "LP"), ("SP*", "SP"), ("SP*", "SPatS"), ("SPc", "S"), ("SP*", "SPc"), ("SPc", "SP"), ("LP*", "SPc")]
-PAIRS += [(a, b) for a in ("H", "M") for b in ("S", "SP", "SPatS")] + [("LPh", "H"), ("LPh", "S")]
+PAIRS += [(a, b) for a in ("H", "M") for b in ("S", "SP", "SPatS")] + [("LPh", "H"), ("LPh", "S"), ("LPh", "LP")]
 PAIRS += [("LP_fill", "SPatS_fill"), ("LP_fill", "LP"), ("SPatS_fill", "SPatS")]
 PAIRS += [("LP_head0", "LP"), ("LP_head0", "S"), ("LP_head0", "SPatS_head0"), ("SPatS_head0", "SPatS")]
 SIZE = {"d3": 1000, "d4": 10000}

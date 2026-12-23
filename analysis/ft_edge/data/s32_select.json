@@ -796,28 +796,6 @@
    "target": "ee_ttbar_nlo",
    "D": 3162,
    "T": 34000,
-   "pair": "LPh/LP",
-   "n": [
-    3,
-    6
-   ],
-   "best_val_med": {
-    "ratio": 1.1984481833796095,
-    "s": 151.0,
-    "class": "within"
-   },
-   "final_val_med": {
-    "ratio": 1.1052685684438535,
-    "s": 1.5384615384615385,
-    "class": "within"
-   },
-   "flip": false,
-   "opposite": false
-  },
-  {
-   "target": "ee_ttbar_nlo",
-   "D": 3162,
-   "T": 34000,
    "pair": "SP*/S",
    "n": [
     6,
@@ -1205,6 +1183,28 @@
    "final_val_med": {
     "ratio": 2.3405673265866365,
     "s": 1.8323910349120924,
+    "class": "within"
+   },
+   "flip": false,
+   "opposite": false
+  },
+  {
+   "target": "ee_ttbar_nlo",
+   "D": 3162,
+   "T": 34000,
+   "pair": "LPh/LP",
+   "n": [
+    3,
+    6
+   ],
+   "best_val_med": {
+    "ratio": 1.1984481833796095,
+    "s": 151.0,
+    "class": "within"
+   },
+   "final_val_med": {
+    "ratio": 1.1052685684438535,
+    "s": 1.5384615384615385,
     "class": "within"
    },
    "flip": false,

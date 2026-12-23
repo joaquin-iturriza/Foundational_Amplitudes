@@ -126,7 +126,7 @@ def kin(tr, draw=True):
     import readout as RO
     from laststep import QC
     from s22b_traj_fig import QE
-    rec, pan, runs = [], [], RO.load("s31")[1]
+    rec, pan, runs, per = [], [], RO.load("s31")[1], {}
     for tag, l in (("ee_ttbar_nlo|1000|{}_d3", CASE["d3"][0]), ("ee_ttbar_nlo|10000|{}_d4", CASE["d4"][0]), ("bbx_zz_nlo|3162|{}", CASE["zz"][0])):
         ts = (200, 1000, 5000) if "bbx" in tag else (400, 600, 900)
         for j in range(2):
@@ -144,6 +144,7 @@ def kin(tr, draw=True):
                     vs.append([abs(np.exp(lnt[b == n] + v["r"][b == n].astype(float)).mean() / np.exp(lnt[b == n]).mean() - 1) for n in range(len(ed) - 1)])
                     xs = [float(np.median(np.log10(x[b == n]) if j == 0 else x[b == n])) for n in range(len(ed) - 1)]   # drawn at log10(sqrt(s)): plot.py's panels share one x scale
                 assert len(vs) == 4, (tag, a, len(vs))
+                per[len(pan), a] = np.array(vs)
                 for n, xx in enumerate(xs):
                     add(rec, len(pan), a, xx, [v[n] for v in vs])
             pan.append({"label": l, "loc": "upper left", "yscale": "log", "xlabel": (r"$\sqrt{s}$ [GeV]", r"$\cos\theta$")[j],
@@ -151,8 +152,11 @@ def kin(tr, draw=True):
     if not draw:
         out = {pan[p]["label"].split("$, $")[-1].split(" ")[0].strip("$") + ("_ZZ" if p > 3 else "") + ("_sqrts" if p % 2 == 0 else "_cos"): {a: {"min": float("%.3g" % min(y)), "max": float("%.3g" % max(y)), "gm": float("%.3g" % gm(y))}
                 for a in ARM if (y := [r["y"] for r in rec if r["panel"] == p and r["arm"] == a])} for p in range(len(pan))}
-        at = lambda p, a: np.array([r["y"] for r in rec if r["panel"] == p and r["arm"] == a])
-        out["LP_above_S"] = {n: int(sum((at(p, "LP") > at(p, "S")).sum() for p in ps)) for n, ps in (("d3", (0, 1)), ("d4", (2, 3)), ("zz", (4, 5)))}   # of 18 bins each
+        for p, k in enumerate(list(out)):   # the fine-tune over scratch at the target's own standardization: each seed's geometric mean over the bins, and bin by bin (geometric means over seeds; the ratios outside their band)
+            x, y = per[p, "LP"], per[p, "S"]
+            q, b = R.ratio(*(np.exp(np.log(v).mean(1)) for v in (x, y)))
+            each = [R.ratio(x[:, n], y[:, n]) for n in range(x.shape[1])]
+            out[k]["LP/S"] = {"q": float("%.3g" % q), "b": float("%.3g" % b), "bins_above": sum(e > 1 for e, _ in each), "bins_resolved": sum(e > w or e < 1 / w for e, w in each), "bins": len(each)}
         return out
     plot("kin", arms=arms(), records=rec, process="", spare_h_mult=0.5, xscale="linear", panels=pan)
 

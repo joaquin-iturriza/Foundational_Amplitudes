@@ -36,27 +36,32 @@ def looks(names, line):
 
 
 def settings(tr):
-    """[(key, lr, batch, {arm: its key in tr})], by lr: the pick, t t~'s settings and every candidate whose runs are in"""
+    """[(key, lr, batch, {arm: its key in tr})], by lr: the pick, t t~'s settings and every candidate whose runs are in (from the runs, as s32_read.read does)"""
     hp = pick()[0]
     out = [("pick", hp, {"S": "S", "SP": "SP", "LP": "LP", "LPh": "LPh"}), ("ttset", TT, {a: f"{a}_ttset" for a in ("S", "SP", "LP")})]
-    for c in json.load(open(Q.GATE))["candidates"] if os.path.exists(Q.GATE) else []:
-        h = f"hp{c['hp_idx']}"
-        if f"S_{h}" in tr or f"LP_{h}" in tr:
-            out.append((h, c["hp"], {"S": f"S_{h}", "LP": f"LP_{h}"}))
+    hps = {t["hp_idx"]: t["hp"] for t in json.load(open(Q.STATE))["trials"].values()}
+    for h in sorted({int(a.split("_hp")[1]) for a in tr if "_hp" in a}):
+        out.append((f"hp{h}", hps[h], {"S": f"S_hp{h}", "LP": f"LP_hp{h}"}))
     return sorted([(k, h[LR], h["training.batchsize"], a) for k, h, a in out], key=lambda x: x[1])
 
 
 def search(tr):
-    trials = [t for t in json.load(open(Q.STATE))["trials"].values() if t["status"] == "observed"]
-    g, rec = json.load(open(Q.GATE)), []
+    trials, g, rec = list(json.load(open(Q.STATE))["trials"].values()), json.load(open(Q.GATE)), []
+    top = 3 * max(t["val_loss"] for t in trials if t["status"] == "observed")
     for t in trials:
-        rec.append({"panel": 0, "arm": "old" if t["idx"] < 8 else "new", "x": t["hp"][LR], "y": t["val_loss"]})
+        if t["status"] == "observed":
+            rec.append({"panel": 0, "arm": "old" if t["idx"] < 8 else "new", "x": t["hp"][LR], "y": t["val_loss"]})
+        elif t["status"] == "failed" and Q.is_div(t):
+            rec.append({"panel": 0, "arm": "div", "x": t["hp"][LR], "y": top})   # at the top edge: it has no loss
+        if t["status"] != "observed":
+            print("NOT DRAWN AS A LOSS, for the caption:", t["idx"], "lr %.3g" % t["hp"][LR], t["status"], t.get("cause"))
     for s in g["sides"].values():
         rec += [{"panel": 1, "arm": "new", "x": t["hp"][LR], "y": t["med"]} for t in s["trials"]]
     hp, h = pick()
-    assert abs(Q.PASS / 2 / 5.27e-5 - 1) < .01   # source: the design, the old pick's last-step median at the search's seed
-    rec.append({"panel": 1, "arm": "old", "x": hp[LR], "y": Q.PASS / 2})
-    plot("search", arms={"old": {"label": "from scratch, first search", "color": "blue", "marker": "o", "ms": 3.5, "line": ""}, "new": {"label": "from scratch, added rates", "color": "orange", "marker": "s", "ms": 3.5, "line": ""}},
+    m = [s["med_r"] for s in json.load(open(os.path.join(HERE, "data", "s31_gate.json")))["steps"] if s["step"] == T]
+    rec.append({"panel": 1, "arm": "old", "x": hp[LR], "y": m[0]})
+    plot("search", arms={"old": {"label": "from scratch, first search", "color": "blue", "marker": "o", "ms": 3.5, "line": ""}, "new": {"label": "from scratch, added rates", "color": "orange", "marker": "s", "ms": 3.5, "line": ""},
+                         **({"div": {"label": "training diverged", "color": "vermillion", "marker": "x", "ms": 5, "line": ""}} if any(r["arm"] == "div" for r in rec) else {})},
          records=rec, process_loc="upper right", panels=[{"yscale": "log", "label": "", "xlabel": r"learning rate $\eta$", "ylabel": y, **k} for y, k in (("validation loss", {}), (MED + ", step $8500$", {"hlines": [Q.PASS]}))])
 
 
@@ -89,7 +94,7 @@ def traj(tr):
             for s, v in steps(tr.get(k, {})).items():
                 add(rec, len(pan), a, s / T, [x["val"]["med_r"] for x in v])
         e = math.floor(math.log10(lr))
-        pan.append({"yscale": "log", "label": rf"$\eta={lr / 10 ** e:.1f}\times10^{{{e}}}$", "loc": "lower left", "xlabel": F.KX["xlabel"], "ylabel": MED, "vlines": [0.1], "ylim": [1e-5, 30]})
+        pan.append({"yscale": "log", "label": rf"$\eta={lr / 10 ** e:.1f}\times10^{{{e}}}$, batch ${b}$", "loc": "lower left", "xlabel": F.KX["xlabel"], "ylabel": MED, "vlines": [0.1], "ylim": [1e-5, 30]})
     plot("traj", arms=looks(ARM, "-"), records=rec, process_loc="upper right", panels=pan)
 
 

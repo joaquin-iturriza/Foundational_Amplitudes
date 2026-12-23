@@ -288,6 +288,7 @@ def claims(s):
         out[a] = {"gmed": float("%.3g" % np.exp(np.mean([np.log(np.median(np.abs(v["r"]))) for v in vs]))), "n": len(vs),
                   "dev_pct": float("%.3g" % (100 * np.abs(q[k] / tr[k] - 1).max())),
                   "pull": float("%.3g" % (np.abs(q[k] - tr[k]) / np.sqrt(tr[k])).max()),
+                  "pull_seeds": {f"s{sd}": float("%.3g" % (np.abs(np.histogram(lnt + v["r"].astype(float), et)[0][k] - tr[k]) / np.sqrt(tr[k])).max()) for sd, v in zip(seeds[a], vs)},
                   "pull_ntrue": int(tr[k][(np.abs(q[k] - tr[k]) / np.sqrt(tr[k])).argmax()]), "mode_seeds": modes}
     return out
 
