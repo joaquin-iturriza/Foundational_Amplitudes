@@ -1,6 +1,7 @@
 """sec:kit-final's scalar numbers drawn (kit_benchmark step 35; the words-check of 2026-12-20 found them without a plot):
 
     python3 analysis/kit_benchmark/final_scalars.py core   # median |ln| on the bulk core and the whole bulk, per network: seed median, lowest to highest seed
+    python3 analysis/kit_benchmark/final_scalars.py mse    # <ln(pred/true)^2> in the core and the deepest bin of every limit
     python3 analysis/kit_benchmark/final_scalars.py mc     # |sigma_hat/sigma - 1| per network, seed median, against the MC error
     python3 analysis/kit_benchmark/final_scalars.py curves # training curves of the t t~ factor runs with hard points
     python3 analysis/kit_benchmark/final_scalars.py ycut   # sigma_hat/sigma against y_cut and per limit class, seed medians
@@ -11,7 +12,7 @@ import json, os, subprocess, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from seed_bars import RF, load, rows  # noqa: E402
+from seed_bars import RF, TT, UUG, UUGG, deep, load, rows, seed_values  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = "analysis/kit_benchmark/data/"
@@ -64,6 +65,34 @@ def core():
           "xlabel": r"$\mathrm{med}\,|\log(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})|$",
           "row_in": 0.26, "join": False, "ticks_every": True, "legend": "upper left", "legend_panel": 2, "panel_loc": "upper right"}, "core_bulk_seeds")
     print(json.dumps(summ))
+
+
+def mse():
+    """the mean squared error beside the median: the bulk core and the deepest bin of each limit, seed median with the
+    lowest to the highest seed; the t t~ factor network with hard points as in core()"""
+    V = seed_values("mse")
+    REG = {UUG: [("core", "core"), ("coll_y", r"$q\,g$ collinear"), ("soft_x", "soft")],
+           UUGG: [("core", "core"), ("coll_gg_y", r"$g\,g$ collinear"), ("coll_qg_y", r"$q\,g$ collinear"), ("soft_x", "soft")],
+           TT: [("core", "core"), ("threshold_beta", "threshold"), ("sudakov_sqrts", r"$44.7$ TeV")]}
+    P = {UUG: r"$u\bar ug$", UUGG: r"$u\bar ugg$", TT: r"$t\bar t$"}
+    panels = [("from scratch", {UUG: ("slimR_A", "factor_A"), UUGG: ("slimR_A", "factor_A"), TT: ("VBU_A", "factor_A")}),
+              ("+hard", {UUG: ("slimR_B", "factor_B"), UUGG: ("slimR_B", "factor_B"), TT: ("VBU_B", "factor_B_43_44")}),
+              ("fine-tuned", {UUG: ("slimR_A", None, "slim_ft"), TT: ("VBU_A", None, "VBU_ft")})]
+    recs = []
+    for i, (_, prot) in enumerate(panels):
+        for p, ks in prot.items():
+            for reg, name in REG[p]:
+                for a, k in zip(("final", "factor", "ft"), ks):
+                    if k:
+                        v = deep(V[p][k][reg], reg); m = float(np.median(v))
+                        recs.append({"panel": i, "row": f"{P[p]} {name}", "arm": a, "x": m, "xerr": [m - min(v), max(v) - m]})
+                if i == 1 and p == TT:
+                    recs.append({"panel": i, "row": f"{P[p]} {name}", "arm": "factor42", "x": deep(V[p]["factor_B"][reg], reg)[0], "xerr": [0, 0]})
+    draw({"kind": "rows", "records": recs,
+          "arms": {"final": {**ARMS["R"], "label": "final setup"}, "factor": ARMS["factor"], "factor42": ARMS["factor42"],
+                   "ft": {"label": "fine-tuned", "color": "green", "marker": "^", "dy": 0.22}},
+          "panels": [{"label": q[0]} for q in panels], "xscale": "log", "xlabel": r"$\langle\log^2(|\mathcal{M}|^2_{\rm pred}/|\mathcal{M}|^2_{\rm true})\rangle$",
+          "row_in": 0.2, "join": False, "ticks_every": True, "legend": "upper left", "legend_panel": 1, "panel_loc": "upper right"}, "mse_seeds")
 
 
 def mc():
@@ -142,8 +171,12 @@ def ycut():
     keys = {f"k{i}": {**st, "line": "", "key": True} for i, st in enumerate((R, F, {**M, "open": True}))}
     keys["k_kit"] = {"label": "KIT's own numbers", "color": "black", "marker": "*", "line": "", "ms": 9, "key": True}
     tr = lambda line: {"k_hard": {"label": "+hard", "color": "black", "marker": None if line else "s", "line": "-" if line else "", "key": True},
-                       "k_bulk": {"label": "bulk only", "color": "black", "marker": None if line else "s", "line": "--" if line else "", "open": not line, "key": True}}
+                       "k_bulk": {"label": "from scratch", "color": "black", "marker": None if line else "s", "line": "--" if line else "", "open": not line, "key": True}}
     st = {a: {k: v for k, v in s.items() if k != "label"} for a, (_, s, _) in runs.items()}
+    for recs, (lo, hi) in ((bias, (-1.0, 0.15)), (cls, (-1.0, 1.45))):   # the fixed y ranges below: nothing cut off
+        for d in recs:
+            b, t = np.broadcast_to(d.get("yerr", 0), 2)
+            assert lo < d["y"] - b and d["y"] + t < hi, d
     com = {"kind": "metric", "yscale": "linear", "process": ROWS["ee_uugg_me2"], "legend_pt": "min", "h_mult": 1.5}
     draw({**com, "records": bias, "arms": {**keys, **tr(True), **st, **kit}, "xscale": "log", "xlabel": r"$y_{\rm cut}$", "ylabel": r"$\hat\sigma/\sigma-1$",
           "process_loc": "upper right", "legend": "lower right", "hline": {"y": 0, "label": None}, "xlim": [5e-5, 2e-2], "ylim": [-1.0, 0.15]}, "ycut_bias_seeds")
@@ -154,4 +187,4 @@ def ycut():
 
 
 if __name__ == "__main__":
-    {"core": core, "mc": mc, "curves": curves, "ycut": ycut}[sys.argv[1]]()
+    {"core": core, "mse": mse, "mc": mc, "curves": curves, "ycut": ycut}[sys.argv[1]]()

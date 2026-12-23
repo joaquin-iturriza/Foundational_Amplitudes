@@ -27,6 +27,7 @@ FTT = {"a0": [(S34, "VBU_ft")], "a4": [(S34, "VBU_A")]}
 FIGS = [("all/finalA_all", UUG, "coll_y", A), ("all/finalA_all", UUG, "soft_x", A), ("all/finalA_all", UUGG, "coll_qg_y", A),
         ("all/finalA_all", UUGG, "soft_x", A), ("all/finalA_all", UUGG, "coll_gg_y", A),
         ("protB/finalB", UUG, "soft_x", B), ("protB/finalB", UUGG, "coll_qg_y", B), ("protB/finalB", UUGG, "soft_x", B),
+        ("protB/finalB", UUG, "coll_y", B), ("protB/finalB", UUGG, "coll_gg_y", B),
         ("tt_loopr/finaltt_loopr", TT, "threshold_beta", LA), ("tt_loopr/finaltt_loopr", TT, "sudakov_sqrts", LA),
         ("tt_loopr_B/finaltt_looprB", TT, "threshold_beta", LB), ("tt_loopr_B/finaltt_looprB", TT, "sudakov_sqrts", LB),
         ("ft_qqg/finalft_qqg", UUG, "coll_y", FT), ("ft_qqg/finalft_qqg", UUG, "soft_x", FT),
@@ -90,7 +91,7 @@ def main():
         for a in old:   # the same bins as the one-seed figure
             assert np.allclose(old[a], sorted(d["x"] for d in new[a]), rtol=1e-3), (stem, a)
         spec["records"] = [d for d in spec["records"] if d["arm"] not in arms] + [d for v in new.values() for d in v]
-        if (stem, p, fam) == ("protB/finalB", UUGG, "soft_x"):   # new to the notes: the layout of its reviewed neighbour
+        if (stem, p, fam) in (("protB/finalB", UUGG, "soft_x"), ("protB/finalB", UUG, "coll_y"), ("protB/finalB", UUGG, "coll_gg_y")):   # new to the notes: the layout of its reviewed neighbour
             for k in ("legend", "legend_cell", "h_mult", "legend_pt", "fit_top", "fit_pad", "room", "ylim"):
                 spec.pop(k, None)
             spec.update(legend="upper left", h_mult=1.5, legend_pt="min", fit_top=True, fit_pad=0.06)
